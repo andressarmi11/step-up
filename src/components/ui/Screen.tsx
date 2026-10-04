@@ -72,7 +72,11 @@ export function Screen({ title, subtitle, right, back, backAction, wide, hideTit
           gap: 12,
         }}
       >
-        <div style={{ flex: '1 1 150px', minWidth: 0 }}>
+        {/* Never narrower than the title itself: with a 150px base the box
+            shrank under "Movimientos" and the navigator beside it drew over
+            the word on a 390px iPhone. Now, when both don't fit, the right
+            slot drops to its own line, still at the right edge. */}
+        <div style={{ flex: '1 0 auto', maxWidth: '100%', minWidth: 0 }}>
           <h1
             className="figures"
             style={{
@@ -97,7 +101,7 @@ export function Screen({ title, subtitle, right, back, backAction, wide, hideTit
             </p>
           )}
         </div>
-        {right && <div style={{ flex: 'none' }}>{right}</div>}
+        {right && <div style={{ flex: 'none', marginLeft: 'auto' }}>{right}</div>}
       </header>
       {children}
     </div>

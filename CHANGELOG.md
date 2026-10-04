@@ -8,6 +8,15 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.8.1] — 2026-10-04
+
+### Fixed
+- Movimientos on a 390px iPhone (12, 13, 14): the "back to today" button
+  and the month arrows drew over the word "Movimientos". The title now
+  keeps its full width and the navigator drops under it, at the right edge,
+  when both don't fit. The button is always laid out (hidden on the current
+  month), so the navigator doesn't change width or jump when it appears.
+
 ## [1.8.0] — 2026-10-04
 
 ### Fixed
