@@ -8,6 +8,18 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.9.2] — 2026-10-04
+
+### Fixed
+- Atajos de iOS > Instalar: "Abrir en Atajos" failed on the iPhone ("La URL
+  del atajo que se proporcionó no es válida"), because iOS only accepts
+  `shortcuts://import-shortcut` for iCloud links. The button is now
+  "Descargar atajo": it downloads the signed file, and opening it from
+  Archivos imports it and asks for the key (checked on a real iPhone).
+- The SMS automation steps now say to pick "Step Up SMS" from the list and
+  not a blank automation, which saved an empty automation ("no contiene
+  acciones").
+
 ## [1.9.1] — 2026-10-04
 
 ### Fixed
