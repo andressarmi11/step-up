@@ -202,14 +202,16 @@ yet: Safari → **Share** → **Add to Home Screen**.
 dictation and SMS Shortcuts:
 
 1. **Install** creates a key for that Shortcut and copies it.
-2. **Open in Shortcuts** opens the signed Shortcut the app serves
-   (`public/atajos`); **Add Shortcut**
-   asks for the key (an *import question*) and you paste it. The dictation
-   Shortcut is ready right there.
+2. **Download Shortcut** downloads the signed Shortcut the app serves
+   (`public/atajos`). Opening it from **Files → Downloads** opens Shortcuts;
+   **Add Shortcut** asks for the key (an *import question*) and you paste
+   it. The dictation Shortcut is ready right there. (iOS rejects
+   `shortcuts://import-shortcut` for files that aren't iCloud links.)
 3. For the SMS one, the app then asks which bank sends your SMS and shows
    the automation steps with that bank's word: **Automation → + → Message →
-   Message Contains "Bancolombia" → Run Immediately → Step Up SMS**. If
-   you switch banks, you only change that word.
+   Message Contains "Bancolombia" → Run Immediately → Step Up SMS**. Picking
+   *New Blank Automation* instead saves an empty automation ("contains no
+   actions"). If you switch banks, you only change that word.
 
 Each installed Shortcut has **its own key** (`ingest_tokens.label`), so
 installing one doesn't break the other. *Generate a new key* in the key
@@ -224,8 +226,8 @@ What iOS doesn't allow, and why one step stays manual:
 - **Personal automations** (the SMS trigger) **can't be shared or
   imported**. It's an Apple decision, so the app walks you through it.
 
-The links live in `src/features/settings/InstallShortcuts.tsx`
-(`SHORTCUT_LINKS`). The Shortcut is named after its file.
+The files are set in `src/features/settings/InstallShortcuts.tsx`
+(`SHORTCUT_FILES`). The Shortcut is named after its file.
 
 ### Building the shared Shortcuts (maintainer)
 

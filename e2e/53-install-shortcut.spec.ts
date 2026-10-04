@@ -4,7 +4,7 @@ import { fakeBackend, signIn } from './cloudFake';
 /**
  * Ajustes > Atajos de iOS > Instalar con un toque: a key of its own for that
  * Shortcut (only that Shortcut's previous key is replaced), copied to the
- * clipboard, then the link that opens Shortcuts on the import of the signed file. The SMS one also explains
+ * clipboard, then the link that downloads the signed file. The SMS one also explains
  * the automation with the word of the bank the user picks.
  */
 test('installing a Shortcut copies its own key and links to it', async ({ browser }) => {
@@ -28,9 +28,8 @@ test('installing a Shortcut copies its own key and links to it', async ({ browse
   const sms = page.getByTestId('install-sms');
   await sms.getByRole('button', { name: 'Instalar' }).click();
   await expect(sms).toContainText('Clave copiada');
-  await expect(sms.getByRole('link', { name: 'Abrir en Atajos' })).toHaveAttribute('href',
-    `shortcuts://import-shortcut?url=${encodeURIComponent('https://files.test/atajos/sms.shortcut')}&name=Step%20Up%20SMS`);
-  await expect(sms.getByRole('link', { name: /Descarga el archivo/ })).toHaveAttribute('href', 'https://files.test/atajos/sms.shortcut');
+  await expect(sms.getByRole('link', { name: 'Descargar atajo' })).toHaveAttribute('href', 'https://files.test/atajos/sms.shortcut');
+  await expect(sms).toContainText('entra a Descargas');
 
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toMatch(/^mf_[0-9a-f]{48}$/);
@@ -48,12 +47,12 @@ test('installing a Shortcut copies its own key and links to it', async ({ browse
   await sms.getByLabel('Palabra que siempre trae el SMS de tu banco').fill('MiBanco');
   await expect(sms).toContainText('"MiBanco"');
   await expect(sms).toContainText('Ejecutar inmediatamente');
+  await expect(sms).toContainText('No elijas Nueva automatización en blanco');
 
   // Dictation: its own button, its own link, no automation steps.
   const dictado = page.getByTestId('install-dictado');
   await dictado.getByRole('button', { name: 'Instalar' }).click();
-  await expect(dictado.getByRole('link', { name: 'Abrir en Atajos' })).toHaveAttribute('href',
-    `shortcuts://import-shortcut?url=${encodeURIComponent('https://files.test/atajos/dictado.shortcut')}&name=Step%20Up%20Dictado`);
+  await expect(dictado.getByRole('link', { name: 'Descargar atajo' })).toHaveAttribute('href', 'https://files.test/atajos/dictado.shortcut');
   await expect(dictado).not.toContainText('Automatización');
   await context.close();
 });

@@ -22,21 +22,13 @@ const SHORTCUT_FILES: Record<ShortcutKind, string> = {
   sms: (import.meta.env.VITE_SHORTCUT_SMS_URL as string | undefined) || `${import.meta.env.BASE_URL}atajos/Step%20Up%20SMS.shortcut`,
 };
 
-const SHORTCUT_NAMES: Record<ShortcutKind, string> = { dictado: 'Step Up Dictado', sms: 'Step Up SMS' };
-
-/** The file's full address: Atajos downloads it itself, from outside the app. */
+/**
+ * The file's full address. The button downloads it to Files, and opening it
+ * there imports it: iOS no longer accepts shortcuts://import-shortcut with a
+ * file that isn't on iCloud ("La URL del atajo … no es válida").
+ */
 function fileUrl(kind: ShortcutKind): string {
   return new URL(SHORTCUT_FILES[kind], window.location.origin).href;
-}
-
-/**
- * Opens Atajos straight on the import screen: it downloads the signed file
- * itself. A plain link to the file stayed inside the installed app, where
- * the service worker answered with the app (404 in the router), and
- * Safari would ask to download it first anyway.
- */
-function importUrl(kind: ShortcutKind): string {
-  return `shortcuts://import-shortcut?url=${encodeURIComponent(fileUrl(kind))}&name=${encodeURIComponent(SHORTCUT_NAMES[kind])}`;
 }
 
 /** The ingest_tokens label: one key per installed Shortcut. */
@@ -84,7 +76,7 @@ type RowState =
 
 /**
  * "Instalar con un toque": a fresh key for that Shortcut goes to the
- * clipboard, and the link opens Shortcuts, which asks for it on "Add
+ * clipboard, and the link downloads the Shortcut, which asks for it on "Add
  * Shortcut". Opening the link is a second tap on purpose: a link the user
  * taps is what iOS hands to the Shortcuts app; one opened by script after
  * waiting for the server gets blocked or lands in Safari.
@@ -149,12 +141,10 @@ export function InstallShortcuts() {
                     <code style={{ display: 'block', fontSize: 11, wordBreak: 'break-all', marginBottom: 10, userSelect: 'all' }}>{s.key}</code>
                   </>
                 )}
-                <a href={importUrl(kind)} style={{ ...pill, display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', minHeight: 44 }}>
+                <a href={fileUrl(kind)} target="_blank" rel="noreferrer" download style={{ ...pill, display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', minHeight: 44 }}>
                   {t('shortcutInstall.open')}
                 </a>
-                <a href={fileUrl(kind)} target="_blank" rel="noreferrer" download style={{ display: 'block', textAlign: 'center', marginTop: 8, fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>
-                  {t('shortcutInstall.downloadFile')}
-                </a>
+                <p style={{ margin: '8px 0 0', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', lineHeight: 1.4 }}>{t('shortcutInstall.openHint')}</p>
                 {kind === 'sms' && (
                   <>
                     <p style={{ margin: '14px 0 6px', fontSize: 'var(--text-sm)', fontWeight: 700 }}>{t('shortcutInstall.automationTitle')}</p>
