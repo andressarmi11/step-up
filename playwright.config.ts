@@ -21,7 +21,7 @@ const SOURCE_IMPORTING = /account-isolation|sync-duplicate-occurrences|xlsx-is-a
 const PORT_SYNC = 5174;
 // The sign-in screen spec runs there too (it is the only build that has it),
 // and so does the sign-out / change-password flow, which needs a session.
-const CLOUD_SYNC = /cloud-sync|login-redesign|logout-clear-local|inbox-review|inbox-navigate|english-has-no-spanish-inbox/;
+const CLOUD_SYNC = /cloud-sync|login-redesign|logout-clear-local|inbox-review|inbox-navigate|english-has-no-spanish-inbox|install-shortcut/;
 
 export default defineConfig({
   testDir: './e2e',
@@ -66,7 +66,7 @@ export default defineConfig({
       // node_modules/.cache, which git and ESLint already ignore.
       // Cloudflare's public always-pass test key: the build carries the
       // captcha and its CSP; the spec answers the Turnstile script itself.
-      command: `VITE_SUPABASE_URL=http://fake-supabase.test VITE_SUPABASE_ANON_KEY=fake-anon-key VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA npx vite build --outDir node_modules/.cache/dist-sync --emptyOutDir && npx vite preview --outDir node_modules/.cache/dist-sync --port ${PORT_SYNC} --strictPort`,
+      command: `VITE_SUPABASE_URL=http://fake-supabase.test VITE_SUPABASE_ANON_KEY=fake-anon-key VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA VITE_SHORTCUT_DICTATION_URL=https://www.icloud.com/shortcuts/test-dictado VITE_SHORTCUT_SMS_URL=https://www.icloud.com/shortcuts/test-sms npx vite build --outDir node_modules/.cache/dist-sync --emptyOutDir && npx vite preview --outDir node_modules/.cache/dist-sync --port ${PORT_SYNC} --strictPort`,
       url: `http://localhost:${PORT_SYNC}/step-up/`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

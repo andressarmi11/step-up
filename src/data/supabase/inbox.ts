@@ -63,17 +63,20 @@ async function hashHex(text: string): Promise<string> {
  * in the database. If the user loses it, they generate another one;
  * there's no way to recover it, and that's on purpose.
  */
-export async function createToken(): Promise<string> {
+export async function createToken(label?: string): Promise<string> {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   const token = `mf_${Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 
   const [supabase, uid] = await Promise.all([getSupabase(), userId()]);
-  // Only one per account: generating another replaces the previous one,
-  // so an old leaked token stops working.
-  await supabase.from('ingest_tokens').delete().eq('user_id', uid);
+  // Without a label, one per account: generating another replaces every
+  // previous one, so an old leaked token stops working. With a label (one
+  // per installed Shortcut), it only replaces that Shortcut's key, so
+  // installing the dictation one doesn't break the SMS one.
+  const old = supabase.from('ingest_tokens').delete().eq('user_id', uid);
+  await (label ? old.eq('label', label) : old);
   const { error } = await supabase
     .from('ingest_tokens')
-    .insert({ user_id: uid, token_hash: await hashHex(token) });
+    .insert(label ? { user_id: uid, token_hash: await hashHex(token), label } : { user_id: uid, token_hash: await hashHex(token) });
   if (error) throw error;
   return token;
 }
