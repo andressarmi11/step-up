@@ -11,14 +11,15 @@ import { SettingsGroup, groupTitle } from './ui';
 export type ShortcutKind = 'dictado' | 'sms';
 
 /**
- * The shared iCloud links of the two ready-made Shortcuts (docs/ATAJOS_IOS.md,
- * "One-tap install"). Each one asks for the key when it's added, so the link
- * is the same for everybody. Empty until the Shortcuts are published: then
- * the install rows don't show. The env vars let the e2e build set them.
+ * The two ready-made Shortcuts (docs/ATAJOS_IOS.md, "One-tap install"): signed
+ * .shortcut files served with the app (public/atajos, built and signed on a
+ * Mac with `npm run shortcuts`). Each one asks for the key when it's added,
+ * so the file is the same for everybody, and its name is the Shortcut's
+ * name. The env vars let the e2e build point them elsewhere.
  */
 const SHORTCUT_LINKS: Record<ShortcutKind, string> = {
-  dictado: (import.meta.env.VITE_SHORTCUT_DICTATION_URL as string | undefined) || '',
-  sms: (import.meta.env.VITE_SHORTCUT_SMS_URL as string | undefined) || '',
+  dictado: (import.meta.env.VITE_SHORTCUT_DICTATION_URL as string | undefined) || `${import.meta.env.BASE_URL}atajos/Step%20Up%20Dictado.shortcut`,
+  sms: (import.meta.env.VITE_SHORTCUT_SMS_URL as string | undefined) || `${import.meta.env.BASE_URL}atajos/Step%20Up%20SMS.shortcut`,
 };
 
 /** The ingest_tokens label: one key per installed Shortcut. */

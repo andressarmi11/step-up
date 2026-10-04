@@ -207,7 +207,7 @@ dictation and SMS Shortcuts:
    Shortcut is ready right there.
 3. For the SMS one, the app then asks which bank sends your SMS and shows
    the automation steps with that bank's word: **Automation → + → Message →
-   Message Contains "Bancolombia" → Run Immediately → Step Up · SMS**. If
+   Message Contains "Bancolombia" → Run Immediately → Step Up SMS**. If
    you switch banks, you only change that word.
 
 Each installed Shortcut has **its own key** (`ingest_tokens.label`), so
