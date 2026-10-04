@@ -228,21 +228,21 @@ The links live in `src/features/settings/InstallShortcuts.tsx`
 
 ### Building the shared Shortcuts (maintainer)
 
-Both send the raw text with a POST, so nothing in them depends on the
-bank: the parsing happens in the app.
+`scripts/build-shortcuts.mjs` writes both (`shortcuts/out/`, ignored by
+git) with the same actions as the hand-built ones: the key in a Text
+action with an import question, the text URL-encoded, and a GET to
+`ingest?origen=…&token=…&texto=…`. iOS only imports signed files, and
+signing only runs on a Mac:
 
-**Step Up · SMS**
-1. Receive **Text** input; if there's no input, **Stop**.
-2. **Text** action holding a placeholder (not your own key).
-3. **Get Contents of URL** → `https://<project>.supabase.co/functions/v1/ingest`,
-   method **POST**, body **JSON**: `token` = the Text from step 2,
-   `texto` = Shortcut Input, `origen` = `sms`.
-4. Details → **Setup → Import Questions → Add Question** on the Text of
-   step 2: "Paste your Step up key (it's already copied)".
-5. Share → **Copy iCloud Link**.
+```
+node scripts/build-shortcuts.mjs
+cd shortcuts/out && mkdir -p signed
+shortcuts sign --mode anyone -i "Step Up SMS.shortcut" -o "signed/Step Up SMS.shortcut"
+shortcuts sign --mode anyone -i "Step Up Dictado.shortcut" -o "signed/Step Up Dictado.shortcut"
+```
 
-**Step Up · Dictado**: the same, with **Dictate Text** (Spanish) first,
-`texto` = Dictated Text and `origen` = `dictado`.
+Open each signed file, **Add Shortcut**, then Share → **Copy iCloud
+Link**, and put the links in `SHORTCUT_LINKS`.
 
 ---
 
