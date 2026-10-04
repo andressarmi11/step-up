@@ -78,7 +78,12 @@ const shortcutInput = () => variable({ Type: 'ExtensionInput' });
 function keyText(uuid) {
   return {
     WFWorkflowActionIdentifier: 'is.workflow.actions.gettext',
-    WFWorkflowActionParameters: { UUID: uuid, WFTextActionText: 'PEGA_TU_CLAVE' },
+    // A text token, the way Atajos itself saves a Text action: the import
+    // question writes the answer into it.
+    WFWorkflowActionParameters: {
+      UUID: uuid,
+      WFTextActionText: { Value: { string: 'PEGA_TU_CLAVE', attachmentsByRange: {} }, WFSerializationType: 'WFTextTokenString' },
+    },
   };
 }
 
@@ -123,8 +128,10 @@ function shortcut(actions, keyActionIndex, { acceptsInput }) {
     WFWorkflowMinimumClientVersionString: '900',
     WFWorkflowIcon: { WFWorkflowIconStartColor: 4282601983, WFWorkflowIconGlyphNumber: 59511 },
     WFWorkflowActions: actions,
-    WFWorkflowImportQuestions: [
-      { ActionIndex: keyActionIndex, Category: 'Parameter', DefaultValue: '', ParameterKey: 'WFTextActionText', Text: KEY_QUESTION },
+    // SIN_PREGUNTA=1 leaves the question out, to add it by hand in Atajos
+    // (Details → Import Questions) if a version of Atajos rejects this one.
+    WFWorkflowImportQuestions: process.env.SIN_PREGUNTA ? [] : [
+      { ActionIndex: keyActionIndex, Category: 'Parameter', DefaultValue: 'PEGA_TU_CLAVE', ParameterKey: 'WFTextActionText', Text: KEY_QUESTION },
     ],
     WFWorkflowInputContentItemClasses: acceptsInput ? ['WFStringContentItem'] : [],
     WFWorkflowHasShortcutInputVariables: acceptsInput,
