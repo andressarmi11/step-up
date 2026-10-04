@@ -249,27 +249,33 @@ export function MonthNav({
 
   if (bare) {
     // Beside a screen title there's no room for the word: Today is the
-    // arrow alone, on the inside, and only once you have paged away. The
-    // group is right-aligned, so the arrows stay under the thumb.
+    // arrow alone, on the inside. It's always laid out, hidden while you're
+    // on the current month, so the group is the same width either way:
+    // when it appeared only after paging, the group grew by its 34px and on
+    // a 390px iPhone it ran over "Movimientos". With a fixed width the
+    // header decides once whether the navigator fits beside the title or
+    // goes under it, and nothing jumps when Today comes and goes.
     return (
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        {onToday && (
-          <button
+        <button
             type="button"
-            onClick={() => { if (!busy) { haptic('light'); onToday(); } }}
+            onClick={() => { if (onToday && !busy) { haptic('light'); onToday(); } }}
             aria-label={unit === 'period' ? t('nav.backToCurrentPeriod') : t('nav.backToCurrentMonth')}
+            aria-hidden={!onToday}
+            disabled={!onToday}
             aria-disabled={busy || undefined}
+            tabIndex={onToday ? undefined : -1}
             style={{
               width: 28, height: 28, borderRadius: 14, flex: 'none', display: 'grid', placeItems: 'center',
               border: '1px solid var(--q10)', background: 'var(--q10-soft)', color: 'var(--q10-text)',
-              cursor: busy ? 'default' : 'pointer', padding: 0,
+              cursor: onToday && !busy ? 'pointer' : 'default', padding: 0,
+              visibility: onToday ? 'visible' : 'hidden',
             }}
           >
             {todayIsAhead
               ? <IconArrowForwardUp size={15} stroke={2.2} aria-hidden />
               : <IconArrowBackUp size={15} stroke={2.2} aria-hidden />}
           </button>
-        )}
         {arrowsAndLabel}
       </div>
     );
