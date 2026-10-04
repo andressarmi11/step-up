@@ -2,19 +2,23 @@ import { Screen } from '@/components/ui/Screen';
 import { useT } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
 import { AutomationSection, SHORTCUTS_GUIDE_URL } from './AutomationSection';
+import { InstallShortcuts } from './InstallShortcuts';
 import { SettingsGroup, useSettingsBack } from './ui';
 
 const STEPS: TextKey[] = ['set.shortcutStep1', 'set.shortcutStep2', 'set.shortcutStep3'];
 
 /**
- * Atajos de iOS (redesign §9d): the key card (AutomationSection), how to
- * build the Shortcut in three steps, and the full guide.
+ * Atajos de iOS (redesign §9d): the ready-made Shortcuts to install with a
+ * tap (InstallShortcuts), the key card (AutomationSection) for building one
+ * by hand, how to build it in three steps, and the full guide.
  */
 export function ShortcutsScreen() {
   const t = useT();
   const back = useSettingsBack();
   return (
     <Screen title={t('set.shortcuts')} subtitle={t('set.shortcutsIntro')} back={back}>
+      <InstallShortcuts />
+
       <AutomationSection />
 
       <SettingsGroup title={t('set.howToBuild')}>

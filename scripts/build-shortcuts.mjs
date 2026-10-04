@@ -1,0 +1,181 @@
+#!/usr/bin/env node
+/**
+ * Builds the two shared Shortcuts (docs/ATAJOS_IOS.md, "One-tap install")
+ * as .shortcut files, so nobody has to assemble them by hand in Atajos:
+ *
+ *   Step Up · SMS      receives the message text and POSTs it to ingest.
+ *   Step Up · Dictado  dictates, then POSTs the dictated text.
+ *
+ * Neither carries a key: an import question asks for it when the Shortcut
+ * is added, and the app has just copied it to the clipboard.
+ *
+ * iOS only imports signed files, and signing only runs on a Mac. On a Mac,
+ * `npm run shortcuts` builds, signs and opens both; elsewhere it only builds,
+ * and these are the signing steps:
+ *
+ *   node scripts/build-shortcuts.mjs            # reads VITE_SUPABASE_URL from .env / .env.local
+ *   cd shortcuts/out
+ *   shortcuts sign --mode anyone -i "Step Up SMS.shortcut" -o "signed/Step Up SMS.shortcut"
+ *   shortcuts sign --mode anyone -i "Step Up Dictado.shortcut" -o "signed/Step Up Dictado.shortcut"
+ *
+ * Then open each signed file, Add Shortcut, Share → Copy iCloud Link, and
+ * put the links in SHORTCUT_LINKS (src/features/settings/InstallShortcuts.tsx).
+ */
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+
+function envValue(name) {
+  if (process.env[name]) return process.env[name];
+  for (const file of ['.env.local', '.env']) {
+    if (!existsSync(file)) continue;
+    const line = readFileSync(file, 'utf8').split('\n').find((l) => l.startsWith(`${name}=`));
+    const value = line?.slice(name.length + 1).trim().replace(/^["']|["']$/g, '');
+    if (value) return value;
+  }
+  return '';
+}
+
+const base = envValue('VITE_SUPABASE_URL');
+if (!base) {
+  console.error('Falta VITE_SUPABASE_URL (en .env, .env.local o el entorno).');
+  process.exit(1);
+}
+const INGEST_URL = `${base.replace(/\/$/, '')}/functions/v1/ingest`;
+const KEY_QUESTION = 'Pega tu clave de Step up (la app ya la copió)';
+
+/* ───────────── XML plist ───────────── */
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function plist(value, indent = '') {
+  const next = `${indent}\t`;
+  if (typeof value === 'string') return `${indent}<string>${esc(value)}</string>`;
+  if (typeof value === 'boolean') return `${indent}<${value}/>`;
+  if (typeof value === 'number') return Number.isInteger(value) ? `${indent}<integer>${value}</integer>` : `${indent}<real>${value}</real>`;
+  if (Array.isArray(value)) {
+    if (!value.length) return `${indent}<array/>`;
+    return `${indent}<array>\n${value.map((v) => plist(v, next)).join('\n')}\n${indent}</array>`;
+  }
+  const entries = Object.entries(value);
+  if (!entries.length) return `${indent}<dict/>`;
+  return `${indent}<dict>\n${entries.map(([k, v]) => `${next}<key>${esc(k)}</key>\n${plist(v, next)}`).join('\n')}\n${indent}</dict>`;
+}
+
+const document = (root) =>
+  `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n${plist(root)}\n</plist>\n`;
+
+/* ───────────── Shortcut building blocks ───────────── */
+
+/** A text field: plain, or a single variable (U+FFFC is where it goes). */
+const variable = (attachment) => ({
+  Value: { string: '￼', attachmentsByRange: { '{0, 1}': attachment } },
+  WFSerializationType: 'WFTextTokenString',
+});
+const output = (uuid, name) => variable({ Type: 'ActionOutput', OutputUUID: uuid, OutputName: name });
+const shortcutInput = () => variable({ Type: 'ExtensionInput' });
+
+function keyText(uuid) {
+  return {
+    WFWorkflowActionIdentifier: 'is.workflow.actions.gettext',
+    // A text token, the way Atajos itself saves a Text action: the import
+    // question writes the answer into it.
+    WFWorkflowActionParameters: {
+      UUID: uuid,
+      WFTextActionText: { Value: { string: 'PEGA_TU_CLAVE', attachmentsByRange: {} }, WFSerializationType: 'WFTextTokenString' },
+    },
+  };
+}
+
+function urlEncode(uuid, input) {
+  return {
+    WFWorkflowActionIdentifier: 'is.workflow.actions.urlencode',
+    WFWorkflowActionParameters: { UUID: uuid, WFInput: input },
+  };
+}
+
+/**
+ * The same GET the hand-built Shortcuts use (and that works on a real
+ * iPhone): ingest?origen=…&token=[key]&texto=[URL-encoded text].
+ */
+function send(keyUuid, encodedUuid, origen) {
+  const head = `${INGEST_URL}?origen=${origen}&token=`;
+  const middle = '&texto=';
+  const string = `${head}\uFFFC${middle}\uFFFC`;
+  return {
+    WFWorkflowActionIdentifier: 'is.workflow.actions.downloadurl',
+    WFWorkflowActionParameters: {
+      UUID: randomUUID().toUpperCase(),
+      WFURL: {
+        Value: {
+          string,
+          attachmentsByRange: {
+            [`{${head.length}, 1}`]: { Type: 'ActionOutput', OutputUUID: keyUuid, OutputName: 'Text' },
+            [`{${head.length + 1 + middle.length}, 1}`]: { Type: 'ActionOutput', OutputUUID: encodedUuid, OutputName: 'URL Encoded Text' },
+          },
+        },
+        WFSerializationType: 'WFTextTokenString',
+      },
+      WFHTTPMethod: 'GET',
+    },
+  };
+}
+
+function shortcut(actions, keyActionIndex, { acceptsInput }) {
+  return {
+    WFWorkflowClientVersion: '2302.0.4',
+    WFWorkflowMinimumClientVersion: 900,
+    WFWorkflowMinimumClientVersionString: '900',
+    WFWorkflowIcon: { WFWorkflowIconStartColor: 4282601983, WFWorkflowIconGlyphNumber: 59511 },
+    WFWorkflowActions: actions,
+    // SIN_PREGUNTA=1 leaves the question out, to add it by hand in Atajos
+    // (Details → Import Questions) if a version of Atajos rejects this one.
+    WFWorkflowImportQuestions: process.env.SIN_PREGUNTA ? [] : [
+      { ActionIndex: keyActionIndex, Category: 'Parameter', DefaultValue: 'PEGA_TU_CLAVE', ParameterKey: 'WFTextActionText', Text: KEY_QUESTION },
+    ],
+    WFWorkflowInputContentItemClasses: acceptsInput ? ['WFStringContentItem'] : [],
+    WFWorkflowHasShortcutInputVariables: acceptsInput,
+    WFWorkflowTypes: acceptsInput ? ['ActionExtension'] : [],
+    WFWorkflowOutputContentItemClasses: [],
+    WFQuickActionSurfaces: [],
+  };
+}
+
+/* ───────────── The two Shortcuts ───────────── */
+
+const uuid = () => randomUUID().toUpperCase();
+
+// SMS: key, the message text (Get Text from Input), encoded, sent.
+const smsKey = uuid(), smsText = uuid(), smsEncoded = uuid();
+const sms = shortcut([
+  keyText(smsKey),
+  { WFWorkflowActionIdentifier: 'is.workflow.actions.detect.text', WFWorkflowActionParameters: { UUID: smsText, WFInput: shortcutInput() } },
+  urlEncode(smsEncoded, output(smsText, 'Text')),
+  send(smsKey, smsEncoded, 'sms'),
+], 0, { acceptsInput: true });
+
+// Dictation: dictate, key, encoded, sent.
+const dictated = uuid(), dictationKey = uuid(), dictationEncoded = uuid();
+const dictation = shortcut([
+  { WFWorkflowActionIdentifier: 'is.workflow.actions.dictatetext', WFWorkflowActionParameters: { UUID: dictated } },
+  keyText(dictationKey),
+  urlEncode(dictationEncoded, output(dictated, 'Dictated Text')),
+  send(dictationKey, dictationEncoded, 'dictado'),
+], 1, { acceptsInput: false });
+
+mkdirSync('shortcuts/out', { recursive: true });
+writeFileSync('shortcuts/out/Step Up SMS.shortcut', document(sms));
+writeFileSync('shortcuts/out/Step Up Dictado.shortcut', document(dictation));
+console.log(`Listo (ingest: ${INGEST_URL}):\n  shortcuts/out/Step Up SMS.shortcut\n  shortcuts/out/Step Up Dictado.shortcut`);
+
+// On a Mac, sign both (iOS only imports signed files) and open them, so the
+// only thing left is Add Shortcut → Share → Copy iCloud Link.
+if (process.platform === 'darwin') {
+  mkdirSync('shortcuts/out/signed', { recursive: true });
+  for (const name of ['Step Up SMS', 'Step Up Dictado']) {
+    const signed = `shortcuts/out/signed/${name}.shortcut`;
+    execFileSync('shortcuts', ['sign', '--mode', 'anyone', '-i', `shortcuts/out/${name}.shortcut`, '-o', signed], { stdio: 'inherit' });
+    execFileSync('open', [signed]);
+  }
+  console.log('Firmados y abiertos en Atajos: dale "Agregar atajo" a cada uno, luego Compartir → Copiar enlace de iCloud.');
+}
