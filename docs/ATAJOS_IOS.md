@@ -202,7 +202,8 @@ yet: Safari → **Share** → **Add to Home Screen**.
 dictation and SMS Shortcuts:
 
 1. **Install** creates a key for that Shortcut and copies it.
-2. **Open in Shortcuts** opens the shared iCloud link; **Add Shortcut**
+2. **Open in Shortcuts** opens the signed Shortcut the app serves
+   (`public/atajos`); **Add Shortcut**
    asks for the key (an *import question*) and you paste it. The dictation
    Shortcut is ready right there.
 3. For the SMS one, the app then asks which bank sends your SMS and shows
@@ -216,15 +217,15 @@ card still revokes all of them.
 
 What iOS doesn't allow, and why one step stays manual:
 
-- **iCloud links** are the same for everybody, so they can't carry a
-  key: the key goes in on import.
+- **A shared Shortcut** is the same file for everybody, so it can't
+  carry a key: the key goes in on import.
 - **Signed `.shortcut` files** per user would need `shortcuts sign`,
   which only runs on a Mac.
 - **Personal automations** (the SMS trigger) **can't be shared or
   imported**. It's an Apple decision, so the app walks you through it.
 
 The links live in `src/features/settings/InstallShortcuts.tsx`
-(`SHORTCUT_LINKS`); while they're empty, the install rows don't show.
+(`SHORTCUT_LINKS`). The Shortcut is named after its file.
 
 ### Building the shared Shortcuts (maintainer)
 
@@ -242,8 +243,9 @@ shortcuts sign --mode anyone -i "Step Up SMS.shortcut" -o "signed/Step Up SMS.sh
 shortcuts sign --mode anyone -i "Step Up Dictado.shortcut" -o "signed/Step Up Dictado.shortcut"
 ```
 
-Open each signed file, **Add Shortcut**, then Share → **Copy iCloud
-Link**, and put the links in `SHORTCUT_LINKS`.
+Copy the two signed files to `public/atajos/` with those names. On macOS
+the import dialog may keep asking the question; the files are still
+fine, so test the install on an iPhone.
 
 ---
 

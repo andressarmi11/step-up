@@ -12,12 +12,12 @@ when released, moves to its version with the date.
 
 ### Added
 - Ajustes > Atajos de iOS > Instalar con un toque: the dictation and bank
-  SMS Shortcuts install from a shared link. The app creates a key for that
+  SMS Shortcuts install from signed files the app serves
+  (`public/atajos`). The app creates a key for that
   Shortcut and copies it; Atajos asks for it when adding the Shortcut, so
   nothing else needs typing. For SMS, the user picks their bank and the app
   shows the automation steps with that bank's word (not any "$", which ads
-  carry too) and Run Immediately. The rows show once the iCloud links are
-  set in `InstallShortcuts.tsx`.
+  carry too) and Run Immediately.
 - One key per installed Shortcut: installing one no longer invalidates the
   other. "Generar una clave nueva" still revokes all of them.
 
