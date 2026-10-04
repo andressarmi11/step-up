@@ -232,7 +232,8 @@ The links live in `src/features/settings/InstallShortcuts.tsx`
 git) with the same actions as the hand-built ones: the key in a Text
 action with an import question, the text URL-encoded, and a GET to
 `ingest?origen=…&token=…&texto=…`. iOS only imports signed files, and
-signing only runs on a Mac:
+signing only runs on a Mac. There, `npm run shortcuts` builds, signs and
+opens both. By hand:
 
 ```
 node scripts/build-shortcuts.mjs

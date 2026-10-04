@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "typecheck:e2e": "tsc --noEmit -p tsconfig.e2e.json",
     "preview:iphone": "node scripts/iphone-preview.mjs",
-    "build:push-text": "node scripts/build-push-text.mjs"
+    "build:push-text": "node scripts/build-push-text.mjs",
+    "shortcuts": "node scripts/build-shortcuts.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",

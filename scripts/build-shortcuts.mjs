@@ -9,7 +9,9 @@
  * Neither carries a key: an import question asks for it when the Shortcut
  * is added, and the app has just copied it to the clipboard.
  *
- * iOS only imports signed files, and signing only runs on a Mac:
+ * iOS only imports signed files, and signing only runs on a Mac. On a Mac,
+ * `npm run shortcuts` builds, signs and opens both; elsewhere it only builds,
+ * and these are the signing steps:
  *
  *   node scripts/build-shortcuts.mjs            # reads VITE_SUPABASE_URL from .env / .env.local
  *   cd shortcuts/out
@@ -21,6 +23,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 
 function envValue(name) {
   if (process.env[name]) return process.env[name];
@@ -157,3 +160,15 @@ mkdirSync('shortcuts/out', { recursive: true });
 writeFileSync('shortcuts/out/Step Up SMS.shortcut', document(sms));
 writeFileSync('shortcuts/out/Step Up Dictado.shortcut', document(dictation));
 console.log(`Listo (ingest: ${INGEST_URL}):\n  shortcuts/out/Step Up SMS.shortcut\n  shortcuts/out/Step Up Dictado.shortcut`);
+
+// On a Mac, sign both (iOS only imports signed files) and open them, so the
+// only thing left is Add Shortcut → Share → Copy iCloud Link.
+if (process.platform === 'darwin') {
+  mkdirSync('shortcuts/out/signed', { recursive: true });
+  for (const name of ['Step Up SMS', 'Step Up Dictado']) {
+    const signed = `shortcuts/out/signed/${name}.shortcut`;
+    execFileSync('shortcuts', ['sign', '--mode', 'anyone', '-i', `shortcuts/out/${name}.shortcut`, '-o', signed], { stdio: 'inherit' });
+    execFileSync('open', [signed]);
+  }
+  console.log('Firmados y abiertos en Atajos: dale "Agregar atajo" a cada uno, luego Compartir → Copiar enlace de iCloud.');
+}
