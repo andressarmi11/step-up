@@ -17,10 +17,27 @@ export type ShortcutKind = 'dictado' | 'sms';
  * so the file is the same for everybody, and its name is the Shortcut's
  * name. The env vars let the e2e build point them elsewhere.
  */
-const SHORTCUT_LINKS: Record<ShortcutKind, string> = {
+const SHORTCUT_FILES: Record<ShortcutKind, string> = {
   dictado: (import.meta.env.VITE_SHORTCUT_DICTATION_URL as string | undefined) || `${import.meta.env.BASE_URL}atajos/Step%20Up%20Dictado.shortcut`,
   sms: (import.meta.env.VITE_SHORTCUT_SMS_URL as string | undefined) || `${import.meta.env.BASE_URL}atajos/Step%20Up%20SMS.shortcut`,
 };
+
+const SHORTCUT_NAMES: Record<ShortcutKind, string> = { dictado: 'Step Up Dictado', sms: 'Step Up SMS' };
+
+/** The file's full address: Atajos downloads it itself, from outside the app. */
+function fileUrl(kind: ShortcutKind): string {
+  return new URL(SHORTCUT_FILES[kind], window.location.origin).href;
+}
+
+/**
+ * Opens Atajos straight on the import screen: it downloads the signed file
+ * itself. A plain link to the file stayed inside the installed app, where
+ * the service worker answered with the app (404 in the router), and
+ * Safari would ask to download it first anyway.
+ */
+function importUrl(kind: ShortcutKind): string {
+  return `shortcuts://import-shortcut?url=${encodeURIComponent(fileUrl(kind))}&name=${encodeURIComponent(SHORTCUT_NAMES[kind])}`;
+}
 
 /** The ingest_tokens label: one key per installed Shortcut. */
 const TOKEN_LABEL: Record<ShortcutKind, string> = {
@@ -80,7 +97,7 @@ export function InstallShortcuts() {
   const [otherWord, setOtherWord] = useState('');
   const bankWord = bank === 'other' ? otherWord.trim() : SMS_BANKS.find((b) => b.id === bank)?.word ?? '';
 
-  const rows = ROWS.filter((r) => SHORTCUT_LINKS[r.kind]);
+  const rows = ROWS.filter((r) => SHORTCUT_FILES[r.kind]);
   if (!rows.length || !isSupabaseConfigured() || !session) return null;
 
   const set = (kind: ShortcutKind, s: RowState) => setState((prev) => ({ ...prev, [kind]: s }));
@@ -132,8 +149,11 @@ export function InstallShortcuts() {
                     <code style={{ display: 'block', fontSize: 11, wordBreak: 'break-all', marginBottom: 10, userSelect: 'all' }}>{s.key}</code>
                   </>
                 )}
-                <a href={SHORTCUT_LINKS[kind]} target="_blank" rel="noreferrer" style={{ ...pill, display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', minHeight: 44 }}>
+                <a href={importUrl(kind)} style={{ ...pill, display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', minHeight: 44 }}>
                   {t('shortcutInstall.open')}
+                </a>
+                <a href={fileUrl(kind)} target="_blank" rel="noreferrer" download style={{ display: 'block', textAlign: 'center', marginTop: 8, fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>
+                  {t('shortcutInstall.downloadFile')}
                 </a>
                 {kind === 'sms' && (
                   <>

@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.9.1] — 2026-10-04
+
+### Fixed
+- Atajos de iOS > Instalar > "Abrir en Atajos" showed "404 Not Found" on
+  the installed app: the service worker answered the Shortcut file with the
+  app itself. The files are now left to the network, and the button opens
+  Atajos straight on the import screen (`shortcuts://import-shortcut`),
+  which downloads the signed file itself. A small "download the file" link
+  stays as a fallback.
+
 ## [1.9.0] — 2026-10-04
 
 ### Added

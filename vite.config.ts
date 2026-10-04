@@ -120,6 +120,9 @@ export default defineConfig({
         // IndexedDB local); esto se revisa de nuevo en la Fase 13.
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         navigateFallback: '/step-up/index.html',
+        // The signed Shortcuts (public/atajos) are files, not app routes:
+        // answering them with index.html gave the router's 404.
+        navigateFallbackDenylist: [/\/atajos\//],
         // Sin esto quedan cachés de despliegues viejos apuntando a
         // archivos con hash que ya no existen: el import de Análisis
         // fallaba y la pantalla quedaba en blanco.
