@@ -81,7 +81,7 @@ export function BudgetsScreen() {
   }
 
   const budgeted = expenseCategories.filter((c) => budgetByCategory.has(c.id));
-  const summary = summarizeColumns(budgetColumns(categories, budgets, transactions, monthPrefix));
+  const summary = summarizeColumns(budgetColumns(categories, budgets, transactions));
 
   return (
     <Screen
@@ -127,7 +127,7 @@ export function BudgetsScreen() {
             <span style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'right' }}>{budgetSubtitle(t, summary)}</span>
           </div>
           <div style={{ marginTop: 12 }}><BudgetStats summary={summary} /></div>
-          <BudgetColumns categories={categories} budgets={budgets} transactions={transactions} monthPrefix={monthPrefix} />
+          <BudgetColumns categories={categories} budgets={budgets} transactions={transactions} />
         </div>
       )}
 
