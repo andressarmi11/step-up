@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { budgetColumns } from './BudgetColumns';
+import { budgetColumns, budgetMonthOf } from './BudgetColumns';
 import { budgetMonthsOf } from './periodAggregate';
 import type { Budget, Category, Transaction } from '@/domain/types';
 
@@ -16,7 +16,7 @@ function budget(month: number, amount: number): Budget {
 }
 
 describe('budgetColumns — one month or several', () => {
-  const spending = [tx('2026-07-05', 100), tx('2026-08-05', 200), tx('2026-09-05', 300)];
+  const spending = [tx('2026-07-15', 100), tx('2026-08-15', 200), tx('2026-09-15', 300)];
 
   it('one month: its budget against that month only', () => {
     const [col] = budgetColumns([food], [budget(9, 600)], spending);
@@ -31,6 +31,34 @@ describe('budgetColumns — one month or several', () => {
   it('a month without a budget brings no spending', () => {
     const [col] = budgetColumns([food], [budget(9, 600)], spending);
     expect(col!.spent).toBe(300);
+  });
+});
+
+describe('spending counts in its pay-cycle month, like Análisis shows it', () => {
+  // Root's report: paid on the 10th, a saving on 3 October is September's
+  // money ("Septiembre" = 10 Sep – 9 Oct). By the calendar it went to
+  // October, and the quarter Jul–Sep showed Ahorro $0.
+  it('paid on the 10th, 3 October counts in September', () => {
+    expect(budgetMonthOf(tx('2026-10-03', 1), [10])).toBe('2026-09');
+    const [col] = budgetColumns([food], [budget(9, 3000)], [tx('2026-10-03', 175)], [10]);
+    expect(col!.spent).toBe(175);
+  });
+
+  it('paid on the 30th, 3 October is "Octubre"', () => {
+    expect(budgetMonthOf(tx('2026-10-03', 1), [30])).toBe('2026-10');
+    expect(budgetMonthOf(tx('2026-09-29', 1), [30])).toBe('2026-09');
+  });
+
+  it('paid on the 1st, the calendar month', () => {
+    expect(budgetMonthOf(tx('2026-10-03', 1), [1])).toBe('2026-10');
+  });
+
+  it('a quarter never shows less than the month inside it', () => {
+    const budgets = [budget(7, 1000), budget(8, 1000), budget(9, 1000)];
+    const spending = [tx('2026-10-03', 175)];
+    const month = budgetColumns([food], [budget(9, 1000)], spending, [10])[0]!;
+    const quarter = budgetColumns([food], budgets, spending, [10])[0]!;
+    expect(quarter.spent).toBeGreaterThanOrEqual(month.spent);
   });
 });
 

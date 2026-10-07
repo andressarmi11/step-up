@@ -80,15 +80,16 @@ export function AnalyticsScreen() {
   const [anchor, setAnchor] = useState(today);
   const isCurrent = containsToday(range, anchor, today, settings.payDays);
   const { from: rangeFrom, to: rangeTo } = rangeBounds(range, anchor, settings.payDays);
-  // Budgets are monthly. On the current range, this month's; paged away,
-  // the month the range starts in. ONE value feeds both the budgets and the
-  // spending they're measured against — they used to come from different
-  // months, so paging showed August's budgets against September's spend.
-  // Paged away, by the month's NAME, the one on screen: paid on the 30th,
-  // 30 Sep → 29 Oct is "Octubre", and so are its budgets (rangeFrom alone
-  // said September).
+  // Budgets are monthly, by the month's NAME, the one on screen: paid on
+  // the 10th, 10 Sep → 9 Oct is "Septiembre", and so are its budgets; paid
+  // on the 30th, 30 Sep → 29 Oct is "Octubre". ONE value feeds both the
+  // budgets and the spending they're measured against (budgetMonthOf counts
+  // spending in the same pay-cycle months). It used to be the calendar
+  // month while on today's range, so on 7 October "Septiembre" showed
+  // October's budgets, and the quarter holding September looked emptier
+  // than the month.
   const pagedYM = displayMonthOf(rangeFrom, settings.payDays);
-  const budgetMonth = isCurrent ? today.slice(0, 7) : `${pagedYM.y}-${String(pagedYM.m).padStart(2, '0')}`;
+  const budgetMonth = `${pagedYM.y}-${String(pagedYM.m).padStart(2, '0')}`;
   // A quarter or a year adds up the budgets of each of its months (by the
   // names on screen, like the month); each one is measured in its own month.
   // A pay period has none: budgets are monthly, and half of one would be a
@@ -208,7 +209,7 @@ export function AnalyticsScreen() {
     ...(spendOtherAmount > 0 ? [{ id: '__other__', name: t('analytics.others'), icon: 'other', color: 'var(--text-faint)', amount: spendOtherAmount }] : []),
   ];
 
-  const budgetCols = budgetColumns(categories, budgets, transactions);
+  const budgetCols = budgetColumns(categories, budgets, transactions, settings.payDays);
   const budgetSummary = summarizeColumns(budgetCols);
   const budgetsEmpty = range === 'mes' ? undefined : t('analytics.noBudgetsRange');
 
@@ -276,6 +277,7 @@ export function AnalyticsScreen() {
           categories={categories}
           budgets={budgets}
           transactions={transactions}
+          payDays={settings.payDays}
           emptyText={budgetsEmpty}
           bleed={16}
         />
@@ -407,7 +409,7 @@ export function AnalyticsScreen() {
                 </button>
               </div>
               {(budgetSummary.spending || budgetSummary.savings) && <div style={{ marginTop: 12 }}><BudgetStats summary={budgetSummary} size={15} /></div>}
-              <BudgetColumns categories={categories} budgets={budgets} transactions={transactions} emptyText={budgetsEmpty} width={80} />
+              <BudgetColumns categories={categories} budgets={budgets} transactions={transactions} payDays={settings.payDays} emptyText={budgetsEmpty} width={80} />
             </section>}
           </div>
         ) : (

@@ -14,6 +14,7 @@ import { useSession } from '@/features/auth/useSession';
 import { useLanguage } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
 import { fill } from '@/lib/dateLabels';
+import { displayMonthOf } from '@/domain/period/display';
 import { todayISO } from '@/lib/todayISO';
 import type { Settings } from '@/domain/types';
 import { RowChevron, SettingsGroup, SettingsRow } from './ui';
@@ -55,7 +56,8 @@ export function SettingsScreen({ asNav = false }: {
   const { language, t } = useLanguage();
   const { session } = useSession();
   const settings = useLiveQuery(() => localRepository.getSettings(), []);
-  const [year, month] = todayISO().split('-').map(Number) as [number, number];
+  // This month's budgets, by the pay-cycle month's name like the Budgets screen.
+  const { y: year, m: month } = displayMonthOf(todayISO(), settings?.payDays);
   const counts = useLiveQuery(async () => ({
     categories: (await db.categories.toArray()).filter((c) => !c.isArchived).length,
     methods: await db.paymentMethods.count(),

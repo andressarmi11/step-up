@@ -6,6 +6,7 @@ import { useActivePlan, type PlanDraft } from '@/data/local/savingsPlans';
 import { isSavingsCategory } from '@/domain/budget/kind';
 import { addDays, parseISO, shiftMonth, toISO } from '@/domain/dates';
 import { calculatePeriod } from '@/domain/period/period';
+import { displayMonthOf } from '@/domain/period/display';
 import { buildPlan, roundingUnit } from '@/domain/savings/plan';
 import { goalEndDate, planEndDate } from '@/domain/savings/progress';
 import type { SavingsIntensity, SavingsPlanMode, SavingsPlanUnit } from '@/domain/types';
@@ -22,8 +23,14 @@ export const START_MAX_OFFSET = 14;
 /** Salud comes as "No tocar" by default (PRESUPUESTOS-Y-AHORRO.md). */
 const DEFAULT_LOCKED = ['cat-salud'];
 
-function firstOfMonth(today: string, offset: number): string {
-  const { y, m } = parseISO(today);
+/**
+ * The 1st of the month `offset` months from today's, by the pay-cycle
+ * month's NAME (the one Presupuestos and Análisis open on): paid on the
+ * 10th, on 7 October "this month" is September, so the plan's budgets land
+ * where those screens look.
+ */
+function firstOfMonth(today: string, offset: number, payDays: number[]): string {
+  const { y, m } = displayMonthOf(today, payDays);
   const s = shiftMonth(y, m, offset);
   return toISO({ y: s.y, m: s.m, d: 1 });
 }
@@ -86,9 +93,9 @@ export function usePlanDraft() {
   const nextPeriodStart = toISO(addDays(parseISO(calculatePeriod(today, settings.payDays).end), 1));
   const startDate = start === 'keep' && keptStart ? keptStart
     : start === 'period' ? nextPeriodStart
-    : start === 'next' ? firstOfMonth(today, 1)
-    : start === 'other' ? firstOfMonth(today, startOffset)
-    : firstOfMonth(today, 0);
+    : start === 'next' ? firstOfMonth(today, 1, settings.payDays)
+    : start === 'other' ? firstOfMonth(today, startOffset, settings.payDays)
+    : firstOfMonth(today, 0, settings.payDays);
   const byGoal = mode === 'goal' && untilGoal;
   const endDate = byGoal
     ? goalEndDate(startDate, Math.max(1, plan.goalMonths ?? 1))

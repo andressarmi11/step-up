@@ -8,6 +8,19 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.10.1] — 2026-10-07
+
+### Fixed
+- Análisis > Presupuestos, paid on the 10th: on 7 October "Septiembre"
+  (10 Sep – 9 Oct) showed October's budgets, and the quarter Jul – Sep said
+  Ahorro $0 although September had savings. Budgets now follow the pay-cycle
+  month on screen, and spending counts in the pay-cycle month it belongs to
+  (a saving on 3 October is September's), so a quarter never shows less
+  than the month inside it. Same in Inicio (desktop).
+- Ajustes > Presupuestos opens on that same month and measures spending the
+  same way, and "Ayúdame a ahorrar" starts "this month" there too, so a
+  budget set there is the one Análisis shows.
+
 ## [1.10.0] — 2026-10-07
 
 ### Added

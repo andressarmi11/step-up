@@ -15,6 +15,10 @@ test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test('build a goal plan, see its budgets, then delete it and get the old ones back', async ({ page }) => {
+    // Mid-month: Presupuestos opens on the pay-cycle month, and on the 1st–9th
+    // (paid on the 10th and 25th) that's still last month, which the seed fills.
+    const now = new Date();
+    await page.clock.setFixedTime(new Date(now.getFullYear(), now.getMonth(), 20, 12));
     await page.goto('ajustes/presupuestos');
     await seedThreeMonths(page);
     // A budget the user already had: the plan must put it back on delete.

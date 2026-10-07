@@ -15,7 +15,8 @@ import type { YearMonth } from '@/domain/budget/months';
 import { fill } from '@/lib/dateLabels';
 import { shiftMonthISO } from '@/features/calendar/calendarGrid';
 import { db } from '@/data/db';
-import { localRepository } from '@/data/local/localRepository';
+import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
+import { displayMonthOf } from '@/domain/period/display';
 import { formatMoney } from '@/domain/money/format';
 import { calculateBudgetStatus } from '@/domain/budget/status';
 import { calculateSpendByCategory } from '@/domain/totals/byCategory';
@@ -23,7 +24,7 @@ import type { Category } from '@/domain/types';
 import { todayISO } from '@/lib/todayISO';
 import { BudgetAmountSheet } from './BudgetAmountSheet';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
-import { BudgetColumns, budgetColumns, summarizeColumns } from '@/features/analytics/BudgetColumns';
+import { BudgetColumns, budgetColumns, budgetMonthOf, summarizeColumns } from '@/features/analytics/BudgetColumns';
 import { shortAmount } from '@/features/analytics/shortAmount';
 import { SettingsGroup, Stepper, card, useSettingsBack } from '@/features/settings/ui';
 
@@ -39,10 +40,16 @@ export function BudgetsScreen() {
   const navigate = useNavigate();
   const activePlan = useActivePlan();
   const today = todayISO();
-  const [nowYear, nowMonth] = today.split('-').map(Number) as [number, number];
-  // Budgets are per category AND month, so the screen browses months.
-  const [view, setView] = useState({ year: nowYear, month: nowMonth });
-  const { year, month } = view;
+  const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  // Budgets are per category AND month, so the screen browses months. The
+  // month is the pay-cycle one, by the name Inicio and Análisis give it:
+  // paid on the 10th, on 7 October it's still "Septiembre" (10 Sep – 9 Oct),
+  // and spending counts where Análisis counts it.
+  const { y: nowYear, m: nowMonth } = displayMonthOf(today, settings.payDays);
+  // null = follow "today" (settings load after the first render).
+  const [chosen, setChosen] = useState<YearMonth | null>(null);
+  const { year, month } = chosen ?? { year: nowYear, month: nowMonth };
+  const setView = (f: (v: YearMonth) => YearMonth) => setChosen(f({ year, month }));
   const inCurrentMonth = year === nowYear && month === nowMonth;
 
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
@@ -53,8 +60,8 @@ export function BudgetsScreen() {
 
   const monthPrefix = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}`;
   const monthTransactions = useMemo(
-    () => transactions.filter((t) => t.date.startsWith(monthPrefix)),
-    [transactions, monthPrefix],
+    () => transactions.filter((t) => budgetMonthOf(t, settings.payDays) === monthPrefix),
+    [transactions, monthPrefix, settings.payDays],
   );
 
   const spendByCategory = useMemo(() => {
@@ -81,7 +88,7 @@ export function BudgetsScreen() {
   }
 
   const budgeted = expenseCategories.filter((c) => budgetByCategory.has(c.id));
-  const summary = summarizeColumns(budgetColumns(categories, budgets, transactions));
+  const summary = summarizeColumns(budgetColumns(categories, budgets, transactions, settings.payDays));
 
   return (
     <Screen
@@ -102,7 +109,7 @@ export function BudgetsScreen() {
           todayIsAhead={year * 12 + month < nowYear * 12 + nowMonth}
           onPrev={() => setView((v) => shiftMonthISO(v.year, v.month, -1))}
           onNext={() => setView((v) => shiftMonthISO(v.year, v.month, 1))}
-          onToday={inCurrentMonth ? undefined : () => setView({ year: nowYear, month: nowMonth })}
+          onToday={inCurrentMonth ? undefined : () => setChosen(null)}
         />
       )}
     >
@@ -127,7 +134,7 @@ export function BudgetsScreen() {
             <span style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'right' }}>{budgetSubtitle(t, summary)}</span>
           </div>
           <div style={{ marginTop: 12 }}><BudgetStats summary={summary} /></div>
-          <BudgetColumns categories={categories} budgets={budgets} transactions={transactions} />
+          <BudgetColumns categories={categories} budgets={budgets} transactions={transactions} payDays={settings.payDays} />
         </div>
       )}
 
