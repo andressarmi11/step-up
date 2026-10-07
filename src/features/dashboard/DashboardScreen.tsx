@@ -90,8 +90,7 @@ export function DashboardScreen() {
     () => (desktop ? localRepository.listBudgets(shownYear, shownMonth) : Promise.resolve([])),
     [desktop, shownYear, shownMonth],
   ) ?? EMPTY;
-  const monthPrefix = `${shownYear}-${String(shownMonth).padStart(2, '0')}`;
-  const budgetSummary = summarizeColumns(budgetColumns(categories, budgets, transactions, monthPrefix));
+  const budgetSummary = summarizeColumns(budgetColumns(categories, budgets, transactions));
   const hasTransactions = transactions.length > 0;
   useEffect(() => {
     if (!desktop) return;
@@ -525,7 +524,6 @@ export function DashboardScreen() {
                 categories={categories}
                 budgets={budgets}
                 transactions={transactions}
-                monthPrefix={monthPrefix}
                 width={76}
                 bleed={18}
               />

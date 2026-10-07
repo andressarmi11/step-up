@@ -33,26 +33,40 @@ export function summarizeColumns(columns: BudgetColumn[]): BudgetSummary {
   return summarizeBudgets(columns);
 }
 
-/** Only categories WITH a budget, biggest limit first. */
+/**
+ * Only categories WITH a budget, biggest limit first.
+ *
+ * Each budget is measured against what was recorded in ITS OWN month, so
+ * the same function serves one month or several (a quarter, a year in
+ * Análisis): a category's months add up, limits with limits and spending
+ * with spending. A month the category had no budget in counts for
+ * nothing, so three months of spending never stand against one month's
+ * limit.
+ */
 export function budgetColumns(
-  categories: Category[], budgets: Budget[], transactions: Transaction[], monthPrefix: string,
+  categories: Category[], budgets: Budget[], transactions: Transaction[],
 ): BudgetColumn[] {
   const byCategory = new Map(categories.map((c) => [c.id, c]));
-  const spentByCategory = new Map<string, number>();
+  const monthOf = (y: number, m: number) => `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}`;
+  const spentByCategoryMonth = new Map<string, number>();
   for (const tx of transactions) {
-    if (tx.type !== 'expense' || tx.status === 'cancelled') continue;
-    if (!tx.categoryId || !tx.date.startsWith(monthPrefix)) continue;
-    spentByCategory.set(tx.categoryId, (spentByCategory.get(tx.categoryId) ?? 0) + tx.amount);
+    if (tx.type !== 'expense' || tx.status === 'cancelled' || !tx.categoryId) continue;
+    const key = `${tx.categoryId}|${tx.date.slice(0, 7)}`;
+    spentByCategoryMonth.set(key, (spentByCategoryMonth.get(key) ?? 0) + tx.amount);
   }
-  return budgets
-    .filter((b) => b.amount > 0 && byCategory.has(b.categoryId))
-    .map((b) => {
-      const spent = spentByCategory.get(b.categoryId) ?? 0;
-      return {
-        category: byCategory.get(b.categoryId)!, kind: budgetKind(b), spent, limit: b.amount,
-        pct: Math.round((spent / b.amount) * 100),
-      };
-    })
+  const columns = new Map<string, BudgetColumn>();
+  for (const b of budgets) {
+    if (b.amount <= 0 || !byCategory.has(b.categoryId)) continue;
+    const kind = budgetKind(b);
+    const key = `${b.categoryId}|${kind}`;
+    const spent = spentByCategoryMonth.get(`${b.categoryId}|${monthOf(b.year, b.month)}`) ?? 0;
+    const column = columns.get(key) ?? { category: byCategory.get(b.categoryId)!, kind, spent: 0, limit: 0, pct: 0 };
+    column.spent += spent;
+    column.limit += b.amount;
+    columns.set(key, column);
+  }
+  return [...columns.values()]
+    .map((c) => ({ ...c, pct: Math.round((c.spent / c.limit) * 100) }))
     .sort((a, b) => b.limit - a.limit);
 }
 
@@ -70,12 +84,13 @@ export function budgetColumns(
  * and heights side by side compare at a glance. Tapping a column goes to
  * the Budgets screen, where they're set.
  */
-export function BudgetColumns({ categories, budgets, transactions, monthPrefix, width = 84, bleed = 0 }: {
+export function BudgetColumns({ categories, budgets, transactions, emptyText, width = 84, bleed = 0 }: {
   categories: Category[];
+  /** The month's budgets, or several months' (each is measured in its own month). */
   budgets: Budget[];
   transactions: Transaction[];
-  /** 'YYYY-MM' of the month being looked at. */
-  monthPrefix: string;
+  /** What to say with no budgets; "this month" by default. */
+  emptyText?: string;
   /** Column width: 84 on Budgets, 76–80 inside the cards. */
   width?: number;
   /** The card's side padding, so the row scrolls edge to edge. */
@@ -83,7 +98,7 @@ export function BudgetColumns({ categories, budgets, transactions, monthPrefix, 
 }) {
   const t = useT();
   const navigate = useNavigate();
-  const columns = budgetColumns(categories, budgets, transactions, monthPrefix);
+  const columns = budgetColumns(categories, budgets, transactions);
 
   if (columns.length === 0) {
     return (
@@ -94,7 +109,7 @@ export function BudgetColumns({ categories, budgets, transactions, monthPrefix, 
         }}
       >
         <p style={{ flex: 1, margin: 0, fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>
-          {t('analytics.noBudgetsShort')}
+          {emptyText ?? t('analytics.noBudgetsShort')}
         </p>
         <button
           type="button"

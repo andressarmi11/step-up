@@ -40,6 +40,9 @@ export function shortDay(iso: string): string {
 export function shortRange(start: string, end: string): string {
   const s = formatShortDate(start);
   const e = formatShortDate(end);
-  if (LANGUAGE === 'en') return s.month === e.month ? `${s.month} ${s.day} – ${e.day}` : `${s.month} ${s.day} – ${e.month} ${e.day}`;
-  return s.month === e.month ? `${s.day} – ${e.day} ${s.month}` : `${s.day} ${s.month} – ${e.day} ${e.month}`;
+  // Same month AND year: a year that starts on the 10th ends on 9 January
+  // of the next one, and "10 – 9 Ene" read as a backwards range.
+  const sameMonth = s.month === e.month && start.slice(0, 4) === end.slice(0, 4);
+  if (LANGUAGE === 'en') return sameMonth ? `${s.month} ${s.day} – ${e.day}` : `${s.month} ${s.day} – ${e.month} ${e.day}`;
+  return sameMonth ? `${s.day} – ${e.day} ${s.month}` : `${s.day} ${s.month} – ${e.day} ${e.month}`;
 }

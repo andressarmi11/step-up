@@ -39,7 +39,10 @@ base('the initial setup asks for name, currency, pay periods and categories', as
   await expect(page.getByRole('heading', { name: 'Hola, Andrés' })).toBeVisible();
   await page.getByRole('button', { name: 'Cargar datos de ejemplo' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Te queda en');
-  await expect(page.getByText('$2,', { exact: false }).first()).toBeVisible();
+  // Dollars, written with a comma for thousands ("$593,000"), not pesos'
+  // dot. Any amount: the sample is dated around today, so which ones show
+  // changes with the date (a fixed "$2," broke on 7 Oct 2026).
+  await expect(page.getByText(/\$\s?\d{1,3}(,\d{3})+/).first()).toBeVisible();
 
   // The chosen pay period wins (Home names only today's period now, so the
   // list is where both show), and the removed category is nowhere to be seen.

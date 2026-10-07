@@ -25,7 +25,7 @@ import { formatMoney } from '@/domain/money/format';
 import { calculateFixedVsVariable } from '@/domain/analytics/series';
 import { calculateSpendByCategory } from '@/domain/totals/byCategory';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
-import { filterByRange, rangeBounds, shiftAnchor, containsToday, type Range } from './periodAggregate';
+import { budgetMonthsOf, filterByRange, rangeBounds, shiftAnchor, containsToday, type Range } from './periodAggregate';
 import type { Transaction, Category } from '@/domain/types';
 import { todayISO } from '@/lib/todayISO';
 import { BudgetColumns, budgetColumns, summarizeColumns } from './BudgetColumns';
@@ -89,9 +89,18 @@ export function AnalyticsScreen() {
   // said September).
   const pagedYM = displayMonthOf(rangeFrom, settings.payDays);
   const budgetMonth = isCurrent ? today.slice(0, 7) : `${pagedYM.y}-${String(pagedYM.m).padStart(2, '0')}`;
+  // A quarter or a year adds up the budgets of each of its months (by the
+  // names on screen, like the month); each one is measured in its own month.
+  // A pay period has none: budgets are monthly, and half of one would be a
+  // made-up number.
+  const budgetMonths = budgetMonthsOf(range, anchor, budgetMonth, settings.payDays);
+  const budgetMonthsKey = budgetMonths.join(',');
+  const showBudgets = budgetMonths.length > 0;
   const budgets = useLiveQuery(
-    () => localRepository.listBudgets(Number(budgetMonth.slice(0, 4)), Number(budgetMonth.slice(5, 7))),
-    [budgetMonth],
+    async () => (await Promise.all(
+      budgetMonthsKey.split(',').filter(Boolean).map((ym) => localRepository.listBudgets(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)))),
+    )).flat(),
+    [budgetMonthsKey],
   ) ?? EMPTY;
   const rangedTransactions = useMemo(
     () => filterByRange(transactions, range, anchor, settings.payDays),
@@ -199,8 +208,9 @@ export function AnalyticsScreen() {
     ...(spendOtherAmount > 0 ? [{ id: '__other__', name: t('analytics.others'), icon: 'other', color: 'var(--text-faint)', amount: spendOtherAmount }] : []),
   ];
 
-  const budgetCols = budgetColumns(categories, budgets, transactions, budgetMonth);
+  const budgetCols = budgetColumns(categories, budgets, transactions);
   const budgetSummary = summarizeColumns(budgetCols);
+  const budgetsEmpty = range === 'mes' ? undefined : t('analytics.noBudgetsRange');
 
   const methods = [
     { key: 'debit', label: t('analytics.debit'), value: byMethod.debit, color: 'var(--q10)' },
@@ -266,7 +276,7 @@ export function AnalyticsScreen() {
           categories={categories}
           budgets={budgets}
           transactions={transactions}
-          monthPrefix={budgetMonth}
+          emptyText={budgetsEmpty}
           bleed={16}
         />
         {budgetCols.length > 0 && (
@@ -383,9 +393,9 @@ export function AnalyticsScreen() {
 
         {desktop ? (
           // Prototype 3a: the plan beside the budgets, above the other cards.
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.25fr) minmax(0,1fr)', gap: 20, marginBottom: 20, alignItems: 'start' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: showBudgets ? 'minmax(0,1.25fr) minmax(0,1fr)' : 'minmax(0,1fr)', gap: 20, marginBottom: 20, alignItems: 'start' }}>
             <PlanCard range={range} from={rangeFrom} to={rangeTo} desktop />
-            <section aria-label={t('budgets.title')} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, padding: 22 }}>
+            {showBudgets && <section aria-label={t('budgets.title')} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, padding: 22 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                 <h2 style={{ margin: 0, fontWeight: 700, fontSize: 17 }}>{t('budgets.title')}</h2>
                 <button
@@ -397,8 +407,8 @@ export function AnalyticsScreen() {
                 </button>
               </div>
               {(budgetSummary.spending || budgetSummary.savings) && <div style={{ marginTop: 12 }}><BudgetStats summary={budgetSummary} size={15} /></div>}
-              <BudgetColumns categories={categories} budgets={budgets} transactions={transactions} monthPrefix={budgetMonth} width={80} />
-            </section>
+              <BudgetColumns categories={categories} budgets={budgets} transactions={transactions} emptyText={budgetsEmpty} width={80} />
+            </section>}
           </div>
         ) : (
           <PlanCard range={range} from={rangeFrom} to={rangeTo} />
@@ -407,7 +417,7 @@ export function AnalyticsScreen() {
         <div className="analytics-grid">
         {layout.order
           // On desktop the budgets sit beside the plan, above.
-          .filter((id) => !layout.hiddenIds.includes(id) && !(desktop && id === 'budgets'))
+          .filter((id) => !layout.hiddenIds.includes(id) && !(id === 'budgets' && (desktop || !showBudgets)))
           .map((id) => (
             <ChartCard
               key={id}

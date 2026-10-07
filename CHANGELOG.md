@@ -8,6 +8,19 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.10.0] — 2026-10-07
+
+### Added
+- Análisis > Presupuestos follows the range: Trimestre and Año add up the
+  budgets of each of their months, each measured against what was spent in
+  its own month (a month with no budget for a category doesn't count its
+  spending). Under Quincena the card is hidden, since budgets are monthly.
+
+### Fixed
+- Análisis > Año, paid on the 10th: the range under the title read
+  "10 – 9 Ene"; it now reads "10 Ene – 9 Ene 2027". Any range ending in the
+  next year names that year.
+
 ## [1.9.2] — 2026-10-04
 
 ### Fixed

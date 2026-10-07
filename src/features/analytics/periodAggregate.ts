@@ -124,6 +124,20 @@ export function rangeMonths(range: Exclude<Range, 'quincena'>, today: string, pa
 }
 
 /**
+ * The budget months ('YYYY-MM') a range shows: none for a pay period
+ * (budgets are monthly), `month` for a month (the one Análisis already
+ * picked), and every month of a quarter or a year, by the names on screen.
+ */
+export function budgetMonthsOf(range: Range, anchor: string, month: string, payDays: PayDays = DEFAULT_PAY_DAYS): string[] {
+  if (range === 'quincena') return [];
+  if (range === 'mes') return [month];
+  const { first, last } = rangeMonths(range, anchor, payDays);
+  const months: string[] = [];
+  for (let m = first.m; m <= last.m; m++) months.push(`${first.y}-${String(m).padStart(2, '0')}`);
+  return months;
+}
+
+/**
  * Inclusive [from, to] bounds of the range that contains `today`.
  *
  * Every range is built from the user's pay days, like Inicio and

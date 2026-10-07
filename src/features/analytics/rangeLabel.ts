@@ -91,5 +91,6 @@ export function rangeDays(range: Range, today: string, payDays: number[]): strin
   const { from, to } = rangeBounds(range, today, payDays);
   const end = parseISO(to);
   if (from.endsWith('-01') && end.d === daysInMonth(end.y, end.m)) return '';
-  return shortRange(from, to);
+  // Ending in the next year, say which: "10 Ene – 9 Ene 2027".
+  return from.slice(0, 4) === to.slice(0, 4) ? shortRange(from, to) : `${shortRange(from, to)} ${end.y}`;
 }
