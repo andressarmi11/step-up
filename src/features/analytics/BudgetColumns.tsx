@@ -7,6 +7,9 @@ import { budgetKind, summarizeBudgets, type BudgetSummary } from '@/domain/budge
 import type { Budget, BudgetKind, Category, Transaction } from '@/domain/types';
 import { fill } from '@/lib/dateLabels';
 import { shortAmount } from './shortAmount';
+import { DEFAULT_PAY_DAYS, type PayDays } from '@/domain/period/period';
+import { displayMonth } from '@/domain/period/display';
+import { resolveChargePeriod } from '@/domain/period/resolve';
 
 /** Column heights (redesign §9c): the dashed limit grows with the budget. */
 const MIN_H = 96;
@@ -34,9 +37,24 @@ export function summarizeColumns(columns: BudgetColumn[]): BudgetSummary {
 }
 
 /**
+ * The budget month a transaction counts in ('YYYY-MM'): the pay-cycle month
+ * of its charge period, by the name the screens show, like Inicio and
+ * Análisis. Paid on the 10th, a saving on 3 October is September's money
+ * ("Septiembre" = 10 Sep – 9 Oct), so it counts against September's
+ * budget. By its calendar date it went to October, and Análisis showed
+ * September (and the quarter holding it) with Ahorro $0.
+ */
+export function budgetMonthOf(tx: Transaction, payDays: PayDays = DEFAULT_PAY_DAYS): string {
+  const [y, m] = resolveChargePeriod(tx, payDays).split('-').map(Number) as [number, number];
+  const shown = displayMonth({ y, m }, payDays);
+  return `${String(shown.y).padStart(4, '0')}-${String(shown.m).padStart(2, '0')}`;
+}
+
+/**
  * Only categories WITH a budget, biggest limit first.
  *
- * Each budget is measured against what was recorded in ITS OWN month, so
+ * Each budget is measured against what was spent in ITS OWN month (by pay
+ * cycle with `payDays`, see budgetMonthOf; else by calendar date), so
  * the same function serves one month or several (a quarter, a year in
  * Análisis): a category's months add up, limits with limits and spending
  * with spending. A month the category had no budget in counts for
@@ -44,14 +62,15 @@ export function summarizeColumns(columns: BudgetColumn[]): BudgetSummary {
  * limit.
  */
 export function budgetColumns(
-  categories: Category[], budgets: Budget[], transactions: Transaction[],
+  categories: Category[], budgets: Budget[], transactions: Transaction[], payDays?: PayDays,
 ): BudgetColumn[] {
   const byCategory = new Map(categories.map((c) => [c.id, c]));
   const monthOf = (y: number, m: number) => `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}`;
   const spentByCategoryMonth = new Map<string, number>();
   for (const tx of transactions) {
     if (tx.type !== 'expense' || tx.status === 'cancelled' || !tx.categoryId) continue;
-    const key = `${tx.categoryId}|${tx.date.slice(0, 7)}`;
+    const month = payDays ? budgetMonthOf(tx, payDays) : tx.date.slice(0, 7);
+    const key = `${tx.categoryId}|${month}`;
     spentByCategoryMonth.set(key, (spentByCategoryMonth.get(key) ?? 0) + tx.amount);
   }
   const columns = new Map<string, BudgetColumn>();
@@ -84,11 +103,17 @@ export function budgetColumns(
  * and heights side by side compare at a glance. Tapping a column goes to
  * the Budgets screen, where they're set.
  */
-export function BudgetColumns({ categories, budgets, transactions, emptyText, width = 84, bleed = 0 }: {
+export function BudgetColumns({ categories, budgets, transactions, payDays, emptyText, width = 84, bleed = 0 }: {
   categories: Category[];
   /** The month's budgets, or several months' (each is measured in its own month). */
   budgets: Budget[];
   transactions: Transaction[];
+  /**
+   * The user's pay days: spending counts in its pay-cycle month, like the
+   * month Inicio and Análisis show. Without them, its calendar month (the
+   * Budgets screen, which browses calendar months like the savings plan).
+   */
+  payDays?: PayDays;
   /** What to say with no budgets; "this month" by default. */
   emptyText?: string;
   /** Column width: 84 on Budgets, 76–80 inside the cards. */
@@ -98,7 +123,7 @@ export function BudgetColumns({ categories, budgets, transactions, emptyText, wi
 }) {
   const t = useT();
   const navigate = useNavigate();
-  const columns = budgetColumns(categories, budgets, transactions);
+  const columns = budgetColumns(categories, budgets, transactions, payDays);
 
   if (columns.length === 0) {
     return (

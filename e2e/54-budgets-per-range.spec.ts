@@ -70,3 +70,36 @@ test('paid on the 10th, the year reads 10 Ene – 9 Ene 2027', async ({ page }) 
   await page.getByRole('button', { name: 'Año', exact: true }).click();
   await expect(page.getByTestId('range-days')).toHaveText('10 Ene – 9 Ene 2027');
 });
+
+test('paid on the 10th, a saving on 3 October is September\'s, in the month and the quarter', async ({ page }) => {
+  // Root's report (1.10.0): on 7 October, "Septiembre" showed Ahorro 175K
+  // but the quarter Jul – Sep said Ahorro $0. The month was using October's
+  // budgets and calendar dates; the quarter, September's.
+  await page.clock.setFixedTime(new Date('2026-10-07T12:00:00'));
+  await page.goto('');
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const open = indexedDB.open('myfinance_v1');
+    open.onsuccess = () => {
+      const tx = open.result.transaction(['settings', 'transactions', 'budgets'], 'readwrite');
+      const now = new Date().toISOString();
+      const settings = tx.objectStore('settings');
+      const get = settings.get('singleton');
+      get.onsuccess = () => settings.put({ ...get.result, payDays: [10], updatedAt: now });
+      tx.objectStore('transactions').put({
+        id: 'ahorro-oct', type: 'expense', concept: 'Ahorro', amount: 300_000, date: '2026-10-03', categoryId: 'cat-ahorro',
+        paymentMethodId: null, status: 'paid', quincenaKey: null, createdAt: now, updatedAt: now,
+      });
+      tx.objectStore('budgets').put({ id: 'ahorro-9', categoryId: 'cat-ahorro', year: 2026, month: 9, amount: 1_000_000, kind: 'goal', updatedAt: now });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    };
+  }));
+  await page.reload();
+
+  await page.getByRole('link', { name: 'Análisis' }).click();
+  await expect(page.getByRole('heading', { name: 'Balance de Septiembre' })).toBeVisible();
+  await expect(budgetsCard(page)).toContainText('Ahorro 30%');
+  await page.getByRole('button', { name: 'Trimestre', exact: true }).click();
+  await expect(budgetsCard(page)).toContainText('Ahorro 30%');
+
+});
