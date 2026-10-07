@@ -8,6 +8,15 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.10.2] — 2026-10-07
+
+### Changed
+- Análisis > Trimestre uses calendar quarters (Jan–Mar, Apr–Jun, Jul–Sep,
+  Oct–Dec, from the 1st to the last day) whatever the pay days, so 7
+  October is already Oct – Dic. Its movements count by the day the money
+  moves (a card purchase on its payment date). Mes and Año still follow the
+  pay days.
+
 ## [1.10.1] — 2026-10-07
 
 ### Fixed

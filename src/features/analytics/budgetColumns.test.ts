@@ -71,8 +71,9 @@ describe('budgetMonthsOf — which months a range shows budgets for', () => {
     expect(budgetMonthsOf('mes', '2026-10-07', '2026-10', [10])).toEqual(['2026-10']);
   });
 
-  it('the quarter by the names on screen: paid on the 10th, 7 Oct is September', () => {
-    expect(budgetMonthsOf('trimestre', '2026-10-07', '2026-10', [10])).toEqual(['2026-07', '2026-08', '2026-09']);
+  it('the calendar quarter: on 7 October, Oct – Dec, whatever the pay days', () => {
+    expect(budgetMonthsOf('trimestre', '2026-10-07', '2026-09', [10])).toEqual(['2026-10', '2026-11', '2026-12']);
+    expect(budgetMonthsOf('trimestre', '2026-09-30', '2026-09', [10])).toEqual(['2026-07', '2026-08', '2026-09']);
   });
 
   it('the twelve months of the year', () => {

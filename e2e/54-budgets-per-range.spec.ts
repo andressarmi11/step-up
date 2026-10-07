@@ -99,7 +99,14 @@ test('paid on the 10th, a saving on 3 October is September\'s, in the month and 
   await page.getByRole('link', { name: 'Análisis' }).click();
   await expect(page.getByRole('heading', { name: 'Balance de Septiembre' })).toBeVisible();
   await expect(budgetsCard(page)).toContainText('Ahorro 30%');
-  await page.getByRole('button', { name: 'Trimestre', exact: true }).click();
-  await expect(budgetsCard(page)).toContainText('Ahorro 30%');
 
+  // Quarters are calendar ones: on 7 October it's Oct – Dic, by the date,
+  // with no days line; one back is Jul – Sep, holding September's budget.
+  await page.getByRole('button', { name: 'Trimestre', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Balance de Oct – Dic 2026' })).toBeVisible();
+  await expect(page.getByTestId('range-days')).toHaveCount(0);
+  await expect(page.getByText('Todavía no tienes presupuestos en este periodo.')).toBeVisible();
+  await page.getByRole('button', { name: 'Período anterior' }).click();
+  await expect(page.getByRole('heading', { name: 'Balance de Jul – Sep 2026' })).toBeVisible();
+  await expect(budgetsCard(page)).toContainText('Ahorro 30%');
 });

@@ -65,7 +65,8 @@ describe('paid on the 30th, the month is named like on Inicio, with its real day
   it('a year paid on the 10th ends in January of the next one, and says so', () => {
     inLanguage('es');
     expect(rangeDays('año', '2026-10-07', [10])).toBe('10 Ene – 9 Ene 2027');
-    expect(rangeDays('trimestre', '2026-10-07', [10])).toBe('10 Jul – 9 Oct');
+    // Quarters are calendar ones: no days line.
+    expect(rangeDays('trimestre', '2026-10-07', [10])).toBe('');
     inLanguage('en');
     expect(rangeDays('año', '2026-10-07', [10])).toBe('Jan 10 – Jan 9 2027');
   });

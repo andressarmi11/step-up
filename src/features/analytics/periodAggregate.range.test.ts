@@ -34,8 +34,24 @@ describe('rangeBounds — month, quarter and year follow the pay days, like Inic
     expect(rangeBounds('mes', '2026-10-04', [30])).toEqual({ from: '2026-09-30', to: '2026-10-29' });
   });
 
-  it('paid on the 30th, the quarter named Oct–Dec runs 30 Sep → 29 Dec', () => {
-    expect(rangeBounds('trimestre', '2026-10-04', [30])).toEqual({ from: '2026-09-30', to: '2026-12-29' });
+  // Except the quarter: calendar quarters by Root's choice (2026-10-07).
+  it('paid on the 30th or the 10th, the quarter is the calendar one holding the date', () => {
+    expect(rangeBounds('trimestre', '2026-10-04', [30])).toEqual({ from: '2026-10-01', to: '2026-12-31' });
+    expect(rangeBounds('trimestre', '2026-10-07', [10])).toEqual({ from: '2026-10-01', to: '2026-12-31' });
+    expect(rangeBounds('trimestre', '2026-09-30', [10, 25])).toEqual({ from: '2026-07-01', to: '2026-09-30' });
+  });
+
+  it('a calendar quarter goes by the day: 3 October is in Oct–Dec though its pay period began in September', () => {
+    const rows = [tx({ id: 'sep', date: '2026-09-20' }), tx({ id: 'oct', date: '2026-10-03' })];
+    expect(filterByRange(rows, 'trimestre', '2026-10-07', [10]).map((t) => t.id)).toEqual(['oct']);
+    expect(filterByRange(rows, 'trimestre', '2026-09-15', [10]).map((t) => t.id)).toEqual(['sep']);
+  });
+
+  it('paging quarters walks the four of the year', () => {
+    let anchor = '2026-01-15';
+    const froms: string[] = [];
+    for (let i = 0; i < 4; i++) { froms.push(rangeBounds('trimestre', anchor, [10]).from); anchor = shiftAnchor('trimestre', anchor, 1, [10]); }
+    expect(froms).toEqual(['2026-01-01', '2026-04-01', '2026-07-01', '2026-10-01']);
   });
 
   it('paid on the 30th, the year starts on December 30th of the one before', () => {
