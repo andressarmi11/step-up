@@ -21,6 +21,13 @@ when released, moves to its version with the date.
 - When what they owe you is settled by something they paid for you, that
   part shows as "Compensado con Sofía" (received, not income), so "Te
   queda" only ever loses your own share.
+## [1.13.3] — 2026-10-08
+
+### Changed
+
+- Workers Logs and Traces are on for the "step-up" Worker
+  (`observability` in `wrangler.jsonc`), so requests can be inspected in
+  the Cloudflare dashboard. The app itself is unchanged.
 
 ## [1.13.2] — 2026-10-08
 
