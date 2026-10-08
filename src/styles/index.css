@@ -210,14 +210,34 @@ body:has([role="dialog"]) .fab-add {
   .app-shell { display: grid !important; grid-template-columns: 248px minmax(0, 1fr); }
   .app-main { padding-left: 0; }
   .screen.screen-wide { max-width: 1320px; padding: 0 36px; }
+}
 
-  /* Análisis: the cards in a grid of as many 420px+ columns as fit. */
-  .analytics-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
-    gap: 16px;
-    align-items: start;
-  }
-  .analytics-grid > section { margin-bottom: 0 !important; }
-  .analytics-grid { margin-bottom: 16px; }
+/* Análisis on desktop (ANALISIS-DESKTOP.md, prototype 4a). Only
+   AnalyticsDesktopLayout uses these, and it only renders from 1100px, so
+   phone and tablet never see them. The rows follow the width the content
+   really has, not the window's: the same rules hold from a 1100px laptop
+   with the sidebar to a wide monitor. */
+.ad-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.ad-root { container: analytics / inline-size; padding-bottom: 32px; }
+.ad-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-bottom: 20px; }
+.ad-row > section, .ad-side > section, .ad-cat > section { margin-bottom: 0 !important; }
+.ad-row1 > * { min-width: 0; }
+.ad-row3 { align-items: start; }
+.ad-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+.ad-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ad-budget-stats { display: inline-flex; align-items: center; flex-wrap: wrap; column-gap: 22px; row-gap: 4px; }
+.ad-budget-stats b { color: var(--text); font-weight: 700; }
+.ad-cat { container: adcat / inline-size; min-width: 0; }
+.ad-cat-list { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ad-cat-col + .ad-cat-col > button:first-child { border-top: 1px solid var(--line) !important; }
+@container analytics (min-width: 760px) {
+  .ad-row1 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+}
+@container analytics (min-width: 940px) {
+  .ad-row3.ad-split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .ad-row3.ad-split .ad-side { grid-template-columns: minmax(0, 1fr); }
+}
+@container adcat (min-width: 600px) {
+  .ad-cat-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .ad-cat-col + .ad-cat-col > button:first-child { border-top: none !important; }
 }

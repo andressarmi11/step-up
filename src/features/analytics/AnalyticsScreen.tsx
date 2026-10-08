@@ -1,6 +1,5 @@
 import { useT } from '@/i18n/language';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
-import { IconChevronDown } from '@tabler/icons-react';
 import { Segmented } from '@/components/ui/Segmented';
 import { BigAmount } from '@/components/ui/BigAmount';
 import { fill } from '@/lib/dateLabels';
@@ -16,7 +15,6 @@ import { useMatch, useNavigate } from 'react-router-dom';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { HelpMeSaveScreen } from '@/features/savings/HelpMeSaveScreen';
 import { PlanCard } from '@/features/savings/PlanCard';
-import { useActivePlan } from '@/data/local/savingsPlans';
 import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { db } from '@/data/db';
@@ -32,6 +30,8 @@ import { BudgetColumns, budgetColumns, summarizeColumns } from './BudgetColumns'
 import { BudgetStats, budgetHeader } from '@/features/budgets/BudgetStats';
 import { spendByMethod } from './byMethod';
 import { ChartManager } from './ChartManager';
+import { CategoryBar, CategoryRow, ChartCard } from './ChartCard';
+import { AnalyticsDesktopLayout } from './AnalyticsDesktopLayout';
 import {
   saveChartLayout, readChartLayout, readCollapsed, saveCollapsed, type ChartLayout, type ChartId,
 } from './chartLayout';
@@ -44,7 +44,6 @@ export function AnalyticsScreen() {
   // "Ayúdame a ahorrar" lives under Análisis: over it on the phone, in its
   // place on desktop (prototype 3a).
   const planRoute = useMatch('/analisis/ahorrar') !== null;
-  const activePlan = useActivePlan();
   const [chosenRange, setRange] = useState<Range>('mes');
   const [detailCategoryId, setDetailCategoryId] = useState<string | null | undefined>(undefined);
   const [layout, setLayout] = useState<ChartLayout>(readChartLayout);
@@ -219,6 +218,10 @@ export function AnalyticsScreen() {
     { key: 'cash', label: t('analytics.cash'), value: byMethod.cash, color: 'var(--positive)' },
   ];
   const topMethod = methods.reduce((a, b) => (b.value > a.value ? b : a));
+  const fixedParts = [
+    { key: 'fixed', label: t('analytics.fixed'), value: fixedVsVariable.fixed, color: 'var(--committed)' },
+    { key: 'variable', label: t('analytics.variable'), value: fixedVsVariable.variable, color: 'var(--q25)' },
+  ];
 
   // Each card, indexed by id, with the summary its folded header shows.
   // PAINTED in whatever order the user chose.
@@ -229,43 +232,10 @@ export function AnalyticsScreen() {
       content: spendTotal > 0 ? (<>
         {/* One stacked bar, 3px apart, then one row per category. Tapping a
             row opens its detail — what the donut used to do. */}
-        <div aria-hidden style={{ display: 'flex', gap: 3, height: 10, margin: '0 0 6px' }}>
-          {categoryRows.map((r) => (
-            <span key={r.id} style={{ width: `${(r.amount / spendTotal) * 100}%`, minWidth: 4, borderRadius: 5, background: r.color }} />
-          ))}
-        </div>
-        {categoryRows.map((r, i) => {
-          const pct = pctOf(r.amount, spendTotal);
-          const disabled = r.id === '__other__';
-          return (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => !disabled && setDetailCategoryId(r.id === 'none' ? null : r.id)}
-              disabled={disabled}
-              style={{
-                width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0',
-                border: 'none', borderTop: i === 0 ? 'none' : '1px solid var(--line)',
-                background: 'none', cursor: disabled ? 'default' : 'pointer',
-                textAlign: 'left', color: 'var(--text)',
-              }}
-            >
-              <CategoryAvatar icon={r.icon} color={r.color} size={34} />
-              <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 15 }}>
-                  <span style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
-                  <span className="figures" style={{ fontWeight: 700, flex: 'none' }}>{formatMoney(r.amount)}</span>
-                </span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
-                  <span style={{ flex: 1, height: 5, borderRadius: 3, background: 'var(--line)', overflow: 'hidden' }}>
-                    <span style={{ display: 'block', width: `${pct}%`, height: '100%', borderRadius: 3, background: r.color }} />
-                  </span>
-                  <span className="figures" style={{ flex: 'none', width: 30, textAlign: 'right', fontSize: 12, color: 'var(--text-muted)' }}>{pct}%</span>
-                </span>
-              </span>
-            </button>
-          );
-        })}
+        <CategoryBar rows={categoryRows} total={spendTotal} />
+        {categoryRows.map((r, i) => (
+          <CategoryRow key={r.id} row={r} first={i === 0} total={spendTotal} onOpen={setDetailCategoryId} />
+        ))}
       </>) : <p style={emptyNote}>{t('analytics.noData')}</p>,
     },
     'budgets': {
@@ -299,13 +269,7 @@ export function AnalyticsScreen() {
       title: t('analytics.fixedVsVariable'),
       summary: fixedVariableTotal > 0 ? fill(t('analytics.fixedShare'), { pct: pctOf(fixedVsVariable.fixed, fixedVariableTotal) }) : '',
       content: (
-        <SplitBar
-          total={fixedVariableTotal}
-          parts={[
-            { key: 'fixed', label: t('analytics.fixed'), value: fixedVsVariable.fixed, color: 'var(--committed)' },
-            { key: 'variable', label: t('analytics.variable'), value: fixedVsVariable.variable, color: 'var(--q25)' },
-          ]}
-        />
+        <SplitBar total={fixedVariableTotal} parts={fixedParts} />
       ),
     },
     'by-method': {
@@ -315,6 +279,82 @@ export function AnalyticsScreen() {
     },
   };
 
+  const navProps = {
+    busy,
+    label: shortRangeLabel(range, anchor, settings.payDays),
+    widthSample: widestShortRangeLabel(range),
+    unit: 'period' as const,
+    todayIsAhead: !isCurrent && anchor < today,
+    onPrev: () => startTransition(() => setAnchor((a) => shiftAnchor(range, a, -1, settings.payDays))),
+    onNext: () => startTransition(() => setAnchor((a) => shiftAnchor(range, a, 1, settings.payDays))),
+    onToday: isCurrent ? undefined : () => startTransition(() => setAnchor(today)),
+  };
+  const rangeOptions = (monthly ? (['mes', 'trimestre', 'año'] as const) : (['quincena', 'mes', 'trimestre', 'año'] as const)).map((r) => {
+    const label = t(RANGE_KEY[r]);
+    return { value: r, label: label.charAt(0).toUpperCase() + label.slice(1) };
+  });
+  const chartTitles = Object.fromEntries(
+    (Object.keys(sections) as ChartId[]).map((id) => [id, sections[id].title]),
+  ) as Record<ChartId, string>;
+  const detailSheet = detailCategoryId !== undefined && (
+    <CategoryDetailSheet
+      categoryId={detailCategoryId}
+      category={detailCategoryId ? categoryById.get(detailCategoryId) : null}
+      transactions={rangedTransactions.filter((t) => t.type === 'expense' && t.status !== 'cancelled' && t.categoryId === detailCategoryId)}
+      totalSpend={spendTotal}
+      onClose={() => setDetailCategoryId(undefined)}
+    />
+  );
+
+  if (desktop) {
+    // ≥ 1100px: the same cards in rows (ANALISIS-DESKTOP.md, prototype 4a).
+    // Below, the layout further down, untouched.
+    const shown = (id: ChartId) => !layout.hiddenIds.includes(id);
+    const card = (id: ChartId) => ({
+      id, title: sections[id].title, summary: sections[id].summary,
+      collapsed: collapsed.includes(id), onToggle: () => toggleCard(id),
+    });
+    return (
+      <AnalyticsDesktopLayout
+        title={t('analytics.title')}
+        controls={(<>
+          <div style={{ width: 96 * rangeOptions.length + 8 }}>
+            <Segmented labelSize={13} label={t('analytics.range')} value={range} onChange={(r) => startTransition(() => setRange(r))} options={rangeOptions} />
+          </div>
+          <MonthNav large {...navProps} />
+          <ChartManager icon layout={layout} titles={chartTitles} onChange={apply} />
+        </>)}
+        chartsRef={chartsRef}
+        busy={busy}
+        balance={{
+          heading: fill(t('analytics.balanceOf'), { period: heroRangeLabel(range, anchor, settings.payDays) }),
+          days: rangeDays(range, anchor, settings.payDays),
+          income: incomeTotal, spend: spendTotal, balance,
+        }}
+        plan={<PlanCard range={range} from={rangeFrom} to={rangeTo} desktop />}
+        budgets={showBudgets && shown('budgets') ? {
+          ...card('budgets'),
+          summary: budgetSummary,
+          exceeded: budgetCols.filter((c) => c.kind !== 'goal' && c.pct > 100).length,
+          onEdit: budgetCols.length > 0 ? () => navigate('/ajustes/presupuestos') : null,
+          columns: <BudgetColumns wide categories={categories} budgets={budgets} transactions={transactions} payDays={settings.payDays} emptyText={budgetsEmpty} />,
+        } : null}
+        categories={shown('spend-by-category') ? {
+          ...card('spend-by-category'),
+          rows: categoryRows, total: spendTotal, onOpen: setDetailCategoryId,
+          empty: <p style={emptyNote}>{t('analytics.noData')}</p>,
+        } : null}
+        side={layout.order.filter((id) => (id === 'fixed-vs-variable' || id === 'by-method') && shown(id)).map((id) => (
+          id === 'fixed-vs-variable'
+            ? { ...card(id), kind: 'fixed' as const, parts: fixedParts, total: fixedVariableTotal }
+            : { ...card(id), kind: 'methods' as const, parts: methods, total: methodTotal }
+        ))}
+      >
+        {detailSheet}
+      </AnalyticsDesktopLayout>
+    );
+  }
+
   return (
     <Screen
       title={t('analytics.title')}
@@ -322,31 +362,16 @@ export function AnalyticsScreen() {
       right={(
         // Beside the title, as in the prototype. Today, once you have paged
         // away, shows up to the navigator's left.
-        <MonthNav
-          bare
-          busy={busy}
-          label={shortRangeLabel(range, anchor, settings.payDays)}
-          widthSample={widestShortRangeLabel(range)}
-          unit="period"
-          todayIsAhead={!isCurrent && anchor < today}
-          onPrev={() => startTransition(() => setAnchor((a) => shiftAnchor(range, a, -1, settings.payDays)))}
-          onNext={() => startTransition(() => setAnchor((a) => shiftAnchor(range, a, 1, settings.payDays)))}
-          onToday={isCurrent ? undefined : () => startTransition(() => setAnchor(today))}
-        />
+        <MonthNav bare {...navProps} />
       )}
     >
-      {/* On desktop the controls keep a phone's width, centred; the cards
-          below spread into a grid (§9g). */}
       <div style={{ maxWidth: 560, marginInline: 'auto' }}>
         <Segmented
           labelSize={13}
           label={t('analytics.range')}
           value={range}
           onChange={(r) => startTransition(() => setRange(r))}
-          options={(monthly ? (['mes', 'trimestre', 'año'] as const) : (['quincena', 'mes', 'trimestre', 'año'] as const)).map((r) => {
-            const label = t(RANGE_KEY[r]);
-            return { value: r, label: label.charAt(0).toUpperCase() + label.slice(1) };
-          })}
+          options={rangeOptions}
         />
       </div>
 
@@ -393,33 +418,11 @@ export function AnalyticsScreen() {
           </p>
         </section>
 
-        {desktop ? (
-          // Prototype 3a: the plan beside the budgets, above the other cards.
-          <div style={{ display: 'grid', gridTemplateColumns: showBudgets ? 'minmax(0,1.25fr) minmax(0,1fr)' : 'minmax(0,1fr)', gap: 20, marginBottom: 20, alignItems: 'start' }}>
-            <PlanCard range={range} from={rangeFrom} to={rangeTo} desktop />
-            {showBudgets && <section aria-label={t('budgets.title')} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, padding: 22 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <h2 style={{ margin: 0, fontWeight: 700, fontSize: 17 }}>{t('budgets.title')}</h2>
-                <button
-                  type="button"
-                  onClick={() => navigate('/analisis/ahorrar')}
-                  style={{ border: 'none', background: 'none', color: 'var(--positive-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer', padding: 0 }}
-                >
-                  {t(activePlan ? 'save.adjustMine' : 'save.buildWith')}
-                </button>
-              </div>
-              {(budgetSummary.spending || budgetSummary.savings) && <div style={{ marginTop: 12 }}><BudgetStats summary={budgetSummary} size={15} /></div>}
-              <BudgetColumns categories={categories} budgets={budgets} transactions={transactions} payDays={settings.payDays} emptyText={budgetsEmpty} width={80} />
-            </section>}
-          </div>
-        ) : (
-          <PlanCard range={range} from={rangeFrom} to={rangeTo} />
-        )}
+        <PlanCard range={range} from={rangeFrom} to={rangeTo} />
 
         <div className="analytics-grid">
         {layout.order
-          // On desktop the budgets sit beside the plan, above.
-          .filter((id) => !layout.hiddenIds.includes(id) && !(id === 'budgets' && (desktop || !showBudgets)))
+          .filter((id) => !layout.hiddenIds.includes(id) && !(id === 'budgets' && !showBudgets))
           .map((id) => (
             <ChartCard
               key={id}
@@ -436,62 +439,10 @@ export function AnalyticsScreen() {
 
       {planRoute && <HelpMeSaveScreen />}
 
-      <ChartManager
-        layout={layout}
-        titles={Object.fromEntries(
-          (Object.keys(sections) as ChartId[]).map((id) => [id, sections[id].title]),
-        ) as Record<ChartId, string>}
-        onChange={apply}
-      />
+      <ChartManager layout={layout} titles={chartTitles} onChange={apply} />
 
-      {detailCategoryId !== undefined && (
-        <CategoryDetailSheet
-          categoryId={detailCategoryId}
-          category={detailCategoryId ? categoryById.get(detailCategoryId) : null}
-          transactions={rangedTransactions.filter((t) => t.type === 'expense' && t.status !== 'cancelled' && t.categoryId === detailCategoryId)}
-          totalSpend={spendTotal}
-          onClose={() => setDetailCategoryId(undefined)}
-        />
-      )}
+      {detailSheet}
     </Screen>
-  );
-}
-
-/**
- * A foldable card (§9c): the header is a button with the title, a summary
- * on the right ("$ 6.559.000", "89% usado") and a chevron that rotates.
- */
-function ChartCard({ title, summary, collapsed, onToggle, children }: {
-  title: string; summary: string; collapsed: boolean; onToggle: () => void; children: React.ReactNode;
-}) {
-  const t = useT();
-  return (
-    <section style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-card)', marginBottom: 12, overflow: 'hidden' }}>
-      <h2 style={{ margin: 0 }}>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={!collapsed}
-          aria-label={fill(t('analytics.toggleCard'), { title })}
-          style={{
-            width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: 16,
-            border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', textAlign: 'left',
-          }}
-        >
-          <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 700 }}>{title}</span>
-          {summary && (
-            <span className="figures" style={{ flex: 'none', fontSize: 13, fontWeight: 400, color: 'var(--text-muted)' }}>{summary}</span>
-          )}
-          <IconChevronDown
-            size={18}
-            stroke={2}
-            aria-hidden
-            style={{ flex: 'none', color: 'var(--text-faint)', transform: collapsed ? 'none' : 'rotate(180deg)', transition: 'transform var(--dur-fast) var(--ease-spring-out)' }}
-          />
-        </button>
-      </h2>
-      {!collapsed && <div style={{ padding: '0 16px 16px' }}>{children}</div>}
-    </section>
   );
 }
 

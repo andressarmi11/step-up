@@ -8,6 +8,21 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.11.0] — 2026-10-08
+
+### Added
+- Análisis on desktop (from 1100px wide), reorganised in rows that fill
+  evenly (docs/ANALISIS-DESKTOP.md, prototype 4a): the header holds the
+  title, the period, the navigator and "Organizar gráficos" as an icon (the
+  wide button at the end is gone there); then Balance (with a spent / left
+  over bar and "Te sobra %") beside "Ayúdame a ahorrar" (with what the plan
+  would save a month), Presupuestos across the whole width ("N excedido",
+  Editar, all columns the same height), and Gastos por categoría in two
+  columns with Fijos vs. variables and Por método de pago beside it. The
+  rows follow the width available, from a 1100px laptop to a wide monitor;
+  folding, order and hiding from "Organizar gráficos" still work, without
+  gaps. Phone and tablet are unchanged; no figure is calculated differently.
+
 ## [1.10.2] — 2026-10-07
 
 ### Changed
