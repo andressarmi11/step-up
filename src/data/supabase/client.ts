@@ -18,6 +18,14 @@ export function isSupabaseConfigured(): boolean {
   return Boolean(url && anonKey);
 }
 
+/**
+ * Where supabase-js keeps the session in localStorage. It is its own default
+ * name (`sb-<project>-auth-token`), written out so useSession can read the
+ * saved session when renewing it fails for lack of network. Changing it
+ * would sign everyone out: their sessions live under this name.
+ */
+export const SESSION_STORAGE_KEY = url ? `sb-${new URL(url).hostname.split('.')[0]}-auth-token` : '';
+
 let client: SupabaseClient | null = null;
 
 /** Throws if called without being configured — always check isSupabaseConfigured() first. */
@@ -27,7 +35,7 @@ export async function getSupabase(): Promise<SupabaseClient> {
   }
   if (!client) {
     const { createClient } = await import('@supabase/supabase-js');
-    client = createClient(url!, anonKey!);
+    client = createClient(url!, anonKey!, { auth: { storageKey: SESSION_STORAGE_KEY } });
   }
   return client;
 }

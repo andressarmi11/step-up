@@ -8,6 +8,19 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.15.1] — 2026-10-08
+
+### Fixed
+
+- The app no longer looks signed out when it opens without network. After
+  an hour away the session has to be renewed; if the phone had no
+  connection at that moment (the iPhone waking the installed app, the
+  subway, airplane mode), the sign-in screen showed up although the session
+  was still saved and renews itself once online. Now it keeps the saved
+  session and opens the app; only a session the server rejects signs you
+  out. With a saved session the app also opens right away instead of
+  waiting for the renewal.
+
 ## [1.15.0] — 2026-10-08
 
 ### Changed
