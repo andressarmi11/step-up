@@ -12,11 +12,5 @@
   },
   // PR branches run `npx wrangler preview`, which needs this block (empty
   // is enough: assets and compatibility stay at the top level).
-  "previews": {},
-  // Workers Logs and traces in the dashboard (Observability). Set here so a
-  // deploy doesn't switch them back off.
-  "observability": {
-    "enabled": true,
-    "traces": { "enabled": true }
-  }
+  "previews": {}
 }
