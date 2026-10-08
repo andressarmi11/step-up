@@ -2,12 +2,15 @@
 // Static assets only: the built app in dist/; unknown routes answer with
 // index.html so the router resolves them (/u/<code>, /compartidas, …).
 // Without this file the production deploy from main still worked, but the
-// preview builds of PR branches (`wrangler versions upload`) failed.
+// preview builds of PR branches (`wrangler preview`) failed.
 {
   "name": "step-up",
   "compatibility_date": "2026-09-01",
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
-  }
+  },
+  // PR branches run `npx wrangler preview`, which needs this block (empty
+  // is enough: assets and compatibility stay at the top level).
+  "previews": {}
 }
