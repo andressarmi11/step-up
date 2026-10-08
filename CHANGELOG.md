@@ -21,6 +21,7 @@ when released, moves to its version with the date.
 - When what they owe you is settled by something they paid for you, that
   part shows as "Compensado con Sofía" (received, not income), so "Te
   queda" only ever loses your own share.
+
 ## [1.13.3] — 2026-10-08
 
 ### Changed
