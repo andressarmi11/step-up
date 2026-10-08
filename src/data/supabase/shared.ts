@@ -3,9 +3,10 @@
  * is an RPC the server validates; the read is one call, shared_snapshot.
  */
 import type {
-  MemberStatus, SettleMethod, SharedExpense, SharedGroup, SharedGroupType, SharedInvite, SharedMember,
-  SharedSettlement, SharedSnapshot, SplitMode,
+  MemberStatus, SettleMethod, SharedExpense, SharedFrequency, SharedGroup, SharedGroupType, SharedInvite, SharedMember,
+  SharedRecurring, SharedSettlement, SharedSnapshot, SplitMode,
 } from '@/domain/shared/types';
+import { SHARED_FREQUENCIES } from '@/domain/shared/types';
 import { getSupabase } from './client';
 
 /** Why a write was refused, as the screens explain it (texts `shared.err.*`). */
@@ -74,11 +75,23 @@ function member(j: Json): SharedMember {
 }
 
 function expense(j: Json): SharedExpense {
+  const original = j.original_currency && num(j.original_amount) > 0 && num(j.fx_rate) > 0
+    ? { currency: str(j.original_currency), amount: num(j.original_amount), rate: num(j.fx_rate) }
+    : null;
   return {
-    id: str(j.id), concept: str(j.concept), categoryKey: str(j.category_key), amount: num(j.amount),
-    currency: str(j.currency), paidBy: str(j.paid_by), splitMode: (['equal', 'pct', 'exact'].includes(str(j.split_mode)) ? j.split_mode : 'exact') as SplitMode,
+    id: str(j.id), concept: str(j.concept), categoryKey: str(j.category_key),
+    categoryName: j.category_name ? str(j.category_name) : null, amount: num(j.amount),
+    currency: str(j.currency), original, recurringId: j.recurring_id ? str(j.recurring_id) : null, paidBy: str(j.paid_by), splitMode: (['equal', 'pct', 'exact'].includes(str(j.split_mode)) ? j.split_mode : 'exact') as SplitMode,
     date: str(j.date).slice(0, 10), createdAt: str(j.created_at),
     splits: arr(j.splits).map((s) => ({ memberId: str(s.member_id), amount: num(s.amount), pct: s.pct == null ? null : num(s.pct) })),
+  };
+}
+
+function recurring(j: Json): SharedRecurring {
+  return {
+    id: str(j.id), concept: str(j.concept),
+    frequency: (SHARED_FREQUENCIES.includes(str(j.frequency) as SharedFrequency) ? j.frequency : 'monthly') as SharedFrequency,
+    startDate: str(j.start_date).slice(0, 10), nextDate: str(j.next_date).slice(0, 10),
   };
 }
 
@@ -97,6 +110,7 @@ export function snapshotFromJson(json: unknown): SharedSnapshot {
     inviteCode: str(g.invite_code), createdAt: str(g.created_at), meId: str(g.me_id),
     members: arr(g.members).map(member),
     expenses: arr(g.expenses).map(expense),
+    recurring: arr(g.recurring).map(recurring),
     settlements: arr(g.settlements).map(settlement),
   }));
   const invites: SharedInvite[] = arr(root.invites).map((i) => ({
@@ -143,14 +157,35 @@ export function answerInvite(memberId: string, accept: boolean, displayName: str
 }
 
 export function addExpense(input: {
-  groupId: string; concept: string; categoryKey: string; amount: number; paidBy: string; mode: SplitMode; date: string;
+  groupId: string; concept: string; categoryKey: string; categoryName?: string; amount: number; paidBy: string;
+  mode: SplitMode; date: string;
   splits: Array<{ memberId: string; amount: number; pct?: number }>;
+  /** In another currency than the account's: what was typed and the rate `amount` came from. */
+  original?: { currency: string; amount: number; rate: number };
+  repeat?: SharedFrequency;
 }): Promise<string> {
   return rpc<string>('shared_add_expense', {
     p_group: input.groupId, p_concept: input.concept, p_category_key: input.categoryKey, p_amount: input.amount,
     p_paid_by: input.paidBy, p_split_mode: input.mode, p_date: input.date,
     p_splits: input.splits.map((s) => ({ member_id: s.memberId, amount: s.amount, ...(s.pct != null ? { pct: s.pct } : {}) })),
+    // Only what's set: a server still on 0022 takes the call as before.
+    ...(input.categoryName ? { p_category_name: input.categoryName } : {}),
+    ...(input.original
+      ? { p_original_currency: input.original.currency, p_original_amount: input.original.amount, p_fx_rate: input.original.rate }
+      : {}),
+    ...(input.repeat ? { p_repeat: input.repeat } : {}),
   });
+}
+
+/** Stops a repeating expense: the ones already written stay. */
+export async function stopRecurring(recurringId: string): Promise<true> {
+  await rpc<void>('shared_stop_recurring', { p_recurring: recurringId });
+  return true;
+}
+
+/** Writes the repeating expenses whose day has come (idempotent on the server). */
+export async function materializeRecurring(today: string): Promise<number> {
+  return rpc<number>('shared_materialize', { p_today: today });
 }
 
 /** true once done (the RPC itself returns nothing, which reads as null). */

@@ -14,7 +14,7 @@ export function expense(
   extra: Partial<SharedExpense> = {},
 ): SharedExpense {
   return {
-    id, concept: id, categoryKey: 'alimentacion', amount, currency: 'COP', paidBy, splitMode: 'exact', date,
+    id, concept: id, categoryKey: 'alimentacion', categoryName: null, amount, currency: 'COP', original: null, recurringId: null, paidBy, splitMode: 'exact', date,
     createdAt: `${date}T12:00:00Z`,
     splits: Object.entries(shares).map(([memberId, a]) => ({ memberId, amount: a })),
     ...extra,
@@ -35,6 +35,7 @@ export function group(extra: Partial<SharedGroup> = {}): SharedGroup {
       expense('vuelos', 'sofia', 2_130_000, { me: 600_000, sofia: 780_000, mateo: 750_000 }, '2026-09-18'),
       expense('cena', 'mateo', 360_000, { me: 144_000, sofia: 108_000, mateo: 108_000 }, '2026-09-22'),
     ],
+    recurring: [],
     settlements: [payment('s1', 'mateo', 'me', 400_000)],
     ...extra,
   };

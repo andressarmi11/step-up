@@ -231,8 +231,10 @@ test('delete the account: re-authenticates, calls delete_account and wipes this 
   await expect(page.getByLabel('Correo')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText('Tu cuenta y sus datos fueron eliminados.')).toBeVisible();
   expect(calls.passwordSignIns.slice(before)).toEqual(['clave-actual-123']);
-  // The shared accounts' read (shared_snapshot) may run too; the only write is the deletion.
-  expect(calls.rpcs.filter((r) => !r.startsWith('shared_snapshot'))).toEqual(['delete_account']);
+  // The shared accounts' sync (shared_materialize, shared_snapshot) may run
+  // too; the only call of the account's own is the deletion.
+  const sync = ['shared_snapshot', 'shared_materialize'];
+  expect(calls.rpcs.filter((r) => !sync.includes(r))).toEqual(['delete_account']);
   // Nothing of the account is left on this phone either.
   await expect.poll(() => count(page, 'transactions')).toBe(0);
   expect(await count(page, 'meta')).toBe(0);

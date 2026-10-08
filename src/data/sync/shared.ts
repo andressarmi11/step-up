@@ -6,7 +6,7 @@
  */
 import { db, type SharedCacheRow } from '../db';
 import { isSupabaseConfigured } from '../supabase/client';
-import { fetchSharedSnapshot, SharedError } from '../supabase/shared';
+import { fetchSharedSnapshot, materializeRecurring, SharedError } from '../supabase/shared';
 import { makeTombstone, deletedIdsOf } from './tombstones';
 import { reconcileShared, type EffectContext } from '@/domain/shared/effect';
 import type { SharedGroup, SharedSnapshot } from '@/domain/shared/types';
@@ -16,12 +16,21 @@ import { loadRates } from '@/lib/fxRates';
 import { formatMoney } from '@/domain/money/format';
 import { translate } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
+import { todayISO } from '@/lib/todayISO';
 
 export const EMPTY_SNAPSHOT: SharedSnapshot = { groups: [], invites: [] };
 
-/** The user's own category for a shared key: the seeded one if they still have it, else "Otros". */
-export function categoryFor(categories: Category[], key: string): string | null {
-  const alive = new Set(categories.filter((c) => !c.isArchived).map((c) => c.id));
+/**
+ * The user's own category for a shared expense: one with the name whoever
+ * wrote it down picked (their own custom one, or a namesake of it), else
+ * the seeded one for its key if they still have it, else "Otros".
+ */
+export function categoryFor(categories: Category[], key: string, name?: string | null): string | null {
+  const live = categories.filter((c) => !c.isArchived && c.kind !== 'income');
+  const wanted = name?.trim().toLocaleLowerCase();
+  const named = wanted ? live.find((c) => c.name.trim().toLocaleLowerCase() === wanted) : undefined;
+  if (named) return named.id;
+  const alive = new Set(live.map((c) => c.id));
   if (alive.has(`cat-${key}`)) return `cat-${key}`;
   if (alive.has('cat-otros')) return 'cat-otros';
   return null;
@@ -46,7 +55,7 @@ export async function materializeShared(snapshot: SharedSnapshot, now = new Date
   const ctx: EffectContext = {
     mainCurrency: main,
     rate: (c) => table?.perUnit[c] ?? null,
-    categoryIdFor: (k) => categoryFor(categories, k),
+    categoryIdFor: (k, name) => categoryFor(categories, k, name),
     nameOf: memberName,
     texts: {
       shareNote: (g, total) => fill(translate('shared.tx.shareNote'), { group: g, total }),
@@ -92,6 +101,9 @@ async function save(row: Omit<SharedCacheRow, 'id'>): Promise<void> {
 export async function refreshShared(): Promise<{ changed: number }> {
   if (!isSupabaseConfigured()) return { changed: 0 };
   try {
+    // The repeating expenses whose day came, before reading. A server
+    // without migration 0024 doesn't have it: that's no reason not to read.
+    await materializeRecurring(todayISO()).catch(() => 0);
     const snapshot = await fetchSharedSnapshot();
     await save({ data: snapshot, available: true, fetchedAt: new Date().toISOString() });
     return { changed: await materializeShared(snapshot) };

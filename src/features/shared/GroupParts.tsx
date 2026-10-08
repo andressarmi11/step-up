@@ -4,10 +4,12 @@
  * desktop), the balances with "Saldar", and the members.
  */
 import { useState, type ReactNode } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { formatMoney } from '@/domain/money/format';
 import { canLeave, groupNet, myBalances, timeline } from '@/domain/shared/balance';
 import type { SharedExpense, SharedGroup } from '@/domain/shared/types';
-import { deleteExpense, leaveGroup } from '@/data/supabase/shared';
+import { deleteExpense, leaveGroup, stopRecurring } from '@/data/supabase/shared';
+import { db } from '@/data/db';
 import { memberName } from '@/data/sync/shared';
 import { useT } from '@/i18n/language';
 import { dateLabel, fill } from '@/lib/dateLabels';
@@ -72,13 +74,32 @@ function effectOf(group: SharedGroup, e: SharedExpense, t: T): { text: string; c
     : { text: t('shared.notInvolved'), color: 'var(--text-faint)' };
 }
 
+/** "$20 USD": the symbol alone doesn't tell dollars from pesos. */
+function originalText(o: NonNullable<SharedExpense['original']>): string {
+  return `${formatMoney(o.amount, o.currency)} ${o.currency}`;
+}
+
+/** "$20 USD · Mensual": what the row adds after who paid, when it has it. */
+function extras(group: SharedGroup, e: SharedExpense, t: T): string {
+  const rule = e.recurringId ? group.recurring.find((r) => r.id === e.recurringId) : undefined;
+  return [
+    e.original ? originalText(e.original) : '',
+    rule ? t(`shared.freq.${rule.frequency}`) : '',
+  ].filter(Boolean).map((x) => ` · ${x}`).join('');
+}
+
 function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense; desk: boolean }) {
   const t = useT();
   const { busy, run } = useSharedAction();
   const label = e.splitMode === 'equal' ? t('shared.splitEqual') : e.splitMode === 'pct' ? t('shared.splitPct') : t('shared.splitExact');
+  const rule = e.recurringId ? group.recurring.find((r) => r.id === e.recurringId) : undefined;
   const remove = () => {
     if (!window.confirm(fill(t('shared.deleteConfirm'), { concept: e.concept }))) return;
     void run(() => deleteExpense(e.id)).then((r) => { if (r !== null) showToast(t('shared.expenseDeleted')); });
+  };
+  const stop = () => {
+    if (!rule || !window.confirm(fill(t('shared.stopRepeatConfirm'), { concept: e.concept }))) return;
+    void run(() => stopRecurring(rule.id)).then((r) => { if (r !== null) showToast(t('shared.repeatStopped')); });
   };
   return (
     <div
@@ -97,7 +118,18 @@ function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense;
           </span>
         </div>
       ))}
-      <div style={desk ? { marginLeft: 'auto' } : { marginTop: 4 }}>
+      {e.original && (
+        <div className="figures" style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: desk ? 0 : 4, width: desk ? '100%' : undefined }}>
+          {fill(t('shared.convertedFrom'), { original: originalText(e.original), amount: formatMoney(e.amount, e.currency) })}
+        </div>
+      )}
+      {rule && (
+        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: desk ? 0 : 4, width: desk ? '100%' : undefined }}>
+          {fill(t('shared.repeatsNext'), { frequency: t(`shared.freq.${rule.frequency}`), date: dateLabel(rule.nextDate, t) })}
+        </div>
+      )}
+      <div style={desk ? { marginLeft: 'auto', display: 'flex', gap: 14 } : { marginTop: 4, display: 'flex', gap: 14 }}>
+        {rule && <TextButton onClick={() => { if (!busy) stop(); }}>{t('shared.stopRepeat')}</TextButton>}
         <TextButton tone="danger" onClick={() => { if (!busy) remove(); }}>{t('shared.deleteExpense')}</TextButton>
       </div>
     </div>
@@ -110,6 +142,13 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
   const [open, setOpen] = useState<string | null>(null);
   const desk = size === 'desktop';
   const items = timeline(group);
+  // A category picked by name (one of the user's own) shows with its icon.
+  const categories = useLiveQuery(() => db.categories.toArray(), []);
+  const lookOf = (e: SharedExpense) => {
+    const wanted = e.categoryName?.trim().toLocaleLowerCase();
+    const own = wanted ? categories?.find((c) => !c.isArchived && c.name.trim().toLocaleLowerCase() === wanted) : undefined;
+    return own ? { icon: own.icon, color: own.color } : categoryLook(e.categoryKey);
+  };
   const cols = '36px minmax(0,1fr) 80px 130px 160px';
   return (
     <div data-testid="shared-expenses" style={{ ...card, marginTop: desk ? 0 : 14 }}>
@@ -160,7 +199,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
           );
         }
         const e = it.item;
-        const look = categoryLook(e.categoryKey);
+        const look = lookOf(e);
         const eff = effectOf(group, e, t);
         const isOpen = open === e.id;
         const toggle = () => setOpen(isOpen ? null : e.id);
@@ -178,7 +217,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
                 <Tile icon={look.icon} color={look.color} size={36} />
                 <span style={{ minWidth: 0 }}>
                   <span style={{ display: 'block', fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.concept}</span>
-                  <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{payer} · {modeWord(e, t)}</span>
+                  <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{payer} · {modeWord(e, t)}{extras(group, e, t)}</span>
                 </span>
                 <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{dateLabel(e.date, t)}</span>
                 <span className="figures" style={{ textAlign: 'right', fontSize: 15, fontWeight: 700 }}>{formatMoney(e.amount, e.currency)}</span>
@@ -194,7 +233,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
                 <Tile icon={look.icon} color={look.color} size={38} />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: 'block', fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.concept}</span>
-                  <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>{payer} · {dateLabel(e.date, t)}</span>
+                  <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>{payer} · {dateLabel(e.date, t)}{extras(group, e, t)}</span>
                 </span>
                 <span style={{ textAlign: 'right', flex: 'none' }}>
                   <span className="figures" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{formatMoney(e.amount, e.currency)}</span>

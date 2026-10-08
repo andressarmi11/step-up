@@ -77,6 +77,7 @@
 - `shared_members`: group_id, user_id | email, role (admin | member), status (pending | active | left).
 - `shared_expenses`: id, group_id, concept, category_key, amount, currency, paid_by, split_mode (equal | pct | exact), date, created_by.
 - `shared_splits`: expense_id, member_id, amount, pct.
+- Desde 0024: el gasto guarda también `category_name` (la categoría que eligió quien lo anotó; cada miembro lo lleva a la suya con ese nombre, si no a la de la clave, si no a "Otros"), y si se anotó en otra moneda `original_currency`, `original_amount` y `fx_rate` (el monto sigue en la moneda de la cuenta). `shared_recurring` guarda los gastos que se repiten (semanal, cada 2 semanas, mensual, anual) con su reparto; `shared_materialize`, que la app llama en cada sincronización, anota los que llegaron a su fecha (índice único regla + fecha) y `shared_stop_recurring` los detiene.
 - `shared_settlements`: id, group_id, from, to, amount, method, date.
 - RLS: solo miembros `active` leen y escriben su grupo. Los movimientos personales siguen privados. La sincronización crea o actualiza el `Transaction` de cada miembro con un trigger o Edge Function (`on shared_splits change`).
 - Invitación por enlace: `/u/<code>` → login o registro → aceptar. Los pendientes pueden incluirse en repartos (el gasto les aparece al aceptar).

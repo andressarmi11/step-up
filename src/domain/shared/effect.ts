@@ -35,8 +35,8 @@ export interface EffectContext {
   mainCurrency: string;
   /** Units of the main currency per unit of `currency`; null if not known yet. */
   rate: (currency: string) => number | null;
-  /** The user's own category for a shared category key (null = none). */
-  categoryIdFor: (key: string) => string | null;
+  /** The user's own category for a shared expense's key and category name (null = none). */
+  categoryIdFor: (key: string, name?: string | null) => string | null;
   /** Display name of a member of the group. */
   nameOf: (group: SharedGroup, memberId: string) => string;
   texts: {
@@ -63,7 +63,7 @@ export const offsetTxId = (expenseId: string, memberId: string) => `shared:${exp
 
 type Draft = Pick<Transaction,
   'id' | 'type' | 'concept' | 'date' | 'status' | 'notes' | 'sharedKind' | 'sharedGroupId' | 'sharedExpenseId' | 'sharedSettlementId'
-> & { categoryKey: string | null; original: number; currency: string };
+> & { categoryKey: string | null; categoryName?: string | null; original: number; currency: string };
 
 /** What the account says this user's transactions should be (before currency and merging). */
 export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | 'texts' | 'money'>): Draft[] {
@@ -104,6 +104,7 @@ export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | '
         sharedKind: 'share',
         sharedSettlementId: undefined,
         categoryKey: e.categoryKey,
+        categoryName: e.categoryName,
         original: mine,
       });
     }
@@ -119,6 +120,7 @@ export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | '
         sharedKind: 'lent',
         sharedSettlementId: undefined,
         categoryKey: e.categoryKey,
+        categoryName: e.categoryName,
         original: lent,
       });
       for (const s of e.splits) {
@@ -223,13 +225,13 @@ export function reconcileShared(
       const prev = byId.get(d.id);
       const amount = money(d, prev, ctx);
       if (!amount) continue; // no rate yet: next sync
-      const { categoryKey, original: _o, currency: _c, ...fields } = d;
+      const { categoryKey, categoryName, original: _o, currency: _c, ...fields } = d;
       void _o; void _c;
       if (!prev) {
         put.push(clean({
           ...fields,
           ...amount,
-          categoryId: categoryKey ? ctx.categoryIdFor(categoryKey) : null,
+          categoryId: categoryKey ? ctx.categoryIdFor(categoryKey, categoryName) : null,
           paymentMethodId: null,
           quincenaKey: null,
           createdAt: ctx.now,
