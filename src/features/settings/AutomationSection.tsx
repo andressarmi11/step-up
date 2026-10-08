@@ -5,8 +5,6 @@ import { useSession } from '@/features/auth/useSession';
 import { useT } from '@/i18n/language';
 import { card, noteStyle } from './ui';
 
-export const SHORTCUTS_GUIDE_URL = 'https://github.com/andressarmi11/step-up/blob/main/docs/ATAJOS_IOS.md';
-
 /**
  * The token that iOS Shortcuts use to drop text into the inbox (Atajos de
  * iOS, redesign §9d).

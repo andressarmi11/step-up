@@ -8,6 +8,17 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.12.3] — 2026-10-08
+
+### Changed
+- Ready for a private repo: the web app lives only on Cloudflare Pages
+  (https://stepup-finance.com/), which builds `main` itself, so the GitHub
+  Pages deploy workflow is gone. Supabase's site URL is the new domain.
+- The legal page no longer says the code is public.
+- Removed the "Full guide in docs/ATAJOS_IOS.md" link under Atajos de iOS:
+  it pointed at GitHub, which a private repo hides. The steps on that
+  screen are the guide.
+
 ## [1.12.2] — 2026-10-08
 
 ### Fixed

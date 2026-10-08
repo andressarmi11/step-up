@@ -13,7 +13,7 @@ project_id = "xuguvoikrxzvklflikdh"
 [auth]
 # Adónde puede volver el enlace de "olvidé mi contraseña". Sin esto, el
 # enlace llega pero rebota fuera de la app.
-site_url = "https://andressarmi11.github.io/step-up/"
+site_url = "https://stepup-finance.com/"
 # Solo el sitio publicado. localhost estaba aquí para probar la
 # recuperación en desarrollo, pero en producción dejaba que un enlace de
 # "olvidé mi contraseña" terminara en un servidor local de quien lo abriera.

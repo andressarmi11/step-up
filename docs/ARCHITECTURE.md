@@ -49,8 +49,8 @@ when needed:
 
 ## Security: why Auth isn't optional if you use Supabase
 
-The repository is public on GitHub Pages, so Supabase's `anon key` is
-visible in the code to anyone who looks for it. That's normal — it's
+Supabase's `anon key` ships in the JS every visitor downloads (and in
+`.env.production`), so anyone who looks can see it. That's normal — it's
 designed to be public. What protects the data is that every table has
 Row Level Security (`supabase/migrations/0001_init.sql`) with a policy
 that only allows reading/writing rows where `auth.uid() = user_id`.

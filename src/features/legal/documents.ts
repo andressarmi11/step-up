@@ -269,7 +269,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
       {
         h: 'La aplicación',
         p: [
-          'El código fuente, el diseño, la interfaz y los textos de Step up están protegidos por derechos de autor de su titular. El repositorio es público en github.com/andressarmi11/step-up y se rige por la licencia que allí figure; si no hay una licencia declarada, se reservan todos los derechos.',
+          'El código fuente, el diseño, la interfaz y los textos de Step up están protegidos por derechos de autor de su titular. El código no es público y se reservan todos los derechos.',
         ],
       },
       {
@@ -521,7 +521,7 @@ const EN: Record<LegalSlug, LegalDocument> = {
       {
         h: 'The app',
         p: [
-          'The source code, design, interface and copy of Step up are protected by its owner’s copyright. The repository is public at github.com/andressarmi11/step-up and is governed by whatever licence appears there; if no licence is stated, all rights are reserved.',
+          'The source code, design, interface and copy of Step up are protected by its owner’s copyright. The code is not public and all rights are reserved.',
         ],
       },
       {
