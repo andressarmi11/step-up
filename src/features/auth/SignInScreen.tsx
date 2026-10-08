@@ -176,7 +176,7 @@ function SignInForm() {
 
   return (
     <>
-      {!desktop && <Logo size={60} tile />}
+      {!desktop && <Logo size={60} />}
       <h1 style={{ fontSize: 32, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.1, margin: desktop ? '0 0 6px' : '22px 0 6px' }}>
         {title}
       </h1>

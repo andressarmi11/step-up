@@ -9,6 +9,7 @@ import { deletePlan, endPlan, renewPlan, useActivePlan } from '@/data/local/savi
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { planProgress } from '@/domain/savings/progress';
 import type { SavingsPlan } from '@/domain/types';
+import { countsInAnalytics } from '@/domain/types';
 import type { Range } from '@/features/analytics/periodAggregate';
 import { useLanguage } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
@@ -156,7 +157,8 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
   const { t, language } = useLanguage();
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? EMPTY;
+  // Shared accounts' "lent" and "reimbursement" rows aren't spending or income.
+  const transactions = useLiveQuery(() => db.transactions.filter(countsInAnalytics).toArray(), []) ?? EMPTY;
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const byId = new Map(categories.map((c) => [c.id, c]));
   const today = todayISO();

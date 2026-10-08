@@ -220,7 +220,7 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
         aria-label={`${t('reminderRule.preview')}: ${previewLine}. ${fmt('reminderRule.arrivesAt', { time: clock(preview.at) })}`}
         style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 14px', borderRadius: 22, background: 'var(--surface-sunken)' }}
       >
-        <Logo size={38} tile />
+        <Logo size={38} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12, color: 'var(--text-muted)' }}>
             <span style={{ fontWeight: 600, letterSpacing: '0.03em' }}>{t('reminderRule.appName')}</span>

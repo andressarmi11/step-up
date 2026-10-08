@@ -32,7 +32,7 @@ export function BrandPanel() {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <Logo size={44} tile />
+        <Logo size={44} />
         <span style={{ fontWeight: 700, fontSize: 22, letterSpacing: '-0.02em' }}>Step up</span>
       </div>
       <div style={{ flex: 1, minHeight: 32 }} />

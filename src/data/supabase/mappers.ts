@@ -148,9 +148,16 @@ export interface TransactionRow {
   reminder?: unknown; time?: string | null;
   /** Migration 0018. Only sent when set, so rows typed in the app upload before it runs. */
   source?: string | null; source_label?: string | null;
+  /** Migration 0022. Only sent when set, like source. */
+  shared_kind?: string | null; shared_group_id?: string | null;
+  shared_expense_id?: string | null; shared_settlement_id?: string | null;
   created_at: string; updated_at: string;
 }
 const SOURCES: readonly string[] = ['sms', 'atajo', 'dictation'];
+const SHARED_KINDS: readonly string[] = ['share', 'lent', 'reimbursement'];
+function isSharedKind(v: unknown): v is NonNullable<Transaction['sharedKind']> {
+  return typeof v === 'string' && SHARED_KINDS.includes(v);
+}
 function isSource(v: unknown): v is NonNullable<Transaction['source']> {
   return typeof v === 'string' && SOURCES.includes(v);
 }
@@ -171,6 +178,10 @@ export function transactionFromRow(row: TransactionRow): Transaction {
     ...(reminderFromJson(row.reminder) !== undefined ? { reminder: reminderFromJson(row.reminder) } : {}),
     ...(isSource(row.source) ? { source: row.source } : {}),
     ...(row.source_label ? { sourceLabel: row.source_label } : {}),
+    ...(isSharedKind(row.shared_kind) ? { sharedKind: row.shared_kind } : {}),
+    ...(row.shared_group_id ? { sharedGroupId: row.shared_group_id } : {}),
+    ...(row.shared_expense_id ? { sharedExpenseId: row.shared_expense_id } : {}),
+    ...(row.shared_settlement_id ? { sharedSettlementId: row.shared_settlement_id } : {}),
     createdAt: row.created_at, updatedAt: row.updated_at,
   };
 }
@@ -188,6 +199,14 @@ export function transactionToRow(userId: string, t: Transaction): TransactionRow
     reminder: t.reminder ?? null,
     time: t.time ?? null,
     ...(t.source ? { source: t.source, source_label: t.sourceLabel ?? null } : {}),
+    // Only shared rows carry these, and they only exist once the server has
+    // migration 0022: every other row uploads to a server without it.
+    ...(t.sharedKind ? {
+      shared_kind: t.sharedKind,
+      shared_group_id: t.sharedGroupId ?? null,
+      shared_expense_id: t.sharedExpenseId ?? null,
+      shared_settlement_id: t.sharedSettlementId ?? null,
+    } : {}),
     created_at: t.createdAt, updated_at: t.updatedAt,
   };
 }

@@ -1,0 +1,335 @@
+/**
+ * The pieces of one shared account (prototype 1a "Cuenta" and 6a's right
+ * panel): its header and hero, the expenses (a list on the phone, a table on
+ * desktop), the balances with "Saldar", and the members.
+ */
+import { useState, type ReactNode } from 'react';
+import { formatMoney } from '@/domain/money/format';
+import { canLeave, groupNet, myBalances, timeline } from '@/domain/shared/balance';
+import type { SharedExpense, SharedGroup } from '@/domain/shared/types';
+import { deleteExpense, leaveGroup } from '@/data/supabase/shared';
+import { memberName } from '@/data/sync/shared';
+import { useT } from '@/i18n/language';
+import { dateLabel, fill } from '@/lib/dateLabels';
+import { showToast } from '@/components/ui/Toast';
+import {
+  Avatar, card, categoryLook, memberColor, SETTLE_ICON, SvgIcon, TextButton, Tile, TYPE_LOOK,
+} from './ui';
+import { balanceLook, groupSub } from './SharedList';
+import { inviteLink, useSharedAction } from './useShared';
+
+type T = ReturnType<typeof useT>;
+
+export function nameIn(group: SharedGroup, memberId: string, t: T): string {
+  return memberId === group.meId ? t('shared.you') : memberName(group, memberId);
+}
+
+export function GroupHeader({ group, size = 'phone', actions }: { group: SharedGroup; size?: 'phone' | 'desktop'; actions?: ReactNode }) {
+  const t = useT();
+  const look = TYPE_LOOK[group.type];
+  const desk = size === 'desktop';
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: desk ? 14 : 12, marginTop: desk ? 0 : 4 }}>
+      <Tile icon={look.icon} color={look.color} size={desk ? 52 : 48} />
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <h1 style={{ margin: 0, fontSize: desk ? 26 : 24, fontWeight: 700, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          {group.name}
+        </h1>
+        <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{groupSub(group, t)}</span>
+      </span>
+      {actions}
+    </div>
+  );
+}
+
+export function Hero({ group, size = 'phone' }: { group: SharedGroup; size?: 'phone' | 'desktop' }) {
+  const t = useT();
+  const net = groupNet(group);
+  const b = balanceLook(net, t);
+  const desk = size === 'desktop';
+  return (
+    <div data-testid="shared-hero" style={desk ? undefined : { textAlign: 'center', padding: '22px 0 18px' }}>
+      <div style={{ fontSize: desk ? 13 : 14, color: 'var(--text-muted)' }}>{net ? b.text : t('shared.allSettled')}</div>
+      <div className="figures" style={{ fontSize: desk ? 34 : 42, fontWeight: 700, letterSpacing: '-0.035em', color: b.color, marginTop: desk ? 0 : 4 }}>
+        {net ? formatMoney(Math.abs(net), group.currency) : '✓'}
+      </div>
+    </div>
+  );
+}
+
+function modeWord(e: SharedExpense, t: T): string {
+  return e.splitMode === 'equal' ? t('shared.modeEqual') : e.splitMode === 'pct' ? '%' : t('shared.modeExact');
+}
+
+function effectOf(group: SharedGroup, e: SharedExpense, t: T): { text: string; color: string } {
+  const mine = e.splits.find((s) => s.memberId === group.meId)?.amount ?? 0;
+  if (e.paidBy === group.meId) {
+    const lent = e.amount - mine;
+    return { text: lent ? fill(t('shared.youLent'), { amount: formatMoney(lent, e.currency) }) : t('shared.justYou'), color: 'var(--positive-text)' };
+  }
+  return mine
+    ? { text: fill(t('shared.yourShare'), { amount: formatMoney(mine, e.currency) }), color: 'var(--danger-text)' }
+    : { text: t('shared.notInvolved'), color: 'var(--text-faint)' };
+}
+
+function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense; desk: boolean }) {
+  const t = useT();
+  const { busy, run } = useSharedAction();
+  const label = e.splitMode === 'equal' ? t('shared.splitEqual') : e.splitMode === 'pct' ? t('shared.splitPct') : t('shared.splitExact');
+  const remove = () => {
+    if (!window.confirm(fill(t('shared.deleteConfirm'), { concept: e.concept }))) return;
+    void run(() => deleteExpense(e.id)).then((r) => { if (r !== null) showToast(t('shared.expenseDeleted')); });
+  };
+  return (
+    <div
+      style={{
+        margin: desk ? '0 16px 12px 64px' : '0 14px 12px', padding: '10px 12px', borderRadius: 12, background: 'var(--paper)',
+        ...(desk ? { display: 'flex', flexWrap: 'wrap', gap: '8px 18px', alignItems: 'center' } : {}),
+      }}
+    >
+      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-faint)', marginBottom: desk ? 0 : 6, width: desk ? '100%' : undefined }}>{label}</div>
+      {e.splits.map((s) => (
+        <div key={s.memberId} style={{ display: 'flex', alignItems: 'center', gap: desk ? 8 : 10, padding: desk ? 0 : '4px 0' }}>
+          <Avatar name={memberName(group, s.memberId)} color={memberColor(group, s.memberId)} size={22} />
+          <span style={{ flex: desk ? undefined : 1, fontSize: 13 }}>{nameIn(group, s.memberId, t)}</span>
+          <span className="figures" style={{ fontSize: 13, fontWeight: 700 }}>
+            {formatMoney(s.amount, e.currency)}{e.splitMode === 'pct' && s.pct != null ? ` · ${s.pct}%` : ''}
+          </span>
+        </div>
+      ))}
+      <div style={desk ? { marginLeft: 'auto' } : { marginTop: 4 }}>
+        <TextButton tone="danger" onClick={() => { if (!busy) remove(); }}>{t('shared.deleteExpense')}</TextButton>
+      </div>
+    </div>
+  );
+}
+
+/** Expenses and payments, newest first. Phone: a list; desktop: the 6a table. */
+export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?: 'phone' | 'desktop' }) {
+  const t = useT();
+  const [open, setOpen] = useState<string | null>(null);
+  const desk = size === 'desktop';
+  const items = timeline(group);
+  const cols = '36px minmax(0,1fr) 80px 130px 160px';
+  return (
+    <div data-testid="shared-expenses" style={{ ...card, marginTop: desk ? 0 : 14 }}>
+      {desk && (
+        <div style={{ display: 'grid', gridTemplateColumns: cols, gap: 12, padding: '12px 16px', fontSize: 12, fontWeight: 600, color: 'var(--text-faint)', borderBottom: '1px solid var(--line)' }}>
+          <span /><span>{t('shared.concept')}</span><span>{t('shared.date')}</span>
+          <span style={{ textAlign: 'right' }}>{t('shared.total')}</span><span style={{ textAlign: 'right' }}>{t('shared.yourEffect')}</span>
+        </div>
+      )}
+      {items.map((it, i) => {
+        const divider = i ? '1px solid var(--line)' : 'none';
+        if (it.kind === 'settlement') {
+          const s = it.item;
+          const concept = s.from === group.meId
+            ? fill(t('shared.youPaid'), { name: memberName(group, s.to) })
+            : s.to === group.meId
+              ? fill(t('shared.paidYou'), { name: memberName(group, s.from) })
+              : `${memberName(group, s.from)} → ${memberName(group, s.to)}`;
+          const method = t(`shared.method.${s.method}`);
+          const icon = (
+            <span aria-hidden style={{ width: desk ? 36 : 38, height: desk ? 36 : 38, borderRadius: 12, flex: 'none', display: 'grid', placeItems: 'center', background: 'var(--positive-soft)', color: 'var(--positive-text)' }}>
+              <SvgIcon d={SETTLE_ICON} size={19} />
+            </span>
+          );
+          return desk ? (
+            <div key={s.id} style={{ borderTop: divider, display: 'grid', gridTemplateColumns: cols, gap: 12, alignItems: 'center', padding: '10px 16px' }}>
+              {icon}
+              <span style={{ minWidth: 0 }}>
+                <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{concept}</span>
+                <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{method}</span>
+              </span>
+              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{dateLabel(s.date, t)}</span>
+              <span className="figures" style={{ textAlign: 'right', fontSize: 15, fontWeight: 700 }}>{formatMoney(s.amount, s.currency)}</span>
+              <span style={{ textAlign: 'right', fontSize: 13, fontWeight: 600, color: 'var(--text-faint)' }}>{t('shared.payment')}</span>
+            </div>
+          ) : (
+            <div key={s.id} style={{ borderTop: divider, display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px' }}>
+              {icon}
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{concept}</span>
+                <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>{method} · {dateLabel(s.date, t)}</span>
+              </span>
+              <span style={{ textAlign: 'right', flex: 'none' }}>
+                <span className="figures" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{formatMoney(s.amount, s.currency)}</span>
+                <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-faint)' }}>{t('shared.payment')}</span>
+              </span>
+            </div>
+          );
+        }
+        const e = it.item;
+        const look = categoryLook(e.categoryKey);
+        const eff = effectOf(group, e, t);
+        const isOpen = open === e.id;
+        const toggle = () => setOpen(isOpen ? null : e.id);
+        const payer = fill(t('shared.paidBy'), { name: nameIn(group, e.paidBy, t) });
+        return (
+          <div key={e.id} style={{ borderTop: divider }}>
+            {desk ? (
+              <button
+                type="button"
+                onClick={toggle}
+                aria-expanded={isOpen}
+                className="row-hover"
+                style={{ width: '100%', display: 'grid', gridTemplateColumns: cols, gap: 12, alignItems: 'center', padding: '10px 16px', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left', color: 'var(--text)' }}
+              >
+                <Tile icon={look.icon} color={look.color} size={36} />
+                <span style={{ minWidth: 0 }}>
+                  <span style={{ display: 'block', fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.concept}</span>
+                  <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{payer} · {modeWord(e, t)}</span>
+                </span>
+                <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{dateLabel(e.date, t)}</span>
+                <span className="figures" style={{ textAlign: 'right', fontSize: 15, fontWeight: 700 }}>{formatMoney(e.amount, e.currency)}</span>
+                <span className="figures" style={{ textAlign: 'right', fontSize: 13, fontWeight: 600, color: eff.color }}>{eff.text}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={toggle}
+                aria-expanded={isOpen}
+                style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left', color: 'var(--text)' }}
+              >
+                <Tile icon={look.icon} color={look.color} size={38} />
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: 'block', fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.concept}</span>
+                  <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>{payer} · {dateLabel(e.date, t)}</span>
+                </span>
+                <span style={{ textAlign: 'right', flex: 'none' }}>
+                  <span className="figures" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{formatMoney(e.amount, e.currency)}</span>
+                  <span className="figures" style={{ display: 'block', fontSize: 12, fontWeight: 600, color: eff.color }}>{eff.text}</span>
+                </span>
+              </button>
+            )}
+            {isOpen && <SplitDetail group={group} e={e} desk={desk} />}
+          </div>
+        );
+      })}
+      {items.length === 0 && (
+        <div style={{ padding: desk ? 26 : 22, textAlign: 'center', color: 'var(--text-faint)', fontSize: 14 }}>{t('shared.noExpenses')}</div>
+      )}
+    </div>
+  );
+}
+
+export function Balances({ group, onSettle, size = 'phone' }: {
+  group: SharedGroup; onSettle: (memberId: string) => void; size?: 'phone' | 'desktop';
+}) {
+  const t = useT();
+  const desk = size === 'desktop';
+  const rows = myBalances(group);
+  const list = rows.map((b, i) => {
+    const text = b.amount > 0 ? fill(t('shared.owesYou'), { amount: formatMoney(b.amount, group.currency) })
+      : b.amount < 0 ? fill(t('shared.youOwe'), { amount: formatMoney(-b.amount, group.currency) })
+      : t('shared.settledUp');
+    const color = b.amount > 0 ? 'var(--positive-text)' : b.amount < 0 ? 'var(--danger-text)' : 'var(--text-faint)';
+    const name = memberName(group, b.memberId);
+    return (
+      <div key={b.memberId} data-testid="shared-balance-row" style={{ display: 'flex', alignItems: 'center', gap: desk ? 10 : 12, padding: desk ? '8px 0' : '12px 14px', borderTop: !desk && i ? '1px solid var(--line)' : 'none' }}>
+        <Avatar name={name} color={memberColor(group, b.memberId)} size={desk ? 32 : 36} />
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block', fontSize: desk ? 14 : 15, fontWeight: 600 }}>{name}</span>
+          <span className="figures" style={{ display: 'block', fontSize: 13, fontWeight: 600, color }}>{text}</span>
+        </span>
+        {b.amount !== 0 && (
+          <button
+            type="button"
+            onClick={() => onSettle(b.memberId)}
+            aria-label={`${t('shared.settle')} · ${name}`}
+            style={{ minHeight: desk ? 32 : 34, padding: '0 14px', borderRadius: 17, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
+          >
+            {t('shared.settle')}
+          </button>
+        )}
+      </div>
+    );
+  });
+  const note = <p style={{ margin: desk ? '8px 0 0' : '10px 4px 0', fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.45 }}>{t('shared.paymentsNote')}</p>;
+  if (desk) {
+    return (
+      <div style={{ ...card, overflow: 'visible', padding: 18 }}>
+        <Hero group={group} size="desktop" />
+        <div style={{ height: 1, background: 'var(--line)', margin: '14px 0 4px' }} />
+        {list}
+        {note}
+      </div>
+    );
+  }
+  return (
+    <>
+      <div style={{ ...card, marginTop: 14 }}>{list}</div>
+      {note}
+    </>
+  );
+}
+
+/** Pending people get the same link again: copied, to send it however you like. */
+export function copyInviteLink(group: SharedGroup, t: T) {
+  void navigator.clipboard?.writeText(inviteLink(group.inviteCode)).then(() => showToast(t('shared.copied')), () => {});
+}
+
+
+export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
+  group: SharedGroup; onInvite: () => void; onLeft: () => void; myName: string; size?: 'phone' | 'desktop';
+}) {
+  const t = useT();
+  const desk = size === 'desktop';
+  const { busy, run } = useSharedAction();
+  const leave = () => {
+    if (!canLeave(group)) {
+      showToast(t('shared.settleFirst'));
+      return;
+    }
+    if (!window.confirm(fill(t('shared.leaveConfirm'), { group: group.name }))) return;
+    void run(() => leaveGroup(group.id)).then((r) => {
+      if (r === null) return;
+      showToast(fill(t('shared.left'), { group: group.name }));
+      onLeft();
+    });
+  };
+  const members = [...group.members].sort((a, b) => Number(a.status === 'pending') - Number(b.status === 'pending'));
+  const rows = members.map((m, i) => {
+    const me = m.id === group.meId;
+    const sub = m.status === 'pending' ? t('shared.invitePending') : m.status === 'left' ? t('shared.leftAccount') : m.role === 'admin' ? t('shared.admin') : t('shared.member');
+    return (
+      <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: desk ? 10 : 12, padding: desk ? '7px 0' : '11px 14px', borderTop: !desk && i ? '1px solid var(--line)' : 'none' }}>
+        <Avatar name={me ? myName || m.displayName : m.displayName} color={memberColor(group, m.id)} size={desk ? 30 : 36} />
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block', fontSize: desk ? 14 : 15, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {me ? fill(t('shared.youNamed'), { name: myName || m.displayName }) : m.displayName}
+          </span>
+          <span style={{ display: 'block', fontSize: 12, color: m.status === 'pending' ? 'var(--q25-text)' : 'var(--text-muted)' }}>{sub}</span>
+        </span>
+        {m.status === 'pending' && <TextButton onClick={() => copyInviteLink(group, t)}>{t('shared.copyLink')}</TextButton>}
+      </div>
+    );
+  });
+  if (desk) {
+    return (
+      <div style={{ ...card, overflow: 'visible', padding: '8px 18px 14px' }}>
+        <div style={{ fontSize: 14, fontWeight: 700, padding: '10px 0 4px' }}>{t('shared.tabMembers')}</div>
+        {rows}
+        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+          <button type="button" onClick={onInvite} style={{ flex: 1, minHeight: 36, borderRadius: 10, border: '1px dashed var(--q10)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+            {t('shared.inviteFriends')}
+          </button>
+          <button type="button" disabled={busy} onClick={leave} style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+            {t('shared.leaveShort')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <>
+      <div style={{ ...card, marginTop: 14 }}>{rows}</div>
+      <button type="button" onClick={onInvite} style={{ marginTop: 12, width: '100%', minHeight: 46, borderRadius: 14, border: '1px dashed var(--q10)', background: 'color-mix(in srgb, var(--q10) 8%, transparent)', color: 'var(--q10-text)', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>
+        {t('shared.inviteFriends')}
+      </button>
+      <button type="button" disabled={busy} onClick={leave} style={{ marginTop: 10, width: '100%', minHeight: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>
+        {t('shared.leave')}
+      </button>
+    </>
+  );
+}

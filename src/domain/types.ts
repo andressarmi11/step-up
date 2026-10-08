@@ -136,6 +136,16 @@ export interface PaymentMethod {
 }
 
 export type TransactionSource = 'sms' | 'atajo' | 'dictation';
+export type SharedTxKind = 'share' | 'lent' | 'reimbursement';
+
+/**
+ * Whether a transaction counts in Análisis, budgets and "Ayúdame a ahorrar".
+ * Money lent in a shared account and money paid back aren't expenses or
+ * income: they only move what's left this month (COMPARTIDAS.md).
+ */
+export function countsInAnalytics(t: Pick<Transaction, 'sharedKind'>): boolean {
+  return t.sharedKind !== 'lent' && t.sharedKind !== 'reimbursement';
+}
 
 export interface Transaction extends ForeignAmount {
   id: Id;
@@ -190,6 +200,21 @@ export interface Transaction extends ForeignAmount {
   /** Recurrence traceability. UNIQUE(recurringRuleId, periodKey) in the DB. */
   recurringRuleId?: Id;
   periodKey?: string; // '2026-09'
+
+  /**
+   * It comes from a shared account (COMPARTIDAS.md, migration 0022). This
+   * device writes it from the account itself (domain/shared/effect.ts), so
+   * it isn't edited or deleted from Movimientos: from the account.
+   *  - 'share': your part of a shared expense — a real expense.
+   *  - 'lent': what you paid for the others. It leaves your money ("Te
+   *    queda") but it isn't an expense of yours: Análisis ignores it.
+   *  - 'reimbursement': someone paid you back. It raises "Te queda" but
+   *    it isn't income: Análisis ignores it too.
+   */
+  sharedKind?: SharedTxKind;
+  sharedGroupId?: Id;
+  sharedExpenseId?: Id;
+  sharedSettlementId?: Id;
 
   createdAt: string;
   updatedAt: string;

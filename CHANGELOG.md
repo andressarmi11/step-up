@@ -8,6 +8,31 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.13.0] — 2026-10-08
+
+### Added
+- Cuentas compartidas (docs/COMPARTIDAS.md, prototypes 1a and 6a): create
+  an account for a trip, the house or a dinner, invite people with the
+  app's link (WhatsApp or copy) or from people you already share with,
+  add expenses split equally, by percent or exact amounts with a live
+  check, see who owes whom, settle up and leave once settled. Phone: full
+  screens with the button at the bottom; desktop: list on the left, the
+  account on the right, forms as dialogs. Spanish and English.
+- Each member only gets their own share in Movimientos (marked
+  "Compartido"). What you lend and what they pay you back stay in
+  Movimientos but don't count as spending or income in Análisis,
+  budgets or "Ayúdame a ahorrar".
+- Entry points: a card on Inicio, "Gasto compartido" in the + menu and
+  "Compartidas" in the desktop sidebar (only with a cloud account).
+- Invite links `/u/<code>` on the app's own domain; opened before signing
+  in, they come back after login.
+- Migration `0022_shared_accounts.sql`: tables with read-only RLS for
+  members and every write through validated RPCs.
+- The privacy policy explains what other members of a shared account see.
+
+### Changed
+- New 10d logo across the app, favicons and install icons.
+
 ## [1.12.3] — 2026-10-08
 
 ### Changed

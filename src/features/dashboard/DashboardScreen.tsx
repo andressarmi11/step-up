@@ -31,12 +31,13 @@ import { todayISO, nowISO } from '@/lib/todayISO';
 import { selectUpcoming, relevantDate } from './upcoming';
 import { ToPaySheet } from './ToPaySheet';
 import { haptic } from '@/lib/haptic';
-import type { Transaction } from '@/domain/types';
+import { countsInAnalytics, type Transaction } from '@/domain/types';
 import { EMPTY } from '@/lib/empty';
 import { IconPlus, IconSearch } from '@tabler/icons-react';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { SEARCH_INPUT_ID, consumeSearchFocus, onSearchFocusRequest } from '@/app/searchFocus';
 import { QuickActions } from '@/components/ui/TabBar';
+import { SharedHomeCard } from '@/features/shared/SharedHomeCard';
 import { BudgetColumns, budgetColumns, summarizeColumns } from '@/features/analytics/BudgetColumns';
 import { BudgetStats } from '@/features/budgets/BudgetStats';
 import { TransactionsScreen } from '@/features/transactions/TransactionsScreen';
@@ -90,7 +91,7 @@ export function DashboardScreen() {
     () => (desktop ? localRepository.listBudgets(shownYear, shownMonth) : Promise.resolve([])),
     [desktop, shownYear, shownMonth],
   ) ?? EMPTY;
-  const budgetSummary = summarizeColumns(budgetColumns(categories, budgets, transactions, settings.payDays));
+  const budgetSummary = summarizeColumns(budgetColumns(categories, budgets, transactions.filter(countsInAnalytics), settings.payDays));
   const hasTransactions = transactions.length > 0;
   useEffect(() => {
     if (!desktop) return;
@@ -593,6 +594,8 @@ export function DashboardScreen() {
       >
         {t('home.seeAll')}
       </button>
+
+      <SharedHomeCard />
 
       {porPagarOpen && (
         <ToPaySheet toPay={toPay} onClose={() => setPorPagarOpen(false)} />

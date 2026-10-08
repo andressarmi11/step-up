@@ -5,6 +5,19 @@ import type {
 import type { ConceptIndexEntry } from '@/domain/inference/conceptInference';
 import type { Tombstone } from './sync/tombstones';
 import type { RowMeta } from './sync/owner';
+import type { SharedSnapshot } from '@/domain/shared/types';
+
+/**
+ * The shared accounts as last read from the cloud (COMPARTIDAS.md). One row,
+ * 'snapshot': the screens read it offline; only the cloud changes it.
+ * `available` false = the server doesn't have migration 0022 yet.
+ */
+export interface SharedCacheRow {
+  id: 'snapshot';
+  data: SharedSnapshot;
+  available: boolean;
+  fetchedAt: string;
+}
 
 /**
  * Name with its own prefix: on GitHub Pages all projects under
@@ -26,6 +39,7 @@ export class MyFinanceDB extends Dexie {
   deletions!: EntityTable<Tombstone, 'id'>;
   /** Device-local data, never synced. See sync/owner.ts. */
   meta!: EntityTable<RowMeta, 'id'>;
+  shared!: EntityTable<SharedCacheRow, 'id'>;
 
   constructor() {
     super(DB_NAME);
@@ -61,6 +75,11 @@ export class MyFinanceDB extends Dexie {
     // at most; deleted ones stay as rows (deletedAt) so the deletion syncs.
     this.version(5).stores({
       savingsPlans: 'id, updatedAt',
+    });
+    // v6: shared accounts (COMPARTIDAS.md), a cache of the cloud's snapshot.
+    // Cleared with everything else when another account signs in (owner.ts).
+    this.version(6).stores({
+      shared: 'id',
     });
   }
 }

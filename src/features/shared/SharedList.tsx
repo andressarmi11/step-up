@@ -1,0 +1,151 @@
+/**
+ * The list of shared accounts (prototype 1a "Lista"; on desktop, 6a's left
+ * column): totals, invitations received, your accounts, and on the phone
+ * the "Nueva cuenta compartida" CTA (drawn by the screen).
+ */
+import { formatMoney } from '@/domain/money/format';
+import { groupNet } from '@/domain/shared/balance';
+import type { SharedGroup, SharedInvite } from '@/domain/shared/types';
+import { answerInvite } from '@/data/supabase/shared';
+import { useT } from '@/i18n/language';
+import { fill } from '@/lib/dateLabels';
+import { showToast } from '@/components/ui/Toast';
+import { Avatar, card, memberColor, SectionLabel, Tile, TYPE_LOOK } from './ui';
+import { useSharedAction } from './useShared';
+
+export function balanceLook(n: number, t: ReturnType<typeof useT>): { text: string; color: string } {
+  if (n > 0) return { text: t('shared.owed'), color: 'var(--positive-text)' };
+  if (n < 0) return { text: t('shared.owe'), color: 'var(--danger-text)' };
+  return { text: t('shared.settledUp'), color: 'var(--text-faint)' };
+}
+
+export function groupSub(group: SharedGroup, t: ReturnType<typeof useT>): string {
+  const live = group.members.filter((m) => m.status !== 'left');
+  const pending = live.filter((m) => m.status === 'pending').length;
+  return fill(t('shared.people'), { n: live.length }) + (pending ? ` · ${fill(t('shared.pendingCount'), { n: pending })}` : '');
+}
+
+export function Totals({ owed, owe, compact = false }: { owed: number; owe: number; compact?: boolean }) {
+  const t = useT();
+  const cell = (label: string, value: number, color: string) => (
+    <div style={{ background: 'var(--surface)', padding: compact ? '12px 14px' : '14px 16px' }}>
+      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{label}</div>
+      <div className="figures" style={{ fontSize: compact ? 18 : 19, fontWeight: 700, color, marginTop: 2 }}>{formatMoney(value)}</div>
+    </div>
+  );
+  return (
+    <div
+      data-testid="shared-totals"
+      style={{
+        display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, background: 'var(--line)', borderRadius: compact ? 16 : 20,
+        overflow: 'hidden', border: '1px solid var(--line)',
+      }}
+    >
+      {cell(t('shared.owed'), owed, 'var(--positive-text)')}
+      {cell(t('shared.owe'), owe, 'var(--danger-text)')}
+    </div>
+  );
+}
+
+export function Invites({ invites, myName, compact = false }: { invites: SharedInvite[]; myName: string; compact?: boolean }) {
+  const t = useT();
+  const { busy, run } = useSharedAction();
+  if (invites.length === 0) return null;
+  return (
+    <>
+      {!compact && <SectionLabel>{t('shared.invitations')}</SectionLabel>}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {invites.map((iv) => (
+          <div
+            key={iv.memberId}
+            style={{
+              ...card, padding: compact ? 12 : 14, display: 'flex', flexDirection: 'column', gap: compact ? 10 : 12,
+              borderRadius: compact ? 16 : 20, borderColor: 'color-mix(in srgb, var(--q25) 40%, var(--line))',
+            }}
+          >
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <Avatar name={iv.inviterName || iv.groupName} color="var(--q25)" size={compact ? 32 : 38} />
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: 'block', fontSize: compact ? 14 : 15, fontWeight: 600 }}>
+                  {iv.inviterName
+                    ? fill(t('shared.invitedYou'), { name: iv.inviterName, group: iv.groupName })
+                    : fill(t('shared.invitedYouNoName'), { group: iv.groupName })}
+                </span>
+                <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+                  {fill(t('shared.inviteSub'), { n: iv.memberCount })}
+                </span>
+              </span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void run(() => answerInvite(iv.memberId, false, myName)).then((r) => { if (r) showToast(t('shared.declined')); })}
+                style={{ minHeight: 40, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'none', fontWeight: 600, fontSize: 14, cursor: 'pointer', color: 'var(--text)' }}
+              >
+                {t('shared.decline')}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void run(() => answerInvite(iv.memberId, true, myName)).then((r) => { if (r) showToast(fill(t('shared.joined'), { group: iv.groupName })); })}
+                style={{ minHeight: 40, borderRadius: 12, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
+              >
+                {t('shared.join')}
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+export function GroupCard({ group, selected = false, compact = false, onOpen }: {
+  group: SharedGroup; selected?: boolean; compact?: boolean; onOpen: () => void;
+}) {
+  const t = useT();
+  const net = groupNet(group);
+  const b = balanceLook(net, t);
+  const look = TYPE_LOOK[group.type];
+  const live = group.members.filter((m) => m.status !== 'left');
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-current={selected ? 'true' : undefined}
+      className="row-hover"
+      style={{
+        width: '100%', padding: compact ? 12 : 14, display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer',
+        textAlign: 'left', color: 'var(--text)', borderRadius: compact ? 16 : 20,
+        border: `1px solid ${selected ? 'var(--q10)' : 'var(--line)'}`,
+        background: selected ? 'var(--q10-soft)' : 'var(--surface)',
+      }}
+    >
+      <Tile icon={look.icon} color={look.color} size={compact ? 40 : 44} />
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', fontSize: compact ? 15 : 16, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          {group.name}
+        </span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: compact ? 2 : 5 }}>
+          {!compact && (
+            <span style={{ display: 'flex' }}>
+              {live.slice(0, 4).map((m) => (
+                <span key={m.id} style={{ marginRight: -6 }}>
+                  <Avatar name={m.displayName} color={memberColor(group, m.id)} size={22} ring="var(--surface)" />
+                </span>
+              ))}
+            </span>
+          )}
+          <span style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: compact ? 0 : 8 }}>{groupSub(group, t)}</span>
+        </span>
+      </span>
+      <span style={{ textAlign: 'right', flex: 'none' }}>
+        <span style={{ display: 'block', fontSize: compact ? 11 : 12, color: b.color, fontWeight: 600 }}>{b.text}</span>
+        <span className="figures" style={{ display: 'block', fontSize: compact ? 14 : 15, fontWeight: 700, color: b.color }}>
+          {net ? formatMoney(Math.abs(net), group.currency) : ''}
+        </span>
+      </span>
+    </button>
+  );
+}

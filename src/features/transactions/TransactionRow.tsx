@@ -21,6 +21,18 @@ export function ArrivedAloneMark() {
   );
 }
 
+/** A row that comes from a shared account (COMPARTIDAS.md): two small heads. */
+export function SharedMark() {
+  const t = useT();
+  return (
+    <span role="img" aria-label={t('shared.badge')} title={t('shared.badge')} style={{ display: 'inline-flex', flex: 'none', color: 'var(--q10-text)' }}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2 M16 3.13a4 4 0 0 1 0 7.75 M21 21v-2a4 4 0 0 0 -3 -3.85" />
+      </svg>
+    </span>
+  );
+}
+
 function shortDate(iso: string): string {
   return shortDay(iso);
 }
@@ -131,6 +143,7 @@ export function TransactionRow({
                 {tx.concept}
               </span>
               {tx.source && <ArrivedAloneMark />}
+              {tx.sharedKind && <SharedMark />}
             </span>
             <span
               className="figures"
@@ -275,6 +288,7 @@ export function TransactionTableRow({
               {tx.concept}
             </span>
             {tx.source && <ArrivedAloneMark />}
+              {tx.sharedKind && <SharedMark />}
           </span>
           <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {category?.name ?? t('analytics.noCategory')}

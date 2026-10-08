@@ -93,7 +93,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
       {
         h: 'Lo corto',
         p: [
-          'Step up no tiene analítica, ni rastreadores, ni píxeles publicitarios, ni cookies. No se vende ni se comparte tu información con nadie, porque no hay a quién: el modelo de negocio de esta app no son tus datos.',
+          'Step up no tiene analítica, ni rastreadores, ni píxeles publicitarios, ni cookies. No se vende ni se comparte tu información con nadie, porque no hay a quién: el modelo de negocio de esta app no son tus datos. Lo único que otras personas pueden ver es lo que tú pones en una cuenta compartida.',
           'Tus movimientos se guardan en tu dispositivo y en tu cuenta, en Supabase, para que puedas verlos desde otro teléfono. Viajan siempre cifrados (HTTPS). Puedes eliminar la cuenta y todos sus datos cuando quieras desde la app.',
         ],
       },
@@ -117,6 +117,12 @@ const ES: Record<LegalSlug, LegalDocument> = {
         h: 'Para qué',
         p: [
           'Para prestarte el servicio y nada más: mostrarte tus cuentas, sincronizarlas entre tus dispositivos y avisarte de un pago si tú lo pediste. No se usan para perfilarte, no alimentan publicidad y no se cruzan con otras fuentes.',
+        ],
+      },
+      {
+        h: 'Cuentas compartidas',
+        p: [
+          'Solo si creas una cuenta compartida o te unes a una: las demás personas de esa cuenta ven el nombre que muestras y los gastos y pagos de esa cuenta (quién pagó, cuánto y cómo se dividió). Nunca ven tus otros movimientos, tus métodos de pago ni tus saldos. Se entra solo con el enlace de invitación que comparte un miembro. Puedes salir de una cuenta cuando estés a paz y salvo.',
         ],
       },
       {
@@ -345,7 +351,7 @@ const EN: Record<LegalSlug, LegalDocument> = {
       {
         h: 'The short version',
         p: [
-          'Step up has no analytics, no trackers, no advertising pixels and no cookies. Your information is not sold or shared with anyone, because there is no one to share it with: your data is not this app’s business model.',
+          'Step up has no analytics, no trackers, no advertising pixels and no cookies. Your information is not sold or shared with anyone, because there is no one to share it with: your data is not this app’s business model. The only thing other people can see is what you put in a shared account.',
           'Your transactions are stored on your device and in your account, on Supabase, so you can see them from another phone. They always travel encrypted (HTTPS). You can delete the account and all its data from the app whenever you like.',
         ],
       },
@@ -369,6 +375,12 @@ const EN: Record<LegalSlug, LegalDocument> = {
         h: 'What for',
         p: [
           'To provide the service and nothing else: showing you your accounts, syncing them across your devices and reminding you about a payment if you asked for it. It is not used to profile you, it does not feed advertising and it is not combined with other sources.',
+        ],
+      },
+      {
+        h: 'Shared accounts',
+        p: [
+          'Only if you create or join a shared account: the other people in that account see your display name and that account’s expenses and payments (who paid, how much and how it was split). They never see your other transactions, your payment methods or your balances. People join only through the invite link a member shares. You can leave an account once you are settled up.',
         ],
       },
       {

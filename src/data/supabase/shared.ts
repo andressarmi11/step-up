@@ -1,0 +1,173 @@
+/**
+ * Shared accounts in the cloud (migration 0022, COMPARTIDAS.md). Every write
+ * is an RPC the server validates; the read is one call, shared_snapshot.
+ */
+import type {
+  MemberStatus, SettleMethod, SharedExpense, SharedGroup, SharedGroupType, SharedInvite, SharedMember,
+  SharedSettlement, SharedSnapshot, SplitMode,
+} from '@/domain/shared/types';
+import { getSupabase } from './client';
+
+/** Why a write was refused, as the screens explain it (texts `shared.err.*`). */
+export type SharedErrorCode =
+  | 'unavailable' | 'offline' | 'not_member' | 'not_contact' | 'bad_split' | 'bad_payer' | 'bad_expense'
+  | 'bad_settlement' | 'over_balance' | 'unsettled' | 'bad_code' | 'no_invite' | 'too_many' | 'bad_name' | 'unknown';
+
+const KNOWN: SharedErrorCode[] = [
+  'not_member', 'not_contact', 'bad_split', 'bad_payer', 'bad_expense', 'bad_settlement', 'over_balance',
+  'unsettled', 'bad_code', 'no_invite', 'too_many', 'bad_name',
+];
+
+export class SharedError extends Error {
+  constructor(public code: SharedErrorCode, message?: string) {
+    super(message ?? code);
+    this.name = 'SharedError';
+  }
+}
+
+/** Turns what PostgREST answered into one of our codes. */
+export function sharedErrorCode(err: { code?: string; message?: string } | null | undefined): SharedErrorCode {
+  if (!err) return 'unknown';
+  const msg = err.message ?? '';
+  const m = /shared:([a-z_]+)/.exec(msg);
+  if (m && KNOWN.includes(m[1] as SharedErrorCode)) return m[1] as SharedErrorCode;
+  // The function isn't there: the migration hasn't been applied yet.
+  if (err.code === 'PGRST202' || err.code === '42883' || /could not find the function/i.test(msg)) return 'unavailable';
+  if (/failed to fetch|network/i.test(msg)) return 'offline';
+  return 'unknown';
+}
+
+async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new SharedError('offline');
+  const supabase = await getSupabase();
+  let res: { data: unknown; error: { code?: string; message?: string } | null };
+  try {
+    res = await supabase.rpc(fn, args);
+  } catch (e) {
+    throw new SharedError('offline', e instanceof Error ? e.message : undefined);
+  }
+  if (res.error) throw new SharedError(sharedErrorCode(res.error), res.error.message);
+  return res.data as T;
+}
+
+// ── Reading ────────────────────────────────────────────────────────────
+
+type Json = Record<string, unknown>;
+const str = (v: unknown): string => (typeof v === 'string' ? v : v == null ? '' : String(v));
+const num = (v: unknown): number => {
+  const n = typeof v === 'number' ? v : Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
+const arr = (v: unknown): Json[] => (Array.isArray(v) ? (v as Json[]) : []);
+const GROUP_TYPES: SharedGroupType[] = ['hogar', 'viaje', 'comida', 'salida', 'otro'];
+const asType = (v: unknown): SharedGroupType => (GROUP_TYPES.includes(v as SharedGroupType) ? (v as SharedGroupType) : 'otro');
+
+function member(j: Json): SharedMember {
+  return {
+    id: str(j.id),
+    userId: j.user_id ? str(j.user_id) : null,
+    email: j.email ? str(j.email) : null,
+    displayName: str(j.display_name),
+    role: j.role === 'admin' ? 'admin' : 'member',
+    status: (['pending', 'active', 'left'].includes(str(j.status)) ? j.status : 'pending') as MemberStatus,
+  };
+}
+
+function expense(j: Json): SharedExpense {
+  return {
+    id: str(j.id), concept: str(j.concept), categoryKey: str(j.category_key), amount: num(j.amount),
+    currency: str(j.currency), paidBy: str(j.paid_by), splitMode: (['equal', 'pct', 'exact'].includes(str(j.split_mode)) ? j.split_mode : 'exact') as SplitMode,
+    date: str(j.date).slice(0, 10), createdAt: str(j.created_at),
+    splits: arr(j.splits).map((s) => ({ memberId: str(s.member_id), amount: num(s.amount), pct: s.pct == null ? null : num(s.pct) })),
+  };
+}
+
+function settlement(j: Json): SharedSettlement {
+  return {
+    id: str(j.id), from: str(j.from), to: str(j.to), amount: num(j.amount), currency: str(j.currency),
+    method: (['transfer', 'cash', 'nequi'].includes(str(j.method)) ? j.method : 'transfer') as SettleMethod,
+    date: str(j.date).slice(0, 10), createdAt: str(j.created_at),
+  };
+}
+
+export function snapshotFromJson(json: unknown): SharedSnapshot {
+  const root = (json && typeof json === 'object' ? json : {}) as Json;
+  const groups: SharedGroup[] = arr(root.groups).map((g) => ({
+    id: str(g.id), name: str(g.name), type: asType(g.type), currency: str(g.currency) || 'COP',
+    inviteCode: str(g.invite_code), createdAt: str(g.created_at), meId: str(g.me_id),
+    members: arr(g.members).map(member),
+    expenses: arr(g.expenses).map(expense),
+    settlements: arr(g.settlements).map(settlement),
+  }));
+  const invites: SharedInvite[] = arr(root.invites).map((i) => ({
+    memberId: str(i.member_id), groupId: str(i.group_id), groupName: str(i.group_name), groupType: asType(i.group_type),
+    inviterName: str(i.inviter_name), memberCount: num(i.member_count),
+  }));
+  return { groups, invites };
+}
+
+export async function fetchSharedSnapshot(): Promise<SharedSnapshot> {
+  return snapshotFromJson(await rpc<unknown>('shared_snapshot'));
+}
+
+export interface InvitePreview { id: string; name: string; type: SharedGroupType; memberCount: number; alreadyMember: boolean }
+
+export async function previewInvite(code: string): Promise<InvitePreview | null> {
+  const j = await rpc<Json | null>('shared_preview', { p_code: code });
+  if (!j) return null;
+  return { id: str(j.id), name: str(j.name), type: asType(j.type), memberCount: num(j.member_count), alreadyMember: j.already_member === true };
+}
+
+// ── Writing ────────────────────────────────────────────────────────────
+
+export function createGroup(input: {
+  name: string; type: SharedGroupType; currency: string; displayName: string; contacts: string[];
+}): Promise<string> {
+  return rpc<string>('shared_create_group', {
+    p_name: input.name, p_type: input.type, p_currency: input.currency, p_display_name: input.displayName,
+    p_contacts: input.contacts,
+  });
+}
+
+/** Everyone else joins with the account's link (/u/<code>); there's no email invite. */
+export function inviteContact(groupId: string, userId: string): Promise<string> {
+  return rpc<string>('shared_invite', { p_group: groupId, p_contact: userId });
+}
+
+export function joinByCode(code: string, displayName: string): Promise<string> {
+  return rpc<string>('shared_join', { p_code: code, p_display_name: displayName });
+}
+
+export function answerInvite(memberId: string, accept: boolean, displayName: string): Promise<string> {
+  return rpc<string>('shared_answer_invite', { p_member: memberId, p_accept: accept, p_display_name: displayName });
+}
+
+export function addExpense(input: {
+  groupId: string; concept: string; categoryKey: string; amount: number; paidBy: string; mode: SplitMode; date: string;
+  splits: Array<{ memberId: string; amount: number; pct?: number }>;
+}): Promise<string> {
+  return rpc<string>('shared_add_expense', {
+    p_group: input.groupId, p_concept: input.concept, p_category_key: input.categoryKey, p_amount: input.amount,
+    p_paid_by: input.paidBy, p_split_mode: input.mode, p_date: input.date,
+    p_splits: input.splits.map((s) => ({ member_id: s.memberId, amount: s.amount, ...(s.pct != null ? { pct: s.pct } : {}) })),
+  });
+}
+
+/** true once done (the RPC itself returns nothing, which reads as null). */
+export async function deleteExpense(expenseId: string): Promise<true> {
+  await rpc<void>('shared_delete_expense', { p_expense: expenseId });
+  return true;
+}
+
+export function settle(input: {
+  groupId: string; from: string; to: string; amount: number; method: SettleMethod; date: string;
+}): Promise<string> {
+  return rpc<string>('shared_settle', {
+    p_group: input.groupId, p_from: input.from, p_to: input.to, p_amount: input.amount, p_method: input.method, p_date: input.date,
+  });
+}
+
+export async function leaveGroup(groupId: string): Promise<true> {
+  await rpc<void>('shared_leave', { p_group: groupId });
+  return true;
+}

@@ -1,0 +1,392 @@
+/**
+ * Cuentas compartidas (docs/COMPARTIDAS.md; prototypes 1a and 6a).
+ *
+ * One route, `/compartidas/*`, so the screen stays mounted while you move
+ * inside it (and the cloud is read once when it opens):
+ *   /compartidas                     the list (?elegir=1: pick one for a new expense)
+ *   /compartidas/nueva               new account
+ *   /compartidas/:gid                one account (?tab=saldos|miembros)
+ *   /compartidas/:gid/invitar        invite
+ *   /compartidas/:gid/gasto          new expense
+ *   /compartidas/:gid/saldar/:mid    settle with someone
+ *
+ * Phone and tablet: each step is a full screen over the app (it slides in
+ * from the right and covers the tab bar, with its CTA at the bottom).
+ * Desktop (≥1100px): the list on the left, the account on the right, and
+ * the forms as centred dialogs.
+ */
+import { useEffect, type ReactNode } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
+import type { SharedGroup, SharedSnapshot } from '@/domain/shared/types';
+import { useBreakpoint } from '@/app/useBreakpoint';
+import { useT } from '@/i18n/language';
+import { fill } from '@/lib/dateLabels';
+import { formatMoney } from '@/domain/money/format';
+import { useSession } from '@/features/auth/useSession';
+import { GroupCard, Invites, Totals } from './SharedList';
+import { Balances, Expenses, GroupHeader, Hero, Members } from './GroupParts';
+import { ExpenseForm, InviteForm, NewGroupForm, SettleForm } from './Forms';
+import { ghostButton, primaryButton, SectionLabel, Segmented, SvgIcon, USERS_ICON } from './ui';
+import { sharedEnabled, useRefreshOnOpen, useSharedNav, useSharedState, useSharedTotals } from './useShared';
+
+type Tab = 'gastos' | 'saldos' | 'miembros';
+type View =
+  | { kind: 'list'; pick: boolean }
+  | { kind: 'new' }
+  | { kind: 'group'; gid: string; tab: Tab }
+  | { kind: 'invite'; gid: string }
+  | { kind: 'expense'; gid: string }
+  | { kind: 'settle'; gid: string; mid: string };
+
+function parse(splat: string, search: URLSearchParams): View {
+  const [a, b, c] = splat.split('/').filter(Boolean);
+  if (!a) return { kind: 'list', pick: search.get('elegir') === '1' };
+  if (a === 'nueva') return { kind: 'new' };
+  if (b === 'invitar') return { kind: 'invite', gid: a };
+  if (b === 'gasto') return { kind: 'expense', gid: a };
+  if (b === 'saldar' && c) return { kind: 'settle', gid: a, mid: c };
+  const tab = search.get('tab');
+  return { kind: 'group', gid: a, tab: tab === 'saldos' || tab === 'miembros' ? tab : 'gastos' };
+}
+
+const BASE = '/compartidas';
+
+/** The name the others see: the profile's, else the email's first part. */
+function useMyName(): string {
+  const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  const { session } = useSession();
+  return settings.displayName.trim() || session?.user.email?.split('@')[0] || '';
+}
+
+function useMainCurrency(): string {
+  const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  return settings.currency;
+}
+
+export function SharedScreen() {
+  const t = useT();
+  const params = useParams();
+  const [search] = useSearchParams();
+  const view = parse(params['*'] ?? '', search);
+  const desktop = useBreakpoint() === 'desktop';
+  const enabled = sharedEnabled();
+  const { snapshot, available, loaded } = useSharedState();
+  const refreshing = useRefreshOnOpen();
+
+  let notice: string | null = null;
+  if (!enabled) notice = t('shared.needsAccount');
+  else if (!available) notice = t('shared.unavailable');
+  else if (!loaded && refreshing) notice = t('shared.loading');
+
+  if (desktop) return <DesktopShared view={view} snapshot={snapshot} notice={notice} />;
+  return <PhoneShared view={view} snapshot={snapshot} notice={notice} />;
+}
+
+// ── Phone and tablet ───────────────────────────────────────────────────
+
+function Overlay({ onBack, backLabel, right, children, bottomSpace = false }: {
+  onBack: () => void; backLabel: string; right?: ReactNode; children: ReactNode; bottomSpace?: boolean;
+}) {
+  const t = useT();
+  return (
+    <div
+      data-testid="shared-overlay"
+      style={{
+        position: 'fixed', inset: 0, zIndex: 50, background: 'var(--paper)', overflowY: 'auto', overscrollBehavior: 'contain',
+        animation: 'slideInRight var(--dur-med) var(--ease-spring-out)',
+      }}
+    >
+      <div
+        style={{
+          maxWidth: 600, margin: '0 auto', boxSizing: 'border-box',
+          padding: `calc(var(--safe-top) + 10px) 20px ${bottomSpace ? 'calc(var(--safe-bottom) + 110px)' : 'calc(var(--safe-bottom) + 32px)'}`,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label={`${t('nav.back')} · ${backLabel}`}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 2, minHeight: 44, border: 'none', background: 'none', padding: 0, color: 'var(--q10-text)', fontSize: 16, fontWeight: 500, cursor: 'pointer' }}
+          >
+            <span aria-hidden="true" style={{ fontSize: 24, lineHeight: 1, marginTop: -2 }}>‹</span>
+            {backLabel}
+          </button>
+          {right}
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Notice({ text }: { text: string }) {
+  return <p role="status" style={{ margin: '24px 4px', fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.5 }}>{text}</p>;
+}
+
+function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedSnapshot; notice: string | null }) {
+  const t = useT();
+  const nav = useSharedNav();
+  const myName = useMyName();
+  const currency = useMainCurrency();
+  const home = t('nav.home');
+
+  if (notice) {
+    return (
+      <Overlay onBack={() => nav.back('/')} backLabel={home}>
+        <h1 style={{ margin: '4px 0 0', fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
+        <Notice text={notice} />
+      </Overlay>
+    );
+  }
+
+  if (view.kind === 'list') {
+    return (
+      <Overlay onBack={() => nav.back('/')} backLabel={home} bottomSpace>
+        <PhoneList pick={view.pick} snapshot={snapshot} myName={myName} />
+      </Overlay>
+    );
+  }
+  if (view.kind === 'new') {
+    return (
+      <Overlay onBack={() => nav.back(BASE)} backLabel={t('shared.nav')} bottomSpace>
+        <NewGroupForm
+          layout="phone"
+          snapshot={snapshot}
+          currency={currency}
+          myName={myName}
+          onClose={() => nav.back(BASE)}
+          onCreated={(id) => nav.replace(`${BASE}/${id}/invitar`)}
+        />
+      </Overlay>
+    );
+  }
+
+  const group = snapshot.groups.find((g) => g.id === view.gid);
+  if (!group) {
+    return (
+      <Overlay onBack={() => nav.back(BASE)} backLabel={t('shared.nav')}>
+        <Notice text={t('shared.notFound')} />
+      </Overlay>
+    );
+  }
+  const groupPath = `${BASE}/${group.id}`;
+
+  if (view.kind === 'invite') {
+    return (
+      <Overlay onBack={() => nav.back(groupPath)} backLabel={group.name} bottomSpace>
+        <InviteForm layout="phone" group={group} onClose={() => nav.back(groupPath)} onDone={() => nav.replace(`${groupPath}?tab=miembros`)} />
+      </Overlay>
+    );
+  }
+  if (view.kind === 'expense') {
+    return (
+      <Overlay onBack={() => nav.back(groupPath)} backLabel={group.name} bottomSpace>
+        <ExpenseForm layout="phone" group={group} onClose={() => nav.back(groupPath)} onSaved={() => nav.replace(groupPath)} />
+      </Overlay>
+    );
+  }
+  if (view.kind === 'settle') {
+    return (
+      <Overlay onBack={() => nav.back(`${groupPath}?tab=saldos`)} backLabel={group.name} bottomSpace>
+        <SettleForm
+          layout="phone"
+          group={group}
+          memberId={view.mid}
+          myName={myName}
+          onClose={() => nav.back(`${groupPath}?tab=saldos`)}
+          onSaved={() => nav.replace(`${groupPath}?tab=saldos`)}
+        />
+      </Overlay>
+    );
+  }
+
+  return (
+    <Overlay
+      onBack={() => nav.back(BASE)}
+      backLabel={t('shared.nav')}
+      bottomSpace={view.tab === 'gastos'}
+      right={(
+        <button type="button" onClick={() => nav.go(`${groupPath}/invitar`)} style={{ border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer', minHeight: 44 }}>
+          {t('shared.invite')}
+        </button>
+      )}
+    >
+      <GroupHeader group={group} />
+      <Hero group={group} />
+      <Segmented<Tab>
+        label={group.name}
+        value={view.tab}
+        onChange={(tab) => nav.replace(tab === 'gastos' ? groupPath : `${groupPath}?tab=${tab}`)}
+        options={[['gastos', t('shared.tabExpenses')], ['saldos', t('shared.tabBalances')], ['miembros', t('shared.tabMembers')]]}
+      />
+      {view.tab === 'gastos' && (
+        <>
+          <div style={{ marginTop: 14 }}><Expenses group={group} /></div>
+          <BottomCta label={t('shared.addExpense')} onClick={() => nav.go(`${groupPath}/gasto`)} />
+        </>
+      )}
+      {view.tab === 'saldos' && <Balances group={group} onSettle={(mid) => nav.go(`${groupPath}/saldar/${mid}`)} />}
+      {view.tab === 'miembros' && (
+        <Members group={group} myName={myName} onInvite={() => nav.go(`${groupPath}/invitar`)} onLeft={() => nav.replace(BASE)} />
+      )}
+    </Overlay>
+  );
+}
+
+function BottomCta({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 2, padding: '14px 20px calc(var(--safe-bottom) + 20px)', background: 'linear-gradient(transparent, var(--paper) 26%)' }}>
+      <button type="button" onClick={onClick} style={{ ...primaryButton(true), width: '100%', maxWidth: 560, display: 'block', margin: '0 auto' }}>{label}</button>
+    </div>
+  );
+}
+
+function PhoneList({ pick, snapshot, myName }: { pick: boolean; snapshot: SharedSnapshot; myName: string }) {
+  const t = useT();
+  const nav = useSharedNav();
+  const { owed, owe } = useSharedTotals(snapshot.groups);
+  const open = (g: SharedGroup) => (pick ? nav.replace(`${BASE}/${g.id}/gasto`) : nav.go(`${BASE}/${g.id}`));
+  return (
+    <>
+      <h1 style={{ margin: '4px 0 4px', fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
+      <p style={{ margin: '0 0 18px', fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.45 }}>{pick ? t('shared.pickBanner') : t('shared.intro')}</p>
+      {!pick && snapshot.groups.length > 0 && <Totals owed={owed} owe={owe} />}
+      {!pick && <Invites invites={snapshot.invites} myName={myName} />}
+      <SectionLabel>{t('shared.yourAccounts')}</SectionLabel>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {snapshot.groups.map((g) => <GroupCard key={g.id} group={g} onOpen={() => open(g)} />)}
+      </div>
+      {snapshot.groups.length === 0 && (
+        <p style={{ margin: '4px 4px 0', fontSize: 14, color: 'var(--text-faint)' }}>{pick ? t('shared.pickAccount') : t('shared.noAccounts')}</p>
+      )}
+      <BottomCta label={t('shared.newAccount')} onClick={() => nav.go(`${BASE}/nueva`)} />
+    </>
+  );
+}
+
+// ── Desktop (6a) ───────────────────────────────────────────────────────
+
+function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: SharedSnapshot; notice: string | null }) {
+  const t = useT();
+  const nav = useSharedNav();
+  const myName = useMyName();
+  const currency = useMainCurrency();
+  const { owed, owe } = useSharedTotals(snapshot.groups);
+  const gid = 'gid' in view ? view.gid : null;
+  const pick = view.kind === 'list' && view.pick;
+  const group = gid ? snapshot.groups.find((g) => g.id === gid) : undefined;
+
+  // The list alone leaves the right side empty: open the first account.
+  const first = snapshot.groups[0]?.id;
+  useEffect(() => {
+    if (!notice && view.kind === 'list' && !view.pick && first) nav.replace(`${BASE}/${first}`);
+  }, [notice, view, first, nav]);
+
+  if (notice) {
+    return (
+      <div className="screen screen-wide">
+        <h1 style={{ margin: '8px 0 0', fontSize: 32, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
+        <Notice text={notice} />
+      </div>
+    );
+  }
+
+  const groupPath = group ? `${BASE}/${group.id}` : BASE;
+  const open = (g: SharedGroup) => (pick ? nav.replace(`${BASE}/${g.id}/gasto`) : nav.replace(`${BASE}/${g.id}`));
+  const closeTo = (to: string) => () => nav.back(to);
+
+  return (
+    <div className="screen screen-wide" data-testid="shared-desktop">
+      <div style={{ display: 'grid', gridTemplateColumns: '340px minmax(0, 1fr)', gap: 28, alignItems: 'start' }}>
+        <aside style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+          <h1 style={{ margin: '0 0 2px', fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
+          {pick && <p role="status" style={{ margin: 0, fontSize: 14, color: 'var(--q10-text)', fontWeight: 600 }}>{t('shared.pickBanner')}</p>}
+          {snapshot.groups.length > 0 && <Totals owed={owed} owe={owe} compact />}
+          <Invites invites={snapshot.invites} myName={myName} compact />
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-faint)', margin: '8px 4px 0', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('shared.accounts')}</div>
+          {snapshot.groups.map((g) => (
+            <GroupCard key={g.id} group={g} compact selected={g.id === group?.id} onOpen={() => open(g)} />
+          ))}
+          {snapshot.groups.length === 0 && <p style={{ margin: '0 4px', fontSize: 14, color: 'var(--text-faint)' }}>{t('shared.noAccounts')}</p>}
+          <button type="button" onClick={() => nav.go(`${BASE}/nueva`)} style={{ ...ghostButton, minHeight: 44, borderStyle: 'dashed', color: 'var(--q10-text)', fontWeight: 700 }}>
+            + {t('shared.newAccountShort')}
+          </button>
+        </aside>
+        <section style={{ minWidth: 0 }}>
+          {group ? (
+            <>
+              <GroupHeader
+                group={group}
+                size="desktop"
+                actions={(
+                  <span style={{ display: 'flex', gap: 10, flex: 'none' }}>
+                    <button type="button" onClick={() => nav.go(`${groupPath}/invitar`)} style={ghostButton}>{t('shared.invite')}</button>
+                    <button type="button" onClick={() => nav.go(`${groupPath}/gasto`)} style={{ ...primaryButton(true), minHeight: 42, padding: '0 18px', fontSize: 14, borderRadius: 12 }}>
+                      {t('shared.addExpensePlus')}
+                    </button>
+                  </span>
+                )}
+              />
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 20, marginTop: 20, alignItems: 'start' }}>
+                <Expenses group={group} size="desktop" />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+                  <Balances group={group} size="desktop" onSettle={(mid) => nav.go(`${groupPath}/saldar/${mid}`)} />
+                  <Members group={group} size="desktop" myName={myName} onInvite={() => nav.go(`${groupPath}/invitar`)} onLeft={() => nav.replace(BASE)} />
+                </div>
+              </div>
+            </>
+          ) : gid ? (
+            <Notice text={t('shared.notFound')} />
+          ) : (
+            <EmptyPanel pick={pick} onCreate={() => nav.go(`${BASE}/nueva`)} />
+          )}
+        </section>
+      </div>
+
+      {view.kind === 'new' && (
+        <NewGroupForm
+          layout="desktop"
+          snapshot={snapshot}
+          currency={currency}
+          myName={myName}
+          onClose={closeTo(BASE)}
+          onCreated={(id) => nav.replace(`${BASE}/${id}/invitar`)}
+        />
+      )}
+      {group && view.kind === 'invite' && (
+        <InviteForm layout="desktop" group={group} onClose={closeTo(groupPath)} onDone={() => nav.replace(groupPath)} />
+      )}
+      {group && view.kind === 'expense' && (
+        <ExpenseForm layout="desktop" group={group} onClose={closeTo(groupPath)} onSaved={() => nav.replace(groupPath)} />
+      )}
+      {group && view.kind === 'settle' && (
+        <SettleForm layout="desktop" group={group} memberId={view.mid} myName={myName} onClose={closeTo(groupPath)} onSaved={() => nav.replace(groupPath)} />
+      )}
+    </div>
+  );
+}
+
+function EmptyPanel({ pick, onCreate }: { pick: boolean; onCreate: () => void }) {
+  const t = useT();
+  return (
+    <div style={{ display: 'grid', placeItems: 'center', textAlign: 'center', padding: '72px 24px', border: '1px dashed var(--line-strong)', borderRadius: 24 }}>
+      <span style={{ width: 64, height: 64, borderRadius: 20, display: 'grid', placeItems: 'center', background: 'var(--q10-soft)', color: 'var(--q10-text)' }}>
+        <SvgIcon d={USERS_ICON} size={30} />
+      </span>
+      <p style={{ margin: '16px 0 18px', maxWidth: 380, fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+        {pick ? t('shared.pickAccount') : t('shared.intro')}
+      </p>
+      <button type="button" onClick={onCreate} style={{ ...primaryButton(true), minHeight: 46, padding: '0 22px', fontSize: 15, borderRadius: 14 }}>{t('shared.newAccount')}</button>
+    </div>
+  );
+}
+
+/** The line under the "Cuentas compartidas" card on Inicio. */
+export function homeLine(owed: number, owe: number, hasGroups: boolean, t: ReturnType<typeof useT>): string {
+  if (!hasGroups) return t('shared.homeEmpty');
+  return fill(t('shared.homeSub'), { owe: formatMoney(owe), owed: formatMoney(owed) });
+}
+

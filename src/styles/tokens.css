@@ -219,6 +219,12 @@
   /* Tile del logo 1c: indigo solido en claro, casi negro en oscuro. */
   --brand-tile: #2F4FE0;
   --on-brand-tile: #FFFFFF;
+  /* Logo 10d (src/components/ui/Logo.tsx) cuando sigue el tema: en claro,
+     tile blanco con borde fino, area indigo y linea ambar terroso. */
+  --logo-bg: #FFFFFF;
+  --logo-area: #2F4FE0;
+  --logo-line: #F29A0B;
+  --logo-border: #E3E3DE;
 
   /* Miniaturas del selector de Tema (§9e): muestran cada tema tal cual,
      sea cual sea el activo, asi que NO se redefinen en oscuro. */
@@ -314,6 +320,11 @@
 
     --on-accent: var(--paper);
     --brand-tile: #2F4FE0;
+    /* Logo 10d en oscuro: tile casi negro, area azul y linea ambar. */
+    --logo-bg: #151922;
+    --logo-area: #6B8AFF;
+    --logo-line: #FFB340;
+    --logo-border: transparent;
 
     /* Materiales en dark */
     --material-thin: color-mix(in srgb, #1C1C1E 72%, transparent);
@@ -390,6 +401,11 @@
 
   --on-accent: var(--paper);
   --brand-tile: #2F4FE0;
+
+  --logo-bg: #151922;
+  --logo-area: #6B8AFF;
+  --logo-line: #FFB340;
+  --logo-border: transparent;
 
   --material-thin: color-mix(in srgb, #1C1C1E 72%, transparent);
   --material-regular: color-mix(in srgb, #1C1C1E 90%, transparent);

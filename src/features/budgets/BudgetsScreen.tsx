@@ -10,6 +10,7 @@ import { useDialogo } from '@/components/ui/useDialogo';
 import { setBudgetForMonths, deleteBudgetForMonths, setBudgetKind } from '@/data/local/budgetMonths';
 import { budgetKind, defaultBudgetKind } from '@/domain/budget/kind';
 import type { BudgetKind } from '@/domain/types';
+import { countsInAnalytics } from '@/domain/types';
 import { BudgetStats, budgetSubtitle } from './BudgetStats';
 import type { YearMonth } from '@/domain/budget/months';
 import { fill } from '@/lib/dateLabels';
@@ -54,7 +55,8 @@ export function BudgetsScreen() {
 
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const budgets = useLiveQuery(() => localRepository.listBudgets(year, month), [year, month]) ?? EMPTY;
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? EMPTY;
+  // Shared accounts' "lent" and "reimbursement" rows aren't spending or income.
+  const transactions = useLiveQuery(() => db.transactions.filter(countsInAnalytics).toArray(), []) ?? EMPTY;
   const [editing, setEditing] = useState<Category | null>(null);
   const [removing, setRemoving] = useState<Category | null>(null);
 
