@@ -8,6 +8,15 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.13.2] — 2026-10-08
+
+### Fixed
+
+- The Cloudflare "Workers Builds" check no longer fails on every pull
+  request: `wrangler.jsonc` describes the Worker (static assets in `dist/`,
+  unknown routes answered with the app) so preview builds can upload it.
+  Production deploys from main are unchanged.
+
 ## [1.13.1] — 2026-10-08
 
 ### Fixed

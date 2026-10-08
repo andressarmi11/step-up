@@ -1,0 +1,13 @@
+// Cloudflare Workers Builds (Worker "step-up", stepup-finance.com).
+// Static assets only: the built app in dist/; unknown routes answer with
+// index.html so the router resolves them (/u/<code>, /compartidas, …).
+// Without this file the production deploy from main still worked, but the
+// preview builds of PR branches (`wrangler versions upload`) failed.
+{
+  "name": "step-up",
+  "compatibility_date": "2026-09-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
