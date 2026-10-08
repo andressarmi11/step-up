@@ -8,6 +8,17 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.12.0] — 2026-10-08
+
+### Added
+- The web app can live at the root of its own domain,
+  https://stepup-finance.com/, on Cloudflare Pages. The build reads
+  `VITE_BASE` (default `/step-up/`, GitHub Pages stays as it is); icons,
+  fonts, manifest, service worker and email links follow it. A new
+  `cloudflare` job in the deploy workflow publishes there once the
+  `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets exist, and
+  Supabase allows the new domain as a redirect.
+
 ## [1.11.0] — 2026-10-08
 
 ### Added

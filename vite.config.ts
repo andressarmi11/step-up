@@ -5,8 +5,13 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// base debe coincidir con el nombre del repo en GitHub Pages:
-// https://<usuario>.github.io/step-up/
+// Where the app lives. GitHub Pages serves it under the repo name
+// (https://<usuario>.github.io/step-up/); its own domain on Cloudflare Pages
+// (https://stepup-finance.com/) serves it at the root, so that build sets
+// VITE_BASE=/. Everything else (manifest, service worker, router, links
+// Supabase emails) follows from it.
+const base = process.env.VITE_BASE || '/step-up/';
+
 /**
  * GitHub Pages sirve archivos estaticos: /step-up/legal no es un archivo y
  * devolvia 404 en visita fria. Afectaba a TODAS las rutas, no solo a
@@ -25,6 +30,10 @@ function copiarIndexA404() {
   return {
     name: 'copiar-index-a-404',
     closeBundle() {
+      // At the root of its own domain the app is on Cloudflare Pages, which
+      // answers unknown routes with index.html and a 200 when there is NO
+      // 404.html. Copying it there would turn that into a 404.
+      if (base === '/') return;
       const dist = fileURLToPath(new URL('./dist/', import.meta.url));
       copyFileSync(`${dist}index.html`, `${dist}404.html`);
     },
@@ -82,7 +91,7 @@ function contentSecurityPolicy(): Plugin {
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
 export default defineConfig({
-  base: '/step-up/',
+  base,
   define: {
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(version),
   },
@@ -94,13 +103,13 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'icons/favicon-64.png'],
       manifest: {
-        id: '/step-up/',
+        id: base,
         name: 'Step up',
         short_name: 'Step up',
         description: 'Finanzas personales por quincenas, para Colombia.',
         lang: 'es-CO',
-        start_url: '/step-up/',
-        scope: '/step-up/',
+        start_url: base,
+        scope: base,
         display: 'standalone',
         // El splash usa el --paper oscuro, igual que el tile del ícono 1c.
         // El color real de cada tema lo define la app en runtime via
@@ -119,7 +128,7 @@ export default defineConfig({
         // No hay llamadas de red propias que cachear todavia (todo es
         // IndexedDB local); esto se revisa de nuevo en la Fase 13.
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
-        navigateFallback: '/step-up/index.html',
+        navigateFallback: `${base}index.html`,
         // The signed Shortcuts (public/atajos) are files, not app routes:
         // answering them with index.html gave the router's 404.
         navigateFallbackDenylist: [/\/atajos\//],

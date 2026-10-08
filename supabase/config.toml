@@ -19,6 +19,8 @@ site_url = "https://andressarmi11.github.io/step-up/"
 # "olvidé mi contraseña" terminara en un servidor local de quien lo abriera.
 additional_redirect_urls = [
   "https://andressarmi11.github.io/step-up/",
+  # Its own domain on Cloudflare Pages (VITE_BASE=/).
+  "https://stepup-finance.com/",
 ]
 # La app ya lo exige (MIN_PASSWORD en authStyles.ts); esto lo hace valer
 # también en el servidor, para quien llame a la API sin pasar por la app.
