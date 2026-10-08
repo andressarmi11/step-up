@@ -10,7 +10,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 // (https://stepup-finance.com/) serves it at the root, so that build sets
 // VITE_BASE=/. Everything else (manifest, service worker, router, links
 // Supabase emails) follows from it.
-const base = process.env.VITE_BASE || '/step-up/';
+// A build Cloudflare runs itself (Pages sets CF_PAGES, Workers Builds sets
+// WORKERS_CI) is also for the root of a domain.
+const base = process.env.VITE_BASE || (process.env.CF_PAGES || process.env.WORKERS_CI ? '/' : '/step-up/');
 
 /**
  * GitHub Pages sirve archivos estaticos: /step-up/legal no es un archivo y
