@@ -27,6 +27,7 @@ import { Field, FieldGroup } from '@/components/ui/Field';
 import { EMPTY } from '@/lib/empty';
 import { IconX } from '@tabler/icons-react';
 import { useBreakpoint } from '@/app/useBreakpoint';
+import { Link } from 'react-router-dom';
 import { Segmented } from '@/components/ui/Segmented';
 
 function shortDate(iso: string): string {
@@ -306,6 +307,9 @@ export function TransactionForm({
       periodKey: existing?.periodKey,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
+      // From a shared account (COMPARTIDAS.md): the account decides what,
+      // how much and when; here only the category, method, paid and reminder.
+      ...(existing?.sharedKind ? sharedLocked(existing) : {}),
     };
     haptic('medium');
     // Editing a single installment does NOT re-split the plan: that's
@@ -561,15 +565,32 @@ export function TransactionForm({
     </MoreOptions>
   );
 
+  const sharedGroupName = useLiveQuery(async () => {
+    if (!existing?.sharedGroupId) return null;
+    const row = await db.shared.get('snapshot');
+    return row?.data.groups.find((g) => g.id === existing.sharedGroupId)?.name ?? '';
+  }, [existing?.sharedGroupId]);
+  const sharedLine = existing?.sharedKind && (
+    <p data-testid="tx-shared-note" style={{ margin: '14px 0 0', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+      {fill(t('shared.fromShared'), { group: sharedGroupName ?? '' })}{' '}
+      <Link to={`/compartidas/${existing.sharedGroupId}`} onClick={onCancel} style={{ color: 'var(--q10-text)', fontWeight: 600 }}>
+        {t('shared.openAccount')}
+      </Link>
+    </p>
+  );
+
   // What arrived on its own says where from (BANDEJA.md): "Origen: SMS Bancolombia".
-  const originLine = existing?.source && (
+  const sourceLine = existing?.source && (
     <p style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '14px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
       <ArrivedAloneMark />
       {fill(t('inbox.origin'), { source: [t(`inbox.src.${existing.source}`), existing.sourceLabel].filter(Boolean).join(' ') })}
     </p>
   );
 
-  const editActions = existing && (
+  const originLine = <>{sourceLine}{sharedLine}</>;
+
+  // A shared account's rows are deleted (or copied) from the account, not here.
+  const editActions = existing && !existing.sharedKind && (
     <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
       {onDuplicate && (
         <button type="button" onClick={onDuplicate} style={secondaryButtonStyle}>{t('action.duplicate')}</button>
@@ -914,4 +935,14 @@ export function FxLine({ fx, amount, main, align = 'center', compact = false }: 
       {text}
     </p>
   );
+}
+
+/** What a shared account's row keeps from the account, whatever the form says. */
+function sharedLocked(t: Transaction): Partial<Transaction> {
+  return {
+    type: t.type, concept: t.concept, amount: t.amount, date: t.date,
+    currency: t.currency, originalAmount: t.originalAmount, fxRate: t.fxRate,
+    sharedKind: t.sharedKind, sharedGroupId: t.sharedGroupId,
+    sharedExpenseId: t.sharedExpenseId, sharedSettlementId: t.sharedSettlementId,
+  };
 }

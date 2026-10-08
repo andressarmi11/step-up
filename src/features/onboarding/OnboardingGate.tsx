@@ -65,7 +65,7 @@ function Loading() {
     <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', color: 'var(--text-faint)' }}>
       <div style={{ textAlign: 'center' }}>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
-          <Logo size={44} tile />
+          <Logo size={44} />
         </div>
         <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>{t('home.loadingYourData')}</p>
       </div>

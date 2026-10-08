@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { sharedErrorCode, snapshotFromJson } from './shared';
+
+describe('sharedErrorCode', () => {
+  it('reads the shared:<code> the RPCs raise', () => {
+    expect(sharedErrorCode({ code: 'P0001', message: 'shared:over_balance' })).toBe('over_balance');
+    expect(sharedErrorCode({ message: 'shared:unsettled' })).toBe('unsettled');
+  });
+  it('a missing function means the migration is not applied', () => {
+    expect(sharedErrorCode({ code: 'PGRST202', message: 'Could not find the function public.shared_snapshot' })).toBe('unavailable');
+    expect(sharedErrorCode({ code: '42883', message: 'function does not exist' })).toBe('unavailable');
+  });
+  it('anything else is unknown, never a made-up code', () => {
+    expect(sharedErrorCode({ message: 'shared:drop_tables' })).toBe('unknown');
+    expect(sharedErrorCode(null)).toBe('unknown');
+    expect(sharedErrorCode({ message: 'TypeError: Failed to fetch' })).toBe('offline');
+  });
+});
+
+describe('snapshotFromJson', () => {
+  it('maps the server snake_case into the domain', () => {
+    const s = snapshotFromJson({
+      groups: [{
+        id: 'g1', name: 'Casa', type: 'hogar', currency: 'COP', invite_code: 'ABCD2345', created_at: '2026-10-01T00:00:00Z', me_id: 'm1',
+        members: [
+          { id: 'm1', user_id: 'u1', email: null, display_name: 'Ana', role: 'admin', status: 'active' },
+          { id: 'm2', user_id: null, email: 'b@x.co', display_name: 'b', role: 'member', status: 'pending' },
+        ],
+        expenses: [{
+          id: 'e1', concept: 'Mercado', category_key: 'alimentacion', amount: '90000', currency: 'COP', paid_by: 'm1',
+          split_mode: 'pct', date: '2026-10-02', created_at: '2026-10-02T10:00:00Z',
+          splits: [{ member_id: 'm1', amount: 45000, pct: 50 }, { member_id: 'm2', amount: 45000, pct: 50 }],
+        }],
+        settlements: [{ id: 's1', from: 'm2', to: 'm1', amount: 45000, currency: 'COP', method: 'nequi', date: '2026-10-03', created_at: '2026-10-03T00:00:00Z' }],
+      }],
+      invites: [{ member_id: 'm9', group_id: 'g9', group_name: 'Viaje', group_type: 'viaje', inviter_name: 'Leo', member_count: 3 }],
+    });
+    const g = s.groups[0]!;
+    expect(g.meId).toBe('m1');
+    expect(g.inviteCode).toBe('ABCD2345');
+    expect(g.members[1]).toMatchObject({ email: 'b@x.co', status: 'pending', userId: null });
+    expect(g.expenses[0]).toMatchObject({ amount: 90000, categoryKey: 'alimentacion', paidBy: 'm1', splitMode: 'pct' });
+    expect(g.expenses[0]!.splits[1]).toEqual({ memberId: 'm2', amount: 45000, pct: 50 });
+    expect(g.settlements[0]).toMatchObject({ from: 'm2', to: 'm1', method: 'nequi' });
+    expect(s.invites[0]).toEqual({ memberId: 'm9', groupId: 'g9', groupName: 'Viaje', groupType: 'viaje', inviterName: 'Leo', memberCount: 3 });
+  });
+  it('an empty or odd answer is an empty snapshot, and unknown values fall back', () => {
+    expect(snapshotFromJson(null)).toEqual({ groups: [], invites: [] });
+    const s = snapshotFromJson({ groups: [{ id: 'g', type: 'castillo', members: 'x' }] });
+    expect(s.groups[0]).toMatchObject({ type: 'otro', currency: 'COP', members: [] });
+  });
+});

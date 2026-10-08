@@ -23,6 +23,8 @@ import { CreditCardScreen } from '@/features/credit-card/CreditCardScreen';
 import { BudgetsScreen } from '@/features/budgets/BudgetsScreen';
 import { LegalDocScreen, LegalIndexScreen, LegalPanelScreen } from '@/features/legal/LegalScreen';
 import { useBreakpoint } from './useBreakpoint';
+import { SharedScreen } from '@/features/shared/SharedScreen';
+import { JoinScreen } from '@/features/shared/JoinScreen';
 
 // Recharts is heavy (~500kb) and only this screen needs it: it's split off
 // into its own chunk so it doesn't bloat the app's initial load.
@@ -94,6 +96,12 @@ export const router = createBrowserRouter(
           ],
         },
         { path: 'tarjeta', element: <CreditCardScreen /> },
+        // Cuentas compartidas (COMPARTIDAS.md): one route so the screen stays
+        // mounted while you move inside it; SharedScreen reads the rest.
+        { path: 'compartidas/*', element: <ErrorBoundary><SharedScreen /></ErrorBoundary> },
+        // An invite link (stepup-finance.com/u/<code>): inside AppLayout, so it
+        // asks to sign in first.
+        { path: 'u/:code', element: <JoinScreen /> },
       ],
     },
     // Legal lives OUTSIDE AppLayout, i.e. outside AuthGate and

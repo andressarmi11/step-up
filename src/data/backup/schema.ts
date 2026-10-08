@@ -112,6 +112,12 @@ export const TransactionSchema = z.object({
   ...foreignAmount,
   time: hhmm.optional(),
   reminder: z.union([ReminderRuleSchema, z.literal('none')]).nullable().optional(),
+  // Shared accounts (COMPARTIDAS.md). Without them a restored lent/reimbursement
+  // row would count in Análisis.
+  sharedKind: z.enum(['share', 'lent', 'reimbursement']).optional(),
+  sharedGroupId: z.string().min(1).optional(),
+  sharedExpenseId: z.string().min(1).optional(),
+  sharedSettlementId: z.string().min(1).optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

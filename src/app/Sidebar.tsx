@@ -12,8 +12,22 @@ import { InboxNavItem } from '@/features/inbox/InboxButton';
 import { Avatar } from '@/features/settings/SettingsScreen';
 import { formatRangeLabel, periodGroupLabel } from '@/features/transactions/groupByPeriod';
 import { useT } from '@/i18n/language';
+import type { TextKey } from '@/i18n/texts';
 import { fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
+
+const SHARED_ITEM = {
+  to: '/compartidas',
+  key: 'shared.nav' as TextKey,
+  icon: 'M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2 M16 3.13a4 4 0 0 1 0 7.75 M21 21v-2a4 4 0 0 0 -3 -3.85',
+};
+
+/** The tabs plus Compartidas, between Análisis and Ajustes (it needs the cloud). */
+function navItems(): Array<{ to: string; key: TextKey; icon: string }> {
+  const items: Array<{ to: string; key: TextKey; icon: string }> = [...TABS];
+  if (isSupabaseConfigured()) items.splice(items.findIndex((x) => x.to === '/ajustes'), 0, SHARED_ITEM);
+  return items;
+}
 
 /** Whole days from `a` to `b` (ISO dates), counting calendar days only. */
 function daysBetween(a: string, b: string): number {
@@ -74,7 +88,7 @@ export function Sidebar({ status }: { status: SyncStatus }) {
       </div>
 
       <nav aria-label={t('nav.mainNavigation')} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {TABS.map((tab) => (
+        {navItems().map((tab) => (
           <NavLink
             key={tab.to}
             to={tab.to}

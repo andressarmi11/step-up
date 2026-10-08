@@ -1,0 +1,102 @@
+/**
+ * Brings the shared accounts down and writes this user's own transactions
+ * from them (COMPARTIDAS.md). Runs inside every sync cycle, between the pull
+ * and the push, so a share written here goes up in the same cycle; and right
+ * after every change made in the shared screens.
+ */
+import { db, type SharedCacheRow } from '../db';
+import { isSupabaseConfigured } from '../supabase/client';
+import { fetchSharedSnapshot, SharedError } from '../supabase/shared';
+import { makeTombstone, deletedIdsOf } from './tombstones';
+import { reconcileShared, type EffectContext } from '@/domain/shared/effect';
+import type { SharedGroup, SharedSnapshot } from '@/domain/shared/types';
+import type { Category } from '@/domain/types';
+import { withDefaults } from '../local/localRepository';
+import { loadRates } from '@/lib/fxRates';
+import { formatMoney } from '@/domain/money/format';
+import { translate } from '@/i18n/language';
+import { fill } from '@/lib/dateLabels';
+
+export const EMPTY_SNAPSHOT: SharedSnapshot = { groups: [], invites: [] };
+
+/** The user's own category for a shared key: the seeded one if they still have it, else "Otros". */
+export function categoryFor(categories: Category[], key: string): string | null {
+  const alive = new Set(categories.filter((c) => !c.isArchived).map((c) => c.id));
+  if (alive.has(`cat-${key}`)) return `cat-${key}`;
+  if (alive.has('cat-otros')) return 'cat-otros';
+  return null;
+}
+
+export function memberName(group: SharedGroup, memberId: string): string {
+  return group.members.find((m) => m.id === memberId)?.displayName || '—';
+}
+
+/** Writes the user's shared transactions to match the snapshot. Returns how many rows changed. */
+export async function materializeShared(snapshot: SharedSnapshot, now = new Date().toISOString()): Promise<number> {
+  const [settings, categories, existing, tombstones] = await Promise.all([
+    db.settings.get('singleton').then(withDefaults),
+    db.categories.toArray(),
+    db.transactions.toArray(),
+    db.deletions.toArray(),
+  ]);
+  const main = settings.currency;
+  const foreign = snapshot.groups.some((g) => g.currency !== main);
+  const table = foreign ? await loadRates(main).catch(() => null) : null;
+
+  const ctx: EffectContext = {
+    mainCurrency: main,
+    rate: (c) => table?.perUnit[c] ?? null,
+    categoryIdFor: (k) => categoryFor(categories, k),
+    nameOf: memberName,
+    texts: {
+      shareNote: (g, total) => fill(translate('shared.tx.shareNote'), { group: g, total }),
+      lentConcept: (c) => fill(translate('shared.tx.lentConcept'), { concept: c }),
+      lentNote: (g) => fill(translate('shared.tx.lentNote'), { group: g }),
+      reimbursementConcept: (n) => fill(translate('shared.tx.reimbursementConcept'), { name: n }),
+      reimbursementNote: (g) => fill(translate('shared.tx.reimbursementNote'), { group: g }),
+    },
+    money: formatMoney,
+    now,
+  };
+  const { put, del } = reconcileShared(
+    snapshot.groups,
+    existing.filter((t) => t.sharedKind),
+    deletedIdsOf(tombstones, 'transactions'),
+    ctx,
+  );
+  if (put.length === 0 && del.length === 0) return 0;
+  await db.transaction('rw', [db.transactions, db.reminders, db.deletions], async () => {
+    if (put.length > 0) await db.transactions.bulkPut(put);
+    for (const id of del) {
+      await db.transactions.delete(id);
+      await db.reminders.where('transactionId').equals(id).delete();
+      await db.deletions.put(makeTombstone('transactions', id, now));
+    }
+  });
+  return put.length + del.length;
+}
+
+async function save(row: Omit<SharedCacheRow, 'id'>): Promise<void> {
+  await db.shared.put({ id: 'snapshot', ...row });
+}
+
+/**
+ * Reads the cloud's snapshot, caches it and writes the transactions.
+ * Never throws: shared accounts must not break the rest of the sync. A
+ * server without migration 0022 is remembered as "not available".
+ */
+export async function refreshShared(): Promise<{ changed: number }> {
+  if (!isSupabaseConfigured()) return { changed: 0 };
+  try {
+    const snapshot = await fetchSharedSnapshot();
+    await save({ data: snapshot, available: true, fetchedAt: new Date().toISOString() });
+    return { changed: await materializeShared(snapshot) };
+  } catch (e) {
+    if (e instanceof SharedError && e.code === 'unavailable') {
+      await save({ data: EMPTY_SNAPSHOT, available: false, fetchedAt: new Date().toISOString() });
+    } else {
+      console.warn('Shared accounts: could not refresh', e);
+    }
+    return { changed: 0 };
+  }
+}

@@ -25,6 +25,7 @@ import { calculateSpendByCategory } from '@/domain/totals/byCategory';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { budgetMonthsOf, filterByRange, rangeBounds, shiftAnchor, containsToday, type Range } from './periodAggregate';
 import type { Transaction, Category } from '@/domain/types';
+import { countsInAnalytics } from '@/domain/types';
 import { todayISO } from '@/lib/todayISO';
 import { BudgetColumns, budgetColumns, summarizeColumns } from './BudgetColumns';
 import { BudgetStats, budgetHeader } from '@/features/budgets/BudgetStats';
@@ -57,7 +58,8 @@ export function AnalyticsScreen() {
     return next;
   });
 
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? EMPTY;
+  // Shared accounts' "lent" and "reimbursement" rows aren't spending or income.
+  const transactions = useLiveQuery(() => db.transactions.filter(countsInAnalytics).toArray(), []) ?? EMPTY;
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const paymentMethods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   // Needed for 'quincena': it's the only range that isn't a calendar one.

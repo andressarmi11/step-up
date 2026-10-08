@@ -103,7 +103,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['apple-touch-icon.png', 'icons/favicon-64.png'],
+      includeAssets: ['apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-64.png'],
       manifest: {
         id: base,
         name: 'Step up',
@@ -113,7 +113,7 @@ export default defineConfig({
         start_url: base,
         scope: base,
         display: 'standalone',
-        // El splash usa el --paper oscuro, igual que el tile del ícono 1c.
+        // El splash usa el --paper oscuro, igual que el fondo del ícono 10d.
         // El color real de cada tema lo define la app en runtime via
         // prefers-color-scheme (ver index.html).
         background_color: '#0B0D12',

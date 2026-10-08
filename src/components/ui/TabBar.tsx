@@ -6,6 +6,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { QuickEntrySheet } from '@/features/quick/QuickEntrySheet';
 import { haptic } from '@/lib/haptic';
 import { useBreakpoint } from '@/app/useBreakpoint';
+import { isSupabaseConfigured } from '@/data/supabase/client';
 
 /**
  * Three tabs (redesign §2). Movimientos hangs from Inicio and the calendar
@@ -199,6 +200,7 @@ export function QuickActions({ open, onClose }: { open: boolean; onClose: () => 
             else if (action === 'gasto') navigate('/movimientos?nuevo=1');
             else if (action === 'ingreso') navigate('/movimientos?nuevo=1&tipo=ingreso');
             else if (action === 'recurrente') navigate('/ajustes/recurrentes?nuevo=1');
+            else if (action === 'compartido') navigate('/compartidas?elegir=1');
           }}
         />
       )}
@@ -275,7 +277,7 @@ function QuickActionSheet({
   onSelect,
 }: {
   onClose: () => void;
-  onSelect: (action: 'hablar' | 'gasto' | 'ingreso' | 'recurrente') => void;
+  onSelect: (action: 'hablar' | 'gasto' | 'ingreso' | 'compartido' | 'recurrente') => void;
 }) {
   const t = useT();
   const dialogRef = useDialogo(onClose);
@@ -331,6 +333,16 @@ function QuickActionSheet({
           sub={t('action.newIncomeSub')}
           onClick={() => onSelect('ingreso')}
         />
+        {/* Cuentas compartidas need the cloud: hidden in local mode. */}
+        {isSupabaseConfigured() && (
+          <ActionRow
+            icon="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2 M16 3.13a4 4 0 0 1 0 7.75 M21 21v-2a4 4 0 0 0 -3 -3.85"
+            tone="var(--q10)"
+            label={t('action.sharedExpense')}
+            sub={t('action.sharedExpenseSub')}
+            onClick={() => onSelect('compartido')}
+          />
+        )}
         <ActionRow
           icon="M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3 M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3"
           tone="var(--q25)"

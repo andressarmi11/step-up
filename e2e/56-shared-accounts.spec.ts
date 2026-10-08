@@ -1,0 +1,325 @@
+import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+
+/**
+ * Cuentas compartidas (docs/COMPARTIDAS.md), end to end against a fake
+ * server that keeps the accounts in memory and answers the shared_* RPCs
+ * like migration 0022 does: create an account and its invite link, the
+ * others join with the link, an expense split between three, "tu parte" lands in
+ * Movimientos, settle up, and leave. Desktop in Spanish, phone in English.
+ *
+ * Runs in the cloud-sync project (a build pointed at a fake `.test`
+ * Supabase, see playwright.config.ts), so the real login, session,
+ * IndexedDB and sync all run and nothing leaves the machine.
+ */
+
+const HOST = 'http://fake-supabase.test';
+const USER_ID = '00000000-0000-4000-8000-000000000056';
+const EMAIL = 'shared-test@example.test';
+
+interface Member { id: string; user_id: string | null; email: string | null; display_name: string; role: string; status: string }
+interface Expense {
+  id: string; concept: string; category_key: string; amount: number; currency: string; paid_by: string;
+  split_mode: string; date: string; created_at: string; splits: Array<{ member_id: string; amount: number; pct?: number | null }>;
+}
+interface Settlement { id: string; from: string; to: string; amount: number; currency: string; method: string; date: string; created_at: string }
+interface Group {
+  id: string; name: string; type: string; currency: string; invite_code: string; created_at: string;
+  members: Member[]; expenses: Expense[]; settlements: Settlement[];
+}
+
+class FakeShared {
+  groups: Group[] = [];
+  calls: string[] = [];
+  private n = 0;
+  id(prefix: string) { this.n += 1; return `${prefix}-${this.n}`; }
+  me(g: Group) { return g.members.find((m) => m.user_id === USER_ID)!; }
+
+  snapshot() {
+    return {
+      groups: this.groups
+        .filter((g) => g.members.some((m) => m.user_id === USER_ID && m.status === 'active'))
+        .map((g) => ({ ...g, me_id: this.me(g).id })),
+      invites: [],
+    };
+  }
+
+  /** Someone opens the account's link (/u/<code>) and joins. */
+  join(code: string, name: string) {
+    const g = this.groups.find((x) => x.invite_code === code)!;
+    g.members.push({ id: this.id('m'), user_id: `user-${name}`, email: null, display_name: name, role: 'member', status: 'active' });
+  }
+
+  call(fn: string, a: Record<string, unknown>): { status: number; body: unknown } {
+    this.calls.push(fn);
+    const now = new Date().toISOString();
+    const group = (id: unknown) => this.groups.find((g) => g.id === id)!;
+    switch (fn) {
+      case 'shared_snapshot': return { status: 200, body: this.snapshot() };
+      case 'shared_create_group': {
+        const g: Group = {
+          id: this.id('g'), name: String(a.p_name), type: String(a.p_type), currency: String(a.p_currency),
+          invite_code: 'ABCD2345', created_at: now, expenses: [], settlements: [],
+          members: [{ id: this.id('m'), user_id: USER_ID, email: EMAIL, display_name: String(a.p_display_name), role: 'admin', status: 'active' }],
+        };
+        this.groups.push(g);
+        return { status: 200, body: g.id };
+      }
+      case 'shared_add_expense': {
+        const g = group(a.p_group);
+        const splits = a.p_splits as Expense['splits'];
+        const sum = splits.reduce((s, x) => s + x.amount, 0);
+        if (sum !== a.p_amount) return { status: 400, body: { code: 'P0001', message: 'shared:bad_split' } };
+        const e: Expense = {
+          id: this.id('e'), concept: String(a.p_concept), category_key: String(a.p_category_key), amount: Number(a.p_amount),
+          currency: g.currency, paid_by: String(a.p_paid_by), split_mode: String(a.p_split_mode), date: String(a.p_date), created_at: now, splits,
+        };
+        g.expenses.push(e);
+        return { status: 200, body: e.id };
+      }
+      case 'shared_settle': {
+        const g = group(a.p_group);
+        const s: Settlement = {
+          id: this.id('s'), from: String(a.p_from), to: String(a.p_to), amount: Number(a.p_amount), currency: g.currency,
+          method: String(a.p_method), date: String(a.p_date), created_at: now,
+        };
+        g.settlements.push(s);
+        return { status: 200, body: s.id };
+      }
+      case 'shared_preview': {
+        const g = this.groups.find((x) => x.invite_code === a.p_code);
+        if (!g) return { status: 200, body: null };
+        const live = g.members.filter((m) => m.status === 'active');
+        return { status: 200, body: { id: g.id, name: g.name, type: g.type, member_count: live.length, already_member: live.some((m) => m.user_id === USER_ID) } };
+      }
+      case 'shared_join': {
+        const g = this.groups.find((x) => x.invite_code === a.p_code)!;
+        g.members.push({ id: this.id('m'), user_id: USER_ID, email: null, display_name: String(a.p_display_name), role: 'member', status: 'active' });
+        return { status: 200, body: g.id };
+      }
+      case 'shared_leave': {
+        this.me(group(a.p_group)).status = 'left';
+        return { status: 204, body: null };
+      }
+      default: return { status: 404, body: { code: 'PGRST202', message: `Could not find the function ${fn}` } };
+    }
+  }
+}
+
+async function fakeBackend(context: BrowserContext, shared: FakeShared) {
+  const pushed: Array<Record<string, unknown>> = [];
+  const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const exp = Math.floor(Date.now() / 1000) + 3600 * 24;
+  const accessToken = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: USER_ID, role: 'authenticated', exp })}.sig`;
+  const user = { id: USER_ID, aud: 'authenticated', role: 'authenticated', email: EMAIL, app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() };
+  const now = new Date().toISOString();
+  const settingsRow = {
+    user_id: USER_ID, display_name: 'Andrés', currency: 'COP', locale: 'es-CO', quincena_start_days: [10, 25],
+    default_payment_method_id: null, reminder_default_days_before: 1, theme: 'system',
+    onboarded_at: now, updated_at: now,
+  };
+
+  await context.route('https://challenges.cloudflare.com/**', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `window.turnstile = {
+      render: (el, o) => { setTimeout(() => o.callback('test-captcha-token-' + Math.random()), 50); return 'w1'; },
+      reset: () => {}, remove: () => {},
+    };`,
+  }));
+  await context.route(`${HOST}/**`, async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const cors = {
+      'access-control-allow-origin': '*', 'access-control-allow-headers': '*',
+      'access-control-allow-methods': '*', 'access-control-expose-headers': 'content-range',
+    };
+    const json = (status: number, body: unknown, extra: Record<string, string> = {}) =>
+      route.fulfill({ status, contentType: 'application/json', headers: { ...cors, ...extra }, body: JSON.stringify(body) });
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+
+    if (url.pathname.startsWith('/auth/v1/token')) {
+      return json(200, { access_token: accessToken, token_type: 'bearer', expires_in: 3600 * 24, expires_at: exp, refresh_token: 'refresh', user });
+    }
+    if (url.pathname.startsWith('/auth/v1/user')) return json(200, user);
+    if (url.pathname.startsWith('/auth/v1/')) return json(200, {});
+
+    const path = url.pathname.replace('/rest/v1/', '');
+    if (path.startsWith('rpc/shared_')) {
+      const r = shared.call(path.slice(4), (req.postDataJSON() ?? {}) as Record<string, unknown>);
+      if (r.status === 204) return route.fulfill({ status: 204, headers: cors, body: '' });
+      return json(r.status, r.body);
+    }
+    if (req.method() === 'GET' || req.method() === 'HEAD') {
+      const rows = path === 'settings' ? [settingsRow] : [];
+      return json(200, req.method() === 'HEAD' ? '' : rows, { 'content-range': `0-${Math.max(rows.length - 1, 0)}/${rows.length}` });
+    }
+    if (req.method() === 'POST') {
+      if (path === 'transactions') {
+        const body = req.postDataJSON() as unknown;
+        pushed.push(...(Array.isArray(body) ? body : [body]) as Array<Record<string, unknown>>);
+      }
+      return route.fulfill({ status: 201, headers: cors, body: '' });
+    }
+    if (req.method() === 'DELETE') return route.fulfill({ status: 204, headers: cors, body: '' });
+    return json(405, {});
+  });
+  return { pushed };
+}
+
+async function signIn(page: Page, sidebar: boolean) {
+  await page.goto('');
+  await page.getByLabel(/^(Correo|Email)$/).fill(EMAIL);
+  await page.getByLabel(/^(Contraseña|Password)$/).fill('clave-actual-123');
+  await page.getByRole('button', { name: /^(Entrar|Sign in)$/ }).click();
+  if (sidebar) await expect(page.getByRole('complementary', { name: 'Barra lateral' })).toBeVisible({ timeout: 15_000 });
+  else await expect(page.getByRole('link', { name: /^(Ajustes|Settings)$/ })).toBeVisible({ timeout: 15_000 });
+}
+
+test('desktop, Spanish: create, split 40/30/30, settle and leave', async ({ page, context }) => {
+  const shared = new FakeShared();
+  const { pushed } = await fakeBackend(context, shared);
+  await signIn(page, true);
+
+  // The sidebar has Compartidas between Análisis and Ajustes.
+  const nav = page.getByRole('navigation', { name: /navegación/i });
+  await expect(nav.getByRole('link')).toHaveText(['Inicio', 'Análisis', 'Compartidas', 'Ajustes']);
+  await nav.getByRole('link', { name: 'Compartidas' }).click();
+  await expect(page).toHaveURL(/\/compartidas$/);
+  await expect(page.getByText('Divide gastos con amigos, pareja o roommates.')).toBeVisible();
+
+  // New account. There's no email invite: only the app's link.
+  await page.getByRole('button', { name: '+ Nueva cuenta' }).click();
+  const create = page.getByRole('dialog', { name: 'Nueva cuenta compartida' });
+  await create.getByLabel('Nombre de la cuenta').fill('Viaje a Cartagena');
+  await expect(create.getByRole('textbox')).toHaveCount(1);
+  await create.getByRole('button', { name: 'Crear cuenta' }).click();
+
+  // Straight to Invitar: the link is on this app's own domain.
+  const invite = page.getByRole('dialog', { name: 'Invitar amigos' });
+  await expect(invite.getByTestId('invite-link')).toHaveText('localhost:5174/step-up/u/ABCD2345');
+  await expect(invite.getByRole('button', { name: 'WhatsApp' })).toBeVisible();
+  await expect(invite.getByRole('textbox')).toHaveCount(0);
+  await invite.getByRole('button', { name: 'Listo' }).click();
+  await expect(invite).toBeHidden();
+
+  // They join; the account reads the cloud again when it opens.
+  shared.join('ABCD2345', 'Sofía');
+  shared.join('ABCD2345', 'Mateo');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Viaje a Cartagena' })).toBeVisible();
+  await expect(page.getByText('3 personas').first()).toBeVisible();
+
+  // An expense of 120.000, first by percent (live check), then 40/30/30 exact.
+  await page.getByRole('button', { name: '+ Agregar gasto' }).click();
+  const exp = page.getByRole('dialog', { name: 'Nuevo gasto' });
+  await exp.getByLabel('Monto').fill('120000');
+  await exp.getByLabel('Concepto').fill('Hotel');
+  await exp.getByRole('tab', { name: 'Porcentaje' }).click();
+  await exp.getByRole('button', { name: 'Más · Tú' }).click();
+  await expect(exp.getByTestId('split-status')).toContainText('%');
+  await exp.getByRole('tab', { name: 'Exacto' }).click();
+  await exp.getByRole('button', { name: 'Menos · Sofía' }).click();
+  await exp.getByRole('button', { name: 'Menos · Mateo' }).click();
+  await expect(exp.getByTestId('split-status')).toContainText('Falta asignar');
+  await exp.getByRole('button', { name: 'Más · Tú' }).click();
+  await exp.getByRole('button', { name: 'Más · Tú' }).click();
+  await expect(exp.getByTestId('split-status')).toHaveText('Cuadra con el total');
+  await exp.getByRole('button', { name: 'Guardar gasto' }).click();
+  await expect(exp).toBeHidden();
+  expect(shared.groups[0]!.expenses[0]!.splits.map((s) => s.amount)).toEqual([60_000, 30_000, 30_000]);
+
+  // My share and what I lent are in Movimientos, marked as shared.
+  await expect(page.getByTestId('shared-expenses')).toContainText('Hotel');
+  await page.getByRole('link', { name: 'Inicio' }).click();
+  // I paid the hotel, so both come already paid.
+  const rows = page.getByTestId('tx-table-row');
+  await expect(rows.filter({ hasText: 'Hotel' })).toHaveCount(2);
+  await expect(rows.filter({ hasText: 'Hotel · prestado' })).toContainText('60.000');
+  await expect(rows.filter({ hasText: 'Hotel' }).first().getByRole('img', { name: 'Compartido' })).toBeVisible();
+  await expect.poll(() => pushed.filter((r) => r.shared_kind).map((r) => `${r.shared_kind}:${r.amount}`).sort())
+    .toEqual(['lent:60000', 'share:60000']);
+
+  // Settle with Sofía: she paid her 30.000.
+  await page.getByRole('link', { name: 'Compartidas' }).click();
+  await page.getByRole('button', { name: 'Saldar · Sofía' }).click();
+  const settle = page.getByRole('dialog', { name: 'Saldar cuentas' });
+  await expect(settle.getByText('Sofía te paga')).toBeVisible();
+  await settle.getByRole('button', { name: 'Registrar pago' }).click();
+  await expect(settle).toBeHidden();
+  await expect(page.getByTestId('shared-balance-row').filter({ hasText: 'Sofía' })).toContainText('A paz y salvo');
+
+  // Mateo still owes: leaving isn't allowed yet.
+  await page.getByRole('button', { name: 'Salir', exact: true }).click();
+  await expect(page.getByText('Salda tus cuentas antes de salir')).toBeVisible();
+  expect(shared.calls).not.toContain('shared_leave');
+
+  await page.getByRole('button', { name: 'Saldar · Mateo' }).click();
+  await page.getByRole('dialog', { name: 'Saldar cuentas' }).getByRole('button', { name: 'Registrar pago' }).click();
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Salir', exact: true }).click();
+  await expect(page.getByText('Saliste de Viaje a Cartagena')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Viaje a Cartagena' })).toBeHidden();
+});
+
+test('phone, English: the + menu, pick an account, my share', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('step-up:language', 'en'));
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  await signIn(page, false);
+
+  // Seed an account with two people already in it.
+  shared.call('shared_create_group', {
+    p_name: 'Apartment', p_type: 'hogar', p_currency: 'COP', p_display_name: 'Andrés',
+  });
+  shared.join('ABCD2345', 'Vale');
+
+  // The + menu has "Shared expense": it asks which account.
+  await page.getByRole('button', { name: 'Add transaction' }).click();
+  await page.getByRole('button', { name: /Shared expense/ }).click();
+  await expect(page).toHaveURL(/\/compartidas\?elegir=1$/);
+  await expect(page.getByText('Pick the account for this expense')).toBeVisible();
+  await page.getByRole('button', { name: /Apartment/ }).click();
+  await expect(page).toHaveURL(/\/compartidas\/g-1\/gasto$/);
+
+  // Equal split, live status, and the CTA pinned at the bottom.
+  await page.getByLabel('Amount').fill('80000');
+  await page.getByLabel('Concept').fill('Groceries');
+  await expect(page.getByTestId('split-status')).toHaveText(/40\.000 each$/);
+  const save = page.getByRole('button', { name: 'Save expense' });
+  const box = await save.boundingBox();
+  expect(box!.y + box!.height).toBeGreaterThan(844 - 60);
+  await save.click();
+
+  // Back on the account: Vale owes me 40.000; the overlay covers the tab bar.
+  await expect(page).toHaveURL(/\/compartidas\/g-1$/);
+  await expect(page.getByTestId('shared-overlay')).toBeVisible();
+  await expect(page.getByTestId('shared-hero')).toContainText('40.000');
+  await page.getByRole('tab', { name: 'Balances' }).click();
+  await expect(page.getByTestId('shared-balance-row')).toContainText(/Owes you \$\s?40\.000/);
+
+  // Nothing in the page is wider than the phone.
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(wide).toBeLessThanOrEqual(390);
+});
+
+test('an invite link: see the account, then join', async ({ page, context }) => {
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  // Someone else's account, with its link.
+  shared.groups.push({
+    id: 'g-casa', name: 'Casa Chapinero', type: 'hogar', currency: 'COP', invite_code: 'ZXCV7890', created_at: new Date().toISOString(),
+    expenses: [], settlements: [],
+    members: [{ id: 'm-leo', user_id: 'user-leo', email: null, display_name: 'Leo', role: 'admin', status: 'active' }],
+  });
+  await signIn(page, true);
+
+  await page.goto('u/NOPE1234');
+  await expect(page.getByText('Este enlace de invitación no es válido o ya no existe.')).toBeVisible();
+
+  await page.goto('u/ZXCV7890');
+  await expect(page.getByTestId('join-group-name')).toHaveText('Casa Chapinero');
+  await page.getByRole('button', { name: 'Unirme' }).click();
+  await expect(page).toHaveURL(/\/compartidas\/g-casa$/);
+  await expect(page.getByRole('heading', { name: 'Casa Chapinero' })).toBeVisible();
+  expect(shared.groups[0]!.members.map((m) => m.display_name)).toEqual(['Leo', 'Andrés']);
+});

@@ -10,6 +10,7 @@ import { displayMonthOf } from '@/domain/period/display';
 import { buildPlan, roundingUnit } from '@/domain/savings/plan';
 import { goalEndDate, planEndDate } from '@/domain/savings/progress';
 import type { SavingsIntensity, SavingsPlanMode, SavingsPlanUnit } from '@/domain/types';
+import { countsInAnalytics } from '@/domain/types';
 import { EMPTY } from '@/lib/empty';
 import { todayISO } from '@/lib/todayISO';
 
@@ -45,7 +46,8 @@ export function usePlanDraft() {
   const today = todayISO();
   const active = useActivePlan();
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []);
+  // Shared accounts' "lent" and "reimbursement" rows aren't spending or income.
+  const transactions = useLiveQuery(() => db.transactions.filter(countsInAnalytics).toArray(), []);
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const rules = useLiveQuery(() => db.recurringRules.toArray(), []) ?? EMPTY;
   const currency = settings.currency;

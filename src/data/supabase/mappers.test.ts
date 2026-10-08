@@ -64,6 +64,26 @@ describe('transaction round-trip', () => {
   });
 });
 
+describe('shared-account transactions', () => {
+  it('round-trip the shared fields', () => {
+    const tx: Transaction = {
+      id: 'shared:e1:m1:lent', type: 'expense', concept: 'Hotel · prestado', amount: 1_600_000, date: '2026-09-15',
+      categoryId: null, paymentMethodId: null, status: 'paid', quincenaKey: null,
+      sharedKind: 'lent', sharedGroupId: 'g1', sharedExpenseId: 'e1',
+      createdAt: '2026-09-15T00:00:00Z', updatedAt: '2026-09-15T00:00:00Z',
+    };
+    expect(transactionFromRow(transactionToRow(USER, tx))).toEqual(tx);
+  });
+
+  it('a normal row does not send the columns, so it uploads before migration 0022', () => {
+    const row = transactionToRow(USER, {
+      id: 't', type: 'expense', concept: 'x', amount: 1, date: '2026-09-01', categoryId: null, paymentMethodId: null,
+      status: 'paid', quincenaKey: null, createdAt: 'a', updatedAt: 'a',
+    });
+    expect(Object.keys(row).some((k) => k.startsWith('shared_'))).toBe(false);
+  });
+});
+
 describe('recurringRule round-trip', () => {
   it('keeps the full rule', () => {
     const rule: RecurringRule = {

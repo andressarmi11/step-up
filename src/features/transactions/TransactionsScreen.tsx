@@ -281,7 +281,11 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   async function deleteSelected() {
     setApplying(true);
     try {
-      for (const tx of selectedIds) await localRepository.deleteTransaction(tx.id);
+      for (const tx of selectedIds) {
+        // A shared account's rows come back from the account: delete them there.
+        if (tx.sharedKind) continue;
+        await localRepository.deleteTransaction(tx.id);
+      }
       setConfirmDelete(false);
       setSelection(null);
     } finally {
