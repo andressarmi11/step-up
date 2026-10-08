@@ -48,7 +48,7 @@ export default defineConfig({
   webServer: [
     {
       // Forces fully local mode for E2E — no AuthGate in front of the dashboard.
-      command: 'VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run build && npm run preview -- --port 4173',
+      command: 'VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= VITE_TURNSTILE_SITE_KEY= VITE_VAPID_PUBLIC_KEY= npm run build && npm run preview -- --port 4173',
       url: BASE,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
