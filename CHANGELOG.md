@@ -8,6 +8,14 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.13.3] — 2026-10-08
+
+### Changed
+
+- Workers Logs and Traces are on for the "step-up" Worker
+  (`observability` in `wrangler.jsonc`), so requests can be inspected in
+  the Cloudflare dashboard. The app itself is unchanged.
+
 ## [1.13.2] — 2026-10-08
 
 ### Fixed
