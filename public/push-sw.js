@@ -28,7 +28,7 @@ self.addEventListener('push', (event) => {
 
 /**
  * The app lives under the service worker's scope (/step-up/ on GitHub
- * Pages), so '/?revisar=x' is read relative to it, not to the domain root.
+ * Pages, / on its own domain), so '/?revisar=x' is read relative to it, not to the domain root.
  */
 function targetUrl(url) {
   if (!url) return self.registration.scope;
