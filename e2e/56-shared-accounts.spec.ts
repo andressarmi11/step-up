@@ -326,7 +326,7 @@ test('an invite link: see the account, then join', async ({ page, context }) => 
   // Someone else's account, with its link.
   shared.groups.push({
     id: 'g-casa', name: 'Casa Chapinero', type: 'hogar', currency: 'COP', invite_code: 'ZXCV7890', created_at: new Date().toISOString(),
-    expenses: [], settlements: [],
+    expenses: [], settlements: [], recurring: [],
     members: [{ id: 'm-leo', user_id: 'user-leo', email: null, display_name: 'Leo', role: 'admin', status: 'active' }],
   });
   await signIn(page, true);
