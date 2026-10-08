@@ -44,6 +44,28 @@ describe('snapshotFromJson', () => {
     expect(g.settlements[0]).toMatchObject({ from: 'm2', to: 'm1', method: 'nequi' });
     expect(s.invites[0]).toEqual({ memberId: 'm9', groupId: 'g9', groupName: 'Viaje', groupType: 'viaje', inviterName: 'Leo', memberCount: 3 });
   });
+  it('reads the original currency, the category name and the repeating expenses (0024)', () => {
+    const s = snapshotFromJson({
+      groups: [{
+        id: 'g1', currency: 'COP', me_id: 'm1', members: [],
+        expenses: [{
+          id: 'e1', concept: 'Netflix', category_key: 'otros', category_name: 'Streaming', amount: 80000, currency: 'COP',
+          original_currency: 'USD', original_amount: 20, fx_rate: '4000', recurring_id: 'r1', paid_by: 'm1',
+          split_mode: 'equal', date: '2026-10-08', created_at: '', splits: [],
+        }, {
+          id: 'e2', concept: 'Pan', category_key: 'alimentacion', amount: 5000, currency: 'COP', paid_by: 'm1',
+          split_mode: 'equal', date: '2026-10-08', created_at: '', splits: [],
+        }],
+        recurring: [{ id: 'r1', concept: 'Netflix', frequency: 'monthly', start_date: '2026-10-08', next_date: '2026-11-08' }],
+      }],
+    });
+    const g = s.groups[0]!;
+    expect(g.expenses[0]).toMatchObject({
+      categoryName: 'Streaming', original: { currency: 'USD', amount: 20, rate: 4000 }, recurringId: 'r1',
+    });
+    expect(g.expenses[1]).toMatchObject({ categoryName: null, original: null, recurringId: null });
+    expect(g.recurring).toEqual([{ id: 'r1', concept: 'Netflix', frequency: 'monthly', startDate: '2026-10-08', nextDate: '2026-11-08' }]);
+  });
   it('an empty or odd answer is an empty snapshot, and unknown values fall back', () => {
     expect(snapshotFromJson(null)).toEqual({ groups: [], invites: [] });
     const s = snapshotFromJson({ groups: [{ id: 'g', type: 'castillo', members: 'x' }] });

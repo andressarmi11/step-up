@@ -9,9 +9,11 @@ export type SharedGroupType = 'hogar' | 'viaje' | 'comida' | 'salida' | 'otro';
 export type SplitMode = 'equal' | 'pct' | 'exact';
 export type MemberStatus = 'pending' | 'active' | 'left';
 export type SettleMethod = 'transfer' | 'cash' | 'nequi';
+export type SharedFrequency = 'weekly' | 'biweekly' | 'monthly' | 'yearly';
 
 export const GROUP_TYPES: SharedGroupType[] = ['hogar', 'viaje', 'comida', 'salida', 'otro'];
 export const SETTLE_METHODS: SettleMethod[] = ['transfer', 'cash', 'nequi'];
+export const SHARED_FREQUENCIES: SharedFrequency[] = ['weekly', 'biweekly', 'monthly', 'yearly'];
 /** The categories offered for a shared expense (keys of the seeded ones, cat-<key>). */
 export const SHARED_CATEGORY_KEYS = [
   'alimentacion', 'hogar', 'transporte', 'viajes', 'entretenimiento', 'salud', 'servicios', 'compras', 'otros',
@@ -39,14 +41,31 @@ export interface SharedExpense {
   id: Id;
   concept: string;
   categoryKey: string;
+  /** The name of the category whoever wrote it down picked (migration 0024); null before it. */
+  categoryName: string | null;
+  /** In the account's currency. */
   amount: number;
   currency: string;
+  /** What was typed when it was in another currency, and the day's rate it was converted with. */
+  original: { currency: string; amount: number; rate: number } | null;
+  /** The rule it came from, when it repeats. */
+  recurringId: Id | null;
   /** Member id. */
   paidBy: Id;
   splitMode: SplitMode;
   date: ISODate;
   createdAt: string;
   splits: SharedSplit[];
+}
+
+/** A shared expense that repeats (migration 0024). Only active ones come down. */
+export interface SharedRecurring {
+  id: Id;
+  concept: string;
+  frequency: SharedFrequency;
+  startDate: ISODate;
+  /** When the next one gets written. */
+  nextDate: ISODate;
 }
 
 export interface SharedSettlement {
@@ -72,6 +91,7 @@ export interface SharedGroup {
   meId: Id;
   members: SharedMember[];
   expenses: SharedExpense[];
+  recurring: SharedRecurring[];
   settlements: SharedSettlement[];
 }
 

@@ -20,11 +20,14 @@ interface Member { id: string; user_id: string | null; email: string | null; dis
 interface Expense {
   id: string; concept: string; category_key: string; amount: number; currency: string; paid_by: string;
   split_mode: string; date: string; created_at: string; splits: Array<{ member_id: string; amount: number; pct?: number | null }>;
+  category_name?: string | null; original_currency?: string | null; original_amount?: number | null; fx_rate?: number | null;
+  recurring_id?: string | null;
 }
+interface Recurring { id: string; concept: string; frequency: string; start_date: string; next_date: string }
 interface Settlement { id: string; from: string; to: string; amount: number; currency: string; method: string; date: string; created_at: string }
 interface Group {
   id: string; name: string; type: string; currency: string; invite_code: string; created_at: string;
-  members: Member[]; expenses: Expense[]; settlements: Settlement[];
+  members: Member[]; expenses: Expense[]; settlements: Settlement[]; recurring: Recurring[];
 }
 
 class FakeShared {
@@ -58,7 +61,7 @@ class FakeShared {
       case 'shared_create_group': {
         const g: Group = {
           id: this.id('g'), name: String(a.p_name), type: String(a.p_type), currency: String(a.p_currency),
-          invite_code: 'ABCD2345', created_at: now, expenses: [], settlements: [],
+          invite_code: 'ABCD2345', created_at: now, expenses: [], settlements: [], recurring: [],
           members: [{ id: this.id('m'), user_id: USER_ID, email: EMAIL, display_name: String(a.p_display_name), role: 'admin', status: 'active' }],
         };
         this.groups.push(g);
@@ -72,9 +75,21 @@ class FakeShared {
         const e: Expense = {
           id: this.id('e'), concept: String(a.p_concept), category_key: String(a.p_category_key), amount: Number(a.p_amount),
           currency: g.currency, paid_by: String(a.p_paid_by), split_mode: String(a.p_split_mode), date: String(a.p_date), created_at: now, splits,
+          category_name: (a.p_category_name as string) ?? null, original_currency: (a.p_original_currency as string) ?? null,
+          original_amount: (a.p_original_amount as number) ?? null, fx_rate: (a.p_fx_rate as number) ?? null, recurring_id: null,
         };
+        if (a.p_repeat && a.p_repeat !== 'none') {
+          const r: Recurring = { id: this.id('r'), concept: e.concept, frequency: String(a.p_repeat), start_date: e.date, next_date: '2099-01-01' };
+          g.recurring.push(r);
+          e.recurring_id = r.id;
+        }
         g.expenses.push(e);
         return { status: 200, body: e.id };
+      }
+      case 'shared_materialize': return { status: 200, body: 0 };
+      case 'shared_stop_recurring': {
+        for (const g of this.groups) g.recurring = g.recurring.filter((r) => r.id !== a.p_recurring);
+        return { status: 204, body: null };
       }
       case 'shared_settle': {
         const g = group(a.p_group);
@@ -311,7 +326,7 @@ test('an invite link: see the account, then join', async ({ page, context }) => 
   // Someone else's account, with its link.
   shared.groups.push({
     id: 'g-casa', name: 'Casa Chapinero', type: 'hogar', currency: 'COP', invite_code: 'ZXCV7890', created_at: new Date().toISOString(),
-    expenses: [], settlements: [],
+    expenses: [], settlements: [], recurring: [],
     members: [{ id: 'm-leo', user_id: 'user-leo', email: null, display_name: 'Leo', role: 'admin', status: 'active' }],
   });
   await signIn(page, true);
@@ -325,4 +340,58 @@ test('an invite link: see the account, then join', async ({ page, context }) => 
   await expect(page).toHaveURL(/\/compartidas\/g-casa$/);
   await expect(page.getByRole('heading', { name: 'Casa Chapinero' })).toBeVisible();
   expect(shared.groups[0]!.members.map((m) => m.display_name)).toEqual(['Leo', 'Andrés']);
+});
+
+test('phone: an expense in dollars, in my own category, every month', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // The day's rate: 1 USD = 4.000 COP.
+  await page.route('https://open.er-api.com/**', (route) => route.fulfill({
+    json: { result: 'success', base_code: 'COP', rates: { COP: 1, USD: 0.00025, EUR: 0.000227 } },
+  }));
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  await signIn(page, false);
+  shared.call('shared_create_group', { p_name: 'Casa', p_type: 'hogar', p_currency: 'COP', p_display_name: 'Andrés' });
+  shared.join('ABCD2345', 'Vale');
+
+  // A category of my own, which the old list of seven never offered.
+  await page.evaluate(async () => {
+    const open = indexedDB.open('myfinance_v1');
+    const dbh: IDBDatabase = await new Promise((ok, ko) => { open.onsuccess = () => ok(open.result); open.onerror = () => ko(open.error); });
+    const store = dbh.transaction('categories', 'readwrite').objectStore('categories');
+    store.put({ id: 'c-streaming', name: 'Streaming', icon: 'other', color: '#8A5CF6', kind: 'expense', isArchived: false, sortOrder: 99, updatedAt: new Date().toISOString() });
+    await new Promise((ok) => { store.transaction.oncomplete = ok; });
+  });
+
+  await page.goto('compartidas/g-1/gasto');
+  await page.getByRole('group', { name: 'Moneda' }).getByRole('button', { name: /USD/ }).click();
+  await page.getByLabel('Monto').fill('20');
+  await expect(page.getByText(/≈ \$\s?80\.000/)).toBeVisible();
+  await page.getByLabel('Concepto').fill('Netflix');
+  await page.getByRole('radiogroup', { name: 'Categoría' }).getByRole('button', { name: 'Streaming' }).click();
+  await page.getByRole('radiogroup', { name: '¿Se repite?' }).getByRole('button', { name: 'Mensual' }).click();
+  await expect(page.getByTestId('split-status')).toHaveText(/40\.000 por persona$/);
+  await page.getByRole('button', { name: 'Guardar gasto' }).click();
+
+  // Stored in the account's pesos, with the dollars, my category and the rule.
+  await expect(page).toHaveURL(/\/compartidas\/g-1$/);
+  const e = shared.groups[0]!.expenses[0]!;
+  expect(e).toMatchObject({
+    amount: 80_000, category_key: 'otros', category_name: 'Streaming',
+    original_currency: 'USD', original_amount: 20, fx_rate: 4000,
+  });
+  expect(e.splits.map((x) => x.amount)).toEqual([40_000, 40_000]);
+  expect(shared.groups[0]!.recurring.map((r) => r.frequency)).toEqual(['monthly']);
+
+  // The list says so; "Dejar de repetir" stops it and the expense stays.
+  const list = page.getByTestId('shared-expenses');
+  await expect(list).toContainText('Netflix');
+  await expect(list).toContainText(/\$\s?20 USD · Mensual/);
+  await list.getByRole('button', { name: /Netflix/ }).click();
+  page.once('dialog', (d) => void d.accept());
+  await list.getByRole('button', { name: 'Dejar de repetir' }).click();
+  await expect(page.getByText('Ya no se repite')).toBeVisible();
+  expect(shared.groups[0]!.recurring).toEqual([]);
+  await expect(list).toContainText('Netflix');
+  expect(shared.calls).toContain('shared_materialize');
 });

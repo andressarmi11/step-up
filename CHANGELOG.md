@@ -8,6 +8,21 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.16.0] — 2026-10-08
+
+### Added
+
+- A shared expense can be in another currency: pick it above the amount
+  and it's converted to the account's currency at the day's rate, like a
+  personal expense. The account keeps both ("$20 USD · $80.000").
+- Every one of your expense categories can be used for a shared expense,
+  your own ones too. Each member files it under their category with that
+  name if they have one, else the usual one for it, else "Otros".
+- "¿Se repite?": a shared expense can repeat weekly, every 2 weeks, monthly
+  or yearly with the same split. Each one is added on its date (migration
+  0024) and "Dejar de repetir" in the expense stops it; the ones already
+  added stay.
+
 ## [1.15.1] — 2026-10-08
 
 ### Fixed
