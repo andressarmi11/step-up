@@ -135,6 +135,8 @@ test.describe('desktop', () => {
   test('the plan is a page inside Análisis, with Personalizar beside it', async ({ page }) => {
     await page.goto('analisis');
     await seedThreeMonths(page);
+    // Beside the balance, with what the engine would save (ANALISIS-DESKTOP.md).
+    await expect(page.getByTestId('plan-entry').getByTestId('plan-estimate')).toHaveText(/^\$\s?[\d.]+$/);
     await page.getByRole('button', { name: 'Ver mi plan' }).click();
     await expect(page.getByRole('heading', { name: 'Ayúdame a ahorrar', level: 1 })).toBeVisible();
     const panel = page.getByRole('complementary', { name: 'Personalizar' });
@@ -144,11 +146,13 @@ test.describe('desktop', () => {
     await panel.getByRole('button', { name: 'Compras: Se puede ajustar' }).click();
     await expect(page.getByTestId('cut-cat-compras')).toHaveCount(0);
     await panel.getByRole('button', { name: 'Crear presupuesto con este plan' }).click();
-    // Back in Análisis, the active plan beside the budgets.
+    // Back in Análisis, the active plan beside the balance.
     await expect(page.getByRole('heading', { name: 'Análisis', level: 1 })).toBeVisible();
     const card = page.getByTestId('plan-card');
     await expect(card.getByText('Plan de ahorro · Mes')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Ajustar mi plan de ahorro' })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Ajustar', exact: true })).toBeVisible();
+    const [balance, plan] = [await page.getByTestId('balance-card').boundingBox(), await card.boundingBox()];
+    expect(Math.abs((balance?.y ?? 0) - (plan?.y ?? 1))).toBeLessThan(1);
     // Delete from the card.
     await card.getByRole('button', { name: 'Eliminar plan' }).click();
     await page.getByRole('dialog', { name: '¿Eliminar tu plan de ahorro?' }).getByRole('button', { name: 'Eliminar plan' }).click();

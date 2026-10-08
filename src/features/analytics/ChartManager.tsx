@@ -1,7 +1,7 @@
 import { useT } from '@/i18n/language';
 import { useState } from 'react';
 import {
-  IconArrowDown, IconArrowUp, IconEye, IconEyeOff, IconX,
+  IconAdjustmentsHorizontal, IconArrowDown, IconArrowUp, IconEye, IconEyeOff, IconX,
 } from '@tabler/icons-react';
 import { useDialogo } from '@/components/ui/useDialogo';
 import {
@@ -18,10 +18,13 @@ import {
  * screen reader. Two buttons per row do the same job, work with any input,
  * and there's nothing that can be dropped in the wrong place.
  */
-export function ChartManager({ layout, titles, onChange }: {
+export function ChartManager({ layout, titles, onChange, icon = false }: {
   layout: ChartLayout;
   titles: Record<ChartId, string>;
   onChange: (d: ChartLayout) => void;
+  /** Desktop (ANALISIS-DESKTOP.md): a 38px icon button in the header
+   *  instead of the wide one at the end. It stays put while the sheet is open. */
+  icon?: boolean;
 }) {
   const t = useT();
   const [abierto, setAbierto] = useState(false);
@@ -29,6 +32,40 @@ export function ChartManager({ layout, titles, onChange }: {
 
   const hiddenCount = layout.hiddenIds.length;
 
+  const hiddenLabel = hiddenCount > 0
+    ? ` · ${hiddenCount} ${hiddenCount === 1 ? t('analytics.hidden') : t('analytics.hiddenPl')}`
+    : '';
+  const iconButton = icon && (
+    <button
+      type="button"
+      onClick={() => setAbierto(true)}
+      aria-label={`${t('analytics.organize')}${hiddenLabel}`}
+      title={t('analytics.organizeTip')}
+      className="row-hover"
+      style={{
+        position: 'relative', width: 38, height: 38, flex: 'none', display: 'grid', placeItems: 'center',
+        borderRadius: 12, border: '1px solid var(--line)', background: 'var(--surface)',
+        color: 'var(--text-muted)', cursor: 'pointer', padding: 0,
+      }}
+    >
+      <IconAdjustmentsHorizontal size={18} stroke={1.9} aria-hidden />
+      {hiddenCount > 0 && (
+        <span
+          aria-hidden
+          className="figures"
+          style={{
+            position: 'absolute', top: -6, right: -6, minWidth: 18, height: 18, padding: '0 5px', boxSizing: 'border-box',
+            borderRadius: 9, background: 'var(--q10)', color: 'var(--on-accent)', fontSize: 10, fontWeight: 700,
+            display: 'grid', placeItems: 'center',
+          }}
+        >
+          {hiddenCount}
+        </span>
+      )}
+    </button>
+  );
+
+  if (!abierto && iconButton) return iconButton;
   if (!abierto) {
     return (
       <button
@@ -51,7 +88,8 @@ export function ChartManager({ layout, titles, onChange }: {
     );
   }
 
-  return (
+  return (<>
+    {iconButton}
     <div
       ref={dialogRef}
       role="dialog"
@@ -149,7 +187,7 @@ export function ChartManager({ layout, titles, onChange }: {
         </button>
       </div>
     </div>
-  );
+  </>);
 }
 
 function IconBtn({ label, onClick, disabled, children }: {

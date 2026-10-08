@@ -14,6 +14,8 @@ import { resolveChargePeriod } from '@/domain/period/resolve';
 /** Column heights (redesign §9c): the dashed limit grows with the budget. */
 const MIN_H = 96;
 const EXTRA_H = 104;
+/** Desktop Análisis: every column the same 150px (ANALISIS-DESKTOP.md). */
+const WIDE_H = 150;
 /** How far the fill may overflow the limit, so a blown budget still fits. */
 const MAX_PCT = 114;
 
@@ -103,7 +105,7 @@ export function budgetColumns(
  * and heights side by side compare at a glance. Tapping a column goes to
  * the Budgets screen, where they're set.
  */
-export function BudgetColumns({ categories, budgets, transactions, payDays, emptyText, width = 84, bleed = 0 }: {
+export function BudgetColumns({ categories, budgets, transactions, payDays, emptyText, width = 84, bleed = 0, wide = false }: {
   categories: Category[];
   /** The month's budgets, or several months' (each is measured in its own month). */
   budgets: Budget[];
@@ -120,6 +122,12 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
   width?: number;
   /** The card's side padding, so the row scrolls edge to edge. */
   bleed?: number;
+  /**
+   * Desktop Análisis (ANALISIS-DESKTOP.md, prototype 4a): the columns share
+   * the card's whole width (scrolling past 8), all 150px tall, with the
+   * name, "X de Y" and the % under each one instead of inside it.
+   */
+  wide?: boolean;
 }) {
   const t = useT();
   const navigate = useNavigate();
@@ -155,8 +163,12 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
 
   return (
     <div
-      className="noscroll"
-      style={{
+      className={wide ? undefined : 'noscroll'}
+      data-testid={wide ? 'budget-columns-wide' : undefined}
+      style={wide ? {
+        display: 'grid', alignItems: 'end', gap: 16, overflowX: 'auto', paddingTop: 12, paddingBottom: 2,
+        gridTemplateColumns: columns.length > 8 ? `repeat(${columns.length}, 132px)` : `repeat(${columns.length}, minmax(96px, 1fr))`,
+      } : {
         display: 'flex', alignItems: 'flex-end', gap: 12, overflowX: 'auto', scrollbarWidth: 'none', paddingTop: 24,
         margin: bleed ? `0 -${bleed}px` : undefined, paddingLeft: bleed || undefined, paddingRight: bleed || undefined,
       }}
@@ -166,8 +178,9 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
         const over = !goal && c.pct > 100;
         const done = goal && c.pct >= 100;
         const color = categoryColor(c.category);
-        const height = MIN_H + (c.limit / maxLimit) * EXTRA_H;
-        const fillPct = Math.min(c.pct, MAX_PCT);
+        const height = wide ? WIDE_H : MIN_H + (c.limit / maxLimit) * EXTRA_H;
+        // Desktop keeps a blown budget inside its box: the red border says it.
+        const fillPct = Math.min(c.pct, wide ? 100 : MAX_PCT);
         const label = fill(t(goal ? 'analytics.goalColumnLabel' : 'analytics.budgetColumnLabel'), {
           name: c.category.name, spent: formatMoney(c.spent), limit: formatMoney(c.limit), pct: c.pct,
         });
@@ -176,6 +189,8 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
           : over ? 'var(--danger)' : 'var(--handle)';
         const fillBg = goal
           ? 'linear-gradient(to top, color-mix(in srgb, var(--positive) 45%, var(--surface)), color-mix(in srgb, var(--positive) 22%, var(--surface)))'
+          : wide
+            ? `linear-gradient(to top, color-mix(in srgb, ${over ? 'var(--danger)' : color} 62%, var(--surface)), color-mix(in srgb, ${over ? 'var(--danger)' : color} 24%, var(--surface)))`
           : over
             ? 'color-mix(in srgb, var(--danger) 40%, var(--surface))'
             : `color-mix(in srgb, ${color} 34%, var(--surface))`;
@@ -187,7 +202,8 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
             aria-label={label}
             title={label}
             style={{
-              flex: 'none', width, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
+              flex: 'none', width: wide ? '100%' : width, minWidth: 0, display: 'flex', flexDirection: 'column',
+              alignItems: wide ? 'stretch' : 'center', gap: wide ? 8 : 6, textAlign: 'left',
               padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)',
             }}
           >
@@ -222,7 +238,7 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
                   transition: 'height .5s var(--ease-spring-out)',
                 }}
               />
-              <span
+              {!wide && <span
                 style={{
                   position: 'absolute', left: 0, right: 0, bottom: 10,
                   display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1,
@@ -236,15 +252,30 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
                 >
                   {c.pct}%
                 </span>
-              </span>
+              </span>}
             </span>
-            {/* The name, and the limit under it (prototype 1a). */}
+            {wide ? (
+              <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, fontSize: 13, fontWeight: 600 }}>
+                  <span aria-hidden style={{ color, lineHeight: 0, flex: 'none' }}><CategoryIcon icon={c.category.icon} size={15} /></span>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.category.name}</span>
+                </span>
+                <span className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {fill(t('budgets.statValue'), { spent: columnAmount(c.spent), limit: columnAmount(c.limit) })}
+                  </span>
+                  <span style={{ flex: 'none', fontWeight: 700, color: over ? 'var(--danger-text)' : goal ? 'var(--positive-text)' : 'var(--text)' }}>{c.pct}%</span>
+                </span>
+              </span>
+            ) : (
+            // The name, and the limit under it (prototype 1a).
             <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width, gap: 1 }}>
               <span style={{ maxWidth: width, fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {c.category.name}
               </span>
               <span className="figures" style={{ fontSize: 11, color: 'var(--text-faint)' }}>{columnAmount(c.limit)}</span>
             </span>
+            )}
           </button>
         );
       })}

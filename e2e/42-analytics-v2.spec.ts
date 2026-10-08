@@ -13,10 +13,13 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('balance hero, no income-vs-expenses chart', async ({ page }) => {
-  await expect(page.getByRole('heading', { name: /^Balance de/ })).toBeVisible();
-  // Income and expenses under the balance (prototype: two labelled amounts).
-  await expect(page.getByText(/^Ingresos \$/)).toBeVisible();
-  await expect(page.getByText(/^Gastos \$/)).toBeVisible();
+  const heading = page.getByRole('heading', { name: /^Balance de/ });
+  await expect(heading).toBeVisible();
+  // Income and expenses under the balance (prototype: two labelled amounts;
+  // on desktop, from 1100px, they sit in the balance card).
+  const hero = page.locator('section').filter({ has: heading });
+  await expect(hero).toContainText(/Ingresos\s*\$/);
+  await expect(hero).toContainText(/Gastos\s*\$/);
   await expect(page.getByText(/Ingresos vs\. gastos/)).toHaveCount(0);
 });
 

@@ -17,6 +17,7 @@ import { EMPTY } from '@/lib/empty';
 import { todayISO } from '@/lib/todayISO';
 import { DeleteConfirm, Sparkle } from './HelpMeSaveScreen';
 import { fullDate, money, short } from './text';
+import { usePlanDraft } from './usePlanDraft';
 
 const PERIOD_NAME: Record<Range, TextKey> = { quincena: 'save.periodQ', mes: 'save.periodM', trimestre: 'save.periodT', año: 'save.periodY' };
 const THIS_PERIOD: Record<Range, TextKey> = { quincena: 'save.thisQ', mes: 'save.thisM', trimestre: 'save.thisT', año: 'save.thisY' };
@@ -50,20 +51,7 @@ function PlanEntry({ desktop }: { desktop: boolean }) {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const open = () => navigate('/analisis/ahorrar');
-  if (desktop) {
-    return (
-      <section aria-label={t('save.title')} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, padding: 28, display: 'flex', alignItems: 'center', gap: 20 }}>
-        <SparkleTile size={56} />
-        <span style={{ flex: 1 }}>
-          <span style={{ display: 'block', fontWeight: 700, fontSize: 20 }}>{t('save.title')}</span>
-          <span style={{ display: 'block', fontSize: 14, color: 'var(--text-muted)', marginTop: 3 }}>{t('save.entrySub')}</span>
-        </span>
-        <button type="button" onClick={open} style={{ height: 44, padding: '0 20px', borderRadius: 12, border: 'none', background: 'var(--positive)', color: 'var(--paper)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
-          {t('save.seeMyPlan')}
-        </button>
-      </section>
-    );
-  }
+  if (desktop) return <DesktopEntry onOpen={open} />;
   return (
     <button
       type="button"
@@ -80,6 +68,44 @@ function PlanEntry({ desktop }: { desktop: boolean }) {
       </span>
       <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 20 }}>›</span>
     </button>
+  );
+}
+
+/**
+ * Desktop (ANALISIS-DESKTOP.md, prototype 4a): beside the balance, as tall
+ * as it, with a faint green glow at the top left and what the engine would
+ * save with its defaults, the same plan "Ver mi plan" opens on. Without a
+ * month of history there's no figure, only the usual line.
+ */
+function DesktopEntry({ onOpen }: { onOpen: () => void }) {
+  const { t } = useLanguage();
+  const d = usePlanDraft();
+  const estimate = !d.loading && d.plan.enoughHistory && d.plan.total > 0 ? d.plan.total : null;
+  const [before, after] = t('save.entryEstimate').split('{amount}');
+  return (
+    <section
+      aria-label={t('save.title')}
+      data-testid="plan-entry"
+      style={{
+        background: 'radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--positive) 9%, transparent), transparent 60%), var(--surface)',
+        border: '1px solid var(--line)', borderRadius: 20, padding: 24,
+        display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14, minWidth: 0,
+      }}
+    >
+      <SparkleTile size={44} />
+      <div>
+        <h2 style={{ margin: 0, fontWeight: 700, fontSize: 20 }}>{t('save.title')}</h2>
+        <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.5, color: 'var(--text-muted)' }}>
+          {t('save.entrySub')}
+          {estimate !== null && (<>
+            {' '}{before}<b className="figures" data-testid="plan-estimate" style={{ color: 'var(--positive-text)' }}>{money(estimate)}</b>{after}
+          </>)}
+        </p>
+      </div>
+      <button type="button" onClick={onOpen} style={{ marginTop: 'auto', height: 44, padding: '0 20px', borderRadius: 12, border: 'none', background: 'var(--positive)', color: 'var(--paper)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
+        {t('save.seeMyPlan')}
+      </button>
+    </section>
   );
 }
 
@@ -187,7 +213,7 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
       </div>
       <div style={{ fontSize: desktop ? 13 : 12, marginTop: desktop ? 10 : 8, color: noteColor }}>{note}</div>
       <div style={desktop
-        ? { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 24px', marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--line)' }
+        ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '4px 24px', marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--line)' }
         : { marginTop: 14, paddingTop: 4, borderTop: '1px solid var(--line)' }}
       >
         {rows.map((r) => {
