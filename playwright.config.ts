@@ -21,7 +21,7 @@ const SOURCE_IMPORTING = /account-isolation|sync-duplicate-occurrences|xlsx-is-a
 const PORT_SYNC = 5174;
 // The sign-in screen spec runs there too (it is the only build that has it),
 // and so does the sign-out / change-password flow, which needs a session.
-const CLOUD_SYNC = /cloud-sync|shared-accounts|login-redesign|logout-clear-local|inbox-review|inbox-navigate|english-has-no-spanish-inbox|install-shortcut/;
+const CLOUD_SYNC = /cloud-sync|shared-accounts|login-redesign|logout-clear-local|inbox-review|inbox-navigate|english-has-no-spanish-inbox|install-shortcut|session-survives/;
 
 export default defineConfig({
   testDir: './e2e',
