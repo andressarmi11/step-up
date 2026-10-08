@@ -230,13 +230,16 @@ test('desktop, Spanish: create, split 40/30/30, settle and leave', async ({ page
   // My share and what I lent are in Movimientos, marked as shared.
   await expect(page.getByTestId('shared-expenses')).toContainText('Hotel');
   await page.getByRole('link', { name: 'Inicio' }).click();
-  // I paid the hotel, so both come already paid.
+  // I paid the hotel, so my share and what I lent come already paid, and
+  // what each one owes me is still to receive ("Falta recibir").
   const rows = page.getByTestId('tx-table-row');
-  await expect(rows.filter({ hasText: 'Hotel' })).toHaveCount(2);
+  await expect(rows.filter({ hasText: 'Hotel' })).toHaveCount(4);
   await expect(rows.filter({ hasText: 'Hotel · prestado' })).toContainText('60.000');
+  await expect(rows.filter({ hasText: 'Sofía te debe: Hotel' })).toContainText('30.000');
+  await expect(rows.filter({ hasText: 'Mateo te debe: Hotel' })).toContainText('30.000');
   await expect(rows.filter({ hasText: 'Hotel' }).first().getByRole('img', { name: 'Compartido' })).toBeVisible();
-  await expect.poll(() => pushed.filter((r) => r.shared_kind).map((r) => `${r.shared_kind}:${r.amount}`).sort())
-    .toEqual(['lent:60000', 'share:60000']);
+  await expect.poll(() => pushed.filter((r) => r.shared_kind).map((r) => `${r.shared_kind}:${r.amount}:${r.status}`).sort())
+    .toEqual(['lent:60000:paid', 'reimbursement:30000:pending', 'reimbursement:30000:pending', 'share:60000:paid']);
 
   // Settle with Sofía: she paid her 30.000.
   await page.getByRole('link', { name: 'Compartidas' }).click();

@@ -129,3 +129,52 @@ export function timeline(group: SharedGroup): Array<
   ];
   return items.sort((x, y) => byDateThenCreated(y.item, x.item));
 }
+
+export interface Receivable {
+  /** Part of their share settled by what I owe them (they paid things of mine). */
+  offset: number;
+  /** Part they already paid me in money (the payment itself is its own row). */
+  paid: number;
+  /** What they still owe me for it. */
+  pending: number;
+}
+
+/**
+ * For each expense I paid where `debtor` has a share: how much of their
+ * share is settled and how. Oldest first, partially (unlike coveredDebts:
+ * money owed is counted to the peso). What I owe them for things they
+ * paid settles it first, then what they paid me in money.
+ */
+export function receivables(
+  group: Pick<SharedGroup, 'expenses' | 'settlements' | 'meId'>,
+  debtor: string,
+): Map<string, Receivable> {
+  const me = group.meId;
+  let iPaidThem = 0;
+  let theyPaidMe = 0;
+  for (const s of group.settlements) {
+    if (s.from === me && s.to === debtor) iPaidThem += s.amount;
+    if (s.from === debtor && s.to === me) theyPaidMe += s.amount;
+  }
+  let mineOfTheirs = 0;
+  for (const e of group.expenses) if (e.paidBy === debtor) mineOfTheirs += shareOf(e, me);
+  // What I paid them in money goes to my debts with them first.
+  let offsetLeft = Math.max(0, mineOfTheirs - iPaidThem);
+  let cashLeft = theyPaidMe;
+
+  const out = new Map<string, Receivable>();
+  const owed = group.expenses
+    .filter((e) => e.paidBy === me && shareOf(e, debtor) > 0)
+    .sort(byDateThenCreated);
+  for (const e of owed) {
+    let left = shareOf(e, debtor);
+    const offset = Math.min(left, offsetLeft);
+    offsetLeft -= offset;
+    left -= offset;
+    const paid = Math.min(left, cashLeft);
+    cashLeft -= paid;
+    left -= paid;
+    out.set(e.id, { offset, paid, pending: left });
+  }
+  return out;
+}

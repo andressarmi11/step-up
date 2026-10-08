@@ -9,6 +9,15 @@
  *  - What I paid for the others → 'lent': out of "Te queda", not an expense.
  *    Without it, being paid back would raise "Te queda" by money that never
  *    left it.
+ *  - What the others still owe me for an expense I paid → a PENDING
+ *    'reimbursement' per person and expense ("Falta recibir", like my own
+ *    pending shares are "Falta pagar"), for exactly what's left: what they
+ *    paid me in money is already its own row below, so it never counts
+ *    twice; when it reaches zero the row goes.
+ *  - The part of it settled by what I owe them (they paid things of mine)
+ *    → a PAID 'reimbursement': that money came back to me as the thing
+ *    they paid for me, which is already my expense. Without it, "Te
+ *    queda" would count the same money out twice.
  *  - Someone pays me → 'reimbursement': raises "Te queda", not income.
  *  - I pay someone → nothing new: my share was already there; it only turns
  *    my pending shares with them into paid ones.
@@ -18,7 +27,7 @@
  * global uniqueness of transaction ids holds (member ids are unique).
  */
 import type { Transaction } from '../types';
-import { coveredDebts } from './balance';
+import { coveredDebts, receivables, type Receivable } from './balance';
 import type { SharedGroup } from './types';
 
 export interface EffectContext {
@@ -36,6 +45,10 @@ export interface EffectContext {
     lentNote: (groupName: string) => string;
     reimbursementConcept: (name: string) => string;
     reimbursementNote: (groupName: string) => string;
+    dueConcept: (name: string, concept: string) => string;
+    dueNote: (groupName: string) => string;
+    offsetConcept: (name: string, concept: string) => string;
+    offsetNote: (groupName: string) => string;
   };
   /** Formats an amount in the group's currency (for the notes). */
   money: (amount: number, currency: string) => string;
@@ -45,6 +58,8 @@ export interface EffectContext {
 export const shareTxId = (expenseId: string, memberId: string) => `shared:${expenseId}:${memberId}`;
 export const lentTxId = (expenseId: string, memberId: string) => `shared:${expenseId}:${memberId}:lent`;
 export const reimbursementTxId = (settlementId: string) => `shared-pay:${settlementId}`;
+export const dueTxId = (expenseId: string, memberId: string) => `shared:${expenseId}:${memberId}:due`;
+export const offsetTxId = (expenseId: string, memberId: string) => `shared:${expenseId}:${memberId}:offset`;
 
 type Draft = Pick<Transaction,
   'id' | 'type' | 'concept' | 'date' | 'status' | 'notes' | 'sharedKind' | 'sharedGroupId' | 'sharedExpenseId' | 'sharedSettlementId'
@@ -62,6 +77,17 @@ export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | '
       coveredBy.set(payer, set);
     }
     return set;
+  };
+  // The same question from the other side, to the peso: of what each one
+  // owes me for an expense I paid, what's settled and what's still pending.
+  const owedBy = new Map<string, Map<string, Receivable>>();
+  const owedFor = (debtor: string, expenseId: string) => {
+    let map = owedBy.get(debtor);
+    if (!map) {
+      map = receivables(group, debtor);
+      owedBy.set(debtor, map);
+    }
+    return map.get(expenseId);
   };
 
   for (const e of group.expenses) {
@@ -95,6 +121,33 @@ export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | '
         categoryKey: e.categoryKey,
         original: lent,
       });
+      for (const s of e.splits) {
+        if (s.memberId === me || s.amount <= 0) continue;
+        const r = owedFor(s.memberId, e.id);
+        if (!r) continue;
+        const name = ctx.nameOf(group, s.memberId);
+        const back = { ...base, type: 'income' as const, sharedKind: 'reimbursement' as const, sharedSettlementId: undefined, categoryKey: null };
+        if (r.offset > 0) {
+          out.push({
+            ...back,
+            id: offsetTxId(e.id, s.memberId),
+            concept: ctx.texts.offsetConcept(name, e.concept),
+            status: 'paid',
+            notes: ctx.texts.offsetNote(group.name),
+            original: r.offset,
+          });
+        }
+        if (r.pending > 0) {
+          out.push({
+            ...back,
+            id: dueTxId(e.id, s.memberId),
+            concept: ctx.texts.dueConcept(name, e.concept),
+            status: 'pending',
+            notes: ctx.texts.dueNote(group.name),
+            original: r.pending,
+          });
+        }
+      }
     }
   }
 

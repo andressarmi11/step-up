@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { countsInAnalytics, type Transaction } from '../types';
 import { calculateMonthFlow } from '../totals/available';
-import { lentTxId, reconcileShared, reimbursementTxId, shareTxId, type EffectContext } from './effect';
+import { dueTxId, lentTxId, offsetTxId, reconcileShared, reimbursementTxId, shareTxId, type EffectContext } from './effect';
 import { expense, group, payment } from './fixtures';
 
 const ctx = (extra: Partial<EffectContext> = {}): EffectContext => ({
@@ -15,6 +15,10 @@ const ctx = (extra: Partial<EffectContext> = {}): EffectContext => ({
     lentNote: (g) => `Compartido · ${g}`,
     reimbursementConcept: (n) => `Reembolso · ${n}`,
     reimbursementNote: (g) => `Compartido · ${g}`,
+    dueConcept: (n, c) => `${n} te debe: ${c}`,
+    dueNote: (g) => `Compartido · ${g} · por cobrar`,
+    offsetConcept: (n, c) => `Compensado con ${n}: ${c}`,
+    offsetNote: (g) => `Compartido · ${g} · compensado`,
   },
   money: (a) => `$ ${a}`,
   now: '2026-10-08T10:00:00Z',
@@ -24,7 +28,7 @@ const ctx = (extra: Partial<EffectContext> = {}): EffectContext => ({
 const byId = (txs: Transaction[]) => new Map(txs.map((t) => [t.id, t]));
 
 describe('what a shared account writes into my transactions', () => {
-  it('I paid: my share is a paid expense, the rest is "lent", nothing else', () => {
+  it('I paid: my share is a paid expense, the rest is "lent" plus what each one owes me', () => {
     const { put, del } = reconcileShared([group({ expenses: [group().expenses[0]!], settlements: [] })], [], new Set(), ctx());
     expect(del).toEqual([]);
     const m = byId(put);
@@ -33,7 +37,11 @@ describe('what a shared account writes into my transactions', () => {
       sharedGroupId: 'g2', sharedExpenseId: 'hotel', notes: 'Compartido · Viaje a Cartagena · tu parte de $ 2400000',
     });
     expect(m.get(lentTxId('hotel', 'me'))).toMatchObject({ type: 'expense', amount: 1_600_000, status: 'paid', sharedKind: 'lent' });
-    expect(put).toHaveLength(2);
+    expect(m.get(dueTxId('hotel', 'sofia'))).toMatchObject({
+      type: 'income', amount: 800_000, status: 'pending', sharedKind: 'reimbursement', concept: 'sofia te debe: hotel', date: '2026-09-15',
+    });
+    expect(m.get(dueTxId('hotel', 'mateo'))).toMatchObject({ type: 'income', amount: 800_000, status: 'pending' });
+    expect(put).toHaveLength(4);
   });
 
   it('someone else paid: my share is pending until I settle with them', () => {
@@ -60,7 +68,7 @@ describe('what a shared account writes into my transactions', () => {
     const full = asSofia([payment('p', 'sofia', 'me', 200_000)]);
     expect(byId(reconcileShared([full], [], new Set(), ctx()).put).get(shareTxId('hotel', 'sofia'))?.status).toBe('paid');
     // Paying creates nothing new on my side.
-    expect(reconcileShared([full], [], new Set(), ctx()).put.some((t) => t.sharedKind === 'reimbursement')).toBe(false);
+    expect(reconcileShared([full], [], new Set(), ctx()).put.some((t) => t.id.startsWith('shared-pay:'))).toBe(false);
   });
 
   it('being paid back is a reimbursement: it raises "Te queda" but is not income', () => {
@@ -82,6 +90,49 @@ describe('what a shared account writes into my transactions', () => {
     expect(analytics.map((t) => [t.type, t.amount])).toEqual([['expense', 100]]);
   });
 
+  it('what they still owe me is "Falta recibir", to the peso, and never counts twice', () => {
+    const hotel = expense('hotel', 'me', 300, { me: 100, sofia: 100, mateo: 100 });
+    const at = (settlements: ReturnType<typeof payment>[], prev: Transaction[] = []) => {
+      const r = reconcileShared([group({ expenses: [hotel], settlements })], prev, new Set(), ctx());
+      return [...prev.filter((t) => !r.del.includes(t.id) && !r.put.some((p) => p.id === t.id)), ...r.put];
+    };
+    const owed = at([]);
+    expect(calculateMonthFlow(owed)).toMatchObject({ toReceive: 200, received: 0 });
+    expect(owed.filter(countsInAnalytics).map((t) => [t.type, t.amount])).toEqual([['expense', 100]]);
+
+    // Sofía pays 30: she still owes 70, and the 30 is the payment's own row.
+    const part = at([payment('a', 'sofia', 'me', 30)], owed);
+    expect(part.find((t) => t.id === dueTxId('hotel', 'sofia'))).toMatchObject({ amount: 70, status: 'pending' });
+    expect(calculateMonthFlow(part)).toMatchObject({ toReceive: 170, received: 30 });
+
+    // All of it: her pending row goes.
+    const paid = at([payment('a', 'sofia', 'me', 30), payment('b', 'sofia', 'me', 70)], part);
+    expect(paid.some((t) => t.id === dueTxId('hotel', 'sofia'))).toBe(false);
+    expect(calculateMonthFlow(paid)).toMatchObject({ toReceive: 100, received: 100 });
+
+    // "Te queda" never moves: only my share ever leaves it.
+    for (const txs of [owed, part, paid]) expect(calculateMonthFlow(txs).projected).toBe(-100);
+  });
+
+  it('what I owe them for things they paid settles what they owe me first', () => {
+    // Sofía owes me 800k of the hotel; I owe her 600k of the flights. She still owes 200k.
+    const m = byId(reconcileShared([group({ settlements: [] })], [], new Set(), ctx()).put);
+    expect(m.get(dueTxId('hotel', 'sofia'))).toMatchObject({ amount: 200_000, status: 'pending' });
+    expect(m.get(offsetTxId('hotel', 'sofia'))).toMatchObject({ amount: 600_000, status: 'paid', type: 'income', sharedKind: 'reimbursement' });
+    expect(countsInAnalytics(m.get(offsetTxId('hotel', 'sofia'))!)).toBe(false);
+  });
+
+  it('"Falta recibir" matches what the account says I am owed, and "Te queda" is only my shares', () => {
+    const g = group();
+    const txs = reconcileShared([g], [], new Set(), ctx()).put;
+    const flow = calculateMonthFlow(txs);
+    // Sofía 200k + Mateo 800k − 144k − 400k = 256k.
+    expect(flow.toReceive).toBe(456_000);
+    expect(flow.toPay).toBe(0);
+    // My shares: 800k + 600k + 144k.
+    expect(flow.projected).toBe(-1_544_000);
+  });
+
   it('nothing to write when nothing changed (two devices, no churn)', () => {
     const first = reconcileShared([group()], [], new Set(), ctx()).put;
     expect(reconcileShared([group()], first, new Set(), ctx({ now: 'later' }))).toEqual({ put: [], del: [] });
@@ -97,7 +148,12 @@ describe('what a shared account writes into my transactions', () => {
   it('a deleted expense deletes my transactions; leaving an account keeps them', () => {
     const txs = reconcileShared([group()], [], new Set(), ctx()).put;
     const without = group({ expenses: group().expenses.filter((e) => e.id !== 'hotel') });
-    expect(reconcileShared([without], txs, new Set(), ctx()).del.sort()).toEqual([lentTxId('hotel', 'me'), shareTxId('hotel', 'me')].sort());
+    expect(reconcileShared([without], txs, new Set(), ctx()).del.sort()).toEqual(
+      [
+        lentTxId('hotel', 'me'), shareTxId('hotel', 'me'),
+        dueTxId('hotel', 'sofia'), offsetTxId('hotel', 'sofia'), dueTxId('hotel', 'mateo'), offsetTxId('hotel', 'mateo'),
+      ].sort(),
+    );
     // Not active in it any more: the account isn't in the list, nothing is deleted.
     expect(reconcileShared([], txs, new Set(), ctx()).del).toEqual([]);
   });
