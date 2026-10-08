@@ -8,6 +8,14 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.12.2] — 2026-10-08
+
+### Fixed
+- stepup-finance.com had no account or sync: Cloudflare's own build had
+  no Supabase or Turnstile values. They are public client values, so they
+  now live in `.env.production` and every production build gets them
+  (environment variables still win; the local e2e build blanks them).
+
 ## [1.12.1] — 2026-10-08
 
 ### Fixed
