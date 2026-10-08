@@ -8,6 +8,22 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.14.0] — 2026-10-08
+
+### Added
+
+- Shared accounts: what the others still owe you for something you paid
+  shows up in Inicio's "Falta recibir" ("Sofía te debe: Hotel"), in that
+  expense's month, just like what you owe shows up in "Falta pagar". A
+  partial payment lowers it to the peso and paying all of it removes it;
+  the payment itself is still a reimbursement, so nothing counts twice and
+  neither counts as income in Análisis.
+- When what they owe you is settled by something they paid for you, that
+  part shows as "Compensado con Sofía" (received, not income), so "Te
+  queda" only ever loses your own share.
+- Cloudflare Workers Logs and traces are on (`observability` in
+  `wrangler.jsonc`).
+
 ## [1.13.2] — 2026-10-08
 
 ### Fixed
