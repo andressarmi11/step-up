@@ -8,6 +8,14 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.12.1] — 2026-10-08
+
+### Fixed
+- stepup-finance.com loaded blank: Cloudflare's own build used the
+  GitHub Pages base (`/step-up/`), so the scripts never loaded. A build
+  that Cloudflare runs (`CF_PAGES` or `WORKERS_CI` set) now uses `/`.
+- The `cloudflare` deploy job failed because Wrangler 4 needs Node 22.
+
 ## [1.12.0] — 2026-10-08
 
 ### Added
