@@ -1,7 +1,7 @@
 import { Screen } from '@/components/ui/Screen';
 import { useT } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
-import { AutomationSection, SHORTCUTS_GUIDE_URL } from './AutomationSection';
+import { AutomationSection } from './AutomationSection';
 import { InstallShortcuts } from './InstallShortcuts';
 import { SettingsGroup, useSettingsBack } from './ui';
 
@@ -35,12 +35,6 @@ export function ShortcutsScreen() {
         ))}
       </SettingsGroup>
 
-      <p style={{ fontSize: 13, color: 'var(--text-faint)', margin: '12px 6px 0' }}>
-        {t('set.fullGuide')}{' '}
-        <a href={SHORTCUTS_GUIDE_URL} target="_blank" rel="noreferrer" style={{ color: 'inherit', textDecoration: 'none' }}>
-          docs/ATAJOS_IOS.md
-        </a>
-      </p>
     </Screen>
   );
 }

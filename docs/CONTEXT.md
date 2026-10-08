@@ -48,7 +48,9 @@ UI (React)  ->  hooks  ->  domain (TS puro)  ->  Repository (interfaz)
   and with the repo public on GitHub Pages, **Auth stops being
   optional**: without login, the public `anon key` would expose a
   table readable by anyone.
-- GitHub Pages with a public repo. `base: '/step-up/'` in vite.config.ts.
+- Hosted on Cloudflare Pages at https://stepup-finance.com/ (private repo;
+  Cloudflare builds `main` itself, base `/`). It was GitHub Pages under
+  `/step-up/` until 1.12.
 - Notifications: there are no scheduled local notifications on Safari
   iOS. The scheduler lives on the server (pg_cron -> Edge Function ->
   Web Push), pending implementation in Phase 14.
