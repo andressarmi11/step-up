@@ -136,12 +136,57 @@ describe('buildPlan', () => {
     for (const c of r.categories) expect(c.cap % 10_000).toBe(0);
   });
 
-  it('a target above Σcap is limited and flagged', () => {
-    const r = buildPlan(input({ monthlyTarget: 10_000_000 }));
-    expect(r.want).toBe(10_000_000);
-    expect(r.total).toBeLessThanOrEqual(r.maxCut);
-    expect(r.total).toBe(r.maxCut);
-    expect(r.over).toBe(true);
+  it('a target above Σcap is respected: spread down to the floors, and flagged', () => {
+    const r = buildPlan(input());
+    const want = r.maxCut + 100_000;
+    const more = buildPlan(input({ monthlyTarget: want }));
+    expect(more.total).toBe(want);
+    expect(more.over).toBe(true);
+    expect(more.shortBy).toBe(0);
+    expect(more.level).toBe('stretch');
+    for (const c of more.categories) {
+      expect(c.avg - c.cut).toBeGreaterThanOrEqual(c.floor);
+      if (c.cut > c.cap) expect(c.effort).toBe('stretch');
+    }
+  });
+
+  it('beyond the floors it cuts deeper, and says what it cannot reach', () => {
+    const r = buildPlan(input());
+    const hard = buildPlan(input({ monthlyTarget: r.maxStretch + 100_000 }));
+    expect(hard.total).toBe(r.maxStretch + 100_000);
+    expect(hard.level).toBe('hard');
+    const huge = buildPlan(input({ monthlyTarget: 10_000_000 }));
+    expect(huge.level).toBe('short');
+    expect(huge.shortBy).toBe(10_000_000 - huge.total);
+    // Fixed (rent) is never cut by the engine.
+    expect(cat(huge, 'cat-hogar').cut).toBe(0);
+    for (const c of huge.categories) expect(c.cut).toBeLessThanOrEqual(c.avg);
+  });
+
+  it('a one-off with no pattern is not sensible, but can be cut when more is asked', () => {
+    const txs = [...baseTxs(), tx({ categoryId: 'cat-viajes', concept: 'Tiquetes', amount: 9_000_000, date: '2026-08-03' })];
+    const sensible = buildPlan(input({ transactions: txs }));
+    expect(cat(sensible, 'cat-viajes').cap).toBe(0);
+    expect(cat(sensible, 'cat-viajes').stretch).toBeGreaterThan(0);
+    const more = buildPlan(input({ transactions: txs, monthlyTarget: 1_000_000 }));
+    expect(more.total).toBe(1_000_000);
+    expect(cat(more, 'cat-viajes').cut).toBeGreaterThan(0);
+  });
+
+  it('cuts set by hand are kept, even on a fixed category, and the rest makes up the target', () => {
+    const r = buildPlan(input({ monthlyTarget: 300_000, cuts: { 'cat-hogar': 200_000 } }));
+    const hogar = cat(r, 'cat-hogar');
+    expect([hogar.cut, hogar.custom, hogar.effort]).toEqual([200_000, true, 'hard']);
+    expect(r.total).toBe(300_000);
+    // Never more than the whole average.
+    const capped = buildPlan(input({ cuts: { 'cat-entretenimiento': 5_000_000 } }));
+    expect(cat(capped, 'cat-entretenimiento').cut).toBe(200_000);
+  });
+
+  it('a hand cut above the target raises the total', () => {
+    const r = buildPlan(input({ monthlyTarget: 100_000, cuts: { 'cat-entretenimiento': 150_000 } }));
+    expect(r.total).toBe(150_000);
+    expect(r.categories.filter((c) => !c.custom).every((c) => c.cut === 0)).toBe(true);
   });
 
   it('a target under Σcap is spread proportionally and not flagged', () => {

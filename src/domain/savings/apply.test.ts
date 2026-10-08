@@ -14,8 +14,23 @@ let n = 0;
 const newId = () => `new${++n}`;
 
 describe('planMonths', () => {
-  it('every calendar month the plan touches, across years', () => {
-    expect(planMonths('2026-11-10', '2027-01-09')).toEqual([{ year: 2026, month: 11 }, { year: 2026, month: 12 }, { year: 2027, month: 1 }]);
+  it('the pay-cycle months the plan covers, across years (paid on the 10th and 25th)', () => {
+    // 10 Nov – 9 Jan is the "November" and "December" cycles exactly.
+    expect(planMonths('2026-11-10', '2027-01-09')).toEqual([{ year: 2026, month: 11 }, { year: 2026, month: 12 }]);
+  });
+
+  it('starting today near the end of a cycle skips that cycle', () => {
+    // 8 Oct is in "September" (10 Sep – 9 Oct): two days don't make it a plan month.
+    expect(planMonths('2026-10-08', '2026-11-07', [10, 25])).toEqual([{ year: 2026, month: 10 }]);
+  });
+
+  it('a short plan still gets the month it covers most', () => {
+    expect(planMonths('2026-10-08', '2026-10-22', [10, 25])).toEqual([{ year: 2026, month: 10 }]);
+  });
+
+  it('paid on the 30th, months are named after the next one', () => {
+    // 30 Sep – 29 Oct is "October".
+    expect(planMonths('2026-09-30', '2026-10-29', [30])).toEqual([{ year: 2026, month: 10 }]);
   });
 });
 

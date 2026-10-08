@@ -12,6 +12,7 @@ import { addDays, parseISO, toISO } from '@/domain/dates';
 import type { SavingsPlan } from '@/domain/types';
 import { nowISO } from '@/lib/todayISO';
 import { db } from '../db';
+import { localRepository } from './localRepository';
 import { requestSyncSoon } from '../sync/useCloudSync';
 
 export function isActivePlan(p: SavingsPlan): boolean {
@@ -35,6 +36,7 @@ export type PlanDraft = Omit<SavingsPlan, 'id' | 'prevBudgets' | 'createdAt' | '
 /** Creates the plan, or updates the active one (keeping its original snapshot). */
 export async function savePlan(draft: PlanDraft): Promise<SavingsPlan> {
   const now = nowISO();
+  const { payDays } = await localRepository.getSettings();
   const saved = await db.transaction('rw', db.savingsPlans, db.budgets, async () => {
     const current = await getActivePlan();
     const base: SavingsPlan = current
@@ -42,7 +44,7 @@ export async function savePlan(draft: PlanDraft): Promise<SavingsPlan> {
       : { ...draft, id: crypto.randomUUID(), prevBudgets: [], createdAt: now, updatedAt: now };
     if (base.goalName === undefined) delete base.goalName;
     if (base.goalAmount === undefined) delete base.goalAmount;
-    const { rows, prevBudgets } = applyPlan(base, await db.budgets.toArray(), now, () => crypto.randomUUID());
+    const { rows, prevBudgets } = applyPlan(base, await db.budgets.toArray(), now, () => crypto.randomUUID(), payDays);
     const plan = { ...base, prevBudgets };
     await db.budgets.bulkPut(rows);
     await db.savingsPlans.put(plan);

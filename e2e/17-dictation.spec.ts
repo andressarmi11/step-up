@@ -121,6 +121,15 @@ type Voz = {
   sigueCorriendo(): boolean;
 };
 
+test('opening it does not bring up the keyboard over the mic: only tapping the text box does', async ({ page }) => {
+  await conDictadoFalso(page);
+  const sheet = await abrirHoja(page);
+  await expect(sheet.getByLabel('Qué pasó')).not.toBeFocused();
+  await expect(sheet.getByRole('button', { name: 'Dictar' })).toBeFocused();
+  await sheet.getByLabel('Qué pasó').click();
+  await expect(sheet.getByLabel('Qué pasó')).toBeFocused();
+});
+
 test('dictating an expense saves it', async ({ page }) => {
   await conDictadoFalso(page);
   const sheet = await abrirHoja(page);

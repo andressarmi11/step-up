@@ -8,6 +8,29 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.15.0] — 2026-10-08
+
+### Changed
+
+- "Ayúdame a ahorrar" no longer caps what you ask for at "lo máximo
+  sensato". The plan saves what you ask: first with sensible cuts, then
+  cutting down to each category's floor, then below it, and it says how
+  hard that is ("Lograble", "Exigente", "Muy exigente", or how much is
+  left that only fixed costs could cover). One-off spending like a trip is
+  only cut when you ask for more than the sensible amount.
+- Every cut can be changed by hand (− / + per category), fixed ones too,
+  from "¿Bajar algo más?"; the target follows and "Volver a la sugerencia"
+  undoes it.
+
+### Fixed
+
+- The plan no longer starts on a day already gone ("1 de septiembre" in
+  October). "Hoy" starts today, "Próx. quincena" on the next payday,
+  "Próx. mes" and "Otro" on the first day of a coming pay-cycle month. Its
+  budgets go to the pay-cycle months it mostly covers.
+- "Contarle a la app" doesn't open the keyboard over the mic any more: it
+  only comes up when you tap the text box.
+
 ## [1.14.0] — 2026-10-08
 
 ### Added

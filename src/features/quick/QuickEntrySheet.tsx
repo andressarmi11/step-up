@@ -55,6 +55,9 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
   const [chosenMethod, setChosenMethod] = useState<string | undefined>(undefined);
   const recRef = useRef<Recognizer | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // The keyboard only comes up when the user chose to type: with dictation
+  // it would cover the mic. Once they've typed, it stays up between entries.
+  const typingRef = useRef(false);
 
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
   const cats = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
@@ -167,7 +170,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
     setTexto('');
     resetCorrections();
     setTimeout(() => setSaved(null), 2600);
-    inputRef.current?.focus();
+    if (typingRef.current || !hasDictation()) inputRef.current?.focus();
   }
 
   const visibleCategories = cats.filter(
@@ -212,6 +215,8 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
             <button
               type="button"
               onClick={dictate}
+              // Focus lands here, not on the text box, so the keyboard doesn't open.
+              autoFocus
               aria-label={escuchando ? t('quick.stopListening') : t('quick.dictate')}
               aria-pressed={escuchando}
               style={{
@@ -241,7 +246,8 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
           onKeyDown={(e) => { if (e.key === 'Enter' && canSubmit) void save(); }}
           placeholder={t('quick.placeholder')}
           aria-label={t('quick.whatHappened')}
-          autoFocus
+          autoFocus={!hasDictation()}
+          onFocus={() => { typingRef.current = true; }}
           style={{
             width: '100%', height: 46, padding: '0 14px', marginTop: hasDictation() ? 0 : 14,
             borderRadius: 14, border: '1px solid var(--line-strong)', outline: 'none',

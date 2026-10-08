@@ -94,13 +94,20 @@ export function HelpMeSaveScreen() {
                 </div>
                 <Distribution d={d} desktop />
               </div>
-              {d.plan.over && <Warn d={d} />}
+              <Feasibility d={d} />
               <section aria-label={t('save.whereToCut')} style={{ ...card, overflow: 'hidden' }}>
                 <div style={{ padding: '16px 20px 6px', fontWeight: 700, fontSize: 16 }}>{t('save.whereToCut')}</div>
                 {cutsOf(d).map((c) => <CutRowDesktop key={c.categoryId} c={c} d={d} />)}
                 {cutsOf(d).length === 0 && <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 14 }}>{t('save.noCuts')}</div>}
+                <ResetCuts d={d} style={{ padding: '10px 20px' }} />
                 <NotTouched d={d} style={{ padding: '12px 20px', borderTop: '1px solid var(--line)', margin: 0 }} />
               </section>
+              {othersOf(d).length > 0 && (
+                <section aria-label={t('save.otherCats')} style={{ ...card, overflow: 'hidden' }}>
+                  <div style={{ padding: '16px 20px 6px', fontWeight: 700, fontSize: 16 }}>{t('save.otherCats')}</div>
+                  {othersOf(d).map((c) => <CutRowDesktop key={c.categoryId} c={c} d={d} testId="other" />)}
+                </section>
+              )}
             </div>
             <aside aria-label={t('save.customize')} style={{ ...card, padding: 20, position: 'sticky', top: 20 }}>
               <div style={{ fontWeight: 700, fontSize: 17 }}>{t('save.customize')}</div>
@@ -162,13 +169,21 @@ export function HelpMeSaveScreen() {
                 <span style={{ color: 'var(--q10-text)' }}>{t('save.change')}</span>
               </button>
             </div>
-            {d.plan.over && <Warn d={d} />}
+            <Feasibility d={d} />
             <div style={{ ...card, padding: 16 }}><Distribution d={d} /></div>
             <div style={sectionLabel}>{t('save.whereToCut')}</div>
             <div role="list" aria-label={t('save.whereToCut')} style={{ ...card, overflow: 'hidden' }}>
               {cutsOf(d).map((c, i) => <CutRow key={c.categoryId} c={c} d={d} first={i === 0} />)}
               {cutsOf(d).length === 0 && <div style={{ padding: 18, textAlign: 'center', fontSize: 14, color: 'var(--text-muted)' }}>{t('save.noCuts')}</div>}
             </div>
+            <div style={{ fontSize: 12, color: 'var(--text-faint)', margin: '8px 4px 0', lineHeight: 1.45 }}>{t('save.tapToAdjust')}</div>
+            <ResetCuts d={d} />
+            {othersOf(d).length > 0 && (<>
+              <div style={sectionLabel}>{t('save.otherCats')}</div>
+              <div role="list" aria-label={t('save.otherCats')} style={{ ...card, overflow: 'hidden' }}>
+                {othersOf(d).map((c, i) => <CutRow key={c.categoryId} c={c} d={d} first={i === 0} testId="other" />)}
+              </div>
+            </>)}
             <NotTouched d={d} />
           </>)}
         </>)}
@@ -232,7 +247,7 @@ function basedOn(t: T, months: number): string {
 
 /** The categories the plan cuts, biggest cut first. */
 function cutsOf(d: PlanDraftState): CategoryPlan[] {
-  return d.plan.categories.filter((c) => c.cut > 0).sort((a, b) => b.cut - a.cut);
+  return d.plan.categories.filter((c) => c.cut > 0 || c.custom).sort((a, b) => b.cut - a.cut);
 }
 
 function catOf(d: PlanDraftState, id: string): { name: string; icon: string; color: string } {
@@ -266,14 +281,22 @@ function Hero({ d, desktop = false }: { d: PlanDraftState; desktop?: boolean }) 
   );
 }
 
-function Warn({ d }: { d: PlanDraftState }) {
+/** How doable the plan is, in words: never a cap, always the user's call. */
+function Feasibility({ d }: { d: PlanDraftState }) {
   const { t } = useLanguage();
+  const p = d.plan;
+  if (p.total <= 0 && p.shortBy <= 0) return null;
+  if (p.level === 'ok' && (d.mode !== 'monthly' || !d.hasTarget)) return null;
+  const tone = p.level === 'ok' ? 'var(--positive)' : p.level === 'stretch' ? 'var(--q25)' : 'var(--danger)';
+  const color = p.level === 'ok' ? 'var(--positive-text)' : p.level === 'stretch' ? 'var(--q25-text, var(--q25))' : 'var(--danger-text)';
+  const key: Record<typeof p.level, TextKey> = { ok: 'save.levelOk', stretch: 'save.levelStretch', hard: 'save.levelHard', short: 'save.levelShort' };
   return (
-    <div role="note" style={{
-      display: 'flex', gap: 8, padding: '10px 12px', borderRadius: 12, marginBottom: 12, fontSize: 13,
-      background: 'color-mix(in srgb, var(--q25) 12%, transparent)', color: 'var(--q25-text, var(--q25))',
+    <div role="note" data-testid="plan-feasibility" data-level={p.level} style={{
+      display: 'flex', gap: 8, padding: '10px 12px', borderRadius: 12, marginBottom: 12, fontSize: 13, lineHeight: 1.45,
+      background: `color-mix(in srgb, ${tone} 12%, transparent)`, color,
     }}>
-      <span aria-hidden>!</span><span>{fill(t('save.warnOver'), { max: money(d.plan.maxCut) })}</span>
+      <span aria-hidden style={{ fontWeight: 700 }}>{p.level === 'ok' ? '✓' : '!'}</span>
+      <span>{fill(t(key[p.level]), { want: money(p.want), max: money(p.maxCut), total: money(p.total) })}</span>
     </div>
   );
 }
@@ -314,7 +337,45 @@ function fromTo(t: T, c: CategoryPlan, weekly: boolean): string {
     : fill(t('save.fromTo'), { avg: short(c.avg), limit: short(limit) });
 }
 
-function CutRow({ c, d, first }: { c: CategoryPlan; d: PlanDraftState; first: boolean }) {
+function EffortTag({ c }: { c: CategoryPlan }) {
+  const { t } = useLanguage();
+  if (c.cut <= 0 || c.effort === 'ok') return null;
+  const hard = c.effort === 'hard';
+  return (
+    <span style={{
+      fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 7, flex: 'none',
+      background: `color-mix(in srgb, ${hard ? 'var(--danger)' : 'var(--q25)'} 14%, transparent)`,
+      color: hard ? 'var(--danger-text)' : 'var(--q25-text, var(--q25))',
+    }}>
+      {t(hard ? 'save.effortHard' : 'save.effortStretch')}
+    </span>
+  );
+}
+
+/** Why this cut: the data behind it, or that it's the user's call. */
+function whyText(t: T, c: CategoryPlan): string {
+  if (c.custom) return t(c.fixed ? 'save.whyFixed' : 'save.whyCustom');
+  if (!c.reason) return t('save.whyStretch');
+  return c.cut > c.cap ? `${reasonText(t, c.reason)} ${t('save.whyStretch')}` : reasonText(t, c.reason);
+}
+
+/** The cut of one category, by hand: − / + by the rounding unit, up to its whole average. */
+function CutStepper({ c, d }: { c: CategoryPlan; d: PlanDraftState }) {
+  const { t } = useLanguage();
+  const name = catOf(d, c.categoryId).name;
+  const label = fill(t('save.cutOf'), { name });
+  const max = Math.floor(c.avg / d.cutStep) * d.cutStep;
+  return (
+    <span style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'space-between', flexWrap: 'wrap' }}>
+      <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t('save.cutBy')}</span>
+      <MiniStepper label={label} text={`− ${short(c.cut)}`} width={84}
+        onDec={() => d.setCut(c.categoryId, Math.max(0, c.cut - d.cutStep))}
+        onInc={() => d.setCut(c.categoryId, Math.min(max, c.cut + d.cutStep))} />
+    </span>
+  );
+}
+
+function CutRow({ c, d, first, testId = 'cut' }: { c: CategoryPlan; d: PlanDraftState; first: boolean; testId?: string }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const cat = catOf(d, c.categoryId);
@@ -322,7 +383,7 @@ function CutRow({ c, d, first }: { c: CategoryPlan; d: PlanDraftState; first: bo
     <div role="listitem" style={{ borderTop: first ? 'none' : '1px solid var(--line)' }}>
       <button
         type="button"
-        data-testid={`cut-${c.categoryId}`}
+        data-testid={`${testId}-${c.categoryId}`}
         aria-expanded={open}
         aria-label={`${cat.name}: − ${short(c.cut)}`}
         onClick={() => setOpen((o) => !o)}
@@ -331,40 +392,78 @@ function CutRow({ c, d, first }: { c: CategoryPlan; d: PlanDraftState; first: bo
         <CategoryAvatar icon={cat.icon} color={cat.color} size={36} />
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ flex: 1, fontSize: 15, fontWeight: 600 }}>{cat.name}</span>
-            <span className="figures" style={{ fontSize: 13, fontWeight: 700, color: 'var(--positive-text)' }}>− {short(c.cut)}</span>
+            <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600 }}>{cat.name}</span>
+            <EffortTag c={c} />
+            <span className="figures" style={{ fontSize: 13, fontWeight: 700, color: c.cut > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>− {short(c.cut)}</span>
           </span>
-          <span className="figures" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>{fromTo(t, c, d.weekly)}</span>
-          {open && c.reason && (
-            <span style={{ display: 'block', fontSize: 13, color: 'var(--text)', marginTop: 8, lineHeight: 1.45, padding: '9px 11px', borderRadius: 10, background: 'var(--paper)' }}>
-              {reasonText(t, c.reason)}
-            </span>
-          )}
+          <span className="figures" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>
+            {c.cut > 0 ? fromTo(t, c, d.weekly) : otherSub(t, c)}
+          </span>
         </span>
       </button>
+      {open && (
+        <div style={{ padding: '0 14px 12px 62px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {(c.cut > 0 || c.custom) && (
+            <span style={{ display: 'block', fontSize: 13, color: 'var(--text)', lineHeight: 1.45, padding: '9px 11px', borderRadius: 10, background: 'var(--paper)' }}>
+              {whyText(t, c)}
+            </span>
+          )}
+          {c.cut === 0 && !c.custom && c.fixed && (
+            <span style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('save.whyFixed')}</span>
+          )}
+          <CutStepper c={c} d={d} />
+        </div>
+      )}
     </div>
   );
 }
 
-function CutRowDesktop({ c, d }: { c: CategoryPlan; d: PlanDraftState }) {
+function CutRowDesktop({ c, d, testId = 'cut' }: { c: CategoryPlan; d: PlanDraftState; testId?: string }) {
   const { t } = useLanguage();
   const cat = catOf(d, c.categoryId);
+  const why = c.cut > 0 || c.custom ? whyText(t, c) : c.fixed ? t('save.whyFixed') : '';
   return (
-    <div data-testid={`cut-${c.categoryId}`} style={{ display: 'grid', gridTemplateColumns: '36px minmax(0,220px) minmax(0,1fr) 100px', gap: 14, alignItems: 'center', padding: '12px 20px', borderTop: '1px solid var(--line)' }}>
+    <div data-testid={`${testId}-${c.categoryId}`} style={{ display: 'grid', gridTemplateColumns: '36px minmax(0,1fr) auto', gap: '6px 14px', alignItems: 'center', padding: '12px 20px', borderTop: '1px solid var(--line)' }}>
       <CategoryAvatar icon={cat.icon} color={cat.color} size={36} />
-      <span>
-        <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{cat.name}</span>
-        <span className="figures" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{fromTo(t, c, d.weekly)}</span>
+      <span style={{ minWidth: 0 }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 15, fontWeight: 600 }}>{cat.name}<EffortTag c={c} /></span>
+        <span className="figures" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
+          {c.cut > 0 ? fromTo(t, c, d.weekly) : otherSub(t, c)}
+        </span>
       </span>
-      <span style={{ fontSize: 13, lineHeight: 1.45 }}>{c.reason ? reasonText(t, c.reason) : ''}</span>
-      <span className="figures" style={{ textAlign: 'right', fontWeight: 700, color: 'var(--positive-text)' }}>− {short(c.cut)}</span>
+      <MiniStepper label={fill(t('save.cutOf'), { name: cat.name })} text={`− ${short(c.cut)}`} width={84}
+        onDec={() => d.setCut(c.categoryId, Math.max(0, c.cut - d.cutStep))}
+        onInc={() => d.setCut(c.categoryId, Math.min(Math.floor(c.avg / d.cutStep) * d.cutStep, c.cut + d.cutStep))} />
+      {why && (
+        <span style={{ gridColumn: '2 / -1', fontSize: 13, lineHeight: 1.45, color: c.cut > 0 || c.custom ? 'var(--text)' : 'var(--text-muted)' }}>{why}</span>
+      )}
     </div>
+  );
+}
+
+/** Under a category the plan leaves alone: its average, and whether it's fixed. */
+function otherSub(t: T, c: CategoryPlan): string {
+  return fill(t(c.fixed ? 'save.catFixedAvg' : 'save.catAvg'), { avg: short(c.avg) });
+}
+
+/** Categories the plan doesn't cut but the user still can (not "No tocar"). */
+function othersOf(d: PlanDraftState): CategoryPlan[] {
+  return d.plan.categories.filter((c) => c.cut === 0 && !c.custom && !c.locked && c.avg >= d.cutStep);
+}
+
+function ResetCuts({ d, style }: { d: PlanDraftState; style?: CSSProperties }) {
+  const { t } = useLanguage();
+  if (!d.hasCustomCuts) return null;
+  return (
+    <button type="button" onClick={d.resetCuts} style={{ border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 13, fontWeight: 600, cursor: 'pointer', padding: '8px 4px', ...style }}>
+      {t('save.resetCuts')}
+    </button>
   );
 }
 
 function NotTouched({ d, style }: { d: PlanDraftState; style?: CSSProperties }) {
   const { t } = useLanguage();
-  const names = d.plan.categories.filter((c) => c.fixed || c.locked).map((c) => {
+  const names = d.plan.categories.filter((c) => c.locked || (c.fixed && !c.custom)).map((c) => {
     const name = catOf(d, c.categoryId).name;
     return c.fixed ? fill(t('save.fixedSuffix'), { name }) : name;
   });
@@ -522,7 +621,7 @@ function Customize({ d, compact = false }: { d: PlanDraftState; compact?: boolea
         {d.start === 'other' && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: compact ? 10 : 0 }}>
             <span style={{ fontSize: 14 }}>{t('save.startMonth')}</span>
-            <MiniStepper label={t('save.startMonth')} text={monthYear(d.startDate, language)} dec="‹" inc="›" width={84}
+            <MiniStepper label={t('save.startMonth')} text={monthYear(`${d.startMonthShown.y}-${String(d.startMonthShown.m).padStart(2, '0')}-01`, language)} dec="‹" inc="›" width={84}
               onDec={() => d.setStartOffset(d.startOffset - 1)} onInc={() => d.setStartOffset(d.startOffset + 1)} />
           </div>
         )}
