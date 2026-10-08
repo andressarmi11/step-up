@@ -24,7 +24,19 @@ export interface PlanInput {
   monthlyTarget: number | null;
   /** Goal mode. */
   goalAmount?: number;
+  /**
+   * What the user set by hand for some categories (monthly cut). Kept as is
+   * (up to the category's average), even for fixed ones: the user decides.
+   * The rest of the target is spread over the other categories.
+   */
+  cuts?: Readonly<Record<string, number>>;
 }
+
+/**
+ * How hard a cut is: within the sensible cap, down to the floor (needs real
+ * habit changes), or below the floor (or a fixed category).
+ */
+export type Effort = 'ok' | 'stretch' | 'hard';
 
 /** Why a category is cut, backed by the user's own data. */
 export type Reason =
@@ -49,8 +61,17 @@ export interface CategoryPlan {
   locked: boolean;
   /** The most it can lose a month: min(avg − floor, round(avg × rate × w)); 0 if fixed/locked/no reason. */
   cap: number;
-  /** What the plan takes from it a month (≤ cap). */
+  /**
+   * The most it can lose before going below its floor (avg − floor, to the
+   * rounding unit); 0 if fixed, locked or never cut (weight 0).
+   */
+  stretch: number;
+  /** What the plan takes from it a month. Over cap only when the user asks for more than the sensible. */
   cut: number;
+  /** The user set this cut by hand. */
+  custom: boolean;
+  /** How hard `cut` is for this category. */
+  effort: Effort;
   /** Null = no data backs a cut, so the category isn't suggested. */
   reason: Reason | null;
   /** Expenses left out of the average (> 2.5 × the category's median). */
@@ -65,12 +86,18 @@ export interface PlanResult {
   categories: CategoryPlan[];
   /** Σcap: "Lo máximo sensato hoy". */
   maxCut: number;
+  /** Σstretch: the most without going below any floor. */
+  maxStretch: number;
   /** Σcut: what the plan saves a month. */
   total: number;
   /** What was asked (monthly mode) or maxCut. */
   want: number;
-  /** Asked for more than maxCut: limited, and the screen warns. */
+  /** Asked for more than maxCut: it's spread anyway, and the screen says how hard it is. */
   over: boolean;
+  /** The hardest cut in the plan, or 'short' when not even cutting all the day-to-day reaches `want`. */
+  level: Effort | 'short';
+  /** want − total when the day-to-day spending alone can't reach it (0 otherwise). */
+  shortBy: number;
   /** Goal mode: months to reach it (ceil(goal / total)); null without a goal or total 0. */
   goalMonths: number | null;
   /** Σcut is 0: nothing left to cut, ask to free a category. */

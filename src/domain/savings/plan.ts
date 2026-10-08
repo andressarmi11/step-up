@@ -7,7 +7,7 @@
  */
 import { parseISO, shiftMonth, toISO, daysInMonth } from '../dates';
 import type { Category, ISODate, RecurringRule, Transaction } from '../types';
-import { INTENSITY_RATE, type CategoryPlan, type PlanInput, type PlanResult, type Reason } from './types';
+import { INTENSITY_RATE, type CategoryPlan, type Effort, type PlanInput, type PlanResult, type Reason } from './types';
 
 /** Seeded ids that are never cut (rent, loans). */
 const FIXED_IDS = new Set(['cat-hogar', 'cat-deudas']);
@@ -176,9 +176,12 @@ function categoryStats(txs: readonly Transaction[], historyMonths: number): Cate
 const EMPTY: Omit<PlanResult, 'historyMonths' | 'enoughHistory'> = {
   categories: [],
   maxCut: 0,
+  maxStretch: 0,
   total: 0,
   want: 0,
   over: false,
+  level: 'ok',
+  shortBy: 0,
   goalMonths: null,
   needsUnlock: false,
   income: 0,
@@ -241,13 +244,15 @@ export function buildPlan(input: PlanInput): PlanResult {
   }
   plans.sort((a, b) => b.avg - a.avg || a.categoryId.localeCompare(b.categoryId));
 
-  // Spread what's asked proportionally to each cap.
   const maxCut = plans.reduce((a, p) => a + p.cap, 0);
+  const maxStretch = plans.reduce((a, p) => a + p.stretch, 0);
   const want = input.mode === 'monthly' && input.monthlyTarget != null ? input.monthlyTarget : maxCut;
-  const target = Math.min(want, maxCut);
-  const f = maxCut ? target / maxCut : 0;
-  for (const p of plans) p.cut = Math.min(p.cap, roundUnit(p.cap * f));
+  const shortBy = allocate(plans, input, want, unit);
   const total = plans.reduce((a, p) => a + p.cut, 0);
+  for (const p of plans) p.effort = effortOf(p);
+  const level: PlanResult['level'] = shortBy > 0 ? 'short'
+    : plans.some((p) => p.effort === 'hard') ? 'hard'
+    : plans.some((p) => p.effort === 'stretch') ? 'stretch' : 'ok';
 
   const fixedTotal = plans.filter((p) => p.fixed).reduce((a, p) => a + p.avg, 0);
   const dailyTotal = plans.filter((p) => !p.fixed).reduce((a, p) => a + p.avg, 0) - total;
@@ -258,9 +263,12 @@ export function buildPlan(input: PlanInput): PlanResult {
     enoughHistory: true,
     categories: plans,
     maxCut,
+    maxStretch,
     total,
     want,
     over: want > maxCut,
+    level,
+    shortBy,
     goalMonths,
     needsUnlock: total === 0,
     income,
@@ -326,12 +334,13 @@ function planCategory(cat: Category, stats: CategoryStats, all: Transaction[], c
 
   const reason = reasonFor(id, avg, kept, outliers, deliveries, rides, deliveriesAvg, ridesAvg, ctx);
 
+  const adjustable = !isLocked && !fixed && weight > 0;
+  // Down to the floor: possible, but it takes real changes. A one-off with no
+  // pattern behind it (a trip) isn't suggested as sensible, but can go here.
+  const stretch = adjustable ? Math.max(0, Math.floor((avg - floor) / unit) * unit) : 0;
   let cap = 0;
-  if (!isLocked && !fixed && weight > 0 && reason !== null) {
-    const room = avg - floor;
-    cap = roundUnit(avg * ctx.rate * weight);
-    if (cap > room) cap = Math.floor(room / unit) * unit;
-    cap = Math.max(0, cap);
+  if (adjustable && reason !== null) {
+    cap = Math.min(stretch, Math.max(0, roundUnit(avg * ctx.rate * weight)));
   }
 
   return {
@@ -343,7 +352,10 @@ function planCategory(cat: Category, stats: CategoryStats, all: Transaction[], c
     fixed,
     locked: isLocked,
     cap,
+    stretch,
     cut: 0,
+    custom: false,
+    effort: 'ok',
     reason,
     outliers: outliers.map((t) => ({ concept: t.concept, amount: t.amount, date: t.date })),
   };
@@ -384,4 +396,82 @@ function reasonFor(
     return { kind: 'topConcepts', concepts: conceptTotals(kept).slice(0, 2).map((c) => c.concept) };
   }
   return null;
+}
+
+/** The most a category can lose a month: its whole average, to the rounding unit. */
+function allOf(p: CategoryPlan, unit: number): number {
+  return Math.floor(p.avg / unit) * unit;
+}
+
+function effortOf(p: CategoryPlan): Effort {
+  if (p.cut <= p.cap) return 'ok';
+  return p.cut <= p.stretch ? 'stretch' : 'hard';
+}
+
+/**
+ * Sets every category's `cut` and returns what's left unreached.
+ *
+ * The user's own cuts go first, untouched. The rest of `want` is spread
+ * over the other categories in three steps, each only when the one before
+ * isn't enough, and always in proportion to each category's room: first
+ * the sensible cap, then down to the floor, then below it (never past the
+ * whole average). Fixed, locked and weight-0 categories only move by hand.
+ * Rounding uses the largest remainders, so Σcut lands on what's asked.
+ */
+function allocate(plans: CategoryPlan[], input: PlanInput, want: number, unit: number): number {
+  const byHand = input.cuts ?? {};
+  let handTotal = 0;
+  for (const p of plans) {
+    const v = byHand[p.categoryId];
+    if (v == null || p.locked) continue;
+    p.cut = Math.min(allOf(p, unit), Math.max(0, Math.round(v / unit) * unit));
+    p.custom = true;
+    handTotal += p.cut;
+  }
+  const auto = plans.filter((p) => !p.custom);
+  const monthly = input.mode === 'monthly' && input.monthlyTarget != null;
+  let rest = monthly ? Math.max(0, want - handTotal) : auto.reduce((a, p) => a + p.cap, 0);
+
+  const raw = new Map<CategoryPlan, number>(auto.map((p) => [p, 0]));
+  const tiers: Array<(p: CategoryPlan) => [number, number]> = [
+    (p) => [0, p.cap],
+    (p) => [p.cap, p.stretch],
+    (p) => [p.stretch, isAdjustable(p) ? allOf(p, unit) : p.stretch],
+  ];
+  for (const tier of tiers) {
+    if (rest <= 0) break;
+    const rooms = auto.map((p) => {
+      const [lo, hi] = tier(p);
+      return Math.max(0, hi - lo);
+    });
+    const room = rooms.reduce((a, r) => a + r, 0);
+    if (room <= 0) continue;
+    const take = Math.min(rest, room);
+    auto.forEach((p, i) => raw.set(p, raw.get(p)! + (take * rooms[i]!) / room));
+    rest -= take;
+  }
+
+  // Whole units, largest remainders first.
+  let units = Math.round([...raw.values()].reduce((a, v) => a + v, 0) / unit);
+  const order = auto
+    .map((p) => {
+      const exact = raw.get(p)! / unit;
+      p.cut = Math.floor(exact + 1e-9) * unit;
+      units -= p.cut / unit;
+      return { p, frac: exact - p.cut / unit };
+    })
+    .sort((a, b) => b.frac - a.frac || b.p.avg - a.p.avg);
+  for (const { p } of order) {
+    if (units <= 0) break;
+    if (p.cut + unit <= allOf(p, unit)) {
+      p.cut += unit;
+      units--;
+    }
+  }
+  return monthly ? Math.max(0, want - handTotal - auto.reduce((a, p) => a + p.cut, 0)) : 0;
+}
+
+/** Not fixed, not locked, and a category the engine may cut (weight > 0). */
+function isAdjustable(p: CategoryPlan): boolean {
+  return !p.fixed && !p.locked && p.weight > 0;
 }

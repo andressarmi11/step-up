@@ -5,8 +5,8 @@ import { DEFAULT_SETTINGS, localRepository } from '@/data/local/localRepository'
 import { useActivePlan, type PlanDraft } from '@/data/local/savingsPlans';
 import { isSavingsCategory } from '@/domain/budget/kind';
 import { addDays, parseISO, shiftMonth, toISO } from '@/domain/dates';
-import { calculatePeriod } from '@/domain/period/period';
-import { displayMonthOf } from '@/domain/period/display';
+import { calculatePeriod, periodMonthOf } from '@/domain/period/period';
+import { displayMonth, periodMonthSpan, type YM } from '@/domain/period/display';
 import { buildPlan, roundingUnit } from '@/domain/savings/plan';
 import { goalEndDate, planEndDate } from '@/domain/savings/progress';
 import type { SavingsIntensity, SavingsPlanMode, SavingsPlanUnit } from '@/domain/types';
@@ -25,15 +25,14 @@ export const START_MAX_OFFSET = 14;
 const DEFAULT_LOCKED = ['cat-salud'];
 
 /**
- * The 1st of the month `offset` months from today's, by the pay-cycle
- * month's NAME (the one Presupuestos and Análisis open on): paid on the
- * 10th, on 7 October "this month" is September, so the plan's budgets land
- * where those screens look.
+ * The first day of the pay-cycle month `offset` months after today's: paid
+ * on the 10th, on 8 October that's 10 October for offset 1. Its name (the
+ * one Presupuestos and Análisis show) comes with it.
  */
-function firstOfMonth(today: string, offset: number, payDays: number[]): string {
-  const { y, m } = displayMonthOf(today, payDays);
-  const s = shiftMonth(y, m, offset);
-  return toISO({ y: s.y, m: s.m, d: 1 });
+function cycleMonthStart(today: string, offset: number, payDays: number[]): { start: string; shown: YM } {
+  const now = periodMonthOf(today, payDays);
+  const pm = shiftMonth(now.y, now.m, offset);
+  return { start: periodMonthSpan(pm, payDays).start, shown: displayMonth(pm, payDays) };
 }
 
 /**
@@ -58,6 +57,8 @@ export function usePlanDraft() {
   const [intensity, setIntensityRaw] = useState<SavingsIntensity>('balanced');
   const [locked, setLocked] = useState<string[]>(DEFAULT_LOCKED);
   const [target, setTarget] = useState<number | null>(null);
+  /** Cuts the user set by hand, by category. */
+  const [cuts, setCuts] = useState<Record<string, number>>({});
   const [goalName, setGoalName] = useState('');
   const [goalAmount, setGoalAmount] = useState(goalStep * 6);
   const [start, setStart] = useState<StartOption>('this');
@@ -89,15 +90,17 @@ export function usePlanDraft() {
   const plan = useMemo(() => buildPlan({
     today, transactions: transactions ?? [], categories, recurringRules: rules, currency,
     intensity, locked, mode, monthlyTarget: mode === 'monthly' ? target : null,
-    goalAmount: mode === 'goal' ? goalAmount : undefined,
-  }), [today, transactions, categories, rules, currency, intensity, locked, mode, target, goalAmount]);
+    goalAmount: mode === 'goal' ? goalAmount : undefined, cuts,
+  }), [today, transactions, categories, rules, currency, intensity, locked, mode, target, goalAmount, cuts]);
 
+  // Start dates are real days from today on: today, the next pay day, or
+  // the first day of a coming pay-cycle month. Never a day already gone.
   const nextPeriodStart = toISO(addDays(parseISO(calculatePeriod(today, settings.payDays).end), 1));
+  const later = cycleMonthStart(today, start === 'other' ? startOffset : 1, settings.payDays);
   const startDate = start === 'keep' && keptStart ? keptStart
     : start === 'period' ? nextPeriodStart
-    : start === 'next' ? firstOfMonth(today, 1, settings.payDays)
-    : start === 'other' ? firstOfMonth(today, startOffset, settings.payDays)
-    : firstOfMonth(today, 0, settings.payDays);
+    : start === 'next' || start === 'other' ? later.start
+    : today;
   const byGoal = mode === 'goal' && untilGoal;
   const endDate = byGoal
     ? goalEndDate(startDate, Math.max(1, plan.goalMonths ?? 1))
@@ -122,14 +125,28 @@ export function usePlanDraft() {
     loading: transactions === undefined || active === undefined,
     today, active: active ?? null, currency, payDays: settings.payDays, plan, categoryById, draft,
     mode, setMode: (m: SavingsPlanMode) => setMode(m),
-    intensity, setIntensity: (i: SavingsIntensity) => { setIntensityRaw(i); setTarget(null); },
-    locked, toggleLocked: (id: string) => { setLocked((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id])); setTarget(null); },
-    target: target ?? plan.maxCut, unitStep,
+    intensity, setIntensity: (i: SavingsIntensity) => { setIntensityRaw(i); setTarget(null); setCuts({}); },
+    locked, toggleLocked: (id: string) => {
+      setLocked((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
+      setCuts((o) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== id)));
+    },
+    target: target ?? plan.maxCut, hasTarget: target !== null, unitStep,
     setTarget: (v: number) => setTarget(Math.max(unitStep, v)),
+    /** A category's cut by hand. In monthly mode the target moves with it, so the other cuts stay where they were. */
+    setCut: (id: string, v: number) => {
+      const current = plan.categories.find((c) => c.categoryId === id);
+      const next = Math.max(0, v);
+      setCuts((o) => ({ ...o, [id]: next }));
+      if (mode === 'monthly' && current) setTarget(Math.max(0, plan.total + next - current.cut));
+    },
+    hasCustomCuts: Object.keys(cuts).length > 0,
+    /** Back to the engine's suggestion for every category. */
+    resetCuts: () => { setCuts({}); setTarget(null); },
+    cutStep: roundingUnit(currency),
     goalName, setGoalName, goalAmount, goalStep, setGoalAmount: (v: number) => setGoalAmount(Math.max(goalStep, v)),
     start, setStart: (s: StartOption) => setStart(s), startOffset,
     setStartOffset: (o: number) => setStartOffset(Math.min(START_MAX_OFFSET, Math.max(1, o))),
-    startDate, endDate, nextPeriodStart, weekly,
+    startDate, endDate, nextPeriodStart, weekly, startMonthShown: later.shown,
     unit, setUnit: (u: SavingsPlanUnit) => { setUnitRaw(u); setN(UNIT_DEFAULT[u]); },
     n, setN: (v: number) => setN(Math.min(UNIT_MAX[unit], Math.max(1, v))),
     untilGoal, setUntilGoal, byGoal,

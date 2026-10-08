@@ -107,18 +107,58 @@ test.describe('phone', () => {
     await expect(page.getByRole('button', { name: /Armar con Ayúdame a ahorrar/ })).toBeVisible();
   });
 
-  test('asking for more than is sensible warns and is limited', async ({ page }) => {
+  test('asking for more than is sensible is respected, says how hard it is, and each cut can be changed', async ({ page }) => {
     await page.goto('analisis');
     await seedThreeMonths(page);
     await page.goto('analisis/ahorrar');
     const plan = page.getByRole('region', { name: 'Ayúdame a ahorrar' });
     await plan.getByRole('button', { name: 'Personalizar', exact: true }).click();
+    await expect(plan.getByText(/Lo sensato hoy: \$\s[\d.]+\. Puedes pedir más\./)).toBeVisible();
     const target = plan.getByLabel('Quiero ahorrar al mes', { exact: true });
     const max = await target.innerText();
     for (let i = 0; i < 4; i++) await plan.getByRole('button', { name: 'Quiero ahorrar al mes: más' }).click();
     await expect(target).not.toHaveText(max);
+    // No cap: what you ask for is what the plan saves.
+    const asked = await plan.getByTestId('plan-foot-amount').innerText();
     await plan.getByRole('button', { name: 'Ver plan' }).click();
-    await expect(plan.getByRole('note')).toContainText(/Más de \$\s[\d.]+ al mes significaría recortar lo esencial/);
+    await expect(plan.getByTestId('plan-hero-amount')).toHaveText(asked);
+    await expect(plan.getByTestId('plan-feasibility')).toContainText(/exigente/i);
+    await expect(plan.getByText(/Exigente|Muy exigente/).first()).toBeVisible();
+
+    // A cut by hand: the total moves with it, the rest stays.
+    await plan.getByTestId('cut-cat-entretenimiento').click();
+    const ent = plan.getByLabel('Recorte de Entretenimiento', { exact: true });
+    const before = await ent.innerText();
+    const hero = await plan.getByTestId('plan-hero-amount').innerText();
+    await plan.getByRole('button', { name: 'Recorte de Entretenimiento: más' }).click();
+    await expect(ent).not.toHaveText(before);
+    await expect(plan.getByTestId('plan-hero-amount')).not.toHaveText(hero);
+    await expect(plan.getByText('Este recorte lo pusiste tú.')).toBeVisible();
+    // Fixed ones can be lowered by hand too, from "¿Bajar algo más?".
+    await plan.getByTestId('other-cat-hogar').click();
+    await plan.getByRole('button', { name: 'Recorte de Hogar: más' }).click();
+    await expect(plan.getByTestId('cut-cat-hogar')).toBeVisible();
+    // And back to the suggestion.
+    await plan.getByRole('button', { name: 'Volver a la sugerencia' }).click();
+    await expect(plan.getByTestId('cut-cat-hogar')).toHaveCount(0);
+  });
+
+  test('the plan starts today or on a coming payday, never on a day already gone', async ({ page }) => {
+    // 8 October, paid on the 10th and 25th: still the "September" cycle.
+    await page.clock.setFixedTime(new Date(2026, 9, 8, 12));
+    await page.goto('analisis');
+    await seedThreeMonths(page);
+    await page.goto('analisis/ahorrar');
+    const plan = page.getByRole('region', { name: 'Ayúdame a ahorrar' });
+    await plan.getByRole('button', { name: 'Personalizar', exact: true }).click();
+    const when = plan.getByRole('group', { name: '¿Cuándo empieza?' });
+    await when.getByRole('button', { name: 'Hoy' }).click();
+    await expect(plan.getByText('Empieza hoy (8 oct 2026). Los topes cuentan desde hoy.')).toBeVisible();
+    await when.getByRole('button', { name: 'Próx. quincena' }).click();
+    await expect(plan.getByText('Empieza con tu próximo pago (10 oct 2026).')).toBeVisible();
+    await when.getByRole('button', { name: 'Próx. mes' }).click();
+    await expect(plan.getByText('Empieza el 10 oct 2026. Hasta entonces nada cambia.')).toBeVisible();
+    await expect(plan.getByText(/1 sep 2026/)).toHaveCount(0);
   });
 
   test('without a month of history it says so instead of inventing numbers', async ({ page }) => {
