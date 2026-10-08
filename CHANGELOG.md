@@ -8,6 +8,14 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.13.1] — 2026-10-08
+
+### Fixed
+- Migration `0023_reminder_cron_dedupe.sql`: a `supabase db push` that
+  replayed 0010 brought back the old 15-minute reminder job next to the
+  10-minute one, so reminders could arrive twice. Only the 10-minute job
+  stays.
+
 ## [1.13.0] — 2026-10-08
 
 ### Added
