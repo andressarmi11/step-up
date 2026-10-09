@@ -263,6 +263,10 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     () => (selection ? visibleRows.filter((t) => selection.has(t.id)) : []),
     [selection, visibleRows],
   );
+  // A shared account's rows come back from the account: they're deleted
+  // there, not here. The confirmation only counts what will really go.
+  const deletable = useMemo(() => selectedIds.filter((tx) => !tx.sharedKind), [selectedIds]);
+  const sharedSelected = selectedIds.length - deletable.length;
 
   async function markSelectedPaid() {
     setApplying(true);
@@ -281,11 +285,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   async function deleteSelected() {
     setApplying(true);
     try {
-      for (const tx of selectedIds) {
-        // A shared account's rows come back from the account: delete them there.
-        if (tx.sharedKind) continue;
-        await localRepository.deleteTransaction(tx.id);
-      }
+      for (const tx of deletable) await localRepository.deleteTransaction(tx.id);
       setConfirmDelete(false);
       setSelection(null);
     } finally {
@@ -392,11 +392,13 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
           >
             <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 16px' }} />
             <h2 style={{ margin: '0 0 6px', fontSize: 'var(--text-lg)', fontWeight: 700 }}>
-              {t('transactions.deleteQuestion')
-                .replace('{n}', String(selectedIds.length))
-                .replace('{noun}', selectedIds.length === 1 ? t('transactions.transaction') : t('transactions.transactionsPl'))}
+              {deletable.length === 0
+                ? t('transactions.sharedOnlyTitle')
+                : t('transactions.deleteQuestion')
+                  .replace('{n}', String(deletable.length))
+                  .replace('{noun}', deletable.length === 1 ? t('transactions.transaction') : t('transactions.transactionsPl'))}
             </h2>
-            <ul
+            {deletable.length > 0 && <ul
               className="divided"
               style={{
                 listStyle: 'none', margin: '0 0 12px', padding: '0 14px',
@@ -404,18 +406,25 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                 background: 'var(--paper)', borderRadius: 14, border: '1px solid var(--line)',
               }}
             >
-              {selectedIds.map((tx) => (
+              {deletable.map((tx) => (
                 <li key={tx.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '10px 0', fontSize: 'var(--text-base)' }}>
                   <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx.concept}</span>
                   <span className="figures" style={{ flex: 'none', fontWeight: 600 }}>{formatMoney(tx.amount)}</span>
                 </li>
               ))}
-            </ul>
-            <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: 'var(--text-base)', lineHeight: 'var(--lh-normal)' }}>
-              {t('transactions.theyAddUpTo')} {formatMoney(selectedIds.reduce((a, tx) => a + tx.amount, 0))}.{' '}
-              {t('transactions.deleteWarning')}
-            </p>
-            <button
+            </ul>}
+            {deletable.length > 0 && (
+              <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: 'var(--text-base)', lineHeight: 'var(--lh-normal)' }}>
+                {t('transactions.theyAddUpTo')} {formatMoney(deletable.reduce((a, tx) => a + tx.amount, 0))}.{' '}
+                {t('transactions.deleteWarning')}
+              </p>
+            )}
+            {sharedSelected > 0 && (
+              <p data-testid="delete-shared-note" style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: 'var(--text-base)', lineHeight: 'var(--lh-normal)' }}>
+                {fill(t(sharedSelected === 1 ? 'transactions.sharedSkippedOne' : 'transactions.sharedSkippedMany'), { n: sharedSelected })}
+              </p>
+            )}
+            {deletable.length > 0 && <button
               type="button"
               onClick={deleteSelected}
               disabled={applying}
@@ -426,7 +435,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
               }}
             >
               {applying ? t('action.deleting') : t('transactions.yesDelete')}
-            </button>
+            </button>}
             <button
               type="button"
               onClick={() => setConfirmDelete(false)}
@@ -436,7 +445,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                 fontSize: 'var(--text-base)', cursor: 'pointer',
               }}
             >
-              {t('action.cancel')}
+              {deletable.length === 0 ? t('action.close') : t('action.cancel')}
             </button>
           </div>
         </div>

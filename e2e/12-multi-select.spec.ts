@@ -110,3 +110,47 @@ test('a period group folds, shows its summary, and stays folded after a reload',
   await expect(page.getByRole('button', { name: /^Plegar o desplegar Quincena del/ }).first())
     .toHaveAttribute('aria-expanded', 'false');
 });
+
+/** Copies Mercado as a shared-account row, straight into IndexedDB. */
+async function addSharedRow(page: import('@playwright/test').Page) {
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const open = indexedDB.open('myfinance_v1');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const store = open.result.transaction('transactions', 'readwrite').objectStore('transactions');
+      const all = store.getAll();
+      all.onsuccess = () => {
+        const base = (all.result as Array<Record<string, unknown>>).find((r) => r.concept === 'Mercado')!;
+        store.put({ ...base, id: 'shared-test-row', concept: 'Cena compartida', sharedKind: 'share', sharedGroupId: 'g-test' });
+        store.transaction.oncomplete = () => resolve();
+      };
+    };
+  }));
+  await page.reload();
+  await page.getByText('Cena compartida').first().waitFor({ state: 'visible', timeout: 15_000 });
+}
+
+test('a shared account row is not promised away: the dialog says where it is deleted', async ({ page }) => {
+  await conDatos(page);
+  await addSharedRow(page);
+  await page.getByRole('button', { name: 'Seleccionar' }).click();
+
+  // Only the shared row: nothing to delete here, and no "Sí, eliminar".
+  await page.getByRole('button', { name: /^Seleccionar Cena compartida$/ }).click();
+  await page.getByRole('button', { name: 'Eliminar' }).click();
+  const dialogo = page.getByRole('dialog', { name: 'Confirmar eliminación' });
+  await expect(dialogo).toContainText('se eliminan desde su cuenta compartida');
+  await expect(dialogo.getByRole('button', { name: 'Sí, eliminar' })).toHaveCount(0);
+  await dialogo.getByRole('button', { name: 'Cerrar' }).click();
+
+  // With a normal one too: that one goes, the shared one stays, and it says so.
+  await page.getByRole('button', { name: /^Seleccionar Mercado$/ }).click();
+  await page.getByRole('button', { name: 'Eliminar' }).click();
+  await expect(dialogo.getByText(/¿Eliminar 1 movimiento\?/)).toBeVisible();
+  await expect(dialogo.getByRole('listitem')).toHaveCount(1);
+  await expect(dialogo.getByTestId('delete-shared-note')).toContainText('1 movimiento viene de una cuenta compartida');
+  await dialogo.getByRole('button', { name: 'Sí, eliminar' }).click();
+  await expect(dialogo).toBeHidden();
+  await expect(page.getByText('Mercado')).toBeHidden();
+  await expect(page.getByText('Cena compartida').first()).toBeVisible();
+});
