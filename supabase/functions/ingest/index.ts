@@ -162,11 +162,19 @@ Deno.serve(async (req) => {
     if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
       return responder(413, { error: 'El cuerpo es demasiado grande.' });
     }
+    let cuerpo: unknown;
     try {
-      datos = await req.json();
+      cuerpo = await req.json();
     } catch {
       return responder(400, { error: 'Cuerpo inválido: se esperaba JSON.' });
     }
+    // `null`, a list or a bare string are valid JSON too: they answered 500.
+    if (!cuerpo || typeof cuerpo !== 'object' || Array.isArray(cuerpo)) {
+      return responder(400, { error: 'Cuerpo inválido: se esperaba un objeto JSON.' });
+    }
+    const c = cuerpo as Record<string, unknown>;
+    const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
+    datos = { token: str(c.token), texto: str(c.texto), origen: str(c.origen) };
   } else {
     return responder(405, { error: 'Usa GET o POST.' });
   }

@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.18.0] — 2026-10-09
+
+### Añadido
+- Movimientos: si ya saliste de una cuenta compartida, puedes eliminar sus movimientos de tu cuenta; el historial de la cuenta compartida no cambia.
+
+### Arreglado
+- Cuentas compartidas: un gasto con alguien que ya salió de la cuenta no se puede eliminar; se queda en el historial (migración 0027).
+- Recordatorios: cada envío toma como máximo 20 recordatorios por persona, así nadie retrasa los de los demás (migración 0027).
+- Bandeja (SMS/atajos): un cuerpo JSON que no es un objeto responde 400 en vez de 500.
+
 ## [1.17.9] — 2026-10-09
 
 ### Arreglado

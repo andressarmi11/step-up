@@ -66,9 +66,9 @@
     "semantic_hash": "c4b9a1fd6e5de5a3ef152434acb4ec55"
   },
   "e2e/12-multi-select.spec.ts": {
-    "mtime": 1791525836.450456,
-    "seen": 1791525902.691957,
-    "ast_hash": "f02fed26dcceea4f43fd061d6814a92b",
+    "mtime": 1791554205.6589496,
+    "seen": 1791554601.1039765,
+    "ast_hash": "30431368b007d5fd71c42fd849394c37",
     "semantic_hash": ""
   },
   "e2e/13-account-isolation.spec.ts": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "e2e/56-shared-accounts.spec.ts": {
-    "mtime": 1791527229.4945388,
-    "seen": 1791527238.2547915,
-    "ast_hash": "d9c9ee4c5b3c416856dceb13f877b9f5",
+    "mtime": 1791554281.3989542,
+    "seen": 1791554601.1040416,
+    "ast_hash": "35852fb4b5705e840b53989cb989fd1f",
     "semantic_hash": ""
   },
   "e2e/cloudFake.ts": {
@@ -570,9 +570,9 @@
     "semantic_hash": "138dbec77dc9207816dd051cebf11efc"
   },
   "package.json": {
-    "mtime": 1791553372.4549003,
-    "seen": 1791553382.932307,
-    "ast_hash": "f48c13040b248a5fa39a2a49df97413b",
+    "mtime": 1791554592.6589727,
+    "seen": 1791554601.1040986,
+    "ast_hash": "5ae4357872a6d4f4eecdc79fc49b9de3",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -954,9 +954,9 @@
     "semantic_hash": ""
   },
   "src/data/supabase/shared.ts": {
-    "mtime": 1791520394.4101324,
-    "seen": 1791525902.6921666,
-    "ast_hash": "b59cbb05418b321d60e9d1e4ad15fe89",
+    "mtime": 1791554060.9089043,
+    "seen": 1791554601.1044338,
+    "ast_hash": "c4099c6b80cdd2a2ebfe9c43e6282c5f",
     "semantic_hash": ""
   },
   "src/data/supabase/supabaseRepository.ts": {
@@ -2178,9 +2178,9 @@
     "semantic_hash": ""
   },
   "src/features/shared/GroupParts.tsx": {
-    "mtime": 1791520394.428161,
-    "seen": 1791525902.6924005,
-    "ast_hash": "60dd651147509601a95cef93bd92d9bd",
+    "mtime": 1791554060.9094908,
+    "seen": 1791554601.1046743,
+    "ast_hash": "1d97901ec79428da2157ed2b4fc0f43f",
     "semantic_hash": ""
   },
   "src/features/shared/JoinScreen.tsx": {
@@ -2220,9 +2220,9 @@
     "semantic_hash": "20f99aa59807ef551b387d5c1ee462e7"
   },
   "src/features/transactions/TransactionForm.tsx": {
-    "mtime": 1791527229.3345387,
-    "seen": 1791527238.255154,
-    "ast_hash": "beab412cff86784bcf07e20f0fa6764d",
+    "mtime": 1791554060.9054828,
+    "seen": 1791554601.1046824,
+    "ast_hash": "0edae52ede4a14d6534928d1f881f2e0",
     "semantic_hash": ""
   },
   "src/features/transactions/TransactionRow.tsx": {
@@ -2232,9 +2232,9 @@
     "semantic_hash": "d92a965636da44b8d9a7a883e198a829"
   },
   "src/features/transactions/TransactionsScreen.tsx": {
-    "mtime": 1791527229.4031508,
-    "seen": 1791527238.255156,
-    "ast_hash": "c10df55ef05f30a9d1b8323827b84db3",
+    "mtime": 1791554060.9045322,
+    "seen": 1791554601.1046848,
+    "ast_hash": "0f1519b88e8412ebe87b2aa888639df7",
     "semantic_hash": ""
   },
   "src/features/transactions/filters.test.ts": {
@@ -2274,9 +2274,9 @@
     "semantic_hash": "f66059bc0122866439ed86e116c638ab"
   },
   "src/i18n/texts.ts": {
-    "mtime": 1791527963.3191576,
-    "seen": 1791527973.8668196,
-    "ast_hash": "90aca7890deb5518bdd2c02f53174ecd",
+    "mtime": 1791554060.9080143,
+    "seen": 1791554601.1046958,
+    "ast_hash": "dd1ea5498a7936c83762d45198f5a210",
     "semantic_hash": ""
   },
   "src/lib/currencies.test.ts": {
@@ -2400,10 +2400,10 @@
     "semantic_hash": "124022e58783e32dc847fe14a6467e04"
   },
   "supabase/functions/ingest/index.ts": {
-    "mtime": 1791355761.0688267,
-    "seen": 1791525902.6924386,
-    "ast_hash": "ced2a3503b9c09efff50b3ffdf397733",
-    "semantic_hash": "ced2a3503b9c09efff50b3ffdf397733"
+    "mtime": 1791553997.5039058,
+    "seen": 1791554601.1047196,
+    "ast_hash": "0d976b0c8de1e9aea04d7622c42fef3c",
+    "semantic_hash": ""
   },
   "supabase/functions/ingest/pushText.gen.js": {
     "mtime": 1791355761.0692067,
@@ -2412,22 +2412,22 @@
     "semantic_hash": "66c3a69af0c2ee580a68614b66b9bf50"
   },
   "supabase/functions/send-reminders/index.ts": {
-    "mtime": 1791355761.0692067,
-    "seen": 1791525902.6924403,
-    "ast_hash": "637035a2744f6147f78d1f0ea05ebfab",
-    "semantic_hash": "637035a2744f6147f78d1f0ea05ebfab"
+    "mtime": 1791554107.8877745,
+    "seen": 1791554601.104722,
+    "ast_hash": "4e6f6a22f60b698321ae732b66693125",
+    "semantic_hash": ""
   },
   "supabase/functions/send-reminders/policy.test.ts": {
-    "mtime": 1791355761.0722787,
-    "seen": 1791525902.692441,
-    "ast_hash": "50e454bb623b1a4bbe87abc3d3d9a34b",
-    "semantic_hash": "50e454bb623b1a4bbe87abc3d3d9a34b"
+    "mtime": 1791554107.9042876,
+    "seen": 1791554601.1047232,
+    "ast_hash": "7c5ade2248d27a087181b87c9325a2b9",
+    "semantic_hash": ""
   },
   "supabase/functions/send-reminders/policy.ts": {
-    "mtime": 1791355761.0722787,
-    "seen": 1791525902.6924422,
-    "ast_hash": "def68d6d42ec69e87606e0fad11ac3a8",
-    "semantic_hash": "def68d6d42ec69e87606e0fad11ac3a8"
+    "mtime": 1791554101.246635,
+    "seen": 1791554601.1047242,
+    "ast_hash": "e72f1d80f44920d5c2b6e7ef3421cb33",
+    "semantic_hash": ""
   },
   "supabase/manual/0003_reminder_cron.sql": {
     "mtime": 1791355761.0722787,
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1791553372.496746,
-    "seen": 1791553382.9329176,
-    "ast_hash": "9e57437ce0d8b21a57ad1445d208c34e",
+    "mtime": 1791554592.6990001,
+    "seen": 1791554601.1047566,
+    "ast_hash": "6f134cd9047dfd63a3a02bb4bddc2c63",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -3081,6 +3081,18 @@
     "mtime": 1791553112.12038,
     "seen": 1791553382.932897,
     "ast_hash": "7aa3e1bfc3e6ee2b3adb8e99033c4579",
+    "semantic_hash": ""
+  },
+  "src/features/transactions/sharedDeletable.ts": {
+    "mtime": 1791554060.878941,
+    "seen": 1791554601.1046925,
+    "ast_hash": "9204d517778a22ead3357a211379d187",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/0027_fair_reminders_and_shared_history.sql": {
+    "mtime": 1791554016.110667,
+    "seen": 1791554601.1047509,
+    "ast_hash": "83346af53b9f9a06e2c1236b97a475d9",
     "semantic_hash": ""
   }
 }

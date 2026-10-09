@@ -5,6 +5,9 @@ describe('LIMITS (cost safety)', () => {
   it('are finite, positive and sized for a 10-minute cron', () => {
     expect(LIMITS.batchSize).toBe(500);
     expect(LIMITS.chunkSize).toBeGreaterThan(0);
+    // One user can't take a whole run: at least 25 users fit in each.
+    expect(LIMITS.perUserPerRun).toBeGreaterThan(0);
+    expect(LIMITS.perUserPerRun * 25).toBeLessThanOrEqual(LIMITS.batchSize);
     expect(LIMITS.chunkSize).toBeLessThanOrEqual(LIMITS.batchSize);
     expect(LIMITS.pushTimeoutMs).toBeGreaterThan(0);
     expect(LIMITS.pushTimeoutMs).toBeLessThanOrEqual(15_000);

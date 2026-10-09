@@ -12,11 +12,11 @@ import { getSupabase } from './client';
 /** Why a write was refused, as the screens explain it (texts `shared.err.*`). */
 export type SharedErrorCode =
   | 'unavailable' | 'offline' | 'not_member' | 'not_contact' | 'bad_split' | 'bad_payer' | 'bad_expense'
-  | 'bad_settlement' | 'over_balance' | 'unsettled' | 'bad_code' | 'no_invite' | 'too_many' | 'bad_name' | 'unknown';
+  | 'bad_settlement' | 'over_balance' | 'unsettled' | 'member_left' | 'bad_code' | 'no_invite' | 'too_many' | 'bad_name' | 'unknown';
 
 const KNOWN: SharedErrorCode[] = [
   'not_member', 'not_contact', 'bad_split', 'bad_payer', 'bad_expense', 'bad_settlement', 'over_balance',
-  'unsettled', 'bad_code', 'no_invite', 'too_many', 'bad_name',
+  'unsettled', 'member_left', 'bad_code', 'no_invite', 'too_many', 'bad_name',
 ];
 
 export class SharedError extends Error {
