@@ -94,6 +94,12 @@ test('selecting in the table: a bar on top, and deleting asks with the list and 
   await expect(confirm).toContainText('Suman');
   await confirm.getByRole('button', { name: 'Cancelar' }).click();
   await expect(confirm).toBeHidden();
+
+  // And confirming really deletes it.
+  await bar.getByRole('button', { name: 'Eliminar' }).click();
+  await confirm.getByRole('button', { name: 'Sí, eliminar' }).click();
+  await expect(confirm).toBeHidden();
+  await expect(table.getByTestId('tx-table-row').filter({ hasText: 'Mercado' })).toHaveCount(0);
 });
 
 test('⌘K / Ctrl+K focuses the search, from any screen, and it filters the table', async ({ page }) => {

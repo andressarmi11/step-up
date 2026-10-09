@@ -8,6 +8,15 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.17.4] — 2026-10-09
+
+- Fix: deleting selected transactions said "Sí, eliminar" and then left
+  rows from a shared account in place without a word (they are deleted
+  from the shared account, not from Movimientos). The confirmation now
+  counts and lists only what will really be deleted, says how many shared
+  rows stay and where to delete them, and offers only "Cerrar" when every
+  selected row is shared.
+
 ## [1.17.3] — 2026-10-09
 
 - Repo: `.claude/settings.json` enables the `ponytail` and `frontend-design`
