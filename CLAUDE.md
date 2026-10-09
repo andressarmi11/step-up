@@ -43,6 +43,13 @@
   override the global ones here. They never read or write any other vault or
   project; audits go to `docs/consejo/audits/<date>/`.
 
+## Plugins
+
+- `.claude/settings.json` enables `ponytail` (shortest working solution) and
+  `frontend-design` for every session, cloud included. `ecc` and
+  `superpowers` stay off here on purpose: their skill lists and hooks cost
+  more context than they save.
+
 ## Knowledge graph (graphify)
 
 - `graphify-out/` holds the code graph (`graph.json`, `graph.html`,

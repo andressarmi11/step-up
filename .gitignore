@@ -13,6 +13,7 @@ coverage
 .claude/*
 !.claude/skills/
 !.claude/agents/
+!.claude/settings.json
 .codebase-memory/
 __pycache__/
 
