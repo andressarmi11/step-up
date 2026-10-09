@@ -8,6 +8,13 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.17.1] — 2026-10-09
+
+- Repo: the graphify knowledge graph (`graphify-out/`) and the project skills
+  (`.claude/skills/`, `.agents/skills/`) are now in git, so cloud sessions get
+  them. `CLAUDE.md` says how to regenerate the graph and
+  `docs/SKILLS.md` lists what each skill is for.
+
 ## [1.17.0] — 2026-10-09
 
 ### Added

@@ -21,3 +21,29 @@
 - If `src/features/inbox/pushText.ts` or the `inbox.push*` texts change,
   regenerate `supabase/functions/ingest/pushText.gen.js`
   (`node scripts/build-push-text.mjs`) and the Edge Function has to be redeployed.
+
+## How to work (every request)
+
+- Read `graphify-out/` first (`GRAPH_REPORT.md`, `graphify query`) instead of
+  scanning the code, to save tokens; refresh it with `graphify update .` in
+  every PR.
+- Use the matching skill (below) or agent when one fits; if none helps, just
+  do the work directly.
+
+## Skills
+
+- Always consider the project skills in `.agents/skills/` (linked from
+  `.claude/skills/`); `docs/SKILLS.md` says what each is for. Start with
+  `using-agent-skills`.
+
+## Knowledge graph (graphify)
+
+- `graphify-out/` holds the code graph (`graph.json`, `graph.html`,
+  `GRAPH_REPORT.md`). Query it with `graphify query "..."`,
+  `graphify explain "X"` or `graphify path "A" "B"`.
+- Regenerate it after each code change, in the same PR (AST only, no LLM or
+  API key, works on Linux/cloud):
+  `pip install "graphifyy[sql]"` (once), then `graphify update .`
+  (add `--force` after a refactor that deletes code).
+- On a merge conflict in `graphify-out/`, take either side and run
+  `graphify update .` again.
