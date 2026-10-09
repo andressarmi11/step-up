@@ -241,3 +241,19 @@ body:has([role="dialog"]) .fab-add {
   .insights-cat-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
   .insights-cat-col + .insights-cat-col > button:first-child { border-top: none !important; }
 }
+
+/* Intensidad in the category editor: the track shows the colour from soft
+   to strong, the thumb wears the chosen one with a ring that reads on
+   either theme. */
+.intensity-range { -webkit-appearance: none; appearance: none; background: none; }
+.intensity-range::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: var(--track); box-shadow: inset 0 0 0 1px var(--line); }
+.intensity-range::-moz-range-track { height: 10px; border-radius: 5px; background: var(--track); box-shadow: inset 0 0 0 1px var(--line); }
+.intensity-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 26px; height: 26px; margin-top: -8px; border-radius: 50%;
+  background: var(--thumb); border: 3px solid var(--text); box-shadow: 0 1px 4px rgb(0 0 0 / .3);
+}
+.intensity-range::-moz-range-thumb {
+  width: 20px; height: 20px; border-radius: 50%; background: var(--thumb); border: 3px solid var(--text);
+  box-shadow: 0 1px 4px rgb(0 0 0 / .3);
+}
+.intensity-range:focus-visible { outline: 2px solid var(--q10); outline-offset: 2px; border-radius: 12px; }

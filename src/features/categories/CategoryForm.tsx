@@ -4,7 +4,7 @@ import type { Category } from '@/domain/types';
 import { CategoryIcon, SELECTABLE_ICONS, type IconName } from '@/components/ui/CategoryIcon';
 import { Segmented } from '@/components/ui/Segmented';
 import { DEFAULT_CATEGORIES } from '@/domain/seed/defaultCategories';
-import { categoryColor } from '@/domain/seed/categoryColor';
+import { MAX_INTENSITY, MIN_INTENSITY, categoryColor, clampIntensity, withIntensity } from '@/domain/seed/categoryColor';
 import { fill } from '@/lib/dateLabels';
 import { BottomSheet, SheetTopBar } from '@/features/settings/ui';
 
@@ -19,14 +19,20 @@ const PALETTE = DEFAULT_CATEGORIES
 const COLORS = PALETTE.map((p) => p.stored);
 const paint = (stored: string) => PALETTE.find((p) => p.stored.toUpperCase() === stored.toUpperCase())?.painted ?? stored;
 
+/** What a screen reader says for each intensity step, -2 … 2. */
+const INTENSITY_LABEL = {
+  [-2]: 'set.intensity-2', [-1]: 'set.intensity-1', 0: 'set.intensity0', 1: 'set.intensity1', 2: 'set.intensity2',
+} as const;
+
 /** The ten shown first (redesign §9f); "Más íconos" opens the rest. */
 const FEATURED: IconName[] = ['food', 'home', 'transport', 'health', 'entertainment', 'shopping', 'education', 'pets', 'salary', 'other'];
 
 /**
  * Nueva / editar categoría (redesign §9f): a big preview of the avatar with
  * the name under it, Gasto | Ingreso, the 12 colours in a grid of 6 and
- * 10 icons in a grid of 5. Same fields and the same Category it always
- * saved.
+ * 10 icons in a grid of 5. Under the colours, a 5-step Intensidad bar
+ * (Suave … Intenso, the middle being the palette as is) that paints the
+ * preview, the swatches and the icons live and is saved with the category.
  */
 export function CategoryForm({
   existing, nextSortOrder, onSave, onCancel, onDelete }: {
@@ -40,12 +46,13 @@ export function CategoryForm({
   const [name, setName] = useState(existing?.name ?? '');
   const [icon, setIcon] = useState<string>(existing?.icon ?? FEATURED[0]!);
   const [color, setColor] = useState(existing?.color ?? COLORS[0]!);
+  const [intensity, setIntensity] = useState(() => clampIntensity(existing?.colorIntensity));
   const [kind, setKind] = useState<Category['kind']>(existing?.kind ?? 'expense');
   const [allIcons, setAllIcons] = useState(() => !!existing && !FEATURED.includes(existing.icon as IconName));
   const [touched, setTouched] = useState(false);
 
   const canSave = name.trim().length > 0;
-  const painted = paint(color);
+  const painted = withIntensity(paint(color), intensity);
   const icons = allIcons ? SELECTABLE_ICONS : FEATURED;
 
   function handleSubmit() {
@@ -56,6 +63,7 @@ export function CategoryForm({
       name: name.trim(),
       icon,
       color,
+      colorIntensity: intensity,
       kind,
       // The real date gets stamped by localRepository.saveCategory; here it's
       // enough to satisfy the type.
@@ -112,11 +120,34 @@ export function CategoryForm({
             aria-pressed={color.toUpperCase() === c.toUpperCase()}
             aria-label={fill(t('set.colorN'), { n: i + 1 })}
             style={{
-              width: 32, height: 32, borderRadius: 16, padding: 0, cursor: 'pointer', background: paint(c),
+              width: 32, height: 32, borderRadius: 16, padding: 0, cursor: 'pointer', background: withIntensity(paint(c), intensity),
               border: `3px solid ${color.toUpperCase() === c.toUpperCase() ? 'var(--text)' : 'transparent'}`,
             }}
           />
         ))}
+      </div>
+
+      <label htmlFor="cat-intensidad" style={{ ...sectionTitle, display: 'block', margin: '16px 2px 4px' }}>{t('set.intensity')}</label>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <span aria-hidden style={intensityEnd}>{t('set.intensitySoft')}</span>
+        <input
+          id="cat-intensidad"
+          type="range"
+          className="intensity-range"
+          min={MIN_INTENSITY}
+          max={MAX_INTENSITY}
+          step={1}
+          value={intensity}
+          onChange={(e) => setIntensity(clampIntensity(Number(e.target.value)))}
+          aria-valuetext={t(INTENSITY_LABEL[intensity as keyof typeof INTENSITY_LABEL])}
+          style={{
+            flex: 1, minWidth: 0, height: 'var(--tap)', margin: 0, cursor: 'pointer', accentColor: painted,
+            // The track runs from the softest to the strongest version of the colour.
+            ['--track' as string]: `linear-gradient(to right, ${withIntensity(paint(color), MIN_INTENSITY)}, ${paint(color)}, ${withIntensity(paint(color), MAX_INTENSITY)})`,
+            ['--thumb' as string]: painted,
+          }}
+        />
+        <span aria-hidden style={intensityEnd}>{t('set.intensityStrong')}</span>
       </div>
 
       <h3 style={sectionTitle}>{t('categories.icon')}</h3>
@@ -150,5 +181,7 @@ export function CategoryForm({
     </BottomSheet>
   );
 }
+
+const intensityEnd: React.CSSProperties = { flex: 'none', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' };
 
 const sectionTitle: React.CSSProperties = { fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-faint)', margin: '18px 2px 10px' };

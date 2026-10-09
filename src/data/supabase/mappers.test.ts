@@ -27,9 +27,18 @@ describe('settings round-trip', () => {
 describe('category round-trip', () => {
   it('keeps icon, color and kind', () => {
     const category: Category = {
-      id: 'c1', name: 'Hogar', icon: '🏠', color: '#5B6FE0', kind: 'both', isArchived: false, sortOrder: 3, updatedAt: '2026-09-18T12:00:00.000Z',
+      id: 'c1', name: 'Hogar', icon: '🏠', color: '#5B6FE0', colorIntensity: -1, kind: 'both', isArchived: false, sortOrder: 3, updatedAt: '2026-09-18T12:00:00.000Z',
     };
     expect(categoryFromRow(categoryToRow(USER, category))).toEqual(category);
+  });
+
+  it('color intensity: 0 when absent (rows from before migration 0025), clamped to -2 … 2', () => {
+    const row = categoryToRow(USER, {
+      id: 'c1', name: 'Hogar', icon: 'home', color: '#5B6FE0', kind: 'both', isArchived: false, sortOrder: 0, updatedAt: 'T',
+    });
+    expect(row.color_intensity).toBe(0);
+    expect(categoryFromRow({ ...row, color_intensity: undefined }).colorIntensity).toBe(0);
+    expect(categoryFromRow({ ...row, color_intensity: 9 }).colorIntensity).toBe(2);
   });
 });
 

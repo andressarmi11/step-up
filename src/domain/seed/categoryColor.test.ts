@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { categoryColor, UNCATEGORIZED_COLOR } from './categoryColor';
+import { categoryColor, clampIntensity, UNCATEGORIZED_COLOR, withIntensity } from './categoryColor';
 import { DEFAULT_CATEGORIES } from './defaultCategories';
 
 describe('categoryColor', () => {
@@ -25,9 +25,42 @@ describe('categoryColor', () => {
     expect(categoryColor({ id: 'abc-123', color: '#FF00FF' })).toBe('#FF00FF');
   });
 
+  it('a seeded category moved to another palette colour paints with that colour', () => {
+    expect(categoryColor({ id: 'cat-hogar', color: '#C25600' })).toBe('var(--cat-alimentacion)');
+  });
+
+  it('a seeded category with an older, off-palette hex keeps its token', () => {
+    expect(categoryColor({ id: 'cat-salud', color: '#E5484D' })).toBe('var(--cat-salud)');
+  });
+
   it("with no category it doesn't invent a colour", () => {
     expect(categoryColor(null)).toBe(UNCATEGORIZED_COLOR);
     expect(categoryColor(undefined)).toBe(UNCATEGORIZED_COLOR);
+  });
+});
+
+describe('color intensity', () => {
+  it('0 or missing paints the colour as is', () => {
+    expect(categoryColor({ id: 'cat-hogar', color: '#C24976', colorIntensity: 0 })).toBe('var(--cat-hogar)');
+    expect(withIntensity('#FF00FF', undefined)).toBe('#FF00FF');
+  });
+
+  it('softer blends the colour into the card behind it', () => {
+    expect(categoryColor({ id: 'cat-hogar', color: '#C24976', colorIntensity: -1 }))
+      .toBe('color-mix(in oklab, var(--cat-hogar) 72%, var(--surface))');
+    expect(withIntensity('#FF00FF', -2)).toBe('color-mix(in oklab, #FF00FF 50%, var(--surface))');
+  });
+
+  it('stronger raises the chroma, and the lightness per theme', () => {
+    expect(withIntensity('var(--cat-hogar)', 2))
+      .toBe('oklch(from var(--cat-hogar) calc(l + var(--cat-boost-l, 0) * 2) calc(c * (1 + var(--cat-boost-c, 0.1) * 2)) h)');
+  });
+
+  it('out-of-range values are clamped', () => {
+    expect(clampIntensity(7)).toBe(2);
+    expect(clampIntensity(-7)).toBe(-2);
+    expect(clampIntensity(Number.NaN)).toBe(0);
+    expect(clampIntensity(null)).toBe(0);
   });
 });
 
