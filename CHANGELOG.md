@@ -8,6 +8,13 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.17.9] — 2026-10-09
+
+### Arreglado
+- Base de datos: el id de movimientos y recordatorios es único por usuario, así otro miembro de una cuenta compartida no puede bloquear la sincronización de otro.
+- Cuentas compartidas: dos pagos o salidas al mismo tiempo (doble toque) ya no dejan la deuda mal.
+- Permisos de escritura sobrantes en las tablas compartidas retirados; dos avisos del asesor de Supabase corregidos.
+
 ## [1.17.8] — 2026-10-09
 
 - Security: the site now sends basic security headers (nosniff, no
