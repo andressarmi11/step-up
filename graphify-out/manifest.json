@@ -168,10 +168,10 @@
     "semantic_hash": "8273b61f009a41b9af445fd924ecc3e0"
   },
   "e2e/28-cloud-sync-two-browsers.spec.ts": {
-    "mtime": 1791355761.0002801,
-    "seen": 1791525902.6919854,
-    "ast_hash": "9b2df8d6ba8be73eb866ff19a45f6eb8",
-    "semantic_hash": "9b2df8d6ba8be73eb866ff19a45f6eb8"
+    "mtime": 1791555723.1641173,
+    "seen": 1791555731.4231453,
+    "ast_hash": "ae333cb53fa8a5d93601fc633547b50d",
+    "semantic_hash": ""
   },
   "e2e/29-refresh.spec.ts": {
     "mtime": 1791355761.0002801,
@@ -570,9 +570,9 @@
     "semantic_hash": "138dbec77dc9207816dd051cebf11efc"
   },
   "package.json": {
-    "mtime": 1791554592.6589727,
-    "seen": 1791554601.1040986,
-    "ast_hash": "5ae4357872a6d4f4eecdc79fc49b9de3",
+    "mtime": 1791555723.49504,
+    "seen": 1791555731.4232757,
+    "ast_hash": "deb56f54b0ec14fd70e4116162b3576f",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -804,10 +804,10 @@
     "semantic_hash": "f4848a5c5b9bd4fa2fe3ecf2dab029a6"
   },
   "src/data/backup/exportImport.ts": {
-    "mtime": 1791355761.0257733,
-    "seen": 1791525902.692137,
-    "ast_hash": "01b1c2152587b902cde9b2ef91d7918e",
-    "semantic_hash": "01b1c2152587b902cde9b2ef91d7918e"
+    "mtime": 1791555723.1670399,
+    "seen": 1791555731.4233856,
+    "ast_hash": "b22f38ee6493da1dda1a2538d221f0a8",
+    "semantic_hash": ""
   },
   "src/data/backup/schema.ts": {
     "mtime": 1791520394.4101324,
@@ -960,10 +960,10 @@
     "semantic_hash": ""
   },
   "src/data/supabase/supabaseRepository.ts": {
-    "mtime": 1791355761.0278778,
-    "seen": 1791525902.6921682,
-    "ast_hash": "01e15a824d8ed73040c6f6dec2a16c9e",
-    "semantic_hash": "01e15a824d8ed73040c6f6dec2a16c9e"
+    "mtime": 1791555723.1670399,
+    "seen": 1791555731.4234369,
+    "ast_hash": "8c163be36a2241acde67f30424fccde7",
+    "semantic_hash": ""
   },
   "src/data/sync/budgets.test.ts": {
     "mtime": 1791355761.0278778,
@@ -2058,9 +2058,9 @@
     "semantic_hash": ""
   },
   "src/features/settings/DataScreen.tsx": {
-    "mtime": 1791527963.3151577,
-    "seen": 1791527973.8667362,
-    "ast_hash": "9a31a547c8a43d6b3fb28c68e1ba678e",
+    "mtime": 1791555723.1670399,
+    "seen": 1791555731.4237633,
+    "ast_hash": "38a4fc8e92d12a5a5e8d8c08ce2894f4",
     "semantic_hash": ""
   },
   "src/features/settings/DeleteAccountScreen.tsx": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1791554592.6990001,
-    "seen": 1791554601.1047566,
-    "ast_hash": "6f134cd9047dfd63a3a02bb4bddc2c63",
+    "mtime": 1791555723.5344825,
+    "seen": 1791555731.4239764,
+    "ast_hash": "67bc6ba52a90242db56193740cef3f4e",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -3093,6 +3093,18 @@
     "mtime": 1791554016.110667,
     "seen": 1791554601.1047509,
     "ast_hash": "83346af53b9f9a06e2c1236b97a475d9",
+    "semantic_hash": ""
+  },
+  "src/data/backup/replaceCloud.test.ts": {
+    "mtime": 1791555723.1670399,
+    "seen": 1791555731.42339,
+    "ast_hash": "b757c9eb7fb75e476ab8096fb37da8b1",
+    "semantic_hash": ""
+  },
+  "src/data/backup/replaceCloud.ts": {
+    "mtime": 1791555723.1670399,
+    "seen": 1791555731.4233923,
+    "ast_hash": "5eeff52e69dd8db3ea6d0c67630f012a",
     "semantic_hash": ""
   }
 }

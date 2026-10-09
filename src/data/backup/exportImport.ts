@@ -1,6 +1,7 @@
 import { db } from '../db';
 import { localRepository } from '../local/localRepository';
 import { BackupSchema, type Backup } from './schema';
+import type { CloudReplacePlan } from './replaceCloud';
 import { translate } from '@/i18n/language';
 
 /** BlobPart, not string: the xlsx is bytes, not text. */
@@ -132,28 +133,62 @@ export function parseBackupFile(text: string): ParseResult {
   };
 }
 
-/** Replaces EVERYTHING in the local database with what's in the backup. Only called after explicit user confirmation. */
-export async function importBackup(backup: Backup): Promise<void> {
+/**
+ * Replaces EVERYTHING in the local database with what's in the backup. Only called after explicit user confirmation.
+ *
+ * `replaceCloud` (a cloud session is active): the cloud ends up matching
+ * the backup too, instead of merging with it — see replaceCloud.ts. The
+ * caller asks for a sync afterwards. Without it, local only, as always.
+ */
+export async function importBackup(backup: Backup, { replaceCloud = false }: { replaceCloud?: boolean } = {}): Promise<void> {
+  const cloudReplace = replaceCloud ? await import('./replaceCloud') : null;
+  // Network before the Dexie transaction: it can't await anything outside Dexie.
+  const cloud = cloudReplace ? await cloudReplace.fetchCloudRows() : null;
   await db.transaction(
     'rw',
-    [db.settings, db.categories, db.paymentMethods, db.transactions, db.recurringRules, db.budgets, db.reminders, db.savingsPlans],
+    [db.settings, db.categories, db.paymentMethods, db.transactions, db.recurringRules, db.budgets, db.reminders, db.savingsPlans, db.deletions],
     async () => {
+      const now = new Date().toISOString();
+      let rows = backup;
+      let plan: CloudReplacePlan | null = null;
+      if (cloudReplace) {
+        // Read before clearing: what this device has is what the cloud had
+        // as of its last sync, even when the cloud couldn't be read now.
+        const [categories, paymentMethods, recurringRules, transactions, budgets, reminders, savingsPlans, tombstones] =
+          await Promise.all([
+            db.categories.toArray(), db.paymentMethods.toArray(), db.recurringRules.toArray(),
+            db.transactions.toArray(), db.budgets.toArray(), db.reminders.toArray(), db.savingsPlans.toArray(),
+            db.deletions.toArray(),
+          ]);
+        const local = { categories, paymentMethods, recurringRules, transactions, budgets, reminders, savingsPlans };
+        // The cloud first: for a budget, its id is the one both sides agree on.
+        plan = cloudReplace.planCloudReplace(backup, cloud ? [cloud, local] : [local], tombstones, now);
+        rows = cloudReplace.stampBackup(backup, now);
+      }
       await Promise.all([
         db.settings.clear(), db.categories.clear(), db.paymentMethods.clear(),
         db.transactions.clear(), db.recurringRules.clear(), db.budgets.clear(), db.reminders.clear(),
         // A savings plan points at budgets the backup replaces: it ends here
         // (marked deleted, so the deletion syncs instead of the plan coming back).
-        db.savingsPlans.toCollection().modify((p) => { const now = new Date().toISOString(); p.deletedAt ??= now; p.updatedAt = now; }),
+        db.savingsPlans.toCollection().modify((p) => { p.deletedAt ??= now; p.updatedAt = now; }),
       ]);
       await Promise.all([
-        db.settings.bulkPut(backup.settings),
-        db.categories.bulkPut(backup.categories),
-        db.paymentMethods.bulkPut(backup.paymentMethods),
-        db.transactions.bulkPut(backup.transactions),
-        db.recurringRules.bulkPut(backup.recurringRules),
-        db.budgets.bulkPut(backup.budgets),
-        db.reminders.bulkPut(backup.reminders),
+        db.settings.bulkPut(rows.settings),
+        db.categories.bulkPut(rows.categories),
+        db.paymentMethods.bulkPut(rows.paymentMethods),
+        db.transactions.bulkPut(rows.transactions),
+        db.recurringRules.bulkPut(rows.recurringRules),
+        db.budgets.bulkPut(rows.budgets),
+        db.reminders.bulkPut(rows.reminders),
       ]);
+      if (plan) {
+        await Promise.all([
+          db.deletions.bulkPut(plan.tombstones),
+          db.budgets.bulkPut(plan.budgets),
+          db.reminders.bulkPut(plan.reminders),
+          db.savingsPlans.bulkPut(plan.savingsPlans),
+        ]);
+      }
     },
   );
 }

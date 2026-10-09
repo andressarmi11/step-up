@@ -380,3 +380,61 @@ test('after the first sync, a browser only downloads what changed', async ({ bro
   await a.context.close();
   await b.context.close();
 });
+
+test('restoring a backup replaces the cloud too: what came after it does not come back', async ({ browser }) => {
+  const backend = makeBackend();
+  seedAccount(backend);
+
+  const a = await openBrowser(browser, backend);
+  await addMovement(a.page, 'Antes del backup', '11000');
+  await leaveAndReturn(a.page, backend);
+
+  // The backup, kept in the browser to restore it later.
+  await a.page.goto('ajustes/datos');
+  await a.page.getByRole('button', { name: /^JSON/ }).waitFor();
+  await a.page.evaluate(() => {
+    const original = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (obj: Blob | MediaSource) => {
+      (window as unknown as { __export?: Blob }).__export = obj as Blob;
+      return original(obj);
+    };
+  });
+  await Promise.all([a.page.waitForEvent('download'), a.page.getByRole('button', { name: /^JSON/ }).click()]);
+  const backupText = await a.page.evaluate(() => (window as unknown as { __export: Blob }).__export.text());
+
+  await addMovement(a.page, 'Después del backup', '22000');
+  await leaveAndReturn(a.page, backend);
+  const inCloud = (concept: string) => backend.tables('transactions').some((r) => r.concept === concept);
+  expect(inCloud('Después del backup')).toBe(true);
+
+  await a.page.goto('ajustes/datos');
+  await a.page.getByRole('button', { name: /^JSON/ }).waitFor();
+  await a.page.evaluate((text) => {
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const files = new DataTransfer();
+    files.items.add(new File([text], 'backup.json', { type: 'application/json' }));
+    input.files = files.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, backupText);
+  // The restore asks for a sync on its own: no leaving the app.
+  await syncAfter(a.page, backend, () => a.page.getByRole('dialog', { name: 'Confirmar importación' })
+    .getByRole('button', { name: 'Sí, reemplazar mis datos' }).click());
+
+  // The cloud matches the backup: the later movement is deleted there, with its tombstone.
+  expect(inCloud('Después del backup')).toBe(false);
+  expect(inCloud('Antes del backup')).toBe(true);
+  expect(backend.tables('deletions').some((r) => r.entity === 'transactions')).toBe(true);
+
+  // And it stays gone, here after another cycle and in a new browser.
+  await syncAfter(a.page, backend, () => a.page.reload());
+  await a.page.goto('movimientos');
+  await expect(a.page.getByText('Antes del backup')).toBeVisible();
+  await expect(a.page.getByText('Después del backup')).toBeHidden();
+  const b = await openBrowser(browser, backend);
+  await b.page.goto('movimientos');
+  await expect(b.page.getByText('Antes del backup')).toBeVisible();
+  await expect(b.page.getByText('Después del backup')).toBeHidden();
+
+  await a.context.close();
+  await b.context.close();
+});
