@@ -8,6 +8,12 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.17.2] — 2026-10-09
+
+- Repo: Step Up has its own consejo de sabios (`docs/consejo/`, 31 experts
+  including finanzas-personales, with `_CONTEXT.md` and `_RULES.md`) and its
+  own `friday-*` agents in `.claude/agents/`, separate from any other vault.
+
 ## [1.17.1] — 2026-10-09
 
 - Repo: the graphify knowledge graph (`graphify-out/`) and the project skills

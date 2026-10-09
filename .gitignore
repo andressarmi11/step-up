@@ -12,6 +12,7 @@ coverage
 # Claude: only the project skills are shared (they link into .agents/skills)
 .claude/*
 !.claude/skills/
+!.claude/agents/
 .codebase-memory/
 __pycache__/
 
