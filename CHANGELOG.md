@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.17.7] — 2026-10-09
+
+- Fix: signing out left this device subscribed to the account's reminder
+  and inbox notifications (they kept arriving after logout). Signing out now
+  removes this device's subscription; wiping the phone also cancels it in the
+  browser.
+- Fix: restoring a backup that could not be written, or an export that
+  failed, ended with no message. Both now say so (the restore rolls back, so
+  the data stays as it was).
+
 ## [1.17.6] — 2026-10-09
 
 - Fix: texts in English and Spanish. Hardcoded Spanish ("Sincronizando…",

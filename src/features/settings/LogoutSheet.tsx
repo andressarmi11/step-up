@@ -6,6 +6,18 @@ import { fill } from '@/lib/dateLabels';
 import { BottomSheet } from './ui';
 import { clearLocalDevice } from './clearLocalDevice';
 import { SIGNED_OUT_EMAIL_KEY } from '@/features/auth/signedOut';
+import { removePushSubscription } from '@/data/supabase/pushSubscriptions';
+
+/** Best-effort: a push problem never blocks signing out. Wiping the phone also unsubscribes the browser. */
+async function dropPushSubscription(unsubscribe: boolean): Promise<void> {
+  try {
+    const registration = await navigator.serviceWorker?.getRegistration();
+    const subscription = await registration?.pushManager?.getSubscription();
+    if (!subscription) return;
+    await removePushSubscription(subscription.endpoint);
+    if (unsubscribe) await subscription.unsubscribe();
+  } catch { /* offline or unsupported: nothing to undo */ }
+}
 
 /**
  * ¿Cerrar sesión? (redesign §9f). The data stays in the account; the
@@ -23,6 +35,10 @@ export function LogoutSheet({ email, onClose }: { email: string; onClose: () => 
     setError('');
     try {
       const supabase = await getSupabase();
+      // Before signOut, while the session can still delete its own row:
+      // otherwise this device keeps getting the account's reminders and
+      // inbox pushes after signing out.
+      await dropPushSubscription(wipe);
       const { error: err } = await supabase.auth.signOut();
       if (err) throw err;
       // §9f: the login screen comes back with this email already typed and

@@ -570,9 +570,9 @@
     "semantic_hash": "138dbec77dc9207816dd051cebf11efc"
   },
   "package.json": {
-    "mtime": 1791527229.6545386,
-    "seen": 1791527238.2548487,
-    "ast_hash": "7eb6cce543e772ac3522922daeb393ad",
+    "mtime": 1791527964.2991576,
+    "seen": 1791527973.8661213,
+    "ast_hash": "da9df43be8ea3bc629db9f588b724955",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -2058,10 +2058,10 @@
     "semantic_hash": ""
   },
   "src/features/settings/DataScreen.tsx": {
-    "mtime": 1791527183.546536,
-    "seen": 1791527238.255125,
-    "ast_hash": "0e8bb688e67cf623f2fa2093dae25db2",
-    "semantic_hash": "0e8bb688e67cf623f2fa2093dae25db2"
+    "mtime": 1791527963.3151577,
+    "seen": 1791527973.8667362,
+    "ast_hash": "9a31a547c8a43d6b3fb28c68e1ba678e",
+    "semantic_hash": ""
   },
   "src/features/settings/DeleteAccountScreen.tsx": {
     "mtime": 1791355761.0551867,
@@ -2088,10 +2088,10 @@
     "semantic_hash": "fcadad16ba6beac043d6c2fe8c9c2a59"
   },
   "src/features/settings/LogoutSheet.tsx": {
-    "mtime": 1791527183.546536,
-    "seen": 1791527238.2551305,
-    "ast_hash": "14cbdc0a6b0d3ba3fe6e8b57330dba2f",
-    "semantic_hash": "14cbdc0a6b0d3ba3fe6e8b57330dba2f"
+    "mtime": 1791527963.3151577,
+    "seen": 1791527973.8667476,
+    "ast_hash": "cee793f6b3eba5d78c57a3e6e23b03d7",
+    "semantic_hash": ""
   },
   "src/features/settings/NavBarSection.tsx": {
     "mtime": 1791355761.0551867,
@@ -2274,9 +2274,9 @@
     "semantic_hash": "f66059bc0122866439ed86e116c638ab"
   },
   "src/i18n/texts.ts": {
-    "mtime": 1791527229.5000386,
-    "seen": 1791527238.2551634,
-    "ast_hash": "208b8321a67e468ab6ce33048f542f7c",
+    "mtime": 1791527963.3191576,
+    "seen": 1791527973.8668196,
+    "ast_hash": "90aca7890deb5518bdd2c02f53174ecd",
     "semantic_hash": ""
   },
   "src/lib/currencies.test.ts": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1791527229.6839707,
-    "seen": 1791527238.2552216,
-    "ast_hash": "3760517073d61da97e0f8bafc29f4a80",
+    "mtime": 1791527964.336954,
+    "seen": 1791527973.8669517,
+    "ast_hash": "59af0e1ba8dfae8f142a9457803be1f3",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -3069,6 +3069,12 @@
     "mtime": 1791520394.4341323,
     "seen": 1791525902.6924684,
     "ast_hash": "3b00f3f31e255f70eace7c71104bb1c7",
+    "semantic_hash": ""
+  },
+  "e2e/58-restore-backup-error.spec.ts": {
+    "mtime": 1791527963.3151577,
+    "seen": 1791527973.8659916,
+    "ast_hash": "3f996b292ee846a85f9610381746025f",
     "semantic_hash": ""
   }
 }
