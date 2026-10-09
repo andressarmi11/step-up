@@ -8,12 +8,31 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [1.16.2] — 2026-10-09
+## [1.17.1] — 2026-10-09
 
 - Repo: the graphify knowledge graph (`graphify-out/`) and the project skills
   (`.claude/skills/`, `.agents/skills/`) are now in git, so cloud sessions get
   them. `CLAUDE.md` says how to regenerate the graph and
   `docs/SKILLS.md` lists what each skill is for.
+
+## [1.17.0] — 2026-10-09
+
+### Added
+- Category colour intensity: under the colours in Nueva / Editar categoría
+  (mobile and desktop) a 5-step bar from Suave to Intenso, the middle being
+  the colour as it always looked. It previews live, is saved per category
+  and paints that category everywhere. Synced: migration 0025 adds
+  `categories.color_intensity` (-2 … 2, default 0).
+
+### Changed
+- Presupuestos in desktop Análisis uses the same columns as Ajustes ›
+  Presupuestos instead of tiles stretched across the card: taller for a
+  bigger budget, the amount and % inside, and a blown budget sticks out of
+  its box in red with "+100K de más" under its limit.
+
+### Fixed
+- A default category moved to another palette colour kept painting with
+  its original one.
 
 ## [1.16.1] — 2026-10-09
 
