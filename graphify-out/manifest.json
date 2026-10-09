@@ -570,9 +570,9 @@
     "semantic_hash": "138dbec77dc9207816dd051cebf11efc"
   },
   "package.json": {
-    "mtime": 1791527964.2991576,
-    "seen": 1791527973.8661213,
-    "ast_hash": "da9df43be8ea3bc629db9f588b724955",
+    "mtime": 1791528537.468409,
+    "seen": 1791528546.764506,
+    "ast_hash": "3f9444f6d05fc7f685068735a0fc508d",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1791527964.336954,
-    "seen": 1791527973.8669517,
-    "ast_hash": "59af0e1ba8dfae8f142a9457803be1f3",
+    "mtime": 1791528537.516409,
+    "seen": 1791528546.7653189,
+    "ast_hash": "276ae6e55cdb5d222feba8c59c1d92ad",
     "semantic_hash": ""
   },
   "CLAUDE.md": {

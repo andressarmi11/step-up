@@ -8,6 +8,12 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.17.8] — 2026-10-09
+
+- Security: the site now sends basic security headers (nosniff, no
+  framing, referrer policy, permissions policy with the microphone kept for
+  dictation). Audit write-up in docs/consejo/audits/2026-10-09/.
+
 ## [1.17.7] — 2026-10-09
 
 - Fix: signing out left this device subscribed to the account's reminder
