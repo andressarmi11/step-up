@@ -570,9 +570,9 @@
     "semantic_hash": "138dbec77dc9207816dd051cebf11efc"
   },
   "package.json": {
-    "mtime": 1791528537.468409,
-    "seen": 1791528546.764506,
-    "ast_hash": "3f9444f6d05fc7f685068735a0fc508d",
+    "mtime": 1791553372.4549003,
+    "seen": 1791553382.932307,
+    "ast_hash": "f48c13040b248a5fa39a2a49df97413b",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1791528537.516409,
-    "seen": 1791528546.7653189,
-    "ast_hash": "276ae6e55cdb5d222feba8c59c1d92ad",
+    "mtime": 1791553372.496746,
+    "seen": 1791553382.9329176,
+    "ast_hash": "9e57437ce0d8b21a57ad1445d208c34e",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -3075,6 +3075,12 @@
     "mtime": 1791527963.3151577,
     "seen": 1791527973.8659916,
     "ast_hash": "3f996b292ee846a85f9610381746025f",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/0026_audit_fixes.sql": {
+    "mtime": 1791553112.12038,
+    "seen": 1791553382.932897,
+    "ast_hash": "7aa3e1bfc3e6ee2b3adb8e99033c4579",
     "semantic_hash": ""
   }
 }
