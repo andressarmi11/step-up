@@ -40,3 +40,12 @@ export function currencySample(c: CurrencyOption): string {
 export function currencyByCode(code: string): CurrencyOption | undefined {
   return CURRENCIES.find((c) => c.code === code);
 }
+
+/** English currency names (labels are Spanish); null where Intl.DisplayNames is missing. */
+export function safeDisplayNames(): Intl.DisplayNames | null {
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'currency' });
+  } catch {
+    return null;
+  }
+}

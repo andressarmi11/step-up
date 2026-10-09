@@ -10,7 +10,7 @@ import { answerInvite } from '@/data/supabase/shared';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { showToast } from '@/components/ui/Toast';
-import { Avatar, card, memberColor, SectionLabel, Tile, TYPE_LOOK } from './ui';
+import { Avatar, card, memberColor, SectionLabel, peopleText, Tile, TYPE_LOOK } from './ui';
 import { useSharedAction } from './useShared';
 
 export function balanceLook(n: number, t: ReturnType<typeof useT>): { text: string; color: string } {
@@ -22,7 +22,8 @@ export function balanceLook(n: number, t: ReturnType<typeof useT>): { text: stri
 export function groupSub(group: SharedGroup, t: ReturnType<typeof useT>): string {
   const live = group.members.filter((m) => m.status !== 'left');
   const pending = live.filter((m) => m.status === 'pending').length;
-  return fill(t('shared.people'), { n: live.length }) + (pending ? ` · ${fill(t('shared.pendingCount'), { n: pending })}` : '');
+  return peopleText(t, live.length)
+    + (pending ? ` · ${fill(t(pending === 1 ? 'shared.pendingCountOne' : 'shared.pendingCount'), { n: pending })}` : '');
 }
 
 export function Totals({ owed, owe, compact = false }: { owed: number; owe: number; compact?: boolean }) {
@@ -72,7 +73,7 @@ export function Invites({ invites, myName, compact = false }: { invites: SharedI
                     : fill(t('shared.invitedYouNoName'), { group: iv.groupName })}
                 </span>
                 <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
-                  {fill(t('shared.inviteSub'), { n: iv.memberCount })}
+                  {fill(t('shared.inviteSub'), { people: peopleText(t, iv.memberCount) })}
                 </span>
               </span>
             </div>

@@ -760,7 +760,7 @@ function Done({ plan, d }: { plan: SavingsPlan; d: PlanDraftState }) {
     ? fill(t('save.doneSubGoal'), { goal: plan.goalName || t('save.yourGoal'), amount: money(plan.goalAmount ?? 0), end })
     : fill(t('save.doneSubMonthly'), {
       amount: money(plan.monthlyTarget),
-      period: plan.untilGoal ? fill(t('save.untilGoalMonths'), { n: months }) : durationText(t, plan.unit, plan.n),
+      period: plan.untilGoal ? fill(t(months === 1 ? 'save.untilGoalMonthsOne' : 'save.untilGoalMonths'), { n: months }) : durationText(t, plan.unit, plan.n),
       end,
     });
   const goalCat = plan.goalCategoryId ? catOf(d, plan.goalCategoryId) : null;

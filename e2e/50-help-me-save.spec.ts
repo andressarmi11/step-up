@@ -220,7 +220,7 @@ test('in English: the plan, its whys and the active card', async ({ page }) => {
   await plan.getByRole('button', { name: 'See plan' }).click();
   await plan.getByRole('button', { name: 'Create budget from this plan' }).click();
   await expect(plan.getByRole('heading', { name: 'Done, your budget is set' })).toBeVisible();
-  await plan.getByRole('button', { name: 'Back to Insights' }).click();
+  await plan.getByRole('button', { name: 'Back to Analytics' }).click();
   await expect(page.getByTestId('plan-card').getByText('Savings plan · Month')).toBeVisible();
   await expect(page.getByTestId('plan-card').getByText(/Saved this month|Not started yet this month/)).toBeVisible();
 });

@@ -102,8 +102,9 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
     : parsed.concept ? t('quick.noCategory') : null;
   const dayWord = (iso: string) => {
     const label = relativeDayLabel(iso, today, t);
-    // "hoy", "ayer" mid-sentence; a date ("3 Oct") keeps its capital.
-    return /^\d/.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1);
+    // "hoy", "ayer" mid-sentence; a date ("3 Oct", "Oct 3") keeps its capital.
+    const relative = [t('date.today'), t('date.yesterday'), t('date.tomorrow')].includes(label);
+    return relative ? label.charAt(0).toLowerCase() + label.slice(1) : label;
   };
 
   function resetCorrections() {

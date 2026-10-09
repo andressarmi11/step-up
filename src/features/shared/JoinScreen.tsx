@@ -13,7 +13,7 @@ import { useSession } from '@/features/auth/useSession';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { showToast } from '@/components/ui/Toast';
-import { ghostButton, primaryButton, Tile, TYPE_LOOK } from './ui';
+import { ghostButton, primaryButton, peopleText, Tile, TYPE_LOOK } from './ui';
 import { sharedEnabled, useSharedAction } from './useShared';
 
 const KEY = 'stepup.pendingJoin';
@@ -97,7 +97,7 @@ export function JoinScreen() {
           <Tile icon={look.icon} color={look.color} size={64} radius={18} />
           <div style={{ fontSize: 22, fontWeight: 700 }} data-testid="join-group-name">{preview.name}</div>
           <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.5, maxWidth: 380 }}>
-            {preview.alreadyMember ? t('shared.join.already') : fill(t('shared.join.sub'), { n: preview.memberCount })}
+            {preview.alreadyMember ? t('shared.join.already') : fill(t('shared.join.sub'), { people: peopleText(t, preview.memberCount) })}
           </p>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 24 }}>

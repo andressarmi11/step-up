@@ -107,7 +107,7 @@ function CardSection({ card, available, cycles, today, categoryById, onMarkPaid 
             <span className="figures" style={{ fontWeight: 700, color: available.available >= 0 ? 'var(--text)' : 'var(--danger-text)' }}>
               {formatMoney(available.available)}
             </span>
-            <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-faint)' }}> de {formatMoney(available.cupo)}</span>
+            <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-faint)' }}> {t('transactions.of')} {formatMoney(available.cupo)}</span>
           </span>
         )}
       </header>

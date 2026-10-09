@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.17.6] — 2026-10-09
+
+- Fix: texts in English and Spanish. Hardcoded Spanish ("Sincronizando…",
+  "Reintentar", "Recargar", "de" in the card limit, currency names in
+  onboarding) now follows the language; English month names keep their
+  capital; plurals no longer read "1 personas", "3 pendiente", "1 items",
+  "1 meses", "1 anotados" or "about 0 times a month"; English wording fixed
+  ("was due", "due", Analytics instead of Insights, Description instead of
+  Concept, US spelling).
+
 ## [1.17.5] — 2026-10-09
 
 - Fix: saving an edit to one installment dropped it from its plan (it lost

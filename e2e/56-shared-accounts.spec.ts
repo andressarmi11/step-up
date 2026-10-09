@@ -301,7 +301,7 @@ test('phone, English: the + menu, pick an account, my share', async ({ page, con
 
   // Equal split, live status, and the CTA pinned at the bottom.
   await page.getByLabel('Amount').fill('80000');
-  await page.getByLabel('Concept').fill('Groceries');
+  await page.getByLabel('Description').fill('Groceries');
   await expect(page.getByTestId('split-status')).toHaveText(/40\.000 each$/);
   const save = page.getByRole('button', { name: 'Save expense' });
   const box = await save.boundingBox();

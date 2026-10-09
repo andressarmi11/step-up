@@ -242,7 +242,7 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
       {(range === 'año' || range === 'trimestre') && (
         <div style={{ marginTop: desktop ? 12 : 8, padding: desktop ? '12px 14px' : '10px 12px', borderRadius: 12, background: 'var(--paper)', fontSize: desktop ? 14 : 13 }}>
           {range === 'año'
-            ? fill(t('save.projection'), { amount: money(p.projection), n: months(p.monthsToDecember) })
+            ? fill(t(months(p.monthsToDecember) === '1' ? 'save.projectionOne' : 'save.projection'), { amount: money(p.projection), n: months(p.monthsToDecember) })
             : fill(t('save.quarterCover'), { n: months(p.planMonths) })}
         </div>
       )}
