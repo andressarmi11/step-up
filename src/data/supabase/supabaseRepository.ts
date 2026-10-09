@@ -107,6 +107,18 @@ export async function listTransactionVersions(): Promise<Map<string, string>> {
   return new Map(rows.map((r) => [r.id, r.updated_at]));
 }
 
+/**
+ * Every movement's id and whether it belongs to a shared account: what a
+ * backup restore needs to tombstone the cloud rows the backup doesn't have
+ * (shared ones excluded — sync rebuilds them from the shared account).
+ */
+export async function listTransactionIdsAndKinds(): Promise<Array<Pick<Transaction, 'id' | 'sharedKind'>>> {
+  const supabase = await getSupabase();
+  const rows = await selectAll<{ id: string; shared_kind: string | null }>((from, to) =>
+    supabase.from('transactions').select('id, shared_kind').order('id').range(from, to));
+  return rows.map((r) => (r.shared_kind ? { id: r.id, sharedKind: r.shared_kind as Transaction['sharedKind'] } : { id: r.id }));
+}
+
 const DEFAULT_SETTINGS_BASE: Omit<Settings, 'id' | 'defaultPaymentMethodId'> = {
   displayName: '', onboardedAt: null,
   // Empty: a row that doesn't exist can't beat the local one.

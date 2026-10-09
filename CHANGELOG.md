@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.18.1] — 2026-10-09
+
+### Arreglado
+- Restaurar un respaldo con la nube activa ahora deja la nube igual al respaldo: lo que no estaba en el respaldo ya no vuelve en la siguiente sincronización. Las filas de cuentas compartidas no se tocan.
+
 ## [1.18.0] — 2026-10-09
 
 ### Añadido

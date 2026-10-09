@@ -6,6 +6,9 @@ import { useT } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
 import type { BackupPreview } from '@/data/backup/exportImport';
 import type { Backup } from '@/data/backup/schema';
+import { isSupabaseConfigured } from '@/data/supabase/client';
+import { requestSyncSoon } from '@/data/sync/useCloudSync';
+import { useSession } from '@/features/auth/useSession';
 
 /**
  * The backup code (with zod, its validator) loads only when an export or an
@@ -33,6 +36,9 @@ const EXPORTS: Array<{ kind: Kind; label: TextKey; sub: TextKey; badge: string; 
 export function DataScreen() {
   const t = useT();
   const back = useSettingsBack();
+  // With a session the restore replaces the cloud too (see replaceCloud.ts).
+  const { session } = useSession();
+  const cloud = isSupabaseConfigured() && !!session;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<Kind | 'import' | null>(null);
   const [importState, setImportState] = useState<
@@ -60,8 +66,11 @@ export function DataScreen() {
     if (importState.status !== 'preview') return;
     setBusy('import');
     try {
-      await (await backupModule()).importBackup(importState.backup);
+      await (await backupModule()).importBackup(importState.backup, { replaceCloud: cloud });
       setImportState({ status: 'idle' });
+      // The restore wrote Dexie directly, not through localRepository: ask
+      // for the sync that takes its tombstones and rows up.
+      if (cloud) requestSyncSoon();
     } catch {
       // The import runs in one Dexie transaction: a failure rolls it all back.
       setImportState({ status: 'error', message: t('set.importFailed') });
