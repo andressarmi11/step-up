@@ -30,10 +30,10 @@
     "semantic_hash": "78444f49723095299d6d8a18d7eeb8a7"
   },
   "e2e/06-create-recurring-expense.spec.ts": {
-    "mtime": 1791355761.0002801,
-    "seen": 1791525902.691946,
-    "ast_hash": "d54b6e8befc2db40f379a21830ea8809",
-    "semantic_hash": "d54b6e8befc2db40f379a21830ea8809"
+    "mtime": 1791526556.6184988,
+    "seen": 1791526564.8882713,
+    "ast_hash": "b6306ff34e6a092a8a069c8071ebf6a2",
+    "semantic_hash": ""
   },
   "e2e/07-create-income.spec.ts": {
     "mtime": 1791355761.0002801,
@@ -114,10 +114,10 @@
     "semantic_hash": "65e19cc8f57d88ef2cb5018af1813276"
   },
   "e2e/20-installments.spec.ts": {
-    "mtime": 1791355761.0002801,
-    "seen": 1791525902.6919725,
-    "ast_hash": "b048f7eb058358ae1e21e3ca11b2a120",
-    "semantic_hash": "b048f7eb058358ae1e21e3ca11b2a120"
+    "mtime": 1791526556.6184988,
+    "seen": 1791526564.8883452,
+    "ast_hash": "e6450cab81244bd57d9c559bf6e0064c",
+    "semantic_hash": ""
   },
   "e2e/21-sync-duplicate-occurrences.spec.ts": {
     "mtime": 1791355761.0002801,
@@ -570,9 +570,9 @@
     "semantic_hash": "138dbec77dc9207816dd051cebf11efc"
   },
   "package.json": {
-    "mtime": 1791525881.2024586,
-    "seen": 1791525902.692093,
-    "ast_hash": "ee41e1a26ea1a0b39e2dd68e271d674f",
+    "mtime": 1791526556.7504988,
+    "seen": 1791526564.8885458,
+    "ast_hash": "ae559742b208bd6a8be0fd30b8d7b981",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -2220,10 +2220,10 @@
     "semantic_hash": "20f99aa59807ef551b387d5c1ee462e7"
   },
   "src/features/transactions/TransactionForm.tsx": {
-    "mtime": 1791520394.428161,
-    "seen": 1791525902.6924071,
-    "ast_hash": "eec299019cf969da7abc00cc2304eba6",
-    "semantic_hash": "eec299019cf969da7abc00cc2304eba6"
+    "mtime": 1791526556.6184988,
+    "seen": 1791526564.8892272,
+    "ast_hash": "beab412cff86784bcf07e20f0fa6764d",
+    "semantic_hash": ""
   },
   "src/features/transactions/TransactionRow.tsx": {
     "mtime": 1791520394.428161,
@@ -2232,9 +2232,9 @@
     "semantic_hash": "d92a965636da44b8d9a7a883e198a829"
   },
   "src/features/transactions/TransactionsScreen.tsx": {
-    "mtime": 1791525803.906408,
-    "seen": 1791525902.692409,
-    "ast_hash": "15fd4e51bc524c4e5a112e9df434ebe8",
+    "mtime": 1791526556.6207116,
+    "seen": 1791526564.8892324,
+    "ast_hash": "5a3b16a61988a5ae3766f96582b40d64",
     "semantic_hash": ""
   },
   "src/features/transactions/filters.test.ts": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1791525887.057126,
-    "seen": 1791525902.6924741,
-    "ast_hash": "b346e2aea1b50de1851bdb7ca4160684",
+    "mtime": 1791526556.7791035,
+    "seen": 1791526564.8894193,
+    "ast_hash": "9d5e9593fd110d125bac0c3e327fa420",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
