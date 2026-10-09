@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { IconDownload, IconUpload } from '@tabler/icons-react';
 import { Screen } from '@/components/ui/Screen';
+import { showToast } from '@/components/ui/Toast';
 import { useT } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
 import type { BackupPreview } from '@/data/backup/exportImport';
@@ -40,7 +41,7 @@ export function DataScreen() {
 
   async function run(kind: Kind, fn: () => Promise<unknown>) {
     setBusy(kind);
-    try { await fn(); } finally { setBusy(null); }
+    try { await fn(); } catch { showToast(t('set.exportFailed')); } finally { setBusy(null); }
   }
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -61,6 +62,9 @@ export function DataScreen() {
     try {
       await (await backupModule()).importBackup(importState.backup);
       setImportState({ status: 'idle' });
+    } catch {
+      // The import runs in one Dexie transaction: a failure rolls it all back.
+      setImportState({ status: 'error', message: t('set.importFailed') });
     } finally {
       setBusy(null);
     }
