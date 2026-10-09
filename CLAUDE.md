@@ -22,6 +22,14 @@
   regenerate `supabase/functions/ingest/pushText.gen.js`
   (`node scripts/build-push-text.mjs`) and the Edge Function has to be redeployed.
 
+## How to work (every request)
+
+- Read `graphify-out/` first (`GRAPH_REPORT.md`, `graphify query`) instead of
+  scanning the code, to save tokens; refresh it with `graphify update .` in
+  every PR.
+- Use the matching skill (below) or agent when one fits; if none helps, just
+  do the work directly.
+
 ## Skills
 
 - Always consider the project skills in `.agents/skills/` (linked from
