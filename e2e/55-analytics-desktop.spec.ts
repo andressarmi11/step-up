@@ -107,7 +107,7 @@ test('desktop: the rows of prototype 4a, with the organise icon in the header', 
 
   // Row 3: categories in 2 columns; fixed/variable and methods stacked to the right.
   const cats = page.getByTestId('category-columns');
-  const halves = cats.locator('.ad-cat-col');
+  const halves = cats.locator('.insights-cat-col');
   await expect(halves).toHaveCount(2);
   const [h1, h2] = [await box(halves.nth(0)), await box(halves.nth(1))];
   expect(h2.x).toBeGreaterThan(h1.x + h1.width - 1);
@@ -186,4 +186,21 @@ test('in English: the new words', async ({ page }) => {
   await expect(page.getByTestId('balance-card')).toContainText('Left over');
   await expect(page.getByTestId('budgets-exceeded')).toHaveText('1 over budget');
   await expect(page.getByRole('button', { name: /Organize charts/ })).toHaveAttribute('title', 'Choose which charts to show and in what order');
+});
+
+test('an ad blocker hides nothing: no class looks like an ad slot', async ({ page }) => {
+  // Root's report (1.16.1): with AdBlock Plus only the header showed —
+  // EasyList hides `.ad-root`, `.ad-row`… Same kind of rules, here by hand.
+  await page.addInitScript(() => {
+    const style = () => {
+      const s = document.createElement('style');
+      s.textContent = '[class^="ad-"], [class*=" ad-"], [class^="ad_"], [class*="-ad-"], .ad, .ads { display: none !important; }';
+      document.head.appendChild(s);
+    };
+    if (document.head) style(); else document.addEventListener('DOMContentLoaded', style);
+  });
+  await openAnalytics(page, 1440);
+  await expect(page.getByTestId('balance-card')).toBeVisible();
+  await expect(page.getByTestId('budgets-card')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Plegar o desplegar Gastos por categoría' })).toBeVisible();
 });

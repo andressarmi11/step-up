@@ -77,11 +77,11 @@ export function AnalyticsDesktopLayout({
     <Screen
       title={title}
       wide
-      right={<div className="ad-controls">{controls}</div>}
+      right={<div className="insights-controls">{controls}</div>}
     >
       <div
         ref={chartsRef}
-        className="ad-root"
+        className="insights-root"
         aria-busy={busy}
         style={{
           opacity: busy ? 0.45 : 1,
@@ -89,7 +89,7 @@ export function AnalyticsDesktopLayout({
           transition: busy ? 'opacity 150ms ease 150ms' : 'opacity 100ms ease',
         }}
       >
-        <div className="ad-row ad-row1">
+        <div className="insights-row insights-row1">
           <BalanceCard {...balance} />
           {plan}
         </div>
@@ -97,10 +97,10 @@ export function AnalyticsDesktopLayout({
         {budgets && <BudgetsCard {...budgets} />}
 
         {(categories || side.length > 0) && (
-          <div className={`ad-row ad-row3${categories && side.length > 0 ? ' ad-split' : ''}`}>
+          <div className={`insights-row insights-row3${categories && side.length > 0 ? ' insights-split' : ''}`}>
             {categories && <CategoriesCard {...categories} />}
             {side.length > 0 && (
-              <div className={`ad-side${categories ? '' : ' ad-side-alone'}`}>
+              <div className={`insights-side${categories ? '' : ' insights-side-alone'}`}>
                 {side.map((c) => (
                   <ChartCard key={c.id} title={c.title} summary={c.summary} collapsed={c.collapsed} onToggle={c.onToggle}>
                     {c.kind === 'fixed' ? <BigSplit parts={c.parts} total={c.total} /> : <MethodSplit parts={c.parts} total={c.total} />}
@@ -144,7 +144,7 @@ function BalanceCard({ heading, days, income, spend, balance }: {
         {spentW > 0 && <span style={{ width: `${spentW}%`, minWidth: 4, borderRadius: 5, background: 'var(--danger)' }} />}
         {leftW > 0 && <span style={{ width: `${leftW}%`, minWidth: 4, borderRadius: 5, background: 'var(--positive)' }} />}
       </div>
-      <dl className="ad-figures" style={{ margin: 'auto 0 0', paddingTop: 18 }}>
+      <dl className="insights-figures" style={{ margin: 'auto 0 0', paddingTop: 18 }}>
         <Figure label={t('filter.income')} value={formatMoney(income)} color="var(--positive-text)" />
         <Figure label={t('filter.expenses')} value={formatMoney(spend)} />
         <Figure label={t('analytics.leftOver')} value={`${leftPct} %`} color={balance < 0 ? 'var(--danger-text)' : undefined} />
@@ -176,7 +176,7 @@ function BudgetsCard({ title, summary, exceeded, collapsed, onToggle, onEdit, co
       <div style={{ display: 'flex', alignItems: 'center', columnGap: 22, rowGap: 4, flexWrap: 'wrap' }}>
         <h2 style={{ margin: 0, flex: '1 1 auto', minWidth: 0 }}>
           <FoldButton title={title} collapsed={collapsed} onToggle={onToggle} label={fill(t('analytics.toggleCard'), { title })} padding="14px 0" grow={false}>
-            <span className="ad-budget-stats" style={{ flex: 1, minWidth: 0 }}>
+            <span className="insights-budget-stats" style={{ flex: 1, minWidth: 0 }}>
               {summary.spending && (
                 <span data-testid="budget-stat-spending" style={statStyle}>
                   {t('budgets.statSpending')}
@@ -231,13 +231,13 @@ function CategoriesCard({ title, summary, collapsed, onToggle, rows, total, onOp
   const half = Math.ceil(rows.length / 2);
   const columns = [rows.slice(0, half), rows.slice(half)].filter((c) => c.length > 0);
   return (
-    <div className="ad-cat">
+    <div className="insights-cat">
       <ChartCard title={title} summary={summary} collapsed={collapsed} onToggle={onToggle}>
         {total > 0 ? (<>
           <CategoryBar rows={rows} total={total} />
-          <div className="ad-cat-list" data-testid="category-columns">
+          <div className="insights-cat-list" data-testid="category-columns">
             {columns.map((col, c) => (
-              <div key={c} className="ad-cat-col">
+              <div key={c} className="insights-cat-col">
                 {col.map((r, i) => <CategoryRow key={r.id} row={r} first={i === 0} total={total} onOpen={onOpen} />)}
               </div>
             ))}

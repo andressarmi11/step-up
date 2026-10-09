@@ -8,6 +8,15 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.16.1] — 2026-10-09
+
+### Fixed
+- Análisis on desktop showed only its header, with no cards, for anyone
+  with an ad blocker (AdBlock Plus, uBlock…): the 1.11.0 layout used class
+  names starting with `ad-`, which those extensions hide as if they were
+  ads. They're renamed, and a test now fails if a class ever looks like an
+  ad slot again.
+
 ## [1.16.0] — 2026-10-08
 
 ### Added
