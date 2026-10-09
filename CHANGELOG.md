@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.17.5] — 2026-10-09
+
+- Fix: saving an edit to one installment dropped it from its plan (it lost
+  "cuota N de M", stayed behind when the plan was deleted, and stopped
+  holding credit). Movements that arrived on their own also lost their
+  origin. The form now keeps those fields.
+- Fix: "Duplicar" on a recurring occurrence did nothing (the copy clashed
+  with the original) and on an installment it added a second "cuota N de M"
+  to the plan. The copy is now a plain movement.
+
 ## [1.17.4] — 2026-10-09
 
 - Fix: deleting selected transactions said "Sí, eliminar" and then left

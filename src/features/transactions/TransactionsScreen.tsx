@@ -329,6 +329,15 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     await localRepository.saveTransaction({
       ...editing,
       id: crypto.randomUUID(),
+      // A copy is a plain movement of its own: kept as an occurrence it
+      // collides with the original on [recurringRuleId+periodKey] and the
+      // save throws; kept in an installment plan it doubles one installment.
+      recurringRuleId: undefined,
+      periodKey: undefined,
+      installmentGroupId: undefined,
+      installmentNumber: undefined,
+      installmentCount: undefined,
+      purchaseDate: undefined,
       status: 'pending',
       quincenaKey: null,
       createdAt: now,

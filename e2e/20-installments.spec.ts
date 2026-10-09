@@ -85,3 +85,36 @@ test('deleting one instalment deletes the whole plan', async ({ page }) => {
   await page.getByRole('button', { name: 'Mes siguiente' }).click();
   await expect(page.getByText('Nevera')).toBeHidden();
 });
+
+test('editing one instalment keeps it in its plan', async ({ page }) => {
+  await crearTarjeta(page, 'Visa', '15', '2');
+  await buyInInstallments(page, 'Nevera', '900000', 'Visa', '3');
+
+  await page.goto('movimientos');
+  await page.getByText('Nevera').click();
+  const editar = page.getByRole('dialog', { name: 'Editar movimiento' });
+  await editar.getByPlaceholder('¿En qué fue? ej. Almuerzo').fill('Nevera LG');
+  await editar.getByRole('button', { name: 'Guardar' }).click();
+  await expect(editar).toBeHidden();
+
+  // Still "cuota 1 de 3", and deleting it still takes the whole plan.
+  await expect(page.getByText(/cuota 1 de 3/)).toBeVisible();
+  await page.getByText('Nevera LG').click();
+  await editar.getByRole('button', { name: 'Eliminar' }).click();
+  await page.getByRole('button', { name: 'Mes siguiente' }).click();
+  await expect(page.getByText('Nevera')).toBeHidden();
+});
+
+test('duplicating an instalment makes a plain copy, outside the plan', async ({ page }) => {
+  await crearTarjeta(page, 'Visa', '15', '2');
+  await buyInInstallments(page, 'Nevera', '900000', 'Visa', '3');
+
+  await page.goto('movimientos');
+  await page.getByText('Nevera').click();
+  const editar = page.getByRole('dialog', { name: 'Editar movimiento' });
+  await editar.getByRole('button', { name: 'Duplicar' }).click();
+  await expect(editar).toBeHidden();
+
+  await expect(page.getByText('Nevera')).toHaveCount(2);
+  await expect(page.getByText(/cuota 1 de 3/)).toHaveCount(1);
+});

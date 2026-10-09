@@ -305,6 +305,14 @@ export function TransactionForm({
       cyclePaymentDate: cycle?.paymentDate,
       recurringRuleId: existing?.recurringRuleId,
       periodKey: existing?.periodKey,
+      // What the form doesn't show still belongs to the row: an installment
+      // stays in its plan, and what arrived on its own keeps its origin.
+      installmentGroupId: existing?.installmentGroupId,
+      installmentNumber: existing?.installmentNumber,
+      installmentCount: existing?.installmentCount,
+      purchaseDate: existing?.purchaseDate,
+      source: existing?.source,
+      sourceLabel: existing?.sourceLabel,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
       // From a shared account (COMPARTIDAS.md): the account decides what,
