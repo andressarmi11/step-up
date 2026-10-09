@@ -1,0 +1,8 @@
+# Security headers for every response (Cloudflare Workers static assets).
+# No CSP yet: Turnstile, Supabase and the exchange-rate API need a policy
+# checked against the built bundle first.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)
