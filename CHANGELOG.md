@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.17.3] — 2026-10-09
+
+- Repo: `.claude/settings.json` enables the `ponytail` and `frontend-design`
+  plugins for every Claude session on this repo, cloud included.
+
 ## [1.17.2] — 2026-10-09
 
 - Repo: Step Up has its own consejo de sabios (`docs/consejo/`, 31 experts
