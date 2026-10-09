@@ -196,7 +196,7 @@ export function RecurringRuleForm({
 
         {impact.affected > 0 && impact.from && (
           <p role="status" style={{ margin: '12px 0 0', padding: '10px 12px', borderRadius: 'var(--radius-s)', background: 'var(--q10-soft)', color: 'var(--text)', fontSize: 'var(--text-sm)' }}>
-            {fill(t('recurring.willUpdate'), { n: impact.affected, date: dateLabel(impact.from, t) })}
+            {fill(t(impact.affected === 1 ? 'recurring.willUpdateOne' : 'recurring.willUpdate'), { n: impact.affected, date: dateLabel(impact.from, t) })}
           </p>
         )}
 

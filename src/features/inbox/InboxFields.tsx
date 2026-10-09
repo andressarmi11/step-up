@@ -390,7 +390,10 @@ export function AllDone({ review, compact = false }: { review: InboxReview; comp
       </span>
       <h2 style={{ fontSize: 20, fontWeight: 700, margin: '12px 0 0' }}>{t('inbox.allReviewed')}</h2>
       <div style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 4 }}>
-        {fill(t('inbox.doneSummary'), { done: review.recorded, discarded: review.discarded })}
+        {fill(t('inbox.doneSummary'), {
+          done: fill(t(review.recorded === 1 ? 'inbox.doneRecordedOne' : 'inbox.doneRecorded'), { n: review.recorded }),
+          discarded: fill(t(review.discarded === 1 ? 'inbox.doneDiscardedOne' : 'inbox.doneDiscarded'), { n: review.discarded }),
+        })}
       </div>
       <button
         type="button"

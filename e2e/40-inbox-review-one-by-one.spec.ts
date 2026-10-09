@@ -128,6 +128,6 @@ test('desktop: the side panel, where ⌫ discards and ⏎ records', async ({ bro
   await page.keyboard.press('Enter');
   await expect.poll(() => patches).toContainEqual({ id: 'e-uber', status: 'done' });
   await expect(dialog).toContainText('Todo revisado');
-  await expect(dialog).toContainText('1 anotados · 1 descartados');
+  await expect(dialog).toContainText('1 anotado · 1 descartado');
   await context.close();
 });

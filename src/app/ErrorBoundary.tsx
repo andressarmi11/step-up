@@ -73,7 +73,7 @@ export class ErrorBoundary extends Component<Props, State> {
             background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 16, cursor: 'pointer',
           }}
         >
-          Recargar
+          {translate('error.reload')}
         </button>
         {!byUpdate && (
           <details style={{ marginTop: 16, textAlign: 'left' }}>

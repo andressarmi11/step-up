@@ -7,6 +7,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import type { SharedGroup, SharedGroupType } from '@/domain/shared/types';
 import { DEFAULT_CATEGORIES } from '@/domain/seed/defaultCategories';
+import type { TextKey } from '@/i18n/texts';
+import { fill } from '@/lib/dateLabels';
 
 export const USERS_ICON = 'M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2 M16 3.13a4 4 0 0 1 0 7.75 M21 21v-2a4 4 0 0 0 -3 -3.85';
 export const SETTLE_ICON = 'M7 10h14l-4 -4 M17 14h-14l4 4';
@@ -18,6 +20,11 @@ const PALETTE = [
 ];
 
 /** Me in the brand colour, everyone else in a steady colour by their place in the account. */
+/** "1 persona" / "3 personas". */
+export function peopleText(t: (key: TextKey) => string, n: number): string {
+  return n === 1 ? t('shared.peopleOne') : fill(t('shared.people'), { n });
+}
+
 export function memberColor(group: SharedGroup, memberId: string): string {
   if (memberId === group.meId) return 'var(--q10)';
   const others = group.members.filter((m) => m.id !== group.meId);

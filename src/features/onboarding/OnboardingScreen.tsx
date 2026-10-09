@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { localRepository } from '@/data/local/localRepository';
 import { db } from '@/data/db';
-import { CURRENCIES, currencySample } from '@/domain/money/currencies';
+import { CURRENCIES, currencySample, safeDisplayNames } from '@/domain/money/currencies';
 import { DEFAULT_CATEGORIES } from '@/domain/seed/defaultCategories';
 import { setMoneyLocale, formatMoney } from '@/domain/money/format';
 import { haptic } from '@/lib/haptic';
 import { requestSync } from '@/data/sync/useCloudSync';
 import type { Settings } from '@/domain/types';
 import { categoryColor } from '@/domain/seed/categoryColor';
-import { useT } from '@/i18n/language';
+import { useLanguage } from '@/i18n/language';
 
 const STEPS = ['nombre', 'moneda', 'quincenas', 'categorias'] as const;
 type Step = typeof STEPS[number];
@@ -23,7 +23,8 @@ type Step = typeof STEPS[number];
  * make someone close the app.
  */
 export function OnboardingScreen({ settings }: { settings: Settings }) {
-  const t = useT();
+  const { language, t } = useLanguage();
+  const currencyNames = language === 'en' ? safeDisplayNames() : null;
   const [step, setPaso] = useState(0);
   const [name, setNombre] = useState(settings.displayName);
   const [moneda, setMoneda] = useState(settings.currency);
@@ -121,7 +122,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
                     style={optionStyle(moneda === c.code)}
                   >
                     <span style={{ flex: 1, textAlign: 'left' }}>
-                      <span style={{ display: 'block', fontWeight: 600 }}>{c.label}</span>
+                      <span style={{ display: 'block', fontWeight: 600 }}>{currencyNames?.of(c.code) ?? c.label}</span>
                       <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{c.code}</span>
                     </span>
                     <span className="figures" style={{ color: 'var(--text-muted)', fontSize: 'var(--text-sm)' }}>{currencySample(c)}</span>

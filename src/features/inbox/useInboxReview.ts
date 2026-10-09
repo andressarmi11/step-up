@@ -213,7 +213,7 @@ export function useInboxReview() {
       markResolved(ids, 'done');
       markFresh(txIds);
       flash({
-        message: fill(t('inbox.toastBulk'), { n: ids.length }),
+        message: fill(t(ids.length === 1 ? 'inbox.toastBulkOne' : 'inbox.toastBulk'), { n: ids.length }),
         undo: () => restore(ids, txIds),
       });
     });

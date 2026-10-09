@@ -42,7 +42,7 @@ export function SyncIndicator({ status, error, onReintentar }: {
         ? <IconAlertTriangle size={16} stroke={1.9} aria-hidden />
         : <IconCloudUpload size={16} stroke={1.9} aria-hidden />}
       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {isError ? (error || translate('sync.couldNotSync')) : 'Sincronizando…'}
+        {isError ? (error || translate('sync.couldNotSync')) : translate('cloud.syncing')}
       </span>
       {isError && (
         <button
@@ -53,7 +53,7 @@ export function SyncIndicator({ status, error, onReintentar }: {
             fontWeight: 700, fontSize: 'var(--text-sm)', cursor: 'pointer', padding: '0 2px',
           }}
         >
-          Reintentar
+          {translate('action.retry')}
         </button>
       )}
     </div>

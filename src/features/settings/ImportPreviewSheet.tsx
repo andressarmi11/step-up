@@ -21,11 +21,11 @@ export function ImportPreviewSheet({ preview, onConfirm, onCancel }: {
         <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 16px' }} />
         <p style={{ fontWeight: 700, margin: '0 0 6px' }}>{t('import.contains')}</p>
         <ul style={{ margin: '0 0 12px', paddingLeft: 18, color: 'var(--text-muted)', fontSize: 14 }}>
-          <li>{preview.transactions} {t('set.importTransactions')}</li>
-          <li>{preview.categories} {t('import.categories')}</li>
-          <li>{preview.paymentMethods} {t('import.paymentMethods')}</li>
-          <li>{preview.recurringRules} {t('import.recurringRules')}</li>
-          <li>{preview.budgets} {t('set.importBudgets')}</li>
+          <li>{preview.transactions} {t(preview.transactions === 1 ? 'set.importTransactionsOne' : 'set.importTransactions')}</li>
+          <li>{preview.categories} {t(preview.categories === 1 ? 'import.categoriesOne' : 'import.categories')}</li>
+          <li>{preview.paymentMethods} {t(preview.paymentMethods === 1 ? 'import.paymentMethodsOne' : 'import.paymentMethods')}</li>
+          <li>{preview.recurringRules} {t(preview.recurringRules === 1 ? 'import.recurringRulesOne' : 'import.recurringRules')}</li>
+          <li>{preview.budgets} {t(preview.budgets === 1 ? 'set.importBudgetsOne' : 'set.importBudgets')}</li>
         </ul>
         <div style={{ background: 'var(--danger-soft)', border: '1px solid var(--danger)', borderRadius: 'var(--radius-s)', padding: 12, marginBottom: 16 }}>
           <p style={{ margin: 0, fontSize: 13, color: 'var(--danger-text)' }}>

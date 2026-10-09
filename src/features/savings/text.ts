@@ -22,9 +22,10 @@ export function short(n: number): string {
 export function reasonText(t: T, r: Reason): string {
   switch (r.kind) {
     case 'deliveries':
-      return fill(t('save.whyDeliveries'), { n: r.perMonth, amount: money(r.amountPerMonth) });
+      // perMonth rounds to 0 for rare habits: never say "0 times".
+      return fill(t(r.perMonth <= 1 ? 'save.whyDeliveriesOne' : 'save.whyDeliveries'), { n: r.perMonth, amount: money(r.amountPerMonth) });
     case 'rides':
-      return fill(t('save.whyRides'), { n: r.perMonth, amount: money(r.amountPerMonth) });
+      return fill(t(r.perMonth <= 1 ? 'save.whyRidesOne' : 'save.whyRides'), { n: r.perMonth, amount: money(r.amountPerMonth) });
     case 'aboveAverage':
       return fill(t('save.whyAbove'), { month: monthName(r.month), pct: r.pct });
     case 'oneOff':

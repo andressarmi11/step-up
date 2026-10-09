@@ -1,4 +1,4 @@
-import { useT } from '@/i18n/language';
+import { useLanguage } from '@/i18n/language';
 import { useEffect, useMemo, useState } from 'react';
 import { useDialogo } from '@/components/ui/useDialogo';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -46,7 +46,9 @@ export interface EmbeddedMovimientos {
 }
 
 export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimientos } = {}) {
-  const t = useT();
+  const { t, language } = useLanguage();
+  // Lowercase mid-sentence in Spanish only; English month names keep their capital.
+  const monthInSentence = (m: number) => (language === 'es' ? monthName(m).toLowerCase() : monthName(m));
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const [editing, setEditing] = useState<Transaction | null>(null);
@@ -587,7 +589,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                 title={searching ? t('transactions.noResultsTitle') : t('transactions.empty')}
                 body={searching
                   ? `${t('transactions.nothingMatches')} "${query}".`
-                  : `${t('transactions.noTransactionsThisMonth')} ${monthName(shown.m).toLowerCase()} ${shown.y}.`}
+                  : `${t('transactions.noTransactionsThisMonth')} ${monthInSentence(shown.m)} ${shown.y}.`}
               />
             </div>
           ) : (<>
@@ -626,7 +628,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                     <span style={{ flex: 1 }} />
                     <span className="figures" style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                       {isCollapsed
-                        ? fill(t('transactions.collapsedSummary'), { n: group.transactions.length, amount: formatMoney(group.balance.remainder) })
+                        ? fill(t(group.transactions.length === 1 ? 'transactions.collapsedSummaryOne' : 'transactions.collapsedSummary'), { n: group.transactions.length, amount: formatMoney(group.balance.remainder) })
                         : <>{t('transactions.remaining')}{' '}
                             <b style={{ color: group.balance.remainder >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
                               {formatMoney(group.balance.remainder)}
@@ -757,7 +759,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
           title={searching ? t('transactions.noResultsTitle') : t('transactions.empty')}
           body={searching
             ? `${t('transactions.nothingMatches')} "${query}".`
-            : `${t('transactions.noTransactionsThisMonth')} ${monthName(shown.m).toLowerCase()} ${shown.y}.`}
+            : `${t('transactions.noTransactionsThisMonth')} ${monthInSentence(shown.m)} ${shown.y}.`}
         />
       ) : (
         groups.map((group) => {
@@ -795,7 +797,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                     {formatMoney(group.balance.remainder)}
                   </span>
                   <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>
-                    {fill(t('transactions.nTx'), { n: group.transactions.length })}
+                    {fill(t(group.transactions.length === 1 ? 'transactions.nTxOne' : 'transactions.nTx'), { n: group.transactions.length })}
                   </span>
                 </span>
               )}

@@ -2,7 +2,7 @@ import { IconCheck } from '@tabler/icons-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Screen } from '@/components/ui/Screen';
 import { localRepository } from '@/data/local/localRepository';
-import { CURRENCIES as OPTIONS, currencySample } from '@/domain/money/currencies';
+import { CURRENCIES as OPTIONS, currencySample, safeDisplayNames } from '@/domain/money/currencies';
 import { CURRENCIES as ORDER, DEFAULT_QUICK_CURRENCIES, flagOf } from '@/lib/currencies';
 
 // The prototype's order: the three everyone uses first (COP, USD, EUR).
@@ -100,12 +100,4 @@ export function CurrencyScreen() {
       <p style={noteStyle}>{t('set.quickNote')}</p>
     </Screen>
   );
-}
-
-function safeDisplayNames(): Intl.DisplayNames | null {
-  try {
-    return new Intl.DisplayNames(['en'], { type: 'currency' });
-  } catch {
-    return null;
-  }
 }
