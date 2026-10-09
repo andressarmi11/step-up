@@ -6,7 +6,8 @@
 //
 // Que hace (recordatorios v2):
 //   1. Busca reminders con status='scheduled' cuyo remind_at cae en la
-//      ventana (ahora - 24 h, ahora], hasta LIMITS.batchSize por corrida.
+//      ventana (ahora - 24 h, ahora], hasta LIMITS.batchSize por corrida y
+//      LIMITS.perUserPerRun por usuario (funcion due_reminders, 0027).
 //   2. Por tandas de LIMITS.chunkSize los "reclama" con un update
 //      condicional (status 'scheduled' -> 'sent', sent_at = ahora). Solo
 //      envia los que ese update devolvio: dos corridas solapadas nunca
@@ -113,14 +114,11 @@ Deno.serve(async (req) => {
 
   const startedAt = Date.now();
   const { from, to } = dueWindow(new Date(startedAt));
-  const { data: dueReminders, error: remindersError } = await supabase
-    .from('reminders')
-    .select('id')
-    .eq('status', CLAIMABLE_STATUS)
-    .gt('remind_at', from)
-    .lte('remind_at', to)
-    .order('remind_at')
-    .limit(LIMITS.batchSize);
+  // Oldest first, but at most perUserPerRun per user (migration 0027): one
+  // user with thousands of reminders can't fill every run.
+  const { data: dueReminders, error: remindersError } = await supabase.rpc('due_reminders', {
+    p_from: from, p_to: to, p_per_user: LIMITS.perUserPerRun, p_limit: LIMITS.batchSize,
+  });
 
   if (remindersError) {
     return new Response(JSON.stringify({ error: remindersError.message }), { status: 500 });

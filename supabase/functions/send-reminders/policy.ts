@@ -11,6 +11,11 @@
 export const LIMITS = {
   /** Reminders read per run. Whatever is left waits for the next tick (10 min). */
   batchSize: 500,
+  /**
+   * Reminders of one user per run: whoever has more gets them in the next
+   * runs, and nobody else waits behind them.
+   */
+  perUserPerRun: 20,
   /** Ids per claim/update/select: keeps every PostgREST URL short. */
   chunkSize: 100,
   /** Each push request is abandoned after this long. */

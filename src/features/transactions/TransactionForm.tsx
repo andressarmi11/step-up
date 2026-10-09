@@ -20,6 +20,7 @@ import type { Category, PaymentMethod, Transaction, TransactionType } from '@/do
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { shortDay } from '@/lib/formatShortDate';
 import { db } from '@/data/db';
+import { canDeleteHere, useActiveSharedGroups } from './sharedDeletable';
 import { inferFromConcept, topRecents, normalize, type ConceptIndexEntry } from '@/domain/inference/conceptInference';
 import { categoryColor } from '@/domain/seed/categoryColor';
 import { haptic } from '@/lib/haptic';
@@ -578,12 +579,19 @@ export function TransactionForm({
     const row = await db.shared.get('snapshot');
     return row?.data.groups.find((g) => g.id === existing.sharedGroupId)?.name ?? '';
   }, [existing?.sharedGroupId]);
+  const activeShared = useActiveSharedGroups();
+  // Left that account: the row is only the user's now, deleted here.
+  const ownShared = !!existing?.sharedKind && canDeleteHere(existing, activeShared);
   const sharedLine = existing?.sharedKind && (
     <p data-testid="tx-shared-note" style={{ margin: '14px 0 0', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.45 }}>
-      {fill(t('shared.fromShared'), { group: sharedGroupName ?? '' })}{' '}
-      <Link to={`/compartidas/${existing.sharedGroupId}`} onClick={onCancel} style={{ color: 'var(--q10-text)', fontWeight: 600 }}>
-        {t('shared.openAccount')}
-      </Link>
+      {ownShared ? t('shared.fromLeftAccount') : (
+        <>
+          {fill(t('shared.fromShared'), { group: sharedGroupName ?? '' })}{' '}
+          <Link to={`/compartidas/${existing.sharedGroupId}`} onClick={onCancel} style={{ color: 'var(--q10-text)', fontWeight: 600 }}>
+            {t('shared.openAccount')}
+          </Link>
+        </>
+      )}
     </p>
   );
 
@@ -597,10 +605,11 @@ export function TransactionForm({
 
   const originLine = <>{sourceLine}{sharedLine}</>;
 
-  // A shared account's rows are deleted (or copied) from the account, not here.
-  const editActions = existing && !existing.sharedKind && (
+  // A shared account's rows are deleted (or copied) from the account, not
+  // here; once the user left it, they can delete theirs (never copy it).
+  const editActions = existing && (!existing.sharedKind || ownShared) && (
     <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-      {onDuplicate && (
+      {onDuplicate && !existing.sharedKind && (
         <button type="button" onClick={onDuplicate} style={secondaryButtonStyle}>{t('action.duplicate')}</button>
       )}
       {onDelete && (

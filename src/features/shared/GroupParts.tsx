@@ -93,6 +93,9 @@ function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense;
   const { busy, run } = useSharedAction();
   const label = e.splitMode === 'equal' ? t('shared.splitEqual') : e.splitMode === 'pct' ? t('shared.splitPct') : t('shared.splitExact');
   const rule = e.recurringId ? group.recurring.find((r) => r.id === e.recurringId) : undefined;
+  // Someone in it left (after settling up): it stays as the account's history.
+  const kept = [e.paidBy, ...e.splits.map((s) => s.memberId)]
+    .some((id) => group.members.find((m) => m.id === id)?.status === 'left');
   const remove = () => {
     if (!window.confirm(fill(t('shared.deleteConfirm'), { concept: e.concept }))) return;
     void run(() => deleteExpense(e.id)).then((r) => { if (r !== null) showToast(t('shared.expenseDeleted')); });
@@ -130,7 +133,9 @@ function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense;
       )}
       <div style={desk ? { marginLeft: 'auto', display: 'flex', gap: 14 } : { marginTop: 4, display: 'flex', gap: 14 }}>
         {rule && <TextButton onClick={() => { if (!busy) stop(); }}>{t('shared.stopRepeat')}</TextButton>}
-        <TextButton tone="danger" onClick={() => { if (!busy) remove(); }}>{t('shared.deleteExpense')}</TextButton>
+        {kept
+          ? <span data-testid="shared-expense-kept" style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('shared.expenseKept')}</span>
+          : <TextButton tone="danger" onClick={() => { if (!busy) remove(); }}>{t('shared.deleteExpense')}</TextButton>}
       </div>
     </div>
   );

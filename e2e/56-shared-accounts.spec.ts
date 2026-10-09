@@ -395,3 +395,26 @@ test('phone: an expense in dollars, in my own category, every month', async ({ p
   await expect(list).toContainText('Netflix');
   expect(shared.calls).toContain('shared_materialize');
 });
+
+test('an expense with someone who left stays in the history: no delete', async ({ page, context }) => {
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  await signIn(page, true);
+  shared.call('shared_create_group', { p_name: 'Viaje', p_type: 'viaje', p_currency: 'COP', p_display_name: 'Andrés' });
+  const g = shared.groups[0]!;
+  const me = g.members[0]!.id;
+  g.members.push({ id: 'm-leo', user_id: 'user-leo', email: null, display_name: 'Leo', role: 'member', status: 'left' });
+  const date = new Date().toISOString().slice(0, 10);
+  // Leo left after paying his part: both expenses stay as the account's history.
+  g.expenses.push({
+    id: 'e-hotel', concept: 'Hotel', category_key: 'hogar', amount: 100_000, currency: 'COP', paid_by: me,
+    split_mode: 'equal', date, created_at: new Date().toISOString(),
+    splits: [{ member_id: me, amount: 50_000 }, { member_id: 'm-leo', amount: 50_000 }],
+  });
+  g.settlements.push({ id: 's-1', from: 'm-leo', to: me, amount: 50_000, currency: 'COP', method: 'cash', date, created_at: new Date().toISOString() });
+
+  await page.goto(`compartidas/${g.id}`);
+  await page.getByRole('button', { name: /Hotel/ }).click();
+  await expect(page.getByTestId('shared-expense-kept')).toHaveText('Alguien de este gasto ya salió de la cuenta: se queda en el historial.');
+  await expect(page.getByRole('button', { name: 'Eliminar gasto' })).toHaveCount(0);
+});

@@ -27,6 +27,7 @@ import { interpretText } from '@/domain/nlp/interpret';
 import type { Transaction } from '@/domain/types';
 import { groupByPeriod } from './groupByPeriod';
 import { applyFilters, type StatusFilter, type TypeFilter } from './filters';
+import { canDeleteHere, useActiveSharedGroups } from './sharedDeletable';
 import { TABLE_COLUMNS, TransactionRow, TransactionTableRow } from './TransactionRow';
 import { useInboxContext } from '@/features/inbox/InboxProvider';
 import { TransactionForm, type Prefill } from './TransactionForm';
@@ -266,8 +267,13 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     [selection, visibleRows],
   );
   // A shared account's rows come back from the account: they're deleted
-  // there, not here. The confirmation only counts what will really go.
-  const deletable = useMemo(() => selectedIds.filter((tx) => !tx.sharedKind), [selectedIds]);
+  // there, not here (unless the user already left it). The confirmation
+  // only counts what will really go.
+  const activeShared = useActiveSharedGroups();
+  const deletable = useMemo(
+    () => selectedIds.filter((tx) => canDeleteHere(tx, activeShared)),
+    [selectedIds, activeShared],
+  );
   const sharedSelected = selectedIds.length - deletable.length;
 
   async function markSelectedPaid() {
