@@ -36,6 +36,13 @@
   `.claude/skills/`); `docs/SKILLS.md` says what each is for. Start with
   `using-agent-skills`.
 
+## Consejo de sabios and agents
+
+- Step Up has its own council in `docs/consejo/` (31 experts, `_CONTEXT.md`,
+  `_RULES.md`) and its own `friday-*` agents in `.claude/agents/`, which
+  override the global ones here. They never read or write any other vault or
+  project; audits go to `docs/consejo/audits/<date>/`.
+
 ## Knowledge graph (graphify)
 
 - `graphify-out/` holds the code graph (`graph.json`, `graph.html`,

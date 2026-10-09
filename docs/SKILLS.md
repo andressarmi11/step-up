@@ -31,3 +31,18 @@ carga solo. Empieza por `using-agent-skills`, que elige cuál aplica.
 | documentation-and-adrs | Documentar decisiones de arquitectura (ADR). |
 | context-engineering | Preparar el contexto y las reglas del agente. |
 | shipping-and-launch | Checklist antes de salir a producción. |
+
+## Agentes de Step Up (`.claude/agents/`)
+
+Reemplazan aquí a los `friday-*` globales, con el mismo nombre, y solo leen y
+escriben dentro de este repo.
+
+| Agente | Para qué sirve |
+|---|---|
+| friday-mesa-sabios | Auditoría de la app con el consejo de `docs/consejo/` (risk-analyst al final). |
+| friday-junta-inicial | Discovery de una idea nueva: 3 opciones Go / Pivot / Archivar. |
+| friday-frontend | Programar UI (React/Flutter) con a11y, estados y tests. |
+| friday-backend | Supabase (SQL, RLS, Edge Functions) y sincronización, con tests. |
+| friday-commit-helper | Proponer el mensaje de commit al estilo de Step Up y commitear con OK. |
+| friday-session-snapshot | Dejar un log corto de la sesión en `docs/consejo/sessions/`. |
+| friday-vault-curator | Ordenar la documentación: links rotos, duplicados, `_CONTEXT.md` corto. |
