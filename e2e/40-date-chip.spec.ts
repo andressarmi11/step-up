@@ -12,6 +12,10 @@ test.use({ viewport: { width: 390, height: 844 } });
  * one counts as already paid.
  */
 test('picking tomorrow leaves the expense pending; yesterday marks it paid', async ({ page }) => {
+  // Mid-period: on the eve of a pay day (the 9th or the 24th) "tomorrow"
+  // falls in the next period, which Movimientos doesn't open on.
+  const now = new Date();
+  await page.clock.setFixedTime(new Date(now.getFullYear(), now.getMonth(), 15, 12));
   await page.goto('movimientos?nuevo=1');
   const dialog = page.getByRole('dialog', { name: 'Agregar movimiento' });
   await dialog.getByPlaceholder('¿En qué fue? ej. Almuerzo').fill('Cena del viernes');

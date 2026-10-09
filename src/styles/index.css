@@ -217,27 +217,27 @@ body:has([role="dialog"]) .fab-add {
    phone and tablet never see them. The rows follow the width the content
    really has, not the window's: the same rules hold from a 1100px laptop
    with the sidebar to a wide monitor. */
-.ad-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
-.ad-root { container: analytics / inline-size; padding-bottom: 32px; }
-.ad-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-bottom: 20px; }
-.ad-row > section, .ad-side > section, .ad-cat > section { margin-bottom: 0 !important; }
-.ad-row1 > * { min-width: 0; }
-.ad-row3 { align-items: start; }
-.ad-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
-.ad-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.ad-budget-stats { display: inline-flex; align-items: center; flex-wrap: wrap; column-gap: 22px; row-gap: 4px; }
-.ad-budget-stats b { color: var(--text); font-weight: 700; }
-.ad-cat { container: adcat / inline-size; min-width: 0; }
-.ad-cat-list { display: grid; grid-template-columns: minmax(0, 1fr); }
-.ad-cat-col + .ad-cat-col > button:first-child { border-top: 1px solid var(--line) !important; }
+.insights-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.insights-root { container: analytics / inline-size; padding-bottom: 32px; }
+.insights-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-bottom: 20px; }
+.insights-row > section, .insights-side > section, .insights-cat > section { margin-bottom: 0 !important; }
+.insights-row1 > * { min-width: 0; }
+.insights-row3 { align-items: start; }
+.insights-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+.insights-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.insights-budget-stats { display: inline-flex; align-items: center; flex-wrap: wrap; column-gap: 22px; row-gap: 4px; }
+.insights-budget-stats b { color: var(--text); font-weight: 700; }
+.insights-cat { container: insightscat / inline-size; min-width: 0; }
+.insights-cat-list { display: grid; grid-template-columns: minmax(0, 1fr); }
+.insights-cat-col + .insights-cat-col > button:first-child { border-top: 1px solid var(--line) !important; }
 @container analytics (min-width: 760px) {
-  .ad-row1 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+  .insights-row1 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 }
 @container analytics (min-width: 940px) {
-  .ad-row3.ad-split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-  .ad-row3.ad-split .ad-side { grid-template-columns: minmax(0, 1fr); }
+  .insights-row3.insights-split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .insights-row3.insights-split .insights-side { grid-template-columns: minmax(0, 1fr); }
 }
-@container adcat (min-width: 600px) {
-  .ad-cat-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
-  .ad-cat-col + .ad-cat-col > button:first-child { border-top: none !important; }
+@container insightscat (min-width: 600px) {
+  .insights-cat-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .insights-cat-col + .insights-cat-col > button:first-child { border-top: none !important; }
 }
