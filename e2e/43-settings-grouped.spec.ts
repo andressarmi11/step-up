@@ -157,6 +157,34 @@ test('new category sheet: preview, kind, colour and icon', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Mascotas E2E/ })).toBeVisible();
 });
 
+test('category colour intensity: a 5-step bar under the colours, saved and painted everywhere', async ({ page }) => {
+  await page.goto('ajustes/categorias');
+  const row = page.getByRole('button', { name: /^Hogar/ });
+  const avatar = row.locator('span[aria-hidden]').first();
+  const before = await avatar.evaluate((el) => getComputedStyle(el).color);
+
+  await row.click();
+  let sheet = page.getByRole('dialog', { name: 'Editar categoría' });
+  const bar = sheet.getByRole('slider', { name: 'Intensidad' });
+  // The middle step is the palette as it always looked.
+  await expect(bar).toHaveValue('0');
+  await expect(bar).toHaveAttribute('aria-valuetext', 'Normal');
+  await bar.focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect(bar).toHaveValue('-2');
+  await expect(bar).toHaveAttribute('aria-valuetext', 'Suave');
+  await sheet.getByRole('button', { name: 'Guardar' }).click();
+  await expect(sheet).toBeHidden();
+
+  // Softer in the list too.
+  await expect.poll(() => avatar.evaluate((el) => getComputedStyle(el).color)).not.toBe(before);
+
+  await row.click();
+  sheet = page.getByRole('dialog', { name: 'Editar categoría' });
+  await expect(sheet.getByRole('slider', { name: 'Intensidad' })).toHaveValue('-2');
+});
+
 test('new payment method: card steppers, the amber cycle line and "use as default"', async ({ page }) => {
   await page.goto('ajustes/metodos');
   await page.getByRole('button', { name: '+ Nuevo método de pago' }).click();

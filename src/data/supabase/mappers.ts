@@ -7,6 +7,7 @@ import { cleanInterval, cleanMonths } from '@/domain/recurring/expansion';
 import type {
   Budget, Category, ForeignAmount, PaymentMethod, RecurringRule, Reminder, ReminderRule, Settings, Transaction,
 } from '@/domain/types';
+import { clampIntensity } from '@/domain/seed/categoryColor';
 
 /**
  * Foreign-currency columns (migration 0013). All three or none: a row with
@@ -95,10 +96,13 @@ export function settingsToRow(userId: string, s: Settings): SettingsRow {
 export interface CategoryRow {
   id: string; user_id: string; name: string; icon: string; color: string;
   kind: string; is_archived: boolean; sort_order: number; updated_at: string;
+  /** Migration 0025; missing on rows read before it. */
+  color_intensity?: number | null;
 }
 export function categoryFromRow(row: CategoryRow): Category {
   return {
     id: row.id, name: row.name, icon: row.icon, color: row.color,
+    colorIntensity: clampIntensity(row.color_intensity),
     kind: row.kind as Category['kind'], isArchived: row.is_archived, sortOrder: row.sort_order,
     updatedAt: row.updated_at,
   };
@@ -106,6 +110,7 @@ export function categoryFromRow(row: CategoryRow): Category {
 export function categoryToRow(userId: string, c: Category): CategoryRow {
   return {
     id: c.id, user_id: userId, name: c.name, icon: c.icon, color: c.color,
+    color_intensity: clampIntensity(c.colorIntensity),
     kind: c.kind, is_archived: c.isArchived, sort_order: c.sortOrder,
     // Explicit: if it's not sent, Postgres's now() default overwrites the
     // date and the remote row always looks newer than the local one.

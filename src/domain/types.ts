@@ -95,6 +95,11 @@ export interface Category {
   name: string;
   icon: string;
   color: string;
+  /**
+   * How strongly the colour is painted, -2 (soft) … 2 (strong); 0 or
+   * missing = as the palette is. See categoryColor.
+   */
+  colorIntensity?: number;
   kind: 'expense' | 'income' | 'both';
   isArchived: boolean;
   sortOrder: number;

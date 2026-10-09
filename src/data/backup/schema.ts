@@ -71,6 +71,7 @@ export const CategorySchema = z.object({
   name: z.string().min(1),
   icon: z.string().min(1),
   color: z.string().min(1),
+  colorIntensity: z.number().int().min(-2).max(2).optional(),
   kind: z.enum(['expense', 'income', 'both']),
   updatedAt: z.string().default(''),
   isArchived: z.boolean(),

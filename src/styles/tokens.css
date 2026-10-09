@@ -135,6 +135,9 @@
   --cat-servicios: #8B5FC9;
   --cat-deudas: #A355B4;
   --cat-ahorro: #B54D98;
+  /* Intensidad (categoryColor): cuanto cambia la luminosidad por paso hacia "Intenso". */
+  --cat-boost-l: -0.06;
+  --cat-boost-c: 0.06;
 
   /* ────────────── Tipografía ────────────── */
   /* Instrument Sans: index.html ya la descargaba y nadie la usaba, asi que
@@ -317,6 +320,10 @@
     --cat-servicios: #C09BFC;
     --cat-deudas: #D892E8;
     --cat-ahorro: #EB8CCD;
+    /* En oscuro, "Intenso" solo sube el croma (oscurecer quitaria contraste);
+       en claro sube poco, porque esos tonos ya estan al borde del gamut. */
+    --cat-boost-l: 0;
+    --cat-boost-c: 0.2;
 
     --on-accent: var(--paper);
     --brand-tile: #2F4FE0;
@@ -398,6 +405,10 @@
   --cat-servicios: #C09BFC;
   --cat-deudas: #D892E8;
   --cat-ahorro: #EB8CCD;
+  /* En oscuro, "Intenso" solo sube el croma (oscurecer quitaria contraste);
+       en claro sube poco, porque esos tonos ya estan al borde del gamut. */
+  --cat-boost-l: 0;
+  --cat-boost-c: 0.2;
 
   --on-accent: var(--paper);
   --brand-tile: #2F4FE0;

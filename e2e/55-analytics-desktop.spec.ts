@@ -104,6 +104,15 @@ test('desktop: the rows of prototype 4a, with the organise icon in the header', 
     const cb = await box(c);
     expect(cb.x + cb.width).toBeLessThanOrEqual(bu.x + bu.width);
   }
+  // The same columns as Ajustes › Presupuestos: fixed width, not stretched
+  // across the card, and taller for a bigger budget.
+  const hogar = await box(columns.filter({ hasText: 'Hogar' }));
+  const transporte = await box(columns.filter({ hasText: 'Transporte' }));
+  expect(hogar.width).toBeLessThan(140);
+  expect(hogar.height).toBeGreaterThan(transporte.height);
+  // Over the limit it says by how much, not only in red.
+  await expect(page.getByTestId('budget-over-by')).toHaveCount(1);
+  await expect(columns.filter({ hasText: 'Alimentación' }).getByTestId('budget-over-by')).toHaveText('+100K de más');
 
   // Row 3: categories in 2 columns; fixed/variable and methods stacked to the right.
   const cats = page.getByTestId('category-columns');
