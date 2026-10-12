@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.20.2] — 2026-10-12
+
+### Arreglado
+- Step up AI en el iPhone: el teclado de iOS y su barra ✓ son translúcidos y seguían dejando ver las gráficas de Análisis. Ahora un fondo cubre toda la pantalla detrás del chat.
+
 ## [1.20.1] — 2026-10-12
 
 ### Arreglado

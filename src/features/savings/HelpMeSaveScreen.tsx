@@ -983,16 +983,23 @@ export function DeleteConfirm({ onCancel, onConfirm }: { onCancel: () => void; o
   );
 }
 
-/** The phone chat screen: it fills what's visible, so with the keyboard open nothing behind it shows. */
+/**
+ * The phone chat screen: it fills what's visible, so with the keyboard open the
+ * input sits right above it. iOS draws the keyboard and its ✓ bar see-through,
+ * so a backdrop covers the whole screen and beyond, and nothing behind shows.
+ */
 function ViewportOverlay({ label, children }: { label: string; children: ReactNode }) {
   const box = useVisualViewport();
   return (
-    <div role="region" aria-label={label} style={{
-      position: 'fixed', left: 0, right: 0, zIndex: 45, background: 'var(--paper)', display: 'flex', flexDirection: 'column',
-      ...(box ? { top: box.top, height: box.height } : { top: 0, bottom: 0 }),
-      padding: `calc(var(--safe-top) + 12px) 20px ${box?.keyboard ? '8px' : 'calc(var(--safe-bottom) + 14px)'}`,
-    }}>
-      {children}
-    </div>
+    <>
+      <div aria-hidden data-testid="ai-backdrop" style={{ position: 'fixed', left: 0, right: 0, top: '-100vh', bottom: '-100vh', zIndex: 45, background: 'var(--paper)' }} />
+      <div role="region" aria-label={label} style={{
+        position: 'fixed', left: 0, right: 0, zIndex: 45, background: 'var(--paper)', display: 'flex', flexDirection: 'column',
+        ...(box ? { top: box.top, height: box.height } : { top: 0, bottom: 0 }),
+        padding: `calc(var(--safe-top) + 12px) 20px ${box?.keyboard ? '8px' : 'calc(var(--safe-bottom) + 14px)'}`,
+      }}>
+        {children}
+      </div>
+    </>
   );
 }

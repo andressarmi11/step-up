@@ -570,9 +570,9 @@
     "semantic_hash": "138dbec77dc9207816dd051cebf11efc"
   },
   "package.json": {
-    "mtime": 1791847314.6719093,
-    "seen": 1791847534.4140377,
-    "ast_hash": "21694ee1cf67c6c51edb0de2f7bc0aa1",
+    "mtime": 1791848532.0671463,
+    "seen": 1791848820.673712,
+    "ast_hash": "d770b9ed17ec8abfc023fded3ae86c57",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -2004,9 +2004,9 @@
     "semantic_hash": "37a0df262f647f6386bda0a5daff9cc0"
   },
   "src/features/savings/HelpMeSaveScreen.tsx": {
-    "mtime": 1791847220.9365714,
-    "seen": 1791847534.414691,
-    "ast_hash": "908365303e4c95537240aafe7ce4cc31",
+    "mtime": 1791848531.93515,
+    "seen": 1791848820.6741562,
+    "ast_hash": "58acb46f88613da8c43d3ea9f1f75208",
     "semantic_hash": ""
   },
   "src/features/savings/PlanCard.tsx": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1791847334.2884815,
-    "seen": 1791847534.4148812,
-    "ast_hash": "5c7632d52e2183524dd35ef99a4f6444",
+    "mtime": 1791848532.0960093,
+    "seen": 1791848820.674304,
+    "ast_hash": "b6573916befe44cacc7c1bb6a163e04e",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -3108,9 +3108,9 @@
     "semantic_hash": ""
   },
   "e2e/45-savings-chat.spec.ts": {
-    "mtime": 1791847250.8910406,
-    "seen": 1791847534.413924,
-    "ast_hash": "454b1f398a33501a4c01b4ac27c5a6b4",
+    "mtime": 1791848517.012228,
+    "seen": 1791848820.6736155,
+    "ast_hash": "7c8f84970eabf5d911a639f66d449cc1",
     "semantic_hash": ""
   },
   "e2e/46-savings-chat-desktop.spec.ts": {
@@ -3192,14 +3192,14 @@
     "semantic_hash": ""
   },
   "src/app/useVisualViewport.test.ts": {
-    "mtime": 1791847234.9204702,
-    "seen": 1791847534.4140754,
+    "mtime": 1791848508.4957385,
+    "seen": 1791848820.673741,
     "ast_hash": "0f0039d3e397bf2849d21ddea1592c87",
     "semantic_hash": ""
   },
   "src/app/useVisualViewport.ts": {
-    "mtime": 1791847234.916041,
-    "seen": 1791847534.414077,
+    "mtime": 1791848508.4957385,
+    "seen": 1791848820.6737428,
     "ast_hash": "c893d802997d790b2f35ea4af43d464b",
     "semantic_hash": ""
   }
