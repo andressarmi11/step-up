@@ -124,6 +124,35 @@ test.describe('phone', () => {
     await expect(await send('¿Cuánto puedo ahorrar en 6 meses?')).toHaveText(/^En 6 meses puedes juntar/);
   });
 
+  test('with the keyboard open the chat fills what is visible, so the page behind does not show', async ({ page }) => {
+    // A stand-in for iOS's visual viewport, which shrinks and scrolls when the keyboard opens.
+    await page.addInitScript(() => {
+      const vv = Object.assign(new EventTarget(), { offsetTop: 0, height: 844, width: 390 });
+      Object.defineProperty(window, 'visualViewport', { value: vv });
+    });
+    await page.goto('analisis');
+    await seedThreeMonths(page);
+    await page.goto('analisis/ahorrar?ai=1');
+    const chat = page.getByRole('region', { name: 'Step up AI' });
+    await expect(chat.getByRole('textbox', { name: 'Escribe tu pregunta…' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('hidden');
+
+    await page.evaluate(() => {
+      const vv = window.visualViewport as unknown as { offsetTop: number; height: number } & EventTarget;
+      vv.offsetTop = 120;
+      vv.height = 480;
+      vv.dispatchEvent(new Event('resize'));
+    });
+    await expect.poll(async () => (await chat.boundingBox())?.y).toBe(120);
+    expect((await chat.boundingBox())?.height).toBe(480);
+    const input = await chat.getByRole('textbox', { name: 'Escribe tu pregunta…' }).boundingBox();
+    expect(input!.y + input!.height).toBeLessThanOrEqual(600);
+
+    await chat.getByRole('button', { name: /Plan/ }).first().click();
+    await expect(page.getByRole('region', { name: 'Ayúdame a ahorrar' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
+  });
+
   test.describe('touch', () => {
     test.use({ hasTouch: true });
     test('pull to refresh reloads the page, but not when scrolling the plan or the chat', async ({ page, browserName }) => {

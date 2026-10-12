@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useBreakpoint } from '@/app/useBreakpoint';
+import { useVisualViewport } from '@/app/useVisualViewport';
 import { CategoryAvatar, CategoryIcon } from '@/components/ui/CategoryIcon';
 import { showToast } from '@/components/ui/Toast';
 import { useDialogo } from '@/components/ui/useDialogo';
@@ -167,10 +168,7 @@ export function HelpMeSaveScreen() {
 
   if (step === 'assistant') {
     return (
-      <div role="region" aria-label={t('ai.name')} style={{
-        position: 'fixed', inset: 0, zIndex: 45, background: 'var(--paper)', display: 'flex', flexDirection: 'column',
-        padding: 'calc(var(--safe-top) + 12px) 20px calc(var(--safe-bottom) + 14px)',
-      }}>
+      <ViewportOverlay label={t('ai.name')}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 44, flex: 'none' }}>
           <button type="button" onClick={() => go('main')} style={linkButton}>
             <span aria-hidden style={{ fontSize: 24, lineHeight: 1 }}>‹</span>{t('ai.back')}
@@ -179,7 +177,7 @@ export function HelpMeSaveScreen() {
         </div>
         <div style={{ flex: 'none', padding: '6px 0 4px' }}><AssistantHeader /></div>
         <AssistantChat a={a} desktop={false} onUsePlan={usePlan} />
-      </div>
+      </ViewportOverlay>
     );
   }
 
@@ -981,6 +979,20 @@ export function DeleteConfirm({ onCancel, onConfirm }: { onCancel: () => void; o
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** The phone chat screen: it fills what's visible, so with the keyboard open nothing behind it shows. */
+function ViewportOverlay({ label, children }: { label: string; children: ReactNode }) {
+  const box = useVisualViewport();
+  return (
+    <div role="region" aria-label={label} style={{
+      position: 'fixed', left: 0, right: 0, zIndex: 45, background: 'var(--paper)', display: 'flex', flexDirection: 'column',
+      ...(box ? { top: box.top, height: box.height } : { top: 0, bottom: 0 }),
+      padding: `calc(var(--safe-top) + 12px) 20px ${box?.keyboard ? '8px' : 'calc(var(--safe-bottom) + 14px)'}`,
+    }}>
+      {children}
     </div>
   );
 }
