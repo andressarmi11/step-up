@@ -59,6 +59,8 @@ test.describe('phone', () => {
     await page.goto('analisis/ahorrar?ai=1');
     const chat = page.getByRole('region', { name: 'Step up AI' });
     const input = chat.getByRole('textbox', { name: 'Escribe tu pregunta…' });
+    // The chips turn on once the user's data is loaded; until then a send waits.
+    await expect(chat.getByRole('button', { name: '¿Dónde puedo ahorrar más?' })).toBeEnabled();
 
     await input.fill('¿Qué clima hace hoy en Bogotá?');
     await input.press('Enter');

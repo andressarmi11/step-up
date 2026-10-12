@@ -17,6 +17,10 @@ when released, moves to its version with the date.
 - "Dónde recortar": cada categoría muestra un dato clave, tres consejos y un botón para preguntarle a Step up AI.
 - Ajustes → Tus datos: explicación de privacidad e interruptor para apagar Step up AI.
 
+### Arreglado
+- Ayúdame a ahorrar ya no se reinicia cuando Análisis termina de cargar tus datos: lo que escribiste en el chat no se pierde.
+- Pruebas e2e 18 (tarjeta de crédito) y 22 (quincena en Análisis) fijan su fecha y ya no fallan según el día del mes.
+
 ## [1.18.1] — 2026-10-09
 
 ### Arreglado

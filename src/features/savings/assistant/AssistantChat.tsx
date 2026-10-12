@@ -64,7 +64,7 @@ export function AssistantChat({ a, desktop, onUsePlan }: { a: AssistantState; de
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
-    if (!input.trim() || a.busy) return;
+    if (!input.trim() || a.busy || !a.ready) return;
     void a.send(input);
     setInput('');
   };
@@ -116,7 +116,7 @@ export function AssistantChat({ a, desktop, onUsePlan }: { a: AssistantState; de
               background: 'var(--surface)', color: 'var(--text)', fontSize: 15, padding: '0 18px', outline: 'none',
             }}
           />
-          <button type="submit" aria-label={t('ai.send')} disabled={!input.trim() || a.busy} style={{
+          <button type="submit" aria-label={t('ai.send')} disabled={!input.trim() || a.busy || !a.ready} style={{
             width: desktop ? 46 : 48, height: desktop ? 46 : 48, borderRadius: 24, border: 'none', flex: 'none', cursor: 'pointer',
             background: input.trim() ? 'var(--q10)' : 'var(--surface-sunken)', color: input.trim() ? 'var(--paper)' : 'var(--text-faint)',
             display: 'grid', placeItems: 'center',

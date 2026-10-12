@@ -49,6 +49,10 @@ async function conSueldo(page: Page) {
 }
 
 test('a card expense is not deducted from the month it was bought in', async ({ page }) => {
+  // A fixed day whose card payment (cutoff 15 Nov, paid 2 Dec) falls after
+  // this pay month (10 Oct–9 Nov): bought on the 12th it'd be paid on 2 Nov,
+  // inside the same month, and rightly deducted.
+  await page.clock.setFixedTime(new Date('2026-10-20T12:00:00'));
   await conSueldo(page);
   await page.goto('');
   const antes = await teQueda(page);

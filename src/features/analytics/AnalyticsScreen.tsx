@@ -185,7 +185,8 @@ export function AnalyticsScreen() {
     return (
       <Screen title={t('analytics.title')} subtitle={t('analytics.subtitle')}>
         <EmptyState title={t('analytics.noDataTitle')} body={t('analytics.noDataBody')} />
-        {planRoute && <HelpMeSaveScreen />}
+        {/* Same key in both branches: the plan (and the chat's draft) survive the data loading in. */}
+        {planRoute && <HelpMeSaveScreen key="help-me-save" />}
       </Screen>
     );
   }
@@ -439,7 +440,7 @@ export function AnalyticsScreen() {
         </div>
       </div>
 
-      {planRoute && <HelpMeSaveScreen />}
+      {planRoute && <HelpMeSaveScreen key="help-me-save" />}
 
       <ChartManager layout={layout} titles={chartTitles} onChange={apply} />
 
