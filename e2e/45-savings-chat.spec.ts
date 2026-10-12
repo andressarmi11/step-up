@@ -1,0 +1,96 @@
+import { test, expect } from './fixtures';
+import { seedThreeMonths } from './savingsSeed';
+
+/**
+ * Step up AI on the phone (AHORRO-AI.md): the "Asistente" step inside
+ * "Ayúdame a ahorrar". It only greets on open, answers with the user's own
+ * data by rules on the device, draws the three plan cards, and "Usar este
+ * plan" only loads the plan: the user still creates it.
+ */
+test.describe('phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('greets, builds a 3M-in-6-months plan with three cards, and "Usar este plan" only preloads it', async ({ page }) => {
+    const now = new Date();
+    await page.clock.setFixedTime(new Date(now.getFullYear(), now.getMonth(), 20, 12));
+    await page.goto('analisis');
+    await seedThreeMonths(page);
+    await page.goto('analisis/ahorrar');
+    const plan = page.getByRole('region', { name: 'Ayúdame a ahorrar' });
+    await plan.getByRole('button', { name: /Pregúntale a Step up AI/ }).click();
+
+    const chat = page.getByRole('region', { name: 'Step up AI' });
+    await expect(chat.getByText('Asistente')).toBeVisible();
+    await expect(chat.getByTestId('ai-welcome')).toHaveText(/^Hola Tester, soy Step up AI\. Pregúntame lo que quieras/);
+    // Only the greeting: no data until the user asks.
+    await expect(chat.getByTestId('ai-reply')).toHaveCount(0);
+
+    await chat.getByRole('group', { name: 'Preguntas sugeridas' }).getByRole('button', { name: 'Quiero ahorrar 3M en 6 meses' }).click();
+    await expect(chat.getByTestId('ai-user')).toHaveText('Quiero ahorrar 3M en 6 meses');
+    await expect(chat.getByTestId('ai-reply')).toHaveCount(1);
+    await expect(chat.getByTestId('ai-reply')).toContainText(/necesitas \$\s500\.000 al mes/);
+    const cards = chat.getByRole('group', { name: 'Opciones de plan' });
+    for (const name of ['Suave', 'Equilibrado', 'Intenso']) await expect(cards.getByRole('region', { name })).toBeVisible();
+    await expect(cards.getByText('Recomendado')).toHaveCount(1);
+    // Fixed and "No tocar" are never in a card.
+    await expect(cards.getByText(/Hogar|Salud/)).toHaveCount(0);
+
+    // Nothing is created from the chat: it loads the plan and goes back to it.
+    const recommended = cards.getByRole('region').filter({ hasText: 'Recomendado' });
+    await recommended.getByRole('button', { name: 'Usar este plan' }).click();
+    await expect(plan.getByText('1 · Tu plan')).toBeVisible();
+    await expect(plan.getByText('Para tu meta puedes apartar')).toBeVisible();
+    await page.goto('ajustes/presupuestos');
+    await expect(page.getByRole('button', { name: /Armar con Ayúdame a ahorrar/ })).toBeVisible();
+
+    // The conversation stays; the plan is created only from the plan screen.
+    await page.goto('analisis/ahorrar?ai=1');
+    await expect(chat.getByTestId('ai-user')).toHaveText('Quiero ahorrar 3M en 6 meses');
+    await chat.getByRole('group', { name: 'Opciones de plan' }).getByRole('region').filter({ hasText: 'Recomendado' })
+      .getByRole('button', { name: 'Usar este plan' }).click();
+    await plan.getByRole('button', { name: 'Crear presupuesto con este plan' }).click();
+    await expect(plan.getByRole('heading', { name: 'Listo, tu presupuesto está armado' })).toBeVisible();
+    await expect(plan.getByText(/Meta: tu meta · \$\s3\.000\.000 · hasta/)).toBeVisible();
+  });
+
+  test('answers money questions with real data, turns down other topics, and works offline', async ({ page, context }) => {
+    await page.goto('analisis');
+    await seedThreeMonths(page);
+    await page.goto('analisis/ahorrar?ai=1');
+    const chat = page.getByRole('region', { name: 'Step up AI' });
+    const input = chat.getByRole('textbox', { name: 'Escribe tu pregunta…' });
+
+    await input.fill('¿Qué clima hace hoy en Bogotá?');
+    await input.press('Enter');
+    await expect(chat.getByTestId('ai-reply').last()).toHaveText(/^Solo puedo ayudarte con tus finanzas en Step up/);
+
+    await input.fill('¿Debería invertir en bitcoin?');
+    await input.press('Enter');
+    await expect(chat.getByTestId('ai-reply').last()).toHaveText(/de inversiones no te puedo aconsejar/);
+
+    // No network involved: the answers come from the device.
+    await context.setOffline(true);
+    await chat.getByRole('button', { name: '¿Dónde puedo ahorrar más?' }).click();
+    await expect(chat.getByTestId('ai-reply').last()).toContainText(/lo más sensato es recortar .*Alimentación/);
+    await expect(chat.getByTestId('ai-reply').last()).toContainText('No toco Hogar');
+    await context.setOffline(false);
+  });
+
+  test('"Dónde recortar" rows open with the key fact, tips and a question for the AI', async ({ page }) => {
+    await page.goto('analisis');
+    await seedThreeMonths(page);
+    await page.goto('analisis/ahorrar');
+    const plan = page.getByRole('region', { name: 'Ayúdame a ahorrar' });
+    await plan.getByTestId('cut-cat-alimentacion').click();
+    await expect(plan.getByTestId('cut-fact')).toHaveText(/domicilios al mes/);
+    await expect(plan.getByText('Qué puedes hacer')).toBeVisible();
+    await expect(plan.getByText('Fija un máximo de 2 noches de domicilio por semana.')).toBeVisible();
+    await plan.getByRole('button', { name: '✦ Preguntar a la AI sobre alimentación' }).click();
+
+    const chat = page.getByRole('region', { name: 'Step up AI' });
+    await expect(chat.getByTestId('ai-user')).toHaveText('¿Cómo recorto alimentación sin comer peor?');
+    await expect(chat.getByTestId('ai-reply').last()).toContainText(/Alimentación: promedio de/);
+    await chat.getByRole('button', { name: 'Plan', exact: true }).click();
+    await expect(plan.getByText('1 · Tu plan')).toBeVisible();
+  });
+});

@@ -8,6 +8,15 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.19.0] — 2026-10-12
+
+### Añadido
+- Step up AI en "Ayúdame a ahorrar": un chat que responde con tus propios datos (cuánto te queda, lo más grande del mes, pendientes, presupuestos, por qué subió una categoría, suscripciones, domicilios, transporte) y arma tres opciones de plan (Suave, Equilibrado, Intenso) con un veredicto realista para tu meta. "Usar este plan" solo precarga el plan; nada se crea hasta que tocas "Crear".
+- Funciona con reglas en tu dispositivo: no usa modelos de IA ni envía datos a terceros, no tiene costo y responde sin internet. Solo habla de tus finanzas personales.
+- Móvil: paso "Asistente" dentro del plan. Escritorio: panel lateral de 460 px que deja usar la página, con entradas desde Análisis, el encabezado del plan y cada categoría.
+- "Dónde recortar": cada categoría muestra un dato clave, tres consejos y un botón para preguntarle a Step up AI.
+- Ajustes → Tus datos: explicación de privacidad e interruptor para apagar Step up AI.
+
 ## [1.18.1] — 2026-10-09
 
 ### Arreglado

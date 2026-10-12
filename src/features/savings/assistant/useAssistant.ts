@@ -1,0 +1,103 @@
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db, type AssistantMessage } from '@/data/db';
+import { DEFAULT_SETTINGS, localRepository } from '@/data/local/localRepository';
+import { useActivePlan } from '@/data/local/savingsPlans';
+import { buildChatContext, type ChatContext } from '@/domain/savings/chat/context';
+import { classify } from '@/domain/savings/chat/intents';
+import { countsInAnalytics } from '@/domain/types';
+import { useLanguage } from '@/i18n/language';
+import { EMPTY } from '@/lib/empty';
+import { todayISO } from '@/lib/todayISO';
+import { reply } from './answers';
+
+/** How long the three dots show before a reply: it reads as a conversation. */
+const TYPING_MS = 450;
+/** The conversation kept on the device. */
+const KEEP = 50;
+/** "No tocar" by default, like "Ayúdame a ahorrar" (usePlanDraft). */
+const DEFAULT_LOCKED = ['cat-salud'];
+
+/**
+ * The user's data as Step up AI reads it, on the device. Shared by the chat
+ * and "Dónde recortar" (the key facts). Null while it loads. `lockedNow`:
+ * the plan screen's current "No tocar", so the cards follow what's on screen.
+ */
+export function useChatContext(lockedNow?: readonly string[]): ChatContext | null {
+  const today = todayISO();
+  const active = useActivePlan();
+  const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  const transactions = useLiveQuery(() => db.transactions.toArray(), []);
+  const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
+  const rules = useLiveQuery(() => db.recurringRules.toArray(), []) ?? EMPTY;
+  const budgets = useLiveQuery(() => db.budgets.toArray(), []) ?? EMPTY;
+  const locked = lockedNow ?? (active ? active.locked : DEFAULT_LOCKED);
+  return useMemo(() => {
+    if (!transactions || active === undefined) return null;
+    return buildChatContext({
+      today, transactions, analyticsTransactions: transactions.filter(countsInAnalytics), categories,
+      recurringRules: rules, budgets, currency: settings.currency, payDays: settings.payDays, locked,
+    });
+  }, [today, transactions, active, categories, rules, budgets, settings.currency, settings.payDays, locked]);
+}
+
+/** Whether the user left Step up AI on (Ajustes → Tus datos). Undefined while it loads. */
+export function useAssistantEnabled(): boolean | undefined {
+  const row = useLiveQuery(async () => (await db.assistant.get('chat')) ?? null, []);
+  return row === undefined ? undefined : !row?.disabled;
+}
+
+export async function setAssistantEnabled(on: boolean): Promise<void> {
+  const row = await db.assistant.get('chat');
+  await db.assistant.put({ id: 'chat', messages: row?.messages ?? [], disabled: !on });
+}
+
+/**
+ * Step up AI's conversation: kept on the device, the same on the phone and
+ * desktop layouts. `send` answers with rules over the user's data; nothing
+ * goes over the network.
+ */
+export function useAssistant(lockedNow?: readonly string[]) {
+  const { t, language } = useLanguage();
+  const ctx = useChatContext(lockedNow);
+  const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
+  const row = useLiveQuery(() => db.assistant.get('chat'), []);
+  const messages = row?.messages ?? EMPTY_MESSAGES;
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+
+  const catName = useCallback((id: string) => categories.find((c) => c.id === id)?.name ?? id, [categories]);
+
+  const send = useCallback(async (raw: string) => {
+    const text = raw.trim().slice(0, 500);
+    if (!text || busyRef.current || !ctx) return;
+    busyRef.current = true;
+    setBusy(true);
+    const append = async (m: AssistantMessage) => {
+      const cur = await db.assistant.get('chat');
+      await db.assistant.put({ id: 'chat', disabled: cur?.disabled, messages: [...(cur?.messages ?? []), m].slice(-KEEP) });
+    };
+    try {
+      await append({ id: `u${Date.now()}`, role: 'user', text });
+      const intent = classify(text, categories, ctx.today);
+      const r = reply(intent, ctx, { t, language, catName, displayName: settings.displayName.trim() });
+      await new Promise((ok) => setTimeout(ok, TYPING_MS));
+      await append({ id: `a${Date.now()}`, role: 'ai', text: r.text, ...(r.cards ? { cards: r.cards } : {}) });
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }, [ctx, categories, t, language, catName, settings.displayName]);
+
+  const clear = useCallback(async () => {
+    const cur = await db.assistant.get('chat');
+    await db.assistant.put({ id: 'chat', disabled: cur?.disabled, messages: [] });
+  }, []);
+
+  return { messages, busy, send, clear, ctx, ready: ctx !== null, displayName: settings.displayName.trim(), catName };
+}
+
+const EMPTY_MESSAGES: AssistantMessage[] = [];
+
+export type AssistantState = ReturnType<typeof useAssistant>;

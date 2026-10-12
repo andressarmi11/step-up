@@ -150,6 +150,29 @@ export function usePlanDraft() {
     unit, setUnit: (u: SavingsPlanUnit) => { setUnitRaw(u); setN(UNIT_DEFAULT[u]); },
     n, setN: (v: number) => setN(Math.min(UNIT_MAX[unit], Math.max(1, v))),
     untilGoal, setUntilGoal, byGoal,
+    /**
+     * Step up AI's "Usar este plan": loads an intensity and, with a goal,
+     * its amount and term. Only the draft: nothing is saved until "Crear".
+     */
+    applyPreset: (p: { intensity: SavingsIntensity; goal: number | null; months: number | null }) => {
+      setIntensityRaw(p.intensity);
+      setTarget(null);
+      setCuts({});
+      if (!p.goal) {
+        setMode('monthly');
+        return;
+      }
+      setMode('goal');
+      setGoalAmount(Math.max(goalStep, p.goal));
+      if (!p.months) {
+        setUntilGoal(true);
+        return;
+      }
+      const years = p.months > UNIT_MAX.months && p.months % 12 === 0;
+      setUnitRaw(years ? 'year' : 'months');
+      setN(years ? Math.min(UNIT_MAX.year, p.months / 12) : Math.min(UNIT_MAX.months, p.months));
+      setUntilGoal(false);
+    },
   };
 }
 
