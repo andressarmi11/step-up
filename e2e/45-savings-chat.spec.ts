@@ -147,6 +147,8 @@ test.describe('phone', () => {
     expect((await chat.boundingBox())?.height).toBe(480);
     const input = await chat.getByRole('textbox', { name: 'Escribe tu pregunta…' }).boundingBox();
     expect(input!.y + input!.height).toBeLessThanOrEqual(600);
+    // iOS's keyboard is see-through: below the chat there is only the backdrop, never the page.
+    expect(await page.evaluate(() => document.elementFromPoint(100, 700)?.getAttribute('data-testid'))).toBe('ai-backdrop');
 
     await chat.getByRole('button', { name: /Plan/ }).first().click();
     await expect(page.getByRole('region', { name: 'Ayúdame a ahorrar' })).toBeVisible();
