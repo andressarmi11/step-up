@@ -110,7 +110,7 @@ export function HelpMeSaveScreen() {
               {t(chatOpen ? 'ai.toggleClose' : 'ai.toggleOpen')}
             </button>
           )}
-          <span style={{ flex: 1, textAlign: 'right', fontSize: 14, color: 'var(--text-muted)' }}>{basedOn(t, d.plan.historyMonths)}</span>
+          <span style={{ flex: 1, textAlign: 'right', fontSize: 14, color: 'var(--text-muted)' }}>{basedOn(t, d.plan)}</span>
         </div>
         {!d.loading && !d.plan.enoughHistory ? <NotEnough /> : (
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 420px', gap: 24, marginTop: 22, alignItems: 'start' }}>
@@ -144,7 +144,7 @@ export function HelpMeSaveScreen() {
               <Customize d={d} compact />
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 20, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
                 <span style={{ fontSize: 14, color: 'var(--text-muted)' }}>{t(d.mode === 'goal' ? 'save.footGoal' : 'save.footMonthly')}</span>
-                <span className="figures" style={{ fontSize: 20, fontWeight: 700, color: 'var(--positive-text)' }}>{money(d.plan.total)}</span>
+                <span className="figures" style={{ fontSize: 20, fontWeight: 700, color: 'var(--positive-text)' }}>{money(d.perMonth)}</span>
               </div>
               <Cta d={d} onClick={() => void create()} style={{ marginTop: 12, width: '100%', height: 48, fontSize: 15 }} />
               {d.active && (
@@ -202,7 +202,7 @@ export function HelpMeSaveScreen() {
 
         {step === 'main' && (<>
           <h1 style={titleStyle}>{t('save.title')}</h1>
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>{basedOn(t, d.plan.historyMonths)}</p>
+          <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>{basedOn(t, d.plan)}</p>
           {aiOn && <AskEntry onClick={() => go('assistant')} />}
           {!d.loading && !d.plan.enoughHistory ? <NotEnough /> : (<>
             <div style={{ textAlign: 'center', padding: '26px 0 18px' }}>
@@ -262,7 +262,7 @@ export function HelpMeSaveScreen() {
         {step === 'custom' && (<>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '0 4px', fontSize: 14 }}>
             <span style={{ color: 'var(--text-muted)' }}>{t(d.mode === 'goal' ? 'save.footGoal' : 'save.footMonthly')}</span>
-            <span className="figures" data-testid="plan-foot-amount" style={{ fontWeight: 700, color: 'var(--positive-text)' }}>{money(d.plan.total)}</span>
+            <span className="figures" data-testid="plan-foot-amount" style={{ fontWeight: 700, color: 'var(--positive-text)' }}>{money(d.perMonth)}</span>
           </div>
           <button type="button" onClick={() => go('main')} style={primaryButton}>{t('save.seePlan')}</button>
         </>)}
@@ -290,7 +290,9 @@ const secondaryButton: CSSProperties = {
 };
 const dangerLink: CSSProperties = { border: 'none', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 14, cursor: 'pointer' };
 
-function basedOn(t: T, months: number): string {
+function basedOn(t: T, plan: { historyMonths: number; partial: boolean }): string {
+  if (plan.partial) return t('save.basedOnPartial');
+  const months = plan.historyMonths;
   if (months <= 1) return t('save.basedOn1');
   return months >= 3 ? t('save.basedOn') : fill(t('save.basedOnN'), { n: months });
 }
@@ -324,7 +326,7 @@ function Hero({ d, desktop = false }: { d: PlanDraftState; desktop?: boolean }) 
     <div>
       <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>{label}</div>
       <div className="figures" data-testid="plan-hero-amount" style={{ fontSize: 48, fontWeight: 700, letterSpacing: '-.035em', color: 'var(--positive-text)', marginTop: desktop ? 0 : 4 }}>
-        {money(d.plan.total)}
+        {money(d.perMonth)}
       </div>
       <div style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: desktop ? 4 : 6 }}>{sub}</div>
     </div>
@@ -358,8 +360,8 @@ function Distribution({ d, desktop = false }: { d: PlanDraftState; desktop?: boo
     { key: 'fixed', label: t('save.distFixed'), value: p.fixedTotal, color: 'var(--cat-hogar)' },
     { key: 'daily', label: t('save.distDaily'), value: p.dailyTotal, color: 'var(--q10)' },
     { key: 'saving', label: t('save.distSaving'), value: p.alreadySaving, color: 'var(--cat-ahorro)' },
-    { key: 'plan', label: t('save.distPlan'), value: p.total, color: 'var(--positive)' },
-    { key: 'free', label: t('save.distFree'), value: p.free, color: 'var(--line-strong)' },
+    { key: 'plan', label: t('save.distPlan'), value: d.perMonth, color: 'var(--positive)' },
+    { key: 'free', label: t('save.distFree'), value: Math.max(0, p.free - (d.perMonth - p.total)), color: 'var(--line-strong)' },
   ].filter((x) => x.value > 0);
   return (
     <div>
@@ -376,6 +378,11 @@ function Distribution({ d, desktop = false }: { d: PlanDraftState; desktop?: boo
           </div>
         ))}
       </div>
+      {p.setAside > 0 && (
+        <p data-testid="plan-aside" style={{ margin: '12px 0 0', fontSize: 13, lineHeight: 1.45, color: 'var(--text-muted)' }}>
+          {fill(t(d.perMonth > p.total ? 'save.asideIncluded' : 'save.asideHint'), { surplus: short(p.surplus), aside: short(p.setAside) })}
+        </p>
+      )}
     </div>
   );
 }
@@ -745,9 +752,9 @@ function Customize({ d, compact = false }: { d: PlanDraftState; compact?: boolea
                   onDec={() => d.setGoalAmount(d.goalAmount - d.goalStep)} onInc={() => d.setGoalAmount(d.goalAmount + d.goalStep)} />
               </div>
             </div>
-            {d.plan.total > 0 && goalMonths != null && (
+            {d.perMonth > 0 && goalMonths != null && (
               <div style={{ fontSize: compact ? 12 : 13, color: 'var(--positive-text)', marginTop: compact ? 8 : 10 }}>
-                {fill(t(goalMonths === 1 ? 'save.goalEta1' : 'save.goalEta'), { amount: money(d.plan.total), n: goalMonths })}
+                {fill(t(goalMonths === 1 ? 'save.goalEta1' : 'save.goalEta'), { amount: money(d.perMonth), n: goalMonths })}
               </div>
             )}
           </div>

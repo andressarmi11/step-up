@@ -8,6 +8,22 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.20.0] — 2026-10-12
+
+### Cambiado
+- Ayúdame a ahorrar mira también el mes en curso: si una categoría ya va alta (por ejemplo Entretenimiento o Uber), aparece primero y entra en "Dónde recortar" con "Este mes ya llevas X".
+- Los recortes se redondean a 1.000 en vez de 10.000: Suave, Equilibrado e Intenso ya no dan lo mismo y Suave no queda en $0.
+- Uber, taxis y domicilios se recortan como cualquier gasto opcional, sin tocar el bus ni el mercado.
+- El plan muestra cuánto te sobra en promedio y cuánto puedes apartar apenas cobras; las tarjetas del chat lo suman a los recortes.
+- Sin un mes completo de movimientos, después de 7 días hay un plan preliminar con el mes en curso.
+
+### Añadido
+- Step up AI recuerda el último plan: "no en 20 meses sino este mes", "¿y en 3 meses?", "mejor 500 mil" o "sin tocar comida" lo ajustan.
+- Metas para este mes: responde con lo que te queda del mes y cuánto te quedaría al día.
+
+### Arreglado
+- El gesto de recargar ya no se activa al subir dentro del plan, del chat o de cualquier lista con su propio scroll, ni con gestos de lado.
+
 ## [1.19.0] — 2026-10-12
 
 ### Añadido

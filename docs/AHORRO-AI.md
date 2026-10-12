@@ -75,6 +75,15 @@ Decisión de Root (2026-10-12): cero costos y privacidad total. Step up AI **no 
 - **Privacidad**: Ajustes → Tus datos explica que responde con reglas en el dispositivo y tiene el interruptor "Usar Step up AI" (apagado oculta todas las entradas).
 - Un modelo gratuito solo entraría si garantiza cero costo y cero retención o entrenamiento con los datos; en 2026-10 ninguno lo cumplía (las capas gratis en la nube sacan los datos del dispositivo; los modelos en el navegador pesan 1–2 GB y no corren en iPhone). Si algún día entra, solo podrá reescribir la frase, nunca las cifras.
 
+### Seguimiento de un plan (v1.20)
+
+- El chat recuerda el último plan (meta, plazo, categorías excluidas) de los últimos 6 mensajes. "¿Y en 3 meses?", "no en 20 meses sino este mes", "mejor 500 mil" o "sin tocar comida" lo ajustan en vez de caer en "fuera de tema". Una pregunta ("¿cuánto me queda este mes?") sigue siendo esa pregunta.
+- Plazos: "este mes", "esta quincena", "el próximo mes", "este año"; si hay dos, vale el último.
+- Meta para este mes: sale de "Te queda" del mes, no de los recortes. Si no alcanza, dice cuánto queda y el plazo con el plan Equilibrado.
+- Las tarjetas suman recortes + lo que se puede apartar de lo que sobra, y lo muestran ("Apartar X al cobrar").
+- "Dónde ahorrar", los planes y el resumen empiezan por lo que va alto este mes.
+- Fase 2 (después): Cloudflare Workers AI con tope diario por usuario, solo para redactar; las cifras siguen saliendo del motor y no se envían movimientos.
+
 ## 6. Tests
 
 - Unitarios (`chat/chat.test.ts`, `assistant/answers.test.ts`): parseo de monto y plazo; intenciones y rechazo de temas ajenos e inversiones; veredicto "alcanza / no alcanza" y recomendado; ninguna tarjeta incluye fijos ni "No tocar"; "cuánto me queda" con los totales correctos; respuestas de máximo ~80 palabras.

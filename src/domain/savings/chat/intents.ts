@@ -3,7 +3,7 @@
  * own finances are answered; anything else gets a kind no (AHORRO-AI.md).
  */
 import type { Category, ISODate } from '../../types';
-import { categoryIn, normalizeMessage, parseAmount, parseTerm } from './parse';
+import { categoriesIn, categoryIn, normalizeMessage, parseAmount, parseTerm } from './parse';
 
 export type Intent =
   | { kind: 'greeting' }
@@ -18,7 +18,8 @@ export type Intent =
   | { kind: 'deliveries' }
   | { kind: 'rides' }
   | { kind: 'whereSave' }
-  | { kind: 'plan'; goal: number | null; months: number | null }
+  /** `exclude`: categories the user asked not to touch, on top of the plan's "No tocar". */
+  | { kind: 'plan'; goal: number | null; months: number | null; exclude?: string[] }
   | { kind: 'investments' }
   | { kind: 'summary' }
   | { kind: 'offTopic' };
@@ -39,15 +40,36 @@ const RIDES = /\b(uber|taxi|didi|cabify|indriver|rides?|transporte|transport)\b/
 const WHERE_SAVE = /\b(donde (puedo )?(ahorrar|recortar)|en que (puedo )?(ahorrar|recortar)|que recorto|recortar|where (can i )?(save|cut)|cut back|reduce|reducir|bajar (mis )?gastos|gastar menos|spend less)\b/;
 const CUT_WORDS = /\b(recort\w*|baj\w*|reduc\w*|control\w*|ahorr\w*|gastar menos|gastando menos|cut\w*|lower|reduce|save|spend less)\b/;
 const PLAN = /\b(plan|meta|metas|objetivo|ahorrar|ahorro|ahorre|juntar|reunir|guardar|save|saving|savings|goal|intensidad|suave|equilibrado|intenso|gentle|balanced|intense)\b/;
+/** "Sin tocar comida", "no quiero recortar transporte", "except travel". */
+const EXCLUDE = /\b(sin tocar|sin recortar|sin bajar|no toques|no tocar|no (quiero |me )?(toques|tocar|toque|recortar|recortes|recorte|bajar|bajes|quitar|quites)|excepto|salvo|except|without touching|without cutting|dont touch|don t touch|not touch|leave out)\b/;
+/** A follow-up that changes one thing of the last plan: "¿y si son 2M?", "mejor 500 mil". */
+const FOLLOW_UP = /^(y|e|mejor|entonces|ok|vale|bueno|pero|and|what about|how about|instead|better|then|si|que tal|y si|and if)\b/;
+/** "Lo quiero…", "necesito…": a wish with a term but no amount yet. */
+const WANT = /\b(quiero|lo quiero|la quiero|necesito|me gustaria|want|need|would like)\b/;
 const SUMMARY = /\b(resumen|como voy|como estoy|como van|como va|mis finanzas|mi plata|mi dinero|summary|how am i doing|my finances|my money|overview)\b/;
 /** Money words: a message with none of these (and no amount or category) isn't about the user's finances. */
 const FINANCE = /\b(gast\w*|plata|dinero|pesos|ahorr\w*|presupuest\w*|pag\w*|deud\w*|ingres\w*|sueldo|salario|quincena|recort\w*|categor\w*|cuenta|tarjeta|money|spend\w*|spent|sav\w*|budget\w*|pay\w*|income|salary|expens\w*|debt\w*|card|finanz\w*|financ\w*|cost\w*|cuesta|cobr\w*|compr\w*|meta|goal|plan)\b/;
 
+/** The last plan the chat answered: what a follow-up changes. */
+export interface PlanMemory {
+  goal: number | null;
+  months: number | null;
+  exclude?: string[];
+}
+
+function planIntent(goal: number | null, months: number | null, exclude: readonly string[] = []): Intent {
+  return exclude.length ? { kind: 'plan', goal, months, exclude: [...new Set(exclude)] } : { kind: 'plan', goal, months };
+}
+
 /**
  * The message's intent. Investments first (only spending and saving are
- * answered), then greetings, then the specific questions, then plans.
+ * answered), then greetings, then follow-ups to the last plan, then the
+ * specific questions, then plans. `prev`: the last plan, if the chat just
+ * gave one, so "no en 20 meses, este mes" or "¿y si son 2M?" change it.
  */
-export function classify(text: string, categories: readonly Pick<Category, 'id' | 'name' | 'isArchived'>[], today: ISODate): Intent {
+export function classify(
+  text: string, categories: readonly Pick<Category, 'id' | 'name' | 'isArchived'>[], today: ISODate, prev: PlanMemory | null = null,
+): Intent {
   const s = normalizeMessage(text);
   if (!s) return { kind: 'offTopic' };
   if (has(s, INVEST)) return { kind: 'investments' };
@@ -58,8 +80,19 @@ export function classify(text: string, categories: readonly Pick<Category, 'id' 
   const term = parseTerm(text, today);
   const categoryId = categoryIn(text, categories);
   const finance = has(s, FINANCE) || goal !== null || categoryId !== null;
+  const exclude = has(s, EXCLUDE) ? categoriesIn(text, categories) : [];
 
+  // "¿Cuánto me queda este mes?" right after a plan is a question, not a new term.
+  const question = [LEFT, PENDING, BIGGEST, BUDGETS, SUBS, DELIVERIES, WHY_UP].some((re) => has(s, re));
+  if (prev && !question) {
+    const kept = prev.exclude ?? [];
+    if (exclude.length) return planIntent(goal ?? prev.goal, term?.months ?? prev.months, [...kept, ...exclude]);
+    if (goal === null && term) return planIntent(prev.goal, term.months, kept);
+    if (goal !== null && !term && (has(s, FOLLOW_UP) || s.split(' ').length <= 4)) return planIntent(goal, prev.months, kept);
+  }
+  if (exclude.length && (has(s, PLAN) || goal !== null)) return planIntent(goal, term?.months ?? null, exclude);
   if (goal !== null && (has(s, PLAN) || term)) return { kind: 'plan', goal, months: term?.months ?? null };
+  if (goal === null && term && has(s, WANT)) return { kind: 'plan', goal: null, months: term.months };
   if (categoryId && has(s, WHY_UP)) return { kind: 'whyUp', categoryId };
   if (has(s, SUBS)) return { kind: 'subscriptions' };
   if (has(s, DELIVERIES)) return { kind: 'deliveries' };

@@ -4,7 +4,23 @@ import { haptic } from '@/lib/haptic';
 import { isStandalone } from '@/lib/platform';
 
 /** How far (after resistance) the finger has to drag before releasing reloads. */
-const THRESHOLD = 70;
+const THRESHOLD = 90;
+
+/**
+ * Whether the touch began inside something that scrolls on its own (the
+ * savings plan, Step up AI's chat, a list): the page behind it is always at
+ * the top, so dragging down there is scrolling that box, never a reload.
+ */
+export function inInnerScroller(target: EventTarget | null): boolean {
+  for (let el = target instanceof Element ? target : null; el && el !== document.body; el = el.parentElement) {
+    if (el.closest('[role="dialog"]')) return true;
+    const { overflowY, position } = getComputedStyle(el);
+    if ((overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight) return true;
+    // Full-screen layers (the plan) sit over the page: nothing under them should reload.
+    if (position === 'fixed') return true;
+  }
+  return false;
+}
 
 /**
  * Reloads the app. A full reload on purpose, not a refetch: it's what
@@ -22,9 +38,10 @@ export function refreshApp(): void {
  * Pull down from the top to refresh, like any iOS app.
  *
  * Only in the home-screen app: Safari already has its own, and both at
- * once would reload twice. Drags that start inside a sheet or dialog are
- * ignored — those scroll on their own, and swiping one down must not
- * reload the page under it.
+ * once would reload twice. Drags that start inside a sheet, a dialog, a
+ * full-screen layer or anything that scrolls on its own are ignored, and so
+ * are sideways drags (a chart, a row of chips): only a clear pull of the
+ * page itself, from its top, reloads.
  */
 export function PullToRefresh() {
   const [pull, setPull] = useState(0);
@@ -32,16 +49,19 @@ export function PullToRefresh() {
   useEffect(() => {
     if (!isStandalone()) return;
     let startY: number | null = null;
+    let startX = 0;
     let distance = 0;
 
     function onStart(e: TouchEvent) {
-      const insideSheet = e.target instanceof Element && e.target.closest('[role="dialog"]');
-      startY = window.scrollY <= 0 && e.touches.length === 1 && !insideSheet ? e.touches[0]!.clientY : null;
+      startY = window.scrollY <= 0 && e.touches.length === 1 && !inInnerScroller(e.target) ? e.touches[0]!.clientY : null;
+      startX = e.touches[0]?.clientX ?? 0;
       distance = 0;
     }
     function onMove(e: TouchEvent) {
       if (startY === null) return;
-      if (window.scrollY > 0) {
+      const dy = e.touches[0]!.clientY - startY;
+      const dx = Math.abs(e.touches[0]!.clientX - startX);
+      if (window.scrollY > 0 || dy < 0 || dx > Math.abs(dy)) {
         startY = null;
         setPull(0);
         return;

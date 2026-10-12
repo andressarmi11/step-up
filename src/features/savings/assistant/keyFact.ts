@@ -37,5 +37,7 @@ export function keyFact(t: T, c: CategoryPlan, ctx: Pick<ChatContext, 'deliverie
       return fill(t('ai.factOneOff'), { concept: r.concept, amount: money(r.amount) });
     case 'topConcepts':
       return fill(t('ai.factTop'), { list: r.concepts.join(t('save.and')) });
+    case 'thisMonth':
+      return fill(t('ai.factThisMonth'), { spent: short(r.spent), avg: short(r.avg) });
   }
 }

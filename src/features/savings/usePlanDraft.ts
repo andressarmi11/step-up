@@ -50,7 +50,7 @@ export function usePlanDraft() {
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const rules = useLiveQuery(() => db.recurringRules.toArray(), []) ?? EMPTY;
   const currency = settings.currency;
-  const unitStep = roundingUnit(currency) * 5; // 50.000 COP / 50 USD
+  const unitStep = roundingUnit(currency) * 50; // 50.000 COP / 50 USD
   const goalStep = unitStep * 10; // 500.000 COP / 500 USD
 
   const [mode, setMode] = useState<SavingsPlanMode>('monthly');
@@ -102,6 +102,8 @@ export function usePlanDraft() {
     : start === 'next' || start === 'other' ? later.start
     : today;
   const byGoal = mode === 'goal' && untilGoal;
+  // A goal also counts what's put aside on payday; a monthly target is the cuts the user asked for.
+  const perMonth = mode === 'goal' ? plan.total + plan.setAside : plan.total;
   const endDate = byGoal
     ? goalEndDate(startDate, Math.max(1, plan.goalMonths ?? 1))
     : planEndDate(startDate, unit, n);
@@ -118,12 +120,12 @@ export function usePlanDraft() {
     goalAmount: mode === 'goal' ? goalAmount : undefined,
     cuts: plan.categories.filter((c) => c.cut > 0).map((c) => ({ categoryId: c.categoryId, avg: c.avg, cut: c.cut, limit: c.avg - c.cut })),
     goalCategoryId: goalCategory?.id ?? null,
-    goalMonthly: plan.alreadySaving + plan.total,
+    goalMonthly: plan.alreadySaving + perMonth,
   };
 
   return {
     loading: transactions === undefined || active === undefined,
-    today, active: active ?? null, currency, payDays: settings.payDays, plan, categoryById, draft,
+    today, active: active ?? null, currency, payDays: settings.payDays, plan, perMonth, categoryById, draft,
     mode, setMode: (m: SavingsPlanMode) => setMode(m),
     intensity, setIntensity: (i: SavingsIntensity) => { setIntensityRaw(i); setTarget(null); setCuts({}); },
     locked, toggleLocked: (id: string) => {
@@ -142,7 +144,7 @@ export function usePlanDraft() {
     hasCustomCuts: Object.keys(cuts).length > 0,
     /** Back to the engine's suggestion for every category. */
     resetCuts: () => { setCuts({}); setTarget(null); },
-    cutStep: roundingUnit(currency),
+    cutStep: roundingUnit(currency) * 10, // 10.000 COP / 10 USD a tap
     goalName, setGoalName, goalAmount, goalStep, setGoalAmount: (v: number) => setGoalAmount(Math.max(goalStep, v)),
     start, setStart: (s: StartOption) => setStart(s), startOffset,
     setStartOffset: (o: number) => setStartOffset(Math.min(START_MAX_OFFSET, Math.max(1, o))),
@@ -154,8 +156,9 @@ export function usePlanDraft() {
      * Step up AI's "Usar este plan": loads an intensity and, with a goal,
      * its amount and term. Only the draft: nothing is saved until "Crear".
      */
-    applyPreset: (p: { intensity: SavingsIntensity; goal: number | null; months: number | null }) => {
+    applyPreset: (p: { intensity: SavingsIntensity; goal: number | null; months: number | null; exclude?: string[] }) => {
       setIntensityRaw(p.intensity);
+      if (p.exclude?.length) setLocked((l) => [...new Set([...l, ...p.exclude!])]);
       setTarget(null);
       setCuts({});
       if (!p.goal) {

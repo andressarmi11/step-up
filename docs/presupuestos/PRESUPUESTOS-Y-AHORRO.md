@@ -106,11 +106,28 @@ Entrada:
 Reglas para que las sugerencias tengan sentido:
 - **Fijos** (recurrentes con monto estable, arriendo, créditos) → recorte 0, siempre.
 - Cada categoría tiene un **peso de flexibilidad** `w` (entretenimiento/compras/suscripciones 1, alimentación 0,6, transporte 0,4, salud 0,15) y un **piso** (mínimo razonable: por ejemplo, alimentación nunca baja del gasto en mercado sin domicilios, y transporte no baja del gasto base en bus).
-- `cap = min(avg − piso, round10k(avg × intensidad × w))`. Si está bloqueada, `cap = 0`.
+- `cap = min(avg − piso, round1k(intensidad × (w × (avg − opcional) + opcional)))`, donde `opcional` es lo que va en domicilios o Uber/taxi: eso se recorta como una salida (peso 1). Si está bloqueada, `cap = 0`.
 - Monto objetivo: se reparte proporcional a los `cap`. Si el usuario pide más que `Σcap`, se limita y se muestra el aviso "Más de $X significaría recortar lo esencial…". Nunca se recorta más de lo posible.
 - Meta: `meses = ceil(monto / Σrecorte)`. Si `Σrecorte = 0`, se pide liberar una categoría.
 - **Porqués**: cada recorte explica su motivo con datos reales, como número de domicilios, % sobre el promedio, gasto único detectado o la suscripción más cara. Si no hay un dato que lo respalde, esa categoría no se sugiere.
-- Redondeo a 10.000 COP (o a 10 en USD/EUR).
+- Redondeo a 1.000 COP (o a 1 en USD/EUR). Con 10.000, los recortes de categorías pequeñas quedaban en 0 y las tres intensidades daban lo mismo.
+- **Mes en curso** (v1.20): lo gastado este mes no cambia el promedio, pero si ya pasó el promedio del mes (o va a 1,5 veces su ritmo, con al menos 10.000 de diferencia) es el primer porqué ("Este mes ya llevas X") y la categoría entra al plan aunque el historial no muestre un patrón. Sin ningún mes completo, después de 7 días se arma un plan preliminar con el mes en curso (los fijos no se proyectan).
+- **Apartar** (v1.20): `setAside` = 30 / 50 / 70 % (Suave / Equilibrado / Intenso) de lo que sobra en promedio (ingreso − todos los gastos, atípicos incluidos). No es un recorte ni lo sigue un presupuesto: se muestra como "Apartar X apenas cobras" y el chat lo suma para decir si una meta alcanza.
+
+### Casos de uso (v1.20)
+
+| Caso | Qué hace |
+|---|---|
+| Gasto alto este mes | Lo nombra primero y lo incluye en "Dónde recortar". |
+| Plan sin meta | Tres intensidades distintas (redondeo a 1.000) más lo que se puede apartar. |
+| Uber y domicilios | Peso completo en esa parte. |
+| Le sobra plata | Aviso "Apartar X apenas cobras". |
+| Meta con plazo | Recortes + apartar; si no alcanza, plazo realista y meta alternativa. |
+| Cambia el plazo o el monto en el chat | Recuerda la meta o el plazo anterior y recalcula. |
+| Lo quiere este mes | Sale de "Te queda" del mes: cuánto le queda por día y si eso es menos que su día a día. |
+| "Sin tocar X" | Recalcula sin esa categoría y "Usar este plan" la deja en "No tocar". |
+| Casi todo es fijo | Los fijos no se recortan; el ahorro sale de lo que sobra. |
+| Sin historial | Plan preliminar con el mes en curso desde el día 7; antes, pide registrar. |
 
 ### Al confirmar
 

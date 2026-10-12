@@ -7,7 +7,7 @@
  */
 import { parseISO, shiftMonth, toISO, daysInMonth } from '../dates';
 import type { Category, ISODate, RecurringRule, Transaction } from '../types';
-import { INTENSITY_RATE, type CategoryPlan, type Effort, type PlanInput, type PlanResult, type Reason } from './types';
+import { INTENSITY_RATE, SET_ASIDE_SHARE, type CategoryPlan, type Effort, type PlanInput, type PlanResult, type Reason } from './types';
 
 /** Seeded ids that are never cut (rent, loans). */
 const FIXED_IDS = new Set(['cat-hogar', 'cat-deudas']);
@@ -39,6 +39,12 @@ const OUTLIER_MIN_COUNT = 3;
 const FIXED_SHARE = 0.8;
 const STABLE_RATIO = 1.1;
 const ABOVE_AVERAGE = 1.15;
+/** This month runs hot when it already passed the whole month's average, or 1.5× its pace. */
+const HOT_PACE = 1.5;
+/** …and by at least this many rounding units (10.000 COP): small noise isn't news. */
+const HOT_MIN_UNITS = 10;
+/** Without a complete month, the month so far is used once this many days have gone by. */
+const PARTIAL_MIN_DAYS = 7;
 
 const DELIVERY_RE = /rappi|ifood|domicilio|didi food|uber eats|merqueo|picap food|justo/;
 const RIDE_RE = /uber|didi|cabify|indriver|in driver|taxi|beat|picap/;
@@ -58,9 +64,13 @@ export function isRide(concept: string): boolean {
   return RIDE_RE.test(c);
 }
 
-/** COP rounds to 10.000; anything else to 10. */
+/**
+ * COP rounds to 1.000; anything else to 1. Coarser units turned the small
+ * cuts of small categories (a 4.000 cut on 18.000 of rides) into 0, and made
+ * every intensity land on the same 10.000.
+ */
 export function roundingUnit(currency: string): number {
-  return currency === 'COP' ? 10_000 : 10;
+  return currency === 'COP' ? 1_000 : 1;
 }
 
 /** A rule's amount expressed per month. */
@@ -153,7 +163,7 @@ interface CategoryStats {
   outliers: Transaction[];
 }
 
-function categoryStats(txs: readonly Transaction[], historyMonths: number): CategoryStats {
+function categoryStats(txs: readonly Transaction[], span: number): CategoryStats {
   let kept = [...txs];
   let outliers: Transaction[] = [];
   if (txs.length >= OUTLIER_MIN_COUNT) {
@@ -170,7 +180,7 @@ function categoryStats(txs: readonly Transaction[], historyMonths: number): Cate
     outliers = txs.filter(isOutlier);
   }
   const sum = kept.reduce((a, t) => a + t.amount, 0);
-  return { avg: Math.round(sum / historyMonths), kept, outliers };
+  return { avg: Math.round(sum / span), kept, outliers };
 }
 
 const EMPTY: Omit<PlanResult, 'historyMonths' | 'enoughHistory'> = {
@@ -189,6 +199,10 @@ const EMPTY: Omit<PlanResult, 'historyMonths' | 'enoughHistory'> = {
   fixedTotal: 0,
   dailyTotal: 0,
   free: 0,
+  setAside: 0,
+  surplus: 0,
+  partial: false,
+  hot: [],
 };
 
 export function buildPlan(input: PlanInput): PlanResult {
@@ -205,18 +219,33 @@ export function buildPlan(input: PlanInput): PlanResult {
     if (firstDate !== null && key >= monthKey(firstDate)) months.push(key);
   }
   const historyMonths = months.length;
-  if (historyMonths === 0) return { historyMonths: 0, enoughHistory: false, ...EMPTY };
 
-  const first = parseISO(`${months[0]!}-01`);
-  const last = parseISO(`${months[months.length - 1]!}-01`);
-  const from = toISO(first);
-  const to = toISO({ y: last.y, m: last.m, d: daysInMonth(last.y, last.m) });
-  const lastMonth = months[months.length - 1]!;
+  // This month so far: what's already spent, by category. It never changes
+  // the averages (a hot month isn't the new normal), but it's the freshest
+  // reason to cut, and the whole basis when there's no complete month yet.
+  const thisKey = input.today.slice(0, 7);
+  const elapsed = parseISO(input.today).d / daysInMonth(y, m);
+  const thisMonth = input.transactions.filter(
+    (t) => t.type === 'expense' && t.status !== 'cancelled' && t.categoryId !== null && monthKey(t.date) === thisKey && t.date <= input.today,
+  );
+  const partial = historyMonths === 0 && thisMonth.length > 0 && parseISO(input.today).d >= PARTIAL_MIN_DAYS;
+  if (historyMonths === 0 && !partial) return { historyMonths: 0, enoughHistory: false, ...EMPTY };
+
+  const from = partial ? `${thisKey}-01` : `${months[0]!}-01`;
+  const lastKey = partial ? thisKey : months[months.length - 1]!;
+  const last = parseISO(`${lastKey}-01`);
+  const to = partial ? input.today : toISO({ y: last.y, m: last.m, d: daysInMonth(last.y, last.m) });
+  const lastMonth = lastKey;
+  // Averages are per month: the month so far counts as the part of it gone by.
+  const span = partial ? elapsed : historyMonths;
 
   const inWindow = input.transactions.filter(
     (t) => (t.type === 'expense' || t.type === 'income') && t.status !== 'cancelled' && t.date >= from && t.date <= to,
   );
-  const income = Math.round(inWindow.filter((t) => t.type === 'income').reduce((a, t) => a + t.amount, 0) / historyMonths);
+  // The month's income isn't spread over the days: a salary on the 1st is the whole month's.
+  const income = Math.round(inWindow.filter((t) => t.type === 'income').reduce((a, t) => a + t.amount, 0) / (partial ? 1 : historyMonths));
+  const spentThisMonth = new Map<string, number>();
+  for (const t of thisMonth) spentThisMonth.set(t.categoryId!, (spentThisMonth.get(t.categoryId!) ?? 0) + t.amount);
 
   const byCategory = new Map<string, Transaction[]>();
   for (const t of inWindow) {
@@ -235,12 +264,16 @@ export function buildPlan(input: PlanInput): PlanResult {
     if (cat.kind !== 'expense' && cat.kind !== 'both') continue;
     const txs = byCategory.get(cat.id);
     if (!txs?.length) continue;
-    const stats = categoryStats(txs, historyMonths);
+    // A partial month only spreads day-to-day spending; rent paid on the 2nd is the whole month's.
+    const stats = categoryStats(txs, partial && !FLEXIBLE_IDS.has(cat.id) ? 1 : span);
     if (cat.icon === 'savings') {
       alreadySaving += stats.avg;
       continue;
     }
-    plans.push(planCategory(cat, stats, txs, { input, historyMonths, months, lastMonth, locked, rate, unit, roundUnit }));
+    plans.push(planCategory(cat, stats, txs, {
+      input, historyMonths: span, months, lastMonth, locked, rate, unit, roundUnit,
+      spentNow: partial ? null : spentThisMonth.get(cat.id) ?? 0, elapsed,
+    }));
   }
   plans.sort((a, b) => b.avg - a.avg || a.categoryId.localeCompare(b.categoryId));
 
@@ -256,7 +289,17 @@ export function buildPlan(input: PlanInput): PlanResult {
 
   const fixedTotal = plans.filter((p) => p.fixed).reduce((a, p) => a + p.avg, 0);
   const dailyTotal = plans.filter((p) => !p.fixed).reduce((a, p) => a + p.avg, 0) - total;
-  const goalMonths = input.goalAmount && total > 0 ? Math.ceil(input.goalAmount / total) : null;
+  // What's left over on average after every expense, one-offs included (so a
+  // trip doesn't inflate it). Not with a partial month: too little to tell.
+  const allSpend = inWindow.filter((t) => t.type === 'expense').reduce((a, t) => a + t.amount, 0) / historyMonths;
+  const surplus = partial ? 0 : Math.max(0, income - allSpend);
+  const setAside = Math.floor((surplus * SET_ASIDE_SHARE[input.intensity]) / unit) * unit;
+  const hot = plans
+    .filter((p) => p.reason?.kind === 'thisMonth' && isAdjustable(p))
+    .map((p) => ({ categoryId: p.categoryId, spent: (p.reason as Extract<Reason, { kind: 'thisMonth' }>).spent, avg: p.avg }))
+    .sort((a, b) => b.spent - b.avg - (a.spent - a.avg));
+  // A goal is reached with the cuts and what's put aside on payday.
+  const goalMonths = input.goalAmount && total + setAside > 0 ? Math.ceil(input.goalAmount / (total + setAside)) : null;
 
   return {
     historyMonths,
@@ -276,6 +319,10 @@ export function buildPlan(input: PlanInput): PlanResult {
     fixedTotal,
     dailyTotal,
     free: Math.max(0, income - fixedTotal - dailyTotal - alreadySaving - total),
+    setAside,
+    surplus: Math.round(surplus),
+    partial,
+    hot,
   };
 }
 
@@ -288,6 +335,10 @@ interface Ctx {
   rate: number;
   unit: number;
   roundUnit: (n: number) => number;
+  /** Spent so far this calendar month (null when the plan is built from it). */
+  spentNow: number | null;
+  /** Fraction of this month gone by. */
+  elapsed: number;
 }
 
 function planCategory(cat: Category, stats: CategoryStats, all: Transaction[], ctx: Ctx): CategoryPlan {
@@ -340,7 +391,9 @@ function planCategory(cat: Category, stats: CategoryStats, all: Transaction[], c
   const stretch = adjustable ? Math.max(0, Math.floor((avg - floor) / unit) * unit) : 0;
   let cap = 0;
   if (adjustable && reason !== null) {
-    cap = Math.min(stretch, Math.max(0, roundUnit(avg * ctx.rate * weight)));
+    // Rides and deliveries are as optional as a night out: that part counts in full.
+    const optional = Math.min(avg, deliveriesAvg + ridesAvg);
+    cap = Math.min(stretch, Math.max(0, roundUnit(ctx.rate * (weight * (avg - optional) + optional))));
   }
 
   return {
@@ -372,7 +425,12 @@ function reasonFor(
   ridesAvg: number,
   ctx: Ctx,
 ): Reason | null {
-  const { historyMonths } = ctx;
+  const { historyMonths, spentNow, elapsed, unit } = ctx;
+  // Freshest first: this month already ran hot.
+  if (spentNow !== null && avg > 0 && spentNow - avg * elapsed >= HOT_MIN_UNITS * unit
+    && (spentNow > avg || spentNow >= HOT_PACE * avg * elapsed)) {
+    return { kind: 'thisMonth', spent: Math.round(spentNow), avg };
+  }
   if (deliveries.length >= 2) {
     return { kind: 'deliveries', perMonth: Math.round(deliveries.length / historyMonths), amountPerMonth: Math.round(deliveriesAvg) };
   }

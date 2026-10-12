@@ -25,7 +25,7 @@ export interface AssistantMessage {
   role: 'user' | 'ai';
   text: string;
   /** A plan reply: the three cards, redrawn from the live data each time. */
-  cards?: { goal: number | null; months: number | null };
+  cards?: { goal: number | null; months: number | null; exclude?: string[] };
 }
 
 /**

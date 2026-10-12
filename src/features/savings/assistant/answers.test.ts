@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATEGORIES } from '@/domain/seed/defaultCategories';
-import { buildChatContext } from '@/domain/savings/chat/context';
-import { classify } from '@/domain/savings/chat/intents';
+import { buildChatContext, plansFor } from '@/domain/savings/chat/context';
+import { planCards } from '@/domain/savings/chat/planCards';
+import { classify, type PlanMemory } from '@/domain/savings/chat/intents';
 import type { Transaction } from '@/domain/types';
 import { TEXTS, type TextKey } from '@/i18n/texts';
 import { reply, tipsOf, questionOf } from './answers';
@@ -38,7 +39,7 @@ function ctx(extra: Transaction[] = []) {
 }
 
 const deps = { t, language: 'es' as const, catName: (id: string) => DEFAULT_CATEGORIES.find((c) => c.id === id)?.name ?? id, displayName: 'Andres' };
-const ask = (text: string, c = ctx()) => reply(classify(text, DEFAULT_CATEGORIES, TODAY), c, deps);
+const ask = (text: string, c = ctx(), prev: PlanMemory | null = null) => reply(classify(text, DEFAULT_CATEGORIES, TODAY, prev), c, deps);
 
 describe('Step up AI replies', () => {
   it('"¿Cuánto me queda?" gives the month\'s real totals', () => {
@@ -92,5 +93,52 @@ describe('Step up AI replies', () => {
     }
     expect(questionOf(t, 'cat-alimentacion', 'Alimentación')).toBe('¿Cómo recorto alimentación sin comer peor?');
     expect(questionOf(t, 'cat-mascotas', 'Mascotas')).toBe('¿Cómo recorto mascotas?');
+  });
+
+  it('a goal for this month comes out of what is left this month', () => {
+    // Te queda: 6.000.000 − 2.000.000 − 120.000 = 3.880.000; 12 days to the end of October.
+    const r = ask('Quiero ahorrar 200 mil este mes');
+    expect(r.text).toMatch(/^Sí alcanza este mes/);
+    expect(r.text).toContain('te quedan $\u00a03.680.000 para 12 días');
+    expect(r.cards).toBeUndefined();
+    const no = ask('Quiero ahorrar 5M este mes');
+    expect(no.text).toMatch(/^Este mes no alcanza/);
+    expect(no.cards).toEqual({ goal: 5_000_000, months: null });
+  });
+
+  it('"no en 20 meses, este mes" changes the term of the last plan instead of being off-topic', () => {
+    const r = ask('No lo quiero en 20 meses si no este mes', ctx(), { goal: 200_000, months: null });
+    expect(r.text).toMatch(/^Sí alcanza este mes/);
+    const longer = ask('¿y en 3 meses?', ctx(), { goal: 3_000_000, months: 6 });
+    expect(longer.cards).toEqual({ goal: 3_000_000, months: 3 });
+    const amount = ask('mejor 1M', ctx(), { goal: 3_000_000, months: 6 });
+    expect(amount.cards).toEqual({ goal: 1_000_000, months: 6 });
+  });
+
+  it('a term without an amount and no plan before asks how much', () => {
+    expect(ask('Lo quiero en 3 meses').text).toBe(TEXTS.es['ai.planAskGoal'].replace('{months}', '3 meses').replace('{months}', '3 meses'));
+  });
+
+  it('"sin tocar comida" redoes the plan without it, and the cards remember it', () => {
+    const r = ask('Sin tocar comida', ctx(), { goal: 3_000_000, months: 6 });
+    expect(r.cards).toEqual({ goal: 3_000_000, months: 6, exclude: ['cat-alimentacion'] });
+    expect(r.text).toContain('No toqué Alimentación');
+    const cards = planCards(plansFor(ctx(), r.cards!.exclude), 3_000_000, 6);
+    for (const c of cards) expect(c.top.map((x) => x.categoryId)).not.toContain('cat-alimentacion');
+  });
+
+  it('a question right after a plan is still that question', () => {
+    expect(ask('¿Cuánto me queda este mes?', ctx(), { goal: 3_000_000, months: 6 }).text).toMatch(/Te queda/);
+  });
+
+  it('what runs hot this month comes first', () => {
+    const c = ctx([tx({ categoryId: 'cat-entretenimiento', concept: 'Discoteca', amount: 600_000, date: '2026-10-12' })]);
+    expect(ask('¿Dónde puedo ahorrar más?', c).text).toMatch(/^Este mes vas alto en Entretenimiento \(600K, tu promedio es 200K\)/);
+    expect(ask('Dame un plan', c).text).toMatch(/^Este mes vas alto en Entretenimiento/);
+  });
+
+  it('a plan counts what can be put aside from what is left over', () => {
+    const r = ask('Dame un plan');
+    expect(r.text).toMatch(/apartas \$\u00a0[\d.]+ de lo que te sobra/);
   });
 });
