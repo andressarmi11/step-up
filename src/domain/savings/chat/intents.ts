@@ -1,0 +1,85 @@
+/**
+ * Step up AI: what a message is about, by keywords (ES/EN). Only the user's
+ * own finances are answered; anything else gets a kind no (AHORRO-AI.md).
+ */
+import type { Category, ISODate } from '../../types';
+import { categoryIn, normalizeMessage, parseAmount, parseTerm } from './parse';
+
+export type Intent =
+  | { kind: 'greeting' }
+  | { kind: 'thanks' }
+  | { kind: 'left' }
+  | { kind: 'biggest' }
+  | { kind: 'pending' }
+  | { kind: 'budgets' }
+  | { kind: 'whyUp'; categoryId: string }
+  | { kind: 'category'; categoryId: string }
+  | { kind: 'subscriptions' }
+  | { kind: 'deliveries' }
+  | { kind: 'rides' }
+  | { kind: 'whereSave' }
+  | { kind: 'plan'; goal: number | null; months: number | null }
+  | { kind: 'investments' }
+  | { kind: 'summary' }
+  | { kind: 'offTopic' };
+
+const has = (s: string, re: RegExp) => re.test(s);
+
+const INVEST = /\b(invert\w*|inversion\w*|invest\w*|acciones|stocks?|cripto\w*|crypto\w*|bitcoin|btc|ethereum|forex|trading|cdt|fondos? de inversion|etf|dolares para invertir|bolsa de valores)\b/;
+const GREETING = /^(hola|holi|buenas|buenos dias|buenas tardes|buenas noches|hey|hi|hello|good morning|good afternoon|que mas|q mas)\b[\s,.]*$/;
+const THANKS = /^(gracias|muchas gracias|mil gracias|thanks|thank you|thx|listo|ok|vale|perfecto|genial|great)\b[\s,.!]*$/;
+const LEFT = /\b(me queda|queda|quedan|me sobra|sobra|disponible|tengo libre|left|remaining|do i have)\b/;
+const BIGGEST = /\b(mas grande|mas grandes|lo mas|en que gasto|en que se me va|en que me gasto|gasto mas|gaste mas|biggest|largest|spend the most|spend most|where does my money go|top)\b/;
+const PENDING = /\b(pendiente|pendientes|falta pagar|me falta|por pagar|debo pagar|tengo que pagar|pending|to pay|bills|due)\b/;
+const BUDGETS = /\b(presupuesto|presupuestos|tope|topes|budget|budgets)\b/;
+const WHY_UP = /\b(por que|porque|why|subio|subieron|aumento|increased|went up|so high|tan alto|tanto)\b/;
+const SUBS = /\b(suscripcion|suscripciones|netflix|spotify|subscription|subscriptions)\b/;
+const DELIVERIES = /\b(domicilio|domicilios|rappi|delivery|deliveries|pedir comida)\b/;
+const RIDES = /\b(uber|taxi|didi|cabify|indriver|rides?|transporte|transport)\b/;
+const WHERE_SAVE = /\b(donde (puedo )?(ahorrar|recortar)|en que (puedo )?(ahorrar|recortar)|que recorto|recortar|where (can i )?(save|cut)|cut back|reduce|reducir|bajar (mis )?gastos|gastar menos|spend less)\b/;
+const CUT_WORDS = /\b(recort\w*|baj\w*|reduc\w*|control\w*|ahorr\w*|gastar menos|gastando menos|cut\w*|lower|reduce|save|spend less)\b/;
+const PLAN = /\b(plan|meta|metas|objetivo|ahorrar|ahorro|ahorre|juntar|reunir|guardar|save|saving|savings|goal|intensidad|suave|equilibrado|intenso|gentle|balanced|intense)\b/;
+const SUMMARY = /\b(resumen|como voy|como estoy|como van|como va|mis finanzas|mi plata|mi dinero|summary|how am i doing|my finances|my money|overview)\b/;
+/** Money words: a message with none of these (and no amount or category) isn't about the user's finances. */
+const FINANCE = /\b(gast\w*|plata|dinero|pesos|ahorr\w*|presupuest\w*|pag\w*|deud\w*|ingres\w*|sueldo|salario|quincena|recort\w*|categor\w*|cuenta|tarjeta|money|spend\w*|spent|sav\w*|budget\w*|pay\w*|income|salary|expens\w*|debt\w*|card|finanz\w*|financ\w*|cost\w*|cuesta|cobr\w*|compr\w*|meta|goal|plan)\b/;
+
+/**
+ * The message's intent. Investments first (only spending and saving are
+ * answered), then greetings, then the specific questions, then plans.
+ */
+export function classify(text: string, categories: readonly Pick<Category, 'id' | 'name' | 'isArchived'>[], today: ISODate): Intent {
+  const s = normalizeMessage(text);
+  if (!s) return { kind: 'offTopic' };
+  if (has(s, INVEST)) return { kind: 'investments' };
+  if (has(s, GREETING)) return { kind: 'greeting' };
+  if (has(s, THANKS)) return { kind: 'thanks' };
+
+  const goal = parseAmount(text, today);
+  const term = parseTerm(text, today);
+  const categoryId = categoryIn(text, categories);
+  const finance = has(s, FINANCE) || goal !== null || categoryId !== null;
+
+  if (goal !== null && (has(s, PLAN) || term)) return { kind: 'plan', goal, months: term?.months ?? null };
+  if (categoryId && has(s, WHY_UP)) return { kind: 'whyUp', categoryId };
+  if (has(s, SUBS)) return { kind: 'subscriptions' };
+  if (has(s, DELIVERIES)) return { kind: 'deliveries' };
+  // "¿Cómo recorto alimentación?", the per-category button's question: that category.
+  if (categoryId && has(s, CUT_WORDS)) return { kind: 'category', categoryId };
+  if (has(s, WHERE_SAVE)) return { kind: 'whereSave' };
+  if (has(s, PENDING)) return { kind: 'pending' };
+  if (has(s, BUDGETS) && !has(s, /\b(dame|arma|armame|crea|hazme|give me|make me|build)\b/)) return { kind: 'budgets' };
+  if (has(s, LEFT) && finance) return { kind: 'left' };
+  if (has(s, LEFT) && /\b(cuanto|how much)\b/.test(s)) return { kind: 'left' };
+  if (has(s, BIGGEST)) return { kind: 'biggest' };
+  if (has(s, RIDES) && !categoryId) return { kind: 'rides' };
+  if (categoryId === 'cat-transporte' && has(s, /\b(uber|taxi|didi|cabify|indriver)\b/)) return { kind: 'rides' };
+  if (has(s, PLAN)) return { kind: 'plan', goal, months: term?.months ?? null };
+  if (categoryId) return { kind: 'category', categoryId };
+  if (has(s, SUMMARY)) return { kind: 'summary' };
+  return finance ? { kind: 'summary' } : { kind: 'offTopic' };
+}
+
+/** A plan intent wants the three cards (Suave / Equilibrado / Intenso). */
+export function wantsCards(i: Intent): i is Extract<Intent, { kind: 'plan' }> {
+  return i.kind === 'plan';
+}

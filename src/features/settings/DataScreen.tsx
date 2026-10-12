@@ -17,7 +17,8 @@ import { useSession } from '@/features/auth/useSession';
  */
 const backupModule = () => import('@/data/backup/exportImport');
 import { ImportPreviewSheet } from './ImportPreviewSheet';
-import { SettingsGroup, noteStyle, rowStyle, useSettingsBack } from './ui';
+import { setAssistantEnabled, useAssistantEnabled } from '@/features/savings/assistant/useAssistant';
+import { ControlRow, SettingsGroup, Switch, noteStyle, rowStyle, useSettingsBack } from './ui';
 
 type Kind = 'json' | 'csv' | 'xlsx';
 
@@ -36,6 +37,7 @@ const EXPORTS: Array<{ kind: Kind; label: TextKey; sub: TextKey; badge: string; 
 export function DataScreen() {
   const t = useT();
   const back = useSettingsBack();
+  const aiOn = useAssistantEnabled();
   // With a session the restore replaces the cloud too (see replaceCloud.ts).
   const { session } = useSession();
   const cloud = isSupabaseConfigured() && !!session;
@@ -106,6 +108,12 @@ export function DataScreen() {
         </button>
       </SettingsGroup>
       <input ref={fileInputRef} type="file" accept="application/json" onChange={handleFileChange} style={{ display: 'none' }} />
+
+      <SettingsGroup title={t('ai.privacyTitle')} note={t('ai.privacyNote')}>
+        <ControlRow label={t('ai.enabled')}>
+          <Switch on={aiOn !== false} onChange={(on) => void setAssistantEnabled(on)} label={t('ai.enabled')} disabled={aiOn === undefined} />
+        </ControlRow>
+      </SettingsGroup>
       {importState.status === 'error' && (
         <p role="alert" style={{ ...noteStyle, color: 'var(--danger-text)' }}>{importState.message}</p>
       )}

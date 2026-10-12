@@ -1,0 +1,239 @@
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { planCards, type PlanCardData } from '@/domain/savings/chat/planCards';
+import type { SavingsIntensity } from '@/domain/types';
+import { useLanguage } from '@/i18n/language';
+import type { TextKey } from '@/i18n/texts';
+import { fill } from '@/lib/dateLabels';
+import { money, short } from '../text';
+import { intensityName, monthsText } from './answers';
+import type { AssistantState } from './useAssistant';
+import type { AssistantMessage } from '@/data/db';
+
+const CHIPS: TextKey[] = ['ai.chip1', 'ai.chip2', 'ai.chip3', 'ai.chip4', 'ai.chip5', 'ai.chip6'];
+const sparkle = 'M12 3l1.9 5.1l5.1 1.9l-5.1 1.9l-1.9 5.1l-1.9 -5.1l-5.1 -1.9l5.1 -1.9z M19 15l.8 2.2l2.2 .8l-2.2 .8l-.8 2.2l-.8 -2.2l-2.2 -.8l2.2 -.8z';
+
+export type UsePlan = (p: { intensity: SavingsIntensity; goal: number | null; months: number | null }) => void;
+
+export function AiIcon({ size = 40 }: { size?: number }) {
+  return (
+    <span aria-hidden style={{
+      width: size, height: size, borderRadius: size * 0.32, flex: 'none', display: 'grid', placeItems: 'center',
+      background: 'color-mix(in srgb, var(--positive) 16%, var(--surface))', color: 'var(--positive-text)',
+    }}>
+      <svg width={Math.round(size * 0.5)} height={Math.round(size * 0.5)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d={sparkle} />
+      </svg>
+    </span>
+  );
+}
+
+/** Icon, name and subtitle; ✕ on desktop. */
+export function AssistantHeader({ onClose }: { onClose?: () => void }) {
+  const { t } = useLanguage();
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <AiIcon />
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', fontWeight: 700, fontSize: 17 }}>{t('ai.name')}</span>
+        <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{t('ai.sub')}</span>
+      </span>
+      {onClose && (
+        <button type="button" onClick={onClose} aria-label={t('ai.close')} style={{
+          width: 36, height: 36, borderRadius: 18, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)', fontSize: 18, cursor: 'pointer',
+        }}>✕</button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Step up AI's chat (AHORRO-AI.md): the welcome, the conversation with its
+ * plan cards, and at the bottom the suggested questions and the input.
+ * Phone: chips scroll sideways, 48 px input. Desktop panel: chips wrap,
+ * 46 px input.
+ */
+export function AssistantChat({ a, desktop, onUsePlan }: { a: AssistantState; desktop: boolean; onUsePlan: UsePlan }) {
+  const { t } = useLanguage();
+  const [input, setInput] = useState('');
+  const logRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = logRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [a.messages.length, a.busy]);
+
+  const submit = (e?: FormEvent) => {
+    e?.preventDefault();
+    if (!input.trim() || a.busy || !a.ready) return;
+    void a.send(input);
+    setInput('');
+  };
+
+  const welcome = a.displayName ? fill(t('ai.welcome'), { name: a.displayName }) : t('ai.welcomeNoName');
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+      <div
+        ref={logRef}
+        role="log"
+        aria-label={t('ai.messages')}
+        aria-live="polite"
+        data-testid="ai-log"
+        className="noscroll"
+        style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10, padding: desktop ? '18px 22px' : '14px 0' }}
+      >
+        <Bubble from="ai" text={welcome} testId="ai-welcome" />
+        {a.messages.map((m) => <MessageView key={m.id} m={m} a={a} onUsePlan={onUsePlan} />)}
+        {a.busy && <Typing />}
+        {a.messages.length > 0 && !a.busy && (
+          <button type="button" onClick={() => void a.clear()} style={{ alignSelf: 'center', border: 'none', background: 'none', color: 'var(--text-faint)', fontSize: 12, cursor: 'pointer', padding: 6 }}>
+            {t('ai.clear')}
+          </button>
+        )}
+      </div>
+      <div style={{ padding: desktop ? '12px 22px 18px' : '10px 0 0', borderTop: desktop ? '1px solid var(--line)' : 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div role="group" aria-label={t('ai.suggestions')} className="noscroll" style={{
+          display: 'flex', gap: 8, flexWrap: desktop ? 'wrap' : 'nowrap', overflowX: desktop ? 'visible' : 'auto',
+          margin: desktop ? 0 : '0 -20px', padding: desktop ? 0 : '0 20px',
+        }}>
+          {CHIPS.map((k) => (
+            <button key={k} type="button" disabled={a.busy || !a.ready} onClick={() => void a.send(t(k))} style={{
+              flex: 'none', height: 34, padding: '0 13px', borderRadius: 17, border: '1px solid var(--line-strong)', background: 'var(--surface)',
+              color: 'var(--text)', fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
+            }}>{t(k)}</button>
+          ))}
+        </div>
+        <form onSubmit={submit} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={t('ai.placeholder')}
+            aria-label={t('ai.placeholder')}
+            maxLength={500}
+            enterKeyHint="send"
+            style={{
+              flex: 1, minWidth: 0, height: desktop ? 46 : 48, borderRadius: desktop ? 23 : 24, border: '1px solid var(--line-strong)',
+              background: 'var(--surface)', color: 'var(--text)', fontSize: 15, padding: '0 18px', outline: 'none',
+            }}
+          />
+          <button type="submit" aria-label={t('ai.send')} disabled={!input.trim() || a.busy || !a.ready} style={{
+            width: desktop ? 46 : 48, height: desktop ? 46 : 48, borderRadius: 24, border: 'none', flex: 'none', cursor: 'pointer',
+            background: input.trim() ? 'var(--q10)' : 'var(--surface-sunken)', color: input.trim() ? 'var(--paper)' : 'var(--text-faint)',
+            display: 'grid', placeItems: 'center',
+          }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M12 19V5 M5 12l7 -7l7 7" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function Bubble({ from, text, testId }: { from: 'user' | 'ai'; text: string; testId?: string }) {
+  const user = from === 'user';
+  return (
+    <div data-testid={testId ?? (user ? 'ai-user' : 'ai-reply')} style={{
+      alignSelf: user ? 'flex-end' : 'flex-start', maxWidth: '86%', padding: '10px 14px', fontSize: 14, lineHeight: 1.45,
+      borderRadius: user ? '18px 18px 6px 18px' : '18px 18px 18px 6px', whiteSpace: 'pre-wrap',
+      background: user ? 'var(--q10)' : 'var(--surface)', color: user ? 'var(--paper)' : 'var(--text)',
+      border: user ? 'none' : '1px solid var(--line)',
+    }}>
+      {text}
+    </div>
+  );
+}
+
+function Typing() {
+  const { t } = useLanguage();
+  return (
+    <div role="status" aria-label={t('ai.typing')} style={{
+      alignSelf: 'flex-start', display: 'flex', gap: 5, padding: '14px 16px', borderRadius: '18px 18px 18px 6px',
+      background: 'var(--surface)', border: '1px solid var(--line)',
+    }}>
+      {[0, 1, 2].map((i) => (
+        <span key={i} aria-hidden style={{
+          width: 7, height: 7, borderRadius: 4, background: 'var(--text-faint)',
+          animation: `aiDot 1s ${i * 0.15}s infinite ease-in-out`,
+        }} />
+      ))}
+      <style>{'@keyframes aiDot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}'}</style>
+    </div>
+  );
+}
+
+function MessageView({ m, a, onUsePlan }: { m: AssistantMessage; a: AssistantState; onUsePlan: UsePlan }) {
+  const { t } = useLanguage();
+  const cards = m.cards && a.ctx ? planCards(a.ctx.plans, m.cards.goal, m.cards.months) : null;
+  return (<>
+    <Bubble from={m.role} text={m.text} />
+    {cards && m.cards && (
+      <div role="group" aria-label={t('ai.cardsLabel')} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {cards.map((c) => (
+          <PlanOption key={c.intensity} c={c} goal={m.cards!.goal} months={m.cards!.months} catName={a.catName}
+            onUse={() => onUsePlan({ intensity: c.intensity, goal: m.cards!.goal, months: m.cards!.months })} />
+        ))}
+      </div>
+    )}
+  </>);
+}
+
+function PlanOption({ c, goal, months, catName, onUse }: {
+  c: PlanCardData; goal: number | null; months: number | null; catName: (id: string) => string; onUse: () => void;
+}) {
+  const { t } = useLanguage();
+  const name = intensityName(t, c.intensity);
+  const v = c.verdict;
+  const [note, color] = verdictText(t, c, goal, months);
+  const card: CSSProperties = {
+    background: 'var(--surface)', borderRadius: 16, padding: 14,
+    border: c.recommended ? '1.5px solid var(--positive)' : '1px solid var(--line)',
+  };
+  return (
+    <section aria-label={name} data-testid={`ai-card-${c.intensity}`} style={card}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span style={{ flex: 1, fontWeight: 700, fontSize: 15 }}>{name}</span>
+        {c.recommended && (
+          <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 8, background: 'color-mix(in srgb, var(--positive) 16%, transparent)', color: 'var(--positive-text)' }}>
+            {t('ai.recommended')}
+          </span>
+        )}
+      </div>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
+        <span className="figures" style={{ fontSize: 22, fontWeight: 700, color: 'var(--positive-text)' }}>+ {money(c.total)}</span>
+        <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('ai.extraMonth')}</span>
+      </div>
+      {c.top.length > 0 && (
+        <div className="figures" style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
+          {c.top.map((x) => `${catName(x.categoryId)} − ${short(x.cut)}`).join(' · ')}
+        </div>
+      )}
+      <div data-testid="ai-verdict" data-kind={v.kind} style={{ fontSize: 12.5, fontWeight: 600, marginTop: 8, color }}>{note}</div>
+      <button type="button" onClick={onUse} disabled={c.total <= 0} style={{
+        marginTop: 10, width: '100%', height: 40, borderRadius: 12, border: 'none', fontWeight: 700, fontSize: 14, cursor: 'pointer',
+        background: c.recommended ? 'var(--positive)' : 'var(--surface-sunken)', color: c.recommended ? 'var(--paper)' : 'var(--text)',
+      }}>
+        {t('ai.usePlan')}
+      </button>
+    </section>
+  );
+}
+
+function verdictText(t: (k: TextKey) => string, c: PlanCardData, goal: number | null, months: number | null): [string, string] {
+  const v = c.verdict;
+  const green = 'var(--positive-text)';
+  const amber = 'var(--q25-text, var(--q25))';
+  switch (v.kind) {
+    case 'reaches':
+      return [fill(t('ai.verdictReaches'), { need: money(v.need), total: money(c.total) }), green];
+    case 'short':
+      return [v.realisticMonths
+        ? fill(t('ai.verdictShort'), { months: monthsText(t, months ?? 0), realistic: monthsText(t, v.realisticMonths) })
+        : fill(t('ai.verdictShortNone'), { months: monthsText(t, months ?? 0) }), amber];
+    case 'goalMonths':
+      return [v.months ? fill(t('ai.verdictGoal'), { goal: short(goal ?? 0), months: monthsText(t, v.months) }) : t('ai.nothingToCut'), 'var(--text-muted)'];
+    case 'noGoal':
+      return [t(c.intensity === 'gentle' ? 'ai.verdictGentle' : c.intensity === 'balanced' ? 'ai.verdictBalanced' : 'ai.verdictIntense'), 'var(--text-muted)'];
+  }
+}

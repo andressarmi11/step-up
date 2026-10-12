@@ -18,6 +18,7 @@ import { EMPTY } from '@/lib/empty';
 import { todayISO } from '@/lib/todayISO';
 import { DeleteConfirm, Sparkle } from './HelpMeSaveScreen';
 import { fullDate, money, short } from './text';
+import { useAssistantEnabled } from './assistant/useAssistant';
 import { usePlanDraft } from './usePlanDraft';
 
 const PERIOD_NAME: Record<Range, TextKey> = { quincena: 'save.periodQ', mes: 'save.periodM', trimestre: 'save.periodT', año: 'save.periodY' };
@@ -81,6 +82,8 @@ function PlanEntry({ desktop }: { desktop: boolean }) {
 function DesktopEntry({ onOpen }: { onOpen: () => void }) {
   const { t } = useLanguage();
   const d = usePlanDraft();
+  const navigate = useNavigate();
+  const aiOn = useAssistantEnabled() === true;
   const estimate = !d.loading && d.plan.enoughHistory && d.plan.total > 0 ? d.plan.total : null;
   const [before, after] = t('save.entryEstimate').split('{amount}');
   return (
@@ -103,9 +106,16 @@ function DesktopEntry({ onOpen }: { onOpen: () => void }) {
           </>)}
         </p>
       </div>
-      <button type="button" onClick={onOpen} style={{ marginTop: 'auto', height: 44, padding: '0 20px', borderRadius: 12, border: 'none', background: 'var(--positive)', color: 'var(--paper)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
-        {t('save.seeMyPlan')}
-      </button>
+      <div style={{ marginTop: 'auto', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <button type="button" onClick={onOpen} style={{ height: 44, padding: '0 20px', borderRadius: 12, border: 'none', background: 'var(--positive)', color: 'var(--paper)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
+          {t('save.seeMyPlan')}
+        </button>
+        {aiOn && (
+          <button type="button" onClick={() => navigate('/analisis/ahorrar?ai=1')} style={{ height: 44, padding: '0 18px', borderRadius: 12, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--positive-text)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
+            {t('ai.askButton')}
+          </button>
+        )}
+      </div>
     </section>
   );
 }

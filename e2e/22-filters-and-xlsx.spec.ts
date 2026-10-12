@@ -47,6 +47,8 @@ test.describe('list filters', () => {
   });
 
   test('Analytics has a pay-period range, and states it in days', async ({ page }) => {
+    // A day in the second pay period (25 Oct–9 Nov), the one that crosses the month.
+    await page.clock.setFixedTime(new Date('2026-10-28T12:00:00'));
     await agregar(page, 'Mercado', '200000');
     await page.goto('analisis');
     await page.getByRole('button', { name: 'quincena' }).click();

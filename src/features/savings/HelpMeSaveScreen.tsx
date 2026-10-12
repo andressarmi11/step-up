@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { CategoryAvatar, CategoryIcon } from '@/components/ui/CategoryIcon';
@@ -12,10 +12,14 @@ import { Switch } from '@/features/settings/ui';
 import { useLanguage } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
 import { fill } from '@/lib/dateLabels';
+import { AiIcon, AssistantChat, AssistantHeader, type UsePlan } from './assistant/AssistantChat';
+import { questionOf, tipsOf } from './assistant/answers';
+import { keyFact } from './assistant/keyFact';
+import { useAssistant, useAssistantEnabled, type AssistantState } from './assistant/useAssistant';
 import { durationText, fullDate, money, monthYear, reasonText, short } from './text';
 import { usePlanDraft, type PlanDraftState, type StartOption } from './usePlanDraft';
 
-type Step = 'main' | 'custom' | 'done';
+type Step = 'main' | 'custom' | 'done' | 'assistant';
 type T = (k: TextKey) => string;
 
 const card: CSSProperties = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20 };
@@ -43,8 +47,12 @@ export function HelpMeSaveScreen() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const fromBudgets = params.get('desde') === 'presupuestos';
+  const askFirst = params.get('ai') === '1';
   const d = usePlanDraft();
-  const [step, setStep] = useState<Step>('main');
+  const a = useAssistant(d.locked);
+  const aiOn = useAssistantEnabled() === true;
+  const [step, setStep] = useState<Step>(askFirst ? 'assistant' : 'main');
+  const [chatOpen, setChatOpen] = useState(askFirst);
   const [confirming, setConfirming] = useState(false);
   const [saved, setSaved] = useState<SavingsPlan | null>(null);
   const [busy, setBusy] = useState(false);
@@ -74,13 +82,35 @@ export function HelpMeSaveScreen() {
 
   const deleteDialog = confirming && <DeleteConfirm onCancel={() => setConfirming(false)} onConfirm={() => void remove()} />;
 
+  // "Usar este plan" only loads the draft: the user still reviews and creates.
+  const usePlan: UsePlan = (p) => {
+    d.applyPreset(p);
+    if (!desktop) go('main');
+  };
+  const ask: Ask = (categoryId, name) => {
+    if (desktop) setChatOpen(true);
+    else go('assistant');
+    void a.send(questionOf(t, categoryId, name));
+  };
+  const cuts = { ask: aiOn ? ask : null, a };
+
   if (desktop) {
     return (
       <div>
         <button type="button" onClick={close} style={linkButton}>‹ {t(fromBudgets ? 'save.backBudgets' : 'save.backAnalysis')}</button>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16, marginTop: 6, flexWrap: 'wrap' }}>
-          <h1 style={{ margin: 0, flex: 1, fontSize: 32, fontWeight: 700, letterSpacing: '-.025em' }}>{t('save.title')}</h1>
-          <span style={{ fontSize: 14, color: 'var(--text-muted)' }}>{basedOn(t, d.plan.historyMonths)}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 6, flexWrap: 'wrap' }}>
+          <h1 style={{ margin: 0, fontSize: 32, fontWeight: 700, letterSpacing: '-.025em' }}>{t('save.title')}</h1>
+          {/* Beside the title, so the open panel never covers "Cerrar AI". */}
+          {aiOn && (
+            <button type="button" aria-pressed={chatOpen} onClick={() => setChatOpen((o) => !o)} style={{
+              height: 36, padding: '0 14px', borderRadius: 12, border: '1px solid var(--line-strong)', fontWeight: 700, fontSize: 14, cursor: 'pointer',
+              background: chatOpen ? 'var(--surface-sunken)' : 'color-mix(in srgb, var(--positive) 12%, var(--surface))',
+              color: chatOpen ? 'var(--text)' : 'var(--positive-text)',
+            }}>
+              {t(chatOpen ? 'ai.toggleClose' : 'ai.toggleOpen')}
+            </button>
+          )}
+          <span style={{ flex: 1, textAlign: 'right', fontSize: 14, color: 'var(--text-muted)' }}>{basedOn(t, d.plan.historyMonths)}</span>
         </div>
         {!d.loading && !d.plan.enoughHistory ? <NotEnough /> : (
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 420px', gap: 24, marginTop: 22, alignItems: 'start' }}>
@@ -97,7 +127,7 @@ export function HelpMeSaveScreen() {
               <Feasibility d={d} />
               <section aria-label={t('save.whereToCut')} style={{ ...card, overflow: 'hidden' }}>
                 <div style={{ padding: '16px 20px 6px', fontWeight: 700, fontSize: 16 }}>{t('save.whereToCut')}</div>
-                {cutsOf(d).map((c) => <CutRowDesktop key={c.categoryId} c={c} d={d} />)}
+                {cutsOf(d).map((c) => <CutRowDesktop key={c.categoryId} c={c} d={d} {...cuts} />)}
                 {cutsOf(d).length === 0 && <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 14 }}>{t('save.noCuts')}</div>}
                 <ResetCuts d={d} style={{ padding: '10px 20px' }} />
                 <NotTouched d={d} style={{ padding: '12px 20px', borderTop: '1px solid var(--line)', margin: 0 }} />
@@ -123,6 +153,7 @@ export function HelpMeSaveScreen() {
             </aside>
           </div>
         )}
+        {aiOn && chatOpen && <AssistantPanel a={a} onClose={() => setChatOpen(false)} onUsePlan={usePlan} />}
         {deleteDialog}
       </div>
     );
@@ -132,7 +163,25 @@ export function HelpMeSaveScreen() {
   const backLabel = step === 'custom' ? t('save.backPlan') : t(fromBudgets ? 'save.backBudgets' : 'save.backAnalysis');
   const stepLabel = t(step === 'main' ? 'save.step1' : step === 'custom' ? 'save.step2' : 'save.step3');
   const top = () => document.getElementById('plan-scroll')?.scrollTo({ top: 0 });
-  const go = (s: Step) => { setStep(s); requestAnimationFrame(top); };
+  function go(s: Step) { setStep(s); requestAnimationFrame(top); }
+
+  if (step === 'assistant') {
+    return (
+      <div role="region" aria-label={t('ai.name')} style={{
+        position: 'fixed', inset: 0, zIndex: 45, background: 'var(--paper)', display: 'flex', flexDirection: 'column',
+        padding: 'calc(var(--safe-top) + 12px) 20px calc(var(--safe-bottom) + 14px)',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 44, flex: 'none' }}>
+          <button type="button" onClick={() => go('main')} style={linkButton}>
+            <span aria-hidden style={{ fontSize: 24, lineHeight: 1 }}>‹</span>{t('ai.back')}
+          </button>
+          <span style={{ fontSize: 12, color: 'var(--text-faint)', fontWeight: 600 }}>{t('ai.step')}</span>
+        </div>
+        <div style={{ flex: 'none', padding: '6px 0 4px' }}><AssistantHeader /></div>
+        <AssistantChat a={a} desktop={false} onUsePlan={usePlan} />
+      </div>
+    );
+  }
 
   return (
     <div
@@ -154,6 +203,7 @@ export function HelpMeSaveScreen() {
         {step === 'main' && (<>
           <h1 style={titleStyle}>{t('save.title')}</h1>
           <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>{basedOn(t, d.plan.historyMonths)}</p>
+          {aiOn && <AskEntry onClick={() => go('assistant')} />}
           {!d.loading && !d.plan.enoughHistory ? <NotEnough /> : (<>
             <div style={{ textAlign: 'center', padding: '26px 0 18px' }}>
               <Hero d={d} />
@@ -173,7 +223,7 @@ export function HelpMeSaveScreen() {
             <div style={{ ...card, padding: 16 }}><Distribution d={d} /></div>
             <div style={sectionLabel}>{t('save.whereToCut')}</div>
             <div role="list" aria-label={t('save.whereToCut')} style={{ ...card, overflow: 'hidden' }}>
-              {cutsOf(d).map((c, i) => <CutRow key={c.categoryId} c={c} d={d} first={i === 0} />)}
+              {cutsOf(d).map((c, i) => <CutRow key={c.categoryId} c={c} d={d} first={i === 0} {...cuts} />)}
               {cutsOf(d).length === 0 && <div style={{ padding: 18, textAlign: 'center', fontSize: 14, color: 'var(--text-muted)' }}>{t('save.noCuts')}</div>}
             </div>
             <div style={{ fontSize: 12, color: 'var(--text-faint)', margin: '8px 4px 0', lineHeight: 1.45 }}>{t('save.tapToAdjust')}</div>
@@ -375,19 +425,76 @@ function CutStepper({ c, d }: { c: CategoryPlan; d: PlanDraftState }) {
   );
 }
 
-function CutRow({ c, d, first, testId = 'cut' }: { c: CategoryPlan; d: PlanDraftState; first: boolean; testId?: string }) {
+type Ask = (categoryId: string, name: string) => void;
+interface CutExtras { ask?: Ask | null; a?: AssistantState }
+
+/**
+ * The amber key fact, the why, three tips and the button to ask Step up AI
+ * (AHORRO-AI.md §2). Only for a category the plan cuts; fixed and "No
+ * tocar" keep their short line.
+ */
+function CutDetails({ c, d, ask, a, desktop = false }: { c: CategoryPlan; d: PlanDraftState; desktop?: boolean } & CutExtras) {
+  const { t } = useLanguage();
+  const name = catOf(d, c.categoryId).name;
+  const cut = c.cut > 0 || c.custom;
+  const fact = cut && !c.fixed ? keyFact(t, c, a?.ctx ?? null) : null;
+  const tips = cut && !c.fixed && !c.locked ? tipsOf(t, c.categoryId) : [];
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {fact && <span data-testid="cut-fact" className="figures" style={{ fontSize: 12, fontWeight: 700, color: 'var(--q25-text, var(--q25))' }}>{fact}</span>}
+      {cut && (
+        <span style={{ display: 'block', fontSize: 13, color: 'var(--text)', lineHeight: 1.45, ...(desktop ? {} : { padding: '9px 11px', borderRadius: 10, background: 'var(--paper)' }) }}>
+          {whyText(t, c)}
+        </span>
+      )}
+      {!cut && c.fixed && <span style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('save.whyFixed')}</span>}
+      {tips.length > 0 && (
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4 }}>{t('ai.tipsTitle')}</div>
+          <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {tips.map((x) => (
+              <li key={x} style={{ display: 'flex', gap: 8, fontSize: 13, lineHeight: 1.4 }}>
+                <span aria-hidden style={{ width: 6, height: 6, borderRadius: 3, background: 'var(--positive)', flex: 'none', marginTop: 7 }} />
+                {x}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {ask && cut && !c.fixed && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); ask(c.categoryId, name); }}
+          style={{ alignSelf: 'flex-start', textAlign: 'left', border: 'none', background: 'none', padding: '2px 0', color: 'var(--positive-text)', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
+        >
+          {fill(t('ai.askAbout'), { name: name.toLowerCase() })}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function CutRow({ c, d, first, testId = 'cut', ask, a }: { c: CategoryPlan; d: PlanDraftState; first: boolean; testId?: string } & CutExtras) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const cat = catOf(d, c.categoryId);
+  const toggle = () => setOpen((o) => !o);
+  // A div, not a <button>: the open row holds buttons (the AI's, the stepper's).
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+  };
   return (
     <div role="listitem" style={{ borderTop: first ? 'none' : '1px solid var(--line)' }}>
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         data-testid={`${testId}-${c.categoryId}`}
         aria-expanded={open}
         aria-label={`${cat.name}: − ${short(c.cut)}`}
-        onClick={() => setOpen((o) => !o)}
-        style={{ width: '100%', display: 'flex', gap: 12, padding: '12px 14px', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left', alignItems: 'flex-start', color: 'var(--text)' }}
+        onClick={toggle}
+        onKeyDown={onKey}
+        style={{ width: '100%', boxSizing: 'border-box', display: 'flex', gap: 12, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', alignItems: 'flex-start', color: 'var(--text)' }}
       >
         <CategoryAvatar icon={cat.icon} color={cat.color} size={36} />
         <span style={{ flex: 1, minWidth: 0 }}>
@@ -400,17 +507,10 @@ function CutRow({ c, d, first, testId = 'cut' }: { c: CategoryPlan; d: PlanDraft
             {c.cut > 0 ? fromTo(t, c, d.weekly) : otherSub(t, c)}
           </span>
         </span>
-      </button>
+      </div>
       {open && (
         <div style={{ padding: '0 14px 12px 62px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {(c.cut > 0 || c.custom) && (
-            <span style={{ display: 'block', fontSize: 13, color: 'var(--text)', lineHeight: 1.45, padding: '9px 11px', borderRadius: 10, background: 'var(--paper)' }}>
-              {whyText(t, c)}
-            </span>
-          )}
-          {c.cut === 0 && !c.custom && c.fixed && (
-            <span style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('save.whyFixed')}</span>
-          )}
+          <CutDetails c={c} d={d} ask={ask} a={a} />
           <CutStepper c={c} d={d} />
         </div>
       )}
@@ -418,12 +518,17 @@ function CutRow({ c, d, first, testId = 'cut' }: { c: CategoryPlan; d: PlanDraft
   );
 }
 
-function CutRowDesktop({ c, d, testId = 'cut' }: { c: CategoryPlan; d: PlanDraftState; testId?: string }) {
+/**
+ * Desktop (AHORRO-AI.md §4): icon | name | details | stepper, always open,
+ * top-aligned. The name column is 160 px, not 220: the row keeps its
+ * stepper, and the details need the room.
+ */
+function CutRowDesktop({ c, d, testId = 'cut', ask, a }: { c: CategoryPlan; d: PlanDraftState; testId?: string } & CutExtras) {
   const { t } = useLanguage();
   const cat = catOf(d, c.categoryId);
-  const why = c.cut > 0 || c.custom ? whyText(t, c) : c.fixed ? t('save.whyFixed') : '';
+  const hasDetails = c.cut > 0 || c.custom || c.fixed;
   return (
-    <div data-testid={`${testId}-${c.categoryId}`} style={{ display: 'grid', gridTemplateColumns: '36px minmax(0,1fr) auto', gap: '6px 14px', alignItems: 'center', padding: '12px 20px', borderTop: '1px solid var(--line)' }}>
+    <div data-testid={`${testId}-${c.categoryId}`} style={{ display: 'grid', gridTemplateColumns: '36px 160px minmax(0,1fr) auto', gap: '6px 14px', alignItems: 'start', padding: '14px 20px', borderTop: '1px solid var(--line)' }}>
       <CategoryAvatar icon={cat.icon} color={cat.color} size={36} />
       <span style={{ minWidth: 0 }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 15, fontWeight: 600 }}>{cat.name}<EffortTag c={c} /></span>
@@ -431,13 +536,53 @@ function CutRowDesktop({ c, d, testId = 'cut' }: { c: CategoryPlan; d: PlanDraft
           {c.cut > 0 ? fromTo(t, c, d.weekly) : otherSub(t, c)}
         </span>
       </span>
+      <div style={{ minWidth: 0 }}>{hasDetails && <CutDetails c={c} d={d} ask={ask} a={a} desktop />}</div>
       <MiniStepper label={fill(t('save.cutOf'), { name: cat.name })} text={`− ${short(c.cut)}`} width={84}
         onDec={() => d.setCut(c.categoryId, Math.max(0, c.cut - d.cutStep))}
         onInc={() => d.setCut(c.categoryId, Math.min(Math.floor(c.avg / d.cutStep) * d.cutStep, c.cut + d.cutStep))} />
-      {why && (
-        <span style={{ gridColumn: '2 / -1', fontSize: 13, lineHeight: 1.45, color: c.cut > 0 || c.custom ? 'var(--text)' : 'var(--text-muted)' }}>{why}</span>
-      )}
     </div>
+  );
+}
+
+/** Phone: the way into Step up AI, under the plan's subtitle. */
+function AskEntry({ onClick }: { onClick: () => void }) {
+  const { t } = useLanguage();
+  return (
+    <button type="button" onClick={onClick} style={{
+      width: '100%', marginTop: 14, display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 18,
+      border: '1px solid var(--line)', background: 'var(--surface)', cursor: 'pointer', textAlign: 'left', color: 'var(--text)',
+    }}>
+      <AiIcon size={36} />
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', fontWeight: 700, fontSize: 15 }}>{t('ai.entryTitle')}</span>
+        <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>{t('ai.entrySub')}</span>
+      </span>
+      <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 20 }}>›</span>
+    </button>
+  );
+}
+
+/**
+ * Desktop: Step up AI as a 460 px panel on the right, over the page and
+ * always in view, so the input never scrolls away; the rest of the page
+ * keeps working. Esc closes it.
+ */
+function AssistantPanel({ a, onClose, onUsePlan }: { a: AssistantState; onClose: () => void; onUsePlan: UsePlan }) {
+  const { t } = useLanguage();
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <aside aria-label={t('ai.name')} data-testid="ai-panel" style={{
+      position: 'fixed', top: 0, right: 0, zIndex: 40, width: 460, maxWidth: '100vw', height: 'min(100dvh, 900px)', boxSizing: 'border-box',
+      background: 'var(--paper)', borderLeft: '1px solid var(--line)', boxShadow: '-24px 0 50px color-mix(in srgb, black 22%, transparent)',
+      display: 'flex', flexDirection: 'column',
+    }}>
+      <div style={{ padding: '20px 22px', borderBottom: '1px solid var(--line)', flex: 'none' }}><AssistantHeader onClose={onClose} /></div>
+      <AssistantChat a={a} desktop onUsePlan={onUsePlan} />
+    </aside>
   );
 }
 

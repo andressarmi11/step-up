@@ -19,6 +19,25 @@ export interface SharedCacheRow {
   fetchedAt: string;
 }
 
+/** One chat message of Step up AI (AHORRO-AI.md). The welcome isn't stored. */
+export interface AssistantMessage {
+  id: string;
+  role: 'user' | 'ai';
+  text: string;
+  /** A plan reply: the three cards, redrawn from the live data each time. */
+  cards?: { goal: number | null; months: number | null };
+}
+
+/**
+ * Step up AI, device-only (never synced, cleared with everything else):
+ * the conversation, and whether the user turned the assistant off.
+ */
+export interface AssistantRow {
+  id: 'chat';
+  messages: AssistantMessage[];
+  disabled?: boolean;
+}
+
 /**
  * Name with its own prefix: on GitHub Pages all projects under
  * <user>.github.io share an origin, so the DB can't be called something
@@ -40,6 +59,7 @@ export class MyFinanceDB extends Dexie {
   /** Device-local data, never synced. See sync/owner.ts. */
   meta!: EntityTable<RowMeta, 'id'>;
   shared!: EntityTable<SharedCacheRow, 'id'>;
+  assistant!: EntityTable<AssistantRow, 'id'>;
 
   constructor() {
     super(DB_NAME);
@@ -80,6 +100,10 @@ export class MyFinanceDB extends Dexie {
     // Cleared with everything else when another account signs in (owner.ts).
     this.version(6).stores({
       shared: 'id',
+    });
+    // v7: Step up AI's conversation (AHORRO-AI.md), on this device only.
+    this.version(7).stores({
+      assistant: 'id',
     });
   }
 }
