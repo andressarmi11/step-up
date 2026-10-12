@@ -4,7 +4,7 @@ import type { Transaction } from '../../types';
 import { buildChatContext, type ChatInput } from './context';
 import { classify } from './intents';
 import { categoryIn, parseAmount, parseTerm } from './parse';
-import { planCards } from './planCards';
+import { capacityOf, planCards } from './planCards';
 
 const TODAY = '2026-10-20';
 
@@ -38,6 +38,10 @@ describe('parseTerm', () => {
     ['medio año', 6],
     ['in 18 months', 18],
     ['en 8 semanas', 2],
+    ['lo quiero este mes', 1],
+    ['No lo quiero en 20 meses si no este mes', 1],
+    ['no en 2 años, en 6 meses', 6],
+    ['antes de que acabe este año', 2],
   ])('%s → %d months', (text, months) => {
     expect(parseTerm(text, TODAY)?.months).toBe(months);
   });
@@ -45,6 +49,10 @@ describe('parseTerm', () => {
   it('counts months up to a named month', () => {
     expect(parseTerm('para diciembre', TODAY)?.months).toBe(2);
     expect(parseTerm('by march', TODAY)?.months).toBe(5);
+  });
+
+  it('keeps "20" in "20 meses" away from the amount', () => {
+    expect(parseAmount('No lo quiero en 20 meses si no este mes', TODAY)).toBeNull();
   });
 
   it('is null without a term', () => {
@@ -174,12 +182,12 @@ describe('planCards', () => {
   });
 
   it('says whether a goal with a term is reached, and recommends the gentlest that reaches it', () => {
-    const gentleTotal = ctx.plans.gentle.total;
+    const gentleTotal = capacityOf(ctx.plans.gentle);
     const easy = planCards(ctx.plans, gentleTotal * 6, 6);
     expect(easy[0]!.verdict.kind).toBe('reaches');
     expect(easy[0]!.recommended).toBe(true);
 
-    const hard = planCards(ctx.plans, ctx.plans.intense.total * 12 + 1_000_000, 12);
+    const hard = planCards(ctx.plans, capacityOf(ctx.plans.intense) * 12 + 1_000_000, 12);
     expect(hard.every((c) => c.verdict.kind === 'short')).toBe(true);
     expect(hard.find((c) => c.recommended)!.intensity).toBe('intense');
     const v = hard[2]!.verdict;
@@ -188,6 +196,6 @@ describe('planCards', () => {
 
   it('gives the months to a goal without a term', () => {
     const cards = planCards(ctx.plans, 3_000_000, null);
-    expect(cards[1]!.verdict).toEqual({ kind: 'goalMonths', months: Math.ceil(3_000_000 / ctx.plans.balanced.total) });
+    expect(cards[1]!.verdict).toEqual({ kind: 'goalMonths', months: Math.ceil(3_000_000 / capacityOf(ctx.plans.balanced)) });
   });
 });

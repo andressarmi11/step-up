@@ -4,7 +4,7 @@ import { db, type AssistantMessage } from '@/data/db';
 import { DEFAULT_SETTINGS, localRepository } from '@/data/local/localRepository';
 import { useActivePlan } from '@/data/local/savingsPlans';
 import { buildChatContext, type ChatContext } from '@/domain/savings/chat/context';
-import { classify } from '@/domain/savings/chat/intents';
+import { classify, type PlanMemory } from '@/domain/savings/chat/intents';
 import { countsInAnalytics } from '@/domain/types';
 import { useLanguage } from '@/i18n/language';
 import { EMPTY } from '@/lib/empty';
@@ -80,7 +80,7 @@ export function useAssistant(lockedNow?: readonly string[]) {
     };
     try {
       await append({ id: `u${Date.now()}`, role: 'user', text });
-      const intent = classify(text, categories, ctx.today);
+      const intent = classify(text, categories, ctx.today, lastPlan(messages));
       const r = reply(intent, ctx, { t, language, catName, displayName: settings.displayName.trim() });
       await new Promise((ok) => setTimeout(ok, TYPING_MS));
       await append({ id: `a${Date.now()}`, role: 'ai', text: r.text, ...(r.cards ? { cards: r.cards } : {}) });
@@ -88,7 +88,7 @@ export function useAssistant(lockedNow?: readonly string[]) {
       busyRef.current = false;
       setBusy(false);
     }
-  }, [ctx, categories, t, language, catName, settings.displayName]);
+  }, [ctx, categories, t, language, catName, settings.displayName, messages]);
 
   const clear = useCallback(async () => {
     const cur = await db.assistant.get('chat');
@@ -99,5 +99,18 @@ export function useAssistant(lockedNow?: readonly string[]) {
 }
 
 const EMPTY_MESSAGES: AssistantMessage[] = [];
+
+/** How far back a plan still counts as "the one we're talking about". */
+const PLAN_MEMORY = 6;
+
+/** The last plan the chat gave, if recent: "¿y en 3 meses?" changes it. */
+export function lastPlan(messages: readonly AssistantMessage[]): PlanMemory | null {
+  const recent = messages.slice(-PLAN_MEMORY);
+  for (let i = recent.length - 1; i >= 0; i--) {
+    const c = recent[i]!.cards;
+    if (recent[i]!.role === 'ai' && c) return { goal: c.goal, months: c.months, ...(c.exclude?.length ? { exclude: c.exclude } : {}), ...(c.perMonth ? { perMonth: true as const } : {}) };
+  }
+  return null;
+}
 
 export type AssistantState = ReturnType<typeof useAssistant>;

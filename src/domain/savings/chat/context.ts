@@ -6,14 +6,14 @@
  */
 import { budgetKind } from '../../budget/kind';
 import { calculateMonthBalance } from '../../period/balance';
-import { displayMonth } from '../../period/display';
+import { daysLeft, displayMonth, periodMonthSpan } from '../../period/display';
 import { periodMonthOf, periodsOfMonth, type PayDays } from '../../period/period';
 import { withResolvedPeriods } from '../../period/resolve';
 import { calculateMonthFlow } from '../../totals/available';
 import { calculateOutstanding } from '../../totals/outstanding';
 import type { Budget, Category, ISODate, RecurringRule, SavingsIntensity, Transaction } from '../../types';
 import { isDelivery, isRide } from '../plan';
-import type { PlanResult } from '../types';
+import type { PlanInput, PlanResult } from '../types';
 import { INTENSITIES, planAt } from './planCards';
 
 export interface ChatInput {
@@ -56,6 +56,20 @@ export interface ChatContext {
   deliveries: Transaction[];
   rides: Transaction[];
   plans: Record<SavingsIntensity, PlanResult>;
+  /** Days of this pay-cycle month still ahead, today included. */
+  daysLeft: number;
+  /** The engine's input, to redo the plans without some categories ("sin tocar comida"). */
+  planBase: PlanBase;
+}
+
+export type PlanBase = Omit<PlanInput, 'intensity' | 'mode' | 'monthlyTarget' | 'goalAmount' | 'cuts'>;
+
+/** The plans at each intensity, with `exclude` also as "No tocar". The context's own when there's nothing to add. */
+export function plansFor(ctx: Pick<ChatContext, 'plans' | 'planBase'>, exclude: readonly string[] = []): Record<SavingsIntensity, PlanResult> {
+  const extra = exclude.filter((id) => !ctx.planBase.locked.includes(id));
+  if (!extra.length) return ctx.plans;
+  const base = { ...ctx.planBase, locked: [...ctx.planBase.locked, ...extra] };
+  return Object.fromEntries(INTENSITIES.map((i) => [i, planAt(base, i)])) as Record<SavingsIntensity, PlanResult>;
 }
 
 export function buildChatContext(input: ChatInput): ChatContext {
@@ -80,7 +94,7 @@ export function buildChatContext(input: ChatInput): ChatContext {
     .map((b) => ({ categoryId: b.categoryId, kind: budgetKind(b), spent: spentBy.get(b.categoryId) ?? 0, limit: b.amount }))
     .sort((a, b) => b.limit - a.limit);
 
-  const base = {
+  const base: PlanBase = {
     today: input.today, transactions: input.analyticsTransactions, categories: input.categories,
     recurringRules: input.recurringRules, currency: input.currency, locked: input.locked,
   };
@@ -100,5 +114,7 @@ export function buildChatContext(input: ChatInput): ChatContext {
     deliveries: expenses.filter((t) => t.categoryId === 'cat-alimentacion' && isDelivery(t.concept)),
     rides: expenses.filter((t) => t.categoryId === 'cat-transporte' && isRide(t.concept)),
     plans,
+    daysLeft: daysLeft(input.today, periodMonthSpan({ y, m }, input.payDays).end) + 1,
+    planBase: base,
   };
 }

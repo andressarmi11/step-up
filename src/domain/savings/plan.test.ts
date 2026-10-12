@@ -130,10 +130,10 @@ describe('buildPlan', () => {
     }
   });
 
-  it('caps by intensity × weight, rounded to 10.000 COP', () => {
+  it('caps by intensity × weight, rounded to 1.000 COP', () => {
     const r = buildPlan(input({ intensity: 'intense' }));
     expect(cat(r, 'cat-entretenimiento').cap).toBe(60_000); // 200k × 0.3 × 1
-    for (const c of r.categories) expect(c.cap % 10_000).toBe(0);
+    for (const c of r.categories) expect(c.cap % 1_000).toBe(0);
   });
 
   it('a target above Σcap is respected: spread down to the floors, and flagged', () => {
@@ -196,10 +196,11 @@ describe('buildPlan', () => {
     expect(Math.abs(half.total - r.maxCut / 2)).toBeLessThanOrEqual(10_000 * half.categories.length);
   });
 
-  it('goal mode: months = ceil(goal / total)', () => {
+  it('goal mode: months = ceil(goal / (total + setAside))', () => {
     const r = buildPlan(input({ mode: 'goal', goalAmount: 1_000_000 }));
     expect(r.total).toBeGreaterThan(0);
-    expect(r.goalMonths).toBe(Math.ceil(1_000_000 / r.total));
+    expect(r.setAside).toBeGreaterThan(0);
+    expect(r.goalMonths).toBe(Math.ceil(1_000_000 / (r.total + r.setAside)));
     expect(buildPlan(input()).goalMonths).toBeNull();
   });
 
@@ -208,7 +209,10 @@ describe('buildPlan', () => {
     const r = buildPlan(input({ locked: ids, mode: 'goal', goalAmount: 1_000_000 }));
     expect(r.total).toBe(0);
     expect(r.needsUnlock).toBe(true);
-    expect(r.goalMonths).toBeNull();
+    // What's left over still gets there; with no income recorded, nothing does.
+    expect(r.goalMonths).toBe(Math.ceil(1_000_000 / r.setAside));
+    const noIncome = baseTxs().filter((t) => t.type !== 'income');
+    expect(buildPlan(input({ transactions: noIncome, locked: ids, mode: 'goal', goalAmount: 1_000_000 })).goalMonths).toBeNull();
   });
 
   it('an outlier does not inflate the average and is listed', () => {
@@ -266,7 +270,7 @@ describe('buildPlan', () => {
     expect(cat(r, 'cat-otros').reason).toEqual({ kind: 'topConcepts', concepts: ['Regalo', 'Papelería'] });
   });
 
-  it('USD rounds to 10', () => {
+  it('USD rounds to 1', () => {
     const txs = [
       tx({ categoryId: 'cat-entretenimiento', concept: 'Movies', amount: 123, date: '2026-07-10' }),
       tx({ categoryId: 'cat-entretenimiento', concept: 'Bar', amount: 157, date: '2026-08-10' }),
@@ -275,8 +279,8 @@ describe('buildPlan', () => {
     const r = buildPlan(input({ transactions: txs, currency: 'USD', intensity: 'intense' }));
     const ent = cat(r, 'cat-entretenimiento');
     expect(ent.avg).toBe(193);
-    expect(ent.cap).toBe(60); // 193 × 0.3 = 57.9 → 60
-    expect(r.total).toBe(60);
+    expect(ent.cap).toBe(58); // 193 × 0.3 = 57.9 → 58
+    expect(r.total).toBe(58);
   });
 
   it('a single month of history counts as one month', () => {
@@ -314,5 +318,82 @@ describe('buildPlan', () => {
     expect(r.fixedTotal).toBe(fixed);
     expect(r.dailyTotal).toBe(daily - r.total);
     expect(r.free).toBe(r.income - r.fixedTotal - r.dailyTotal - r.alreadySaving - r.total);
+  });
+});
+
+/**
+ * Ayúdame a ahorrar v2 (docs/presupuestos/PRESUPUESTOS-Y-AHORRO.md, "Casos de uso"):
+ * the case Root reported. Little history (one night out in July, a couple of
+ * rides a month), and a hot October: entertainment and rides way over.
+ */
+describe('buildPlan — use cases', () => {
+  function rootTxs(): Transaction[] {
+    return [
+      ...monthly('cat-ingreso', 'Salario', [8_300_000, 8_300_000, 8_300_000]).map((t) => ({ ...t, type: 'income' as const })),
+      ...monthly('cat-hogar', 'Arriendo', [2_500_000, 2_500_000, 2_500_000]),
+      tx({ categoryId: 'cat-entretenimiento', concept: 'Concierto', amount: 282_000, date: '2026-07-20' }),
+      ...monthly('cat-alimentacion', 'Rappi', [32_000, 32_000, 32_000], 8),
+      ...monthly('cat-alimentacion', 'Rappi', [32_000, 32_000, 32_000], 22),
+      ...monthly('cat-transporte', 'Uber', [9_000, 9_000, 9_000], 3),
+      ...monthly('cat-transporte', 'Didi', [9_000, 9_000, 9_000], 18),
+      // October so far.
+      tx({ categoryId: 'cat-entretenimiento', concept: 'Reserva paseo', amount: 200_000, date: '2026-10-11' }),
+      tx({ categoryId: 'cat-entretenimiento', concept: 'Discoteca', amount: 115_800, date: '2026-10-12' }),
+      tx({ categoryId: 'cat-entretenimiento', concept: 'Six pack', amount: 28_000, date: '2026-10-12' }),
+      tx({ categoryId: 'cat-transporte', concept: 'Uber Rides', amount: 24_941, date: '2026-10-12' }),
+      tx({ categoryId: 'cat-transporte', concept: 'Uber Rides', amount: 16_932, date: '2026-10-10' }),
+      tx({ categoryId: 'cat-transporte', concept: 'Didi', amount: 10_600, date: '2026-10-10' }),
+      tx({ categoryId: 'cat-transporte', concept: 'Uber Rides', amount: 12_937, date: '2026-10-12' }),
+    ];
+  }
+  const rootPlan = (o: Partial<PlanInput> = {}) => buildPlan(input({ today: '2026-10-12', transactions: rootTxs(), ...o }));
+
+  it('a hot month puts the category in the plan, with this month as the reason', () => {
+    const r = rootPlan();
+    const ent = cat(r, 'cat-entretenimiento');
+    expect(ent.avg).toBe(94_000);
+    expect(ent.reason).toEqual({ kind: 'thisMonth', spent: 343_800, avg: 94_000 });
+    expect(ent.cut).toBeGreaterThan(0);
+    expect(cat(r, 'cat-transporte').cut).toBeGreaterThan(0);
+    expect(r.hot.map((h) => h.categoryId)).toEqual(['cat-entretenimiento', 'cat-transporte']);
+  });
+
+  it('the three intensities differ, and the gentle one is never zero', () => {
+    const [g, b, i] = (['gentle', 'balanced', 'intense'] as const).map((intensity) => rootPlan({ intensity }));
+    expect(g!.total).toBeGreaterThan(0);
+    expect(b!.total).toBeGreaterThan(g!.total);
+    expect(i!.total).toBeGreaterThan(b!.total);
+    expect(b!.setAside).toBeGreaterThan(g!.setAside);
+    expect(i!.setAside).toBeGreaterThan(b!.setAside);
+  });
+
+  it('rides count in full: transport with only Uber cuts like a night out', () => {
+    const tr = cat(rootPlan({ intensity: 'intense' }), 'cat-transporte');
+    expect(tr.cap).toBe(5_000); // 18.000 × 0.3, not × 0.4 weight
+  });
+
+  it('what is left over can be put aside: income − every expense, one-offs included', () => {
+    const r = rootPlan();
+    const spend = 2_500_000 + 282_000 / 3 + 64_000 + 18_000;
+    expect(r.surplus).toBe(Math.round(8_300_000 - spend));
+    expect(r.setAside).toBe(Math.floor((r.surplus * 0.5) / 1_000) * 1_000);
+  });
+
+  it('no complete month yet: after a week, a preliminary plan from this month', () => {
+    const txs = [
+      tx({ type: 'income', categoryId: 'cat-ingreso', concept: 'Salario', amount: 6_000_000, date: '2026-10-01' }),
+      tx({ categoryId: 'cat-hogar', concept: 'Arriendo', amount: 2_000_000, date: '2026-10-02' }),
+      tx({ categoryId: 'cat-entretenimiento', concept: 'Bar', amount: 100_000, date: '2026-10-05' }),
+      tx({ categoryId: 'cat-entretenimiento', concept: 'Cine', amount: 50_000, date: '2026-10-09' }),
+    ];
+    expect(buildPlan(input({ today: '2026-10-05', transactions: txs })).enoughHistory).toBe(false);
+    const r = buildPlan(input({ today: '2026-10-15', transactions: txs }));
+    expect(r.enoughHistory).toBe(true);
+    expect(r.partial).toBe(true);
+    expect(cat(r, 'cat-hogar').avg).toBe(2_000_000); // rent isn't spread over the days gone by
+    expect(cat(r, 'cat-entretenimiento').avg).toBe(Math.round(150_000 / (15 / 31)));
+    expect(r.income).toBe(6_000_000);
+    expect(r.setAside).toBe(0);
+    expect(r.total).toBeGreaterThan(0);
   });
 });

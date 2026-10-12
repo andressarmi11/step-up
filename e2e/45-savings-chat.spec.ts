@@ -95,4 +95,67 @@ test.describe('phone', () => {
     await chat.getByRole('button', { name: 'Plan', exact: true }).click();
     await expect(plan.getByText('1 · Tu plan')).toBeVisible();
   });
+
+  test('follow-ups change the last plan: "this month", another term, a category left alone', async ({ page }) => {
+    await page.goto('analisis');
+    await seedThreeMonths(page);
+    await page.goto('analisis/ahorrar?ai=1');
+    const chat = page.getByRole('region', { name: 'Step up AI' });
+    const input = chat.getByRole('textbox', { name: 'Escribe tu pregunta…' });
+    await expect(chat.getByRole('button', { name: '¿Dónde puedo ahorrar más?' })).toBeEnabled();
+    const send = async (text: string) => {
+      const before = await chat.getByTestId('ai-reply').count();
+      await input.fill(text);
+      await input.press('Enter');
+      await expect(chat.getByTestId('ai-reply')).toHaveCount(before + 1);
+      return chat.getByTestId('ai-reply').last();
+    };
+
+    await send('Quiero ahorrar 3M en 6 meses');
+    // Root's message: it used to get the off-topic answer.
+    await expect(await send('No lo quiero en 6 meses si no este mes')).toHaveText(/^Este mes (no )?alcanza|^Sí alcanza este mes/);
+    await expect(await send('¿y en 1 año?')).toContainText(/necesitas \$\s250\.000 al mes/);
+    await expect(await send('sin tocar comida')).toContainText('No toqué Alimentación');
+    const cards = chat.getByRole('group', { name: 'Opciones de plan' }).last();
+    await expect(cards.getByText(/Alimentación −/)).toHaveCount(0);
+
+    // An amount a month, and just a term.
+    await expect(await send('Quiero ahorrar 300 mil al mes por 6 meses')).toContainText(/300\.000 al mes/);
+    await expect(await send('¿Cuánto puedo ahorrar en 6 meses?')).toHaveText(/^En 6 meses puedes juntar/);
+  });
+
+  test.describe('touch', () => {
+    test.use({ hasTouch: true });
+    test('pull to refresh reloads the page, but not when scrolling the plan or the chat', async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'synthetic touch events need Chromium');
+      await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+      await page.goto('analisis');
+      await seedThreeMonths(page);
+      const pull = (selector: string) => page.evaluate((sel) => {
+        const el = document.querySelector(sel)!;
+        const at = (y: number) => new Touch({ identifier: 1, target: el, clientX: 100, clientY: y });
+        el.dispatchEvent(new TouchEvent('touchstart', { touches: [at(150)], bubbles: true }));
+        el.dispatchEvent(new TouchEvent('touchmove', { touches: [at(250)], bubbles: true }));
+        el.dispatchEvent(new TouchEvent('touchmove', { touches: [at(450)], bubbles: true }));
+        el.dispatchEvent(new TouchEvent('touchend', { touches: [], bubbles: true }));
+      }, selector);
+      const mark = () => page.evaluate(() => { (window as unknown as { pullMark?: number }).pullMark = 1; });
+      const marked = () => page.evaluate(() => (window as unknown as { pullMark?: number }).pullMark === 1);
+
+      await page.goto('analisis/ahorrar');
+      await expect(page.getByRole('region', { name: 'Ayúdame a ahorrar' })).toBeVisible();
+      await mark();
+      await pull('#plan-scroll');
+      await page.waitForTimeout(400);
+      expect(await marked()).toBe(true);
+
+      await page.goto('analisis');
+      await expect(page.locator('main')).toBeVisible();
+      await mark();
+      const reloaded = page.waitForEvent('load');
+      await pull('main');
+      await reloaded;
+      expect(await marked()).toBe(false);
+    });
+  });
 });

@@ -34,6 +34,8 @@ export function reasonText(t: T, r: Reason): string {
       return fill(t(r.count > 1 ? 'save.whySubs' : 'save.whySubs1'), { n: r.count, concept: r.concept, amount: money(r.amountPerMonth) });
     case 'topConcepts':
       return fill(t('save.whyTop'), { list: r.concepts.join(t('save.and')) });
+    case 'thisMonth':
+      return fill(t('save.whyThisMonth'), { spent: money(r.spent), avg: money(r.avg) });
   }
 }
 

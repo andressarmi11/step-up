@@ -30,26 +30,38 @@ export interface Term {
   text: string;
 }
 
-/** "6 meses", "1 año", "medio año", "18 months", "en 10 semanas", "para diciembre". */
+/**
+ * "6 meses", "1 año", "medio año", "18 months", "en 10 semanas", "para
+ * diciembre", "este mes", "este año". When the message says two ("no en 20
+ * meses sino este mes"), the last one is what the user wants.
+ */
 export function parseTerm(text: string, today: ISODate): Term | null {
   const s = normalizeMessage(text);
-  if (/\b(medio ano|half a year)\b/.test(s)) return { months: 6, text: RegExp.lastMatch };
+  const now = Number(today.slice(5, 7));
+  const found: Array<{ at: number; term: Term }> = [];
+  const add = (re: RegExp, months: (m: RegExpExecArray) => number | null) => {
+    for (const m of s.matchAll(new RegExp(re.source, 'g'))) {
+      const n = months(m as RegExpExecArray);
+      if (n !== null && n >= 1 && n <= 120) found.push({ at: m.index!, term: { months: n, text: m[0] } });
+    }
+  };
+  add(/\b(medio ano|half a year)\b/, () => 6);
   const n = '(\\d{1,3}|' + Object.keys(WORD_NUMBERS).join('|') + ')';
-  const m = new RegExp(`\\b${n}\\s*(meses|mes|months|month|anos|ano|years|year|semanas|semana|weeks|week)\\b`).exec(s);
-  if (m) {
+  add(new RegExp(`\\b${n}\\s*(meses|mes|months|month|anos|ano|years|year|semanas|semana|weeks|week)\\b`), (m) => {
     const value = /^\d/.test(m[1]!) ? Number(m[1]) : WORD_NUMBERS[m[1]!]!;
     const unit = m[2]!;
-    const months = /^(ano|year)/.test(unit) ? value * 12 : /^(semana|week)/.test(unit) ? Math.ceil(value / 4.345) : value;
-    if (months >= 1 && months <= 120) return { months, text: m[0] };
-  }
-  const by = new RegExp(`\\b(?:para|antes de|en|by|before|in|until|hasta)\\s+(${Object.keys(MONTHS).join('|')})\\b`).exec(s);
-  if (by) {
-    const target = MONTHS[by[1]!]!;
-    const now = Number(today.slice(5, 7));
-    const months = ((target - now + 12) % 12) || 12;
-    return { months, text: by[0] };
-  }
-  return null;
+    return /^(ano|year)/.test(unit) ? value * 12 : /^(semana|week)/.test(unit) ? Math.ceil(value / 4.345) : value;
+  });
+  add(/\b(este mes|this month|ya mismo|right now|ahora mismo|esta quincena|this fortnight)\b/, () => 1);
+  // Like "para noviembre" in October: the months between now and then.
+  add(/\b(el (otro|proximo|siguiente) mes|next month)\b/, () => 1);
+  add(/\b(este ano|this year|fin de ano|end of the year|end of year)\b/, () => Math.max(1, 12 - now));
+  add(new RegExp(`\\b(?:para|antes de|en|by|before|in|until|hasta)\\s+(${Object.keys(MONTHS).join('|')})\\b`), (m) => {
+    const target = MONTHS[m[1]!]!;
+    return ((target - now + 12) % 12) || 12;
+  });
+  if (!found.length) return null;
+  return found.reduce((a, b) => (b.at > a.at ? b : a)).term;
 }
 
 /**
@@ -89,18 +101,23 @@ const CATEGORY_WORDS: Record<string, string[]> = {
 
 /** The category the message names, by the user's own name or a common word for it. */
 export function categoryIn(text: string, categories: readonly Pick<Category, 'id' | 'name' | 'isArchived'>[]): string | null {
-  const s = ` ${normalizeMessage(text)} `;
+  return categoriesIn(text, categories)[0] ?? null;
+}
+
+/** Every category the message names ("sin tocar comida ni transporte"), the user's own names first. */
+export function categoriesIn(text: string, categories: readonly Pick<Category, 'id' | 'name' | 'isArchived'>[]): string[] {
+  const s = ` ${normalizeMessage(text).replace(/[,.;:]/g, ' ')} `;
   const live = categories.filter((c) => !c.isArchived);
-  const named = live
+  const out: string[] = [];
+  live
     .map((c) => ({ id: c.id, name: normalizeMessage(c.name) }))
     .filter((c) => c.name.length >= 3)
     .sort((a, b) => b.name.length - a.name.length)
-    .find((c) => s.includes(` ${c.name} `) || s.includes(` ${c.name}?`));
-  if (named) return named.id;
+    .forEach((c) => { if (s.includes(` ${c.name} `)) out.push(c.id); });
   const ids = new Set(live.map((c) => c.id));
   for (const [id, words] of Object.entries(CATEGORY_WORDS)) {
-    if (!ids.has(id)) continue;
-    if (words.some((w) => s.includes(` ${normalizeMessage(w)} `))) return id;
+    if (!ids.has(id) || out.includes(id)) continue;
+    if (words.some((w) => s.includes(` ${normalizeMessage(w)} `))) out.push(id);
   }
-  return null;
+  return out;
 }

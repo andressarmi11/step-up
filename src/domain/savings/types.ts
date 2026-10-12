@@ -7,6 +7,8 @@
 import type { Category, ISODate, RecurringRule, SavingsIntensity, SavingsPlanMode, Transaction } from '../types';
 
 export const INTENSITY_RATE: Record<SavingsIntensity, number> = { gentle: 0.1, balanced: 0.2, intense: 0.3 };
+/** Of what's left over each month on average, the part each intensity suggests putting aside on payday. */
+export const SET_ASIDE_SHARE: Record<SavingsIntensity, number> = { gentle: 0.3, balanced: 0.5, intense: 0.7 };
 
 export interface PlanInput {
   /** The reference day (the screens pass today). */
@@ -45,7 +47,9 @@ export type Reason =
   | { kind: 'aboveAverage'; pct: number; month: number }
   | { kind: 'oneOff'; concept: string; amount: number }
   | { kind: 'topSubscription'; concept: string; amountPerMonth: number; count: number }
-  | { kind: 'topConcepts'; concepts: string[] };
+  | { kind: 'topConcepts'; concepts: string[] }
+  /** This calendar month already ran hot: spent so far against the monthly average. */
+  | { kind: 'thisMonth'; spent: number; avg: number };
 
 export interface CategoryPlan {
   categoryId: string;
@@ -98,7 +102,7 @@ export interface PlanResult {
   level: Effort | 'short';
   /** want − total when the day-to-day spending alone can't reach it (0 otherwise). */
   shortBy: number;
-  /** Goal mode: months to reach it (ceil(goal / total)); null without a goal or total 0. */
+  /** Goal mode: months to reach it (ceil(goal / (total + setAside))); null without a goal or nothing to save. */
   goalMonths: number | null;
   /** Σcut is 0: nothing left to cut, ask to free a category. */
   needsUnlock: boolean;
@@ -111,6 +115,18 @@ export interface PlanResult {
   dailyTotal: number;
   /** income − fixed − daily − saving − plan, at least 0. */
   free: number;
+  /**
+   * What can be put aside on payday from what's left over on average (income
+   * − every expense, one-offs included), by intensity. Not part of `total`:
+   * it isn't a cut and no budget tracks it.
+   */
+  setAside: number;
+  /** income − every expense, one-offs included, a month on average (0 with a partial month). */
+  surplus: number;
+  /** No complete month yet: built from this month so far (enoughHistory with historyMonths 0). */
+  partial: boolean;
+  /** Categories already over their usual pace this month, biggest overrun first. */
+  hot: Array<{ categoryId: string; spent: number; avg: number }>;
 }
 
 export interface ProgressInput {
