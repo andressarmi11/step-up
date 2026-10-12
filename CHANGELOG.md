@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.20.1] — 2026-10-12
+
+### Arreglado
+- Step up AI en el teléfono: al abrir el teclado ya no se ven las gráficas de Análisis detrás del chat. El chat ocupa solo lo visible sobre el teclado y la página de fondo no se desplaza mientras está abierto.
+
 ## [1.20.0] — 2026-10-12
 
 ### Cambiado
