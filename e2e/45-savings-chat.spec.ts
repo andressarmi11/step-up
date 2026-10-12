@@ -118,6 +118,10 @@ test.describe('phone', () => {
     await expect(await send('sin tocar comida')).toContainText('No toqué Alimentación');
     const cards = chat.getByRole('group', { name: 'Opciones de plan' }).last();
     await expect(cards.getByText(/Alimentación −/)).toHaveCount(0);
+
+    // An amount a month, and just a term.
+    await expect(await send('Quiero ahorrar 300 mil al mes por 6 meses')).toContainText(/300\.000 al mes/);
+    await expect(await send('¿Cuánto puedo ahorrar en 6 meses?')).toHaveText(/^En 6 meses puedes juntar/);
   });
 
   test.describe('touch', () => {

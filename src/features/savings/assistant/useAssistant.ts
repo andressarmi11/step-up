@@ -108,7 +108,7 @@ export function lastPlan(messages: readonly AssistantMessage[]): PlanMemory | nu
   const recent = messages.slice(-PLAN_MEMORY);
   for (let i = recent.length - 1; i >= 0; i--) {
     const c = recent[i]!.cards;
-    if (recent[i]!.role === 'ai' && c) return { goal: c.goal, months: c.months, ...(c.exclude?.length ? { exclude: c.exclude } : {}) };
+    if (recent[i]!.role === 'ai' && c) return { goal: c.goal, months: c.months, ...(c.exclude?.length ? { exclude: c.exclude } : {}), ...(c.perMonth ? { perMonth: true as const } : {}) };
   }
   return null;
 }

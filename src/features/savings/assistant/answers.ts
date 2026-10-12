@@ -26,7 +26,7 @@ export interface ReplyDeps {
 export interface Reply {
   text: string;
   /** Show the three plan cards under the reply. */
-  cards?: { goal: number | null; months: number | null; exclude?: string[] };
+  cards?: { goal: number | null; months: number | null; exclude?: string[]; perMonth?: true };
 }
 
 const SEED_TIPS = ['alimentacion', 'entretenimiento', 'compras', 'transporte', 'suscripciones', 'salud', 'viajes'] as const;
@@ -257,23 +257,39 @@ export function reply(intent: Intent, ctx: ChatContext, d: ReplyDeps): Reply {
       const b = plans.balanced;
       if (!b.enoughHistory) return { text: t('ai.notEnough') };
       const { goal, months } = intent;
-      if (goal === null && months) return { text: fill(t('ai.planAskGoal'), { months: monthsText(t, months) }) };
+      const perMonth = !!intent.perMonth;
       const without = exclude.length ? fill(t('ai.planWithout'), { list: joinList(t, exclude.map(catName)) }) : '';
-      if (goal && months === 1) {
+      if (goal && months === 1 && !perMonth) {
         const r = thisMonthGoal(goal, ctx, plans, d);
         return r.cards ? { ...r, cards: { ...r.cards, ...(exclude.length ? { exclude } : {}) } } : r;
       }
       if (capacityOf(plans.intense) <= 0) return { text: t('ai.nothingToCut') };
-      const cards = planCards(plans, goal, months);
+      const cards = planCards(plans, goal, months, perMonth);
       const rec = cards.find((c) => c.recommended)!;
       const how = (c: typeof rec) => c.setAside > 0
         ? fill(t(c.cuts > 0 ? 'ai.planHow' : 'ai.planHowAside'), { intensity: intensityName(t, c.intensity), cuts: money(c.cuts), aside: money(c.setAside) })
         : fill(t('ai.planHowCuts'), { intensity: intensityName(t, c.intensity), cuts: money(c.cuts) });
+      // Putting aside part of what's left over already covers it: say so, cuts are extra.
+      const enough = (need: number) => rec.setAside >= need
+        ? fill(t('ai.planAsideEnough'), { intensity: intensityName(t, rec.intensity), aside: money(rec.setAside) })
+        : how(rec);
       let text: string;
-      if (goal && months) {
+      if (goal && perMonth) {
+        // "500 mil al mes" (and "por 6 meses"): an amount every month, not a total.
+        if (rec.total >= goal) {
+          text = fill(t('ai.planMonthlyReaches'), { need: money(goal) }) + enough(goal)
+            + (months ? fill(t('ai.planMonthlyTotal'), { months: monthsText(t, months), total: money(goal * months) }) : '');
+        } else {
+          text = fill(t('ai.planMonthlyShort'), { need: money(goal), max: money(capacityOf(plans.intense)) });
+        }
+      } else if (goal === null && months) {
+        // Only a term: what each plan adds up to by then.
+        text = fill(t('ai.planInMonths'), { months: monthsText(t, months), total: money(rec.total * months), monthly: money(rec.total) }) + how(rec)
+          + t('ai.planInMonthsAsk');
+      } else if (goal && months) {
         const need = Math.ceil(goal / months);
         if (rec.total >= need) {
-          text = fill(t('ai.planReaches'), { need: money(need) }) + how(rec);
+          text = fill(t('ai.planReaches'), { need: money(need) }) + enough(need);
         } else {
           const max = capacityOf(plans.intense);
           const unit = 100_000;
@@ -287,7 +303,7 @@ export function reply(intent: Intent, ctx: ChatContext, d: ReplyDeps): Reply {
       } else {
         text = fill(t('ai.planNoGoal'), { total: money(rec.total) }) + how(rec);
       }
-      const cardsMeta = { goal, months, ...(exclude.length ? { exclude } : {}) };
+      const cardsMeta = { goal, months, ...(exclude.length ? { exclude } : {}), ...(perMonth ? { perMonth: true as const } : {}) };
       return { text: hotLead(t, catName, b) + text + without, cards: cardsMeta };
     }
 

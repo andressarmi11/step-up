@@ -20,6 +20,7 @@ when released, moves to its version with the date.
 ### Añadido
 - Step up AI recuerda el último plan: "no en 20 meses sino este mes", "¿y en 3 meses?", "mejor 500 mil" o "sin tocar comida" lo ajustan.
 - Metas para este mes: responde con lo que te queda del mes y cuánto te quedaría al día.
+- Montos al mes ("500 mil al mes", "300 mil al mes por 6 meses") y solo plazo ("¿cuánto puedo ahorrar en 6 meses?"); si apartar lo que te sobra ya alcanza, lo dice.
 
 ### Arreglado
 - El gesto de recargar ya no se activa al subir dentro del plan, del chat o de cualquier lista con su propio scroll, ni con gestos de lado.

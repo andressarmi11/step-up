@@ -78,6 +78,7 @@ Decisión de Root (2026-10-12): cero costos y privacidad total. Step up AI **no 
 ### Seguimiento de un plan (v1.20)
 
 - El chat recuerda el último plan (meta, plazo, categorías excluidas) de los últimos 6 mensajes. "¿Y en 3 meses?", "no en 20 meses sino este mes", "mejor 500 mil" o "sin tocar comida" lo ajustan en vez de caer en "fuera de tema". Una pregunta ("¿cuánto me queda este mes?") sigue siendo esa pregunta.
+- Tres formas de pedir: un total con plazo ("3M en 6 meses"), un monto al mes ("500 mil al mes", opcional "por 6 meses") o solo un plazo ("¿cuánto puedo ahorrar en 6 meses?"). "Usar este plan" las precarga como meta o como monto al mes con su duración.
 - Plazos: "este mes", "esta quincena", "el próximo mes", "este año"; si hay dos, vale el último.
 - Meta para este mes: sale de "Te queda" del mes, no de los recortes. Si no alcanza, dice cuánto queda y el plazo con el plan Equilibrado.
 - Las tarjetas suman recortes + lo que se puede apartar de lo que sobra, y lo muestran ("Apartar X al cobrar").

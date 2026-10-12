@@ -13,7 +13,8 @@ import type { AssistantMessage } from '@/data/db';
 const CHIPS: TextKey[] = ['ai.chip1', 'ai.chip2', 'ai.chip3', 'ai.chip4', 'ai.chip5', 'ai.chip6'];
 const sparkle = 'M12 3l1.9 5.1l5.1 1.9l-5.1 1.9l-1.9 5.1l-1.9 -5.1l-5.1 -1.9l5.1 -1.9z M19 15l.8 2.2l2.2 .8l-2.2 .8l-.8 2.2l-.8 -2.2l-2.2 -.8l2.2 -.8z';
 
-export type UsePlan = (p: { intensity: SavingsIntensity; goal: number | null; months: number | null; exclude?: string[] }) => void;
+/** `target`: a monthly amount's cuts ("500 mil al mes" minus what's put aside). */
+export type UsePlan = (p: { intensity: SavingsIntensity; goal: number | null; months: number | null; exclude?: string[]; target?: number }) => void;
 
 export function AiIcon({ size = 40 }: { size?: number }) {
   return (
@@ -166,14 +167,16 @@ function Typing() {
 
 function MessageView({ m, a, onUsePlan }: { m: AssistantMessage; a: AssistantState; onUsePlan: UsePlan }) {
   const { t } = useLanguage();
-  const cards = m.cards && a.ctx ? planCards(plansFor(a.ctx, m.cards.exclude), m.cards.goal, m.cards.months) : null;
+  const cards = m.cards && a.ctx ? planCards(plansFor(a.ctx, m.cards.exclude), m.cards.goal, m.cards.months, !!m.cards.perMonth) : null;
   return (<>
     <Bubble from={m.role} text={m.text} />
     {cards && m.cards && (
       <div role="group" aria-label={t('ai.cardsLabel')} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {cards.map((c) => (
           <PlanOption key={c.intensity} c={c} goal={m.cards!.goal} months={m.cards!.months} catName={a.catName}
-            onUse={() => onUsePlan({ intensity: c.intensity, goal: m.cards!.goal, months: m.cards!.months, exclude: m.cards!.exclude })} />
+            onUse={() => onUsePlan(m.cards!.perMonth
+              ? { intensity: c.intensity, goal: null, months: m.cards!.months, exclude: m.cards!.exclude, target: Math.max(0, (m.cards!.goal ?? 0) - c.setAside) }
+              : { intensity: c.intensity, goal: m.cards!.goal, months: m.cards!.months, exclude: m.cards!.exclude })} />
         ))}
       </div>
     )}
@@ -231,9 +234,12 @@ function verdictText(t: (k: TextKey) => string, c: PlanCardData, goal: number | 
     case 'short':
       return [v.realisticMonths
         ? fill(t('ai.verdictShort'), { months: monthsText(t, months ?? 0), realistic: monthsText(t, v.realisticMonths) })
-        : fill(t('ai.verdictShortNone'), { months: monthsText(t, months ?? 0) }), amber];
+        : months ? fill(t('ai.verdictShortNone'), { months: monthsText(t, months) })
+        : fill(t('ai.verdictShortMonthly'), { total: money(c.total) }), amber];
     case 'goalMonths':
       return [v.months ? fill(t('ai.verdictGoal'), { goal: short(goal ?? 0), months: monthsText(t, v.months) }) : t('ai.nothingToCut'), 'var(--text-muted)'];
+    case 'inMonths':
+      return [fill(t('ai.verdictInMonths'), { months: monthsText(t, months ?? 0), amount: short(v.amount) }), 'var(--text-muted)'];
     case 'noGoal':
       return [t(c.intensity === 'gentle' ? 'ai.verdictGentle' : c.intensity === 'balanced' ? 'ai.verdictBalanced' : 'ai.verdictIntense'), 'var(--text-muted)'];
   }

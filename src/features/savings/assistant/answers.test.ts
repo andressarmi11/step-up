@@ -115,8 +115,24 @@ describe('Step up AI replies', () => {
     expect(amount.cards).toEqual({ goal: 1_000_000, months: 6 });
   });
 
-  it('a term without an amount and no plan before asks how much', () => {
-    expect(ask('Lo quiero en 3 meses').text).toBe(TEXTS.es['ai.planAskGoal'].replace('{months}', '3 meses').replace('{months}', '3 meses'));
+  it('only a term: what each plan adds up to by then', () => {
+    for (const q of ['Lo quiero en 3 meses', '¿Cuánto puedo ahorrar en 6 meses?', 'quiero ahorrar por 6 meses']) {
+      const r = ask(q);
+      expect(r.text, q).toMatch(/^En \d+ meses puedes juntar \$/);
+      expect(r.cards?.goal, q).toBeNull();
+    }
+  });
+
+  it('an amount a month is not a total: "500 mil al mes", for a while too', () => {
+    const r = ask('Quiero ahorrar 500 mil al mes');
+    expect(r.cards).toEqual({ goal: 500_000, months: null, perMonth: true });
+    expect(r.text).toMatch(/^Sí se puede ahorrar \$\u00a0500\.000 al mes|^Con tus datos, \$\u00a0500\.000 al mes no alcanza/);
+    const long = ask('ahorrar 300 mil mensuales por 6 meses');
+    expect(long.cards).toEqual({ goal: 300_000, months: 6, perMonth: true });
+    expect(long.text).toContain('En 6 meses juntas $\u00a01.800.000');
+    expect(ask('Quiero ahorrar 50M al mes').text).toMatch(/no alcanza: lo máximo realista es/);
+    // A follow-up keeps it monthly.
+    expect(ask('mejor 200 mil', ctx(), { goal: 500_000, months: null, perMonth: true }).cards).toEqual({ goal: 200_000, months: null, perMonth: true });
   });
 
   it('"sin tocar comida" redoes the plan without it, and the cards remember it', () => {

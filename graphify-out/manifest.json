@@ -828,9 +828,9 @@
     "semantic_hash": "bc26dd9c22f25bc29a6f907cd5d3264c"
   },
   "src/data/db.ts": {
-    "mtime": 1791844293.2887983,
-    "seen": 1791844726.322015,
-    "ast_hash": "d1e2f4653a4b81ff756ecec1f0b5fcdf",
+    "mtime": 1791845985.2067857,
+    "seen": 1791846001.7177458,
+    "ast_hash": "f93fd6cdc754019e1ed125ab8680775e",
     "semantic_hash": ""
   },
   "src/data/local/budgetMonths.ts": {
@@ -2022,9 +2022,9 @@
     "semantic_hash": ""
   },
   "src/features/savings/usePlanDraft.ts": {
-    "mtime": 1791844795.3669038,
-    "seen": 1791844975.4060721,
-    "ast_hash": "3d0d6be82d9a8a60455b72ecc74ddc54",
+    "mtime": 1791845985.2107856,
+    "seen": 1791846001.7183695,
+    "ast_hash": "d0ff5e0eca9ce1e6186bcb8d015164a2",
     "semantic_hash": ""
   },
   "src/features/savings/usePlanEndNotice.ts": {
@@ -2274,9 +2274,9 @@
     "semantic_hash": "f66059bc0122866439ed86e116c638ab"
   },
   "src/i18n/texts.ts": {
-    "mtime": 1791844795.3710232,
-    "seen": 1791844975.406143,
-    "ast_hash": "b9c27ffae5bc5316fb115b514cc3e0cf",
+    "mtime": 1791845985.2107856,
+    "seen": 1791846001.7184947,
+    "ast_hash": "a92fa34d909b21faabaf0af8b7d67c1c",
     "semantic_hash": ""
   },
   "src/lib/currencies.test.ts": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1791844692.6737237,
-    "seen": 1791844726.3225598,
-    "ast_hash": "72906bdc3f2d01eb84a9ab23eb883e5f",
+    "mtime": 1791845994.649337,
+    "seen": 1791846001.7186608,
+    "ast_hash": "2e9290eaddae87d1d4c3d464c5dfbed0",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -3108,9 +3108,9 @@
     "semantic_hash": ""
   },
   "e2e/45-savings-chat.spec.ts": {
-    "mtime": 1791844627.2908123,
-    "seen": 1791844726.321835,
-    "ast_hash": "b98cdbb385232c5ecfc9ef3e8cee088b",
+    "mtime": 1791845985.2067857,
+    "seen": 1791846001.71738,
+    "ast_hash": "6bea7057d9a7936ca6620e7f173c7855",
     "semantic_hash": ""
   },
   "e2e/46-savings-chat-desktop.spec.ts": {
@@ -3132,9 +3132,9 @@
     "semantic_hash": ""
   },
   "src/domain/savings/chat/intents.ts": {
-    "mtime": 1791844139.6937697,
-    "seen": 1791844726.322165,
-    "ast_hash": "8660f0e47eef312ef52045ae9a55d36f",
+    "mtime": 1791845985.2067857,
+    "seen": 1791846001.7180197,
+    "ast_hash": "5f54dc05a91a3493f6b3f0bccaac9881",
     "semantic_hash": ""
   },
   "src/domain/savings/chat/parse.ts": {
@@ -3144,27 +3144,27 @@
     "semantic_hash": ""
   },
   "src/domain/savings/chat/planCards.ts": {
-    "mtime": 1791844153.3455884,
-    "seen": 1791844726.3221686,
-    "ast_hash": "5c8ff7a4c9385e6ce68bb4af43257843",
+    "mtime": 1791845985.2067857,
+    "seen": 1791846001.7180257,
+    "ast_hash": "bc7854908eb5140fd6b7d536398fcb84",
     "semantic_hash": ""
   },
   "src/features/savings/assistant/AssistantChat.tsx": {
-    "mtime": 1791844293.2897432,
-    "seen": 1791844726.322366,
-    "ast_hash": "c91aa8b431e9434f730b379b1dddde67",
+    "mtime": 1791845985.2067857,
+    "seen": 1791846001.7183502,
+    "ast_hash": "4bb4f7108d76a10aa33b0d1ee8082429",
     "semantic_hash": ""
   },
   "src/features/savings/assistant/answers.test.ts": {
-    "mtime": 1791844404.9938629,
-    "seen": 1791844726.322368,
-    "ast_hash": "fc5634f75072ce20e364b9658005ec92",
+    "mtime": 1791845985.2107856,
+    "seen": 1791846001.718354,
+    "ast_hash": "0f4e67107cf47de23307cbda5cea2e61",
     "semantic_hash": ""
   },
   "src/features/savings/assistant/answers.ts": {
-    "mtime": 1791844218.1285791,
-    "seen": 1791844726.3223698,
-    "ast_hash": "a799073b6de043de4f5321f6332f7a3a",
+    "mtime": 1791845985.2107856,
+    "seen": 1791846001.7183585,
+    "ast_hash": "5e60e650b9512be009f26ac35d7dfd3a",
     "semantic_hash": ""
   },
   "src/features/savings/assistant/keyFact.ts": {
@@ -3174,15 +3174,15 @@
     "semantic_hash": ""
   },
   "src/features/savings/assistant/useAssistant.ts": {
-    "mtime": 1791844293.289245,
-    "seen": 1791844726.3223732,
-    "ast_hash": "faace1e51d937e34afe9f0328ecaca1a",
+    "mtime": 1791845985.2107856,
+    "seen": 1791846001.718364,
+    "ast_hash": "1674d8aa6f05cf973290831990069cec",
     "semantic_hash": ""
   },
   "docs/AHORRO-AI.md": {
-    "mtime": 1791844692.6726024,
-    "seen": 1791844726.3225703,
-    "ast_hash": "0b114656789ba17446352bf3e59e4555",
+    "mtime": 1791845994.6500115,
+    "seen": 1791846001.7186773,
+    "ast_hash": "a216d1ac798ce8fec54adb0db3158178",
     "semantic_hash": ""
   },
   "docs/prototipo/Step Up Rediseno.dc (4).html": {

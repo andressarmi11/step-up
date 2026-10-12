@@ -18,8 +18,12 @@ export type Intent =
   | { kind: 'deliveries' }
   | { kind: 'rides' }
   | { kind: 'whereSave' }
-  /** `exclude`: categories the user asked not to touch, on top of the plan's "No tocar". */
-  | { kind: 'plan'; goal: number | null; months: number | null; exclude?: string[] }
+  /**
+   * `goal`: a total ("3M en 6 meses"), or with `perMonth` an amount a month
+   * ("500 mil al mes", for `months` if given). `exclude`: categories the user
+   * asked not to touch, on top of the plan's "No tocar".
+   */
+  | { kind: 'plan'; goal: number | null; months: number | null; exclude?: string[]; perMonth?: true }
   | { kind: 'investments' }
   | { kind: 'summary' }
   | { kind: 'offTopic' };
@@ -44,6 +48,9 @@ const PLAN = /\b(plan|meta|metas|objetivo|ahorrar|ahorro|ahorre|juntar|reunir|gu
 const EXCLUDE = /\b(sin tocar|sin recortar|sin bajar|no toques|no tocar|no (quiero |me )?(toques|tocar|toque|recortar|recortes|recorte|bajar|bajes|quitar|quites)|excepto|salvo|except|without touching|without cutting|dont touch|don t touch|not touch|leave out)\b/;
 /** A follow-up that changes one thing of the last plan: "¿y si son 2M?", "mejor 500 mil". */
 const FOLLOW_UP = /^(y|e|mejor|entonces|ok|vale|bueno|pero|and|what about|how about|instead|better|then|si|que tal|y si|and if)\b/;
+/** An amount a month, not a total: "500 mil al mes", "300k mensuales". */
+const MONTHLY = /\b(al mes|mensual|mensuales|mensualmente|cada mes|por mes|a month|per month|monthly|each month|every month)\b/;
+const HOW_MUCH_CAN = /\b(cuanto (puedo|podria|alcanzo|logro|junto|ahorro)|how much (can|could|would) i)\b/;
 /** "Lo quiero…", "necesito…": a wish with a term but no amount yet. */
 const WANT = /\b(quiero|lo quiero|la quiero|necesito|me gustaria|want|need|would like)\b/;
 const SUMMARY = /\b(resumen|como voy|como estoy|como van|como va|mis finanzas|mi plata|mi dinero|summary|how am i doing|my finances|my money|overview)\b/;
@@ -55,10 +62,15 @@ export interface PlanMemory {
   goal: number | null;
   months: number | null;
   exclude?: string[];
+  perMonth?: true;
 }
 
-function planIntent(goal: number | null, months: number | null, exclude: readonly string[] = []): Intent {
-  return exclude.length ? { kind: 'plan', goal, months, exclude: [...new Set(exclude)] } : { kind: 'plan', goal, months };
+function planIntent(goal: number | null, months: number | null, exclude: readonly string[] = [], perMonth = false): Intent {
+  return {
+    kind: 'plan', goal, months,
+    ...(exclude.length ? { exclude: [...new Set(exclude)] } : {}),
+    ...(perMonth && goal !== null ? { perMonth: true as const } : {}),
+  };
 }
 
 /**
@@ -76,22 +88,28 @@ export function classify(
   if (has(s, GREETING)) return { kind: 'greeting' };
   if (has(s, THANKS)) return { kind: 'thanks' };
 
-  const goal = parseAmount(text, today);
-  const term = parseTerm(text, today);
+  // "al mes" says how often, not for how long: keep it away from the term.
+  const monthly = has(s, MONTHLY);
+  const bare = monthly ? s.replace(new RegExp(MONTHLY.source, 'g'), ' ') : text;
+  const goal = parseAmount(bare, today);
+  const term = parseTerm(bare, today);
   const categoryId = categoryIn(text, categories);
   const finance = has(s, FINANCE) || goal !== null || categoryId !== null;
   const exclude = has(s, EXCLUDE) ? categoriesIn(text, categories) : [];
 
   // "¿Cuánto me queda este mes?" right after a plan is a question, not a new term.
   const question = [LEFT, PENDING, BIGGEST, BUDGETS, SUBS, DELIVERIES, WHY_UP].some((re) => has(s, re));
+  // "¿Cuánto puedo ahorrar en 6 meses?" is a new question, whatever came before.
+  if (goal === null && term && has(s, HOW_MUCH_CAN)) return planIntent(null, term.months, prev?.exclude ?? []);
   if (prev && !question) {
     const kept = prev.exclude ?? [];
-    if (exclude.length) return planIntent(goal ?? prev.goal, term?.months ?? prev.months, [...kept, ...exclude]);
-    if (goal === null && term) return planIntent(prev.goal, term.months, kept);
-    if (goal !== null && !term && (has(s, FOLLOW_UP) || s.split(' ').length <= 4)) return planIntent(goal, prev.months, kept);
+    const per = monthly || (goal === null && !!prev.perMonth) || (goal !== null && !!prev.perMonth && !term);
+    if (exclude.length) return planIntent(goal ?? prev.goal, term?.months ?? prev.months, [...kept, ...exclude], per);
+    if (goal === null && term) return planIntent(prev.goal, term.months, kept, per);
+    if (goal !== null && !term && (monthly || has(s, FOLLOW_UP) || s.split(' ').length <= 4)) return planIntent(goal, prev.months, kept, per);
   }
-  if (exclude.length && (has(s, PLAN) || goal !== null)) return planIntent(goal, term?.months ?? null, exclude);
-  if (goal !== null && (has(s, PLAN) || term)) return { kind: 'plan', goal, months: term?.months ?? null };
+  if (exclude.length && (has(s, PLAN) || goal !== null)) return planIntent(goal, term?.months ?? null, exclude, monthly);
+  if (goal !== null && (has(s, PLAN) || term || monthly)) return planIntent(goal, term?.months ?? null, [], monthly);
   if (goal === null && term && has(s, WANT)) return { kind: 'plan', goal: null, months: term.months };
   if (categoryId && has(s, WHY_UP)) return { kind: 'whyUp', categoryId };
   if (has(s, SUBS)) return { kind: 'subscriptions' };
