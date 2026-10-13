@@ -8,6 +8,12 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.21.0] — 2026-10-13
+
+### Agregado
+- Cuentas compartidas: cada persona guarda una vez sus datos de pago (banco, tipo de cuenta: Ahorros, Corriente, Billetera digital o Llave Bre-B, y el número o la llave). Los ven con un botón Copiar los miembros de sus cuentas compartidas, en Miembros y al Saldar ("Transfiérele a …"); nadie más. Necesita la migración 0028.
+- Gasto compartido con fecha: por defecto hoy, y se puede elegir otro día. Tu parte entra a tus movimientos con esa fecha, así que cuenta en el periodo de pago y el mes de Análisis y presupuestos de ese día. Si se repite, las repeticiones cuentan desde esa fecha.
+
 ## [1.20.3] — 2026-10-13
 
 ### Arreglado

@@ -45,6 +45,12 @@ const SettingsBase = z.object({
   // Migration 0015: the general reminder. Optional: absent = derived from
   // reminderDefaultDaysBefore, which is what every older backup means.
   reminder: ReminderRuleSchema.optional(),
+  // Migration 0028: where they receive payments in shared accounts.
+  payInfo: z.object({
+    bank: z.string().min(1).max(40),
+    accountType: z.enum(['savings', 'checking', 'wallet', 'key']),
+    number: z.string().min(1).max(60),
+  }).nullable().optional(),
 });
 
 /**

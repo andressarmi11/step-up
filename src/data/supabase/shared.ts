@@ -6,7 +6,7 @@ import type {
   MemberStatus, SettleMethod, SharedExpense, SharedFrequency, SharedGroup, SharedGroupType, SharedInvite, SharedMember,
   SharedRecurring, SharedSettlement, SharedSnapshot, SplitMode,
 } from '@/domain/shared/types';
-import { SHARED_FREQUENCIES } from '@/domain/shared/types';
+import { cleanPayInfo, SHARED_FREQUENCIES, type PayAccountType, type PayInfo } from '@/domain/shared/types';
 import { getSupabase } from './client';
 
 /** Why a write was refused, as the screens explain it (texts `shared.err.*`). */
@@ -71,7 +71,14 @@ function member(j: Json): SharedMember {
     displayName: str(j.display_name),
     role: j.role === 'admin' ? 'admin' : 'member',
     status: (['pending', 'active', 'left'].includes(str(j.status)) ? j.status : 'pending') as MemberStatus,
+    payInfo: payInfo(j.pay_info),
   };
+}
+
+function payInfo(v: unknown): PayInfo | null {
+  if (!v || typeof v !== 'object') return null;
+  const j = v as Json;
+  return cleanPayInfo({ bank: str(j.bank), accountType: str(j.account_type) as PayAccountType, number: str(j.number) });
 }
 
 function expense(j: Json): SharedExpense {

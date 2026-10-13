@@ -280,3 +280,24 @@ describe('general reminder (migration 0015)', () => {
     expect(settingsFromRow({ ...oldRow, reminder: [1, 2] })).toEqual(base);
   });
 });
+
+describe('payment details (migration 0028)', () => {
+  const base: Settings = {
+    id: 'singleton', displayName: 'A', onboardedAt: null, currency: 'COP', locale: 'es-CO',
+    payDays: [10, 25], defaultPaymentMethodId: null, reminderDefaultDaysBefore: 1, theme: 'dark',
+    updatedAt: '2026-10-13T12:00:00.000Z',
+  };
+
+  it('round-trips saved details and a cleared value', () => {
+    const saved = { ...base, payInfo: { bank: 'Bancolombia', accountType: 'savings' as const, number: '123-456789-01' } };
+    expect(settingsFromRow(settingsToRow(USER, saved))).toEqual(saved);
+    const cleared = { ...base, payInfo: null };
+    expect(settingsToRow(USER, cleared)).toMatchObject({ pay_bank: null, pay_account_type: null, pay_account: null });
+    expect(settingsFromRow(settingsToRow(USER, cleared))).toEqual(cleared);
+  });
+
+  it('never touched: the columns are not sent, so a server without 0028 still takes the row', () => {
+    expect(settingsToRow(USER, base)).not.toHaveProperty('pay_account');
+    expect(settingsFromRow(settingsToRow(USER, base))).toEqual(base);
+  });
+});

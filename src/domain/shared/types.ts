@@ -14,6 +14,30 @@ export type SharedFrequency = 'weekly' | 'biweekly' | 'monthly' | 'yearly';
 export const GROUP_TYPES: SharedGroupType[] = ['hogar', 'viaje', 'comida', 'salida', 'otro'];
 export const SETTLE_METHODS: SettleMethod[] = ['transfer', 'cash', 'nequi'];
 export const SHARED_FREQUENCIES: SharedFrequency[] = ['weekly', 'biweekly', 'monthly', 'yearly'];
+
+/** Where someone receives a payment: account (savings/checking), a digital wallet, or a Bre-B key. */
+export type PayAccountType = 'savings' | 'checking' | 'wallet' | 'key';
+export const PAY_ACCOUNT_TYPES: PayAccountType[] = ['savings', 'checking', 'wallet', 'key'];
+
+/**
+ * The details a member saves once (Settings.payInfo, migration 0028) so the
+ * others in their shared accounts know where to send a payment. Only
+ * members of a shared account they belong to see them (shared_snapshot).
+ */
+export interface PayInfo {
+  bank: string;
+  accountType: PayAccountType;
+  /** The account number, or the key when accountType is 'key'. */
+  number: string;
+}
+
+/** Trimmed and bounded, or null when there's nothing usable (both bank and number are needed). */
+export function cleanPayInfo(p: Partial<PayInfo> | null | undefined): PayInfo | null {
+  const bank = (p?.bank ?? '').trim().slice(0, 40);
+  const number = (p?.number ?? '').trim().replace(/\s+/g, ' ').slice(0, 60);
+  const accountType = PAY_ACCOUNT_TYPES.includes(p?.accountType as PayAccountType) ? p!.accountType! : 'savings';
+  return bank && number ? { bank, accountType, number } : null;
+}
 /** The categories offered for a shared expense (keys of the seeded ones, cat-<key>). */
 export const SHARED_CATEGORY_KEYS = [
   'alimentacion', 'hogar', 'transporte', 'viajes', 'entretenimiento', 'salud', 'servicios', 'compras', 'otros',
@@ -28,6 +52,8 @@ export interface SharedMember {
   displayName: string;
   role: 'admin' | 'member';
   status: MemberStatus;
+  /** Where to pay them, when they saved it and are active (migration 0028). */
+  payInfo: PayInfo | null;
 }
 
 export interface SharedSplit {

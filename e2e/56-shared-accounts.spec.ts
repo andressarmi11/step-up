@@ -16,7 +16,10 @@ const HOST = 'http://fake-supabase.test';
 const USER_ID = '00000000-0000-4000-8000-000000000056';
 const EMAIL = 'shared-test@example.test';
 
-interface Member { id: string; user_id: string | null; email: string | null; display_name: string; role: string; status: string }
+interface Member {
+  id: string; user_id: string | null; email: string | null; display_name: string; role: string; status: string;
+  pay_info?: { bank: string; account_type: string; number: string } | null;
+}
 interface Expense {
   id: string; concept: string; category_key: string; amount: number; currency: string; paid_by: string;
   split_mode: string; date: string; created_at: string; splits: Array<{ member_id: string; amount: number; pct?: number | null }>;
@@ -417,4 +420,53 @@ test('an expense with someone who left stays in the history: no delete', async (
   await page.getByRole('button', { name: /Hotel/ }).click();
   await expect(page.getByTestId('shared-expense-kept')).toHaveText('Alguien de este gasto ya salió de la cuenta: se queda en el historial.');
   await expect(page.getByRole('button', { name: 'Eliminar gasto' })).toHaveCount(0);
+});
+
+test('phone: an expense from another day, and where to pay each other', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  await signIn(page, false);
+  shared.call('shared_create_group', { p_name: 'Casa', p_type: 'hogar', p_currency: 'COP', p_display_name: 'Andrés' });
+  shared.join('ABCD2345', 'Vale');
+  shared.groups[0]!.members[1]!.pay_info = { bank: 'Bancolombia', account_type: 'savings', number: '123-456789-01' };
+
+  // Vale paid yesterday's groceries: the date chip starts on Hoy.
+  await page.goto('compartidas/g-1/gasto');
+  await page.getByLabel('Monto').fill('80000');
+  await page.getByLabel('Concepto').fill('Mercado');
+  await page.getByRole('radiogroup', { name: '¿Quién pagó?' }).getByRole('button', { name: /Vale/ }).click();
+  const chip = page.getByTestId('shared-date');
+  await expect(chip).toHaveText('Hoy');
+  await chip.click();
+  await page.getByRole('button', { name: 'Ayer', exact: true }).click();
+  await expect(chip).toHaveText('Ayer');
+  await page.getByRole('button', { name: 'Guardar gasto' }).click();
+  await expect(page).toHaveURL(/\/compartidas\/g-1$/);
+  const yesterday = await page.evaluate(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  });
+  expect(shared.groups[0]!.expenses[0]!.date).toBe(yesterday);
+
+  // Settling up shows Vale's account with Copiar.
+  await page.getByRole('tab', { name: 'Saldos' }).click();
+  await page.getByTestId('shared-balance-row').getByRole('button', { name: /Saldar/ }).click();
+  await expect(page.getByText('Transfiérele a Vale')).toBeVisible();
+  const vale = page.getByTestId('pay-info');
+  await expect(vale).toContainText('Bancolombia · Ahorros');
+  await expect(vale).toContainText('123-456789-01');
+  await expect(vale.getByRole('button', { name: 'Copiar' })).toBeVisible();
+
+  // My own, from Miembros: a Bre-B key.
+  await page.goto('compartidas/g-1?tab=miembros');
+  await page.getByRole('button', { name: '+ Agregar tus datos de pago' }).click();
+  const form = page.getByTestId('pay-info-form');
+  await form.getByLabel('Banco').fill('Nequi');
+  await form.getByRole('button', { name: 'Llave Bre-B' }).click();
+  await form.getByLabel('Llave').fill('@andres');
+  await form.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Nequi · Llave Bre-B')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Editar datos de pago' })).toBeVisible();
 });

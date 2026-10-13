@@ -8,6 +8,8 @@
  *    wrong cycle because of timezone (Colombia = UTC-5).
  */
 
+import type { PayInfo } from './shared/types';
+
 export type ISODate = string; // 'YYYY-MM-DD'
 export type Id = string;
 
@@ -82,6 +84,11 @@ export interface Settings {
   quickCurrencies?: string[];
   /** ISO datetime of when onboarding finished. null = show it. */
   onboardedAt: string | null;
+  /**
+   * Where they receive payments, shown to the members of their shared
+   * accounts (migration 0028). Missing = never set; null = cleared.
+   */
+  payInfo?: PayInfo | null;
   /**
    * When this was last saved. Sync needs this: without it, pulling from
    * the cloud blindly overwrote local data and wiped out onboarding just

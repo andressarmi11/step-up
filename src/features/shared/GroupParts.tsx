@@ -19,6 +19,7 @@ import {
 } from './ui';
 import { balanceLook, groupSub } from './SharedList';
 import { inviteLink, useSharedAction } from './useShared';
+import { MyPayInfo, PayInfoLine } from './PayInfo';
 
 type T = ReturnType<typeof useT>;
 
@@ -336,16 +337,22 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
   const rows = members.map((m, i) => {
     const me = m.id === group.meId;
     const sub = m.status === 'pending' ? t('shared.invitePending') : m.status === 'left' ? t('shared.leftAccount') : m.role === 'admin' ? t('shared.admin') : t('shared.member');
+    // Where to pay them: your own with Editar, the others' with Copiar.
+    const pay = me ? <MyPayInfo background={desk ? 'var(--paper)' : 'var(--surface)'} />
+      : m.status === 'active' && m.payInfo ? <div style={{ marginTop: 6 }}><PayInfoLine info={m.payInfo} /></div> : null;
     return (
-      <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: desk ? 10 : 12, padding: desk ? '7px 0' : '11px 14px', borderTop: !desk && i ? '1px solid var(--line)' : 'none' }}>
-        <Avatar name={me ? myName || m.displayName : m.displayName} color={memberColor(group, m.id)} size={desk ? 30 : 36} />
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: desk ? 14 : 15, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {me ? fill(t('shared.youNamed'), { name: myName || m.displayName }) : m.displayName}
+      <div key={m.id} style={{ padding: desk ? '7px 0' : '11px 14px', borderTop: !desk && i ? '1px solid var(--line)' : 'none' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: desk ? 10 : 12 }}>
+          <Avatar name={me ? myName || m.displayName : m.displayName} color={memberColor(group, m.id)} size={desk ? 30 : 36} />
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: desk ? 14 : 15, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {me ? fill(t('shared.youNamed'), { name: myName || m.displayName }) : m.displayName}
+            </span>
+            <span style={{ display: 'block', fontSize: 12, color: m.status === 'pending' ? 'var(--q25-text)' : 'var(--text-muted)' }}>{sub}</span>
           </span>
-          <span style={{ display: 'block', fontSize: 12, color: m.status === 'pending' ? 'var(--q25-text)' : 'var(--text-muted)' }}>{sub}</span>
-        </span>
-        {m.status === 'pending' && <TextButton onClick={() => copyInviteLink(group, t)}>{t('shared.copyLink')}</TextButton>}
+          {m.status === 'pending' && <TextButton onClick={() => copyInviteLink(group, t)}>{t('shared.copyLink')}</TextButton>}
+        </div>
+        {pay && <div style={{ paddingLeft: desk ? 40 : 48 }}>{pay}</div>}
       </div>
     );
   });
