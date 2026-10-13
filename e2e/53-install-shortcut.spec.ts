@@ -29,7 +29,7 @@ test('installing a Shortcut copies its own key and links to it', async ({ browse
   await sms.getByRole('button', { name: 'Instalar' }).click();
   await expect(sms).toContainText('Clave copiada');
   await expect(sms.getByRole('link', { name: 'Descargar atajo' })).toHaveAttribute('href', 'https://files.test/atajos/sms.shortcut');
-  await expect(sms).toContainText('entra a Descargas');
+  await expect(sms).toContainText('entra a la carpeta donde lo guardaste');
 
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toMatch(/^mf_[0-9a-f]{48}$/);
@@ -46,10 +46,10 @@ test('installing a Shortcut copies its own key and links to it', async ({ browse
   await sms.getByLabel('¿De qué banco te llegan los SMS?').selectOption({ label: 'Otro' });
   await sms.getByLabel('Palabra que siempre trae el SMS de tu banco').fill('MiBanco');
   await expect(sms).toContainText('"MiBanco"');
-  await expect(sms).toContainText('Ejecutar inmediatamente');
-  await expect(sms).toContainText('No elijas Nueva automatización en blanco');
-  // Each iOS step comes with its small drawing: Files, Add Shortcut, and three for the automation.
-  await expect(sms.getByTestId('ios-mock')).toHaveCount(5);
+  await expect(sms).toContainText('Skip Setup / Omitir configuración');
+  await expect(sms).toContainText('Toca Automation / Automatización.');
+  // Each iOS step comes with its screenshot: six to add it, six for the automation.
+  await expect(sms.getByTestId('guide-shot')).toHaveCount(12);
   await expect(sms.getByRole('link', { name: 'Abrir Atajos' })).toHaveAttribute('href', 'shortcuts://');
 
   // Coming back later, the key this device made can be copied again.
@@ -64,6 +64,6 @@ test('installing a Shortcut copies its own key and links to it', async ({ browse
   await dictado.getByRole('button', { name: 'Instalar' }).click();
   await expect(dictado.getByRole('link', { name: 'Descargar atajo' })).toHaveAttribute('href', 'https://files.test/atajos/dictado.shortcut');
   await expect(dictado).not.toContainText('Automatización');
-  await expect(dictado.getByTestId('ios-mock')).toHaveCount(2);
+  await expect(dictado.getByTestId('guide-shot')).toHaveCount(6);
   await context.close();
 });
