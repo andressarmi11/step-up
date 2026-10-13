@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.23.1] — 2026-10-13
+
+### Arreglado
+- Atajos "Step Up SMS" y "Step Up Dictado": mandaban la clave como si fuera el texto (en iOS 26 "Obtener texto de" quedaba en "Entrada" y tomaba lo de la acción anterior, la clave). Ahora la entrada del atajo va bien enlazada, el texto se arma antes que la clave y la clave tiene su propio nombre ("Clave").
+
 ## [1.23.0] — 2026-10-13
 
 ### Agregado

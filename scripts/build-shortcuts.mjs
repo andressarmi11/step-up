@@ -72,8 +72,17 @@ const variable = (attachment) => ({
   Value: { string: '￼', attachmentsByRange: { '{0, 1}': attachment } },
   WFSerializationType: 'WFTextTokenString',
 });
-const output = (uuid, name) => variable({ Type: 'ActionOutput', OutputUUID: uuid, OutputName: name });
-const shortcutInput = () => variable({ Type: 'ExtensionInput' });
+/**
+ * An action's input (WFInput) is a single variable, not text: a text token
+ * there showed as a bare "Input" on iOS 26, and an unset input takes the
+ * previous action's output (the key), so the key went out as the SMS text.
+ */
+const attachment = (value) => ({ Value: value, WFSerializationType: 'WFTextTokenAttachment' });
+const output = (uuid, name) => attachment({ Type: 'ActionOutput', OutputUUID: uuid, OutputName: name });
+const shortcutInput = () => attachment({ Type: 'ExtensionInput' });
+
+/** The key's output gets its own name, so no other "Text" can be mistaken for it. */
+const KEY_NAME = 'Clave';
 
 function keyText(uuid) {
   return {
@@ -82,6 +91,7 @@ function keyText(uuid) {
     // question writes the answer into it.
     WFWorkflowActionParameters: {
       UUID: uuid,
+      CustomOutputName: KEY_NAME,
       WFTextActionText: { Value: { string: 'PEGA_TU_CLAVE', attachmentsByRange: {} }, WFSerializationType: 'WFTextTokenString' },
     },
   };
@@ -110,7 +120,7 @@ function send(keyUuid, encodedUuid, origen) {
         Value: {
           string,
           attachmentsByRange: {
-            [`{${head.length}, 1}`]: { Type: 'ActionOutput', OutputUUID: keyUuid, OutputName: 'Text' },
+            [`{${head.length}, 1}`]: { Type: 'ActionOutput', OutputUUID: keyUuid, OutputName: KEY_NAME },
             [`{${head.length + 1 + middle.length}, 1}`]: { Type: 'ActionOutput', OutputUUID: encodedUuid, OutputName: 'URL Encoded Text' },
           },
         },
@@ -157,21 +167,23 @@ const uuid = () => randomUUID().toUpperCase();
 
 // SMS: key, the message text (Get Text from Input), encoded, sent.
 const smsKey = uuid(), smsText = uuid(), smsEncoded = uuid();
+// The message's text first, the key after: nothing before the text can
+// leak into it.
 const sms = shortcut([
-  keyText(smsKey),
   { WFWorkflowActionIdentifier: 'is.workflow.actions.detect.text', WFWorkflowActionParameters: { UUID: smsText, WFInput: shortcutInput() } },
   urlEncode(smsEncoded, output(smsText, 'Text')),
+  keyText(smsKey),
   send(smsKey, smsEncoded, 'sms'),
-], 0, { acceptsInput: true });
+], 2, { acceptsInput: true });
 
-// Dictation: dictate, key, encoded, sent.
+// Dictation: dictate, encoded, key, sent.
 const dictated = uuid(), dictationKey = uuid(), dictationEncoded = uuid();
 const dictation = shortcut([
   { WFWorkflowActionIdentifier: 'is.workflow.actions.dictatetext', WFWorkflowActionParameters: { UUID: dictated } },
-  keyText(dictationKey),
   urlEncode(dictationEncoded, output(dictated, 'Dictated Text')),
+  keyText(dictationKey),
   send(dictationKey, dictationEncoded, 'dictado'),
-], 1, { acceptsInput: false });
+], 2, { acceptsInput: false });
 
 mkdirSync('shortcuts/out', { recursive: true });
 writeFileSync('shortcuts/out/Step Up SMS.shortcut', document(sms));
