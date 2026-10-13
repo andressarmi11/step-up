@@ -55,7 +55,7 @@ export function budgetMonthOf(tx: Transaction, payDays: PayDays = DEFAULT_PAY_DA
 }
 
 /**
- * Only categories WITH a budget, biggest limit first.
+ * Only categories WITH a budget, one column each, biggest limit first.
  *
  * Each budget is measured against what was spent in ITS OWN month (by pay
  * cycle with `payDays`, see budgetMonthOf; else by calendar date), so
@@ -77,16 +77,20 @@ export function budgetColumns(
     const key = `${tx.categoryId}|${month}`;
     spentByCategoryMonth.set(key, (spentByCategoryMonth.get(key) ?? 0) + tx.amount);
   }
+  // One column per category, read as its latest month's kind: a quarter
+  // where Ahorro was a Tope and then became a Meta used to show two
+  // "Ahorro" columns side by side.
   const columns = new Map<string, BudgetColumn>();
+  const latest = new Map<string, number>();
   for (const b of budgets) {
     if (b.amount <= 0 || !byCategory.has(b.categoryId)) continue;
-    const kind = budgetKind(b);
-    const key = `${b.categoryId}|${kind}`;
+    const at = b.year * 12 + b.month;
     const spent = spentByCategoryMonth.get(`${b.categoryId}|${monthOf(b.year, b.month)}`) ?? 0;
-    const column = columns.get(key) ?? { category: byCategory.get(b.categoryId)!, kind, spent: 0, limit: 0, pct: 0 };
+    const column = columns.get(b.categoryId) ?? { category: byCategory.get(b.categoryId)!, kind: budgetKind(b), spent: 0, limit: 0, pct: 0 };
+    if (at >= (latest.get(b.categoryId) ?? at)) { column.kind = budgetKind(b); latest.set(b.categoryId, at); }
     column.spent += spent;
     column.limit += b.amount;
-    columns.set(key, column);
+    columns.set(b.categoryId, column);
   }
   return [...columns.values()]
     .map((c) => ({ ...c, pct: Math.round((c.spent / c.limit) * 100) }))

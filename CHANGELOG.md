@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.20.3] — 2026-10-13
+
+### Arreglado
+- Presupuestos en Análisis: Ahorro salía repetido varias veces. Si en el periodo una categoría pasaba de Tope a Meta, salía en dos columnas con la misma clave, y al cambiar de Mes a Trimestre quedaban columnas viejas pegadas. Ahora cada categoría es una sola columna, leída como su mes más reciente.
+
 ## [1.20.2] — 2026-10-12
 
 ### Arreglado

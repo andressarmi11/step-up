@@ -18,6 +18,12 @@ function budget(month: number, amount: number): Budget {
 describe('budgetColumns — one month or several', () => {
   const spending = [tx('2026-07-15', 100), tx('2026-08-15', 200), tx('2026-09-15', 300)];
 
+  it('one column per category even when its kind changes in the range (Tope, then Meta)', () => {
+    const cols = budgetColumns([food], [budget(7, 400), budget(8, 400), { ...budget(9, 500), kind: 'goal' }], spending);
+    expect(cols).toHaveLength(1);
+    expect(cols[0]).toMatchObject({ kind: 'goal', limit: 1300, spent: 600 });
+  });
+
   it('one month: its budget against that month only', () => {
     const [col] = budgetColumns([food], [budget(9, 600)], spending);
     expect(col).toMatchObject({ spent: 300, limit: 600, pct: 50 });
