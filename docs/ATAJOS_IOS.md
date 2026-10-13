@@ -249,6 +249,18 @@ Copy the two signed files to `public/atajos/` with those names. On macOS
 the import dialog may keep asking the question; the files are still
 fine, so test the install on an iPhone.
 
+Known on iOS 26 (2026-10-13):
+
+- **Add Shortcut can loop on the import question.** Tapping *Add
+  Shortcut* and then *Skip Setup* keeps the pasted key.
+- **The SMS Shortcut must accept every input type.** The message
+  automation hands over a Message, not Text; a Text-only Shortcut drops it
+  and ingest gets an empty `texto` (400 "Falta el texto"). The builder
+  sets all types (`ANY_INPUT`).
+- **Debugging:** each automation run shows in the `ingest` function logs
+  (Supabase → Logs, or `query_logs` on `function_edge_logs`) with its
+  status: 401 is a revoked key, 400 with an empty `texto` is the input type.
+
 ---
 
 ## Shortcut 3 — One-tap fixed expense
