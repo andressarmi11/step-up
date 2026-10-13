@@ -42,12 +42,11 @@ const ROWS: Array<{ kind: ShortcutKind; title: TextKey; body: TextKey }> = [
   { kind: 'sms', title: 'shortcutInstall.smsTitle', body: 'shortcutInstall.smsBody' },
 ];
 
-const AUTOMATION_STEPS: TextKey[] = [
-  'shortcutInstall.automationStep1',
-  'shortcutInstall.automationStep2',
-  'shortcutInstall.automationStep3',
-  'shortcutInstall.automationStep4',
-];
+/** The Shortcut's name, as Files and the automation list show it. */
+const SHORTCUT_NAME: Record<ShortcutKind, string> = {
+  dictado: 'Step Up Dictado',
+  sms: 'Step Up SMS',
+};
 
 /**
  * Copies a text that isn't there yet. iOS only lets a page write the
@@ -129,6 +128,24 @@ export function InstallShortcuts() {
               )}
             </div>
 
+            {kind === 'sms' && (
+              <div style={{ marginTop: 12 }}>
+                <label style={{ display: 'block', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', marginBottom: 10 }}>
+                  {t('shortcutInstall.bankLabel')}
+                  <select value={bank} onChange={(e) => setBank(e.target.value)} style={field}>
+                    {SMS_BANKS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                    <option value="other">{t('shortcutInstall.bankOther')}</option>
+                  </select>
+                </label>
+                {bank === 'other' && (
+                  <label style={{ display: 'block', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', marginBottom: 10 }}>
+                    {t('shortcutInstall.bankOtherLabel')}
+                    <input value={otherWord} onChange={(e) => setOtherWord(e.target.value)} style={field} />
+                  </label>
+                )}
+              </div>
+            )}
+
             {s.step === 'ready' && (
               <div style={{ marginTop: 12 }}>
                 {s.copied ? (
@@ -141,33 +158,41 @@ export function InstallShortcuts() {
                     <code style={{ display: 'block', fontSize: 11, wordBreak: 'break-all', marginBottom: 10, userSelect: 'all' }}>{s.key}</code>
                   </>
                 )}
-                <a href={fileUrl(kind)} target="_blank" rel="noreferrer" download style={{ ...pill, display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', minHeight: 44 }}>
-                  {t('shortcutInstall.open')}
-                </a>
-                <p style={{ margin: '8px 0 0', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', lineHeight: 1.4 }}>{t('shortcutInstall.openHint')}</p>
-                {kind === 'sms' && (
-                  <>
-                    <p style={{ margin: '14px 0 6px', fontSize: 'var(--text-sm)', fontWeight: 700 }}>{t('shortcutInstall.automationTitle')}</p>
-                    <label style={{ display: 'block', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', marginBottom: 10 }}>
-                      {t('shortcutInstall.bankLabel')}
-                      <select value={bank} onChange={(e) => setBank(e.target.value)} style={field}>
-                        {SMS_BANKS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                        <option value="other">{t('shortcutInstall.bankOther')}</option>
-                      </select>
-                    </label>
-                    {bank === 'other' && (
-                      <label style={{ display: 'block', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', marginBottom: 10 }}>
-                        {t('shortcutInstall.bankOtherLabel')}
-                        <input value={otherWord} onChange={(e) => setOtherWord(e.target.value)} style={field} />
-                      </label>
-                    )}
-                    <ol style={{ margin: 0, paddingLeft: 20, fontSize: 'var(--text-sm)', lineHeight: 1.5 }}>
-                      {AUTOMATION_STEPS.map((step) => (
-                        <li key={step}>{fill(t(step), { word: `"${bankWord || '…'}"` })}</li>
-                      ))}
-                    </ol>
-                  </>
-                )}
+                <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 14 }}>
+                  <Step n={1} text={t('shortcutInstall.downloadStep')}>
+                    <a href={fileUrl(kind)} target="_blank" rel="noreferrer" download style={{ ...pill, display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', minHeight: 44 }}>
+                      {t('shortcutInstall.open')}
+                    </a>
+                  </Step>
+                  <Step n={2} text={t('shortcutInstall.openHint')}>
+                    <IosMock title={t('shortcutInstall.mock.downloads')} rows={[{ label: `${SHORTCUT_NAME[kind]}.shortcut`, hl: true }]} />
+                  </Step>
+                  <Step n={3} text={t('shortcutInstall.addStep')}>
+                    <IosMock title={SHORTCUT_NAME[kind]} rows={[{ label: t('shortcutInstall.mock.keyQuestion'), value: 'mf_…', hl: true }]} button={t('shortcutInstall.mock.add')} />
+                  </Step>
+                  {kind === 'sms' && (
+                    <>
+                      <Step n={4} text={t('shortcutInstall.automationStep1')}>
+                        <IosMock title={t('shortcutInstall.mock.automation')} plus rows={[{ label: t('shortcutInstall.mock.message'), hl: true }]} />
+                        <a href="shortcuts://" style={{ ...pill, display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', minHeight: 44, marginTop: 10, maxWidth: 210 }}>
+                          {t('shortcutInstall.openShortcuts')}
+                        </a>
+                      </Step>
+                      <Step n={5} text={fill(t('shortcutInstall.automationStep2'), { word: `"${bankWord || '…'}"` })}>
+                        <IosMock title={t('shortcutInstall.mock.message')} rows={[
+                          { label: t('shortcutInstall.mock.contains'), value: bankWord || '…', hl: true },
+                          { label: t('shortcutInstall.mock.runNow'), toggle: true, hl: true },
+                        ]} button={t('shortcutInstall.mock.next')} />
+                      </Step>
+                      <Step n={6} text={t('shortcutInstall.automationStep4')}>
+                        <IosMock title={t('shortcutInstall.mock.automation')} rows={[
+                          { label: t('shortcutInstall.mock.blank'), muted: true },
+                          { label: SHORTCUT_NAME.sms, hl: true },
+                        ]} />
+                      </Step>
+                    </>
+                  )}
+                </ol>
               </div>
             )}
             {s.step === 'error' && (
@@ -182,6 +207,49 @@ export function InstallShortcuts() {
     </>
   );
 }
+
+/** One numbered step, with its small picture under the text. */
+function Step({ n, text, children }: { n: number; text: string; children?: React.ReactNode }) {
+  return (
+    <li style={{ display: 'grid', gridTemplateColumns: '24px 1fr', gap: 10 }}>
+      <span aria-hidden style={{ width: 24, height: 24, borderRadius: 12, background: 'var(--q10-soft)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 13, display: 'grid', placeItems: 'center' }}>{n}</span>
+      <div style={{ minWidth: 0 }}>
+        <p style={{ margin: '2px 0 8px', fontSize: 'var(--text-sm)', lineHeight: 1.45 }}>{text}</p>
+        {children}
+      </div>
+    </li>
+  );
+}
+
+type MockRow = { label: string; value?: string; hl?: boolean; toggle?: boolean; muted?: boolean };
+
+/**
+ * A small drawing of the iOS screen for that step, with what to tap
+ * outlined: the same everywhere and in both themes, unlike a real
+ * screenshot. Decorative: the step's text says it all.
+ */
+function IosMock({ title, rows, button, plus }: { title: string; rows: MockRow[]; button?: string; plus?: boolean }) {
+  return (
+    <div aria-hidden data-testid="ios-mock" style={{ width: 210, maxWidth: '100%', borderRadius: 16, border: '1px solid var(--line-strong)', background: 'var(--paper)', padding: 10, fontSize: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 700, fontSize: 13, marginBottom: 8 }}>
+        <span>{title}</span>
+        {plus && <span style={{ ...mockHl, width: 22, height: 22, borderRadius: 11, display: 'grid', placeItems: 'center', color: '#0a84ff', fontSize: 16, lineHeight: 1 }}>+</span>}
+      </div>
+      <div style={{ display: 'grid', gap: 6 }}>
+        {rows.map((r) => (
+          <div key={r.label} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 8px', borderRadius: 8, background: 'var(--line)', opacity: r.muted ? 0.45 : 1, ...(r.hl ? mockHl : null) }}>
+            <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.label}</span>
+            {r.value && <span style={{ fontWeight: 700, color: '#0a84ff' }}>{r.value}</span>}
+            {r.toggle && <span style={{ width: 26, height: 16, borderRadius: 8, background: '#34c759', position: 'relative', flex: 'none' }}><span style={{ position: 'absolute', right: 2, top: 2, width: 12, height: 12, borderRadius: 6, background: '#fff' }} /></span>}
+          </div>
+        ))}
+      </div>
+      {button && <div style={{ ...mockHl, marginTop: 8, borderRadius: 8, padding: '7px 0', textAlign: 'center', background: '#0a84ff', color: '#fff', fontWeight: 700 }}>{button}</div>}
+    </div>
+  );
+}
+
+const mockHl: React.CSSProperties = { outline: '2px solid #ff9f0a', outlineOffset: 1 };
 
 const field: React.CSSProperties = {
   display: 'block', width: '100%', marginTop: 4, minHeight: 40, padding: '0 10px', borderRadius: 10,

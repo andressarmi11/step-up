@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.22.0] — 2026-10-13
+
+### Cambiado
+- Ajustes > Atajos de iOS > Instalar con un toque: ahora son pasos numerados, cada uno con un dibujo pequeño de la pantalla de iOS y lo que hay que tocar resaltado (Archivos > Descargas, Agregar atajo con la clave pegada y, para el SMS, la automatización con la palabra de tu banco). El banco se elige antes de instalar y hay un botón Abrir Atajos.
+
 ## [1.21.0] — 2026-10-13
 
 ### Agregado

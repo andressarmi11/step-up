@@ -48,11 +48,15 @@ test('installing a Shortcut copies its own key and links to it', async ({ browse
   await expect(sms).toContainText('"MiBanco"');
   await expect(sms).toContainText('Ejecutar inmediatamente');
   await expect(sms).toContainText('No elijas Nueva automatización en blanco');
+  // Each iOS step comes with its small drawing: Files, Add Shortcut, and three for the automation.
+  await expect(sms.getByTestId('ios-mock')).toHaveCount(5);
+  await expect(sms.getByRole('link', { name: 'Abrir Atajos' })).toHaveAttribute('href', 'shortcuts://');
 
   // Dictation: its own button, its own link, no automation steps.
   const dictado = page.getByTestId('install-dictado');
   await dictado.getByRole('button', { name: 'Instalar' }).click();
   await expect(dictado.getByRole('link', { name: 'Descargar atajo' })).toHaveAttribute('href', 'https://files.test/atajos/dictado.shortcut');
   await expect(dictado).not.toContainText('Automatización');
+  await expect(dictado.getByTestId('ios-mock')).toHaveCount(2);
   await context.close();
 });
