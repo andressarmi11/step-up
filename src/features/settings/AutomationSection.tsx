@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { isSupabaseConfigured } from '@/data/supabase/client';
-import { createToken, hasToken, ingestUrl } from '@/data/supabase/inbox';
+import { createToken, hasToken, ingestUrl, savedToken } from '@/data/supabase/inbox';
 import { useSession } from '@/features/auth/useSession';
 import { useT } from '@/i18n/language';
 import { card, noteStyle } from './ui';
@@ -28,7 +28,11 @@ export function AutomationSection() {
 
   useEffect(() => {
     if (!session) return;
-    void hasToken().then(setExists);
+    void hasToken().then((has) => {
+      setExists(has);
+      // A key this device generated earlier can still be copied.
+      if (has) setToken((current) => current ?? savedToken(session.user.id));
+    });
   }, [session]);
 
   if (!isSupabaseConfigured() || !session) {

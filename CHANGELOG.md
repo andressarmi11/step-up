@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.23.0] — 2026-10-13
+
+### Agregado
+- Ajustes > Atajos de iOS: "Copiar la clave que ya tiene" copia otra vez la última clave que generó este dispositivo para ese atajo (el servidor solo guarda su huella). La tarjeta de la clave también vuelve a mostrarla.
+
+### Arreglado
+- Atajo "Step Up SMS": acepta cualquier tipo de entrada. La automatización de mensajes le pasa un Mensaje, no un Texto, y el atajo lo descartaba: llegaba sin texto ("Falta el texto"). Hay que volver a firmarlo en el Mac (`npm run shortcuts`).
+- Notificaciones en iOS: una nueva de la bandeja reemplazaba en silencio a la anterior (misma etiqueta). Ahora se cierra la vieja y la nueva suena.
+- Descargar atajo desde la app instalada en el inicio abre la hoja de compartir (Abrir en Atajos) en vez de dejar la app atrapada en la vista previa del archivo.
+
 ## [1.22.0] — 2026-10-13
 
 ### Cambiado

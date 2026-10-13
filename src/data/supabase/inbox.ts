@@ -78,7 +78,39 @@ export async function createToken(label?: string): Promise<string> {
     .from('ingest_tokens')
     .insert(label ? { user_id: uid, token_hash: await hashHex(token), label } : { user_id: uid, token_hash: await hashHex(token) });
   if (error) throw error;
+  rememberToken(uid, label, token);
   return token;
+}
+
+/**
+ * The server only keeps the key's hash, so it can't show it again. The
+ * device that generated it keeps a copy, so "Copiar" still works later:
+ * per account and per Shortcut. Without a label, generating replaced every
+ * key, so the per-Shortcut copies go too.
+ */
+const SAVED_KEYS = 'stepup.ingestKeys';
+
+function readSaved(): Record<string, Record<string, string>> {
+  try {
+    return JSON.parse(localStorage.getItem(SAVED_KEYS) ?? '{}') as Record<string, Record<string, string>>;
+  } catch {
+    return {};
+  }
+}
+
+function rememberToken(uid: string, label: string | undefined, token: string): void {
+  const all = readSaved();
+  all[uid] = label ? { ...all[uid], [label]: token } : { '': token };
+  try {
+    localStorage.setItem(SAVED_KEYS, JSON.stringify(all));
+  } catch {
+    // Private mode or storage full: the key just can't be copied again later.
+  }
+}
+
+/** The last key this device generated for that account and Shortcut, if any. */
+export function savedToken(uid: string, label?: string): string | null {
+  return readSaved()[uid]?.[label ?? ''] ?? null;
 }
 
 export async function hasToken(): Promise<boolean> {
