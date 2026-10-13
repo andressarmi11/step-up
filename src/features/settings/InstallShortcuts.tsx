@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { isSupabaseConfigured } from '@/data/supabase/client';
-import { createToken } from '@/data/supabase/inbox';
+import { createToken, savedToken } from '@/data/supabase/inbox';
 import { useSession } from '@/features/auth/useSession';
 import { useT } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
@@ -88,10 +88,55 @@ export function InstallShortcuts() {
   const [otherWord, setOtherWord] = useState('');
   const bankWord = bank === 'other' ? otherWord.trim() : SMS_BANKS.find((b) => b.id === bank)?.word ?? '';
 
+  const uid = session?.user.id;
+  const saved: Record<ShortcutKind, string | null> = {
+    dictado: uid ? savedToken(uid, TOKEN_LABEL.dictado) : null,
+    sms: uid ? savedToken(uid, TOKEN_LABEL.sms) : null,
+  };
+  const [copiedSaved, setCopiedSaved] = useState<ShortcutKind | null>(null);
+  const [files, setFiles] = useState<Partial<Record<ShortcutKind, File>>>({});
+
+  // The file is fetched ahead: iOS only opens the share sheet inside the tap.
+  const readyKinds = (Object.keys(state) as ShortcutKind[]).filter((k) => state[k].step === 'ready').join();
+  useEffect(() => {
+    for (const kind of readyKinds.split(',').filter(Boolean) as ShortcutKind[]) {
+      if (files[kind]) continue;
+      void fetch(fileUrl(kind))
+        .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+        .then((blob) => setFiles((prev) => ({ ...prev, [kind]: new File([blob], `${SHORTCUT_NAME[kind]}.shortcut`, { type: blob.type || 'application/octet-stream' }) })))
+        .catch(() => undefined);
+    }
+  }, [readyKinds, files]);
+
   const rows = ROWS.filter((r) => SHORTCUT_FILES[r.kind]);
   if (!rows.length || !isSupabaseConfigured() || !session) return null;
 
   const set = (kind: ShortcutKind, s: RowState) => setState((prev) => ({ ...prev, [kind]: s }));
+
+  async function copySaved(kind: ShortcutKind) {
+    const key = saved[kind];
+    if (!key) return;
+    try {
+      await navigator.clipboard.writeText(key);
+      setCopiedSaved(kind);
+      setTimeout(() => setCopiedSaved(null), 1800);
+    } catch {
+      set(kind, { step: 'error', message: t('automation.clipboardBlocked') });
+    }
+  }
+
+  /**
+   * In the app installed on the home screen, following the link turns the
+   * whole app into iOS's file preview, with no way back. The share sheet
+   * opens Atajos and leaves the app where it was; the link stays for
+   * browsers that can't share files.
+   */
+  function openFile(kind: ShortcutKind, e: React.MouseEvent) {
+    const file = files[kind];
+    if (!file || !navigator.canShare?.({ files: [file] })) return;
+    e.preventDefault();
+    void navigator.share({ files: [file] }).catch(() => undefined);
+  }
 
   async function install(kind: ShortcutKind) {
     set(kind, { step: 'busy' });
@@ -127,6 +172,13 @@ export function InstallShortcuts() {
                 </button>
               )}
             </div>
+            {s.step !== 'ready' && saved[kind] && (
+              <button type="button" onClick={() => copySaved(kind)} style={{ ...pill, marginTop: 10 }}>
+                {copiedSaved === kind ? t('automation.copiedTick') : t('shortcutInstall.copySaved')}
+              </button>
+            )}
+            <div>
+            </div>
 
             {kind === 'sms' && (
               <div style={{ marginTop: 12 }}>
@@ -160,7 +212,7 @@ export function InstallShortcuts() {
                 )}
                 <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 14 }}>
                   <Step n={1} text={t('shortcutInstall.downloadStep')}>
-                    <a href={fileUrl(kind)} target="_blank" rel="noreferrer" download style={{ ...pill, display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', minHeight: 44 }}>
+                    <a href={fileUrl(kind)} target="_blank" rel="noreferrer" download onClick={(e) => openFile(kind, e)} style={{ ...pill, display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', minHeight: 44 }}>
                       {t('shortcutInstall.open')}
                     </a>
                   </Step>

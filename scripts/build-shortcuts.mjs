@@ -133,13 +133,23 @@ function shortcut(actions, keyActionIndex, { acceptsInput }) {
     WFWorkflowImportQuestions: process.env.SIN_PREGUNTA ? [] : [
       { ActionIndex: keyActionIndex, Category: 'Parameter', DefaultValue: 'PEGA_TU_CLAVE', ParameterKey: 'WFTextActionText', Text: KEY_QUESTION },
     ],
-    WFWorkflowInputContentItemClasses: acceptsInput ? ['WFStringContentItem'] : [],
+    // Every type, like the hand-built Shortcut that works: the message
+    // automation hands over a Message, and a Text-only Shortcut drops it
+    // (texto came empty).
+    WFWorkflowInputContentItemClasses: acceptsInput ? ANY_INPUT : [],
     WFWorkflowHasShortcutInputVariables: acceptsInput,
     WFWorkflowTypes: acceptsInput ? ['ActionExtension'] : [],
     WFWorkflowOutputContentItemClasses: [],
     WFQuickActionSurfaces: [],
   };
 }
+
+const ANY_INPUT = [
+  'WFAppContentItem', 'WFAppStoreAppContentItem', 'WFArticleContentItem', 'WFContactContentItem', 'WFDateContentItem',
+  'WFEmailAddressContentItem', 'WFFolderContentItem', 'WFGenericFileContentItem', 'WFImageContentItem', 'WFiTunesProductContentItem',
+  'WFLocationContentItem', 'WFDCMapsLinkContentItem', 'WFAVAssetContentItem', 'WFPDFContentItem', 'WFPhoneNumberContentItem',
+  'WFRichTextContentItem', 'WFSafariWebPageContentItem', 'WFStringContentItem', 'WFURLContentItem',
+];
 
 /* ───────────── The two Shortcuts ───────────── */
 

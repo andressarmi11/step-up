@@ -19,11 +19,18 @@ self.addEventListener('push', (event) => {
   };
   // One tag per user for what arrives on its own: a burst replaces the
   // previous banner instead of stacking four ("4 por revisar").
+  // iOS swaps a same-tag notification in silently (renotify does nothing
+  // there), so the old one is closed first and the new one alerts.
   if (data.tag) {
     options.tag = data.tag;
     options.renotify = true;
   }
-  event.waitUntil(self.registration.showNotification(data.title || 'Step up', options));
+  event.waitUntil(
+    (data.tag ? self.registration.getNotifications({ tag: data.tag }) : Promise.resolve([]))
+      .then((old) => old.forEach((n) => n.close()))
+      .catch(() => undefined)
+      .then(() => self.registration.showNotification(data.title || 'Step up', options)),
+  );
 });
 
 /**
