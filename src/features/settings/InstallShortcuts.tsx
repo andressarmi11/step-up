@@ -215,33 +215,29 @@ export function InstallShortcuts() {
                     <a href={fileUrl(kind)} target="_blank" rel="noreferrer" download onClick={(e) => openFile(kind, e)} style={{ ...pill, display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', minHeight: 44 }}>
                       {t('shortcutInstall.open')}
                     </a>
+                    <div style={{ marginTop: 10 }}><Shot name="01-guardar-en-archivos" /></div>
                   </Step>
-                  <Step n={2} text={t('shortcutInstall.openHint')}>
-                    <IosMock title={t('shortcutInstall.mock.downloads')} rows={[{ label: `${SHORTCUT_NAME[kind]}.shortcut`, hl: true }]} />
-                  </Step>
-                  <Step n={3} text={t('shortcutInstall.addStep')}>
-                    <IosMock title={SHORTCUT_NAME[kind]} rows={[{ label: t('shortcutInstall.mock.keyQuestion'), value: 'mf_…', hl: true }]} button={t('shortcutInstall.mock.add')} />
+                  <Step n={2} text={t('shortcutInstall.saveStep')}><Shot name="02-guardar" /></Step>
+                  <Step n={3} text={t('shortcutInstall.openHint')}><Shot name="03-archivos" narrow /></Step>
+                  <Step n={4} text={t('shortcutInstall.setUpStep')}><Shot name="04-configurar" /></Step>
+                  <Step n={5} text={t('shortcutInstall.pasteStep')}><Shot name="05-pegar-clave" /></Step>
+                  <Step n={6} text={t('shortcutInstall.addStep')}>
+                    <Shot name="06-anadir" />
+                    <p style={{ margin: '8px 0 0', fontSize: 'var(--text-sm)', lineHeight: 1.45, color: 'var(--text-muted)' }}>{t('shortcutInstall.addNote')}</p>
                   </Step>
                   {kind === 'sms' && (
                     <>
-                      <Step n={4} text={t('shortcutInstall.automationStep1')}>
-                        <IosMock title={t('shortcutInstall.mock.automation')} plus rows={[{ label: t('shortcutInstall.mock.message'), hl: true }]} />
-                        <a href="shortcuts://" style={{ ...pill, display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', minHeight: 44, marginTop: 10, maxWidth: 210 }}>
+                      <Step n={7} text={t('shortcutInstall.automationStep1')}>
+                        <Shot name="07-buscar" />
+                        <a href="shortcuts://" style={{ ...pill, display: 'flex', justifyContent: 'center', alignItems: 'center', textDecoration: 'none', minHeight: 44, marginTop: 10, maxWidth: 280 }}>
                           {t('shortcutInstall.openShortcuts')}
                         </a>
                       </Step>
-                      <Step n={5} text={fill(t('shortcutInstall.automationStep2'), { word: `"${bankWord || '…'}"` })}>
-                        <IosMock title={t('shortcutInstall.mock.message')} rows={[
-                          { label: t('shortcutInstall.mock.contains'), value: bankWord || '…', hl: true },
-                          { label: t('shortcutInstall.mock.runNow'), toggle: true, hl: true },
-                        ]} button={t('shortcutInstall.mock.next')} />
-                      </Step>
-                      <Step n={6} text={t('shortcutInstall.automationStep4')}>
-                        <IosMock title={t('shortcutInstall.mock.automation')} rows={[
-                          { label: t('shortcutInstall.mock.blank'), muted: true },
-                          { label: SHORTCUT_NAME.sms, hl: true },
-                        ]} />
-                      </Step>
+                      <Step n={8} text={t('shortcutInstall.automationStep2')}><Shot name="08-automation" /></Step>
+                      <Step n={9} text={t('shortcutInstall.automationStep3')}><Shot name="09-message" /></Step>
+                      <Step n={10} text={t('shortcutInstall.automationStep4')}><Shot name="10-sender" /></Step>
+                      <Step n={11} text={t('shortcutInstall.automationStep5')}><Shot name="11-message-option" /></Step>
+                      <Step n={12} text={fill(t('shortcutInstall.automationStep6'), { word: `"${bankWord || '…'}"` })}><Shot name="12-banco" /></Step>
                     </>
                   )}
                 </ol>
@@ -273,35 +269,16 @@ function Step({ n, text, children }: { n: number; text: string; children?: React
   );
 }
 
-type MockRow = { label: string; value?: string; hl?: boolean; toggle?: boolean; muted?: boolean };
-
 /**
- * A small drawing of the iOS screen for that step, with what to tap
- * outlined: the same everywhere and in both themes, unlike a real
- * screenshot. Decorative: the step's text says it all.
+ * A cropped iPhone screenshot of that step, with what to tap outlined
+ * (public/atajos/guia/). Decorative: the step's text says it all.
  */
-function IosMock({ title, rows, button, plus }: { title: string; rows: MockRow[]; button?: string; plus?: boolean }) {
+function Shot({ name, narrow }: { name: string; narrow?: boolean }) {
   return (
-    <div aria-hidden data-testid="ios-mock" style={{ width: 210, maxWidth: '100%', borderRadius: 16, border: '1px solid var(--line-strong)', background: 'var(--paper)', padding: 10, fontSize: 12 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 700, fontSize: 13, marginBottom: 8 }}>
-        <span>{title}</span>
-        {plus && <span style={{ ...mockHl, width: 22, height: 22, borderRadius: 11, display: 'grid', placeItems: 'center', color: '#0a84ff', fontSize: 16, lineHeight: 1 }}>+</span>}
-      </div>
-      <div style={{ display: 'grid', gap: 6 }}>
-        {rows.map((r) => (
-          <div key={r.label} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 8px', borderRadius: 8, background: 'var(--line)', opacity: r.muted ? 0.45 : 1, ...(r.hl ? mockHl : null) }}>
-            <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.label}</span>
-            {r.value && <span style={{ fontWeight: 700, color: '#0a84ff' }}>{r.value}</span>}
-            {r.toggle && <span style={{ width: 26, height: 16, borderRadius: 8, background: '#34c759', position: 'relative', flex: 'none' }}><span style={{ position: 'absolute', right: 2, top: 2, width: 12, height: 12, borderRadius: 6, background: '#fff' }} /></span>}
-          </div>
-        ))}
-      </div>
-      {button && <div style={{ ...mockHl, marginTop: 8, borderRadius: 8, padding: '7px 0', textAlign: 'center', background: '#0a84ff', color: '#fff', fontWeight: 700 }}>{button}</div>}
-    </div>
+    <img src={`${import.meta.env.BASE_URL}atajos/guia/${name}.webp`} alt="" aria-hidden data-testid="guide-shot" loading="lazy"
+      style={{ display: 'block', width: narrow ? 150 : 280, maxWidth: '100%', borderRadius: 12, border: '1px solid var(--line-strong)' }} />
   );
 }
-
-const mockHl: React.CSSProperties = { outline: '2px solid #ff9f0a', outlineOffset: 1 };
 
 const field: React.CSSProperties = {
   display: 'block', width: '100%', marginTop: 4, minHeight: 40, padding: '0 10px', borderRadius: 10,

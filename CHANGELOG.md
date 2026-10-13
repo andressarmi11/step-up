@@ -8,6 +8,20 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.23.2] — 2026-10-13
+
+### Fixed
+
+- Atajo SMS y Dictado: "URL Encode" ahora toma el texto del mensaje. En
+  iOS 26 quedaba sin variable y el texto llegaba vacío a la bandeja.
+
+### Changed
+
+- Ajustes > Atajos de iOS: el paso a paso usa capturas reales del iPhone,
+  recortadas y con lo que hay que tocar marcado, y nombra cada botón en
+  inglés y en español. Incluye el truco de Skip Setup y la automatización
+  armada desde el mismo atajo (Search → Automation → Message).
+
 ## [1.23.1] — 2026-10-13
 
 ### Arreglado

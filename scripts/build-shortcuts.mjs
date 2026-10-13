@@ -78,7 +78,6 @@ const variable = (attachment) => ({
  * previous action's output (the key), so the key went out as the SMS text.
  */
 const attachment = (value) => ({ Value: value, WFSerializationType: 'WFTextTokenAttachment' });
-const output = (uuid, name) => attachment({ Type: 'ActionOutput', OutputUUID: uuid, OutputName: name });
 const shortcutInput = () => attachment({ Type: 'ExtensionInput' });
 
 /** The key's output gets its own name, so no other "Text" can be mistaken for it. */
@@ -97,7 +96,12 @@ function keyText(uuid) {
   };
 }
 
-function urlEncode(uuid, input) {
+/**
+ * URL Encode's input is a text field ("Encode [Text]"), so it takes a text
+ * token: an attachment there left it unset on iOS 26 (grey "Text").
+ */
+function urlEncode(uuid, from) {
+  const input = variable({ Type: 'ActionOutput', OutputUUID: from.uuid, OutputName: from.name });
   return {
     WFWorkflowActionIdentifier: 'is.workflow.actions.urlencode',
     WFWorkflowActionParameters: { UUID: uuid, WFInput: input },
@@ -171,7 +175,7 @@ const smsKey = uuid(), smsText = uuid(), smsEncoded = uuid();
 // leak into it.
 const sms = shortcut([
   { WFWorkflowActionIdentifier: 'is.workflow.actions.detect.text', WFWorkflowActionParameters: { UUID: smsText, WFInput: shortcutInput() } },
-  urlEncode(smsEncoded, output(smsText, 'Text')),
+  urlEncode(smsEncoded, { uuid: smsText, name: 'Text' }),
   keyText(smsKey),
   send(smsKey, smsEncoded, 'sms'),
 ], 2, { acceptsInput: true });
@@ -180,7 +184,7 @@ const sms = shortcut([
 const dictated = uuid(), dictationKey = uuid(), dictationEncoded = uuid();
 const dictation = shortcut([
   { WFWorkflowActionIdentifier: 'is.workflow.actions.dictatetext', WFWorkflowActionParameters: { UUID: dictated } },
-  urlEncode(dictationEncoded, output(dictated, 'Dictated Text')),
+  urlEncode(dictationEncoded, { uuid: dictated, name: 'Dictated Text' }),
   keyText(dictationKey),
   send(dictationKey, dictationEncoded, 'dictado'),
 ], 2, { acceptsInput: false });

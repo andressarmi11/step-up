@@ -318,9 +318,9 @@
     "semantic_hash": "fbdf7a21ed7c573207b0eca21601eb86"
   },
   "e2e/53-install-shortcut.spec.ts": {
-    "mtime": 1791913799.6916187,
-    "seen": 1791915088.9100912,
-    "ast_hash": "d0ec7fa4e4f22737058006691398a53b",
+    "mtime": 1791917553.7252843,
+    "seen": 1791917702.059005,
+    "ast_hash": "d2d67371e8fb830f72dbad9f625fe2e0",
     "semantic_hash": ""
   },
   "e2e/54-budgets-per-range.spec.ts": {
@@ -570,9 +570,9 @@
     "semantic_hash": "138dbec77dc9207816dd051cebf11efc"
   },
   "package.json": {
-    "mtime": 1791915080.048949,
-    "seen": 1791915088.9101717,
-    "ast_hash": "6f693cc03f9dd3d4a8204c3788d16323",
+    "mtime": 1791917681.7512965,
+    "seen": 1791917702.0592554,
+    "ast_hash": "38cf16efdefee45c4d3bed4c484208aa",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -594,9 +594,9 @@
     "semantic_hash": "a0b2f5b36e43028958d3498cb09a5e29"
   },
   "scripts/build-shortcuts.mjs": {
-    "mtime": 1791915044.2091978,
-    "seen": 1791915088.910178,
-    "ast_hash": "2deb9161cd412a1443d49ba898c630ed",
+    "mtime": 1791917277.6683474,
+    "seen": 1791917702.059274,
+    "ast_hash": "e03e64ffa56c69d74e88df23eb0f2839",
     "semantic_hash": ""
   },
   "scripts/generar-iconos.mjs": {
@@ -2076,9 +2076,9 @@
     "semantic_hash": ""
   },
   "src/features/settings/InstallShortcuts.tsx": {
-    "mtime": 1791913799.7277858,
-    "seen": 1791915088.9107347,
-    "ast_hash": "7554bc0fb80876c24fc9c2b095a7ccb6",
+    "mtime": 1791917377.3011444,
+    "seen": 1791917702.0599935,
+    "ast_hash": "cf4a12729b31fd264c923b410704f9aa",
     "semantic_hash": ""
   },
   "src/features/settings/LanguageSheet.tsx": {
@@ -2274,9 +2274,9 @@
     "semantic_hash": "f66059bc0122866439ed86e116c638ab"
   },
   "src/i18n/texts.ts": {
-    "mtime": 1791913799.7283592,
-    "seen": 1791915088.910802,
-    "ast_hash": "10d3c694c681fa2ff6f4d82a906eb218",
+    "mtime": 1791917377.3127232,
+    "seen": 1791917702.0600872,
+    "ast_hash": "beea74601314ec3cbcc9adc9d08e0f16",
     "semantic_hash": ""
   },
   "src/lib/currencies.test.ts": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1791915080.0830796,
-    "seen": 1791915088.9109194,
-    "ast_hash": "5d36835b914e55dbc964831142e0792a",
+    "mtime": 1791917688.3696573,
+    "seen": 1791917702.0602775,
+    "ast_hash": "5065d8a468b189c7e7e76f580ea4d10d",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -3219,6 +3219,84 @@
     "mtime": 1791911520.8961039,
     "seen": 1791911741.4220707,
     "ast_hash": "b088edc68f36f514f606352e3dcf1b16",
+    "semantic_hash": ""
+  },
+  "pw.tmp.config.ts": {
+    "mtime": 1791917553.7326748,
+    "seen": 1791917702.0592668,
+    "ast_hash": "f62cded97533c481137934cf2fb67f6b",
+    "semantic_hash": ""
+  },
+  "public/atajos/guia/01-guardar-en-archivos.webp": {
+    "mtime": 1791917335.4330842,
+    "seen": 1791917702.0604715,
+    "ast_hash": "1986bd5b5b8fcdb0ce088a297041a543",
+    "semantic_hash": ""
+  },
+  "public/atajos/guia/02-guardar.webp": {
+    "mtime": 1791917335.4930844,
+    "seen": 1791917702.0604737,
+    "ast_hash": "2a34430e0851bfd18312bcc24119e54e",
+    "semantic_hash": ""
+  },
+  "public/atajos/guia/03-archivos.webp": {
+    "mtime": 1791917335.5650842,
+    "seen": 1791917702.0604758,
+    "ast_hash": "4d736b6079b670c863c30878c5e9d2f9",
+    "semantic_hash": ""
+  },
+  "public/atajos/guia/04-configurar.webp": {
+    "mtime": 1791917335.6370842,
+    "seen": 1791917702.0604777,
+    "ast_hash": "790d2df5c7cf54da6c3c9f14b15272dd",
+    "semantic_hash": ""
+  },
+  "public/atajos/guia/05-pegar-clave.webp": {
+    "mtime": 1791917335.6810844,
+    "seen": 1791917702.0604796,
+    "ast_hash": "de94a2d736e4da64986db7a2409bd853",
+    "semantic_hash": ""
+  },
+  "public/atajos/guia/06-anadir.webp": {
+    "mtime": 1791917335.7570844,
+    "seen": 1791917702.0604815,
+    "ast_hash": "68cdb6fe93a206e56acfcbf17581fdbc",
+    "semantic_hash": ""
+  },
+  "public/atajos/guia/07-buscar.webp": {
+    "mtime": 1791917335.8290844,
+    "seen": 1791917702.0604837,
+    "ast_hash": "1116e3c2a843c57d8595c2c26723f732",
+    "semantic_hash": ""
+  },
+  "public/atajos/guia/08-automation.webp": {
+    "mtime": 1791917335.8970845,
+    "seen": 1791917702.0604851,
+    "ast_hash": "07a18b2bb7f75b1c277aef256db30412",
+    "semantic_hash": ""
+  },
+  "public/atajos/guia/09-message.webp": {
+    "mtime": 1791917335.9770844,
+    "seen": 1791917702.0604873,
+    "ast_hash": "7cbf7e908a5ea1cc0bc6132ebc993a2f",
+    "semantic_hash": ""
+  },
+  "public/atajos/guia/10-sender.webp": {
+    "mtime": 1791917336.0810843,
+    "seen": 1791917702.060489,
+    "ast_hash": "8b6e01d7be026bf844730b8b958dd55d",
+    "semantic_hash": ""
+  },
+  "public/atajos/guia/11-message-option.webp": {
+    "mtime": 1791917336.2210844,
+    "seen": 1791917702.0604908,
+    "ast_hash": "c98cef87c4dd6cabd34ae2160481fffd",
+    "semantic_hash": ""
+  },
+  "public/atajos/guia/12-banco.webp": {
+    "mtime": 1791917336.3930843,
+    "seen": 1791917702.0604925,
+    "ast_hash": "37ee55c8707f5480b20f73ab6ddbe94a",
     "semantic_hash": ""
   }
 }
