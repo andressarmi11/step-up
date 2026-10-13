@@ -122,7 +122,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
       {
         h: 'Cuentas compartidas',
         p: [
-          'Solo si creas una cuenta compartida o te unes a una: las demás personas de esa cuenta ven el nombre que muestras y los gastos y pagos de esa cuenta (quién pagó, cuánto y cómo se dividió). Nunca ven tus otros movimientos, tus métodos de pago ni tus saldos. Se entra solo con el enlace de invitación que comparte un miembro. Puedes salir de una cuenta cuando estés a paz y salvo.',
+          'Solo si creas una cuenta compartida o te unes a una: las demás personas de esa cuenta ven el nombre que muestras, los gastos y pagos de esa cuenta (quién pagó, cuánto y cómo se dividió) y, si los agregas, tus datos para recibir pagos (banco, tipo de cuenta y número o llave). Nunca ven tus otros movimientos, tus métodos de pago ni tus saldos. Se entra solo con el enlace de invitación que comparte un miembro. Puedes salir de una cuenta cuando estés a paz y salvo.',
         ],
       },
       {
@@ -380,7 +380,7 @@ const EN: Record<LegalSlug, LegalDocument> = {
       {
         h: 'Shared accounts',
         p: [
-          'Only if you create or join a shared account: the other people in that account see your display name and that account’s expenses and payments (who paid, how much and how it was split). They never see your other transactions, your payment methods or your balances. People join only through the invite link a member shares. You can leave an account once you are settled up.',
+          'Only if you create or join a shared account: the other people in that account see your display name, that account’s expenses and payments (who paid, how much and how it was split) and, if you add them, your details for receiving payments (bank, account type and number or key). They never see your other transactions, your payment methods or your balances. People join only through the invite link a member shares. You can leave an account once you are settled up.',
         ],
       },
       {

@@ -6,6 +6,7 @@
  * outside closes it).
  */
 import { useMemo, useState, type ReactNode } from 'react';
+import { IconCalendar } from '@tabler/icons-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { formatMoney } from '@/domain/money/format';
 import { pairBalance } from '@/domain/shared/balance';
@@ -25,7 +26,8 @@ import { useFxRate } from '@/lib/fxRates';
 import { FxLine } from '@/features/transactions/TransactionForm';
 import { useT } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
-import { fill } from '@/lib/dateLabels';
+import { dateLabel, fill } from '@/lib/dateLabels';
+import { MiniCalendar, relativeDayLabel } from '@/components/ui/MiniCalendar';
 import { todayISO } from '@/lib/todayISO';
 import { showToast } from '@/components/ui/Toast';
 import { useDialogo } from '@/components/ui/useDialogo';
@@ -36,6 +38,7 @@ import {
 } from './ui';
 import { copyInviteLink, nameIn } from './GroupParts';
 import { displayLink, inviteLink, useSharedAction } from './useShared';
+import { MyPayInfo, PayInfoLine } from './PayInfo';
 
 type Layout = 'phone' | 'desktop';
 
@@ -301,6 +304,10 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
   const [catPick, setCat] = useState<string | null>(null);
   const [currency, setCurrency] = useState(group.currency);
   const [repeat, setRepeat] = useState<SharedFrequency | 'none'>('none');
+  // The day it happened: today unless they pick another. Its share lands
+  // in the pay period of that day, like any dated transaction.
+  const [date, setDate] = useState(todayISO);
+  const [dateOpen, setDateOpen] = useState(false);
   const [payer, setPayer] = useState(group.meId);
   const [mode, setMode] = useState<SplitMode>('equal');
   const [incl, setIncl] = useState<Record<string, boolean>>(() => Object.fromEntries(members.map((m) => [m.id, m.status === 'active'])));
@@ -373,7 +380,7 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
     const category = cat ? sharedCategory(cat) : { key: 'otros', name: '' };
     const id = await run(() => addExpense({
       groupId: group.id, concept: concept.trim(), categoryKey: category.key, categoryName: category.name || undefined,
-      amount, paidBy: payer, mode, date: todayISO(),
+      amount, paidBy: payer, mode, date,
       splits: ids.map((m) => ({ memberId: m, amount: shares[m] ?? 0, ...(mode === 'pct' ? { pct: pct[m] ?? 0 } : {}) })),
       ...(foreign && rate !== null ? { original: { currency, amount: typed, rate } } : {}),
       ...(repeat !== 'none' ? { repeat } : {}),
@@ -422,6 +429,27 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
         aria-label={t('shared.concept')}
         style={{ ...inputStyle, marginTop: 2, background: bg, textAlign: desk ? 'left' : 'center' }}
       />
+      <SectionLabel>{t('shared.date')}</SectionLabel>
+      <button
+        type="button"
+        onClick={() => setDateOpen((o) => !o)}
+        aria-expanded={dateOpen}
+        aria-label={fill(t('form.chooseDate'), { date: dateLabel(date, t, 'long') })}
+        data-testid="shared-date"
+        style={{
+          display: 'flex', alignItems: 'center', gap: 6, minHeight: 40, padding: '0 14px', borderRadius: 12, cursor: 'pointer',
+          fontSize: 14, fontWeight: 600, fontFamily: 'inherit', color: 'var(--text)',
+          border: `1px solid ${dateOpen ? 'var(--q10)' : 'var(--line-strong)'}`, background: dateOpen ? 'var(--q10-soft)' : bg,
+        }}
+      >
+        <IconCalendar size={15} stroke={2} aria-hidden />
+        {relativeDayLabel(date, todayISO(), t)}
+      </button>
+      {dateOpen && (
+        <div style={{ marginTop: 8 }}>
+          <MiniCalendar value={date} today={todayISO()} onChange={(iso) => { setDate(iso); setDateOpen(false); }} />
+        </div>
+      )}
       <SectionLabel>{t('shared.category')}</SectionLabel>
       {/* All of the user's expense categories, their own ones too. */}
       <div role="radiogroup" aria-label={t('shared.category')} style={{ display: 'flex', flexWrap: 'wrap', gap: desk ? 6 : 8 }}>
@@ -533,6 +561,7 @@ export function SettleForm({ layout, group, memberId, myName, onClose, onSaved }
   const [amount, setAmount] = useState(full);
   const [method, setMethod] = useState<SettleMethod>('transfer');
   const other = memberName(group, memberId);
+  const payeeInfo = group.members.find((m) => m.id === memberId)?.payInfo ?? null;
   const from = pay ? group.meId : memberId;
   const to = pay ? memberId : group.meId;
   const money = (n: number) => formatMoney(n, group.currency);
@@ -586,6 +615,15 @@ export function SettleForm({ layout, group, memberId, myName, onClose, onSaved }
       </div>
       <div className="figures" style={{ textAlign: 'center', fontSize: 12, color: 'var(--q25-text)', marginTop: 8, minHeight: 16 }}>
         {amount < full ? fill(t('shared.remaining'), { amount: money(full - amount) }) : ''}
+      </div>
+      {/* Where the money goes: the payee's details, with Copiar. */}
+      <SectionLabel>{pay ? fill(t('shared.pay.sendTo'), { name: other }) : t('shared.pay.yours')}</SectionLabel>
+      <div style={{ padding: '11px 13px', borderRadius: 12, background: fieldBg(layout) }}>
+        {pay
+          ? (payeeInfo ? <PayInfoLine info={payeeInfo} /> : (
+            <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{fill(t('shared.pay.missing'), { name: other })}</div>
+          ))
+          : <MyPayInfo background={layout === 'desktop' ? 'var(--surface)' : 'var(--paper)'} />}
       </div>
       <SectionLabel>{t('shared.method')}</SectionLabel>
       <div role="radiogroup" aria-label={t('shared.method')} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>

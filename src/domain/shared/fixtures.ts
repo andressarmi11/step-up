@@ -2,7 +2,7 @@
 import type { SharedExpense, SharedGroup, SharedMember, SharedSettlement } from './types';
 
 export function member(id: string, extra: Partial<SharedMember> = {}): SharedMember {
-  return { id, userId: `u-${id}`, email: null, displayName: id, role: 'member', status: 'active', ...extra };
+  return { id, userId: `u-${id}`, email: null, displayName: id, role: 'member', status: 'active', payInfo: null, ...extra };
 }
 
 export function expense(

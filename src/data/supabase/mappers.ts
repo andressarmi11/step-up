@@ -8,6 +8,7 @@ import type {
   Budget, Category, ForeignAmount, PaymentMethod, RecurringRule, Reminder, ReminderRule, Settings, Transaction,
 } from '@/domain/types';
 import { clampIntensity } from '@/domain/seed/categoryColor';
+import { cleanPayInfo, type PayAccountType } from '@/domain/shared/types';
 
 /**
  * Foreign-currency columns (migration 0013). All three or none: a row with
@@ -52,6 +53,8 @@ export interface SettingsRow {
   quick_currencies?: string[] | null;
   /** Migration 0015. null = derived from reminder_default_days_before. */
   reminder?: unknown;
+  /** Migration 0028: where they receive payments in shared accounts. */
+  pay_bank?: string | null; pay_account_type?: string | null; pay_account?: string | null;
   updated_at: string;
 }
 export function settingsFromRow(row: SettingsRow): Settings {
@@ -71,6 +74,9 @@ export function settingsFromRow(row: SettingsRow): Settings {
     theme: row.theme as Settings['theme'],
     ...(row.quick_currencies?.length ? { quickCurrencies: [...row.quick_currencies] } : {}),
     ...(settingsReminderFromJson(row.reminder) ? { reminder: settingsReminderFromJson(row.reminder) } : {}),
+    ...(row.pay_account !== undefined
+      ? { payInfo: cleanPayInfo({ bank: row.pay_bank ?? '', accountType: row.pay_account_type as PayAccountType, number: row.pay_account ?? '' }) }
+      : {}),
     updatedAt: row.updated_at,
   };
 }
@@ -87,6 +93,11 @@ export function settingsToRow(userId: string, s: Settings): SettingsRow {
     quick_currencies: s.quickCurrencies?.length ? [...s.quickCurrencies] : null,
     // Always sent, null included: an explicit null is what clears it remotely.
     reminder: s.reminder ?? null,
+    // Only once they've touched it: a server without migration 0028 would
+    // reject the whole row over columns it doesn't have.
+    ...(s.payInfo !== undefined ? {
+      pay_bank: s.payInfo?.bank ?? null, pay_account_type: s.payInfo?.accountType ?? null, pay_account: s.payInfo?.number ?? null,
+    } : {}),
     // Explicit: if it's not sent, Postgres's now() default overwrites the
     // date and the remote row always looks newer than the local one.
     updated_at: s.updatedAt || new Date().toISOString(),

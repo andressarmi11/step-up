@@ -23,7 +23,7 @@ describe('snapshotFromJson', () => {
       groups: [{
         id: 'g1', name: 'Casa', type: 'hogar', currency: 'COP', invite_code: 'ABCD2345', created_at: '2026-10-01T00:00:00Z', me_id: 'm1',
         members: [
-          { id: 'm1', user_id: 'u1', email: null, display_name: 'Ana', role: 'admin', status: 'active' },
+          { id: 'm1', user_id: 'u1', email: null, display_name: 'Ana', role: 'admin', status: 'active', pay_info: { bank: 'Nequi', account_type: 'wallet', number: '3001234567' } },
           { id: 'm2', user_id: null, email: 'b@x.co', display_name: 'b', role: 'member', status: 'pending' },
         ],
         expenses: [{
@@ -37,6 +37,8 @@ describe('snapshotFromJson', () => {
     });
     const g = s.groups[0]!;
     expect(g.meId).toBe('m1');
+    expect(g.members[0]!.payInfo).toEqual({ bank: 'Nequi', accountType: 'wallet', number: '3001234567' });
+    expect(g.members[1]!.payInfo).toBeNull();
     expect(g.inviteCode).toBe('ABCD2345');
     expect(g.members[1]).toMatchObject({ email: 'b@x.co', status: 'pending', userId: null });
     expect(g.expenses[0]).toMatchObject({ amount: 90000, categoryKey: 'alimentacion', paidBy: 'm1', splitMode: 'pct' });

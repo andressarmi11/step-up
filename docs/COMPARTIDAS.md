@@ -40,6 +40,7 @@
    - "Lo que verán: los gastos de esta cuenta y su parte. Nada de tus otros movimientos."
 5. **Nuevo gasto compartido**:
    - Monto grande y concepto.
+   - **Fecha** (1.21.0): un chip "Hoy" que abre el calendario; se puede elegir otro día. El movimiento de cada miembro lleva esa fecha, así que cae en el periodo de pago, el mes de Análisis y el presupuesto de ese día. Si se repite, la regla arranca en esa fecha (y anota las repeticiones que ya pasaron).
    - Categoría: la del gasto en las finanzas de cada miembro.
    - **¿Quién pagó?**: chips de miembros.
    - **¿Cómo se divide?**: Iguales | Porcentaje | Exacto, y una fila por miembro con check para incluirlo.
@@ -50,6 +51,7 @@
    - Explicación del efecto: "Tu parte ($X) entra a tus movimientos como gasto de <categoría>. Los otros $Y quedan como 'Te deben'."
 6. **Saldar**:
    - Avatares "de → para" y el monto con stepper (con tope en el saldo), chip "Todo · $X" y el aviso "Queda pendiente $X" si es parcial.
+   - **Datos de pago** de quien recibe (1.21.0): "Transfiérele a X" con banco, tipo y número o llave, y Copiar; si X no los ha puesto, lo dice. Si te pagan a ti, ves y editas los tuyos.
    - Método: Transferencia, Efectivo o Nequi.
    - Nota contable según la dirección (ver abajo).
 
@@ -79,6 +81,7 @@
 - `shared_splits`: expense_id, member_id, amount, pct.
 - Desde 0024: el gasto guarda también `category_name` (la categoría que eligió quien lo anotó; cada miembro lo lleva a la suya con ese nombre, si no a la de la clave, si no a "Otros"), y si se anotó en otra moneda `original_currency`, `original_amount` y `fx_rate` (el monto sigue en la moneda de la cuenta). `shared_recurring` guarda los gastos que se repiten (semanal, cada 2 semanas, mensual, anual) con su reparto; `shared_materialize`, que la app llama en cada sincronización, anota los que llegaron a su fecha (índice único regla + fecha) y `shared_stop_recurring` los detiene.
 - `shared_settlements`: id, group_id, from, to, amount, method, date.
+- Desde 0028: **datos de pago** en la fila de `settings` de cada persona (`pay_bank`, `pay_account_type` savings | checking | wallet | key, `pay_account`), guardados una vez y sincronizados como el perfil (Miembros → tu fila → "Agregar tus datos de pago"). La RLS de settings sigue igual (solo la propia fila); `shared_snapshot` añade `pay_info` a cada miembro ACTIVO de las cuentas de quien llama. Invitados pendientes y quienes salieron no los ven ni se muestran.
 - RLS: solo miembros `active` leen y escriben su grupo. Los movimientos personales siguen privados. La sincronización crea o actualiza el `Transaction` de cada miembro con un trigger o Edge Function (`on shared_splits change`).
 - Invitación por enlace: `/u/<code>` → login o registro → aceptar. Los pendientes pueden incluirse en repartos (el gasto les aparece al aceptar).
 
