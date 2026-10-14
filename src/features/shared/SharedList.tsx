@@ -5,6 +5,7 @@
  */
 import { formatMoney } from '@/domain/money/format';
 import { groupNets } from '@/domain/shared/balance';
+import { sharedMoney } from '@/domain/shared/money';
 import type { SharedGroup, SharedInvite } from '@/domain/shared/types';
 import { answerInvite } from '@/data/supabase/shared';
 import { useT } from '@/i18n/language';
@@ -38,7 +39,7 @@ export function netLook(group: SharedGroup, t: ReturnType<typeof useT>): {
     ...head,
     parts: nets.map((n) => ({
       key: n.currency,
-      text: formatMoney(Math.abs(n.amount), n.currency) + (many ? ` ${n.currency}` : ''),
+      text: sharedMoney(Math.abs(n.amount), n.currency) + (many ? ` ${n.currency}` : ''),
       color: balanceLook(n.amount, t).color,
     })),
   };

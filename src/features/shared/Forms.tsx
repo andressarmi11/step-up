@@ -10,6 +10,7 @@ import { IconCalendar } from '@tabler/icons-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { formatMoney } from '@/domain/money/format';
 import { pairBalance } from '@/domain/shared/balance';
+import { cleanTyped, parseTyped, scaleOf, sharedMoney, toUnits } from '@/domain/shared/money';
 import { checkSplit, computeShares, initExact, initPct } from '@/domain/shared/split';
 import {
   GROUP_TYPES, SETTLE_METHODS, SHARED_FREQUENCIES, type SettleMethod, type SharedFrequency, type SharedGroup, type SharedGroupType,
@@ -315,8 +316,10 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
   // The expense stays in the currency it's typed in (20 USD split in two
   // is 10 USD each); only each member's own transactions convert it to
   // their main currency. The line under the amount shows what it comes to.
-  const typed = parseInt(amountText || '0', 10) || 0;
-  const amount = typed;
+  // In the currency's smallest unit: cents for dollars (shared/money.ts).
+  const amount = parseTyped(amountText, currency);
+  const scale = scaleOf(currency);
+  const exactRound = scale === 1 ? 1000 : scale;
   const main = settings?.currency ?? group.currency;
   const fx = useFxRate(currency, main);
   const rate = fx.status === 'same' ? 1 : fx.status === 'ready' ? fx.rate : null;
@@ -328,7 +331,7 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
   const [exactFor, setExactFor] = useState(0);
   if (exactFor !== amount) {
     setExactFor(amount);
-    setExact(initExact(amount, ids));
+    setExact(initExact(amount, ids, exactRound));
   }
 
   const cat = categories?.find((c) => c.id === catPick)
@@ -336,22 +339,28 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
   const catName = cat?.name ?? categoryLook('otros').defaultName;
   const shares = computeShares(mode, amount, ids, { payer, pct, exact });
   const check = checkSplit({ mode, amount, ids, concept, pct, exact });
-  const money = (n: number) => formatMoney(n, currency);
+  const money = (n: number) => sharedMoney(n, currency);
+  // The exact amounts move by 10.000 pesos, or by one dollar.
+  const exactStep = scale === 1 ? 10_000 : scale;
 
   const onAmount = (raw: string) => {
-    setAmountText(raw.replace(/\D/g, '').replace(/^0+/, '').slice(0, 12));
+    setAmountText(cleanTyped(raw, currency));
+  };
+  const pickCurrency = (c: string) => {
+    setCurrency(c);
+    setAmountText((text) => cleanTyped(text, c));
   };
   const toggle = (id: string) => {
     const next = { ...incl, [id]: !incl[id] };
     const nids = allIds.filter((x) => next[x]);
     setIncl(next);
     setPct(initPct(nids));
-    setExact(initExact(amount, nids));
+    setExact(initExact(amount, nids, exactRound));
   };
   const changeMode = (m: SplitMode) => {
     setMode(m);
     setPct(initPct(ids));
-    setExact(initExact(amount, ids));
+    setExact(initExact(amount, ids, exactRound));
   };
 
   const statusText = (() => {
@@ -403,10 +412,10 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
     >
       <span style={{ fontSize: foreign ? 20 : 28, fontWeight: 700, color: 'var(--text-faint)' }}>{symbol}</span>
       <input
-        value={typed ? typed.toLocaleString('es-CO') : ''}
+        value={scale === 1 ? (amount ? amount.toLocaleString('es-CO') : '') : amountText}
         onChange={(e) => onAmount(e.target.value)}
         placeholder="0"
-        inputMode="numeric"
+        inputMode={scale === 1 ? 'numeric' : 'decimal'}
         aria-label={t('shared.amount')}
         className="figures"
         style={{
@@ -420,9 +429,9 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
     <>
       {amountField}
       {/* In another currency than mine: what it comes to in my main one, at the day's rate. */}
-      {foreign && <FxLine fx={fx} amount={typed && rate !== null ? convert(typed, rate) : null} main={main} align={desk ? 'left' : 'center'} compact />}
+      {foreign && <FxLine fx={fx} amount={amount && rate !== null ? convert(toUnits(amount, currency), rate) : null} main={main} align={desk ? 'left' : 'center'} compact />}
       <div style={{ marginTop: 10 }}>
-        <CurrencyChips value={currency} quick={quick} onChange={setCurrency} align={desk ? 'start' : 'center'} />
+        <CurrencyChips value={currency} quick={quick} onChange={pickCurrency} align={desk ? 'start' : 'center'} />
       </div>
       <input
         value={concept}
@@ -504,10 +513,10 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
                   incLabel={`${t('shared.more')} · ${nameIn(group, m.id, t)}`}
                   onDec={() => (isP
                     ? setPct({ ...pct, [m.id]: Math.max(0, (pct[m.id] ?? 0) - 5) })
-                    : setExact({ ...exact, [m.id]: Math.max(0, (exact[m.id] ?? 0) - 10_000) }))}
+                    : setExact({ ...exact, [m.id]: Math.max(0, (exact[m.id] ?? 0) - exactStep) }))}
                   onInc={() => (isP
                     ? setPct({ ...pct, [m.id]: Math.min(100, (pct[m.id] ?? 0) + 5) })
-                    : setExact({ ...exact, [m.id]: (exact[m.id] ?? 0) + 10_000 }))}
+                    : setExact({ ...exact, [m.id]: (exact[m.id] ?? 0) + exactStep }))}
                 />
               ) : on ? (
                 <span className="figures" style={{ fontSize: 14, fontWeight: 700 }}>{money(shares[m.id] ?? 0)}</span>
@@ -567,9 +576,11 @@ export function SettleForm({ layout, group, memberId, currency = group.currency,
   const payeeInfo = group.members.find((m) => m.id === memberId)?.payInfo ?? null;
   const from = pay ? group.meId : memberId;
   const to = pay ? memberId : group.meId;
-  const money = (n: number) => formatMoney(n, currency);
-  // Big steps for pesos, small ones for dollars or euros.
-  const step = full >= 100_000 ? 10_000 : full >= 1_000 ? 100 : 1;
+  const money = (n: number) => sharedMoney(n, currency);
+  // Big steps for pesos, small ones for dollars or euros (whose amounts are in cents).
+  const scale = scaleOf(currency);
+  const units = full / scale;
+  const step = scale * (units >= 100_000 ? 10_000 : units >= 1_000 ? 100 : 1);
   const label = (id: string) => (id === group.meId ? t('shared.you') : memberName(group, id));
   const avatar = (id: string) => (
     <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>

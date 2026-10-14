@@ -68,6 +68,22 @@ export function formatMoney(amount: number, currency = current.currency): string
 }
 
 /**
+ * Like formatMoney, but with cents when there are some ("$6.67", "6,67 €"),
+ * with the decimal mark that goes with the thousands one. For amounts that
+ * can carry cents: shared-account ones and what they show in Movimientos.
+ */
+export function formatMoneyCents(amount: number, currency = current.currency): string {
+  const hundredths = Math.round(Math.abs(amount) * 100);
+  const cents = hundredths % 100;
+  if (!cents) return formatMoney(amount, currency);
+  const f = formatFor(currency);
+  const sign = amount < 0 ? '-' : '';
+  const body = `${group(Math.floor(hundredths / 100), f.miles)}${f.miles === '.' ? ',' : '.'}${String(cents).padStart(2, '0')}`;
+  const sep = f.espacio === false ? '' : ' ';
+  return f.sufijo ? `${sign}${body}${sep}${f.simbolo}` : `${sign}${f.simbolo}${sep}${body}`;
+}
+
+/**
  * What's typed in an amount field, with thousands grouped as you type:
  * "400000" → "400.000" (or "400,000" in dollars). Digits only; '' stays ''.
  */

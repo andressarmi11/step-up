@@ -7,6 +7,7 @@ import { SharedError, type SharedErrorCode } from '@/data/supabase/shared';
 import { EMPTY_SNAPSHOT, refreshShared } from '@/data/sync/shared';
 import { requestSyncSoon } from '@/data/sync/useCloudSync';
 import { groupCurrencies, totals } from '@/domain/shared/balance';
+import { toUnits } from '@/domain/shared/money';
 import type { SharedGroup, SharedSnapshot } from '@/domain/shared/types';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { showToast } from '@/components/ui/Toast';
@@ -65,7 +66,11 @@ export function useSharedTotals(groups: SharedGroup[]): { owed: number; owe: num
   const main = settings.currency;
   const rates = useRates(main, groups.some((g) => groupCurrencies(g).some((c) => c !== main)));
   return useMemo(
-    () => totals(groups, (amount, currency) => (currency === main ? amount : Math.round(amount * (rates?.perUnit[currency] ?? 1)))),
+    // Shared amounts are in cents for dollars and the like (shared/money.ts).
+    () => totals(groups, (amount, currency) => {
+      const units = toUnits(amount, currency);
+      return Math.round(currency === main ? units : units * (rates?.perUnit[currency] ?? 1));
+    }),
     [groups, main, rates],
   );
 }

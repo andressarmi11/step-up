@@ -9,12 +9,12 @@ import { isSupabaseConfigured } from '../supabase/client';
 import { fetchSharedSnapshot, materializeRecurring, SharedError } from '../supabase/shared';
 import { makeTombstone, deletedIdsOf } from './tombstones';
 import { groupCurrencies } from '@/domain/shared/balance';
+import { sharedMoney } from '@/domain/shared/money';
 import { reconcileShared, type EffectContext } from '@/domain/shared/effect';
 import type { SharedGroup, SharedSnapshot } from '@/domain/shared/types';
 import type { Category } from '@/domain/types';
 import { withDefaults } from '../local/localRepository';
 import { loadRates } from '@/lib/fxRates';
-import { formatMoney } from '@/domain/money/format';
 import { translate } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
@@ -69,7 +69,7 @@ export async function materializeShared(snapshot: SharedSnapshot, now = new Date
       offsetConcept: (n, c) => fill(translate('shared.tx.offsetConcept'), { name: n, concept: c }),
       offsetNote: (g) => fill(translate('shared.tx.offsetNote'), { group: g }),
     },
-    money: formatMoney,
+    money: sharedMoney,
     now,
   };
   const { put, del } = reconcileShared(

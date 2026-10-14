@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCompact, formatMoney, parseMoney } from './format';
+import { formatCompact, formatMoney, formatMoneyCents, parseMoney } from './format';
 
 describe('formatMoney', () => {
   it('uses Colombian format with a dot as thousands separator', () => {
@@ -14,6 +14,15 @@ describe('formatMoney', () => {
   it('handles zero and negatives', () => {
     expect(formatMoney(0)).toBe('$ 0');
     expect(formatMoney(-48_000)).toBe('-$ 48.000');
+  });
+});
+
+describe('formatMoneyCents', () => {
+  it('shows cents only when there are some', () => {
+    expect(formatMoneyCents(6.67, 'USD')).toBe('$6.67');
+    expect(formatMoneyCents(1234.5, 'EUR')).toBe('1.234,50 €');
+    expect(formatMoneyCents(20, 'USD')).toBe('$20');
+    expect(formatMoneyCents(-0.05, 'USD')).toBe('-$0.05');
   });
 });
 
