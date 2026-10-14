@@ -27,7 +27,7 @@ import { budgetMonthsOf, filterByRange, rangeBounds, shiftAnchor, containsToday,
 import type { Transaction, Category } from '@/domain/types';
 import { countsInAnalytics } from '@/domain/types';
 import { todayISO } from '@/lib/todayISO';
-import { BudgetColumns, budgetColumns, summarizeColumns } from './BudgetColumns';
+import { BudgetColumns, budgetColumnTransactions, budgetColumns, summarizeColumns, type BudgetColumn } from './BudgetColumns';
 import { BudgetStats, budgetHeader } from '@/features/budgets/BudgetStats';
 import { spendByMethod } from './byMethod';
 import { ChartManager } from './ChartManager';
@@ -47,6 +47,8 @@ export function AnalyticsScreen() {
   const planRoute = useMatch('/analisis/ahorrar') !== null;
   const [chosenRange, setRange] = useState<Range>('mes');
   const [detailCategoryId, setDetailCategoryId] = useState<string | null | undefined>(undefined);
+  // A budget column tapped: the same sheet, with the movements the column adds up.
+  const [budgetDetailId, setBudgetDetailId] = useState<string | null>(null);
   const [layout, setLayout] = useState<ChartLayout>(readChartLayout);
 
   const apply = (d: ChartLayout) => { setLayout(d); saveChartLayout(d); };
@@ -253,6 +255,7 @@ export function AnalyticsScreen() {
           payDays={settings.payDays}
           emptyText={budgetsEmpty}
           bleed={16}
+          onOpen={setBudgetDetailId}
         />
         {budgetCols.length > 0 && (
           <button
@@ -308,6 +311,17 @@ export function AnalyticsScreen() {
       onClose={() => setDetailCategoryId(undefined)}
     />
   );
+  const budgetDetail = budgetDetailId !== null ? budgetCols.find((c) => c.category.id === budgetDetailId) : undefined;
+  const budgetSheet = budgetDetail && (
+    <CategoryDetailSheet
+      categoryId={budgetDetail.category.id}
+      category={budgetDetail.category}
+      budget={budgetDetail}
+      transactions={budgetColumnTransactions(budgetDetail.category.id, budgets, transactions, settings.payDays)}
+      totalSpend={spendTotal}
+      onClose={() => setBudgetDetailId(null)}
+    />
+  );
 
   if (desktop) {
     // ≥ 1100px: the same cards in rows (ANALISIS-DESKTOP.md, prototype 4a).
@@ -340,7 +354,7 @@ export function AnalyticsScreen() {
           summary: budgetSummary,
           exceeded: budgetCols.filter((c) => c.kind !== 'goal' && c.pct > 100).length,
           onEdit: budgetCols.length > 0 ? () => navigate('/ajustes/presupuestos') : null,
-          columns: <BudgetColumns wide categories={categories} budgets={budgets} transactions={transactions} payDays={settings.payDays} emptyText={budgetsEmpty} />,
+          columns: <BudgetColumns wide categories={categories} budgets={budgets} transactions={transactions} payDays={settings.payDays} emptyText={budgetsEmpty} onOpen={setBudgetDetailId} />,
         } : null}
         categories={shown('spend-by-category') ? {
           ...card('spend-by-category'),
@@ -354,6 +368,7 @@ export function AnalyticsScreen() {
         ))}
       >
         {detailSheet}
+        {budgetSheet}
       </AnalyticsDesktopLayout>
     );
   }
@@ -445,6 +460,7 @@ export function AnalyticsScreen() {
       <ChartManager layout={layout} titles={chartTitles} onChange={apply} />
 
       {detailSheet}
+      {budgetSheet}
     </Screen>
   );
 }
@@ -474,10 +490,12 @@ function SplitBar({ total, parts }: { total: number; parts: Array<{ key: string;
 const emptyNote: React.CSSProperties = { margin: 0, fontSize: 'var(--text-sm)', color: 'var(--text-faint)' };
 
 function CategoryDetailSheet({
-  category, transactions, totalSpend, onClose,
+  category, budget, transactions, totalSpend, onClose,
 }: {
   categoryId: string | null;
   category: Category | null | undefined;
+  /** Opened from a budget column: its spent of limit on top. */
+  budget?: BudgetColumn;
   transactions: Transaction[];
   totalSpend: number;
   onClose: () => void;
@@ -521,6 +539,20 @@ function CategoryDetailSheet({
             <p style={{ margin: '2px 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>
               {transactions.length} {transactions.length === 1 ? t('transactions.transaction') : t('transactions.transactionsPl')}
             </p>
+            {budget && (
+              <p
+                data-testid="budget-detail-line"
+                className="figures"
+                style={{
+                  margin: '2px 0 0', fontSize: 'var(--text-sm)', fontWeight: 600,
+                  color: budget.kind === 'goal' ? 'var(--positive-text)' : budget.pct > 100 ? 'var(--danger-text)' : 'var(--text-muted)',
+                }}
+              >
+                {fill(t(budget.kind === 'goal' ? 'analytics.goalDetailLine' : 'analytics.budgetDetailLine'), {
+                  spent: formatMoney(budget.spent), limit: formatMoney(budget.limit), pct: budget.pct,
+                })}
+              </p>
+            )}
           </div>
         </div>
 
