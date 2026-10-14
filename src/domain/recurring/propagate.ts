@@ -91,7 +91,9 @@ export function planPropagation(
     const patch: Partial<Transaction> = {};
     if (tx.amount === oldRule.amount && next.amount !== tx.amount) patch.amount = next.amount;
     if (tx.concept === oldRule.name && next.name !== tx.concept) patch.concept = next.name;
-    if (tx.categoryId === oldRule.categoryId && next.categoryId !== tx.categoryId) patch.categoryId = next.categoryId;
+    // The category belongs to the series: every pending copy follows it (see
+    // categoryDrift). A null rule category never wipes one set by hand.
+    if (next.categoryId && next.categoryId !== tx.categoryId) patch.categoryId = next.categoryId;
     if (tx.paymentMethodId === oldRule.paymentMethodId && next.paymentMethodId !== tx.paymentMethodId) {
       patch.paymentMethodId = next.paymentMethodId;
     }
@@ -152,4 +154,31 @@ export function removableOnRuleDelete(
   return occurrences.filter(
     (t) => t.recurringRuleId === rule.id && t.status === 'pending' && t.date >= today && isUntouched(t, rule),
   );
+}
+
+/**
+ * Pending occurrences, from `from` on, whose category is not their rule's.
+ *
+ * Users start with everything in "Otros" and split it into categories later
+ * by editing the rules. Copies that drifted from their rule (written by
+ * another device, or before the rule changed) used to stay in "Otros"
+ * forever: propagation read the mismatch as a hand edit. Budgets, Análisis
+ * and Step up AI then never saw the new categories in the coming months.
+ * The category is the series': pending copies follow the rule. Paid ones
+ * are history and stay as they are.
+ */
+export function categoryDrift(
+  rules: readonly RecurringRule[],
+  occurrences: readonly Transaction[],
+  from: ISODate,
+): Array<{ id: string; categoryId: string }> {
+  const byId = new Map(rules.filter((r) => r.isActive && r.categoryId).map((r) => [r.id, r]));
+  const out: Array<{ id: string; categoryId: string }> = [];
+  for (const t of occurrences) {
+    const rule = t.recurringRuleId ? byId.get(t.recurringRuleId) : undefined;
+    if (rule && t.status === 'pending' && t.date >= from && t.categoryId !== rule.categoryId) {
+      out.push({ id: t.id, categoryId: rule.categoryId! });
+    }
+  }
+  return out;
 }
