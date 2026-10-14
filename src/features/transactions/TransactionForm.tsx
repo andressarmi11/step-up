@@ -15,7 +15,7 @@ import { useDialogo } from '@/components/ui/useDialogo';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
 import { expandInstallments } from '@/domain/credit-card/installments';
-import { formatMoney, parseMoney } from '@/domain/money/format';
+import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
 import type { Category, PaymentMethod, Transaction, TransactionType } from '@/domain/types';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { shortDay } from '@/lib/formatShortDate';
@@ -530,7 +530,7 @@ export function TransactionForm({
                 <input
                   id="tx-valor-cuota" inputMode="numeric"
                   value={installmentAmountText}
-                  onChange={(e) => setValorCuotaTexto(e.target.value)}
+                  onChange={(e) => setValorCuotaTexto(groupTyped(e.target.value))}
                   placeholder={installmentPreview ? formatMoney(installmentPreview[0]!.amount) : '$ 0'}
                   style={inputStyle}
                 />

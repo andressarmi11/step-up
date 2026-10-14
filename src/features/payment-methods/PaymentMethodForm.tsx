@@ -1,7 +1,7 @@
 import { useT } from '@/i18n/language';
 import { useState } from 'react';
 import { Segmented } from '@/components/ui/Segmented';
-import { parseMoney } from '@/domain/money/format';
+import { groupTyped, parseMoney } from '@/domain/money/format';
 import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
 import { daysInMonth } from '@/domain/dates';
 import type { PaymentMethod, PaymentMethodType } from '@/domain/types';
@@ -40,7 +40,7 @@ export function PaymentMethodForm({
   const [type, setType] = useState<PaymentMethodType>(existing?.type ?? 'credit');
   const [cutoff, setCutoff] = useState(existing?.cutoffDay ?? 15);
   const [payment, setPayment] = useState(existing?.paymentDay ?? 2);
-  const [cupo, setCupo] = useState(existing?.creditLimit ? String(existing.creditLimit) : '');
+  const [cupo, setCupo] = useState(existing?.creditLimit ? groupTyped(String(existing.creditLimit)) : '');
   const [useAsDefault, setUseAsDefault] = useState(isDefault);
   const [touched, setTouched] = useState(false);
 
@@ -110,7 +110,7 @@ export function PaymentMethodForm({
           <label htmlFor="pm-cupo" style={{ display: 'block', margin: '14px 2px 6px', fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-muted)' }}>
             {t('set.limitOptional')}
           </label>
-          <input id="pm-cupo" inputMode="numeric" className="figures" value={cupo} onChange={(e) => setCupo(e.target.value)}
+          <input id="pm-cupo" inputMode="numeric" className="figures" value={cupo} onChange={(e) => setCupo(groupTyped(e.target.value))}
             placeholder="$ 0" style={{ ...fieldStyle, marginTop: 0 }} />
           <p style={hintStyle}>{t('methods.limitHint')}</p>
         </>

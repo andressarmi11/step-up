@@ -67,6 +67,15 @@ export function formatMoney(amount: number, currency = current.currency): string
   return f.sufijo ? `${sign}${body}${sep}${f.simbolo}` : `${sign}${f.simbolo}${sep}${body}`;
 }
 
+/**
+ * What's typed in an amount field, with thousands grouped as you type:
+ * "400000" → "400.000" (or "400,000" in dollars). Digits only; '' stays ''.
+ */
+export function groupTyped(input: string, currency = current.currency): string {
+  const digits = input.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12);
+  return digits ? group(Number(digits), formatFor(currency).miles) : '';
+}
+
 /** Just the active currency's symbol ('$', '€'...), for axes and short labels. */
 export function currencySymbol(): string {
   return formatFor(current.currency).simbolo;
