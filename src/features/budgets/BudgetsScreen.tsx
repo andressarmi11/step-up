@@ -158,14 +158,21 @@ export function BudgetsScreen() {
               : fill(t('budgets.spentOf'), { spent: formatMoney(spent), budget: formatMoney(budget.amount) }) + (over ? ` · ${t('set.youWentOver')}` : '');
           return (
             <div key={c.id} data-testid={`budget-row-${c.id}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', minHeight: 56 }}>
-              <span aria-hidden style={{
-                width: 36, height: 36, borderRadius: 12, flex: 'none', display: 'grid', placeItems: 'center',
+              {/* The icon and the name open the sheet too, not only the amount. */}
+              <button type="button" tabIndex={-1} aria-hidden onClick={() => setEditing(c)} style={{
+                width: 36, height: 36, borderRadius: 12, flex: 'none', display: 'grid', placeItems: 'center', padding: 0, border: 'none', cursor: 'pointer',
                 background: `color-mix(in srgb, ${color} 16%, var(--surface))`, color,
               }}>
                 <CategoryIcon icon={c.icon} size={19} />
-              </span>
+              </button>
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'block', fontSize: 16, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
+                <button
+                  type="button"
+                  onClick={() => setEditing(c)}
+                  style={{ display: 'block', maxWidth: '100%', padding: 0, border: 'none', background: 'none', color: 'var(--text)', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: 16, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                >
+                  {c.name}
+                </button>
                 <span
                   className="figures"
                   style={{ display: 'block', fontSize: 12, color: over ? 'var(--danger-text)' : budget && goal ? 'var(--positive-text)' : 'var(--text-muted)' }}

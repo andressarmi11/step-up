@@ -4,7 +4,7 @@ import { Field, FieldGroup } from '@/components/ui/Field';
 import { MoreOptions } from '@/components/ui/MoreOptions';
 import { MonthChipGrid } from '@/components/ui/MonthChipGrid';
 import { monthName } from '@/components/ui/MonthNav';
-import { parseMoney } from '@/domain/money/format';
+import { groupTyped, parseMoney } from '@/domain/money/format';
 import { rollingMonths, type YearMonth } from '@/domain/budget/months';
 import { listCategoryBudgets } from '@/data/local/budgetMonths';
 import type { Category } from '@/domain/types';
@@ -33,7 +33,7 @@ export function BudgetAmountSheet({ category, viewed, currentAmount, onSave, onR
 }) {
   const t = useT();
   const editing = currentAmount > 0;
-  const [text, setText] = useState(editing ? String(Math.round(currentAmount)) : '');
+  const [text, setText] = useState(editing ? groupTyped(String(Math.round(currentAmount))) : '');
   const [preset, setPreset] = useState<Preset>('this');
   const window12 = useMemo(() => rollingMonths({ year: viewed.year, month: viewed.month }, 12), [viewed.year, viewed.month]);
   const [selected, setSelected] = useState<Set<string>>(() => new Set([keyOf(viewed)]));
@@ -92,7 +92,7 @@ export function BudgetAmountSheet({ category, viewed, currentAmount, onSave, onR
         <Field label={t('budgets.monthly')} htmlFor="presupuesto-monto">
           <input
             id="presupuesto-monto"
-            autoFocus value={text} onChange={(e) => setText(e.target.value.replace(/-/g, ''))} placeholder="$ 0" inputMode="numeric" className="figures"
+            autoFocus value={text} onChange={(e) => setText(groupTyped(e.target.value))} placeholder="$ 0" inputMode="numeric" className="figures"
             style={{ width: '100%', minHeight: 'var(--tap)', padding: '0 12px', marginBottom: 6, borderRadius: 'var(--radius-s)', border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', fontSize: 18 }}
           />
         </Field>

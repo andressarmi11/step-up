@@ -74,11 +74,11 @@ export function CategoryForm({
   }
 
   const title = existing ? t('categories.editOne') : t('categories.newOneTitle');
-  // "Ambos" only when the category already is: new ones pick one side.
+  // "Ambos": the category shows up for both expenses and income.
   const kinds: Array<{ value: Category['kind']; label: string }> = [
     { value: 'expense', label: t('set.kindExpense') },
     { value: 'income', label: t('set.kindIncome') },
-    ...(existing?.kind === 'both' ? [{ value: 'both' as const, label: t('set.kindBoth') }] : []),
+    { value: 'both', label: t('set.kindBoth') },
   ];
 
   return (

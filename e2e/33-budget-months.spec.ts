@@ -37,7 +37,7 @@ test('sets a budget for 3 months, edits it and removes it after confirming', asy
   // Edit: opens prefilled.
   await row().click();
   const edit = page.getByRole('dialog', { name: 'Editar presupuesto' });
-  await expect(edit.getByLabel('Presupuesto mensual')).toHaveValue('200000');
+  await expect(edit.getByLabel('Presupuesto mensual')).toHaveValue('200.000');
   await edit.getByLabel('Presupuesto mensual').fill('300000');
   await edit.getByRole('button', { name: 'Guardar en 1 mes' }).click();
   await expect(amountButton('300.000')).toBeVisible();

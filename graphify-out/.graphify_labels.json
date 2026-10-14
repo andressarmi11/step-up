@@ -1,9 +1,7 @@
 {
   "2": "types.dart",
   "5": "dashboard_screen.dart",
-  "12": "e2e/fixtures.ts",
   "20": "0022_shared_accounts.sql",
-  "27": "pushText.ts",
   "29": "quincena.dart",
   "34": "dates.dart",
   "35": "package:flutter_test/flutter_test.dart",
@@ -34,7 +32,6 @@
   "87": "db.dart",
   "88": "local_repository_test.dart",
   "91": "21-sync-duplicate-occurrences.spec.ts",
-  "92": "44-logout-clear-local.spec.ts",
   "94": "Plan de acción y diffs",
   "98": "17-dictation.spec.ts",
   "99": "public.shared_snapshot",

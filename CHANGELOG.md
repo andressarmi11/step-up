@@ -8,6 +8,13 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.24.0] — 2026-10-14
+
+### Added
+- Categories: any category can now apply to "Ambos" (expenses and income), not only the defaults that already were.
+- Budgets: tapping a category's icon or name opens its budget sheet, not only the amount.
+- Amount fields (budget, card limit, installment amount) group thousands as you type: 400000 → 400.000.
+
 ## [1.23.3] — 2026-10-14
 
 ### Fixed
