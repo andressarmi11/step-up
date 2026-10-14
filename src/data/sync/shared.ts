@@ -8,6 +8,7 @@ import { db, type SharedCacheRow } from '../db';
 import { isSupabaseConfigured } from '../supabase/client';
 import { fetchSharedSnapshot, materializeRecurring, SharedError } from '../supabase/shared';
 import { makeTombstone, deletedIdsOf } from './tombstones';
+import { groupCurrencies } from '@/domain/shared/balance';
 import { reconcileShared, type EffectContext } from '@/domain/shared/effect';
 import type { SharedGroup, SharedSnapshot } from '@/domain/shared/types';
 import type { Category } from '@/domain/types';
@@ -49,7 +50,7 @@ export async function materializeShared(snapshot: SharedSnapshot, now = new Date
     db.deletions.toArray(),
   ]);
   const main = settings.currency;
-  const foreign = snapshot.groups.some((g) => g.currency !== main);
+  const foreign = snapshot.groups.some((g) => groupCurrencies(g).some((c) => c !== main));
   const table = foreign ? await loadRates(main).catch(() => null) : null;
 
   const ctx: EffectContext = {

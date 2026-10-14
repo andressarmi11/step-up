@@ -6,8 +6,13 @@
  *   − payments from b to a + payments from a to b.
  * Positive: b owes a. Negative: a owes b.
  *
- * Same formula as shared_pair() in migration 0022, which is what the
+ * Same formula as shared_pair() in migration 0029, which is what the
  * server checks before letting someone settle or leave.
+ *
+ * Since 1.26.0 an expense stays in the currency it was typed in (20 USD
+ * split in two is 10 USD each), so balances are per currency: "te debe
+ * 10 USD y 50.000 COP", each settled on its own. Pass `currency` to get one;
+ * without it every amount is added as is (only right with one currency).
  */
 import type { SharedExpense, SharedGroup, SharedSettlement } from './types';
 
@@ -15,18 +20,37 @@ function shareOf(e: SharedExpense, memberId: string): number {
   return e.splits.find((s) => s.memberId === memberId)?.amount ?? 0;
 }
 
-export function pairBalance(
-  group: Pick<SharedGroup, 'expenses' | 'settlements'>,
-  a: string,
-  b: string,
-): number {
+type Money = Pick<SharedGroup, 'expenses' | 'settlements'>;
+
+/** Only what's in `currency` (everything when it's undefined). */
+function inCurrency<G extends Money>(group: G, currency: string | undefined): G {
+  if (currency === undefined) return group;
+  return {
+    ...group,
+    expenses: group.expenses.filter((e) => e.currency === currency),
+    settlements: group.settlements.filter((s) => s.currency === currency),
+  };
+}
+
+/** The currencies in the account: its own first, then the others its expenses or payments use. */
+export function groupCurrencies(group: Money & Partial<Pick<SharedGroup, 'currency'>>): string[] {
+  const all = [
+    ...(group.currency ? [group.currency] : []),
+    ...group.expenses.map((e) => e.currency),
+    ...group.settlements.map((s) => s.currency),
+  ];
+  return [...new Set(all)];
+}
+
+export function pairBalance(group: Money, a: string, b: string, currency?: string): number {
   if (a === b) return 0;
+  const g = inCurrency(group, currency);
   let v = 0;
-  for (const e of group.expenses) {
+  for (const e of g.expenses) {
     if (e.paidBy === a) v += shareOf(e, b);
     if (e.paidBy === b) v -= shareOf(e, a);
   }
-  for (const s of group.settlements) {
+  for (const s of g.settlements) {
     if (s.from === b && s.to === a) v -= s.amount;
     if (s.from === a && s.to === b) v += s.amount;
   }
@@ -38,17 +62,33 @@ export function others(group: SharedGroup): string[] {
   return group.members.filter((m) => m.id !== group.meId).map((m) => m.id);
 }
 
-/** Per person, from my side: positive = they owe me. Only people with a balance or still in the account. */
-export function myBalances(group: SharedGroup): Array<{ memberId: string; amount: number }> {
+/**
+ * Per person and currency, from my side: positive = they owe me. A row per
+ * currency with a balance; someone still in the account and fully settled
+ * gets one row at zero in the account's currency.
+ */
+export function myBalances(group: SharedGroup): Array<{ memberId: string; currency: string; amount: number }> {
+  const curs = groupCurrencies(group);
   return group.members
     .filter((m) => m.id !== group.meId)
-    .map((m) => ({ memberId: m.id, amount: pairBalance(group, group.meId, m.id) }))
-    .filter((b) => b.amount !== 0 || group.members.find((m) => m.id === b.memberId)?.status !== 'left');
+    .flatMap((m) => {
+      const rows = curs
+        .map((currency) => ({ memberId: m.id, currency, amount: pairBalance(group, group.meId, m.id, currency) }))
+        .filter((b) => b.amount !== 0);
+      return rows.length || m.status === 'left' ? rows : [{ memberId: m.id, currency: group.currency, amount: 0 }];
+    });
 }
 
-/** My net in the account: what I'm owed minus what I owe. */
-export function groupNet(group: SharedGroup): number {
-  return others(group).reduce((acc, id) => acc + pairBalance(group, group.meId, id), 0);
+/** My net in the account in one currency (the account's by default): what I'm owed minus what I owe. */
+export function groupNet(group: SharedGroup, currency: string = group.currency): number {
+  return others(group).reduce((acc, id) => acc + pairBalance(group, group.meId, id, currency), 0);
+}
+
+/** My net per currency, only the ones not at zero (the account's first). */
+export function groupNets(group: SharedGroup): Array<{ currency: string; amount: number }> {
+  return groupCurrencies(group)
+    .map((currency) => ({ currency, amount: groupNet(group, currency) }))
+    .filter((n) => n.amount !== 0);
 }
 
 /**
@@ -64,18 +104,20 @@ export function totals(
   let owed = 0;
   let owe = 0;
   for (const g of groups) {
-    for (const id of others(g)) {
-      const v = pairBalance(g, g.meId, id);
-      if (v > 0) owed += convert(v, g.currency);
-      else if (v < 0) owe += convert(-v, g.currency);
+    for (const c of groupCurrencies(g)) {
+      for (const id of others(g)) {
+        const v = pairBalance(g, g.meId, id, c);
+        if (v > 0) owed += convert(v, c);
+        else if (v < 0) owe += convert(-v, c);
+      }
     }
   }
   return { owed, owe };
 }
 
-/** Leaving is only allowed with every balance at zero (the server checks it too). */
+/** Leaving is only allowed with every balance at zero, in every currency (the server checks it too). */
 export function canLeave(group: SharedGroup): boolean {
-  return others(group).every((id) => pairBalance(group, group.meId, id) === 0);
+  return groupCurrencies(group).every((c) => others(group).every((id) => pairBalance(group, group.meId, id, c) === 0));
 }
 
 /**
@@ -85,6 +127,17 @@ export function canLeave(group: SharedGroup): boolean {
  * That's what turns my pending transaction into a paid one.
  */
 export function coveredDebts(
+  group: Pick<SharedGroup, 'expenses' | 'settlements' | 'meId'>,
+  payer: string,
+): Set<string> {
+  const covered = new Set<string>();
+  for (const c of groupCurrencies(group)) {
+    for (const id of coveredIn(inCurrency(group, c), payer)) covered.add(id);
+  }
+  return covered;
+}
+
+function coveredIn(
   group: Pick<SharedGroup, 'expenses' | 'settlements' | 'meId'>,
   payer: string,
 ): Set<string> {
@@ -146,6 +199,17 @@ export interface Receivable {
  * paid settles it first, then what they paid me in money.
  */
 export function receivables(
+  group: Pick<SharedGroup, 'expenses' | 'settlements' | 'meId'>,
+  debtor: string,
+): Map<string, Receivable> {
+  const out = new Map<string, Receivable>();
+  for (const c of groupCurrencies(group)) {
+    for (const [id, r] of receivablesIn(inCurrency(group, c), debtor)) out.set(id, r);
+  }
+  return out;
+}
+
+function receivablesIn(
   group: Pick<SharedGroup, 'expenses' | 'settlements' | 'meId'>,
   debtor: string,
 ): Map<string, Receivable> {

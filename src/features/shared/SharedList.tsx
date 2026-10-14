@@ -4,7 +4,7 @@
  * the "Nueva cuenta compartida" CTA (drawn by the screen).
  */
 import { formatMoney } from '@/domain/money/format';
-import { groupNet } from '@/domain/shared/balance';
+import { groupNets } from '@/domain/shared/balance';
 import type { SharedGroup, SharedInvite } from '@/domain/shared/types';
 import { answerInvite } from '@/data/supabase/shared';
 import { useT } from '@/i18n/language';
@@ -17,6 +17,41 @@ export function balanceLook(n: number, t: ReturnType<typeof useT>): { text: stri
   if (n > 0) return { text: t('shared.owed'), color: 'var(--positive-text)' };
   if (n < 0) return { text: t('shared.owe'), color: 'var(--danger-text)' };
   return { text: t('shared.settledUp'), color: 'var(--text-faint)' };
+}
+
+/**
+ * What the account says about me, per currency (since 1.26.0 each expense
+ * keeps its own): the label, and each amount in its own colour. With more
+ * than one currency, or another than the account's, each carries its code
+ * ("10 USD · 50.000 COP").
+ */
+export function netLook(group: SharedGroup, t: ReturnType<typeof useT>): {
+  text: string; color: string; parts: Array<{ key: string; text: string; color: string }>;
+} {
+  const nets = groupNets(group);
+  const many = nets.length > 1 || nets.some((n) => n.currency !== group.currency);
+  const signs = new Set(nets.map((n) => Math.sign(n.amount)));
+  const head = signs.size > 1
+    ? { text: t('shared.mixedBalance'), color: 'var(--text)' }
+    : balanceLook(nets[0]?.amount ?? 0, t);
+  return {
+    ...head,
+    parts: nets.map((n) => ({
+      key: n.currency,
+      text: formatMoney(Math.abs(n.amount), n.currency) + (many ? ` ${n.currency}` : ''),
+      color: balanceLook(n.amount, t).color,
+    })),
+  };
+}
+
+export function NetParts({ parts }: { parts: ReturnType<typeof netLook>['parts'] }) {
+  return (
+    <>
+      {parts.map((p, i) => (
+        <span key={p.key} style={{ color: p.color }}>{i ? ' · ' : ''}{p.text}</span>
+      ))}
+    </>
+  );
 }
 
 export function groupSub(group: SharedGroup, t: ReturnType<typeof useT>): string {
@@ -106,8 +141,7 @@ export function GroupCard({ group, selected = false, compact = false, onOpen }: 
   group: SharedGroup; selected?: boolean; compact?: boolean; onOpen: () => void;
 }) {
   const t = useT();
-  const net = groupNet(group);
-  const b = balanceLook(net, t);
+  const b = netLook(group, t);
   const look = TYPE_LOOK[group.type];
   const live = group.members.filter((m) => m.status !== 'left');
   return (
@@ -144,7 +178,7 @@ export function GroupCard({ group, selected = false, compact = false, onOpen }: 
       <span style={{ textAlign: 'right', flex: 'none' }}>
         <span style={{ display: 'block', fontSize: compact ? 11 : 12, color: b.color, fontWeight: 600 }}>{b.text}</span>
         <span className="figures" style={{ display: 'block', fontSize: compact ? 14 : 15, fontWeight: 700, color: b.color }}>
-          {net ? formatMoney(Math.abs(net), group.currency) : ''}
+          <NetParts parts={b.parts} />
         </span>
       </span>
     </button>

@@ -167,8 +167,8 @@ export function addExpense(input: {
   groupId: string; concept: string; categoryKey: string; categoryName?: string; amount: number; paidBy: string;
   mode: SplitMode; date: string;
   splits: Array<{ memberId: string; amount: number; pct?: number }>;
-  /** In another currency than the account's: what was typed and the rate `amount` came from. */
-  original?: { currency: string; amount: number; rate: number };
+  /** The currency it was typed in, when it isn't the account's: amount and splits are in it (migration 0029). */
+  currency?: string;
   repeat?: SharedFrequency;
 }): Promise<string> {
   return rpc<string>('shared_add_expense', {
@@ -177,9 +177,7 @@ export function addExpense(input: {
     p_splits: input.splits.map((s) => ({ member_id: s.memberId, amount: s.amount, ...(s.pct != null ? { pct: s.pct } : {}) })),
     // Only what's set: a server still on 0022 takes the call as before.
     ...(input.categoryName ? { p_category_name: input.categoryName } : {}),
-    ...(input.original
-      ? { p_original_currency: input.original.currency, p_original_amount: input.original.amount, p_fx_rate: input.original.rate }
-      : {}),
+    ...(input.currency ? { p_currency: input.currency } : {}),
     ...(input.repeat ? { p_repeat: input.repeat } : {}),
   });
 }
@@ -203,9 +201,12 @@ export async function deleteExpense(expenseId: string): Promise<true> {
 
 export function settle(input: {
   groupId: string; from: string; to: string; amount: number; method: SettleMethod; date: string;
+  /** Each currency is settled on its own (migration 0029); the account's when left out. */
+  currency?: string;
 }): Promise<string> {
   return rpc<string>('shared_settle', {
     p_group: input.groupId, p_from: input.from, p_to: input.to, p_amount: input.amount, p_method: input.method, p_date: input.date,
+    ...(input.currency ? { p_currency: input.currency } : {}),
   });
 }
 

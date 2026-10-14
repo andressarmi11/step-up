@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canLeave, coveredDebts, groupNet, myBalances, pairBalance, timeline, totals } from './balance';
+import { canLeave, coveredDebts, groupNet, groupNets, myBalances, pairBalance, timeline, totals } from './balance';
 import { expense, group, payment } from './fixtures';
 
 describe('balance between two people', () => {
@@ -29,9 +29,9 @@ describe('account and Inicio totals', () => {
     const g = group();
     expect(groupNet(g)).toBe(456_000);
     expect(myBalances(g)).toEqual([
-      { memberId: 'sofia', amount: 200_000 },
-      { memberId: 'mateo', amount: 256_000 },
-      { memberId: 'vale', amount: 0 },
+      { memberId: 'sofia', currency: 'COP', amount: 200_000 },
+      { memberId: 'mateo', currency: 'COP', amount: 256_000 },
+      { memberId: 'vale', currency: 'COP', amount: 0 },
     ]);
   });
 
@@ -43,8 +43,42 @@ describe('account and Inicio totals', () => {
   });
 
   it('converts each account to the main currency', () => {
-    const usd = group({ currency: 'USD', expenses: [expense('x', 'me', 100, { me: 50, sofia: 50 })], settlements: [] });
+    const usd = group({ currency: 'USD', expenses: [expense('x', 'me', 100, { me: 50, sofia: 50 }, '2026-09-15', { currency: 'USD' })], settlements: [] });
     expect(totals([usd], (a, c) => (c === 'USD' ? a * 4000 : a))).toEqual({ owed: 200_000, owe: 0 });
+  });
+});
+
+describe('per currency', () => {
+  // On top of the COP trip, 20 USD that Sofía paid, half each.
+  const usd = expense('taxi', 'sofia', 20, { me: 10, sofia: 10 }, '2026-09-26', { currency: 'USD' });
+  const g = group({ expenses: [...group().expenses, usd] });
+
+  it('keeps each currency apart', () => {
+    expect(pairBalance(g, 'me', 'sofia', 'COP')).toBe(200_000);
+    expect(pairBalance(g, 'me', 'sofia', 'USD')).toBe(-10);
+    expect(groupNets(g)).toEqual([{ currency: 'COP', amount: 456_000 }, { currency: 'USD', amount: -10 }]);
+    expect(myBalances(g)).toEqual([
+      { memberId: 'sofia', currency: 'COP', amount: 200_000 },
+      { memberId: 'sofia', currency: 'USD', amount: -10 },
+      { memberId: 'mateo', currency: 'COP', amount: 256_000 },
+      { memberId: 'vale', currency: 'COP', amount: 0 },
+    ]);
+  });
+
+  it('a payment only settles its own currency', () => {
+    const paid = group({
+      expenses: g.expenses,
+      settlements: [payment('a', 'sofia', 'me', 200_000), payment('b', 'mateo', 'me', 656_000)],
+    });
+    expect(canLeave(paid)).toBe(false);
+    const all = { ...paid, settlements: [...paid.settlements, { ...payment('c', 'me', 'sofia', 10), currency: 'USD' }] };
+    expect(canLeave(all)).toBe(true);
+    expect(coveredDebts({ ...all, meId: 'me' }, 'sofia').has('taxi')).toBe(true);
+    expect(coveredDebts({ ...paid, meId: 'me' }, 'sofia').has('taxi')).toBe(false);
+  });
+
+  it('adds every currency to Inicio, converted', () => {
+    expect(totals([g], (a, c) => (c === 'USD' ? a * 4000 : a))).toEqual({ owed: 456_000, owe: 40_000 });
   });
 });
 

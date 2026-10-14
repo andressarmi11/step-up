@@ -170,7 +170,8 @@ export function TransactionRow({
           {/* Entered in another currency: the original, as a note. */}
           {tx.currency && tx.originalAmount != null && tx.fxRate != null && (
             <span className="figures" style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-faint)', marginTop: 1 }}>
-              {fill(t('form.originalNote'), {
+              {/* From a shared account: what it was there, "(equivale a 10 USD)". */}
+              {fill(t(tx.sharedGroupId ? 'shared.equivalent' : 'form.originalNote'), {
                 original: formatMoney(tx.originalAmount, tx.currency),
                 currency: tx.currency,
                 rate: formatRate(tx.fxRate),
