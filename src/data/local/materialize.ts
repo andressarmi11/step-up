@@ -15,7 +15,7 @@
 import { addDays, daysInMonth, parseISO, toISO } from '@/domain/dates';
 import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
 import { expandRecurringRule } from '@/domain/recurring/expansion';
-import { categoryDrift, staleCustomOccurrences } from '@/domain/recurring/propagate';
+import { categoryDrift, dateDrift, staleCustomOccurrences } from '@/domain/recurring/propagate';
 import type { ISODate, RecurringRule, Transaction } from '@/domain/types';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { db } from '../db';
@@ -151,6 +151,32 @@ export async function materializeRecurringRules(requested: Range = defaultRange(
     const at = nowISO();
     await db.transaction('rw', db.transactions, async () => {
       for (const d of drift) await db.transactions.update(d.id, { categoryId: d.categoryId, updatedAt: at });
+    });
+    requestSyncSoon();
+  }
+
+  // Same for the date: a copy left on an old day of the rule moves to the
+  // rule's day for its period, with its card cycle and reminders.
+  const moved = dateDrift(rules, pendingRecurring, `${todayISO().slice(0, 7)}-01`);
+  if (moved.length > 0) {
+    const at = nowISO();
+    const byId = new Map(pendingRecurring.map((t) => [t.id, t]));
+    await db.transaction('rw', [db.transactions, db.reminders], async () => {
+      for (const m of moved) {
+        const methodId = byId.get(m.id)?.paymentMethodId;
+        const method = methodId ? methodById.get(methodId) : undefined;
+        const cycle = method?.type === 'credit'
+          ? calculateCreditCardCycle(m.date, method.cutoffDay, method.paymentDay)
+          : null;
+        await db.transactions.update(m.id, {
+          date: m.date, cycleCutoffDate: cycle?.cycleCutoff, cyclePaymentDate: cycle?.paymentDate, updatedAt: at,
+        });
+        const shift = m.dateDeltaDays * 86_400_000;
+        await db.reminders.where('transactionId').equals(m.id).modify((r) => {
+          r.remindAt = new Date(Date.parse(r.remindAt) + shift).toISOString();
+          r.updatedAt = at;
+        });
+      }
     });
     requestSyncSoon();
   }
