@@ -117,8 +117,17 @@ test('reminders: days before or the same day, with a live preview', async ({ pag
   await page.getByRole('button', { name: 'Un día más' }).click();
   await expect(page.getByText('GYM vence en 3 días')).toBeVisible();
   await expect(page.getByText('9:00 a. m.').first()).toBeVisible();
-  // Push needs an account: the switch is there, off, and says why.
+  // Recordatorios has no switch of its own: while push is off it points to
+  // Notificaciones, where the one switch is (off: push needs an account).
+  await expect(page.getByRole('switch')).toHaveCount(0);
+  await page.getByRole('link', { name: /Notificaciones apagadas.*Activarlas/ }).click();
+  await expect(page).toHaveURL(/ajustes\/notificaciones$/);
   await expect(page.getByRole('switch', { name: 'Avisarme en este dispositivo' })).toBeDisabled();
+  await expect(page.getByText('La confirmación de lo que anotó el Atajo.')).toBeVisible();
+  await page.getByRole('link', { name: /Recordatorios de pagos/ }).click();
+  await expect(page).toHaveURL(/ajustes\/recordatorios$/);
+  await page.goto('ajustes');
+  await expect(page.getByRole('link', { name: 'Notificaciones Apagadas' })).toBeVisible();
   await page.goto('ajustes');
   await expect(page.getByRole('link', { name: 'Recordatorios 3 días antes' })).toBeVisible();
 

@@ -20,7 +20,7 @@ export function balanceLook(n: number, t: ReturnType<typeof useT>): { text: stri
 }
 
 /**
- * What the account says about me, per currency (since 1.26.0 each expense
+ * What the account says about me, per currency (since 1.27.0 each expense
  * keeps its own): the label, and each amount in its own colour. With more
  * than one currency, or another than the account's, each carries its code
  * ("10 USD · 50.000 COP").

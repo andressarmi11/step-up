@@ -9,7 +9,7 @@
  * Same formula as shared_pair() in migration 0029, which is what the
  * server checks before letting someone settle or leave.
  *
- * Since 1.26.0 an expense stays in the currency it was typed in (20 USD
+ * Since 1.27.0 an expense stays in the currency it was typed in (20 USD
  * split in two is 10 USD each), so balances are per currency: "te debe
  * 10 USD y 50.000 COP", each settled on its own. Pass `currency` to get one;
  * without it every amount is added as is (only right with one currency).

@@ -1,4 +1,4 @@
--- Compartidas: cada gasto se queda en la moneda en que se anotó (1.26.0).
+-- Compartidas: cada gasto se queda en la moneda en que se anotó (1.27.0).
 -- Re-ejecutable. Sobre 0022, 0024 y 0026 (docs/COMPARTIDAS.md, "Monedas").
 --
 --  * Antes (0024) un gasto en otra moneda se convertía a la de la cuenta.

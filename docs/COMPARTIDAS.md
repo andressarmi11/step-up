@@ -64,7 +64,7 @@
   - **Tú pagas**: no crea un gasto nuevo, porque tu parte ya estaba. Marca como pagados tus movimientos pendientes con esa persona cuando el pago cubre todo.
   - **Te pagan**: **no es ingreso**, es un reembolso. Sube lo disponible ("Te queda"), pero no aparece en Ingresos de Análisis.
 - **Editar o eliminar un gasto** recalcula o borra el movimiento de cada miembro. Cada usuario solo ve los movimientos de la cuenta compartida, nunca los demás.
-- **Moneda** (desde 1.26.0, migración 0029): el gasto se queda en la moneda en que se anotó, también su reparto (20 USD entre dos = 10 USD cada uno). Solo en los Movimientos de cada miembro se convierte a su moneda principal con la tasa del día, que queda fija, con la etiqueta "(equivale a 10 USD)". Los gastos de antes siguen en la moneda de la cuenta.
+- **Moneda** (desde 1.27.0, migración 0029): el gasto se queda en la moneda en que se anotó, también su reparto (20 USD entre dos = 10 USD cada uno). Solo en los Movimientos de cada miembro se convierte a su moneda principal con la tasa del día, que queda fija, con la etiqueta "(equivale a 10 USD)". Los gastos de antes siguen en la moneda de la cuenta.
 
 ## Saldos
 

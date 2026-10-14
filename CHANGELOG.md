@@ -8,11 +8,20 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [1.26.0] — 2026-10-14
+## [1.27.0] — 2026-10-14
 
 ### Changed
 - Shared accounts: an expense stays in the currency it was entered in, and so do its shares (20 USD split in two is 10 USD each). Only each member's own Movimientos convert it to their main currency, labelled "(equivale a 10 USD)". Older expenses keep the account's currency.
 - Shared balances are per currency ("te debe 10 USD y 50.000 COP"); Saldar settles one currency at a time, and leaving needs every currency at zero. Migration 0029.
+
+## [1.26.0] — 2026-10-14
+
+### Added
+- Ajustes > Notificaciones: the one switch that lets this device receive push, with what it covers (payment reminders, iOS Shortcut confirmations, the end of a savings plan).
+
+### Changed
+- Recordatorios only holds the rule for when to remind (new clock icon); while notifications are off it shows "Notificaciones apagadas · Activarlas", which opens Notificaciones. Atajos de iOS shows the same notice.
+- Texts that said "recordatorios" when they meant notifications now say notificaciones.
 
 ## [1.25.0] — 2026-10-14
 
