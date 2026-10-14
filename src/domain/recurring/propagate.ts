@@ -182,3 +182,34 @@ export function categoryDrift(
   }
   return out;
 }
+
+/**
+ * Pending occurrences, from `from` on, whose date is not the one their rule
+ * gives that period. Same story as categoryDrift: a copy written before the
+ * rule's day changed (or by another device) kept its old date, and Inicio
+ * showed iCloud "venció 13 Oct" while the rule said day 22. The date is the
+ * series': pending copies follow the rule. Paid ones are history.
+ */
+export function dateDrift(
+  rules: readonly RecurringRule[],
+  occurrences: readonly Transaction[],
+  from: ISODate,
+): Array<{ id: string; date: ISODate; dateDeltaDays: number }> {
+  const out: Array<{ id: string; date: ISODate; dateDeltaDays: number }> = [];
+  for (const rule of rules) {
+    if (!rule.isActive) continue;
+    const mine = occurrences.filter(
+      (t) => t.recurringRuleId === rule.id && t.status === 'pending' && t.date >= from && t.periodKey,
+    );
+    if (mine.length === 0) continue;
+    const last = mine.map((t) => t.date).sort().pop()!;
+    const to = `${Number(last.slice(0, 4)) + 1}-12-31`;
+    const dateByKey = new Map(expandRecurringRule(rule, { from: `${from.slice(0, 4)}-01-01`, to })
+      .map((o) => [o.periodKey, o.date]));
+    for (const t of mine) {
+      const date = dateByKey.get(t.periodKey!);
+      if (date && date !== t.date) out.push({ id: t.id, date, dateDeltaDays: daysBetween(t.date, date) });
+    }
+  }
+  return out;
+}

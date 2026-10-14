@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { categoryDrift, isUntouched, planPropagation, removableOnRuleDelete, staleCustomOccurrences } from './propagate';
+import { categoryDrift, dateDrift, isUntouched, planPropagation, removableOnRuleDelete, staleCustomOccurrences } from './propagate';
 import type { PaymentMethod, RecurringRule, Transaction } from '../types';
 
 const TODAY = '2026-09-10';
@@ -131,5 +131,23 @@ describe('categoryDrift', () => {
     const txs = [occ('2026-10', { categoryId: 'cat-otros' })];
     expect(categoryDrift([{ ...oldRule, categoryId: null }], txs, '2026-09-01')).toEqual([]);
     expect(categoryDrift([{ ...oldRule, isActive: false }], txs, '2026-09-01')).toEqual([]);
+  });
+});
+
+describe('dateDrift', () => {
+  it('moves pending copies left on an old day to the rule day, from the month on', () => {
+    const rule = { ...oldRule, dayOfMonth: 22 };
+    const txs = [
+      occ('2026-08', { date: '2026-08-13' }),
+      occ('2026-09', { date: '2026-09-13', updatedAt: '2026-09-01T00:00:00Z' }),
+      occ('2026-10', { date: '2026-10-22' }),
+      occ('2026-11', { date: '2026-11-13', status: 'paid' }),
+    ];
+    expect(dateDrift([rule], txs, '2026-09-01')).toEqual([
+      { id: 'r1:2026-09', date: '2026-09-22', dateDeltaDays: 9 },
+    ]);
+  });
+  it('ignores rules switched off', () => {
+    expect(dateDrift([{ ...oldRule, isActive: false }], [occ('2026-10', { date: '2026-10-13' })], '2026-09-01')).toEqual([]);
   });
 });

@@ -8,6 +8,14 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.27.1] — 2026-10-14
+
+### Fixed
+- Pending copies of a recurring expense or income always follow their rule's
+  day (dateDrift in domain/recurring/propagate.ts, applied in materialize),
+  with their card cycle and reminders. A copy left on an old day showed, for
+  example, iCloud "venció 13 Oct" while the rule said day 22.
+
 ## [1.27.0] — 2026-10-14
 
 ### Changed
