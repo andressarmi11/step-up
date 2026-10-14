@@ -87,7 +87,7 @@ test('the grouped Settings, its sub-screens and sheets have no Spanish in Englis
   await scan('language sheet');
   await page.keyboard.press('Escape');
 
-  for (const path of ['ajustes/cuenta', 'ajustes/moneda', 'ajustes/pagos', 'ajustes/recordatorios', 'ajustes/datos', 'ajustes/atajos']) {
+  for (const path of ['ajustes/cuenta', 'ajustes/moneda', 'ajustes/pagos', 'ajustes/recordatorios', 'ajustes/notificaciones', 'ajustes/datos', 'ajustes/atajos']) {
     await page.goto(path);
     await expect(page.getByRole('link', { name: 'Settings' }).first()).toBeVisible();
     await scan(path);

@@ -72,6 +72,7 @@ const SCREENS: Array<{ name: string; path: string }> = [
   { name: 'currency', path: 'ajustes/moneda' },
   { name: 'how you get paid', path: 'ajustes/pagos' },
   { name: 'reminders', path: 'ajustes/recordatorios' },
+  { name: 'notifications', path: 'ajustes/notificaciones' },
   { name: 'shortcuts', path: 'ajustes/atajos' },
   { name: 'your data', path: 'ajustes/datos' },
   { name: 'theme and bar', path: 'ajustes/tema' },

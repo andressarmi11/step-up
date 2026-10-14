@@ -3,13 +3,14 @@ import { generalReminderRule } from '@/domain/reminders/schedule';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
-  IconBell, IconBolt, IconCalendar, IconCash, IconCreditCard,
+  IconBell, IconBolt, IconCalendar, IconCash, IconClock, IconCreditCard,
   IconDatabase, IconFileText, IconLogout, IconMoon, IconRepeat, IconTag, IconWorld,
 } from '@tabler/icons-react';
 import { Screen } from '@/components/ui/Screen';
 import { localRepository } from '@/data/local/localRepository';
 import { db } from '@/data/db';
 import { isSupabaseConfigured } from '@/data/supabase/client';
+import { usePushNotifications } from '@/features/notifications/usePushNotifications';
 import { useSession } from '@/features/auth/useSession';
 import { useLanguage } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
@@ -66,6 +67,7 @@ export function SettingsScreen({ asNav = false }: {
   }), [year, month]);
   const [sheet, setSheet] = useState<'language' | 'logout' | null>(null);
   const navBarLabel = useNavBarLabel();
+  const push = usePushNotifications();
 
   if (!settings) return null;
 
@@ -119,12 +121,14 @@ export function SettingsScreen({ asNav = false }: {
           value: `${t(THEME_LABEL[settings.theme])} · ${navBarLabel}`, to: '/ajustes/tema' })}
         {row({ icon: <IconCash {...ICON} />, tint: 'var(--positive)', label: t('settings.currency'),
           value: settings.currency, to: '/ajustes/moneda' })}
+        {row({ icon: <IconBell {...ICON} />, tint: 'var(--warning)', label: t('notifications.title'),
+          value: push.state === 'granted' ? t('set.notifyOn') : t('set.notifyOff'), to: '/ajustes/notificaciones' })}
       </SettingsGroup>
 
       <SettingsGroup title={t('set.yourMoney')}>
         {row({ icon: <IconCalendar {...ICON} />, tint: 'var(--q25)', label: t('settings.howYouGetPaid'),
           value: payValue, to: '/ajustes/pagos' })}
-        {row({ icon: <IconBell {...ICON} />, tint: 'var(--danger)', label: t('settings.reminders'),
+        {row({ icon: <IconClock {...ICON} />, tint: 'var(--danger)', label: t('settings.reminders'),
           value: reminderValue, to: '/ajustes/recordatorios' })}
       </SettingsGroup>
 

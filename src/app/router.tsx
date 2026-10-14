@@ -14,6 +14,7 @@ import { DeleteAccountScreen } from '@/features/settings/DeleteAccountScreen';
 import { CurrencyScreen } from '@/features/settings/CurrencyScreen';
 import { PayDaysScreen } from '@/features/settings/PayDaysScreen';
 import { RemindersScreen } from '@/features/settings/RemindersScreen';
+import { NotificationsScreen } from '@/features/settings/NotificationsScreen';
 import { ShortcutsScreen } from '@/features/settings/ShortcutsScreen';
 import { DataScreen } from '@/features/settings/DataScreen';
 import { CategoriesScreen } from '@/features/categories/CategoriesScreen';
@@ -84,6 +85,7 @@ export const router = createBrowserRouter(
             { path: 'tema', element: <ThemeScreen /> },
             { path: 'moneda', element: <CurrencyScreen /> },
             { path: 'pagos', element: <PayDaysScreen /> },
+            { path: 'notificaciones', element: <NotificationsScreen /> },
             { path: 'recordatorios', element: <RemindersScreen /> },
             { path: 'atajos', element: <ShortcutsScreen /> },
             { path: 'datos', element: <DataScreen /> },
