@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { budgetColumns, budgetMonthOf } from './BudgetColumns';
+import { budgetColumns, budgetColumnTransactions, budgetMonthOf } from './BudgetColumns';
 import { budgetMonthsOf } from './periodAggregate';
 import type { Budget, Category, Transaction } from '@/domain/types';
 
@@ -87,5 +87,26 @@ describe('budgetMonthsOf — which months a range shows budgets for', () => {
     expect(months).toHaveLength(12);
     expect(months[0]).toBe('2026-01');
     expect(months[11]).toBe('2026-12');
+  });
+});
+
+describe('budgetColumnTransactions — the movements a column adds up', () => {
+  const spending = [tx('2026-07-15', 100), tx('2026-08-15', 200), tx('2026-09-15', 300)];
+
+  it('lists only the months with a budget, newest first, summing to the column', () => {
+    const budgets = [budget(7, 400), budget(9, 500)];
+    const list = budgetColumnTransactions('food', budgets, spending);
+    expect(list.map((t) => t.date)).toEqual(['2026-09-15', '2026-07-15']);
+    const [col] = budgetColumns([food], budgets, spending);
+    expect(list.reduce((a, t) => a + t.amount, 0)).toBe(col!.spent);
+  });
+
+  it('follows the pay cycle like the column does', () => {
+    const payDays = [10, 25];
+    const budgets = [budget(9, 500)];
+    const all = [...spending, tx('2026-10-03', 50)];
+    const list = budgetColumnTransactions('food', budgets, all, payDays);
+    const [col] = budgetColumns([food], budgets, all, payDays);
+    expect(list.reduce((a, t) => a + t.amount, 0)).toBe(col!.spent);
   });
 });

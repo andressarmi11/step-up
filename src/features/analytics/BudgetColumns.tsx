@@ -98,6 +98,24 @@ export function budgetColumns(
 }
 
 /**
+ * The movements a category's column adds up: its expenses in the months it
+ * had a budget, by the same month rule as budgetColumns, newest first. So
+ * the sheet a column opens in Análisis matches the column's figure in a
+ * quincena, a month, a quarter or a year.
+ */
+export function budgetColumnTransactions(
+  categoryId: string, budgets: Budget[], transactions: Transaction[], payDays?: PayDays,
+): Transaction[] {
+  const months = new Set(budgets
+    .filter((b) => b.categoryId === categoryId && b.amount > 0)
+    .map((b) => `${String(b.year).padStart(4, '0')}-${String(b.month).padStart(2, '0')}`));
+  return transactions
+    .filter((tx) => tx.type === 'expense' && tx.status !== 'cancelled' && tx.categoryId === categoryId
+      && months.has(payDays ? budgetMonthOf(tx, payDays) : tx.date.slice(0, 7)))
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/**
  * Budgets as columns (redesign §9c). The DASHED border is the limit, its
  * height proportional to the limit; the FILL rises with what's been spent,
  * in the category's colour. Over the limit, the fill sticks out of the
@@ -109,9 +127,10 @@ export function budgetColumns(
  *
  * Vertical on purpose: the question here is "which one is filling up",
  * and heights side by side compare at a glance. Tapping a column goes to
- * the Budgets screen, where they're set.
+ * the Budgets screen, where they're set, unless `onOpen` takes the tap
+ * (Análisis opens the category's movements).
  */
-export function BudgetColumns({ categories, budgets, transactions, payDays, emptyText, width = 84, bleed = 0, wide = false }: {
+export function BudgetColumns({ categories, budgets, transactions, payDays, emptyText, width = 84, bleed = 0, wide = false, onOpen }: {
   categories: Category[];
   /** The month's budgets, or several months' (each is measured in its own month). */
   budgets: Budget[];
@@ -136,6 +155,8 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
    * the box: going over was hard to see.
    */
   wide?: boolean;
+  /** Tapping a column opens this category instead of the Budgets screen. */
+  onOpen?: (categoryId: string) => void;
 }) {
   const t = useT();
   const navigate = useNavigate();
@@ -203,7 +224,7 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
           <button
             key={c.category.id}
             type="button"
-            onClick={() => navigate('/ajustes/presupuestos')}
+            onClick={() => (onOpen ? onOpen(c.category.id) : navigate('/ajustes/presupuestos'))}
             aria-label={label}
             title={label}
             style={{

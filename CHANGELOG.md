@@ -8,7 +8,7 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [1.25.0] — 2026-10-14
+## [1.26.0] — 2026-10-14
 
 ### Added
 - Ajustes > Notificaciones: the one switch that lets this device receive push, with what it covers (payment reminders, iOS Shortcut confirmations, the end of a savings plan).
@@ -16,6 +16,16 @@ when released, moves to its version with the date.
 ### Changed
 - Recordatorios only holds the rule for when to remind (new clock icon); while notifications are off it shows "Notificaciones apagadas · Activarlas", which opens Notificaciones. Atajos de iOS shows the same notice.
 - Texts that said "recordatorios" when they meant notifications now say notificaciones.
+
+## [1.25.0] — 2026-10-14
+
+### Changed
+
+- Análisis: tapping a budget column opens the same sheet as Gastos por
+  categoría, with the movements that column adds up and its spent of
+  limit (%) on top, so it matches in Quincena, Mes, Trimestre and Año.
+  It no longer jumps to Ajustes › Presupuestos; "Editar presupuestos"
+  under the chart still does.
 
 ## [1.24.0] — 2026-10-14
 
