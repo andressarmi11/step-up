@@ -1,7 +1,7 @@
 import { LegalDocScreen, LegalIndexScreen } from '@/features/legal/LegalScreen';
 import { Link, Navigate, Outlet, useLocation, useParams } from 'react-router-dom';
 import {
-  IconBell, IconBolt, IconCalendar, IconCash, IconCreditCard, IconDatabase, IconFileText, IconRepeat, IconTag, IconUser, IconWorld,
+  IconBell, IconBolt, IconCalendar, IconCash, IconClock, IconCreditCard, IconDatabase, IconFileText, IconRepeat, IconTag, IconUser, IconWorld,
 } from '@tabler/icons-react';
 import type { TextKey } from '@/i18n/texts';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -94,8 +94,9 @@ const NAV: Array<{ to: string; label: TextKey; icon: React.ReactNode; tint: stri
   { to: '/ajustes/cuenta', label: 'desk.profileAccount', icon: <IconUser {...NAV_ICON} />, tint: 'var(--q10)', group: 'set.account' },
   { to: '/ajustes/preferencias', label: 'desk.langTheme', icon: <IconWorld {...NAV_ICON} />, tint: 'var(--cat-servicios)', group: 'set.preferences' },
   { to: '/ajustes/moneda', label: 'settings.currency', icon: <IconCash {...NAV_ICON} />, tint: 'var(--positive)' },
+  { to: '/ajustes/notificaciones', label: 'notifications.title', icon: <IconBell {...NAV_ICON} />, tint: 'var(--warning)' },
   { to: '/ajustes/pagos', label: 'settings.howYouGetPaid', icon: <IconCalendar {...NAV_ICON} />, tint: 'var(--q25)', group: 'set.yourMoney' },
-  { to: '/ajustes/recordatorios', label: 'settings.reminders', icon: <IconBell {...NAV_ICON} />, tint: 'var(--danger)' },
+  { to: '/ajustes/recordatorios', label: 'settings.reminders', icon: <IconClock {...NAV_ICON} />, tint: 'var(--danger)' },
   { to: '/ajustes/categorias', label: 'categories.title', icon: <IconTag {...NAV_ICON} />, tint: 'var(--cat-hogar)', group: 'settings.organize' },
   { to: '/ajustes/metodos', label: 'methods.title', icon: <IconCreditCard {...NAV_ICON} />, tint: 'var(--q10)' },
   { to: '/ajustes/recurrentes', label: 'recurring.title', icon: <IconRepeat {...NAV_ICON} />, tint: 'var(--cat-suscripciones)' },

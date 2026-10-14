@@ -1,6 +1,7 @@
 import { Screen } from '@/components/ui/Screen';
 import { useT } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
+import { NotificationsOffNotice } from '@/features/notifications/NotificationsOffNotice';
 import { AutomationSection } from './AutomationSection';
 import { InstallShortcuts } from './InstallShortcuts';
 import { SettingsGroup, useSettingsBack } from './ui';
@@ -17,6 +18,8 @@ export function ShortcutsScreen() {
   const back = useSettingsBack();
   return (
     <Screen title={t('set.shortcuts')} subtitle={t('set.shortcutsIntro')} back={back}>
+      {/* Without push the Shortcut can't confirm what it logged. */}
+      <NotificationsOffNotice />
       <InstallShortcuts />
 
       <AutomationSection />

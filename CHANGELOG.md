@@ -8,6 +8,15 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.25.0] — 2026-10-14
+
+### Added
+- Ajustes > Notificaciones: the one switch that lets this device receive push, with what it covers (payment reminders, iOS Shortcut confirmations, the end of a savings plan).
+
+### Changed
+- Recordatorios only holds the rule for when to remind (new clock icon); while notifications are off it shows "Notificaciones apagadas · Activarlas", which opens Notificaciones. Atajos de iOS shows the same notice.
+- Texts that said "recordatorios" when they meant notifications now say notificaciones.
+
 ## [1.24.0] — 2026-10-14
 
 ### Added
