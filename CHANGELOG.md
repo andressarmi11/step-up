@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.23.3] — 2026-10-14
+
+### Fixed
+- Recurring payments moved out of "Otros" into new categories now carry that
+  category to their pending copies from the current month on. Copies that had
+  drifted from their rule (written by another device, or before the rule
+  changed) stayed in "Otros" for good, because a mismatch read as a hand edit,
+  so budgets, Análisis and Step up AI never saw the new categories in the
+  coming months. Paid movements keep their category.
+
 ## [1.23.2] — 2026-10-13
 
 ### Fixed

@@ -15,11 +15,12 @@
 import { addDays, daysInMonth, parseISO, toISO } from '@/domain/dates';
 import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
 import { expandRecurringRule } from '@/domain/recurring/expansion';
-import { staleCustomOccurrences } from '@/domain/recurring/propagate';
+import { categoryDrift, staleCustomOccurrences } from '@/domain/recurring/propagate';
 import type { ISODate, RecurringRule, Transaction } from '@/domain/types';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { db } from '../db';
 import { deletedIdsOf, makeTombstone } from '../sync/tombstones';
+import { requestSyncSoon } from '../sync/useCloudSync';
 
 const WINDOW_BEFORE_DAYS = 31; // in case a rule was left unmaterialized last month
 const WINDOW_AFTER_DAYS = 95; // ~3 months ahead, for "upcoming payments"
@@ -136,10 +137,23 @@ export async function materializeRecurringRules(requested: Range = defaultRange(
   const existing = new Set<string>();
   const customRuleIds = new Set(rules.filter((r) => r.frequency === 'custom').map((r) => r.id));
   const pendingCustom: Transaction[] = [];
+  const pendingRecurring: Transaction[] = [];
   await db.transactions.each((tx) => {
+    if (tx.recurringRuleId && tx.status === 'pending') pendingRecurring.push(tx);
     if (tx.recurringRuleId && tx.periodKey) existing.add(`${tx.recurringRuleId}|${tx.periodKey}`);
     if (tx.recurringRuleId && customRuleIds.has(tx.recurringRuleId) && tx.status === 'pending') pendingCustom.push(tx);
   });
+
+  // Pending copies follow their rule's category from this month on, so a rule
+  // moved out of "Otros" reaches the months already generated (categoryDrift).
+  const drift = categoryDrift(rules, pendingRecurring, `${todayISO().slice(0, 7)}-01`);
+  if (drift.length > 0) {
+    const at = nowISO();
+    await db.transaction('rw', db.transactions, async () => {
+      for (const d of drift) await db.transactions.update(d.id, { categoryId: d.categoryId, updatedAt: at });
+    });
+    requestSyncSoon();
+  }
 
   // An old cached client expands 'custom' as yearly (ruleId:YYYY). Clean up
   // those untouched ghosts, with tombstones so they don't come back via sync.

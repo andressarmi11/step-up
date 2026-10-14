@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isUntouched, planPropagation, removableOnRuleDelete, staleCustomOccurrences } from './propagate';
+import { categoryDrift, isUntouched, planPropagation, removableOnRuleDelete, staleCustomOccurrences } from './propagate';
 import type { PaymentMethod, RecurringRule, Transaction } from '../types';
 
 const TODAY = '2026-09-10';
@@ -110,5 +110,26 @@ describe('propagated rows still count as untouched', () => {
   });
   it('a row edited by hand never counts as untouched', () => {
     expect(isUntouched({ ...propagated('2026-10'), date: '2026-10-26' }, next)).toBe(false);
+  });
+});
+
+describe('categoryDrift', () => {
+  it('moves pending copies out of the old category, from the month on', () => {
+    const txs = [
+      occ('2026-08', { date: '2026-08-20', categoryId: 'cat-otros' }),
+      occ('2026-09', { categoryId: 'cat-otros', updatedAt: '2026-10-04T02:19:00Z' }),
+      occ('2026-10', { categoryId: null }),
+      occ('2026-11'),
+      occ('2026-12', { categoryId: 'cat-otros', status: 'paid' }),
+    ];
+    expect(categoryDrift([oldRule], txs, '2026-09-01')).toEqual([
+      { id: 'r1:2026-09', categoryId: 'cat-a' },
+      { id: 'r1:2026-10', categoryId: 'cat-a' },
+    ]);
+  });
+  it('ignores rules without a category or switched off', () => {
+    const txs = [occ('2026-10', { categoryId: 'cat-otros' })];
+    expect(categoryDrift([{ ...oldRule, categoryId: null }], txs, '2026-09-01')).toEqual([]);
+    expect(categoryDrift([{ ...oldRule, isActive: false }], txs, '2026-09-01')).toEqual([]);
   });
 });
