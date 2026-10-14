@@ -14,6 +14,11 @@ describe('equal split', () => {
     expect(splitEqual(100, ['a', 'b', 'c'], 'z')).toEqual({ a: 34, b: 33, c: 33 });
   });
 
+  it('spreads a bigger leftover one unit each, payer first', () => {
+    expect(splitEqual(20, ['me', 'santi', 'emma'], 'me')).toEqual({ me: 7, santi: 7, emma: 6 });
+    expect(splitEqual(20, ['a', 'b', 'c'], 'c')).toEqual({ a: 7, b: 6, c: 7 });
+  });
+
   it('handles nobody', () => {
     expect(splitEqual(100, [], 'a')).toEqual({});
   });

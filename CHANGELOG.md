@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.27.2] — 2026-10-14
+
+### Fixed
+- Shared accounts: an equal split spreads the leftover one unit per person, payer first, so 20 USD in three is 7/7/6 instead of 8/6/6.
+
 ## [1.27.1] — 2026-10-14
 
 ### Fixed

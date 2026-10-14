@@ -1,7 +1,7 @@
 # Graph Report - step-up  (2026-10-14)
 
 ## Corpus Check
-- 500 files · ~555,513 words
+- 500 files · ~555,635 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 48 file(s) not represented in the graph (top: (none) 16, .xml 7, .plist 4)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b0d7ad20`
+- Built from commit: `907dbdf3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -210,17 +210,17 @@
 - [1.16.0] — 2026-10-08
 - materialize.ts
 - [1.12.1] — 2026-10-08
-- [1.27.0] — 2026-10-14
+- [1.27.1] — 2026-10-14
 - [1.20.1] — 2026-10-12
 - [1.4.0] — 2026-09-30
 - [1.12.2] — 2026-10-08
 - [1.16.1] — 2026-10-09
 - [1.22.0] — 2026-10-13
-- [1.25.0] — 2026-10-14
+- [1.9.0] — 2026-10-04
 - [1.6.2] — 2026-10-03
 - [1.23.1] — 2026-10-13
 - [1.18.1] — 2026-10-09
-- [1.24.0] — 2026-10-14
+- [1.9.1] — 2026-10-04
 - [1.6.1] — 2026-10-01
 - [1.23.0] — 2026-10-13
 
@@ -905,7 +905,7 @@ Nodes (3): [1.23.0] — 2026-10-13, Agregado, Arreglado
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Changelog` connect `Changelog` to `[1.18.0] — 2026-10-09`, `[0.2.0] — Phase 2: financial logic + tests`, `[1.10.0] — 2026-10-07`, `[0.4.0] — Phases 15 to 17: E2E, deployment and final documentation`, `[1.12.3] — 2026-10-08`, `[1.3.0] — Scheduling by voice, flexible budgets and recurring items`, `[1.13.3] — 2026-10-08`, `[1.19.0] — 2026-10-12`, `[1.17.0] — 2026-10-09`, `[1.4.1] — 2026-10-01`, `[1.23.2] — 2026-10-13`, `[1.7.0] — 2026-10-03`, `[0.3.0] — Phases 3 to 12: complete local-first MVP`, `[1.14.0] — 2026-10-08`, `[1.13.0] — 2026-10-08`, `BudgetsScreen.tsx`, `[1.13.1] — 2026-10-08`, `[1.26.0] — 2026-10-14`, `[1.6.0] — 2026-10-01`, `[1.15.1] — 2026-10-08`, `[1.8.0] — 2026-10-04`, `[1.10.1] — 2026-10-07`, `[1.21.0] — 2026-10-13`, `[1.12.0] — 2026-10-08`, `[1.15.0] — 2026-10-08`, `[1.6.1] — 2026-10-01`, `[1.20.0] — 2026-10-12`, `[1.11.0] — 2026-10-08`, `[1.13.2] — 2026-10-08`, `[1.17.9] — 2026-10-09`, `[1.9.2] — 2026-10-04`, `[1.8.1] — 2026-10-04`, `[1.20.3] — 2026-10-13`, `[1.16.0] — 2026-10-08`, `[1.12.1] — 2026-10-08`, `[1.27.0] — 2026-10-14`, `[1.20.1] — 2026-10-12`, `[1.4.0] — 2026-09-30`, `[1.12.2] — 2026-10-08`, `[1.16.1] — 2026-10-09`, `[1.22.0] — 2026-10-13`, `[1.25.0] — 2026-10-14`, `[1.6.2] — 2026-10-03`, `README.md`, `[1.18.1] — 2026-10-09`, `[1.23.1] — 2026-10-13`, `[1.24.0] — 2026-10-14`, `[1.23.0] — 2026-10-13`?**
+- **Why does `Changelog` connect `Changelog` to `[1.18.0] — 2026-10-09`, `[0.2.0] — Phase 2: financial logic + tests`, `[1.10.0] — 2026-10-07`, `[0.4.0] — Phases 15 to 17: E2E, deployment and final documentation`, `[1.12.3] — 2026-10-08`, `[1.3.0] — Scheduling by voice, flexible budgets and recurring items`, `[1.13.3] — 2026-10-08`, `[1.19.0] — 2026-10-12`, `[1.17.0] — 2026-10-09`, `[1.4.1] — 2026-10-01`, `[1.23.2] — 2026-10-13`, `[1.7.0] — 2026-10-03`, `[0.3.0] — Phases 3 to 12: complete local-first MVP`, `[1.14.0] — 2026-10-08`, `[1.13.0] — 2026-10-08`, `BudgetsScreen.tsx`, `[1.13.1] — 2026-10-08`, `[1.26.0] — 2026-10-14`, `[1.6.0] — 2026-10-01`, `[1.15.1] — 2026-10-08`, `[1.8.0] — 2026-10-04`, `[1.10.1] — 2026-10-07`, `[1.21.0] — 2026-10-13`, `[1.12.0] — 2026-10-08`, `[1.15.0] — 2026-10-08`, `[1.20.0] — 2026-10-12`, `[1.11.0] — 2026-10-08`, `[1.13.2] — 2026-10-08`, `[1.17.9] — 2026-10-09`, `[1.9.2] — 2026-10-04`, `[1.8.1] — 2026-10-04`, `[1.20.3] — 2026-10-13`, `[1.16.0] — 2026-10-08`, `[1.12.1] — 2026-10-08`, `[1.27.1] — 2026-10-14`, `[1.20.1] — 2026-10-12`, `[1.4.0] — 2026-09-30`, `[1.12.2] — 2026-10-08`, `[1.16.1] — 2026-10-09`, `[1.22.0] — 2026-10-13`, `[1.9.0] — 2026-10-04`, `[1.6.2] — 2026-10-03`, `README.md`, `[1.18.1] — 2026-10-09`, `[1.23.1] — 2026-10-13`, `[1.6.1] — 2026-10-01`, `[1.9.1] — 2026-10-04`, `[1.23.0] — 2026-10-13`?**
   _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `Transaction` (e.g. with `Added` and `Data model`) actually correct?**
   _`Transaction` has 8 INFERRED edges - model-reasoned connections that need verification._
@@ -914,7 +914,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `InstallShortcuts.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08858858858858859 - nodes in this community are weakly interconnected._
 - **Why does `vitest` connect `domain/types.ts` to `periodAggregate.ts`, `ReminderRuleEditor.tsx`, `navBar.ts`, `syncService.ts`, `useInboxReview.ts`, `chat.test.ts`, `answers.ts`, `xlsxRows.ts`, `usePlanDraft.ts`, `mappers.ts`, `useVisualViewport.ts`, `supabase/shared.ts`, `context.ts`, `local/savingsPlans.ts`, `AppLayout.tsx`, `Transaction`, `shared/balance.ts`, `ISODate`, `parseISO`, `router.tsx`, `BudgetsScreen.tsx`, `replaceCloud.ts`, `db`, `nlp/parse.ts`, `useShared.ts`, `format.ts`, `TransactionForm.tsx`, `package.json`, `interpret.ts`, `AnalyticsScreen.tsx`, `dateLabels.ts`, `owner.ts`, `ExpenseForm`, `fxRates.ts`, `progress.ts`, `describe.ts`, `materialize.ts`, `sync/budgets.ts`, `send-reminders/index.ts`, `getSupabase`, `bankSms.ts`, `numbers.ts`, `monthlyTotals.test.ts`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
 - **Should `TransactionsScreen.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.10591133004926108 - nodes in this community are weakly interconnected._
 - **Why does `@playwright/test` connect `@playwright/test` to `17-dictation.spec.ts`, `switchLanguage`, `56-shared-accounts.spec.ts`, `20-installments.spec.ts`, `54-budgets-per-range.spec.ts`, `55-analytics-desktop.spec.ts`, `e2e/fixtures.ts`, `package.json`, `50-help-me-save.spec.ts`, `13-account-isolation.spec.ts`, `28-cloud-sync-two-browsers.spec.ts`, `48-english-everywhere.spec.ts`, `18-card-charges-when-paid.spec.ts`, `iphone-preview.mjs`, `44-logout-clear-local.spec.ts`?**
