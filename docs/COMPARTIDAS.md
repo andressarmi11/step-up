@@ -64,12 +64,13 @@
   - **Tú pagas**: no crea un gasto nuevo, porque tu parte ya estaba. Marca como pagados tus movimientos pendientes con esa persona cuando el pago cubre todo.
   - **Te pagan**: **no es ingreso**, es un reembolso. Sube lo disponible ("Te queda"), pero no aparece en Ingresos de Análisis.
 - **Editar o eliminar un gasto** recalcula o borra el movimiento de cada miembro. Cada usuario solo ve los movimientos de la cuenta compartida, nunca los demás.
-- **Moneda**: el gasto guarda su moneda. A cada miembro se le convierte a su moneda principal con la tasa del día (pendiente §11.1).
+- **Moneda** (desde 1.27.0, migración 0029): el gasto se queda en la moneda en que se anotó, también su reparto (20 USD entre dos = 10 USD cada uno). Solo en los Movimientos de cada miembro se convierte a su moneda principal con la tasa del día, que queda fija, con la etiqueta "(equivale a 10 USD)". Los gastos de antes siguen en la moneda de la cuenta.
 
 ## Saldos
 
 - Saldo entre tú y X = Σ(partes de X en gastos que pagaste tú) − Σ(tu parte en gastos que pagó X) − pagos de X a ti + pagos tuyos a X.
 - Positivo: X te debe. Negativo: le debes a X.
+- Por moneda: cada moneda es un saldo aparte ("Yair te debe 10 USD y 50.000 COP"), se salda por separado (`shared_settle` con `p_currency`) y para salir de la cuenta todas deben estar en cero. Inicio las suma convertidas a tu moneda principal.
 - Neto de la cuenta = Σ saldos. Totales de Inicio = suma de los positivos y suma de los negativos por separado (no se netean entre cuentas).
 - El reparto por porcentaje redondea al peso y pone el residuo en el primero. En partes iguales, el residuo va a quien pagó.
 

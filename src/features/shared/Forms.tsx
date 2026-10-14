@@ -312,13 +312,15 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
   const [mode, setMode] = useState<SplitMode>('equal');
   const [incl, setIncl] = useState<Record<string, boolean>>(() => Object.fromEntries(members.map((m) => [m.id, m.status === 'active'])));
   const ids = allIds.filter((id) => incl[id]);
-  // What was typed is in `currency`; the account keeps everything in its
-  // own, converted at the day's rate like a personal expense (lib/fxRates).
+  // The expense stays in the currency it's typed in (20 USD split in two
+  // is 10 USD each); only each member's own transactions convert it to
+  // their main currency. The line under the amount shows what it comes to.
   const typed = parseInt(amountText || '0', 10) || 0;
-  const fx = useFxRate(currency, group.currency);
+  const amount = typed;
+  const main = settings?.currency ?? group.currency;
+  const fx = useFxRate(currency, main);
   const rate = fx.status === 'same' ? 1 : fx.status === 'ready' ? fx.rate : null;
-  const amount = typed && rate !== null ? convert(typed, rate) : 0;
-  const foreign = currency !== group.currency;
+  const foreign = currency !== main;
   const [pct, setPct] = useState<Record<string, number>>(() => initPct(ids));
   const [exact, setExact] = useState<Record<string, number>>({});
   // The exact amounts start even for every new total, also when it changes
@@ -334,7 +336,7 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
   const catName = cat?.name ?? categoryLook('otros').defaultName;
   const shares = computeShares(mode, amount, ids, { payer, pct, exact });
   const check = checkSplit({ mode, amount, ids, concept, pct, exact });
-  const money = (n: number) => formatMoney(n, group.currency);
+  const money = (n: number) => formatMoney(n, currency);
 
   const onAmount = (raw: string) => {
     setAmountText(raw.replace(/\D/g, '').replace(/^0+/, '').slice(0, 12));
@@ -382,7 +384,7 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
       groupId: group.id, concept: concept.trim(), categoryKey: category.key, categoryName: category.name || undefined,
       amount, paidBy: payer, mode, date,
       splits: ids.map((m) => ({ memberId: m, amount: shares[m] ?? 0, ...(mode === 'pct' ? { pct: pct[m] ?? 0 } : {}) })),
-      ...(foreign && rate !== null ? { original: { currency, amount: typed, rate } } : {}),
+      ...(currency !== group.currency ? { currency } : {}),
       ...(repeat !== 'none' ? { repeat } : {}),
     }));
     if (!id) return;
@@ -417,8 +419,8 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
   const left = (
     <>
       {amountField}
-      {/* In another currency: what it comes to in the account's, at the day's rate. */}
-      {foreign && <FxLine fx={fx} amount={amount || null} main={group.currency} align={desk ? 'left' : 'center'} compact />}
+      {/* In another currency than mine: what it comes to in my main one, at the day's rate. */}
+      {foreign && <FxLine fx={fx} amount={typed && rate !== null ? convert(typed, rate) : null} main={main} align={desk ? 'left' : 'center'} compact />}
       <div style={{ marginTop: 10 }}>
         <CurrencyChips value={currency} quick={quick} onChange={setCurrency} align={desk ? 'start' : 'center'} />
       </div>
@@ -550,12 +552,13 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
 
 // ── Saldar ─────────────────────────────────────────────────────────────
 
-export function SettleForm({ layout, group, memberId, myName, onClose, onSaved }: {
-  layout: Layout; group: SharedGroup; memberId: string; myName: string; onClose: () => void; onSaved: () => void;
+export function SettleForm({ layout, group, memberId, currency = group.currency, myName, onClose, onSaved }: {
+  layout: Layout; group: SharedGroup; memberId: string; currency?: string; myName: string; onClose: () => void; onSaved: () => void;
 }) {
   const t = useT();
   const { busy, run } = useSharedAction();
-  const balance = pairBalance(group, group.meId, memberId);
+  // One currency at a time: each is its own debt.
+  const balance = pairBalance(group, group.meId, memberId, currency);
   const pay = balance < 0;
   const full = Math.abs(balance);
   const [amount, setAmount] = useState(full);
@@ -564,7 +567,9 @@ export function SettleForm({ layout, group, memberId, myName, onClose, onSaved }
   const payeeInfo = group.members.find((m) => m.id === memberId)?.payInfo ?? null;
   const from = pay ? group.meId : memberId;
   const to = pay ? memberId : group.meId;
-  const money = (n: number) => formatMoney(n, group.currency);
+  const money = (n: number) => formatMoney(n, currency);
+  // Big steps for pesos, small ones for dollars or euros.
+  const step = full >= 100_000 ? 10_000 : full >= 1_000 ? 100 : 1;
   const label = (id: string) => (id === group.meId ? t('shared.you') : memberName(group, id));
   const avatar = (id: string) => (
     <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
@@ -575,7 +580,10 @@ export function SettleForm({ layout, group, memberId, myName, onClose, onSaved }
 
   const save = async () => {
     if (!amount || busy) return;
-    const id = await run(() => settle({ groupId: group.id, from, to, amount: Math.min(amount, full), method, date: todayISO() }));
+    const id = await run(() => settle({
+      groupId: group.id, from, to, amount: Math.min(amount, full), method, date: todayISO(),
+      ...(currency !== group.currency ? { currency } : {}),
+    }));
     if (!id) return;
     showToast(pay ? fill(t('shared.paymentRecorded'), { name: other }) : t('shared.receivedRecorded'));
     onSaved();
@@ -606,8 +614,8 @@ export function SettleForm({ layout, group, memberId, myName, onClose, onSaved }
           minWidth={150}
           decLabel={t('shared.less')}
           incLabel={t('shared.more')}
-          onDec={() => setAmount((a) => Math.max(0, a - 10_000))}
-          onInc={() => setAmount((a) => Math.min(full, a + 10_000))}
+          onDec={() => setAmount((a) => Math.max(0, a - step))}
+          onInc={() => setAmount((a) => Math.min(full, a + step))}
         />
         <button type="button" onClick={() => setAmount(full)} style={{ minHeight: 34, padding: '0 14px', borderRadius: 17, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
           {fill(t('shared.all'), { amount: money(full) })}

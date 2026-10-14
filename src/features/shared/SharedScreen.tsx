@@ -38,7 +38,7 @@ type View =
   | { kind: 'group'; gid: string; tab: Tab }
   | { kind: 'invite'; gid: string }
   | { kind: 'expense'; gid: string }
-  | { kind: 'settle'; gid: string; mid: string };
+  | { kind: 'settle'; gid: string; mid: string; currency?: string };
 
 function parse(splat: string, search: URLSearchParams): View {
   const [a, b, c] = splat.split('/').filter(Boolean);
@@ -46,7 +46,7 @@ function parse(splat: string, search: URLSearchParams): View {
   if (a === 'nueva') return { kind: 'new' };
   if (b === 'invitar') return { kind: 'invite', gid: a };
   if (b === 'gasto') return { kind: 'expense', gid: a };
-  if (b === 'saldar' && c) return { kind: 'settle', gid: a, mid: c };
+  if (b === 'saldar' && c) return { kind: 'settle', gid: a, mid: c, currency: search.get('moneda') ?? undefined };
   const tab = search.get('tab');
   return { kind: 'group', gid: a, tab: tab === 'saldos' || tab === 'miembros' ? tab : 'gastos' };
 }
@@ -195,6 +195,7 @@ function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedS
           layout="phone"
           group={group}
           memberId={view.mid}
+          currency={view.currency}
           myName={myName}
           onClose={() => nav.back(`${groupPath}?tab=saldos`)}
           onSaved={() => nav.replace(`${groupPath}?tab=saldos`)}
@@ -228,7 +229,7 @@ function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedS
           <BottomCta label={t('shared.addExpense')} onClick={() => nav.go(`${groupPath}/gasto`)} />
         </>
       )}
-      {view.tab === 'saldos' && <Balances group={group} onSettle={(mid) => nav.go(`${groupPath}/saldar/${mid}`)} />}
+      {view.tab === 'saldos' && <Balances group={group} onSettle={(mid, cur) => nav.go(`${groupPath}/saldar/${mid}?moneda=${cur}`)} />}
       {view.tab === 'miembros' && (
         <Members group={group} myName={myName} onInvite={() => nav.go(`${groupPath}/invitar`)} onLeft={() => nav.replace(BASE)} />
       )}
@@ -333,7 +334,7 @@ function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: Share
               <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 20, marginTop: 20, alignItems: 'start' }}>
                 <Expenses group={group} size="desktop" />
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
-                  <Balances group={group} size="desktop" onSettle={(mid) => nav.go(`${groupPath}/saldar/${mid}`)} />
+                  <Balances group={group} size="desktop" onSettle={(mid, cur) => nav.go(`${groupPath}/saldar/${mid}?moneda=${cur}`)} />
                   <Members group={group} size="desktop" myName={myName} onInvite={() => nav.go(`${groupPath}/invitar`)} onLeft={() => nav.replace(BASE)} />
                 </div>
               </div>
@@ -363,7 +364,7 @@ function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: Share
         <ExpenseForm layout="desktop" group={group} onClose={closeTo(groupPath)} onSaved={() => nav.replace(groupPath)} />
       )}
       {group && view.kind === 'settle' && (
-        <SettleForm layout="desktop" group={group} memberId={view.mid} myName={myName} onClose={closeTo(groupPath)} onSaved={() => nav.replace(groupPath)} />
+        <SettleForm layout="desktop" group={group} memberId={view.mid} currency={view.currency} myName={myName} onClose={closeTo(groupPath)} onSaved={() => nav.replace(groupPath)} />
       )}
     </div>
   );

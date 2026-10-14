@@ -77,7 +77,7 @@ class FakeShared {
         if (sum !== a.p_amount) return { status: 400, body: { code: 'P0001', message: 'shared:bad_split' } };
         const e: Expense = {
           id: this.id('e'), concept: String(a.p_concept), category_key: String(a.p_category_key), amount: Number(a.p_amount),
-          currency: g.currency, paid_by: String(a.p_paid_by), split_mode: String(a.p_split_mode), date: String(a.p_date), created_at: now, splits,
+          currency: (a.p_currency as string) ?? g.currency, paid_by: String(a.p_paid_by), split_mode: String(a.p_split_mode), date: String(a.p_date), created_at: now, splits,
           category_name: (a.p_category_name as string) ?? null, original_currency: (a.p_original_currency as string) ?? null,
           original_amount: (a.p_original_amount as number) ?? null, fx_rate: (a.p_fx_rate as number) ?? null, recurring_id: null,
         };
@@ -97,7 +97,7 @@ class FakeShared {
       case 'shared_settle': {
         const g = group(a.p_group);
         const s: Settlement = {
-          id: this.id('s'), from: String(a.p_from), to: String(a.p_to), amount: Number(a.p_amount), currency: g.currency,
+          id: this.id('s'), from: String(a.p_from), to: String(a.p_to), amount: Number(a.p_amount), currency: (a.p_currency as string) ?? g.currency,
           method: String(a.p_method), date: String(a.p_date), created_at: now,
         };
         g.settlements.push(s);
@@ -373,23 +373,23 @@ test('phone: an expense in dollars, in my own category, every month', async ({ p
   await page.getByLabel('Concepto').fill('Netflix');
   await page.getByRole('radiogroup', { name: 'Categoría' }).getByRole('button', { name: 'Streaming' }).click();
   await page.getByRole('radiogroup', { name: '¿Se repite?' }).getByRole('button', { name: 'Mensual' }).click();
-  await expect(page.getByTestId('split-status')).toHaveText(/40\.000 por persona$/);
+  await expect(page.getByTestId('split-status')).toHaveText(/\$\s?10 por persona$/);
   await page.getByRole('button', { name: 'Guardar gasto' }).click();
 
-  // Stored in the account's pesos, with the dollars, my category and the rule.
+  // It stays in dollars in the account (10 each), with my category and the rule.
   await expect(page).toHaveURL(/\/compartidas\/g-1$/);
   const e = shared.groups[0]!.expenses[0]!;
   expect(e).toMatchObject({
-    amount: 80_000, category_key: 'otros', category_name: 'Streaming',
-    original_currency: 'USD', original_amount: 20, fx_rate: 4000,
+    amount: 20, currency: 'USD', category_key: 'otros', category_name: 'Streaming', original_currency: null,
   });
-  expect(e.splits.map((x) => x.amount)).toEqual([40_000, 40_000]);
+  expect(e.splits.map((x) => x.amount)).toEqual([10, 10]);
   expect(shared.groups[0]!.recurring.map((r) => r.frequency)).toEqual(['monthly']);
+  await expect(page.getByTestId('shared-hero')).toContainText(/\$\s?10 USD/);
 
   // The list says so; "Dejar de repetir" stops it and the expense stays.
   const list = page.getByTestId('shared-expenses');
   await expect(list).toContainText('Netflix');
-  await expect(list).toContainText(/\$\s?20 USD · Mensual/);
+  await expect(list).toContainText(/USD · Mensual/);
   await list.getByRole('button', { name: /Netflix/ }).click();
   page.once('dialog', (d) => void d.accept());
   await list.getByRole('button', { name: 'Dejar de repetir' }).click();
@@ -397,6 +397,16 @@ test('phone: an expense in dollars, in my own category, every month', async ({ p
   expect(shared.groups[0]!.recurring).toEqual([]);
   await expect(list).toContainText('Netflix');
   expect(shared.calls).toContain('shared_materialize');
+
+  // Vale owes me 10 USD, settled in dollars.
+  await page.goto('compartidas/g-1?tab=saldos');
+  const row = page.getByTestId('shared-balance-row').filter({ hasText: 'Vale' });
+  await expect(row).toContainText(/Te debe \$\s?10 USD/);
+  await row.getByRole('button', { name: /Saldar/ }).click();
+  await expect(page).toHaveURL(/saldar\/.+\?moneda=USD$/);
+  await page.getByRole('button', { name: 'Registrar pago' }).click();
+  await expect(row).toContainText('A paz y salvo');
+  expect(shared.groups[0]!.settlements[0]).toMatchObject({ amount: 10, currency: 'USD' });
 });
 
 test('an expense with someone who left stays in the history: no delete', async ({ page, context }) => {

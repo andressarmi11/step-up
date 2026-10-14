@@ -6,7 +6,7 @@
 import { useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { formatMoney } from '@/domain/money/format';
-import { canLeave, groupNet, myBalances, timeline } from '@/domain/shared/balance';
+import { canLeave, myBalances, timeline } from '@/domain/shared/balance';
 import type { SharedExpense, SharedGroup } from '@/domain/shared/types';
 import { deleteExpense, leaveGroup, stopRecurring } from '@/data/supabase/shared';
 import { db } from '@/data/db';
@@ -17,7 +17,7 @@ import { showToast } from '@/components/ui/Toast';
 import {
   Avatar, card, categoryLook, memberColor, SETTLE_ICON, SvgIcon, TextButton, Tile, TYPE_LOOK,
 } from './ui';
-import { balanceLook, groupSub } from './SharedList';
+import { groupSub, NetParts, netLook } from './SharedList';
 import { inviteLink, useSharedAction } from './useShared';
 import { MyPayInfo, PayInfoLine } from './PayInfo';
 
@@ -47,14 +47,16 @@ export function GroupHeader({ group, size = 'phone', actions }: { group: SharedG
 
 export function Hero({ group, size = 'phone' }: { group: SharedGroup; size?: 'phone' | 'desktop' }) {
   const t = useT();
-  const net = groupNet(group);
-  const b = balanceLook(net, t);
+  const b = netLook(group, t);
+  const settled = b.parts.length === 0;
   const desk = size === 'desktop';
+  // Several currencies don't fit the big size side by side.
+  const big = b.parts.length > 1 ? (desk ? 24 : 28) : (desk ? 34 : 42);
   return (
     <div data-testid="shared-hero" style={desk ? undefined : { textAlign: 'center', padding: '22px 0 18px' }}>
-      <div style={{ fontSize: desk ? 13 : 14, color: 'var(--text-muted)' }}>{net ? b.text : t('shared.allSettled')}</div>
-      <div className="figures" style={{ fontSize: desk ? 34 : 42, fontWeight: 700, letterSpacing: '-0.035em', color: b.color, marginTop: desk ? 0 : 4 }}>
-        {net ? formatMoney(Math.abs(net), group.currency) : '✓'}
+      <div style={{ fontSize: desk ? 13 : 14, color: 'var(--text-muted)' }}>{settled ? t('shared.allSettled') : b.text}</div>
+      <div className="figures" style={{ fontSize: big, fontWeight: 700, letterSpacing: '-0.035em', color: b.color, marginTop: desk ? 0 : 4 }}>
+        {settled ? '✓' : <NetParts parts={b.parts} />}
       </div>
     </div>
   );
@@ -80,11 +82,12 @@ function originalText(o: NonNullable<SharedExpense['original']>): string {
   return `${formatMoney(o.amount, o.currency)} ${o.currency}`;
 }
 
-/** "$20 USD · Mensual": what the row adds after who paid, when it has it. */
+/** "USD · Mensual": what the row adds after who paid, when it has it. */
 function extras(group: SharedGroup, e: SharedExpense, t: T): string {
   const rule = e.recurringId ? group.recurring.find((r) => r.id === e.recurringId) : undefined;
   return [
-    e.original ? originalText(e.original) : '',
+    // In another currency than the account's: its code, "$20" alone could be pesos.
+    e.original ? originalText(e.original) : e.currency !== group.currency ? e.currency : '',
     rule ? t(`shared.freq.${rule.frequency}`) : '',
   ].filter(Boolean).map((x) => ` · ${x}`).join('');
 }
@@ -259,19 +262,23 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
 }
 
 export function Balances({ group, onSettle, size = 'phone' }: {
-  group: SharedGroup; onSettle: (memberId: string) => void; size?: 'phone' | 'desktop';
+  group: SharedGroup; onSettle: (memberId: string, currency: string) => void; size?: 'phone' | 'desktop';
 }) {
   const t = useT();
   const desk = size === 'desktop';
+  // A row per person and currency: each currency is settled on its own.
   const rows = myBalances(group);
+  const many = new Set(rows.map((b) => b.currency)).size > 1;
   const list = rows.map((b, i) => {
-    const text = b.amount > 0 ? fill(t('shared.owesYou'), { amount: formatMoney(b.amount, group.currency) })
-      : b.amount < 0 ? fill(t('shared.youOwe'), { amount: formatMoney(-b.amount, group.currency) })
+    const code = many || b.currency !== group.currency ? ` ${b.currency}` : '';
+    const amount = formatMoney(Math.abs(b.amount), b.currency) + code;
+    const text = b.amount > 0 ? fill(t('shared.owesYou'), { amount })
+      : b.amount < 0 ? fill(t('shared.youOwe'), { amount })
       : t('shared.settledUp');
     const color = b.amount > 0 ? 'var(--positive-text)' : b.amount < 0 ? 'var(--danger-text)' : 'var(--text-faint)';
     const name = memberName(group, b.memberId);
     return (
-      <div key={b.memberId} data-testid="shared-balance-row" style={{ display: 'flex', alignItems: 'center', gap: desk ? 10 : 12, padding: desk ? '8px 0' : '12px 14px', borderTop: !desk && i ? '1px solid var(--line)' : 'none' }}>
+      <div key={`${b.memberId}:${b.currency}`} data-testid="shared-balance-row" style={{ display: 'flex', alignItems: 'center', gap: desk ? 10 : 12, padding: desk ? '8px 0' : '12px 14px', borderTop: !desk && i ? '1px solid var(--line)' : 'none' }}>
         <Avatar name={name} color={memberColor(group, b.memberId)} size={desk ? 32 : 36} />
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: desk ? 14 : 15, fontWeight: 600 }}>{name}</span>
@@ -280,7 +287,7 @@ export function Balances({ group, onSettle, size = 'phone' }: {
         {b.amount !== 0 && (
           <button
             type="button"
-            onClick={() => onSettle(b.memberId)}
+            onClick={() => onSettle(b.memberId, b.currency)}
             aria-label={`${t('shared.settle')} · ${name}`}
             style={{ minHeight: desk ? 32 : 34, padding: '0 14px', borderRadius: 17, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
           >

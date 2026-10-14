@@ -8,6 +8,12 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.27.0] — 2026-10-14
+
+### Changed
+- Shared accounts: an expense stays in the currency it was entered in, and so do its shares (20 USD split in two is 10 USD each). Only each member's own Movimientos convert it to their main currency, labelled "(equivale a 10 USD)". Older expenses keep the account's currency.
+- Shared balances are per currency ("te debe 10 USD y 50.000 COP"); Saldar settles one currency at a time, and leaving needs every currency at zero. Migration 0029.
+
 ## [1.26.0] — 2026-10-14
 
 ### Added

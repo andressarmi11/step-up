@@ -6,7 +6,7 @@ import { isSupabaseConfigured } from '@/data/supabase/client';
 import { SharedError, type SharedErrorCode } from '@/data/supabase/shared';
 import { EMPTY_SNAPSHOT, refreshShared } from '@/data/sync/shared';
 import { requestSyncSoon } from '@/data/sync/useCloudSync';
-import { totals } from '@/domain/shared/balance';
+import { groupCurrencies, totals } from '@/domain/shared/balance';
 import type { SharedGroup, SharedSnapshot } from '@/domain/shared/types';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { showToast } from '@/components/ui/Toast';
@@ -63,7 +63,7 @@ function useRates(main: string, needed: boolean): RateTable | null {
 export function useSharedTotals(groups: SharedGroup[]): { owed: number; owe: number } {
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
   const main = settings.currency;
-  const rates = useRates(main, groups.some((g) => g.currency !== main));
+  const rates = useRates(main, groups.some((g) => groupCurrencies(g).some((c) => c !== main)));
   return useMemo(
     () => totals(groups, (amount, currency) => (currency === main ? amount : Math.round(amount * (rates?.perUnit[currency] ?? 1)))),
     [groups, main, rates],
