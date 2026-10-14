@@ -3,7 +3,7 @@ import { IconBolt, IconCheck } from '@tabler/icons-react';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import type { Category, PaymentMethod, Transaction } from '@/domain/types';
-import { formatMoney } from '@/domain/money/format';
+import { formatMoney, formatMoneyCents } from '@/domain/money/format';
 import { shortDay } from '@/lib/formatShortDate';
 import { fill } from '@/lib/dateLabels';
 import { formatRate } from '@/lib/currencies';
@@ -172,7 +172,7 @@ export function TransactionRow({
             <span className="figures" style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-faint)', marginTop: 1 }}>
               {/* From a shared account: what it was there, "(equivale a 10 USD)". */}
               {fill(t(tx.sharedGroupId ? 'shared.equivalent' : 'form.originalNote'), {
-                original: formatMoney(tx.originalAmount, tx.currency),
+                original: formatMoneyCents(tx.originalAmount, tx.currency),
                 currency: tx.currency,
                 rate: formatRate(tx.fxRate),
               })}
@@ -294,7 +294,7 @@ export function TransactionTableRow({
           <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {category?.name ?? t('analytics.noCategory')}
             {tx.currency && tx.originalAmount != null && tx.fxRate != null
-              ? ` · ${fill(t('form.originalNote'), { original: formatMoney(tx.originalAmount, tx.currency), currency: tx.currency, rate: formatRate(tx.fxRate) })}`
+              ? ` · ${fill(t('form.originalNote'), { original: formatMoneyCents(tx.originalAmount, tx.currency), currency: tx.currency, rate: formatRate(tx.fxRate) })}`
               : ''}
           </span>
         </span>

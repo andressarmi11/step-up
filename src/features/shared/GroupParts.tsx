@@ -6,6 +6,7 @@
 import { useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { formatMoney } from '@/domain/money/format';
+import { sharedMoney } from '@/domain/shared/money';
 import { canLeave, myBalances, timeline } from '@/domain/shared/balance';
 import type { SharedExpense, SharedGroup } from '@/domain/shared/types';
 import { deleteExpense, leaveGroup, stopRecurring } from '@/data/supabase/shared';
@@ -70,10 +71,10 @@ function effectOf(group: SharedGroup, e: SharedExpense, t: T): { text: string; c
   const mine = e.splits.find((s) => s.memberId === group.meId)?.amount ?? 0;
   if (e.paidBy === group.meId) {
     const lent = e.amount - mine;
-    return { text: lent ? fill(t('shared.youLent'), { amount: formatMoney(lent, e.currency) }) : t('shared.justYou'), color: 'var(--positive-text)' };
+    return { text: lent ? fill(t('shared.youLent'), { amount: sharedMoney(lent, e.currency) }) : t('shared.justYou'), color: 'var(--positive-text)' };
   }
   return mine
-    ? { text: fill(t('shared.yourShare'), { amount: formatMoney(mine, e.currency) }), color: 'var(--danger-text)' }
+    ? { text: fill(t('shared.yourShare'), { amount: sharedMoney(mine, e.currency) }), color: 'var(--danger-text)' }
     : { text: t('shared.notInvolved'), color: 'var(--text-faint)' };
 }
 
@@ -121,13 +122,13 @@ function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense;
           <Avatar name={memberName(group, s.memberId)} color={memberColor(group, s.memberId)} size={22} />
           <span style={{ flex: desk ? undefined : 1, fontSize: 13 }}>{nameIn(group, s.memberId, t)}</span>
           <span className="figures" style={{ fontSize: 13, fontWeight: 700 }}>
-            {formatMoney(s.amount, e.currency)}{e.splitMode === 'pct' && s.pct != null ? ` · ${s.pct}%` : ''}
+            {sharedMoney(s.amount, e.currency)}{e.splitMode === 'pct' && s.pct != null ? ` · ${s.pct}%` : ''}
           </span>
         </div>
       ))}
       {e.original && (
         <div className="figures" style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: desk ? 0 : 4, width: desk ? '100%' : undefined }}>
-          {fill(t('shared.convertedFrom'), { original: originalText(e.original), amount: formatMoney(e.amount, e.currency) })}
+          {fill(t('shared.convertedFrom'), { original: originalText(e.original), amount: sharedMoney(e.amount, e.currency) })}
         </div>
       )}
       {rule && (
@@ -190,7 +191,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
                 <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{method}</span>
               </span>
               <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{dateLabel(s.date, t)}</span>
-              <span className="figures" style={{ textAlign: 'right', fontSize: 15, fontWeight: 700 }}>{formatMoney(s.amount, s.currency)}</span>
+              <span className="figures" style={{ textAlign: 'right', fontSize: 15, fontWeight: 700 }}>{sharedMoney(s.amount, s.currency)}</span>
               <span style={{ textAlign: 'right', fontSize: 13, fontWeight: 600, color: 'var(--text-faint)' }}>{t('shared.payment')}</span>
             </div>
           ) : (
@@ -201,7 +202,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
                 <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>{method} · {dateLabel(s.date, t)}</span>
               </span>
               <span style={{ textAlign: 'right', flex: 'none' }}>
-                <span className="figures" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{formatMoney(s.amount, s.currency)}</span>
+                <span className="figures" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{sharedMoney(s.amount, s.currency)}</span>
                 <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-faint)' }}>{t('shared.payment')}</span>
               </span>
             </div>
@@ -229,7 +230,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
                   <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{payer} · {modeWord(e, t)}{extras(group, e, t)}</span>
                 </span>
                 <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{dateLabel(e.date, t)}</span>
-                <span className="figures" style={{ textAlign: 'right', fontSize: 15, fontWeight: 700 }}>{formatMoney(e.amount, e.currency)}</span>
+                <span className="figures" style={{ textAlign: 'right', fontSize: 15, fontWeight: 700 }}>{sharedMoney(e.amount, e.currency)}</span>
                 <span className="figures" style={{ textAlign: 'right', fontSize: 13, fontWeight: 600, color: eff.color }}>{eff.text}</span>
               </button>
             ) : (
@@ -245,7 +246,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
                   <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>{payer} · {dateLabel(e.date, t)}{extras(group, e, t)}</span>
                 </span>
                 <span style={{ textAlign: 'right', flex: 'none' }}>
-                  <span className="figures" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{formatMoney(e.amount, e.currency)}</span>
+                  <span className="figures" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{sharedMoney(e.amount, e.currency)}</span>
                   <span className="figures" style={{ display: 'block', fontSize: 12, fontWeight: 600, color: eff.color }}>{eff.text}</span>
                 </span>
               </button>
@@ -271,7 +272,7 @@ export function Balances({ group, onSettle, size = 'phone' }: {
   const many = new Set(rows.map((b) => b.currency)).size > 1;
   const list = rows.map((b, i) => {
     const code = many || b.currency !== group.currency ? ` ${b.currency}` : '';
-    const amount = formatMoney(Math.abs(b.amount), b.currency) + code;
+    const amount = sharedMoney(Math.abs(b.amount), b.currency) + code;
     const text = b.amount > 0 ? fill(t('shared.owesYou'), { amount })
       : b.amount < 0 ? fill(t('shared.youOwe'), { amount })
       : t('shared.settledUp');

@@ -15,14 +15,15 @@ import { cleanPayInfo, type PayAccountType } from '@/domain/shared/types';
  * only some of them is treated as main currency rather than half-converted.
  */
 interface ForeignAmountRow {
-  currency?: string | null; original_amount?: number | null; fx_rate?: number | string | null;
+  currency?: string | null; original_amount?: number | string | null; fx_rate?: number | string | null;
 }
 function foreignFromRow(row: ForeignAmountRow): ForeignAmount {
   if (!row.currency || row.original_amount == null || row.fx_rate == null) return {};
   // numeric comes back from PostgREST as a string when it has many digits.
   const fxRate = Number(row.fx_rate);
   if (!Number.isFinite(fxRate) || fxRate <= 0) return {};
-  return { currency: row.currency, originalAmount: row.original_amount, fxRate };
+  // numeric(20,2) since 0030 (shared shares in cents), which can also come back as a string.
+  return { currency: row.currency, originalAmount: Number(row.original_amount), fxRate };
 }
 function foreignToRow(f: ForeignAmount): { currency: string | null; original_amount: number | null; fx_rate: number | null } {
   const complete = f.currency && f.originalAmount != null && f.fxRate != null;
@@ -159,7 +160,7 @@ export interface TransactionRow {
   installment_group_id: string | null; installment_number: number | null;
   installment_count: number | null; purchase_date: string | null;
   /** Migration 0013. */
-  currency?: string | null; original_amount?: number | null; fx_rate?: number | string | null;
+  currency?: string | null; original_amount?: number | string | null; fx_rate?: number | string | null;
   /** Migration 0014. */
   reminder?: unknown; time?: string | null;
   /** Migration 0018. Only sent when set, so rows typed in the app upload before it runs. */
@@ -233,7 +234,7 @@ export interface RecurringRuleRow {
   day_of_month: number | null; day_of_week: number | null; start_date: string; end_date: string | null; is_active: boolean; updated_at: string;
   interval_every: number | null; interval_unit: string | null; months: number[] | null;
   /** Migration 0013. */
-  currency?: string | null; original_amount?: number | null; fx_rate?: number | string | null;
+  currency?: string | null; original_amount?: number | string | null; fx_rate?: number | string | null;
 }
 export function recurringRuleFromRow(row: RecurringRuleRow): RecurringRule {
   return {

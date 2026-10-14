@@ -21,12 +21,15 @@ export function initPct(ids: string[]): Record<string, number> {
   return out;
 }
 
-/** Round thousands each (the stepper moves by 10.000), the rest on the last one. */
-export function initExact(amount: number, ids: string[]): Record<string, number> {
+/**
+ * Round amounts each (thousands of pesos, or whole dollars when the amount
+ * is in cents: `round` = 100), the rest on the last one.
+ */
+export function initExact(amount: number, ids: string[], round = 1000): Record<string, number> {
   const out: Record<string, number> = {};
   const n = ids.length;
   if (n === 0) return out;
-  const base = Math.floor(amount / n / 1000) * 1000;
+  const base = Math.floor(amount / n / round) * round;
   for (const id of ids) out[id] = base;
   out[ids[n - 1]!] = amount - base * (n - 1);
   return out;

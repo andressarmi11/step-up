@@ -376,13 +376,13 @@ test('phone: an expense in dollars, in my own category, every month', async ({ p
   await expect(page.getByTestId('split-status')).toHaveText(/\$\s?10 por persona$/);
   await page.getByRole('button', { name: 'Guardar gasto' }).click();
 
-  // It stays in dollars in the account (10 each), with my category and the rule.
+  // It stays in dollars in the account, in cents (10 each), with my category and the rule.
   await expect(page).toHaveURL(/\/compartidas\/g-1$/);
   const e = shared.groups[0]!.expenses[0]!;
   expect(e).toMatchObject({
-    amount: 20, currency: 'USD', category_key: 'otros', category_name: 'Streaming', original_currency: null,
+    amount: 2_000, currency: 'USD', category_key: 'otros', category_name: 'Streaming', original_currency: null,
   });
-  expect(e.splits.map((x) => x.amount)).toEqual([10, 10]);
+  expect(e.splits.map((x) => x.amount)).toEqual([1_000, 1_000]);
   expect(shared.groups[0]!.recurring.map((r) => r.frequency)).toEqual(['monthly']);
   await expect(page.getByTestId('shared-hero')).toContainText(/\$\s?10 USD/);
 
@@ -406,7 +406,7 @@ test('phone: an expense in dollars, in my own category, every month', async ({ p
   await expect(page).toHaveURL(/saldar\/.+\?moneda=USD$/);
   await page.getByRole('button', { name: 'Registrar pago' }).click();
   await expect(row).toContainText('A paz y salvo');
-  expect(shared.groups[0]!.settlements[0]).toMatchObject({ amount: 10, currency: 'USD' });
+  expect(shared.groups[0]!.settlements[0]).toMatchObject({ amount: 1_000, currency: 'USD' });
 });
 
 test('an expense with someone who left stays in the history: no delete', async ({ page, context }) => {

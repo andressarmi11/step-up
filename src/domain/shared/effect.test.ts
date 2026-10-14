@@ -164,11 +164,18 @@ describe('what a shared account writes into my transactions', () => {
   });
 
   it('converts to my main currency with the rate of the day, and keeps it fixed afterwards', () => {
-    const usd = group({ currency: 'USD', expenses: [expense('x', 'sofia', 100, { me: 40, sofia: 60 }, '2026-09-01', { currency: 'USD' })], settlements: [] });
+    // In cents in the account: 100 USD, 40 of them mine.
+    const usd = group({ currency: 'USD', expenses: [expense('x', 'sofia', 10_000, { me: 4_000, sofia: 6_000 }, '2026-09-01', { currency: 'USD' })], settlements: [] });
     expect(reconcileShared([usd], [], new Set(), ctx()).put).toEqual([]); // no rate yet: next sync
     const first = reconcileShared([usd], [], new Set(), ctx({ rate: () => 4000 })).put[0]!;
     expect(first).toMatchObject({ amount: 160_000, currency: 'USD', originalAmount: 40, fxRate: 4000 });
     expect(reconcileShared([usd], [first], new Set(), ctx({ rate: () => 4100 })).put).toEqual([]);
+  });
+
+  it('keeps the cents of a share in another currency', () => {
+    const usd = group({ currency: 'USD', expenses: [expense('x', 'sofia', 2_000, { me: 667, sofia: 667, mateo: 666 }, '2026-09-01', { currency: 'USD' })], settlements: [] });
+    const mine = reconcileShared([usd], [], new Set(), ctx({ rate: () => 4000 })).put[0]!;
+    expect(mine).toMatchObject({ amount: 26_680, currency: 'USD', originalAmount: 6.67 });
   });
 
   it('ids are per member, so two people never collide', () => {

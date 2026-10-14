@@ -8,6 +8,15 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.28.0] — 2026-10-14
+
+### Added
+- Shared accounts in dollars, euros and similar currencies count cents: 20 USD split equally in three is 6,67 / 6,67 / 6,66, and amounts can be typed with decimals ("20,50"). Pesos stay whole.
+- Each member's Movimientos keep those cents in the label: "(equivale a $6.67 USD)". Migration 0030.
+
+### Fixed
+- Exact split in dollars or euros starts at whole dollars and moves by one, not by 10.000; Saldar steps follow the currency too.
+
 ## [1.27.2] — 2026-10-14
 
 ### Fixed

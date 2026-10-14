@@ -28,6 +28,7 @@
  */
 import type { Transaction } from '../types';
 import { coveredDebts, receivables, type Receivable } from './balance';
+import { toUnits } from './money';
 import type { SharedGroup } from './types';
 
 export interface EffectContext {
@@ -50,7 +51,7 @@ export interface EffectContext {
     offsetConcept: (name: string, concept: string) => string;
     offsetNote: (groupName: string) => string;
   };
-  /** Formats an amount in the group's currency (for the notes). */
+  /** Formats a shared amount (smallest units, shared/money.ts) in its currency, for the notes. */
   money: (amount: number, currency: string) => string;
   now: string;
 }
@@ -177,15 +178,18 @@ export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | '
 /** The amount in the main currency. A rate already saved on the row is kept: amounts never move afterwards. */
 function money(d: Draft, existing: Transaction | undefined, ctx: EffectContext):
   Pick<Transaction, 'amount' | 'currency' | 'originalAmount' | 'fxRate'> | null {
+  // The account counts in cents for dollars and the like (shared/money.ts);
+  // my own transactions count in whole units of my main currency.
+  const units = toUnits(d.original, d.currency);
   if (d.currency === ctx.mainCurrency) {
-    return { amount: d.original, currency: undefined, originalAmount: undefined, fxRate: undefined };
+    return { amount: Math.round(units), currency: undefined, originalAmount: undefined, fxRate: undefined };
   }
-  if (existing && existing.currency === d.currency && existing.originalAmount === d.original && existing.fxRate) {
+  if (existing && existing.currency === d.currency && existing.originalAmount === units && existing.fxRate) {
     return { amount: existing.amount, currency: existing.currency, originalAmount: existing.originalAmount, fxRate: existing.fxRate };
   }
   const rate = ctx.rate(d.currency);
   if (!rate) return null;
-  return { amount: Math.round(d.original * rate), currency: d.currency, originalAmount: d.original, fxRate: rate };
+  return { amount: Math.round(units * rate), currency: d.currency, originalAmount: units, fxRate: rate };
 }
 
 const COMPARED: Array<keyof Transaction> = [

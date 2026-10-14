@@ -19,6 +19,11 @@ describe('equal split', () => {
     expect(splitEqual(20, ['a', 'b', 'c'], 'c')).toEqual({ a: 7, b: 6, c: 7 });
   });
 
+  it('in cents, 20 USD in three is 6,67 / 6,67 / 6,66', () => {
+    expect(splitEqual(2_000, ['me', 'santi', 'emma'], 'me')).toEqual({ me: 667, santi: 667, emma: 666 });
+    expect(splitPct(2_000, ['a', 'b', 'c'], { a: 34, b: 33, c: 33 })).toEqual({ a: 680, b: 660, c: 660 });
+  });
+
   it('handles nobody', () => {
     expect(splitEqual(100, [], 'a')).toEqual({});
   });
@@ -48,6 +53,8 @@ describe('initial values', () => {
   });
   it('exact amounts start in round thousands, the rest on the last', () => {
     expect(initExact(100_000, ['a', 'b', 'c'])).toEqual({ a: 33_000, b: 33_000, c: 34_000 });
+    // 20 USD in cents: whole dollars each, the cents on the last.
+    expect(initExact(2_000, ['a', 'b', 'c'], 100)).toEqual({ a: 600, b: 600, c: 800 });
   });
   it('computeShares dispatches by mode', () => {
     expect(computeShares('exact', 10, ['a', 'b'], { payer: 'a', pct: {}, exact: { a: 7, b: 3 } })).toEqual({ a: 7, b: 3 });
