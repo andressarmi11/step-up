@@ -1,7 +1,7 @@
 /**
  * How a shared expense is divided (COMPARTIDAS.md §5 and "Saldos"):
- *  - equal: whole pesos each, the leftover pesos go to whoever paid (or to
- *    the first person if the payer isn't in the split);
+ *  - equal: whole units each, the leftover spread one unit per person,
+ *    whoever paid first (then the others in order);
  *  - pct: each percentage rounded to the peso, the leftover to the first;
  *  - exact: what was typed, as-is.
  * The order of `ids` is the order of the members on screen.
@@ -38,7 +38,11 @@ export function splitEqual(amount: number, ids: string[], payer: string): Record
   if (n === 0) return out;
   const base = Math.floor(amount / n);
   for (const id of ids) out[id] = base;
-  bump(out, ids.includes(payer) ? payer : ids[0]!, amount - base * n);
+  // The leftover is less than one unit per person: one each, payer first,
+  // so nobody pays more than one unit over the rest (20 USD in three is
+  // 7/7/6, not 8/6/6).
+  const order = ids.includes(payer) ? [payer, ...ids.filter((id) => id !== payer)] : ids;
+  for (let i = 0; i < amount - base * n; i++) bump(out, order[i]!, 1);
   return out;
 }
 

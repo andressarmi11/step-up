@@ -72,7 +72,7 @@
 - Positivo: X te debe. Negativo: le debes a X.
 - Por moneda: cada moneda es un saldo aparte ("Yair te debe 10 USD y 50.000 COP"), se salda por separado (`shared_settle` con `p_currency`) y para salir de la cuenta todas deben estar en cero. Inicio las suma convertidas a tu moneda principal.
 - Neto de la cuenta = Σ saldos. Totales de Inicio = suma de los positivos y suma de los negativos por separado (no se netean entre cuentas).
-- El reparto por porcentaje redondea al peso y pone el residuo en el primero. En partes iguales, el residuo va a quien pagó.
+- El reparto por porcentaje redondea al peso y pone el residuo en el primero. En partes iguales, el residuo se reparte de a una unidad, empezando por quien pagó (20 USD entre 3 = 7/7/6).
 
 ## Datos (Supabase + Dexie)
 
