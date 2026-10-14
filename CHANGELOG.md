@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.25.0] — 2026-10-14
+
+### Changed
+
+- Análisis: tapping a budget column opens the same sheet as Gastos por
+  categoría, with the movements that column adds up and its spent of
+  limit (%) on top, so it matches in Quincena, Mes, Trimestre and Año.
+  It no longer jumps to Ajustes › Presupuestos; "Editar presupuestos"
+  under the chart still does.
+
 ## [1.24.0] — 2026-10-14
 
 ### Added

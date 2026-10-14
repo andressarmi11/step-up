@@ -113,6 +113,13 @@ test('desktop: the rows of prototype 4a, with the organise icon in the header', 
   // Over the limit it says by how much, not only in red.
   await expect(page.getByTestId('budget-over-by')).toHaveCount(1);
   await expect(columns.filter({ hasText: 'Alimentación' }).getByTestId('budget-over-by')).toHaveText('+100K de más');
+  // Tapping a column opens its movements (the Gastos por categoría sheet), not the editor.
+  await columns.filter({ hasText: 'Alimentación' }).click();
+  const detail = page.getByRole('dialog', { name: 'Alimentación' });
+  await expect(detail.getByTestId('budget-detail-line')).toContainText('Presupuesto:');
+  await expect(page).toHaveURL(/\/analisis/);
+  await detail.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(detail).toHaveCount(0);
 
   // Row 3: categories in 2 columns; fixed/variable and methods stacked to the right.
   const cats = page.getByTestId('category-columns');
