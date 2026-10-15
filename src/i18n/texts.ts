@@ -1711,6 +1711,12 @@ export const TEXTS = {
     'wizard.nameLabel': 'Nombre del gráfico',
     'wizard.namePlaceholder': 'Ej. Mis gastos diarios',
     'wizard.created': 'Gráfico creado',
+    'ai.createPlan': 'Crear este plan',
+    'ai.planCreated': 'Plan creado',
+    'ai.planCreatedText': 'Listo, creé tu plan: {amount} al mes, del {start} al {end}. Los topes ya están en tus presupuestos.',
+    'ai.planPerMonth': '{amount} al mes',
+    'ai.viewBudgets': 'Ver presupuestos',
+    'ai.bubble': 'Abrir Step up AI',
   },
 
   en: {
@@ -3391,6 +3397,12 @@ export const TEXTS = {
     'wizard.nameLabel': 'Chart name',
     'wizard.namePlaceholder': 'E.g. My daily spending',
     'wizard.created': 'Chart created',
+    'ai.createPlan': 'Create this plan',
+    'ai.planCreated': 'Plan created',
+    'ai.planCreatedText': 'Done, I created your plan: {amount} a month, from {start} to {end}. The limits are already in your budgets.',
+    'ai.planPerMonth': '{amount} a month',
+    'ai.viewBudgets': 'See budgets',
+    'ai.bubble': 'Open Step up AI',
   },
 } as const;
 

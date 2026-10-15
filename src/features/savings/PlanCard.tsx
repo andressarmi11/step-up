@@ -31,9 +31,12 @@ const greenCard: CSSProperties = {
 /** "Ayúdame a ahorrar" in Análisis: the way in, or the active plan read against the period on screen. */
 export function PlanCard({ range, from, to, desktop = false }: { range: Range; from: string; to: string; desktop?: boolean }) {
   const active = useActivePlan();
+  const aiOn = useAssistantEnabled();
   const today = todayISO();
-  if (active === undefined) return null;
-  if (!active) return <PlanEntry desktop={desktop} />;
+  if (active === undefined || aiOn === undefined) return null;
+  // On the phone a new plan starts in Step up AI's bubble (Índigo §6); the
+  // card stays when the assistant is off, so a plan can still be made.
+  if (!active) return desktop || !aiOn ? <PlanEntry desktop={desktop} /> : null;
   if (active.endDate < today) return <PlanEnded plan={active} desktop={desktop} />;
   return <ActivePlan plan={active} range={range} from={from} to={to} desktop={desktop} />;
 }

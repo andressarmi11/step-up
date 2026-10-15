@@ -14,6 +14,7 @@ import { useMatch, useNavigate } from 'react-router-dom';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { HelpMeSaveScreen } from '@/features/savings/HelpMeSaveScreen';
 import { PlanCard } from '@/features/savings/PlanCard';
+import { AssistantBubble } from '@/features/savings/assistant/AssistantBubble';
 import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { db } from '@/data/db';
@@ -542,6 +543,8 @@ export function AnalyticsScreen() {
       {detailSheet}
       {budgetSheet}
       {chartSheets}
+      {/* Step up AI floats over Análisis only, and hides under any sheet or screen. */}
+      <AssistantBubble hidden={planRoute || editing !== null || creating || detailCategoryId !== undefined || budgetDetailId !== null} />
     </Screen>
   );
 }

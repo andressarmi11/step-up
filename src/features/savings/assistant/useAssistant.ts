@@ -95,7 +95,13 @@ export function useAssistant(lockedNow?: readonly string[]) {
     await db.assistant.put({ id: 'chat', disabled: cur?.disabled, messages: [] });
   }, []);
 
-  return { messages, busy, send, clear, ctx, ready: ctx !== null, displayName: settings.displayName.trim(), catName };
+  /** A message from the assistant that no question asked for ("Plan creado"). */
+  const note = useCallback(async (m: Omit<AssistantMessage, 'id' | 'role'>) => {
+    const cur = await db.assistant.get('chat');
+    await db.assistant.put({ id: 'chat', disabled: cur?.disabled, messages: [...(cur?.messages ?? []), { id: `a${Date.now()}`, role: 'ai' as const, ...m }].slice(-KEEP) });
+  }, []);
+
+  return { messages, busy, send, clear, note, ctx, ready: ctx !== null, displayName: settings.displayName.trim(), catName };
 }
 
 const EMPTY_MESSAGES: AssistantMessage[] = [];

@@ -8,6 +8,17 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [2.0.0-beta.7] — 2026-10-15
+
+Índigo phase 6: Step up AI as a bubble.
+
+### Added
+- On the phone, a see-through ✦ bubble floats over Análisis, starting just above the +. Drag it anywhere with a finger or the mouse and it stays there on this device; a short tap opens Step up AI. It hides while a sheet or another screen is open, and it doesn't appear on other tabs.
+- In that chat, "Crear este plan" creates the plan and its budgets right there, and the chat answers with a "Plan creado" card that has "Ver presupuestos". "‹ Análisis" closes the chat.
+
+### Changed
+- On the phone, the "Ayúdame a ahorrar" entry card is gone when you have no plan: the bubble is the way in. The plan screen still opens from an active plan's card and from Presupuestos, to adjust a plan by hand, and the card comes back if Step up AI is turned off. Desktop is unchanged. There is still no AI model: the answers are rules run on the device.
+
 ## [2.0.0-beta.6] — 2026-10-15
 
 Índigo phase 5: Análisis on the phone.

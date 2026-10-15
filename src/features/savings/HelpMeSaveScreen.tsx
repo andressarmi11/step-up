@@ -988,7 +988,7 @@ export function DeleteConfirm({ onCancel, onConfirm }: { onCancel: () => void; o
  * input sits right above it. iOS draws the keyboard and its ✓ bar see-through,
  * so a backdrop covers the whole screen and beyond, and nothing behind shows.
  */
-function ViewportOverlay({ label, children }: { label: string; children: ReactNode }) {
+export function ViewportOverlay({ label, children }: { label: string; children: ReactNode }) {
   const box = useVisualViewport();
   return (
     <>
