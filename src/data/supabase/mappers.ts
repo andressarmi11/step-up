@@ -58,6 +58,8 @@ export interface SettingsRow {
   pay_bank?: string | null; pay_account_type?: string | null; pay_account?: string | null;
   /** Migration 0031: what they had saved before Ahorro (Mis ahorros). */
   savings_opening?: number | string | null;
+  /** Migration 0031: Por revisar's discarded merchants. */
+  ignored_merchants?: string[] | null;
   updated_at: string;
 }
 export function settingsFromRow(row: SettingsRow): Settings {
@@ -81,6 +83,7 @@ export function settingsFromRow(row: SettingsRow): Settings {
       ? { payInfo: cleanPayInfo({ bank: row.pay_bank ?? '', accountType: row.pay_account_type as PayAccountType, number: row.pay_account ?? '' }) }
       : {}),
     ...(row.savings_opening != null ? { savingsOpening: Number(row.savings_opening) } : {}),
+    ...(row.ignored_merchants?.length ? { ignoredMerchants: [...row.ignored_merchants] } : {}),
     updatedAt: row.updated_at,
   };
 }
@@ -104,6 +107,7 @@ export function settingsToRow(userId: string, s: Settings): SettingsRow {
     } : {}),
     // Only once set, for the same reason as payInfo (migration 0031).
     ...(s.savingsOpening !== undefined ? { savings_opening: s.savingsOpening } : {}),
+    ...(s.ignoredMerchants !== undefined ? { ignored_merchants: [...s.ignoredMerchants] } : {}),
     // Explicit: if it's not sent, Postgres's now() default overwrites the
     // date and the remote row always looks newer than the local one.
     updated_at: s.updatedAt || new Date().toISOString(),

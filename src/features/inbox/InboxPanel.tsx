@@ -159,7 +159,7 @@ export function InboxPanel({ review }: { review: InboxReview }) {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: 8 }}>
                 <button
                   type="button"
-                  onClick={review.discard}
+                  onClick={() => review.discard()}
                   disabled={review.busy}
                   aria-keyshortcuts="Backspace"
                   style={{
@@ -174,7 +174,7 @@ export function InboxPanel({ review }: { review: InboxReview }) {
                 <button
                   ref={acceptRef}
                   type="button"
-                  onClick={review.accept}
+                  onClick={() => review.accept()}
                   disabled={!review.canAccept}
                   aria-keyshortcuts="Enter"
                   style={{

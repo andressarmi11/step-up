@@ -16,3 +16,10 @@ alter table public.settings
 alter table public.settings drop constraint if exists settings_savings_opening_check;
 alter table public.settings add constraint settings_savings_opening_check
   check (savings_opening is null or savings_opening between 0 and 1000000000000000);
+
+-- Por revisar (Índigo §2.1): comercios descartados, para no volver a preguntar.
+alter table public.settings
+  add column if not exists ignored_merchants text[];
+alter table public.settings drop constraint if exists settings_ignored_merchants_check;
+alter table public.settings add constraint settings_ignored_merchants_check
+  check (ignored_merchants is null or cardinality(ignored_merchants) <= 500);

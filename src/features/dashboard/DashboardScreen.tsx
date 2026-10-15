@@ -1,5 +1,5 @@
 import { useLanguage } from '@/i18n/language';
-import { monthFromLabel, payPeriodLabel } from '@/i18n/periodLabels';
+import { periodLabel } from './periodName';
 import { fill } from '@/lib/dateLabels';
 import { Logo } from '@/components/ui/Logo';
 import { BigAmount } from '@/components/ui/BigAmount';
@@ -642,20 +642,4 @@ function FlowCell({ label, value, tone, onClick, inset = false }: {
       <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 20, flex: 'none' }}>›</span>
     </button>
   );
-}
-
-/**
- * What a period is called in the hero's context line. With two or more pay days it's the
- * word the person already uses; with just one, calling it a "pay period"
- * would be a lie, so it names the month instead — or when it starts from,
- * if their month isn't the calendar one.
- */
-function periodLabel(payDays: number[], index: number, month: number): string {
-  if (payDays.length > 1) return `${payPeriodLabel()} ${payDays[index]}`;
-  const day = payDays[0] ?? 1;
-  if (day === 1) {
-    const n = monthName(month);
-    return n.charAt(0).toUpperCase() + n.slice(1);
-  }
-  return `${monthFromLabel()} ${day}`;
 }

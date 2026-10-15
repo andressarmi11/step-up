@@ -8,6 +8,14 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [2.0.0-beta.3] — 2026-10-15
+
+Índigo: new data for Inicio (Saldo a favor, Por revisar) and phase 3.
+
+### Added
+- Saldo a favor: when a pay period closes with money left, that money passes to the running one as income ("Saldo a favor · De la Quincena del 25", or "De Septiembre" when paid monthly). The closed period drops by the same amount, so the month counts it once. Only when something is left; no debt is carried. It can be edited or deleted like any income and, once deleted, doesn't come back. Análisis leaves it out.
+- Por revisar remembers the merchants you discard and discards what comes from them later without asking; "Deshacer" forgets it again. Migration 0031 (`ignored_merchants`).
+
 ## [2.0.0-beta.2] — 2026-10-15
 
 Índigo phase 2: the + and "Nuevo movimiento".

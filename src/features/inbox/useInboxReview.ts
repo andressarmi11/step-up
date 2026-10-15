@@ -4,6 +4,7 @@ import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { closeEntry, reopenEntry } from '@/data/supabase/inbox';
 import { interpretText } from '@/domain/nlp/interpret';
+import { normalize } from '@/domain/inference/conceptInference';
 import { formatMoney } from '@/domain/money/format';
 import { CURRENCIES } from '@/lib/currencies';
 import { useFxRate } from '@/lib/fxRates';
@@ -70,6 +71,27 @@ export function useInboxReview() {
         conceptIndex, categoryIds, methodRows: methods, defaultMethodId: settings.defaultPaymentMethodId ?? null,
       }), edits[e.id] ?? {}, { today, mainCurrency: main, knownCurrencies: known }));
   }, [enabled, pending, resolved, edits, cats, methods, conceptIndex, settings.defaultPaymentMethodId, today, main]);
+
+  // Por revisar (Índigo §2.1): what comes from a merchant the person
+  // discarded before is discarded without asking.
+  const ignored = settings.ignoredMerchants;
+  useEffect(() => {
+    if (!ignored?.length) return;
+    const skip = items.filter((d) => ignored.includes(merchantOf(d)));
+    if (skip.length === 0) return;
+    setResolved((s) => new Set([...s, ...skip.map((d) => d.entry.id)]));
+    void Promise.all(skip.map((d) => closeEntry(d.entry.id, 'discarded'))).catch(() => {});
+  }, [items, ignored]);
+
+  async function rememberMerchant(d: Draft, remember: boolean) {
+    const key = merchantOf(d);
+    if (!key) return;
+    const current = await localRepository.getSettings();
+    const list = current.ignoredMerchants ?? [];
+    const next = remember ? [...new Set([...list, key])].slice(-500) : list.filter((m) => m !== key);
+    if (next.length === list.length && next.every((m, i) => m === list[i])) return;
+    await localRepository.saveSettings({ ...current, ignoredMerchants: next, updatedAt: nowISO() });
+  }
 
   const idx = Math.max(0, items.findIndex((d) => d.entry.id === currentId));
   const current = items[idx] ?? null;
@@ -163,9 +185,11 @@ export function useInboxReview() {
   const foreignReady = !current || current.currency === main || fx.status === 'ready';
   const canAccept = Boolean(current?.complete) && foreignReady && !busy;
 
-  const accept = () => {
-    const d = current;
-    if (!d || !canAccept) return;
+  /** Por revisar's list can take a complete one in the main currency directly. */
+  const canAcceptItem = (d: Draft) => d.complete && d.currency === main && !busy;
+  const accept = (target?: Draft) => {
+    const d = target ?? current;
+    if (!d || !(target ? canAcceptItem(target) : canAccept)) return;
     void run(async () => {
       const txId = await record(d);
       if (!txId) return;
@@ -180,17 +204,18 @@ export function useInboxReview() {
     });
   };
 
-  const discard = () => {
-    const d = current;
+  const discard = (target?: Draft) => {
+    const d = target ?? current;
     if (!d || busy) return;
     void run(async () => {
       await closeEntry(d.entry.id, 'discarded');
+      await rememberMerchant(d, true);
       haptic('light');
       advanceFrom(d.entry.id);
       markResolved([d.entry.id], 'discarded');
       flash({
         message: fill(t('inbox.toastDiscarded'), { what: what(d) }),
-        undo: () => restore([d.entry.id], []),
+        undo: async () => { await rememberMerchant(d, false); await restore([d.entry.id], []); },
       });
     });
   };
@@ -219,9 +244,10 @@ export function useInboxReview() {
     });
   };
 
-  const patch = (change: Edits) => {
-    if (!current) return;
-    const id = current.entry.id;
+  const patch = (change: Edits, target?: Draft) => {
+    const d = target ?? current;
+    if (!d) return;
+    const id = d.entry.id;
     setEdits((all) => ({ ...all, [id]: { ...all[id], ...change } }));
   };
 
@@ -240,8 +266,13 @@ export function useInboxReview() {
     bulkCount: complete.length, busy, canAccept, fx, toast, fresh,
     mainCurrency: main, quickCurrencies: settings.quickCurrencies, payDays: settings.payDays,
     categories: cats, methods, today,
-    openAt, close, move, goTo, patch, accept, discard, acceptAll, undo,
+    openAt, close, move, goTo, patch, accept, canAcceptItem, discard, acceptAll, undo,
   };
 }
 
 export type InboxReview = ReturnType<typeof useInboxReview>;
+
+/** Who a draft comes from, as Por revisar remembers it: its concept, normalized. */
+export function merchantOf(d: Pick<Draft, 'concept'>): string {
+  return normalize(d.concept);
+}
