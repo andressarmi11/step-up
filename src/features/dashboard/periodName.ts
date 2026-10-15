@@ -1,5 +1,8 @@
 import { monthName } from '@/components/ui/MonthNav';
+import { normalizePayDays, rangeFromKey } from '@/domain/period/period';
+import { translate } from '@/i18n/language';
 import { monthFromLabel, payPeriodLabel } from '@/i18n/periodLabels';
+import { fill } from '@/lib/dateLabels';
 
 /**
  * What a period is called in the hero's context line. With two or more pay days it's the
@@ -15,4 +18,11 @@ export function periodLabel(payDays: number[], index: number, month: number): st
     return n.charAt(0).toUpperCase() + n.slice(1);
   }
   return `${monthFromLabel()} ${day}`;
+}
+
+/** "De la Quincena del 25" / "De Septiembre": where a Saldo a favor came from. */
+export function carryNote(fromKey: string, payDays: number[]): string {
+  const days = normalizePayDays(payDays);
+  const name = periodLabel(days, rangeFromKey(fromKey, days).index - 1, Number(fromKey.slice(5, 7)));
+  return fill(translate(days.length > 1 ? 'home.carryNoteFortnight' : 'home.carryNoteMonth'), { period: name });
 }

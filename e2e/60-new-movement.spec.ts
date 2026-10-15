@@ -53,6 +53,15 @@ test('Ahorro: set aside adds to what you had, and you cannot take out more than 
   await expect(sheet.getByTestId('savings-preview')).toContainText('$ 42.000.000');
   await sheet.getByRole('button', { name: 'Sacar $ 1.000.000' }).click();
   await expect(sheet).toBeHidden();
+
+  // Inicio: Mis ahorros shows the total, and tapping it opens Ahorro.
+  await page.goto('');
+  const card = page.getByTestId('home-savings');
+  await expect(card).toContainText('$ 42.000.000');
+  await expect(card).toContainText('+ $ 2.000.000 este mes');
+  await expect(page.getByTestId('home-carry')).toContainText('Saldo a favor');
+  await card.click();
+  await expect(page.getByRole('dialog', { name: 'Nuevo ahorro' })).toBeVisible();
 });
 
 test('a monthly expense from the same sheet becomes a recurring rule', async ({ page }) => {

@@ -39,11 +39,14 @@ test('phone: the inbox card and the review sheet in English', async ({ browser }
   await switchLanguage(page, 'English');
   await page.goto('');
 
+  const strip = page.getByTestId('arrived-strip');
+  await expect(strip).toContainText('2 transactions arrived on their own');
+  await strip.click();
   const card = page.getByRole('region', { name: 'To review' });
-  await expect(card).toContainText('2 to review');
-  expect(spanishIn(await card.innerText())).toEqual([]);
+  await expect(card.getByTestId('review-row')).toHaveCount(2);
+  expect(spanishIn(await page.locator('main').innerText())).toEqual([]);
 
-  await page.getByRole('button', { name: 'Open items to review: 2' }).click();
+  await card.getByTestId('review-row').first().getByRole('button').first().click();
   const sheet = page.getByRole('dialog', { name: 'To review' });
   await expect(sheet).toContainText('1 of 2');
   await sheet.getByRole('button', { name: /See original message/ }).click();
