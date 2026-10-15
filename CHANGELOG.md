@@ -8,6 +8,22 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [2.0.0-beta.6] — 2026-10-15
+
+Índigo phase 5: Análisis on the phone.
+
+### Added
+- Drawn charts with a pencil: Ingresos vs. gastos (shown by default) plus Tendencia del gasto, Gasto por día and Ahorro acumulado (hidden until added from the Galería). Each one shows the value on each bar or at the end of the line, the average of each series and the highest, and a reading line like "Gastos en Septiembre: 7,5M, 3 % más que en Agosto". Tapping or hovering a column or point spells it out below, including "Sobra" when both income and expenses are shown.
+- Editing a chart (the pencil) opens a sheet with a live preview: Barras | Línea | Combinado, Qué mostrar (Ingresos, Gastos, Ahorro, Balance; at least one), Agrupar por Día | Semana | Mes, and Periodo (14 days, 8 weeks, 6 or 12 months). The charts that come with the app can be restored to the original; your own can be deleted.
+- "+ Crear gráfico propio": three steps (Datos, Cómo, Nombre) under a fixed preview. The new chart goes in second place.
+- Organizar gráficos has Lista, Compacta and Galería views. In Lista and Compacta you drag by the handle or use ↑ ↓, and the eye shows or hides a chart. In Galería you tap a thumbnail to add or remove it.
+
+### Changed
+- Ahorro counts apart in Análisis, never as Gastos. The balance still subtracts what you set aside, and the card says "Ahorro $ X aparte, no cuenta como gasto."
+- The phone's balance card is left-aligned: "Balance de {Mes}" with its days, the balance at 26px, and an Ingresos bar and a Gastos bar.
+- The default order is Presupuestos, Gastos por categoría, Ingresos vs. gastos, Fijos vs. variables, Por método de pago. A saved order keeps its arrangement, and new charts are added at the end.
+- "Organizar gráficos" now sits under the period selector, on the right. Its count only includes charts you hid yourself.
+
 ## [2.0.0-beta.5] — 2026-10-15
 
 Índigo phase 4: shared accounts on the phone.

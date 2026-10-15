@@ -2,8 +2,9 @@ import { test, expect } from './fixtures';
 
 /**
  * Redesign §6/§9c: the balance is the hero, every card folds (and stays
- * folded), a category row opens its detail, "Ingresos vs. gastos" is gone,
- * and an empty budgets card offers "Definir".
+ * folded), a category row opens its detail, and an empty budgets card
+ * offers "Definir". "Ingresos vs. gastos" came back in Índigo (§5) as a
+ * drawn chart with a pencil (e2e 61).
  */
 test.beforeEach(async ({ page }) => {
   await page.goto('');
@@ -12,7 +13,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('analisis');
 });
 
-test('balance hero, no income-vs-expenses chart', async ({ page }) => {
+test('balance card, and income vs. expenses is a drawn chart', async ({ page }) => {
   const heading = page.getByRole('heading', { name: /^Balance de/ });
   await expect(heading).toBeVisible();
   // Income and expenses under the balance (prototype: two labelled amounts;
@@ -20,7 +21,9 @@ test('balance hero, no income-vs-expenses chart', async ({ page }) => {
   const hero = page.locator('section').filter({ has: heading });
   await expect(hero).toContainText(/Ingresos\s*\$/);
   await expect(hero).toContainText(/Gastos\s*\$/);
-  await expect(page.getByText(/Ingresos vs\. gastos/)).toHaveCount(0);
+  // On the phone it's a drawn chart; desktop's rows (from 1100px) don't have it yet.
+  const wide = (page.viewportSize()?.width ?? 0) >= 1100;
+  await expect(page.getByRole('heading', { name: /Ingresos vs\. gastos/ })).toHaveCount(wide ? 0 : 1);
 });
 
 test('a card folds and stays folded after a reload', async ({ page }) => {
