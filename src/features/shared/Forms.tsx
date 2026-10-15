@@ -21,6 +21,7 @@ import { addExpense, createGroup, settle } from '@/data/supabase/shared';
 import { memberName } from '@/data/sync/shared';
 import { db } from '@/data/db';
 import { withDefaults } from '@/data/local/localRepository';
+import { ChipRow } from '@/components/ui/ChipRow';
 import { CurrencyChips } from '@/components/ui/CurrencyChips';
 import { convert, quickCurrencyList } from '@/lib/currencies';
 import { useFxRate } from '@/lib/fxRates';
@@ -168,16 +169,32 @@ export function NewGroupForm({ layout, snapshot, currency, myName, onClose, onCr
         style={{ ...inputStyle, marginTop: 16, background: fieldBg(layout) }}
       />
       <SectionLabel>{t('shared.type')}</SectionLabel>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        {GROUP_TYPES.map((k) => (
-          <Chip key={k} on={type === k} onClick={() => setType(k)}>
-            <span style={{ width: 26, height: 26, display: 'grid', placeItems: 'center', color: TYPE_LOOK[k].color }}>
-              <CategoryIcon icon={TYPE_LOOK[k].icon} size={16} stroke={2} />
-            </span>
-            {t(`shared.type.${k}` as TextKey)}
-          </Chip>
-        ))}
-      </div>
+      {desk ? (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {GROUP_TYPES.map((k) => (
+            <Chip key={k} on={type === k} onClick={() => setType(k)}>
+              <span style={{ width: 26, height: 26, display: 'grid', placeItems: 'center', color: TYPE_LOOK[k].color }}>
+                <CategoryIcon icon={TYPE_LOOK[k].icon} size={16} stroke={2} />
+              </span>
+              {t(`shared.type.${k}` as TextKey)}
+            </Chip>
+          ))}
+        </div>
+      ) : (
+        // The phone keeps them on one line (Índigo §0).
+        <div style={{ margin: '0 -20px' }}>
+          <ChipRow<SharedGroupType>
+            items={GROUP_TYPES}
+            keyOf={(k) => k}
+            selected={type}
+            onSelect={setType}
+            ariaLabel={t('shared.type')}
+            renderChip={(k) => (
+              <><span style={{ display: 'flex', color: TYPE_LOOK[k].color }}><CategoryIcon icon={TYPE_LOOK[k].icon} size={15} stroke={2} /></span>{t(`shared.type.${k}` as TextKey)}</>
+            )}
+          />
+        </div>
+      )}
       <SectionLabel>{t('shared.addPeople')}</SectionLabel>
       {contacts.length === 0 ? (
         <p style={{ margin: '0 4px', fontSize: 13, color: 'var(--text-faint)' }}>{t('shared.noContacts')}</p>
@@ -305,6 +322,8 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
   const [catPick, setCat] = useState<string | null>(null);
   const [currency, setCurrency] = useState(group.currency);
   const [repeat, setRepeat] = useState<SharedFrequency | 'none'>('none');
+  // The phone tucks the currencies behind "COP ▾" (Índigo §4).
+  const [curOpen, setCurOpen] = useState(false);
   // The day it happened: today unless they pick another. Its share lands
   // in the pay period of that day, like any dated transaction.
   const [date, setDate] = useState(todayISO);
@@ -430,9 +449,21 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
       {amountField}
       {/* In another currency than mine: what it comes to in my main one, at the day's rate. */}
       {foreign && <FxLine fx={fx} amount={amount && rate !== null ? convert(toUnits(amount, currency), rate) : null} main={main} align={desk ? 'left' : 'center'} compact />}
-      <div style={{ marginTop: 10 }}>
-        <CurrencyChips value={currency} quick={quick} onChange={pickCurrency} align={desk ? 'start' : 'center'} />
-      </div>
+      {desk || curOpen ? (
+        <div style={{ marginTop: 10 }}>
+          <CurrencyChips value={currency} quick={quick} onChange={pickCurrency} align={desk ? 'start' : 'center'} />
+        </div>
+      ) : (
+        <button
+          type="button"
+          aria-expanded={false}
+          aria-label={fill(t('shared.changeCurrency'), { currency })}
+          onClick={() => setCurOpen(true)}
+          style={{ display: 'block', margin: '6px auto 4px', border: 'none', background: 'none', color: 'var(--text-faint)', fontSize: 13, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}
+        >
+          {currency} ▾
+        </button>
+      )}
       <input
         value={concept}
         onChange={(e) => setConcept(e.target.value.slice(0, 80))}
@@ -463,14 +494,32 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
       )}
       <SectionLabel>{t('shared.category')}</SectionLabel>
       {/* All of the user's expense categories, their own ones too. */}
-      <div role="radiogroup" aria-label={t('shared.category')} style={{ display: 'flex', flexWrap: 'wrap', gap: desk ? 6 : 8 }}>
-        {(categories ?? []).map((c) => (
-          <Chip key={c.id} on={cat?.id === c.id} onClick={() => setCat(c.id)}>
-            <span style={{ width: 26, height: 26, display: 'grid', placeItems: 'center', color: c.color }}><CategoryIcon icon={c.icon} size={16} stroke={2} /></span>
-            {c.name}
-          </Chip>
-        ))}
-      </div>
+      {desk ? (
+        <div role="radiogroup" aria-label={t('shared.category')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {(categories ?? []).map((c) => (
+            <Chip key={c.id} on={cat?.id === c.id} onClick={() => setCat(c.id)}>
+              <span style={{ width: 26, height: 26, display: 'grid', placeItems: 'center', color: c.color }}><CategoryIcon icon={c.icon} size={16} stroke={2} /></span>
+              {c.name}
+            </Chip>
+          ))}
+        </div>
+      ) : (
+        // Same row as a normal movement: three and "Ver más" (Índigo §4).
+        <div style={{ margin: '0 -20px' }}>
+          <ChipRow<Category>
+            items={categories ?? []}
+            keyOf={(c) => c.id}
+            selected={cat?.id ?? null}
+            onSelect={(c) => setCat(c.id)}
+            visible={3}
+            moreLabel={t('action.seeMore')}
+            ariaLabel={t('shared.category')}
+            renderChip={(c) => (
+              <><span style={{ display: 'flex', color: c.color }}><CategoryIcon icon={c.icon} size={15} stroke={2} /></span>{c.name}</>
+            )}
+          />
+        </div>
+      )}
       <SectionLabel>{t('shared.whoPaid')}</SectionLabel>
       <div role="radiogroup" aria-label={t('shared.whoPaid')} style={{ display: 'flex', flexWrap: 'wrap', gap: desk ? 6 : 8 }}>
         {members.map((m) => (
@@ -526,14 +575,43 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
         })}
       </div>
       <div role="status" data-testid="split-status" style={{ fontSize: 13, fontWeight: 600, color: statusColor, margin: '10px 4px 0' }}>{statusText}</div>
-      <SectionLabel>{t('shared.repeat')}</SectionLabel>
-      <div role="radiogroup" aria-label={t('shared.repeat')} style={{ display: 'flex', flexWrap: 'wrap', gap: desk ? 6 : 8 }}>
-        {(['none', ...SHARED_FREQUENCIES] as const).map((f) => (
-          <Chip key={f} on={repeat === f} onClick={() => setRepeat(f)}>
-            <span style={{ paddingLeft: 6 }}>{t(f === 'none' ? 'shared.repeat.none' : `shared.freq.${f}`)}</span>
-          </Chip>
-        ))}
-      </div>
+      {desk ? (
+        <>
+          <SectionLabel>{t('shared.repeat')}</SectionLabel>
+          <div role="radiogroup" aria-label={t('shared.repeat')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {(['none', ...SHARED_FREQUENCIES] as const).map((f) => (
+              <Chip key={f} on={repeat === f} onClick={() => setRepeat(f)}>
+                <span style={{ paddingLeft: 6 }}>{t(f === 'none' ? 'shared.repeat.none' : `shared.freq.${f}`)}</span>
+              </Chip>
+            ))}
+          </div>
+        </>
+      ) : (
+        // A switch like the normal movement's; on, it's monthly unless they pick another.
+        <>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={repeat !== 'none'}
+            onClick={() => setRepeat((r) => (r === 'none' ? 'monthly' : 'none'))}
+            style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, marginTop: 18, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 14, fontFamily: 'inherit', textAlign: 'left' }}
+          >
+            <span style={{ flex: 1 }}>{t('shared.repeats')}</span>
+            <span aria-hidden style={{ width: 42, height: 26, borderRadius: 13, background: repeat !== 'none' ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
+              <span style={{ position: 'absolute', top: 3, left: repeat !== 'none' ? 19 : 3, width: 20, height: 20, borderRadius: 10, background: 'var(--knob)', transition: 'left var(--dur-fast)' }} />
+            </span>
+          </button>
+          {repeat !== 'none' && (
+            <div role="radiogroup" aria-label={t('shared.repeat')} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+              {SHARED_FREQUENCIES.map((f) => (
+                <Chip key={f} on={repeat === f} onClick={() => setRepeat(f)}>
+                  <span style={{ paddingLeft: 6 }}>{t(`shared.freq.${f}`)}</span>
+                </Chip>
+              ))}
+            </div>
+          )}
+        </>
+      )}
       <div style={{ marginTop: 12, padding: '11px 13px', borderRadius: 12, background: bg, fontSize: 13, color: 'var(--text)', lineHeight: 1.45 }}>{effect}</div>
     </>
   );
@@ -541,7 +619,7 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
   return (
     <FormShell
       layout={layout}
-      title={t('shared.newExpense')}
+      title={t(desk ? 'shared.newExpense' : 'shared.addMovement')}
       subtitle={group.name}
       width={820}
       onClose={onClose}

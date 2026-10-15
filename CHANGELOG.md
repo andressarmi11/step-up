@@ -8,6 +8,14 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [2.0.0-beta.5] — 2026-10-15
+
+Índigo phase 4: shared accounts on the phone.
+
+### Changed
+- The phone's shared expense form is "Agregar movimiento" and looks like a normal movement: categories in one line with three and "Ver más", the currency behind a discreet "COP ▾", and a "Se repite" switch (monthly, with the other frequencies under it). ¿Quién pagó? and ¿Cómo se divide? stay as they were.
+- The phone's new-account types sit in one chip line. Desktop dialogs are unchanged.
+
 ## [2.0.0-beta.4] — 2026-10-15
 
 Índigo phase 3: Inicio.
