@@ -26,6 +26,8 @@ export interface AssistantMessage {
   text: string;
   /** A plan reply: the three cards, redrawn from the live data each time. */
   cards?: { goal: number | null; months: number | null; exclude?: string[]; perMonth?: true };
+  /** "Crear este plan" from the chat (Índigo §6): the "Plan creado" card. */
+  created?: { perMonth: number };
 }
 
 /**

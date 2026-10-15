@@ -28,9 +28,11 @@ test.describe('phone', () => {
     await sheet.getByRole('button', { name: 'Guardar en 1 mes' }).click();
     await expect(sheet).toBeHidden();
 
-    // The way in from Análisis, right under the balance.
+    // On the phone a new plan starts in Step up AI's bubble (Índigo §6, e2e
+    // 62); the plan screen is still there to tune one by hand.
     await page.getByRole('link', { name: 'Análisis' }).click();
-    await page.getByRole('button', { name: /Ayúdame a ahorrar/ }).click();
+    await expect(page.getByRole('button', { name: 'Abrir Step up AI' })).toBeVisible();
+    await page.goto('analisis/ahorrar');
     const plan = page.getByRole('region', { name: 'Ayúdame a ahorrar' });
     await expect(plan.getByRole('heading', { name: 'Ayúdame a ahorrar' })).toBeVisible();
     await expect(plan.getByText('1 · Tu plan')).toBeVisible();
@@ -99,7 +101,8 @@ test.describe('phone', () => {
     await expect(confirm.getByText('Tus presupuestos vuelven a como estaban antes del plan. Tus movimientos no se tocan.')).toBeVisible();
     await confirm.getByRole('button', { name: 'Eliminar plan' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Plan eliminado' })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Ayúdame a ahorrar/ })).toBeVisible();
+    // Back in Análisis with no plan: the bubble is the way in again.
+    await expect(page.getByRole('button', { name: 'Abrir Step up AI' })).toBeVisible();
 
     await page.goto('ajustes/presupuestos');
     await expect(budgetRow(page, 'cat-compras')).toContainText(/\$\s500\.000/);
