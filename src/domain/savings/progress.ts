@@ -80,7 +80,7 @@ export function planProgress(input: ProgressInput): ProgressResult {
       .filter(
         (t) =>
           t.type === 'expense' &&
-          t.status !== 'cancelled' &&
+          t.status !== 'cancelled' && !t.savingsOut &&
           t.categoryId === c.categoryId &&
           t.date >= start &&
           t.date <= elapsedEnd,

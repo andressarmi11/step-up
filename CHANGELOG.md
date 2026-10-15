@@ -8,6 +8,19 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [2.0.0-beta.2] — 2026-10-15
+
+Índigo phase 2: the + and "Nuevo movimiento".
+
+### Added
+- On the phone the + opens "Nuevo movimiento" straight away: Gasto | Ingreso | Ahorro, the amount large, categories on one line, and "COP · Hoy · Débito ▾" for currency, date, method, installments and "Dividir con amigos". The bell sets a reminder and the mic opens "Contarle a la app", whose "Ajustar" fills this sheet.
+- "Se repite cada mes" in the same sheet, with the day typed in, saves a recurring rule.
+- Ahorro, a fixed category that can't be edited or archived. "Apartar" leaves the month's money as an outflow and adds to Mis ahorros; "Sacar" only lowers Mis ahorros (it never comes back to "Te queda") and can't take out more than there is. "Tu ahorro" shows the before and after, and "¿Ya tenías algo ahorrado?" sets the starting amount (40 M + 3 M set aside = 43 M). Migration 0031 (`savings_out`, `savings_opening`).
+
+### Changed
+- "Sacar" rows stay out of every sum (balance, Te queda, Análisis); showing Ahorro apart from Gastos in Análisis comes in phase 5.
+- The tablet rail and the desktop "Nuevo movimiento" keep the menu for now; links (`?nuevo=1`, Atajos) keep opening the full form.
+
 ## [2.0.0-beta.1] — 2026-10-15
 
 Índigo redesign (docs/rediseno/REFACTOR-INDIGO.md), phase 1: visual base. Lives on the integration branch until 2.0.0.

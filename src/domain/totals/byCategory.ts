@@ -13,7 +13,7 @@ export interface CategoryTotal {
 export function calculateSpendByCategory(transactions: Transaction[]): CategoryTotal[] {
   const map = new Map<Id | null, CategoryTotal>();
   for (const tx of transactions) {
-    if (tx.type !== 'expense' || tx.status === 'cancelled') continue;
+    if (tx.type !== 'expense' || tx.status === 'cancelled' || tx.savingsOut) continue;
     const current = map.get(tx.categoryId) ?? { categoryId: tx.categoryId, amount: 0, count: 0 };
     current.amount += tx.amount;
     current.count += 1;

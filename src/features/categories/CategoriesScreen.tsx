@@ -8,6 +8,7 @@ import { db } from '@/data/db';
 import { formatMoney } from '@/domain/money/format';
 import { calculateSpendByCategory } from '@/domain/totals/byCategory';
 import { categoryColor } from '@/domain/seed/categoryColor';
+import { SAVINGS_CATEGORY_ID } from '@/domain/types';
 import type { Category } from '@/domain/types';
 import { DashedButton, RowChevron, SettingsGroup, rowStyle, useSettingsBack } from '@/features/settings/ui';
 import { CategoryForm } from './CategoryForm';
@@ -51,8 +52,10 @@ export function CategoriesScreen() {
           {visibleRows.map((c) => {
             const color = categoryColor(c);
             const total = spendByCategory.get(c.id) ?? 0;
+            const fixed = c.id === SAVINGS_CATEGORY_ID;
             return (
-              <button key={c.id} type="button" onClick={() => setEditing(c)} style={{ ...rowStyle, padding: '10px 14px' }}>
+              // Ahorro is fixed (Índigo §3): shown, never edited or archived.
+              <button key={c.id} type="button" aria-disabled={fixed || undefined} onClick={() => { if (!fixed) setEditing(c); }} style={{ ...rowStyle, padding: '10px 14px', cursor: fixed ? 'default' : rowStyle.cursor }}>
                 <span aria-hidden style={{
                   width: 36, height: 36, borderRadius: 12, flex: 'none', display: 'grid', placeItems: 'center',
                   background: `color-mix(in srgb, ${color} 16%, var(--surface))`, color,
@@ -68,7 +71,7 @@ export function CategoriesScreen() {
                     {formatMoney(total)}
                   </span>
                 )}
-                <RowChevron />
+                {fixed ? <span style={{ fontSize: 12, color: 'var(--text-faint)', marginLeft: 4 }}>{t('categories.fixed')}</span> : <RowChevron />}
               </button>
             );
           })}

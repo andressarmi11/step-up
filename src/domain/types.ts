@@ -90,6 +90,12 @@ export interface Settings {
    */
   payInfo?: PayInfo | null;
   /**
+   * What they already had saved before using Ahorro in the app (Índigo §2,
+   * migration 0031). Mis ahorros = this + what they set aside − what they
+   * took out. Missing = 0.
+   */
+  savingsOpening?: number;
+  /**
    * When this was last saved. Sync needs this: without it, pulling from
    * the cloud blindly overwrote local data and wiped out onboarding just
    * completed on every login.
@@ -155,8 +161,20 @@ export type SharedTxKind = 'share' | 'lent' | 'reimbursement';
  * Money lent in a shared account and money paid back aren't expenses or
  * income: they only move what's left this month (COMPARTIDAS.md).
  */
-export function countsInAnalytics(t: Pick<Transaction, 'sharedKind'>): boolean {
-  return t.sharedKind !== 'lent' && t.sharedKind !== 'reimbursement';
+export function countsInAnalytics(t: Pick<Transaction, 'sharedKind' | 'savingsOut'>): boolean {
+  return t.sharedKind !== 'lent' && t.sharedKind !== 'reimbursement' && !t.savingsOut;
+}
+
+/** The fixed Ahorro category (Índigo §3): always there, never edited. */
+export const SAVINGS_CATEGORY_ID = 'cat-ahorro';
+
+/**
+ * Whether a transaction moves the money of its pay period ("Te queda").
+ * Taking money out of savings ("Sacar", Root 2026-10-15) only lowers Mis
+ * ahorros: it never comes back to what's left this month.
+ */
+export function affectsBalance(t: Pick<Transaction, 'savingsOut'>): boolean {
+  return !t.savingsOut;
 }
 
 export interface Transaction extends ForeignAmount {
@@ -227,6 +245,13 @@ export interface Transaction extends ForeignAmount {
   sharedGroupId?: Id;
   sharedExpenseId?: Id;
   sharedSettlementId?: Id;
+
+  /**
+   * "Sacar" from savings (Índigo §3, migration 0031): an Ahorro row that only
+   * lowers Mis ahorros. It never touches "Te queda", Análisis or budgets.
+   * Putting money aside ("Apartar") is a plain expense in Ahorro.
+   */
+  savingsOut?: boolean;
 
   createdAt: string;
   updatedAt: string;

@@ -27,7 +27,7 @@ function focoDentro(page: import('@playwright/test').Page) {
 test('focus does not escape the modal with Tab', async ({ page }) => {
   await page.goto('');
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();
-  await expect(page.getByRole('dialog', { name: 'Acción rápida' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Nuevo gasto' })).toBeVisible();
 
   // Many more passes than the dialog has controls: if it escapes anywhere,
   // 30 tabs will find it.
@@ -53,7 +53,7 @@ test('Escape closes the modal and focus returns to the button that opened it', a
   // the person who lost their focus to the top of the page.
   await abridor.focus();
   await page.keyboard.press('Enter');
-  const sheet = page.getByRole('dialog', { name: 'Acción rápida' });
+  const sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
   await expect(sheet).toBeVisible();
 
   await page.keyboard.press('Escape');
@@ -91,13 +91,13 @@ test('a transaction can be added without touching the screen', async ({ page }) 
   const fab = page.getByRole('button', { name: 'Agregar movimiento' });
   await fab.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog', { name: 'Acción rápida' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Nuevo gasto' })).toBeVisible();
 
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog', { name: 'Acción rápida' })).toBeHidden();
+  await expect(page.getByRole('dialog', { name: 'Nuevo gasto' })).toBeHidden();
 
   // And with the space bar, which is the other way to activate a button.
   await fab.focus();
   await page.keyboard.press('Space');
-  await expect(page.getByRole('dialog', { name: 'Acción rápida' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Nuevo gasto' })).toBeVisible();
 });

@@ -281,7 +281,7 @@ test('desktop, Spanish: create, split 40/30/30, settle and leave', async ({ page
   await expect(page.getByRole('heading', { name: 'Viaje a Cartagena' })).toBeHidden();
 });
 
-test('phone, English: the + menu, pick an account, my share', async ({ page, context }) => {
+test('phone, English: the + sheet, pick an account, my share', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => localStorage.setItem('step-up:language', 'en'));
   const shared = new FakeShared();
@@ -294,9 +294,11 @@ test('phone, English: the + menu, pick an account, my share', async ({ page, con
   });
   shared.join('ABCD2345', 'Vale');
 
-  // The + menu has "Shared expense": it asks which account.
+  // The + sheet has "Split with friends" under its details: it asks which account.
   await page.getByRole('button', { name: 'Add transaction' }).click();
-  await page.getByRole('button', { name: /Shared expense/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'New expense' });
+  await sheet.getByRole('button', { name: /^COP · / }).click();
+  await sheet.getByRole('button', { name: 'Split with friends' }).click();
   await expect(page).toHaveURL(/\/compartidas\?elegir=1$/);
   await expect(page.getByText('Pick the account for this expense')).toBeVisible();
   await page.getByRole('button', { name: /Apartment/ }).click();

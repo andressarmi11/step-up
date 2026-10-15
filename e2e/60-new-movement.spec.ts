@@ -1,0 +1,73 @@
+import { test, expect } from './fixtures';
+
+// "Nuevo movimiento" (Índigo §3): on the phone the + opens it straight away.
+test.use({ viewport: { width: 390, height: 844 } });
+
+test('the + opens Nuevo gasto and saves an expense', async ({ page }) => {
+  await page.goto('');
+  await page.getByRole('button', { name: 'Agregar movimiento' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
+  await expect(sheet).toBeVisible();
+
+  await sheet.getByLabel('Valor', { exact: true }).fill('23000');
+  await sheet.getByPlaceholder('¿En qué fue? ej. Almuerzo').fill('Pan del barrio');
+  await sheet.getByRole('button', { name: 'Guardar gasto' }).click();
+  await expect(sheet).toBeHidden();
+
+  await page.goto('movimientos');
+  await expect(page.getByText('Pan del barrio')).toBeVisible();
+});
+
+test('Ahorro: set aside adds to what you had, and you cannot take out more than you have', async ({ page }) => {
+  await page.goto('');
+  await page.getByRole('button', { name: 'Agregar movimiento' }).click();
+  let sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
+  await sheet.getByRole('group', { name: 'Tipo de movimiento' }).getByRole('button', { name: 'Ahorro', exact: true }).click();
+  sheet = page.getByRole('dialog', { name: 'Nuevo ahorro' });
+  await expect(sheet).toBeVisible();
+
+  // What you already had: 40 M.
+  await sheet.getByRole('button', { name: '¿Ya tenías algo ahorrado?' }).click();
+  await sheet.getByLabel('Lo que ya tenías ahorrado').fill('40000000');
+  await sheet.getByRole('button', { name: 'Guardar', exact: true }).click();
+
+  await sheet.getByLabel('Valor', { exact: true }).fill('3000000');
+  const preview = sheet.getByTestId('savings-preview');
+  await expect(preview).toContainText('$ 40.000.000');
+  await expect(preview).toContainText('$ 43.000.000');
+  await sheet.getByRole('button', { name: 'Apartar $ 3.000.000' }).click();
+  await expect(sheet).toBeHidden();
+
+  // Taking out more than 43 M is not allowed.
+  await page.getByRole('button', { name: 'Agregar movimiento' }).click();
+  sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
+  await sheet.getByRole('group', { name: 'Tipo de movimiento' }).getByRole('button', { name: 'Ahorro', exact: true }).click();
+  sheet = page.getByRole('dialog', { name: 'Nuevo ahorro' });
+  await sheet.getByRole('button', { name: 'Sacar', exact: true }).click();
+  await sheet.getByLabel('Valor', { exact: true }).fill('50000000');
+  await expect(sheet.getByText(/No puedes sacar más de lo que tienes ahorrado/)).toBeVisible();
+  await expect(sheet.getByRole('button', { name: /^Sacar \$/ })).toBeDisabled();
+
+  // 1 M is fine, and it leaves 42 M.
+  await sheet.getByLabel('Valor', { exact: true }).fill('1000000');
+  await expect(sheet.getByTestId('savings-preview')).toContainText('$ 42.000.000');
+  await sheet.getByRole('button', { name: 'Sacar $ 1.000.000' }).click();
+  await expect(sheet).toBeHidden();
+});
+
+test('a monthly expense from the same sheet becomes a recurring rule', async ({ page }) => {
+  await page.goto('');
+  await page.getByRole('button', { name: 'Agregar movimiento' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
+  await sheet.getByLabel('Valor', { exact: true }).fill('89000');
+  await sheet.getByPlaceholder('¿En qué fue? ej. Almuerzo').fill('Internet casa');
+  await sheet.getByRole('button', { name: /Hoy/ }).first().click();
+  await sheet.getByRole('switch', { name: 'Se repite cada mes' }).click();
+  const rec = page.getByRole('dialog', { name: 'Nuevo gasto recurrente' });
+  await rec.getByLabel('Cada mes, el día').fill('5');
+  await rec.getByRole('button', { name: 'Guardar recurrente' }).click();
+  await expect(rec).toBeHidden();
+
+  await page.goto('ajustes/recurrentes');
+  await expect(page.getByText('Internet casa')).toBeVisible();
+});
