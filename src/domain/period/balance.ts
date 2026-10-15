@@ -49,7 +49,9 @@ export function calculatePeriodBalance(
   let income = 0;
   let expense = 0;
   for (const tx of transactionsWithKey) {
-    if (tx.status === 'cancelled') continue;
+    // Cancelled never counted; taking money out of savings never touches
+    // the period's money (Índigo, Root 2026-10-15).
+    if (tx.status === 'cancelled' || tx.savingsOut) continue;
     if (tx.chargePeriodKey !== key) continue;
     if (tx.type === 'income') income += tx.amount;
     else expense += tx.amount;

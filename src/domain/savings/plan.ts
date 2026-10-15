@@ -226,7 +226,7 @@ export function buildPlan(input: PlanInput): PlanResult {
   const thisKey = input.today.slice(0, 7);
   const elapsed = parseISO(input.today).d / daysInMonth(y, m);
   const thisMonth = input.transactions.filter(
-    (t) => t.type === 'expense' && t.status !== 'cancelled' && t.categoryId !== null && monthKey(t.date) === thisKey && t.date <= input.today,
+    (t) => t.type === 'expense' && t.status !== 'cancelled' && !t.savingsOut && t.categoryId !== null && monthKey(t.date) === thisKey && t.date <= input.today,
   );
   const partial = historyMonths === 0 && thisMonth.length > 0 && parseISO(input.today).d >= PARTIAL_MIN_DAYS;
   if (historyMonths === 0 && !partial) return { historyMonths: 0, enoughHistory: false, ...EMPTY };
@@ -240,7 +240,7 @@ export function buildPlan(input: PlanInput): PlanResult {
   const span = partial ? elapsed : historyMonths;
 
   const inWindow = input.transactions.filter(
-    (t) => (t.type === 'expense' || t.type === 'income') && t.status !== 'cancelled' && t.date >= from && t.date <= to,
+    (t) => (t.type === 'expense' || t.type === 'income') && t.status !== 'cancelled' && !t.savingsOut && t.date >= from && t.date <= to,
   );
   // The month's income isn't spread over the days: a salary on the 1st is the whole month's.
   const income = Math.round(inWindow.filter((t) => t.type === 'income').reduce((a, t) => a + t.amount, 0) / (partial ? 1 : historyMonths));

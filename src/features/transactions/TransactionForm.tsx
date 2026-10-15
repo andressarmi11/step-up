@@ -894,7 +894,7 @@ function DeskLabel({ children, id }: { children: React.ReactNode; id?: string })
 
 /** The sheet's own number pad. Buttons, so it reads fine with a screen
  *  reader; the amount field above stays the real input. */
-function Keypad({ onKey, label, deleteLabel }: { onKey: (key: string) => void; label: string; deleteLabel: string }) {
+export function Keypad({ onKey, label, deleteLabel }: { onKey: (key: string) => void; label: string; deleteLabel: string }) {
   const [pressed, setPressed] = useState<string | null>(null);
   return (
     <div role="group" aria-label={label} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 20 }}>
