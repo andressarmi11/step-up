@@ -32,7 +32,7 @@ export function keyFact(t: T, c: CategoryPlan, ctx: Pick<ChatContext, 'deliverie
         ? fill(t('ai.factSubs'), { n: r.count, total: short(c.avg), top: r.concept, amount: short(r.amountPerMonth) })
         : fill(t('ai.factSubs1'), { top: r.concept, amount: short(r.amountPerMonth) });
     case 'aboveAverage':
-      return fill(t('ai.factAbove'), { pct: r.pct, month: monthName(r.month).toLowerCase() });
+      return fill(t('ai.factAbove'), { pct: r.pct, month: monthName(r.month) });
     case 'oneOff':
       return fill(t('ai.factOneOff'), { concept: r.concept, amount: money(r.amount) });
     case 'topConcepts':

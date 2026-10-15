@@ -328,7 +328,7 @@ export function DashboardScreen() {
   // Upcoming transactions FOR THE visible month: income and expenses.
   const upcomingList = upcoming.length === 0 ? (
     <p style={{ color: 'var(--text-faint)', fontSize: 'var(--text-sm)' }}>
-      {t('home.nothingPending')} — {language === 'es' ? monthName(shownMonth).toLowerCase() : monthName(shownMonth)}.
+      {t('home.nothingPending')} — {monthName(shownMonth)}.
     </p>
   ) : (
     <div style={desktop ? {} : { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-card)', overflow: 'hidden' }}>

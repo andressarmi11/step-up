@@ -98,7 +98,7 @@ export function BudgetAmountSheet({ category, viewed, currentAmount, onSave, onR
         </Field>
         {preset === 'this' && (
           <p style={{ margin: '0 0 8px', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>
-            {fill(t('budgets.onlyFor'), { month: monthName(viewed.month), monthLower: monthName(viewed.month).toLowerCase() })}
+            {fill(t('budgets.onlyFor'), { month: monthName(viewed.month), monthLower: monthName(viewed.month) })}
           </p>
         )}
 

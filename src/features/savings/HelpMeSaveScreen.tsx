@@ -313,12 +313,12 @@ function NotEnough() {
 }
 
 function Hero({ d, desktop = false }: { d: PlanDraftState; desktop?: boolean }) {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const goal = d.mode === 'goal';
   const label = goal ? fill(t('save.heroGoal'), { goal: d.goalName.trim() || t('save.yourGoal') }) : t('save.heroMonthly');
   const months = d.plan.goalMonths;
   const sub = goal && months
-    ? fill(t(months === 1 ? 'save.heroSubGoal1' : 'save.heroSubGoal'), { n: months, date: monthYear(d.endDate, language) })
+    ? fill(t(months === 1 ? 'save.heroSubGoal1' : 'save.heroSubGoal'), { n: months, date: monthYear(d.endDate) })
     : d.plan.alreadySaving > 0 ? fill(t('save.heroSubMonthly'), { saved: short(d.plan.alreadySaving) }) : t('save.heroSubMonthlyNone');
   return (
     <div>
@@ -771,7 +771,7 @@ function Customize({ d, compact = false }: { d: PlanDraftState; compact?: boolea
         {d.start === 'other' && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: compact ? 10 : 0 }}>
             <span style={{ fontSize: 14 }}>{t('save.startMonth')}</span>
-            <MiniStepper label={t('save.startMonth')} text={monthYear(`${d.startMonthShown.y}-${String(d.startMonthShown.m).padStart(2, '0')}-01`, language)} dec="‹" inc="›" width={84}
+            <MiniStepper label={t('save.startMonth')} text={monthYear(`${d.startMonthShown.y}-${String(d.startMonthShown.m).padStart(2, '0')}-01`)} dec="‹" inc="›" width={84}
               onDec={() => d.setStartOffset(d.startOffset - 1)} onInc={() => d.setStartOffset(d.startOffset + 1)} />
           </div>
         )}

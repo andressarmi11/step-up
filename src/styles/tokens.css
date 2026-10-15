@@ -41,19 +41,23 @@
   --gray-950: #1C1C1E;
 
   /* ────────────── Backgrounds / superficies ────────────── */
-  --paper: #F2F4F7;              /* tema claro §9e */
+  --paper: #F4F5F9;              /* Índigo (REFACTOR-INDIGO §0) */
   --surface: #FFFFFF;            /* card / row surface */
-  --surface-sunken: #E9ECF1;     /* input / sunken sections */
+  --surface-sunken: #ECEEF4;     /* input / sunken sections */
 
   /* ────────────── Texto ────────────── */
-  --text: #151B28;               /* iOS label */
-  --text-muted: #4A5263;      /* 7.84:1 sobre blanco */         /* iOS secondaryLabel base */
+  --text: #0E1220;
+  --text-2: #232A3D;             /* text2 del Índigo: cuerpo secundario */
+  --text-muted: #5B6478;      /* 7.84:1 sobre blanco */         /* iOS secondaryLabel base */
   --text-faint: #6E7686;      /* 4.57:1 */         /* 5.07:1. El #8E8E93 de iOS daba 3.26:1 */
 
   /* ────────────── Líneas ────────────── */
-  --line: #E4E8EE;
-  --line-strong: #D5DAE2;
+  --line: #E4E7EF;
+  --line-strong: #D8DCE8;
   --handle: #C6CCD6;       /* the sheets' drag handle (prototype dim2) */
+  /* WhatsApp brand button (Compartidas invite): same in both themes. */
+  --whatsapp: #25D366;
+  --on-whatsapp: #0B0D12;
   --toast-action: #6B8AFF;  /* Deshacer on the inverted toast: the other theme's --q10 */
   /* Glass nav bar (BARRA.md): the light edge, top highlight and drop shadow. */
   --nav-glass-border: rgba(0, 0, 0, .08);
@@ -72,7 +76,7 @@
   --fab-border: transparent;
   --fab-shadow: 0 10px 30px color-mix(in srgb, var(--q10) 35%, transparent);
   --fab-filter: none;
-  --text-dim: #9AA2B1;     /* row chevrons (prototype dim) */
+  --text-dim: #99A0B3;     /* row chevrons (prototype dim) */
 
   /* ────────────── Acentos de quincena ──────────────
      Los dos colores con los que la app separa la quincena del 10 de la
@@ -80,14 +84,14 @@
      ver la nota de v3 arriba. */
   --q10: #2F4FE0;                /* Indigo Step up. 6.33:1 sobre blanco */
   --q10-soft: #EFF2FD;
-  --q25: #B7650F;                /* Ambar del tema claro (§9e): legible sobre blanco */
+  --q25: #D98A00;                /* Ámbar Índigo: puntos y rellenos; el texto usa --q25-text */
   --q25-soft: #FDF5EC;
 
   /* ────────────── Semánticos ────────────── */
-  --positive: #0E7C52;           /* Verde plata. 5.22:1 */
+  --positive: #12A150;           /* Índigo pos: rellenos e íconos; el texto usa --positive-text */
   --positive-soft: #E9F4EF;
   --committed: #AF52DE;          /* SystemPurple */
-  --danger: #C0352B;             /* 5.55:1 */
+  --danger: #D9453A;             /* Índigo neg: rellenos e íconos; el texto usa --danger-text */
   --danger-soft: #FCEDEB;
   --warning: #E8B427;
   --warning-soft: #FFF9DB;       /* nuevo */
@@ -270,6 +274,7 @@
 
     /* Texto */
     --text: #F4F6FA;
+    --text-2: #E2E6EE;
     --text-muted: #A3ABBA;
     --text-faint: #7C8595;
 
@@ -363,6 +368,7 @@
   --surface-sunken: #1D222C;
 
   --text: #F4F6FA;
+  --text-2: #E2E6EE;
   --text-muted: #A3ABBA;
   --text-faint: #7C8595;
 
