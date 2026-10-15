@@ -30,14 +30,14 @@ test('review one by one: type the missing amount, record, undo', async ({ browse
   const page = await context.newPage();
   await signIn(page);
 
-  // No banner: the header button with its count, and the card on Inicio.
-  await expect(page.getByRole('button', { name: 'Abrir movimientos por revisar: 2' })).toBeVisible();
+  // Inicio's strip, then Por revisar (Índigo §2.1).
+  await page.getByTestId('arrived-strip').filter({ hasText: '2 movimientos llegaron solos' }).click();
+  await expect(page.getByRole('heading', { name: 'Por revisar' })).toBeVisible();
   const card = page.getByRole('region', { name: 'Por revisar' });
-  await expect(card.getByRole('heading', { name: '2 por revisar' })).toBeVisible();
   await expect(card).toContainText('Falta el monto');
 
-  // Straight to Uber, the one without an amount.
-  await card.getByRole('button', { name: /Uber/ }).click();
+  // Uber lacks the amount: "Completar" opens the sheet on it.
+  await card.getByTestId('review-row').filter({ hasText: 'Uber' }).getByRole('button', { name: 'Completar' }).click();
   const sheet = page.getByRole('dialog', { name: 'Por revisar' });
   await expect(sheet).toContainText('2 de 2');
   await expect(sheet).toContainText('No pude leer el monto');
@@ -129,5 +129,34 @@ test('desktop: the side panel, where ⌫ discards and ⏎ records', async ({ bro
   await expect.poll(() => patches).toContainEqual({ id: 'e-uber', status: 'done' });
   await expect(dialog).toContainText('Todo revisado');
   await expect(dialog).toContainText('1 anotado · 1 descartado');
+  await context.close();
+});
+
+test('Por revisar: pick a category and record from the list, discard the other, see it under Anotados', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 390, height: 844 } });
+  const { patches } = await fakeBackend(context, inbox());
+  const page = await context.newPage();
+  await signIn(page);
+
+  await page.getByTestId('arrived-strip').click();
+  const card = page.getByRole('region', { name: 'Por revisar' });
+  const restaurant = card.getByTestId('review-row').filter({ hasText: /Restaurante/i });
+  await restaurant.getByRole('button', { name: /▾$/ }).click();
+  await restaurant.getByRole('group', { name: 'Categoría' }).getByRole('button', { name: /Alimentación/ }).click();
+  await expect(restaurant.getByRole('button', { name: /^Alimentación ▾$/ })).toBeVisible();
+  await restaurant.getByRole('button', { name: 'Anotar', exact: true }).click();
+  await expect.poll(() => patches).toContainEqual({ id: 'e-cielo', status: 'done' });
+
+  await card.getByTestId('review-row').filter({ hasText: 'Uber' }).getByRole('button', { name: 'Descartar' }).click();
+  await expect.poll(() => patches).toContainEqual({ id: 'e-uber', status: 'discarded' });
+  await expect(card).toContainText('Todo al día');
+  await expect(page.getByText(/Step up recuerda el comercio/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Anotados' }).click();
+  await expect(page.getByRole('region', { name: 'Anotados' })).toContainText(/Restaurante/i);
+
+  // Back on Inicio the strip is gone.
+  await page.getByRole('button', { name: /Inicio/ }).first().click();
+  await expect(page.getByTestId('arrived-strip')).toBeHidden();
   await context.close();
 });

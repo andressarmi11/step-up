@@ -294,6 +294,10 @@ test('phone, English: the + sheet, pick an account, my share', async ({ page, co
   });
   shared.join('ABCD2345', 'Vale');
 
+  // Inicio's header has the door to shared accounts; nothing owed, no dot.
+  await expect(page.getByTestId('shared-header-button')).toBeVisible();
+  await expect(page.getByTestId('shared-dot')).toHaveCount(0);
+
   // The + sheet has "Split with friends" under its details: it asks which account.
   await page.getByRole('button', { name: 'Add transaction' }).click();
   const sheet = page.getByRole('dialog', { name: 'New expense' });

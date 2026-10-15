@@ -1,4 +1,4 @@
-import { useLanguage } from '@/i18n/language';
+import { useLanguage, useT } from '@/i18n/language';
 import { periodLabel } from './periodName';
 import { fill } from '@/lib/dateLabels';
 import { Logo } from '@/components/ui/Logo';
@@ -31,13 +31,18 @@ import { todayISO, nowISO } from '@/lib/todayISO';
 import { selectUpcoming, relevantDate } from './upcoming';
 import { ToPaySheet } from './ToPaySheet';
 import { haptic } from '@/lib/haptic';
-import { countsInAnalytics, type Transaction } from '@/domain/types';
+import { carriedFrom, countsInAnalytics, SAVINGS_CATEGORY_ID, type Transaction } from '@/domain/types';
 import { EMPTY } from '@/lib/empty';
 import { IconPlus, IconSearch } from '@tabler/icons-react';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { SEARCH_INPUT_ID, consumeSearchFocus, onSearchFocusRequest } from '@/app/searchFocus';
 import { QuickActions } from '@/components/ui/TabBar';
-import { SharedHomeCard } from '@/features/shared/SharedHomeCard';
+import { SharedHeaderButton } from '@/features/shared/SharedHomeCard';
+import { NewMovementSheet } from '@/features/movement/NewMovementSheet';
+import { useInboxContext } from '@/features/inbox/InboxProvider';
+import { savingsChange, savingsTotal } from '@/domain/savings/total';
+import { previousPeriodKey } from '@/domain/period/carry';
+import { carryNote } from './periodName';
 import { BudgetColumns, budgetColumns, summarizeColumns } from '@/features/analytics/BudgetColumns';
 import { BudgetStats } from '@/features/budgets/BudgetStats';
 import { TransactionsScreen } from '@/features/transactions/TransactionsScreen';
@@ -51,6 +56,7 @@ export function DashboardScreen() {
   const navigate = useNavigate();
   const [loadingDemo, setLoadingDemo] = useState(false);
   const [porPagarOpen, setPorPagarOpen] = useState(false);
+  const [savingOpen, setSavingOpen] = useState(false);
 
   const today = todayISO();
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
@@ -195,6 +201,20 @@ export function DashboardScreen() {
     });
   }
 
+  // Mis ahorros: everything up to today; its change over the shown month.
+  const saved = savingsTotal(transactions, settings.savingsOpening ?? 0, today);
+  const shownRange = monthKeys.length > 0
+    ? { from: rangeFromKey(monthKeys[0]!, settings.payDays).start, to: rangeFromKey(monthKeys[monthKeys.length - 1]!, settings.payDays).end }
+    : null;
+  const savedMonth = shownRange ? savingsChange(transactions, shownRange.from, shownRange.to, today) : 0;
+  // Saldo a favor: what reached the period the hero line talks about. A
+  // deleted one shows $ 0; the card never goes away.
+  const lineKey = monthKeys[linePeriodIdx];
+  const carryTx = lineKey ? monthTransactions.find((tx) => carriedFrom(tx) !== null && tx.chargePeriodKey === lineKey && tx.status !== 'cancelled') : undefined;
+  const carryAmount = carryTx?.amount ?? 0;
+  const carryLine = carryTx?.notes
+    ?? (lineRange ? carryNote(previousPeriodKey(lineRange.start, settings.payDays), settings.payDays) : '');
+
   const nav = (
     <MonthNav
       compact
@@ -205,7 +225,7 @@ export function DashboardScreen() {
       onPrev={() => setCursor((c) => shiftMonth(c.y, c.m, -1))}
       onNext={() => setCursor((c) => shiftMonth(c.y, c.m, 1))}
       onToday={isCurrentMonth ? undefined : () => setCursor({ y: todayYear, m: todayMonth })}
-      beforePill={desktop ? undefined : <InboxButton />}
+      beforePill={desktop ? undefined : <SharedHeaderButton />}
     />
   );
 
@@ -220,7 +240,7 @@ export function DashboardScreen() {
           Step up
         </span>
       </span>
-      {transactions.length > 0 ? nav : <InboxButton />}
+      {transactions.length > 0 ? nav : <SharedHeaderButton />}
     </header>
   );
 
@@ -241,7 +261,7 @@ export function DashboardScreen() {
         <h1 style={{ margin: '0 0 16px', fontSize: 32, fontWeight: 700, letterSpacing: '-0.025em' }}>
           {settings.displayName ? `${t('home.hello')}, ${settings.displayName}` : t('home.title')}
         </h1>
-        <InboxCard style={{ marginBottom: 16 }} />
+        <ArrivedStrip />
         {emptyHome}
       </HomeFrame>
     );
@@ -381,6 +401,7 @@ export function DashboardScreen() {
                 </div>
                 <div style={{ fontSize: 'var(--text-xs)', color: isLate ? 'var(--danger-text)' : 'var(--text-muted)' }}>
                   {isLate ? `${t('home.overdue')} ` : ''}{shortDay(relevantDate(tx))}
+                  {tx.categoryId === SAVINGS_CATEGORY_ID && !tx.savingsOut && ` · ${t('home.addsToSavings')}`}
                 </div>
               </div>
             </button>
@@ -567,9 +588,52 @@ export function DashboardScreen() {
         {periodDays}
       </section>
 
-      {flowGrid}
+      <ArrivedStrip />
 
-      <InboxCard style={{ marginTop: 16 }} />
+      {/* Mis ahorros and Saldo a favor (Índigo §2): always both. */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
+        <button
+          type="button"
+          data-testid="home-savings"
+          onClick={() => setSavingOpen(true)}
+          style={{
+            textAlign: 'left', cursor: 'pointer', padding: 14, borderRadius: 20, minWidth: 0, color: 'var(--text)',
+            border: '1px solid color-mix(in srgb, var(--q10) 28%, var(--line))',
+            background: 'color-mix(in srgb, var(--q10) 9%, var(--surface))',
+          }}
+        >
+          <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>
+            <span aria-hidden style={{ color: 'var(--q10-text)', display: 'flex' }}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={PIGGY_ICON} /></svg>
+            </span>
+            {t('home.mySavings')}
+          </span>
+          <span className="figures" style={{ display: 'block', fontSize: 22, fontWeight: 700, letterSpacing: '-0.025em', marginTop: 6 }}>
+            {formatMoney(saved)}
+          </span>
+          <span className="figures" style={{ display: 'block', fontSize: 12, fontWeight: 600, marginTop: 2, color: savedMonth >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
+            {fill(t('home.savedThisMonth'), { amount: `${savedMonth >= 0 ? '+' : '−'} ${formatMoney(Math.abs(savedMonth))}` })}
+          </span>
+        </button>
+        <div
+          data-testid="home-carry"
+          style={{
+            padding: 14, borderRadius: 20, minWidth: 0,
+            border: '1px solid color-mix(in srgb, var(--q25) 30%, var(--line))',
+            background: 'color-mix(in srgb, var(--q25) 8%, var(--surface))',
+          }}
+        >
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{t('home.carryConcept')}</div>
+          <div className="figures" style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.025em', marginTop: 6, color: carryAmount > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>
+            {carryAmount > 0 ? '+ ' : ''}{formatMoney(carryAmount)}
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {carryLine}
+          </div>
+        </div>
+      </div>
+
+      {flowGrid}
 
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '30px 0 10px' }}>
         <h2 style={{ fontSize: 19, fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>
@@ -595,11 +659,10 @@ export function DashboardScreen() {
         {t('home.seeAll')}
       </button>
 
-      <SharedHomeCard />
-
       {porPagarOpen && (
         <ToPaySheet toPay={toPay} onClose={() => setPorPagarOpen(false)} />
       )}
+      {savingOpen && <NewMovementSheet prefill={{ kind: 'saving' }} onClose={() => setSavingOpen(false)} />}
     </HomeFrame>
   );
 }
@@ -640,6 +703,39 @@ function FlowCell({ label, value, tone, onClick, inset = false }: {
     >
       <span style={{ flex: 1, minWidth: 0 }}>{body}</span>
       <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 20, flex: 'none' }}>›</span>
+    </button>
+  );
+}
+
+/** Tabler's piggy bank, as the prototype draws Mis ahorros. */
+const PIGGY_ICON = 'M15 11v.01 M16 4v3.803a6.019 6.019 0 0 1 2.658 3.197h1.341a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-1.342c-.336 .95 -.907 1.8 -1.658 2.473v2.027a1.5 1.5 0 0 1 -3 0v-.583a6.04 6.04 0 0 1 -1 .083h-4a6.04 6.04 0 0 1 -1 -.083v.583a1.5 1.5 0 0 1 -3 0v-2.027a6 6 0 0 1 4 -10.473h2.5l4.5 -3z';
+
+/**
+ * "N movimientos llegaron solos · Revisar ›" (Índigo §2): only while
+ * something waits, and it opens Por revisar.
+ */
+function ArrivedStrip() {
+  const t = useT();
+  const navigate = useNavigate();
+  const { enabled, items } = useInboxContext();
+  if (!enabled || items.length === 0) return null;
+  const n = items.length;
+  return (
+    <button
+      type="button"
+      data-testid="arrived-strip"
+      onClick={() => navigate('/revisar')}
+      style={{
+        width: '100%', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '11px 14px',
+        borderRadius: 16, background: 'var(--surface)', border: '1px solid var(--line)', cursor: 'pointer',
+        textAlign: 'left', color: 'var(--text)',
+      }}
+    >
+      <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--q25)', flex: 'none' }} />
+      <span style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>
+        {n === 1 ? t('home.arrivedOne') : fill(t('home.arrivedMany'), { n })}
+      </span>
+      <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--q10-text)' }}>{t('inbox.review')} ›</span>
     </button>
   );
 }

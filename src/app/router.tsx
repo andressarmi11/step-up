@@ -1,3 +1,4 @@
+import { ReviewScreen } from '@/features/inbox/ReviewScreen';
 import { Suspense, lazy } from 'react';
 import { Navigate, createBrowserRouter, useLocation } from 'react-router-dom';
 import { AppLayout } from './AppLayout';
@@ -98,6 +99,7 @@ export const router = createBrowserRouter(
           ],
         },
         { path: 'tarjeta', element: <CreditCardScreen /> },
+        { path: 'revisar', element: <ReviewScreen /> },
         // Cuentas compartidas (COMPARTIDAS.md): one route so the screen stays
         // mounted while you move inside it; SharedScreen reads the rest.
         { path: 'compartidas/*', element: <ErrorBoundary><SharedScreen /></ErrorBoundary> },

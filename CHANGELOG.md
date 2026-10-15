@@ -8,6 +8,19 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [2.0.0-beta.4] — 2026-10-15
+
+Índigo phase 3: Inicio.
+
+### Added
+- Inicio's header has a Cuentas compartidas button beside the month, with an amber dot while you owe something; the card at the end of Inicio is gone.
+- "N movimientos llegaron solos · Revisar ›" under the hero opens Por revisar, a full screen with Pendientes | Anotados: change the category on the row, Descartar or Anotar right there ("Sin categoría" goes to Compras); one missing its amount says "Completar" and opens the one-by-one sheet, as does tapping the row. "Todo al día" when nothing is left.
+- Mis ahorros and Saldo a favor cards. Mis ahorros shows the total and this month's change, and opens Nuevo movimiento on Ahorro. Saldo a favor is always there; it reads $ 0 when nothing passed or it was deleted.
+- An Ahorro row in "Falta este mes" says "Se suma a tu ahorro".
+
+### Changed
+- Chip rows: a chosen chip past the cut takes the last visible slot instead of adding one more.
+
 ## [2.0.0-beta.3] — 2026-10-15
 
 Índigo: new data for Inicio (Saldo a favor, Por revisar) and phase 3.

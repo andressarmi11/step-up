@@ -9,7 +9,7 @@ import { useState } from 'react';
  * start the way `justify-content: center` does.
  *
  * With `visible`, only that many show plus "Ver más"; the chosen one is
- * always on screen (appended if it lies past the cut). "Ver más" only goes
+ * always on screen (in the last slot if it lies past the cut). "Ver más" only goes
  * away when tapped, and reveals the rest on the same line.
  */
 export function ChipRow<T>({ items, keyOf, selected, onSelect, renderChip, visible, moreLabel, ariaLabel, testId }: {
@@ -29,7 +29,7 @@ export function ChipRow<T>({ items, keyOf, selected, onSelect, renderChip, visib
   let shown = cut ? items.slice(0, visible) : items;
   if (cut && selected !== null && !shown.some((i) => keyOf(i) === selected)) {
     const chosen = items.find((i) => keyOf(i) === selected);
-    if (chosen !== undefined) shown = [...shown, chosen];
+    if (chosen !== undefined) shown = [...shown.slice(0, -1), chosen];
   }
 
   return (
