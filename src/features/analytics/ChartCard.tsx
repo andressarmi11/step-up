@@ -1,4 +1,4 @@
-import { IconChevronDown } from '@tabler/icons-react';
+import { IconChevronDown, IconPencil } from '@tabler/icons-react';
 import { useT } from '@/i18n/language';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { formatMoney } from '@/domain/money/format';
@@ -8,18 +8,36 @@ import { fill } from '@/lib/dateLabels';
  * A foldable card (§9c): the header is a button with the title, a summary
  * on the right ("$ 6.559.000", "89% usado") and a chevron that rotates.
  */
-export function ChartCard({ title, summary, collapsed, onToggle, children }: {
-  title: string; summary: string; collapsed: boolean; onToggle: () => void; children: React.ReactNode;
+export function ChartCard({ title, summary, collapsed, onToggle, onEdit, children }: {
+  title: string; summary: string; collapsed: boolean; onToggle: () => void;
+  /** The drawn charts have a pencil in the corner (Índigo §5); the fixed-format ones don't. */
+  onEdit?: () => void;
+  children: React.ReactNode;
 }) {
   const t = useT();
   return (
     <section style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-card)', marginBottom: 12, overflow: 'hidden' }}>
-      <h2 style={{ margin: 0 }}>
-        <FoldButton title={title} collapsed={collapsed} onToggle={onToggle} label={fill(t('analytics.toggleCard'), { title })}>
-          {summary && (
-            <span className="figures" style={{ flex: 'none', fontSize: 13, fontWeight: 400, color: 'var(--text-muted)' }}>{summary}</span>
-          )}
-        </FoldButton>
+      <h2 style={{ margin: 0, display: 'flex', alignItems: 'center' }}>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <FoldButton title={title} collapsed={collapsed} onToggle={onToggle} label={fill(t('analytics.toggleCard'), { title })} padding={onEdit ? '16px 6px 16px 16px' : 16}>
+            {summary && (
+              <span className="figures" style={{ flex: 'none', fontSize: 13, fontWeight: 400, color: 'var(--text-muted)' }}>{summary}</span>
+            )}
+          </FoldButton>
+        </span>
+        {onEdit && (
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label={fill(t('chart.edit'), { title })}
+            style={{
+              width: 34, height: 34, marginRight: 10, flex: 'none', display: 'grid', placeItems: 'center', borderRadius: 10,
+              border: 'none', background: 'var(--surface-sunken)', color: 'var(--text-muted)', cursor: 'pointer',
+            }}
+          >
+            <IconPencil size={16} stroke={1.9} aria-hidden />
+          </button>
+        )}
       </h2>
       {!collapsed && <div style={{ padding: '0 16px 16px' }}>{children}</div>}
     </section>

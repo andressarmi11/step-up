@@ -48,7 +48,7 @@ export function AnalyticsDesktopLayout({
   controls: ReactNode;
   chartsRef: RefObject<HTMLDivElement>;
   busy: boolean;
-  balance: { heading: string; days: string | null; income: number; spend: number; balance: number };
+  balance: { heading: string; days: string | null; income: number; spend: number; saved: number; balance: number };
   plan: ReactNode;
   budgets: null | {
     title: string;
@@ -121,8 +121,11 @@ const card: React.CSSProperties = {
 };
 
 /** "Balance de Septiembre", the dates, the balance at 52px, spent vs. left over, and three figures. */
-function BalanceCard({ heading, days, income, spend, balance }: {
-  heading: string; days: string | null; income: number; spend: number; balance: number;
+function BalanceCard({ heading, days, income, spend, saved, balance }: {
+  heading: string; days: string | null; income: number; spend: number;
+  /** Set aside: it left the money but isn't spending (Índigo §5). */
+  saved: number;
+  balance: number;
 }) {
   const t = useT();
   // The bar is the income: what went (--danger) and what's left (--positive).
@@ -149,6 +152,11 @@ function BalanceCard({ heading, days, income, spend, balance }: {
         <Figure label={t('filter.expenses')} value={formatMoney(spend)} />
         <Figure label={t('analytics.leftOver')} value={`${leftPct} %`} color={balance < 0 ? 'var(--danger-text)' : undefined} />
       </dl>
+      {saved > 0 && (
+        <p className="figures" style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+          {fill(t('analytics.savingApart'), { amount: formatMoney(saved) })}
+        </p>
+      )}
     </section>
   );
 }
