@@ -8,6 +8,19 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [2.0.0-beta.1] — 2026-10-15
+
+Índigo redesign (docs/rediseno/REFACTOR-INDIGO.md), phase 1: visual base. Lives on the integration branch until 2.0.0.
+
+### Changed
+- Light theme takes the Índigo tokens (paper, sunken, lines, text, amber, green, red); dark already matched. New `--text-2`. Readable text keeps its AA `-text` colors, and `--text-faint` stays at 4.5:1: the spec's `#99A0B3` goes to `--text-dim` (chevrons, decoration).
+- Months always start with a capital, mid-sentence too ("Solo para Octubre", "1 Sep 2026").
+- Currency chips on the phone: one line that scrolls, centred when it fits; "Ver más" only goes away when tapped and the rest appears on the same line. Picking one no longer folds the line back.
+- WhatsApp button colors come from tokens; a unit test now fails on any hex literal in a component.
+
+### Added
+- `ChipRow`, the shared one-line chip row (categories, currencies, account types).
+
 ## [1.28.0] — 2026-10-14
 
 ### Added

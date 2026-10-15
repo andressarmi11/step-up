@@ -55,9 +55,9 @@ export function monthsText(t: T, n: number): string {
   return n === 1 ? t('ai.month1') : fill(t('ai.months'), { n });
 }
 
-function monthOf(ctx: ChatContext, language: 'es' | 'en'): string {
-  const name = monthName(ctx.month.m);
-  return language === 'es' ? name.toLowerCase() : name;
+/** Months are capitalised in both languages (Índigo §0). */
+function monthOf(ctx: ChatContext): string {
+  return monthName(ctx.month.m);
 }
 
 function joinList(t: T, items: string[]): string {
@@ -125,8 +125,8 @@ function thisMonthGoal(goal: number, ctx: ChatContext, plans: Record<SavingsInte
 
 /** The reply to one message. Never empty, never a technical error. */
 export function reply(intent: Intent, ctx: ChatContext, d: ReplyDeps): Reply {
-  const { t, language, catName } = d;
-  const month = monthOf(ctx, language);
+  const { t, catName } = d;
+  const month = monthOf(ctx);
   const balanced = ctx.plans.balanced;
 
   switch (intent.kind) {
@@ -177,7 +177,7 @@ export function reply(intent: Intent, ctx: ChatContext, d: ReplyDeps): Reply {
         return { text: text + (tops.length ? fill(t('ai.upTop'), { list: joinList(t, tops) }) : '') };
       }
       if (c.reason?.kind === 'aboveAverage') {
-        return { text: fill(t('ai.upLastMonth'), { name, pct: c.reason.pct, month: monthName(c.reason.month).toLowerCase(), avg: money(c.avg) }) };
+        return { text: fill(t('ai.upLastMonth'), { name, pct: c.reason.pct, month: monthName(c.reason.month), avg: money(c.avg) }) };
       }
       if (c.reason?.kind === 'oneOff') {
         return { text: fill(t('ai.upOneOff'), { name, concept: c.reason.concept, amount: money(c.reason.amount), avg: money(c.avg) }) };

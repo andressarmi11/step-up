@@ -54,15 +54,17 @@ test('offline with no rate yet, a foreign amount cannot be saved', async ({ page
   await expect(dialog.getByRole('button', { name: 'Guardar' })).toBeDisabled();
 });
 
-test('"Más" reveals the other currencies, and the one picked stays as a chip', async ({ page }) => {
+test('"Ver más" reveals the other currencies on the same line and stays open', async ({ page }) => {
   await page.goto('movimientos?nuevo=1');
   const dialog = page.getByRole('dialog', { name: 'Agregar movimiento' });
   const currencies = dialog.getByRole('group', { name: 'Moneda' });
   await expect(currencies.getByRole('button', { name: /MXN/ })).toHaveCount(0);
-  await currencies.getByRole('button', { name: 'Más' }).click();
+  await currencies.getByRole('button', { name: 'Ver más' }).click();
+  await expect(currencies.getByRole('button', { name: 'Ver más' })).toHaveCount(0);
   await currencies.getByRole('button', { name: /MXN/ }).click();
   await expect(currencies.getByRole('button', { name: /MXN/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(currencies.getByRole('button', { name: 'Más' })).toBeVisible();
+  // Picking doesn't fold the line back: nothing jumps under the finger.
+  await expect(currencies.getByRole('button', { name: /ARS/ })).toBeVisible();
 });
 
 test('telling the app "20 dólares en efectivo" understands both', async ({ page }) => {

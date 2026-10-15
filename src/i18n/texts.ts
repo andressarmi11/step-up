@@ -533,7 +533,6 @@ export const TEXTS = {
     'date.tomorrow': 'Mañana',
     'form.datePendingNote': 'Queda pendiente y te avisamos',
     'form.currency': 'Moneda',
-    'form.moreCurrencies': 'Más',
     'form.useRecent': 'Usar reciente',
     'quick.listening': 'Escuchando…',
     'quick.forExample': 'Por ejemplo',
@@ -1593,6 +1592,7 @@ export const TEXTS = {
     'ai.privacyTitle': 'Step up AI',
     'ai.privacyNote': 'Step up AI responde con reglas sobre tus propios datos, aquí en tu dispositivo. No usa un modelo externo y nada se envía a terceros. La conversación se guarda solo en este dispositivo.',
     'ai.enabled': 'Usar Step up AI',
+    'action.seeMore': 'Ver más',
   },
 
   en: {
@@ -2095,7 +2095,6 @@ export const TEXTS = {
     'date.tomorrow': 'Tomorrow',
     'form.datePendingNote': "It stays pending and we'll remind you",
     'form.currency': 'Currency',
-    'form.moreCurrencies': 'More',
     'form.useRecent': 'Use a recent one',
     'quick.listening': 'Listening…',
     'quick.forExample': 'For example',
@@ -3155,6 +3154,7 @@ export const TEXTS = {
     'ai.privacyTitle': 'Step up AI',
     'ai.privacyNote': 'Step up AI answers with rules over your own data, right here on your device. It uses no external model and nothing is sent to third parties. The conversation is stored only on this device.',
     'ai.enabled': 'Use Step up AI',
+    'action.seeMore': 'See more',
   },
 } as const;
 

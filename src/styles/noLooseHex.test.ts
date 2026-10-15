@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+
+/**
+ * Índigo rule (REFACTOR-INDIGO §0): components take every color from the
+ * tokens in tokens.css, so light and dark stay in one place. A hex string
+ * literal in a component is a color that ignores the theme.
+ * Logo.tsx is the exception: its fixed variants are the app icon's colors.
+ */
+const SOURCES = import.meta.glob<string>(
+  ['/src/{app,components,features}/**/*.tsx', '!/src/components/ui/Logo.tsx'],
+  { query: '?raw', import: 'default', eager: true },
+);
+
+describe('colors come from tokens', () => {
+  it('no hex string literals in components', () => {
+    expect(Object.keys(SOURCES).length).toBeGreaterThan(50);
+    const offenders = Object.entries(SOURCES).flatMap(([path, source]) =>
+      [...source.matchAll(/['"`]#[0-9A-Fa-f]{3,8}['"`]/g)].map((m) => `${path}: ${m[0]}`));
+    expect(offenders).toEqual([]);
+  });
+});

@@ -47,9 +47,9 @@ export interface EmbeddedMovimientos {
 }
 
 export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimientos } = {}) {
-  const { t, language } = useLanguage();
-  // Lowercase mid-sentence in Spanish only; English month names keep their capital.
-  const monthInSentence = (m: number) => (language === 'es' ? monthName(m).toLowerCase() : monthName(m));
+  const { t } = useLanguage();
+  // Índigo §0: months always start with a capital, mid-sentence too.
+  const monthInSentence = (m: number) => monthName(m);
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const [editing, setEditing] = useState<Transaction | null>(null);
