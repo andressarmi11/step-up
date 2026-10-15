@@ -16,6 +16,7 @@ import { useBreakpoint } from './useBreakpoint';
 import { Sidebar } from './Sidebar';
 import { isSearchShortcut, requestSearchFocus } from './searchFocus';
 import { usePendingJoin } from '@/features/shared/JoinScreen';
+import { useCarryOver } from '@/features/dashboard/useCarryOver';
 
 /**
  * Order of the layers, and why that order:
@@ -44,6 +45,7 @@ function AppShell() {
   const navigate = useNavigate();
   usePlanEndNotice();
   usePendingJoin();
+  useCarryOver(firstSyncDone);
   const { pathname } = useLocation();
 
   // ⌘K / Ctrl+K: the Movimientos search, which on desktop lives in Inicio.

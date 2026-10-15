@@ -1626,6 +1626,9 @@ export const TEXTS = {
     'move.savingNote': 'Sale de tu disponible y se suma a tu ahorro.',
     'move.takeOutNote': 'Solo baja tu ahorro: no vuelve a tu disponible del mes.',
     'move.dayInvalid': 'Escribe un día entre 1 y 31.',
+    'home.carryConcept': 'Saldo a favor',
+    'home.carryNoteFortnight': 'De la {period}',
+    'home.carryNoteMonth': 'De {period}',
   },
 
   en: {
@@ -3221,6 +3224,9 @@ export const TEXTS = {
     'move.savingNote': 'Leaves what you have available and adds to your savings.',
     'move.takeOutNote': 'It only lowers your savings: it doesn\'t come back to this month\'s money.',
     'move.dayInvalid': 'Type a day from 1 to 31.',
+    'home.carryConcept': 'Balance carried over',
+    'home.carryNoteFortnight': 'From {period}',
+    'home.carryNoteMonth': 'From {period}',
   },
 } as const;
 

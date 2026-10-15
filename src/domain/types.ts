@@ -96,6 +96,11 @@ export interface Settings {
    */
   savingsOpening?: number;
   /**
+   * Por revisar (Índigo §2.1): merchants the user discarded, normalized.
+   * What arrives from them later is discarded without asking.
+   */
+  ignoredMerchants?: string[];
+  /**
    * When this was last saved. Sync needs this: without it, pulling from
    * the cloud blindly overwrote local data and wiped out onboarding just
    * completed on every login.
@@ -161,8 +166,21 @@ export type SharedTxKind = 'share' | 'lent' | 'reimbursement';
  * Money lent in a shared account and money paid back aren't expenses or
  * income: they only move what's left this month (COMPARTIDAS.md).
  */
-export function countsInAnalytics(t: Pick<Transaction, 'sharedKind' | 'savingsOut'>): boolean {
-  return t.sharedKind !== 'lent' && t.sharedKind !== 'reimbursement' && !t.savingsOut;
+export function countsInAnalytics(t: Pick<Transaction, 'id' | 'sharedKind' | 'savingsOut'>): boolean {
+  return t.sharedKind !== 'lent' && t.sharedKind !== 'reimbursement' && !t.savingsOut && carriedFrom(t) === null;
+}
+
+/**
+ * "Saldo a favor" (Índigo §2): what was left in a closed pay period, passed
+ * on as income to the next one. Its id is `carry:<period key>`, the period
+ * it came from: one per period on every device, and once deleted its
+ * tombstone keeps it from coming back. That period's remainder drops by the
+ * same amount, so the money moves instead of counting twice. Not real
+ * income: Análisis leaves it out.
+ */
+export const CARRY_PREFIX = 'carry:';
+export function carriedFrom(t: Pick<Transaction, 'id'>): PeriodKey | null {
+  return t.id.startsWith(CARRY_PREFIX) ? t.id.slice(CARRY_PREFIX.length) : null;
 }
 
 /** The fixed Ahorro category (Índigo §3): always there, never edited. */
