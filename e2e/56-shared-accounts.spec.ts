@@ -373,12 +373,22 @@ test('phone: an expense in dollars, in my own category, every month', async ({ p
   });
 
   await page.goto('compartidas/g-1/gasto');
+  // "Agregar movimiento": the currencies wait behind "COP ▾" (Índigo §4).
+  await expect(page.getByRole('heading', { name: 'Agregar movimiento' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Moneda' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Moneda: COP. Cambiar' }).click();
   await page.getByRole('group', { name: 'Moneda' }).getByRole('button', { name: /USD/ }).click();
   await page.getByLabel('Monto').fill('20');
   await expect(page.getByText(/≈ \$\s?80\.000/)).toBeVisible();
   await page.getByLabel('Concepto').fill('Netflix');
-  await page.getByRole('radiogroup', { name: 'Categoría' }).getByRole('button', { name: 'Streaming' }).click();
-  await page.getByRole('radiogroup', { name: '¿Se repite?' }).getByRole('button', { name: 'Mensual' }).click();
+  // Three categories and "Ver más", like a normal movement; mine is past the cut.
+  const cats = page.getByRole('group', { name: 'Categoría' });
+  await expect(cats.getByRole('button', { name: 'Streaming' })).toHaveCount(0);
+  await cats.getByRole('button', { name: 'Ver más' }).click();
+  await cats.getByRole('button', { name: 'Streaming' }).click();
+  // "Se repite" turns on monthly; the other frequencies sit under it.
+  await page.getByRole('switch', { name: 'Se repite' }).click();
+  await expect(page.getByRole('radiogroup', { name: '¿Se repite?' }).getByRole('button', { name: 'Mensual' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('split-status')).toHaveText(/\$\s?10 por persona$/);
   await page.getByRole('button', { name: 'Guardar gasto' }).click();
 

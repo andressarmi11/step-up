@@ -1642,6 +1642,9 @@ export const TEXTS = {
     'review.nothingDone': 'Aún no has anotado nada que llegara solo.',
     'review.complete': 'Completar',
     'review.views': 'Ver pendientes o anotados',
+    'shared.addMovement': 'Agregar movimiento',
+    'shared.changeCurrency': 'Moneda: {currency}. Cambiar',
+    'shared.repeats': 'Se repite',
   },
 
   en: {
@@ -3253,6 +3256,9 @@ export const TEXTS = {
     'review.nothingDone': 'Nothing that arrived on its own has been recorded yet.',
     'review.complete': 'Complete',
     'review.views': 'Show pending or recorded',
+    'shared.addMovement': 'Add transaction',
+    'shared.changeCurrency': 'Currency: {currency}. Change',
+    'shared.repeats': 'Repeats',
   },
 } as const;
 
