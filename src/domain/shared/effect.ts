@@ -465,24 +465,33 @@ function clean<T extends object>(o: T): T {
  * keeps its transactions as history).
  *
  * What the user set on their own row is kept: category, method, time,
- * reminder, the period they moved it to, and a "paid" they marked by hand
- * (the account only ever turns pending into paid, never back).
- * Ids with a deletion tombstone are never written again.
+ * reminder, the period they moved it to, and a "paid" they marked by hand.
+ * `lastStatus` is the status the account itself gave each row last time
+ * (accountStatuses): a "paid" the account gave follows the account again
+ * (turning "Simplificar deudas" off puts back what was pending); one it
+ * didn't give was the user's and stays. Without it (undefined) the account
+ * only ever turns pending into paid; null (never recorded) follows the
+ * account.
+ *
+ * An id deleted before is written again when the account wants it back:
+ * in an account the user is in, its rows are only ever deleted by the
+ * account itself (sharedDeletable.ts). The caller lifts their tombstones.
  */
 export function reconcileShared(
   groups: SharedGroup[],
   existing: Transaction[],
-  tombstoned: Set<string>,
   ctx: EffectContext,
+  lastStatus?: Map<string, Transaction['status']> | null,
 ): { put: Transaction[]; del: string[] } {
   const byId = new Map(existing.map((t) => [t.id, t]));
   const wanted = new Set<string>();
   const put: Transaction[] = [];
+  const mine = (id: string, status: Transaction['status']) =>
+    status === 'cancelled' || (status === 'paid' && lastStatus !== null && (lastStatus === undefined || lastStatus.get(id) !== 'paid'));
 
   for (const g of groups) {
     for (const d of drafts(g, ctx)) {
       wanted.add(d.id);
-      if (tombstoned.has(d.id)) continue;
       const prev = byId.get(d.id);
       const amount = money(d, prev, ctx);
       if (!amount) continue; // no rate yet: next sync
@@ -504,7 +513,7 @@ export function reconcileShared(
         ...prev,
         ...fields,
         ...amount,
-        status: prev.status === 'paid' || prev.status === 'cancelled' ? prev.status : fields.status,
+        status: mine(d.id, prev.status) ? prev.status : fields.status,
       } as Transaction);
       if (COMPARED.some((k) => next[k] !== prev[k])) put.push({ ...next, updatedAt: ctx.now });
     }
@@ -515,4 +524,9 @@ export function reconcileShared(
     .filter((t) => t.sharedGroupId && groupIds.has(t.sharedGroupId) && !wanted.has(t.id))
     .map((t) => t.id);
   return { put, del };
+}
+
+/** The status the accounts give each of this user's rows, to pass back to reconcileShared next time. */
+export function accountStatuses(groups: SharedGroup[], ctx: EffectContext): Map<string, Transaction['status']> {
+  return new Map(groups.flatMap((g) => drafts(g, ctx).map((d) => [d.id, d.status] as const)));
 }

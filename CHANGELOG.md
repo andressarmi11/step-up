@@ -18,6 +18,9 @@ when released, moves to its version with the date.
 - Con "Simplificar deudas", tus movimientos solo dejan pendiente lo que de
   verdad vas a pagar o te van a pagar (una fila por pago simplificado); lo
   compensado queda pagado. Los totales de Compartidas cuentan igual.
+  Al apagarlo, tus movimientos vuelven a como estaban: las filas que la
+  cuenta borró regresan y lo que la cuenta marcó como pagado vuelve a
+  pendiente si toca (lo que marcaste tú a mano se queda).
 - En la lista de Compartidas, los totales y el saldo de cada cuenta van en
   tu moneda principal; dentro de la cuenta se mantiene la moneda de cada
   gasto o pago.

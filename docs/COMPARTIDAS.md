@@ -103,6 +103,7 @@ Con "Simplificar deudas" encendido (`simplifiedDrafts` en `src/domain/shared/eff
 - Por cobrar: solo una fila pendiente por cada pago simplificado hacia ti ("Santiago te debe", `owedTxId`). Lo demás de lo que prestaste se compensó en la cuenta: reembolso pagado "Compensado: <gasto>" (no es ingreso). Ya no hay filas "X te debe: <gasto>" por gasto.
 - Por pagar: queda pendiente solo lo que de verdad pagas según los pagos simplificados, en tus partes más nuevas (una parte puede quedar mitad pagada y mitad pendiente); lo más viejo queda pagado.
 - Con "Todo en una moneda" se cuenta en la moneda única a las tasas fijas.
+- Al apagarlo, todo vuelve a como estaba: una fila que la cuenta borró regresa con su mismo id (se levanta su lápida local y en la nube, `materializeShared`), y un "pagado" que puso la cuenta sigue a la cuenta (se guarda el estado que dio la última vez, `accountStatuses`); un "pagado" que el usuario marcó a mano se queda.
 - Lista de Compartidas: totales y saldo de cada cuenta en tu moneda principal, contando solo los pagos simplificados. Dentro de la cuenta, cada monto en su moneda.
 - Pestaña Historial: qué deuda se pasó a quién y por qué (`passedDebts`: a quien le deben y debe, sus deudores le pagan directo a sus acreedores) y cada pago de deuda con su fecha.
 
