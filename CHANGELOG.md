@@ -19,6 +19,17 @@ when released, moves to its version with the date.
 ### Removed
 - The "Ajustar" link and its separate field for what you already had.
 
+## [1.2.3] — 2026-10-19
+
+### Fixed
+- Repeating movements in shared accounts show up in your own Movimientos
+  for the coming months too, pending, like your own repeating ones (up to
+  ~3 months ahead). Before, your part only appeared once the day came.
+  On its day the real one takes the copy's place and keeps what you set
+  on it (paid, category).
+- Deleting the only movement of a repeating rule in a shared account also
+  stops the rule; before, it stayed active with nothing to stop it from.
+
 ## [1.2.2] — 2026-10-19
 
 ### Fixed

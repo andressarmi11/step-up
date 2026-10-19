@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { countsInAnalytics, type Transaction } from '../types';
 import { calculateMonthFlow } from '../totals/available';
-import { dueTxId, lentTxId, offsetTxId, reconcileShared, reimbursementTxId, shareTxId, type EffectContext } from './effect';
+import { dueTxId, lentTxId, offsetTxId, reconcileShared, reimbursementTxId, ruleDate, shareTxId, upcomingExpenseId, type EffectContext } from './effect';
 import { expense, group, payment } from './fixtures';
 
 const ctx = (extra: Partial<EffectContext> = {}): EffectContext => ({
@@ -254,5 +254,46 @@ describe('a shared movement dated later', () => {
     const m = byId(reconcileShared([g], [], new Set(), ctx({ today: '2026-10-08' })).put);
     expect(m.get(shareTxId('arriendo', 'me'))?.status).toBe('pending');
     expect(m.get(lentTxId('arriendo', 'me'))?.status).toBe('pending');
+  });
+});
+
+describe('a repeating shared movement', () => {
+  const rule = { id: 'r1', concept: 'Railway', frequency: 'monthly' as const, startDate: '2026-10-17', nextDate: '2026-11-17' };
+  const first = expense('railway', 'me', 600, { me: 200, sofia: 200, pablo: 200 }, '2026-10-17', { recurringId: 'r1' });
+  const g = group({ expenses: [first], recurring: [rule], settlements: [] });
+  const today = '2026-10-19';
+
+  it('falls on the same day each month, like the server (shared_rec_date)', () => {
+    expect(ruleDate('2026-01-31', 'monthly', 1)).toBe('2026-02-28');
+    expect(ruleDate('2026-10-17', 'weekly', 2)).toBe('2026-10-31');
+    expect(ruleDate('2024-02-29', 'yearly', 1)).toBe('2025-02-28');
+  });
+
+  it('shows up pending in the coming months, before the server writes it', () => {
+    const m = byId(reconcileShared([g], [], new Set(), ctx({ today })).put);
+    for (const date of ['2026-11-17', '2026-12-17', '2027-01-17']) {
+      const id = upcomingExpenseId('r1', date);
+      expect(m.get(shareTxId(id, 'me'))).toMatchObject({ date, status: 'pending', amount: 200 });
+      expect(m.get(lentTxId(id, 'me'))).toMatchObject({ status: 'pending', amount: 400 });
+      expect(m.get(dueTxId(id, 'sofia'))).toMatchObject({ status: 'pending', amount: 200 });
+    }
+    expect(m.has(shareTxId(upcomingExpenseId('r1', '2027-02-17'), 'me'))).toBe(false);
+  });
+
+  it('when someone else pays, my share is pending each month', () => {
+    const theirs = group({ expenses: [{ ...first, paidBy: 'sofia' }], recurring: [rule], settlements: [] });
+    const m = byId(reconcileShared([theirs], [], new Set(), ctx({ today })).put);
+    expect(m.get(shareTxId(upcomingExpenseId('r1', '2026-11-17'), 'me'))).toMatchObject({ status: 'pending', amount: 200 });
+  });
+
+  it('on its day the real one takes the place of the copy, keeping what I set on it', () => {
+    const before = reconcileShared([g], [], new Set(), ctx({ today })).put;
+    const copyId = shareTxId(upcomingExpenseId('r1', '2026-11-17'), 'me');
+    const mine = before.map((t) => (t.id === copyId ? { ...t, status: 'paid' as const, categoryId: 'cat-mia' } : t));
+    const second = { ...first, id: 'railway-2', date: '2026-11-17' };
+    const later = group({ expenses: [first, second], recurring: [{ ...rule, nextDate: '2026-12-17' }], settlements: [] });
+    const { put, del } = reconcileShared([later], mine, new Set(), ctx({ today: '2026-11-17' }));
+    expect(byId(put).get(shareTxId('railway-2', 'me'))).toMatchObject({ status: 'paid', categoryId: 'cat-mia', sharedExpenseId: 'railway-2' });
+    expect(del).toContain(copyId);
   });
 });

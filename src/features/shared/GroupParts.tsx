@@ -152,7 +152,13 @@ function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense;
     .some((id) => group.members.find((m) => m.id === id)?.status === 'left');
   const remove = () => {
     if (!window.confirm(fill(t('shared.deleteConfirm'), { concept: e.concept }))) return;
-    void run(() => deleteExpense(e.id)).then((r) => { if (r !== null) showToast(t('shared.expenseDeleted')); });
+    // The last one of a repeating movement: nothing would show its rule any
+    // more to stop it, and it would come back by itself next time.
+    const last = rule && !group.expenses.some((x) => x.id !== e.id && x.recurringId === rule.id);
+    void run(async () => {
+      await deleteExpense(e.id);
+      return last ? stopRecurring(rule.id) : true;
+    }).then((r) => { if (r !== null) showToast(t('shared.expenseDeleted')); });
   };
   const stop = () => {
     if (!rule || !window.confirm(fill(t('shared.stopRepeatConfirm'), { concept: e.concept }))) return;
