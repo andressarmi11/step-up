@@ -48,7 +48,8 @@ import { BudgetStats } from '@/features/budgets/BudgetStats';
 import { TransactionsScreen } from '@/features/transactions/TransactionsScreen';
 import { InboxButton } from '@/features/inbox/InboxButton';
 import { InboxCard } from '@/features/inbox/InboxCard';
-import { ArrivedAloneMark } from '@/features/transactions/TransactionRow';
+import { ArrivedAloneMark, ReminderMark } from '@/features/transactions/TransactionRow';
+import { useReminderIds } from '@/features/notifications/useReminderIds';
 
 
 export function DashboardScreen() {
@@ -60,6 +61,7 @@ export function DashboardScreen() {
 
   const today = todayISO();
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  const reminderIds = useReminderIds();
   // The month of today's PERIOD (periodMonthOf): paid on the 10th/25th,
   // October 1st–9th are still September's last period.
   const { y: todayYear, m: todayMonth } = periodMonthOf(today, settings.payDays);
@@ -414,6 +416,7 @@ export function DashboardScreen() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--text-md)', fontWeight: 500, minWidth: 0 }}>
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx.concept}</span>
                   {tx.source && <ArrivedAloneMark />}
+                  {reminderIds.has(tx.id) && <ReminderMark />}
                 </div>
                 <div style={{ fontSize: 'var(--text-xs)', color: isLate ? 'var(--danger-text)' : 'var(--text-muted)' }}>
                   {isLate ? `${t('home.overdue')} ` : ''}{shortDay(relevantDate(tx))}

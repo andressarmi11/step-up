@@ -1,5 +1,5 @@
 import { useT } from '@/i18n/language';
-import { IconBolt, IconCheck } from '@tabler/icons-react';
+import { IconBell, IconBolt, IconCheck } from '@tabler/icons-react';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import type { Category, PaymentMethod, Transaction } from '@/domain/types';
@@ -17,6 +17,16 @@ export function ArrivedAloneMark() {
   return (
     <span role="img" aria-label={t('inbox.arrivedAlone')} title={t('inbox.arrivedAlone')} style={{ display: 'inline-flex', flex: 'none', color: 'var(--q25)' }}>
       <IconBolt size={13} stroke={2.2} aria-hidden />
+    </span>
+  );
+}
+
+/** A reminder still to fire for this movement: a small bell beside the concept. */
+export function ReminderMark() {
+  const t = useT();
+  return (
+    <span role="img" aria-label={t('transactions.reminderOn')} title={t('transactions.reminderOn')} style={{ display: 'inline-flex', flex: 'none', color: 'var(--q10-text)' }}>
+      <IconBell size={13} stroke={2.2} aria-hidden />
     </span>
   );
 }
@@ -44,9 +54,11 @@ function shortDate(iso: string): string {
  * concept and subtitle came out truncated ("Zapatos (…)", "Débi…").
  */
 export function TransactionRow({
-  tx, category, paymentMethod, onTogglePaid, onOpen, selected, onSeleccionar,
+  tx, category, paymentMethod, onTogglePaid, onOpen, selected, onSeleccionar, hasReminder = false,
 }: {
   tx: Transaction;
+  /** Its reminder is still to fire: shows the bell. */
+  hasReminder?: boolean;
   category: Category | undefined;
   paymentMethod: PaymentMethod | undefined;
   onTogglePaid: () => void;
@@ -144,6 +156,7 @@ export function TransactionRow({
               </span>
               {tx.source && <ArrivedAloneMark />}
               {tx.sharedKind && <SharedMark />}
+              {hasReminder && <ReminderMark />}
             </span>
             <span
               className="figures"
@@ -206,7 +219,7 @@ export const TABLE_COLUMNS = '32px minmax(0, 1fr) 90px 100px 96px 140px';
  * nothing about what a row does changes with the width.
  */
 export function TransactionTableRow({
-  tx, category, paymentMethod, onTogglePaid, onOpen, selected, onSeleccionar, fresh = false,
+  tx, category, paymentMethod, onTogglePaid, onOpen, selected, onSeleccionar, fresh = false, hasReminder = false,
 }: Parameters<typeof TransactionRow>[0] & {
   /** Just recorded from the inbox: a faint amber wash for a few seconds. */
   fresh?: boolean;
@@ -289,7 +302,8 @@ export function TransactionTableRow({
               {tx.concept}
             </span>
             {tx.source && <ArrivedAloneMark />}
-              {tx.sharedKind && <SharedMark />}
+            {tx.sharedKind && <SharedMark />}
+            {hasReminder && <ReminderMark />}
           </span>
           <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {category?.name ?? t('analytics.noCategory')}
