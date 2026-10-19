@@ -1284,10 +1284,10 @@
     "semantic_hash": "20508f2806b2bd9d5d6f7af9ae857d78"
   },
   "src/domain/nlp/parse.ts": {
-    "mtime": 1792438154.3603415,
-    "seen": 1792451184.1808903,
-    "ast_hash": "d911a89fc5bc5dd286f9c697a65e0d05",
-    "semantic_hash": "d911a89fc5bc5dd286f9c697a65e0d05"
+    "mtime": 1792452380.4444692,
+    "seen": 1792452396.9580328,
+    "ast_hash": "423755740362c919794ee4af7bf995e7",
+    "semantic_hash": ""
   },
   "src/domain/nlp/performance.test.ts": {
     "mtime": 1792438154.3603415,
@@ -1854,9 +1854,9 @@
     "semantic_hash": "210ccdf1172b25be50c8f82a06ca546c"
   },
   "src/features/inbox/pushText.test.ts": {
-    "mtime": 1792451150.985618,
-    "seen": 1792451184.1810176,
-    "ast_hash": "b40188677ac43b97844e0ba1db3476db",
+    "mtime": 1792452380.4451654,
+    "seen": 1792452396.9581883,
+    "ast_hash": "35ab216b06efb21c36dd9b17c3476f32",
     "semantic_hash": ""
   },
   "src/features/inbox/pushText.ts": {
@@ -2406,9 +2406,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/ingest/pushText.gen.js": {
-    "mtime": 1792451165.057642,
-    "seen": 1792451184.1811368,
-    "ast_hash": "8c71c1d7ec4908afb69bbd620ed4dfab",
+    "mtime": 1792452388.4015872,
+    "seen": 1792452396.9583154,
+    "ast_hash": "ae24f35e1eb8f69125e8a53f7d12b77b",
     "semantic_hash": ""
   },
   "supabase/functions/send-reminders/index.ts": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1792451028.7976482,
-    "seen": 1792451184.1811824,
-    "ast_hash": "57b9036d73a487356a256af497a2024c",
+    "mtime": 1792452390.3981771,
+    "seen": 1792452396.9583635,
+    "ast_hash": "5220dadb35c366dcf82026e4c4dd1127",
     "semantic_hash": ""
   },
   "CLAUDE.md": {

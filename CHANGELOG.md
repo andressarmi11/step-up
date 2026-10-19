@@ -14,7 +14,8 @@ when released, moves to its version with the date.
 
 - Bank SMS that iOS hands over cut right after the verb ("Bancolombia:
   NAME pagaste", without the amount) were dropped as "not a movement".
-  They now reach the inbox so the amount can be added there.
+  They now reach the inbox so the amount can be added there, named
+  "Pago QR" or "Transferencia recibida" instead of the user's own name.
 - Amounts written "COP272.007,00" (credit card purchases) count as a
   movement too; before, only "$" did.
 

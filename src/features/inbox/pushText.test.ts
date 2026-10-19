@@ -59,6 +59,8 @@ describe('smsIsMovement (Root, 2026-10-19: only movements from the bank go on)',
     expect(smsIsMovement('Bancolombia: Compraste COP45.990,00 en TIENDA PRUEBA con tu T.Cred *1234, el 18/10')).toBe(true);
     expect(smsIsMovement('Bancolombia: JUAN PEREZ GOMEZ pagaste')).toBe(true);
     expect(smsIsMovement('Bancolombia: Recibiste')).toBe(true);
+    // The user's own name, which comes first, is not the concept.
+    expect(pushText('Bancolombia: JUAN PEREZ GOMEZ pagaste', { today: '2026-10-19', language: 'es', currency: 'COP', pending: 1 }).body).toContain('Pago qr');
   });
 
   it('drops codes, notices and ads', () => {

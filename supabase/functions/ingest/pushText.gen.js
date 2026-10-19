@@ -654,6 +654,8 @@ function bankConcept(text) {
   if (compra) return compra[1].trim();
   if (/\scodigo qr\s/.test(text)) return "pago qr";
   if (/\sconsignacion\s/.test(text)) return "consignacion";
+  if (/\spagaste[\s.,]{0,3}$/.test(text)) return "pago qr";
+  if (/\srecibiste una transferencia[\s.,]{0,3}$/.test(text)) return "transferencia recibida";
   return null;
 }
 function pretty(s) {
