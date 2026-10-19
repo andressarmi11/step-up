@@ -139,8 +139,40 @@ export function SplitSection({ group, split, kind, amount, currency, categoryNam
           + (others > 0 ? fill(t('shared.effect.lent'), { amount: money(others) }) : '');
 
   const who = t(received ? 'shared.whoReceived' : 'shared.whoPaid');
+  // Folded by default, like the sheet's "COP · Hoy ▾": "Pagaste tú · Partes iguales ▾".
+  const [open, setOpen] = useState(false);
+  const payerName = payer === null ? t(received ? 'shared.sum.fundIn' : 'shared.sum.fund')
+    : payer === group.meId ? t(received ? 'shared.sum.receivedYou' : 'shared.sum.paidYou')
+      : fill(t(received ? 'shared.sum.receivedBy' : 'shared.sum.paidBy'), { name: nameIn(group, payer, t) });
+  const line = payer === null ? payerName : `${payerName} · ${t(`shared.sum.${mode}`)}`;
+  const problem = payer !== null && amount > 0 && check.tone === 'warn' && !open;
+  if (!open) {
+    return (
+      <div data-testid="shared-split" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <button
+          type="button"
+          data-testid="split-summary"
+          aria-expanded={false}
+          onClick={() => setOpen(true)}
+          style={{ border: 'none', background: 'none', padding: '2px 4px', cursor: 'pointer', fontWeight: 600, fontSize: 13, color: 'var(--q10-text)' }}
+        >
+          {line} ▾
+        </button>
+        {problem && <div role="status" style={{ fontSize: 12, fontWeight: 600, color: statusColor, marginTop: 4 }}>{statusText}</div>}
+      </div>
+    );
+  }
   return (
     <div data-testid="shared-split">
+      <button
+        type="button"
+        data-testid="split-summary"
+        aria-expanded
+        onClick={() => setOpen(false)}
+        style={{ display: 'block', margin: '0 auto', border: 'none', background: 'none', padding: '2px 4px', cursor: 'pointer', fontWeight: 600, fontSize: 13, color: 'var(--q10-text)' }}
+      >
+        {line} ▴
+      </button>
       <SectionLabel>{who}</SectionLabel>
       <div role="radiogroup" aria-label={who} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         <Chip on={payer === null} onClick={() => split.setPayer(null)}>

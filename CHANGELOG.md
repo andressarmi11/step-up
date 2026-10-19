@@ -27,6 +27,8 @@ ahorros, Saldo a favor; migration 0031, applied).
 - Nuevo movimiento: the mic dictates right there. What you say shows under the title and fills the amount, the name and the rest of the sheet, without opening another screen.
 
 ### Changed
+- Nuevo movimiento, Compartidas, editing a movement and repeated movements: the phone's own keyboard instead of the built-in number pad. The amount opens the number keyboard (with a comma when the currency has cents) and the name opens the letters one; Guardar stays right above the keyboard. Every number field in the app (days, cuotas) asks for the number keyboard.
+- Compartidas: who paid and how it's split are folded into one line, "Pagaste tú · Partes iguales ▾", like the currency and date line. Tap it to change them; if a split doesn't add up, the line says so.
 - Ahorro: the button that puts money in your savings says "Ahorrar" ("Ahorrar $ 100.000") instead of "Apartar".
 - Nuevo movimiento: the bell only turns the reminder on or off. On, it follows the general rule in Ajustes > Recordatorios; off, this movement has no reminder.
 - Step up AI's bubble sticks to the closest side when you let it go, and never goes lower than the bottom bar.

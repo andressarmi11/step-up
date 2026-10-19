@@ -8,8 +8,14 @@ test('the + opens Nuevo gasto and saves an expense', async ({ page }) => {
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();
   const sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
   await expect(sheet).toBeVisible();
+  // The phone's own keyboard: numbers for the amount (focused), letters for the concept; no built-in keypad.
+  const amount = sheet.getByLabel('Valor', { exact: true });
+  await expect(amount).toBeFocused();
+  await expect(amount).toHaveAttribute('inputmode', 'numeric');
+  await expect(sheet.getByPlaceholder('¿En qué fue? ej. Almuerzo')).not.toHaveAttribute('inputmode', /./);
+  await expect(sheet.getByRole('group', { name: 'Teclado numérico' })).toHaveCount(0);
 
-  await sheet.getByLabel('Valor', { exact: true }).fill('23000');
+  await amount.fill('23000');
   await sheet.getByPlaceholder('¿En qué fue? ej. Almuerzo').fill('Pan del barrio');
   await sheet.getByRole('button', { name: 'Guardar gasto' }).click();
   await expect(sheet).toBeHidden();

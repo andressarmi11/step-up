@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { IconBell, IconBellOff, IconCalendar, IconMicrophone, IconPlayerStopFilled } from '@tabler/icons-react';
 import { useDialogo } from '@/components/ui/useDialogo';
+import { useVisualViewport } from '@/app/useVisualViewport';
 import { ChipRow } from '@/components/ui/ChipRow';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { CurrencyChips } from '@/components/ui/CurrencyChips';
@@ -28,7 +29,7 @@ import { interpretText } from '@/domain/nlp/interpret';
 import { categoryColor } from '@/domain/seed/categoryColor';
 import { savingsTotal } from '@/domain/savings/total';
 import { SAVINGS_CATEGORY_ID, type Category, type RecurringRule, type Transaction } from '@/domain/types';
-import { FxLine, Keypad, type Prefill } from '@/features/transactions/TransactionForm';
+import { FxLine, type Prefill } from '@/features/transactions/TransactionForm';
 import { showToast } from '@/components/ui/Toast';
 import { listen, type Recognizer } from '@/lib/speech';
 import { maybeScheduleReminder } from '@/features/notifications/scheduleReminder';
@@ -336,6 +337,8 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   }
 
   const dialogRef = useDialogo(onClose);
+  // The phone's own keyboard: the sheet fits in what stays visible, with Guardar right above it.
+  const box = useVisualViewport();
   const quick = quickCurrencyList(mainCurrency, settings.quickCurrencies);
 
   // The amount's own currency: symbol small and grey beside the figure.
@@ -364,7 +367,8 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
         aria-label={title}
         onClick={onClose}
         style={{
-          position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)',
+          position: 'fixed', inset: 0, ...(box ? { top: box.top, height: box.height, bottom: 'auto' } : {}),
+          background: 'color-mix(in srgb, black 40%, transparent)',
           display: 'flex', alignItems: 'flex-end', zIndex: 50, animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
         }}
       >
@@ -372,11 +376,12 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
           onClick={(e) => e.stopPropagation()}
           style={{
             width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)',
-            borderRadius: '28px 28px 0 0', padding: '10px 16px calc(var(--safe-bottom) + 20px)',
-            maxHeight: 'calc(100% - 54px)', overflowY: 'auto', scrollbarWidth: 'none',
+            borderRadius: '28px 28px 0 0', display: 'flex', flexDirection: 'column',
+            maxHeight: 'calc(100% - 54px)', overflow: 'hidden',
             animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
           }}
         >
+          <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', scrollbarWidth: 'none', padding: '10px 16px 0' }}>
           <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 10px' }} />
 
           {/* Cancelar · title · bell + mic */}
@@ -445,7 +450,9 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                   value={figure}
                   onChange={(e) => typeAmount(e.target.value)}
                   placeholder="0"
-                  inputMode="none"
+                  inputMode={decimal ? 'decimal' : 'numeric'}
+                  enterKeyHint="next"
+                  autoFocus={!editing}
                   aria-label={t('form.amount')}
                   className="figures"
                   size={1}
@@ -464,6 +471,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               onChange={(e) => setConcept(e.target.value)}
               placeholder={t('form.conceptPlaceholder')}
               aria-label={t('form.concept')}
+              enterKeyHint="done"
               style={{ width: '100%', margin: '4px 0 0', padding: '6px 0', border: 'none', outline: 'none', background: 'none', color: 'var(--text)', fontSize: 16, textAlign: 'center' }}
             />
             {touched && amount !== null && amount > 0 && !conceptOk && <p style={errorText}>{t('transactions.writeWhatItIs')}</p>}
@@ -687,33 +695,22 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
             )}
           </div>
 
-          {/* The keypad hides while the calendar is open. */}
-          {!dateOpen && (
-            <Keypad
-              label={t('form.keypad')}
-              deleteLabel={t('form.deleteDigit')}
-              decimal={decimal}
-              onKey={(key) => setAmountText((v) => {
-                if (key === '⌫') return v.slice(0, -1);
-                if (group) return cleanTyped(v + key, cur);
-                const next = (v + key).replace(/^0+/, '');
-                return next.length > 10 ? v : next;
-              })}
-            />
-          )}
+          </div>
 
+          <div style={{ flex: 'none', padding: `10px 16px ${box?.keyboard ? '10px' : 'calc(var(--safe-bottom) + 20px)'}` }}>
           <button
             type="button"
             onClick={() => void handleSave()}
             disabled={!canSave}
             style={{
-              width: '100%', height: 54, marginTop: 12, border: 'none', borderRadius: 17, fontWeight: 700, fontSize: 16,
+              width: '100%', height: 54, border: 'none', borderRadius: 17, fontWeight: 700, fontSize: 16,
               cursor: canSave ? 'pointer' : 'not-allowed',
               background: canSave ? 'var(--q10)' : 'var(--surface-sunken)', color: canSave ? 'var(--on-accent)' : 'var(--text-faint)',
             }}
           >
             {saveLabel}
           </button>
+          </div>
         </div>
       </div>
     </>

@@ -1,3 +1,4 @@
+import { useVisualViewport } from '@/app/useVisualViewport';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { ArrivedAloneMark } from './TransactionRow';
 import { useT } from '@/i18n/language';
@@ -339,6 +340,7 @@ export function TransactionForm({
   const quick = quickCurrencyList(mainCurrency, quickCurrencies);
 
   const dialogRef = useDialogo(onCancel);
+  const box = useVisualViewport();
 
   // The pieces, shared by the phone sheet and the desktop dialog.
   const amountInput = (
@@ -346,10 +348,8 @@ export function TransactionForm({
       value={figure}
       onChange={(e) => setValue((v) => ({ ...v, amountText: e.target.value.replace(/[^0-9]/g, '').slice(0, 12) }))}
       placeholder="0"
-      // On the phone the sheet has its own keypad (prototype 1a): the
-      // system keyboard would cover it. The field stays a real input, so
-      // a hardware keyboard, paste and screen readers still work.
-      inputMode={wide ? 'numeric' : 'none'}
+      // The device's own number keyboard (Root, 2026-10-19: no built-in keypad).
+      inputMode="numeric"
       enterKeyHint="next"
       autoFocus={!existing}
       aria-label={t('form.amount')}
@@ -753,7 +753,7 @@ export function TransactionForm({
       role="dialog"
       aria-label={existing ? t('form.dialogEdit') : t('form.dialogAdd')}
       style={{
-        position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)',
+        position: 'fixed', inset: 0, ...(box ? { top: box.top, height: box.height, bottom: 'auto' } : {}), background: 'color-mix(in srgb, black 40%, transparent)',
         display: 'flex', alignItems: 'flex-end', zIndex: 50,
         animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
       }}
@@ -853,17 +853,6 @@ export function TransactionForm({
         {/* 6. This transaction's reminder. */}
         <div style={{ marginTop: 18 }}>{reminderField}</div>
 
-        {/* 7. The keypad (prototype 1a, §5.6): 3×4 keys, 000 and ⌫. */}
-        <Keypad
-          label={t('form.keypad')}
-          deleteLabel={t('form.deleteDigit')}
-          onKey={(key) => setValue((v) => {
-            if (key === '⌫') return { ...v, amountText: v.amountText.slice(0, -1) };
-            const next = (v.amountText + key).replace(/^0+/, '');
-            return { ...v, amountText: next.length > 10 ? v.amountText : next };
-          })}
-        />
-
         {/* 8. Advanced options, folded. */}
         <div style={{ marginTop: 12 }}>{moreOptions}</div>
 
@@ -890,38 +879,6 @@ const secondaryButtonStyle: React.CSSProperties = {
 /** A block's small label in the desktop form (prototype 2a: "Moneda", "Categoría"…). */
 function DeskLabel({ children, id }: { children: React.ReactNode; id?: string }) {
   return <div id={id} style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-faint)', margin: '16px 0 8px' }}>{children}</div>;
-}
-
-/** The sheet's own number pad. Buttons, so it reads fine with a screen
- *  reader; the amount field above stays the real input. */
-export function Keypad({ onKey, label, deleteLabel, decimal = false }: {
-  onKey: (key: string) => void; label: string; deleteLabel: string;
-  /** A ',' instead of '000', for amounts with cents (a shared one in dollars). */
-  decimal?: boolean;
-}) {
-  const [pressed, setPressed] = useState<string | null>(null);
-  return (
-    <div role="group" aria-label={label} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 20 }}>
-      {['1', '2', '3', '4', '5', '6', '7', '8', '9', decimal ? ',' : '000', '0', '⌫'].map((key) => (
-        <button
-          key={key}
-          type="button"
-          aria-label={key === '⌫' ? deleteLabel : undefined}
-          onClick={() => { haptic('light'); onKey(key); }}
-          onPointerDown={() => setPressed(key)}
-          onPointerUp={() => setPressed(null)}
-          onPointerLeave={() => setPressed(null)}
-          style={{
-            height: 56, border: 'none', borderRadius: 16, cursor: 'pointer',
-            background: pressed === key ? 'var(--line-strong)' : 'var(--surface-sunken)',
-            color: 'var(--text)', fontSize: 22, fontWeight: 500,
-          }}
-        >
-          {key}
-        </button>
-      ))}
-    </div>
-  );
 }
 
 /** "≈ $ 80.000 COP · tasa de hoy 4.016" — read-only: the rate is fetched. */
