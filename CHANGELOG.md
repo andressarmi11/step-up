@@ -21,7 +21,7 @@ ahorros, Saldo a favor; migration 0031, applied).
 - Compartidas: whoever created an expense can edit it (concept, category, amount, who paid, the split, the date and the currency), as long as nobody in it has left the account.
 - Compartidas: "Simplificar deudas", a switch per account in Saldos. On, the account suggests the fewest payments that settle everyone (like Splitwise), per currency, and you settle yours from there; off, it goes back to pair by pair. Needs migration 0032.
 - Compartidas: "Todo en una moneda", under Simplificar deudas. Whatever you owe each other in other currencies is converted at that day's rate, which then stays fixed, and the fewest payments are worked out in that currency: if Santi owes you dollars and you owe Emmanuel pesos, Santi pays Emmanuel your part and passes you the rest. The Saldos total becomes one number. Needs migration 0033 (applied).
-- Inicio: Mis ahorros previews a month still to come. Moving ahead to December counts what you planned to save up to then, like "Falta recibir" and "Falta pagar" do ("+ $5.000.000 planeado este mes").
+- Inicio: Mis ahorros follows the month you are looking at. Each month shows what was saved up to its end, the current and coming ones with what is planned in them, like "Falta recibir" and "Falta pagar" do ("+ $5.000.000 planeado este mes"). Months before your first movement show $ 0.
 - Nuevo movimiento: the mic dictates right there. What you say shows under the title and fills the amount, the name and the rest of the sheet, without opening another screen.
 
 ### Changed

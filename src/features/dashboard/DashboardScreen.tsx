@@ -201,19 +201,22 @@ export function DashboardScreen() {
     });
   }
 
-  // Mis ahorros: everything up to today; its change over the shown month.
-  // A month still to come previews what's planned up to its end, like
-  // "Falta pagar" does.
+  // Mis ahorros: what was saved up to the end of the shown month and its
+  // change in it, planned rows included, like "Falta pagar" does.
   const shownRange = monthKeys.length > 0
     ? { from: rangeFromKey(monthKeys[0]!, settings.payDays).start, to: rangeFromKey(monthKeys[monthKeys.length - 1]!, settings.payDays).end }
     : null;
-  const savingsAhead = shownRange !== null && shownRange.from > today;
-  const saved = savingsAhead
-    ? savingsPlannedTotal(transactions, settings.savingsOpening ?? 0, shownRange.to)
+  // Root, 2026-10-19: every month shows what was saved up to its end, this
+  // one and the coming ones with what's planned in them. Before the first
+  // movement there was nothing yet, not even "what you already had".
+  const firstDate = transactions.reduce<string | null>((min, tx) => (tx.status !== 'cancelled' && (!min || tx.date < min) ? tx.date : min), null);
+  const opening = shownRange && firstDate && shownRange.to >= firstDate ? settings.savingsOpening ?? 0 : 0;
+  const saved = shownRange
+    ? savingsPlannedTotal(transactions, opening, shownRange.to)
     : savingsTotal(transactions, settings.savingsOpening ?? 0, today);
-  const savedMonth = !shownRange ? 0
-    : savingsAhead ? savingsPlannedChange(transactions, shownRange.from, shownRange.to)
-      : savingsChange(transactions, shownRange.from, shownRange.to, today);
+  const savedMonth = shownRange ? savingsPlannedChange(transactions, shownRange.from, shownRange.to) : 0;
+  // "planeado" when some of it hasn't happened yet.
+  const savingsAhead = shownRange !== null && savedMonth !== savingsChange(transactions, shownRange.from, shownRange.to, today);
   // Saldo a favor: what reached the period the hero line talks about. A
   // deleted one shows $ 0; the card never goes away.
   const lineKey = monthKeys[linePeriodIdx];

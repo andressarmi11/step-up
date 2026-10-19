@@ -1788,9 +1788,9 @@
     "semantic_hash": "9ae5bbc265255df27f901ca939523c9d"
   },
   "src/features/dashboard/DashboardScreen.tsx": {
-    "mtime": 1792425751.8214269,
-    "seen": 1792426348.7375345,
-    "ast_hash": "4940f0f9dcab613eda8bb67687bc83ec",
+    "mtime": 1792427875.8998215,
+    "seen": 1792428029.7822657,
+    "ast_hash": "87730229c2b44a5a4294240df0960a0f",
     "semantic_hash": ""
   },
   "src/features/dashboard/ToPaySheet.tsx": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1792426339.8530056,
-    "seen": 1792426348.7378685,
-    "ast_hash": "889040f931a5cee5c1107b03ec36ee98",
+    "mtime": 1792427894.1610034,
+    "seen": 1792428029.7826252,
+    "ast_hash": "9f4984a127fe0343c096c28d6d4375a1",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
