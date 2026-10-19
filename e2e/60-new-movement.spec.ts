@@ -35,11 +35,21 @@ test('Ahorro: set aside adds to what you had, and you cannot take out more than 
   sheet = page.getByRole('dialog', { name: 'Nuevo ahorro' });
   await expect(sheet).toBeVisible();
 
-  // What you already had: 40 M.
-  await sheet.getByRole('button', { name: '¿Ya tenías algo ahorrado?' }).click();
-  await sheet.getByLabel('Lo que ya tenías ahorrado').fill('40000000');
+  // A new user is asked first; "Ya tenía ahorrado" turns on the switch: 40 M.
+  await sheet.getByTestId('savings-welcome').getByRole('button', { name: 'Ya tenía ahorrado' }).click();
+  await expect(sheet.getByRole('switch', { name: /¿Ya lo tenías ahorrado\?/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(sheet.getByText(/No sale de tu disponible/)).toBeVisible();
+  await sheet.getByLabel('Valor', { exact: true }).fill('40000000');
   await sheet.getByRole('button', { name: 'Guardar lo que ya tenías' }).click();
+  await expect(sheet).toBeHidden();
 
+  // The welcome doesn't come back, and the switch starts off.
+  await page.getByRole('button', { name: 'Agregar movimiento' }).click();
+  sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
+  await sheet.getByRole('group', { name: 'Tipo de movimiento' }).getByRole('button', { name: 'Ahorro', exact: true }).click();
+  sheet = page.getByRole('dialog', { name: 'Nuevo ahorro' });
+  await expect(sheet.getByTestId('savings-welcome')).toBeHidden();
+  await expect(sheet.getByRole('switch', { name: /¿Ya lo tenías ahorrado\?/ })).toHaveAttribute('aria-checked', 'false');
   await sheet.getByLabel('Valor', { exact: true }).fill('3000000');
   const preview = sheet.getByTestId('savings-preview');
   await expect(preview).toContainText('$ 40.000.000');
