@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
   if (body.test && body.userId) {
     const { data: subs } = await supabase
       .from('push_subscriptions').select('id, endpoint, p256dh, auth').eq('user_id', body.userId);
-    const payload = JSON.stringify({ title: 'Step up', body: '🔔 Prueba: los recordatorios ya te llegan.' });
+    const payload = JSON.stringify({ title: 'Step up', body: '🔔 Prueba: los recordatorios ya te llegan.', tag: `reminder-test-${Date.now()}` });
     let delivered = 0;
     const errors: string[] = [];
     for (const sub of (subs ?? []) as SubscriptionRow[]) {
@@ -188,7 +188,7 @@ Deno.serve(async (req) => {
     const delivered = await mapWithLimit(toSend, LIMITS.pushConcurrency, async (reminder) => {
       const subs = subsByUser.get(reminder.user_id) ?? [];
       const transaction = txById.get(`${reminder.user_id}:${reminder.transaction_id}`) ?? null;
-      const payload = JSON.stringify(reminderPayload(transaction));
+      const payload = JSON.stringify(reminderPayload(transaction, reminder.id));
 
       let anySucceeded = false;
       for (const sub of subs) {

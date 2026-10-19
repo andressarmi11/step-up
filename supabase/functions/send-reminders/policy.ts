@@ -88,12 +88,22 @@ export function outOfTime(startedAt: number, now: number, budgetMs: number = LIM
   return now - startedAt >= budgetMs;
 }
 
-/** The push body. Same text as before v2; the amount in Colombian format. */
-export function reminderPayload(transaction: { concept: string; amount: number } | null): { title: string; body: string } {
+/**
+ * The push body. Same text as before v2; the amount in Colombian format.
+ *
+ * Each reminder carries its own tag: iOS treats untagged notifications as
+ * one, so a new one silently replaced an older one still in Notification
+ * Center and never showed a banner (Atajos, which tag theirs, did arrive).
+ */
+export function reminderPayload(
+  transaction: { concept: string; amount: number } | null,
+  reminderId?: string,
+): { title: string; body: string; tag?: string } {
   return {
     title: 'Step up',
     body: transaction
       ? `Recuerda: ${transaction.concept} — $${Number(transaction.amount).toLocaleString('es-CO')}`
       : 'Tienes un pago próximo.',
+    ...(reminderId ? { tag: `reminder-${reminderId}` } : {}),
   };
 }
