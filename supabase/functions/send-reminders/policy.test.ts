@@ -95,4 +95,8 @@ describe('reminderPayload', () => {
   it('without the transaction, a generic line', () => {
     expect(reminderPayload(null).body).toBe('Tienes un pago próximo.');
   });
+  it('tags each reminder on its own, so iOS shows every one', () => {
+    expect(reminderPayload(null, 'abc').tag).toBe('reminder-abc');
+    expect(reminderPayload(null).tag).toBeUndefined();
+  });
 });

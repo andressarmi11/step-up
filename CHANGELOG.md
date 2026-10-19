@@ -8,6 +8,13 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.2.2] — 2026-10-19
+
+### Fixed
+- Reminder pushes carry their own tag. iOS treated untagged ones as the
+  same notification and swapped a new one in silently, with no banner.
+  Needs send-reminders redeployed.
+
 ## [1.2.1] — 2026-10-19
 
 ### Fixed
