@@ -126,14 +126,23 @@ Hoja con selector **Lista | Compacta | Galería**:
 
 ## 9. Checklist
 
-- [ ] Tokens claro y oscuro, mayúsculas, logo 10d e íconos PWA
-- [ ] Chips en una línea con scroll y "Ver más" (categorías, monedas, tipos de cuenta, categorías de Por revisar)
-- [ ] + abre Nuevo movimiento; ahorro con Apartar/Sacar (verde/rojo), sin moneda ni método
-- [ ] Recurrente con día escrito; campana de recordatorio; micrófono
-- [ ] Inicio: Mis ahorros, Saldo a favor (siempre visible), Por revisar, ícono de compartidas
-- [ ] Movimiento compartido con el formulario normal + quién pagó y cómo se divide
-- [ ] Análisis: balance con rango, orden por defecto, lápiz solo en gráficos nuevos, detalle al tocar
-- [ ] E1, E3 y Organizar (Lista, Compacta, Galería)
-- [ ] Burbuja de Step up AI movible, solo en Análisis; plan creado dentro del chat
-- [ ] Notificaciones, Recordatorios y días de pago escritos
-- [ ] `npm run typecheck && npm run lint && npm test && npm run test:e2e` en verde
+Hecho en 2.0.0 (fases 1 a 8, PRs #90 a #97). Diferencias con lo de arriba,
+decididas con Root el 2026-10-15 o por límites técnicos:
+
+- Saldo a favor aparece solo cuando sobra dinero en el periodo (quincena o mes), no siempre.
+- En Notificaciones no hay interruptores por tipo de aviso: necesitan cambios en el servidor, y los avisos de Saldo a favor y del resumen semanal todavía no existen. Sí hay un botón de notificación de prueba.
+- En el escritorio, Análisis conserva sus cuatro tarjetas; los gráficos nuevos y Organizar son del teléfono.
+- "Ayúdame a ahorrar" sigue abriéndose desde un plan activo y desde Presupuestos, para ajustar un plan a mano.
+- Ingreso y Ahorro en cuentas compartidas quedan para una rama aparte.
+
+- [x] Tokens claro y oscuro, mayúsculas, logo 10d e íconos PWA
+- [x] Chips en una línea con scroll y "Ver más" (categorías, monedas, tipos de cuenta, categorías de Por revisar)
+- [x] + abre Nuevo movimiento; ahorro con Apartar/Sacar (verde/rojo), sin moneda ni método
+- [x] Recurrente con día escrito; campana de recordatorio; micrófono
+- [x] Inicio: Mis ahorros, Saldo a favor (siempre visible), Por revisar, ícono de compartidas
+- [x] Movimiento compartido con el formulario normal + quién pagó y cómo se divide
+- [x] Análisis: balance con rango, orden por defecto, lápiz solo en gráficos nuevos, detalle al tocar
+- [x] E1, E3 y Organizar (Lista, Compacta, Galería)
+- [x] Burbuja de Step up AI movible, solo en Análisis; plan creado dentro del chat
+- [x] Notificaciones, Recordatorios y días de pago escritos
+- [x] `npm run typecheck && npm run lint && npm test && npm run test:e2e` en verde

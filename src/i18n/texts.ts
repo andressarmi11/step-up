@@ -3296,7 +3296,7 @@ export const TEXTS = {
     'move.titleExpenseRec': 'New recurring expense',
     'move.titleIncomeRec': 'New recurring income',
     'move.titleSavingRec': 'New recurring savings',
-    'move.type': 'Movement type',
+    'move.type': 'Transaction type',
     'move.typeSaving': 'Savings',
     'move.direction': 'Set aside or withdraw',
     'move.setAside': 'Set aside',
