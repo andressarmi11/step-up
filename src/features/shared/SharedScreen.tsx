@@ -8,6 +8,7 @@
  *   /compartidas/:gid                one account (?tab=saldos|miembros)
  *   /compartidas/:gid/invitar        invite
  *   /compartidas/:gid/gasto          new expense
+ *   /compartidas/:gid/gasto/:eid     edit an expense (only whoever wrote it down)
  *   /compartidas/:gid/saldar/:mid    settle with someone
  *
  * Phone and tablet: each step is a full screen over the app (it slides in
@@ -19,7 +20,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
-import type { SharedGroup, SharedSnapshot } from '@/domain/shared/types';
+import type { SharedExpense, SharedGroup, SharedSnapshot } from '@/domain/shared/types';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
@@ -37,7 +38,7 @@ type View =
   | { kind: 'new' }
   | { kind: 'group'; gid: string; tab: Tab }
   | { kind: 'invite'; gid: string }
-  | { kind: 'expense'; gid: string }
+  | { kind: 'expense'; gid: string; eid?: string }
   | { kind: 'settle'; gid: string; mid: string; currency?: string };
 
 function parse(splat: string, search: URLSearchParams): View {
@@ -45,13 +46,18 @@ function parse(splat: string, search: URLSearchParams): View {
   if (!a) return { kind: 'list', pick: search.get('elegir') === '1' };
   if (a === 'nueva') return { kind: 'new' };
   if (b === 'invitar') return { kind: 'invite', gid: a };
-  if (b === 'gasto') return { kind: 'expense', gid: a };
+  if (b === 'gasto') return { kind: 'expense', gid: a, eid: c };
   if (b === 'saldar' && c) return { kind: 'settle', gid: a, mid: c, currency: search.get('moneda') ?? undefined };
   const tab = search.get('tab');
   return { kind: 'group', gid: a, tab: tab === 'saldos' || tab === 'miembros' ? tab : 'gastos' };
 }
 
 const BASE = '/compartidas';
+
+/** The expense to edit: only one this user wrote down (the server checks it too). */
+function editable(group: SharedGroup, eid: string | undefined): SharedExpense | undefined {
+  return eid ? group.expenses.find((e) => e.id === eid && e.mine) : undefined;
+}
 
 /** The name the others see: the profile's, else the email's first part. */
 function useMyName(): string {
@@ -182,9 +188,17 @@ function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedS
     );
   }
   if (view.kind === 'expense') {
+    const editing = editable(group, view.eid);
+    if (view.eid && !editing) {
+      return (
+        <Overlay onBack={() => nav.back(groupPath)} backLabel={group.name}>
+          <Notice text={t('shared.notFound')} />
+        </Overlay>
+      );
+    }
     return (
       <Overlay onBack={() => nav.back(groupPath)} backLabel={group.name} bottomSpace>
-        <ExpenseForm layout="phone" group={group} onClose={() => nav.back(groupPath)} onSaved={() => nav.replace(groupPath)} />
+        <ExpenseForm key={view.eid ?? 'new'} layout="phone" group={group} expense={editing} onClose={() => nav.back(groupPath)} onSaved={() => nav.replace(groupPath)} />
       </Overlay>
     );
   }
@@ -360,8 +374,8 @@ function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: Share
       {group && view.kind === 'invite' && (
         <InviteForm layout="desktop" group={group} onClose={closeTo(groupPath)} onDone={() => nav.replace(groupPath)} />
       )}
-      {group && view.kind === 'expense' && (
-        <ExpenseForm layout="desktop" group={group} onClose={closeTo(groupPath)} onSaved={() => nav.replace(groupPath)} />
+      {group && view.kind === 'expense' && (!view.eid || editable(group, view.eid)) && (
+        <ExpenseForm key={view.eid ?? 'new'} layout="desktop" group={group} expense={editable(group, view.eid)} onClose={closeTo(groupPath)} onSaved={() => nav.replace(groupPath)} />
       )}
       {group && view.kind === 'settle' && (
         <SettleForm layout="desktop" group={group} memberId={view.mid} currency={view.currency} myName={myName} onClose={closeTo(groupPath)} onSaved={() => nav.replace(groupPath)} />
