@@ -704,13 +704,13 @@ test('phone: an income someone received, and an expense the account itself paid'
   await expect(page.getByTestId('shared-hero')).toContainText('30.000');
   await expect(page.getByTestId('shared-expenses')).toContainText('Recibió Vale');
 
-  // "La cuenta" paid the repair: no split, nobody's finances.
+  // "Cuenta compartida" paid the repair: no split, nobody's finances.
   await page.goto('compartidas/g-1/gasto');
   await page.getByLabel('Valor').fill('50000');
   await page.getByLabel('Concepto').fill('Arreglo');
   await page.getByTestId('split-summary').click();
-  await page.getByRole('radiogroup', { name: '¿Quién pagó?' }).getByRole('button', { name: /La cuenta/ }).click();
-  await expect(page.getByTestId('split-summary')).toHaveText('Pagó la cuenta ▴');
+  await page.getByRole('radiogroup', { name: '¿Quién pagó?' }).getByRole('button', { name: /Cuenta compartida/ }).click();
+  await expect(page.getByTestId('split-summary')).toHaveText('Pagó la cuenta compartida ▴');
   await expect(page.getByTestId('split-status')).toHaveCount(0);
   await expect(page.getByTestId('shared-effect')).toContainText('no entra a las finanzas de nadie');
   await page.getByRole('button', { name: 'Guardar gasto' }).click();

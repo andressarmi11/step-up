@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "e2e/56-shared-accounts.spec.ts": {
-    "mtime": 1792435619.3411374,
-    "seen": 1792435860.3180332,
-    "ast_hash": "490173ef6100098440dd4aa82f2747c4",
+    "mtime": 1792436246.3248727,
+    "seen": 1792436345.84761,
+    "ast_hash": "cfc63acf603640248808879d75508cbe",
     "semantic_hash": ""
   },
   "e2e/cloudFake.ts": {
@@ -1956,8 +1956,8 @@
     "semantic_hash": "2e7e7f0a4341cb393b49d2a92644afdc"
   },
   "src/features/onboarding/OnboardingScreen.tsx": {
-    "mtime": 1792435529.0331845,
-    "seen": 1792435860.3185117,
+    "mtime": 1792435883.8673563,
+    "seen": 1792436345.8481238,
     "ast_hash": "0ff2cf3b7d263cb0266cb5339a2519d2",
     "semantic_hash": ""
   },
@@ -1980,8 +1980,8 @@
     "semantic_hash": ""
   },
   "src/features/recurring/RecurringRuleForm.tsx": {
-    "mtime": 1792435576.542667,
-    "seen": 1792435860.3185167,
+    "mtime": 1792435883.8673563,
+    "seen": 1792436345.8481297,
     "ast_hash": "29d58a608151bfc3b89fec69313b85a0",
     "semantic_hash": ""
   },
@@ -2220,8 +2220,8 @@
     "semantic_hash": ""
   },
   "src/features/transactions/TransactionForm.tsx": {
-    "mtime": 1792435576.5399342,
-    "seen": 1792435860.318581,
+    "mtime": 1792435883.8673563,
+    "seen": 1792436345.8481994,
     "ast_hash": "f4ced8b8a0f4b535ef060776ea86ff7b",
     "semantic_hash": ""
   },
@@ -2274,9 +2274,9 @@
     "semantic_hash": "f66059bc0122866439ed86e116c638ab"
   },
   "src/i18n/texts.ts": {
-    "mtime": 1792435496.4857132,
-    "seen": 1792435860.3185945,
-    "ast_hash": "3fb9d2310b35229c97b1baabf76915f5",
+    "mtime": 1792436246.3239267,
+    "seen": 1792436345.8482144,
+    "ast_hash": "9eb96abfad52ad83c49bc88d47a9b437",
     "semantic_hash": ""
   },
   "src/lib/currencies.test.ts": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1792435851.7497134,
-    "seen": 1792435860.3186896,
-    "ast_hash": "36d6b70fc05376e6fbfcabfae5bce50a",
+    "mtime": 1792436246.512374,
+    "seen": 1792436345.8483033,
+    "ast_hash": "d0ce65f2d403bf979e14ce739904ff02",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -3360,8 +3360,8 @@
     "semantic_hash": ""
   },
   "e2e/60-new-movement.spec.ts": {
-    "mtime": 1792435629.395567,
-    "seen": 1792435860.3180473,
+    "mtime": 1792435883.8430305,
+    "seen": 1792436345.847628,
     "ast_hash": "f2915b6e9757d2747dab8167f18d4089",
     "semantic_hash": ""
   },
@@ -3378,8 +3378,8 @@
     "semantic_hash": ""
   },
   "src/features/movement/NewMovementSheet.tsx": {
-    "mtime": 1792435514.8013148,
-    "seen": 1792435860.3184984,
+    "mtime": 1792435883.8673563,
+    "seen": 1792436345.848102,
     "ast_hash": "7d1b104a89ac2532d4cc729c2da6d77b",
     "semantic_hash": ""
   },
@@ -3504,8 +3504,8 @@
     "semantic_hash": ""
   },
   "src/features/shared/SplitSection.tsx": {
-    "mtime": 1792435496.4579253,
-    "seen": 1792435860.318577,
+    "mtime": 1792435883.8673563,
+    "seen": 1792436345.8481953,
     "ast_hash": "5b7e58eec3c7462ad85c90ace6fdff5e",
     "semantic_hash": ""
   },
