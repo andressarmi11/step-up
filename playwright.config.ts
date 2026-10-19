@@ -16,8 +16,9 @@ const BASE_DEV = `http://localhost:${PORT_DEV}/step-up/`;
 const SOURCE_IMPORTING = /account-isolation|sync-duplicate-occurrences|xlsx-is-a-zip/;
 // The desktop landing (docs/LANDING.md). The preview builds turn it off
 // (VITE_DESKTOP_LANDING=off) so the desktop specs keep testing the app;
-// the dev server keeps it on, so this spec runs there.
+// it runs against its own dev server, the only one with the landing on.
 const LANDING = /desktop-landing/;
+const PORT_LANDING = 5175;
 
 // Two-browser sync runs against a build whose Supabase is a fake
 // `.test` host the spec answers with route() — real login, real sync,
@@ -58,8 +59,14 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run dev -- --port ${PORT_DEV}`,
+      command: `VITE_DESKTOP_LANDING=off VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run dev -- --port ${PORT_DEV}`,
       url: BASE_DEV,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      command: `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run dev -- --port ${PORT_LANDING} --strictPort`,
+      url: `http://localhost:${PORT_LANDING}/step-up/`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
@@ -83,7 +90,7 @@ export default defineConfig({
     // Local only (PW_MOBILE_CHROME=1): the phone layout in Chromium, for
     // machines without WebKit. CI keeps mobile-safari for the phone.
     ...(process.env.PW_MOBILE_CHROME ? [{ name: 'mobile-chrome', testIgnore: [SOURCE_IMPORTING, CLOUD_SYNC, LANDING], use: { ...devices['iPhone 13'], ...devices['Desktop Chrome'], viewport: devices['iPhone 13'].viewport, isMobile: true, hasTouch: true, deviceScaleFactor: 3 } }] : []),
-    { name: 'landing', testMatch: LANDING, use: { ...devices['Desktop Chrome'], baseURL: BASE_DEV } },
+    { name: 'landing', testMatch: LANDING, use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${PORT_LANDING}/step-up/` } },
     {
       name: 'isolation',
       testMatch: SOURCE_IMPORTING,

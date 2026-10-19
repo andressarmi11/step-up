@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 /**
  * Desktop landing (docs/LANDING.md): on desktop every route shows it, in
  * Spanish or English, with the ten-step tutorial; phones keep the app.
- * Runs against the dev server, the build that has the landing on.
+ * Runs against its own dev server, the only one with the landing on.
  */
 
 test('desktop shows only the landing, on any route, with no console errors', async ({ page }) => {
