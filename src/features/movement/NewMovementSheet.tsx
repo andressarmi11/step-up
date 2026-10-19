@@ -119,8 +119,9 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const [moreOpen, setMoreOpen] = useState(false);
   const [curOpen, setCurOpen] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
-  const [openingOpen, setOpeningOpen] = useState(false);
-  const [openingText, setOpeningText] = useState('');
+  // "¿Ya lo tenías ahorrado?": the amount becomes the savings starting point (Root, 2026-10-19).
+  const [already, setAlready] = useState(false);
+  const [welcomeDone, setWelcomeDone] = useState(false);
   // The mic dictates right here (Root, 2026-10-19): what's heard fills this sheet.
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState('');
@@ -171,7 +172,10 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const amount = original !== null && fxRate !== null ? convert(original, fxRate) : null;
 
   const saved = savingsTotal(savingsRows, settings.savingsOpening ?? 0, today);
-  const savedAfter = saved + (takeOut ? -(amount ?? 0) : amount ?? 0);
+  // What you already had replaces the old starting point; it never leaves the available.
+  const savedAfter = already ? saved - (settings.savingsOpening ?? 0) + (amount ?? 0) : saved + (takeOut ? -(amount ?? 0) : amount ?? 0);
+  const asOpening = saving && !takeOut && !group && !editing && already;
+  const showWelcome = saving && !takeOut && !group && !editing && !welcomeDone && settings.savingsOpening === undefined && saved === 0;
   const day = Number(repeatDay);
   const dayOk = Number.isInteger(day) && day >= 1 && day <= 31;
   // The savings check is only about my own: a shared one takes out the account's.
@@ -190,7 +194,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     ? t(repeat ? 'move.titleSavingRec' : 'move.titleSaving')
     : income ? t(repeat ? 'move.titleIncomeRec' : 'form.newIncome') : t(repeat ? 'move.titleExpenseRec' : 'form.newExpense');
   const money = (n: number) => formatMoney(n, mainCurrency);
-  const saveLabel = editing ? t('shared.saveChanges') : repeat
+  const saveLabel = editing ? t('shared.saveChanges') : asOpening ? t('move.openingSave') : repeat
     ? t('move.saveRecurring')
     : saving
       ? fill(t(takeOut ? 'move.takeOutAmount' : 'move.setAsideAmount'), {
@@ -211,12 +215,17 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     setDate(iso);
   }
 
-  async function saveOpening() {
-    const value = parseMoney(openingText);
-    if (value === null || value < 0) return;
-    // Dated: it counts from this month on in Mis ahorros (Root, 2026-10-19).
-    await localRepository.saveSettings({ ...settings, savingsOpening: value, savingsOpeningSince: today, updatedAt: nowISO() });
-    setOpeningOpen(false);
+  function toggleAlready(on: boolean) {
+    setAlready(on);
+    if (!on) return;
+    setRepeat(false);
+    if (!amountText && settings.savingsOpening) setAmountText(String(settings.savingsOpening));
+  }
+
+  /** "Empiezo de cero": a 0 starting point, so the welcome question doesn't come back. */
+  async function startFromZero() {
+    setWelcomeDone(true);
+    await localRepository.saveSettings({ ...settings, savingsOpening: 0, savingsOpeningSince: today, updatedAt: nowISO() });
   }
 
   async function saveShared(g: SharedGroup) {
@@ -254,6 +263,12 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     }
     if (!canSave || amount === null || original === null || fxRate === null) return;
     haptic('medium');
+    if (asOpening) {
+      // Dated: it counts from that month on in Mis ahorros; never in the future.
+      await localRepository.saveSettings({ ...settings, savingsOpening: amount, savingsOpeningSince: date < today ? date : today, updatedAt: nowISO() });
+      onClose();
+      return;
+    }
     const foreign = cur !== mainCurrency ? { currency: cur, originalAmount: original, fxRate } : {};
     const name = concept.trim() || t(takeOut ? 'move.conceptOut' : 'move.conceptIn');
     const categoryOf = saving ? SAVINGS_CATEGORY_ID : categoryId;
@@ -355,7 +370,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
 
   const summary = [
     ...(saving && !group ? [] : [cur]),
-    repeat ? t('move.monthly') : relativeDayLabel(date, today, t),
+    repeat ? t('move.monthly') : asOpening ? fill(t('move.alreadySince'), { date: relativeDayLabel(date, today, t) }) : relativeDayLabel(date, today, t),
     ...(saving ? [] : [methodRow?.name ?? '']),
   ].filter(Boolean).join(' · ');
 
@@ -499,7 +514,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                       key={String(out)}
                       type="button"
                       aria-pressed={on}
-                      onClick={() => { setTakeOut(out); if (out) setRepeat(false); }}
+                      onClick={() => { setTakeOut(out); if (out) { setRepeat(false); setAlready(false); } }}
                       style={{
                         height: 38, borderRadius: 12, cursor: 'pointer', fontWeight: 700, fontSize: 14,
                         border: `1.5px solid ${on ? 'var(--q10)' : 'var(--line)'}`,
@@ -512,36 +527,37 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                   );
                 })}
               </div>
+              {showWelcome && (
+                <div data-testid="savings-welcome" style={{ display: 'grid', gap: 8, padding: 12, borderRadius: 14, border: '1px dashed var(--q10)', background: 'color-mix(in srgb, var(--q10) 9%, var(--surface))', textAlign: 'center' }}>
+                  <b style={{ fontSize: 14 }}>{t('move.welcomeAsk')}</b>
+                  <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('move.welcomeSub')}</span>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <button type="button" onClick={() => { setWelcomeDone(true); toggleAlready(true); }} style={welcomeButton}>{t('move.welcomeHad')}</button>
+                    <button type="button" onClick={() => void startFromZero()} style={welcomeButton}>{t('move.welcomeZero')}</button>
+                  </div>
+                </div>
+              )}
+              {!takeOut && !group && !editing && !showWelcome && (
+                <button type="button" role="switch" aria-checked={already} onClick={() => toggleAlready(!already)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', borderRadius: 14, border: 'none', background: 'var(--surface-sunken)', cursor: 'pointer', color: 'var(--text)', textAlign: 'left' }}>
+                  <span style={{ flex: 1, display: 'grid', gap: 2 }}>
+                    <span style={{ fontSize: 14, fontWeight: 600 }}>{t('move.alreadyToggle')}</span>
+                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('move.alreadyHint')}</span>
+                  </span>
+                  <span aria-hidden style={{ width: 42, height: 26, borderRadius: 13, background: already ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
+                    <span style={{ position: 'absolute', top: 3, left: already ? 19 : 3, width: 20, height: 20, borderRadius: 10, background: 'var(--knob)', transition: 'left var(--dur-fast)' }} />
+                  </span>
+                </button>
+              )}
               {!group && <div data-testid="savings-preview" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 14px', borderRadius: 14, background: 'color-mix(in srgb, var(--q10) 9%, var(--paper))' }}>
-                <span style={{ flex: 1, fontSize: 13, color: 'var(--text-muted)' }}>
-                  {t('move.yourSavings')}{' '}
-                  <button type="button" onClick={() => { setOpeningOpen((o) => !o); setOpeningText(String(settings.savingsOpening ?? '')); }} style={linkButton}>
-                    {settings.savingsOpening === undefined && saved === 0 ? t('move.openingAsk') : t('move.openingEdit')}
-                  </button>
-                </span>
+                <span style={{ flex: 1, fontSize: 13, color: 'var(--text-muted)' }}>{t('move.yourSavings')}</span>
                 <span className="figures" style={{ fontSize: 13, color: 'var(--text-faint)' }}>{money(saved)}</span>
                 <span aria-hidden style={{ color: 'var(--text-faint)' }}>→</span>
                 <b className="figures" style={{ fontSize: 14, color: takeOut ? 'var(--danger-text)' : 'var(--positive-text)' }}>{money(Math.max(0, savedAfter))}</b>
               </div>}
-              {openingOpen && !group && (
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <input
-                    value={openingText}
-                    onChange={(e) => setOpeningText(groupTyped(e.target.value))}
-                    inputMode="numeric"
-                    aria-label={t('move.openingLabel')}
-                    placeholder={t('move.openingLabel')}
-                    style={{ flex: 1, height: 40, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontSize: 16, padding: '0 12px' }}
-                  />
-                  <button type="button" aria-label={t('move.openingSave')} onClick={() => void saveOpening()} style={{ height: 40, padding: '0 14px', borderRadius: 12, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, cursor: 'pointer' }}>
-                    {t('action.save')}
-                  </button>
-                </div>
-              )}
               {!group && <p style={{ margin: 0, fontSize: 12, color: tooMuch ? 'var(--danger-text)' : 'var(--text-muted)', textAlign: 'center' }}>
                 {tooMuch
                   ? saved > 0 ? fill(t('move.notEnough'), { amount: money(saved) }) : t('move.nothingSaved')
-                  : t(takeOut ? 'move.takeOutNote' : 'move.savingNote')}
+                  : t(takeOut ? 'move.takeOutNote' : asOpening ? 'move.alreadyNote' : 'move.savingNote')}
               </p>}
             </div>
           )}
@@ -683,7 +699,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                   </div>
                 )}
                 {touched && repeat && !dayOk && <p style={errorText}>{t('move.dayInvalid')}</p>}
-                {!(saving && takeOut) && !editing && (
+                {!(saving && takeOut) && !asOpening && !editing && (
                   <button type="button" role="switch" aria-checked={repeat} onClick={() => { setRepeat((r) => !r); setDateOpen(false); }} style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 14, textAlign: 'left' }}>
                     <span style={{ flex: 1 }}>{t('move.repeats')}</span>
                     <span aria-hidden style={{ width: 42, height: 26, borderRadius: 13, background: repeat ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
@@ -716,6 +732,11 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     </>
   );
 }
+
+const welcomeButton: React.CSSProperties = {
+  minHeight: 40, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'var(--surface)',
+  color: 'var(--text)', fontWeight: 600, fontSize: 13, cursor: 'pointer',
+};
 
 const roundButton: React.CSSProperties = {
   width: 34, height: 34, borderRadius: 17, border: 'none', cursor: 'pointer', display: 'grid', placeItems: 'center',

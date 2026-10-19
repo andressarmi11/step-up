@@ -8,7 +8,7 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [1.2.4] — 2026-10-19
+## [1.4.1] — 2026-10-19
 
 ### Fixed
 
@@ -18,6 +18,34 @@ when released, moves to its version with the date.
   "Pago QR" or "Transferencia recibida" instead of the user's own name.
 - Amounts written "COP272.007,00" (credit card purchases) count as a
   movement too; before, only "$" did.
+
+## [1.4.0] — 2026-10-19
+
+### Added
+- Cuentas compartidas: pestaña Historial con qué deuda se pasó a quién al
+  simplificar y por qué, y cada pago de deuda.
+
+### Changed
+- Con "Simplificar deudas", tus movimientos solo dejan pendiente lo que de
+  verdad vas a pagar o te van a pagar (una fila por pago simplificado); lo
+  compensado queda pagado. Los totales de Compartidas cuentan igual.
+  Al apagarlo, tus movimientos vuelven a como estaban: las filas que la
+  cuenta borró regresan y lo que la cuenta marcó como pagado vuelve a
+  pendiente si toca (lo que marcaste tú a mano se queda).
+- En la lista de Compartidas, los totales y el saldo de cada cuenta van en
+  tu moneda principal; dentro de la cuenta se mantiene la moneda de cada
+  gasto o pago.
+
+## [1.3.0] — 2026-10-19
+
+### Added
+- Nuevo ahorro: a "¿Ya lo tenías ahorrado?" switch under Ahorrar. On, the
+  big amount is saved as what you already had (dated "Lo tenías desde")
+  and the note says it doesn't leave your available.
+- A new user's first Ahorro asks "¿Empiezas de cero o ya tenías algo?".
+
+### Removed
+- The "Ajustar" link and its separate field for what you already had.
 
 ## [1.2.3] — 2026-10-19
 

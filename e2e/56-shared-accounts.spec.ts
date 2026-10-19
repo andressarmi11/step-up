@@ -607,6 +607,10 @@ test('phone: edit my own expense, then simplify debts and back', async ({ page, 
   await expect(rows).toHaveCount(1);
   await expect(rows).toContainText('Leo');
   await expect(rows).toContainText(/Te debe \$\s?80\.000/);
+  // Historial says why: the 40.000 Leo owed Vale passed on to me.
+  await page.getByRole('tab', { name: 'Historial' }).click();
+  await expect(page.getByTestId('shared-history-passed')).toContainText('Leo le debía a Vale y Vale te debía a ti');
+  await page.getByRole('tab', { name: 'Saldos' }).click();
   await rows.getByRole('button', { name: /Saldar/ }).click();
   await page.getByRole('button', { name: 'Registrar pago' }).click();
   await expect.poll(() => g.settlements.length).toBe(1);

@@ -5,7 +5,7 @@
  * inside it (and the cloud is read once when it opens):
  *   /compartidas                     the list (?elegir=1: pick one for a new expense)
  *   /compartidas/nueva               new account
- *   /compartidas/:gid                one account (?tab=saldos|miembros)
+ *   /compartidas/:gid                one account (?tab=saldos|historial|miembros)
  *   /compartidas/:gid/invitar        invite
  *   /compartidas/:gid/gasto          new expense
  *   /compartidas/:gid/gasto/:eid     edit an expense (only whoever wrote it down)
@@ -27,13 +27,13 @@ import { fill } from '@/lib/dateLabels';
 import { formatMoney } from '@/domain/money/format';
 import { useSession } from '@/features/auth/useSession';
 import { GroupCard, Invites, Totals } from './SharedList';
-import { Balances, Expenses, GroupHeader, Hero, Members } from './GroupParts';
+import { Balances, Expenses, GroupHeader, History, Hero, Members } from './GroupParts';
 import { InviteForm, NewGroupForm, SettleForm } from './Forms';
 import { NewMovementSheet } from '@/features/movement/NewMovementSheet';
 import { ghostButton, primaryButton, SectionLabel, Segmented, SvgIcon, USERS_ICON } from './ui';
-import { sharedEnabled, useRefreshOnOpen, useSharedNav, useSharedState, useSharedTotals } from './useShared';
+import { sharedEnabled, useRefreshOnOpen, useSharedNav, useSharedState, useSharedTotals, useToMain } from './useShared';
 
-type Tab = 'gastos' | 'saldos' | 'miembros';
+type Tab = 'gastos' | 'saldos' | 'historial' | 'miembros';
 type View =
   | { kind: 'list'; pick: boolean }
   | { kind: 'new' }
@@ -50,7 +50,7 @@ function parse(splat: string, search: URLSearchParams): View {
   if (b === 'gasto') return { kind: 'expense', gid: a, eid: c };
   if (b === 'saldar' && c) return { kind: 'settle', gid: a, mid: c, currency: search.get('moneda') ?? undefined };
   const tab = search.get('tab');
-  return { kind: 'group', gid: a, tab: tab === 'saldos' || tab === 'miembros' ? tab : 'gastos' };
+  return { kind: 'group', gid: a, tab: tab === 'saldos' || tab === 'historial' || tab === 'miembros' ? tab : 'gastos' };
 }
 
 const BASE = '/compartidas';
@@ -237,7 +237,7 @@ function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedS
         label={group.name}
         value={tab}
         onChange={(tab) => nav.replace(tab === 'gastos' ? groupPath : `${groupPath}?tab=${tab}`)}
-        options={[['gastos', t('shared.tabExpenses')], ['saldos', t('shared.tabBalances')], ['miembros', t('shared.tabMembers')]]}
+        options={[['gastos', t('shared.tabExpenses')], ['saldos', t('shared.tabBalances')], ['historial', t('shared.tabHistory')], ['miembros', t('shared.tabMembers')]]}
       />
       {tab === 'gastos' && (
         <>
@@ -246,6 +246,7 @@ function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedS
         </>
       )}
       {tab === 'saldos' && <Balances group={group} onSettle={(mid, cur) => nav.go(`${groupPath}/saldar/${mid}?moneda=${cur}`)} />}
+      {tab === 'historial' && <History group={group} />}
       {tab === 'miembros' && (
         <Members group={group} myName={myName} onInvite={() => nav.go(`${groupPath}/invitar`)} onLeft={() => nav.replace(BASE)} />
       )}
@@ -266,6 +267,7 @@ function PhoneList({ pick, snapshot, myName }: { pick: boolean; snapshot: Shared
   const t = useT();
   const nav = useSharedNav();
   const { owed, owe } = useSharedTotals(snapshot.groups);
+  const toMain = useToMain(snapshot.groups);
   const open = (g: SharedGroup) => (pick ? nav.replace(`${BASE}/${g.id}/gasto`) : nav.go(`${BASE}/${g.id}`));
   return (
     <>
@@ -275,7 +277,7 @@ function PhoneList({ pick, snapshot, myName }: { pick: boolean; snapshot: Shared
       {!pick && <Invites invites={snapshot.invites} myName={myName} />}
       <SectionLabel>{t('shared.yourAccounts')}</SectionLabel>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {snapshot.groups.map((g) => <GroupCard key={g.id} group={g} onOpen={() => open(g)} />)}
+        {snapshot.groups.map((g) => <GroupCard key={g.id} group={g} toMain={toMain} onOpen={() => open(g)} />)}
       </div>
       {snapshot.groups.length === 0 && (
         <p style={{ margin: '4px 4px 0', fontSize: 14, color: 'var(--text-faint)' }}>{pick ? t('shared.pickAccount') : t('shared.noAccounts')}</p>
@@ -293,6 +295,7 @@ function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: Share
   const myName = useMyName();
   const currency = useMainCurrency();
   const { owed, owe } = useSharedTotals(snapshot.groups);
+  const toMain = useToMain(snapshot.groups);
   const gid = 'gid' in view ? view.gid : null;
   const pick = view.kind === 'list' && view.pick;
   const group = gid ? snapshot.groups.find((g) => g.id === gid) : undefined;
@@ -326,7 +329,7 @@ function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: Share
           <Invites invites={snapshot.invites} myName={myName} compact />
           <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-faint)', margin: '8px 4px 0', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('shared.accounts')}</div>
           {snapshot.groups.map((g) => (
-            <GroupCard key={g.id} group={g} compact selected={g.id === group?.id} onOpen={() => open(g)} />
+            <GroupCard key={g.id} group={g} compact selected={g.id === group?.id} toMain={toMain} onOpen={() => open(g)} />
           ))}
           {snapshot.groups.length === 0 && <p style={{ margin: '0 4px', fontSize: 14, color: 'var(--text-faint)' }}>{t('shared.noAccounts')}</p>}
           <button type="button" onClick={() => nav.go(`${BASE}/nueva`)} style={{ ...ghostButton, minHeight: 44, borderStyle: 'dashed', color: 'var(--q10-text)', fontWeight: 700 }}>
@@ -352,6 +355,7 @@ function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: Share
                 <Expenses group={group} size="desktop" />
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
                   <Balances group={group} size="desktop" onSettle={(mid, cur) => nav.go(`${groupPath}/saldar/${mid}?moneda=${cur}`)} />
+                  <History group={group} size="desktop" />
                   <Members group={group} size="desktop" myName={myName} onInvite={() => nav.go(`${groupPath}/invitar`)} onLeft={() => nav.replace(BASE)} />
                 </div>
               </div>

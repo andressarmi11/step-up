@@ -19,6 +19,9 @@ export interface Tombstone {
   deletedAt: string;
 }
 
+/** db.meta key: ids of the tombstones this device knows the cloud has (syncService.ts). */
+export const KNOWN_TOMBSTONES = 'known:tombstoneIds';
+
 export function tombstoneId(entity: DeletableEntity, entityId: string): string {
   return `${entity}:${entityId}`;
 }

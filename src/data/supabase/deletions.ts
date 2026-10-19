@@ -63,6 +63,14 @@ export async function saveRemoteTombstones(tombstones: Tombstone[]): Promise<voi
   if (error) throw error;
 }
 
+/** Lifts tombstones: rows that were deleted and are wanted again (a shared account's, sync/shared.ts). */
+export async function deleteRemoteTombstones(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const supabase = await getSupabase();
+  const { error } = await supabase.from('deletions').delete().in('id', ids);
+  if (error) throw error;
+}
+
 /** Actually deletes the rows that have a tombstone. */
 export async function applyRemoteDeletions(tombstones: Tombstone[]): Promise<void> {
   if (tombstones.length === 0) return;

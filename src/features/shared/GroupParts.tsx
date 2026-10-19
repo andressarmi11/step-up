@@ -8,7 +8,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { formatMoney } from '@/domain/money/format';
 import { scaleOf, sharedMoney } from '@/domain/shared/money';
 import { canLeave, fundBalances, myBalances, timeline } from '@/domain/shared/balance';
-import { canLeaveSimplified, missingRates, oneCurrency, simplifiedTransfers } from '@/domain/shared/simplify';
+import { canLeaveSimplified, missingRates, oneCurrency, passedDebts, simplifiedTransfers } from '@/domain/shared/simplify';
 import { groupCurrencies } from '@/domain/shared/balance';
 import { kindSign, type SharedExpense, type SharedGroup } from '@/domain/shared/types';
 import { deleteExpense, leaveGroup, setSettleCurrency, setSimplifyDebts, stopRecurring } from '@/data/supabase/shared';
@@ -397,6 +397,81 @@ export function Balances({ group, onSettle, size = 'phone' }: {
       <div style={{ ...card, marginTop: 10 }}>{list}{empty}</div>
       {note}
     </>
+  );
+}
+
+/**
+ * Historial (COMPARTIDAS.md): which debts simplifying passed on to whom and
+ * why, and every debt payment, newest first. Amounts in the account's
+ * currencies, as inside the account everywhere.
+ */
+export function History({ group, size = 'phone' }: { group: SharedGroup; size?: 'phone' | 'desktop' }) {
+  const t = useT();
+  const desk = size === 'desktop';
+  const me = group.meId;
+  const many = groupCurrencies(group).length > 1 || oneCurrency(group) !== null;
+  const money = (amount: number, currency: string) =>
+    sharedMoney(amount, currency) + (many || currency !== group.currency ? ` ${currency}` : '');
+  const name = (id: string) => memberName(group, id);
+  const passed = passedDebts(group).map((p) => {
+    const key = p.via === me ? 'shared.passedVia' : p.from === me ? 'shared.passedFromMe' : p.to === me ? 'shared.passedToMe' : 'shared.passedOthers';
+    return { id: `${p.from}>${p.via}>${p.to}:${p.currency}`, from: p.from, to: p.to, text: fill(t(key), { from: name(p.from), via: name(p.via), to: name(p.to), amount: money(p.amount, p.currency) }) };
+  });
+  const payments = [...group.settlements].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+  const row = (i: number) => ({ display: 'flex', alignItems: 'center', gap: 12, padding: desk ? '8px 0' : '12px 14px', borderTop: !desk && i ? '1px solid var(--line)' : 'none' });
+  const faint = { padding: desk ? '6px 0' : '12px 14px', fontSize: 14, color: 'var(--text-faint)', lineHeight: 1.45 };
+  const label = (text: string) => <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-faint)', margin: desk ? '0 0 4px' : '18px 4px 8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{text}</div>;
+  const passedList = (
+    <div data-testid="shared-history-passed" style={desk ? undefined : card}>
+      {passed.map((p, i) => (
+        <div key={p.id} style={row(i)}>
+          <Avatar name={name(p.from)} color={memberColor(group, p.from)} size={desk ? 32 : 36} />
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: desk ? 14 : 15, fontWeight: 600 }}>{name(p.from)} → {name(p.to)}</span>
+            <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.4 }}>{p.text}</span>
+          </span>
+        </div>
+      ))}
+      {passed.length === 0 && <div style={faint}>{t(group.simplifyDebts ? 'shared.historyPassedNone' : 'shared.historyPassedOff')}</div>}
+    </div>
+  );
+  const paymentList = (
+    <div data-testid="shared-history-payments" style={desk ? undefined : card}>
+      {payments.map((s, i) => {
+        const text = s.from === me ? fill(t('shared.youPaid'), { name: name(s.to) })
+          : s.to === me ? fill(t('shared.paidYou'), { name: name(s.from) })
+            : `${name(s.from)} → ${name(s.to)}`;
+        return (
+          <div key={s.id} style={row(i)}>
+            <span aria-hidden style={{ width: desk ? 32 : 36, height: desk ? 32 : 36, borderRadius: 12, flex: 'none', display: 'grid', placeItems: 'center', background: 'var(--positive-soft)', color: 'var(--positive-text)' }}>
+              <SvgIcon d={SETTLE_ICON} size={17} />
+            </span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: 'block', fontSize: desk ? 14 : 15, fontWeight: 600 }}>{text}</span>
+              <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{t(`shared.method.${s.method}`)} · {dateLabel(s.date, t)}</span>
+            </span>
+            <span className="figures" style={{ fontSize: 15, fontWeight: 700, flex: 'none' }}>{money(s.amount, s.currency)}</span>
+          </div>
+        );
+      })}
+      {payments.length === 0 && <div style={faint}>{t('shared.historyPaymentsNone')}</div>}
+    </div>
+  );
+  if (desk) {
+    return (
+      <div data-testid="shared-history" style={{ ...card, overflow: 'visible', padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div>{label(t('shared.historyPassed'))}{passedList}</div>
+        <div>{label(t('shared.historyPayments'))}{paymentList}</div>
+      </div>
+    );
+  }
+  return (
+    <div data-testid="shared-history">
+      {label(t('shared.historyPassed'))}
+      {passedList}
+      {label(t('shared.historyPayments'))}
+      {paymentList}
+    </div>
   );
 }
 
