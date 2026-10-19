@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * What a modal dialog needs to do with the keyboard, in a single place.
@@ -30,6 +30,11 @@ export function useDialogo<T extends HTMLElement = HTMLDivElement>(
   activeRecognizer = true,
 ) {
   const ref = useRef<T>(null);
+  // Where to return to on close: almost always the button that opened this.
+  // Read on the first render, not in the effect: an autoFocus inside the
+  // dialog has already moved focus by the time the effect runs, so the
+  // effect would remember the dialog's own input.
+  const [opener] = useState(() => (typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null));
   // The callback lives in a ref: otherwise every render changes its identity
   // and the effect would remount, stealing focus while the user is
   // typing.
@@ -43,8 +48,9 @@ export function useDialogo<T extends HTMLElement = HTMLDivElement>(
     const node = ref.current;
     if (!node) return;
 
-    // Where to return to on close: almost always the button that opened this.
-    const previous = document.activeElement as HTMLElement | null;
+    // Focus outside the dialog (no autoFocus, or one opened later via
+    // `activo`) is still the opener; inside, fall back to the first render's.
+    const previous = node.contains(document.activeElement) ? opener : document.activeElement as HTMLElement | null;
 
     // Respects an autoFocus that already put focus inside; if there isn't one,
     // it moves it to the first control, and if there's none, to the container.
@@ -109,7 +115,7 @@ export function useDialogo<T extends HTMLElement = HTMLDivElement>(
       // focusing it does nothing and throws focus to the body.
       if (previous?.isConnected) previous.focus();
     };
-  }, [activeRecognizer]);
+  }, [activeRecognizer, opener]);
 
   return ref;
 }

@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.2.1] — 2026-10-19
+
+### Fixed
+- Cerrar un modal con Escape devuelve el foco al botón que lo abrió también cuando el modal enfoca un campo al abrirse (el + del teléfono). `useDialogo` guarda el botón en el primer render, antes del autoFocus.
+
 ## [1.2.0] — 2026-10-19
 
 ### Added
