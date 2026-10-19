@@ -129,6 +129,8 @@ test('desktop: no Spanish in English, screens and sheets', async ({ page }) => {
 
 test('the detector works: the Spanish interface is flagged', async ({ page }) => {
   await page.goto('ajustes');
+  // Read once the screen is up, not while the app is still mounting.
+  await expect(page.getByText('Notificaciones').first()).toBeVisible();
   const flagged = spanishIn(await visible(page));
   expect(flagged.length).toBeGreaterThan(5);
 });
