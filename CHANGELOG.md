@@ -8,7 +8,7 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [1.2.3] — 2026-10-19
+## [1.2.4] — 2026-10-19
 
 ### Fixed
 
@@ -18,6 +18,17 @@ when released, moves to its version with the date.
   "Pago QR" or "Transferencia recibida" instead of the user's own name.
 - Amounts written "COP272.007,00" (credit card purchases) count as a
   movement too; before, only "$" did.
+
+## [1.2.3] — 2026-10-19
+
+### Fixed
+- Repeating movements in shared accounts show up in your own Movimientos
+  for the coming months too, pending, like your own repeating ones (up to
+  ~3 months ahead). Before, your part only appeared once the day came.
+  On its day the real one takes the copy's place and keeps what you set
+  on it (paid, category).
+- Deleting the only movement of a repeating rule in a shared account also
+  stops the rule; before, it stayed active with nothing to stop it from.
 
 ## [1.2.2] — 2026-10-19
 
