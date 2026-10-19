@@ -123,6 +123,15 @@ export interface SharedGroup {
   settlements: SharedSettlement[];
   /** "Simplificar deudas" is on: Saldos shows the fewest payments (migration 0032). */
   simplifyDebts?: boolean;
+  /**
+   * "Todo en una moneda" (migration 0033): with the account simplified,
+   * everything owed is converted to this currency at `settleRates` (how
+   * many units of it one unit of each other currency is worth), fixed on
+   * the day it was turned on (`settleSince`). Null: each currency apart.
+   */
+  settleCurrency?: string | null;
+  settleRates?: Record<string, number>;
+  settleSince?: string | null;
 }
 
 /** An invitation waiting for this user (by e-mail or as a contact). */

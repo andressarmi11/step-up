@@ -12,11 +12,11 @@ import { getSupabase } from './client';
 /** Why a write was refused, as the screens explain it (texts `shared.err.*`). */
 export type SharedErrorCode =
   | 'unavailable' | 'offline' | 'not_member' | 'not_contact' | 'bad_split' | 'bad_payer' | 'bad_expense'
-  | 'bad_settlement' | 'over_balance' | 'unsettled' | 'member_left' | 'not_creator' | 'bad_code' | 'no_invite' | 'too_many' | 'bad_name' | 'unknown';
+  | 'bad_settlement' | 'over_balance' | 'unsettled' | 'member_left' | 'not_creator' | 'no_rate' | 'bad_code' | 'no_invite' | 'too_many' | 'bad_name' | 'unknown';
 
 const KNOWN: SharedErrorCode[] = [
   'not_member', 'not_contact', 'bad_split', 'bad_payer', 'bad_expense', 'bad_settlement', 'over_balance',
-  'unsettled', 'member_left', 'not_creator', 'bad_code', 'no_invite', 'too_many', 'bad_name',
+  'unsettled', 'member_left', 'not_creator', 'no_rate', 'bad_code', 'no_invite', 'too_many', 'bad_name',
 ];
 
 export class SharedError extends Error {
@@ -111,6 +111,18 @@ function settlement(j: Json): SharedSettlement {
   };
 }
 
+/** {"USD": 4000}: only positive numbers survive. */
+function rates(v: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (v && typeof v === 'object') {
+    for (const [k, x] of Object.entries(v as Json)) {
+      const n = Number(x);
+      if (/^[A-Z]{3}$/.test(k) && Number.isFinite(n) && n > 0) out[k] = n;
+    }
+  }
+  return out;
+}
+
 export function snapshotFromJson(json: unknown): SharedSnapshot {
   const root = (json && typeof json === 'object' ? json : {}) as Json;
   const groups: SharedGroup[] = arr(root.groups).map((g) => ({
@@ -121,6 +133,9 @@ export function snapshotFromJson(json: unknown): SharedSnapshot {
     recurring: arr(g.recurring).map(recurring),
     settlements: arr(g.settlements).map(settlement),
     simplifyDebts: g.simplify_debts === true,
+    settleCurrency: str(g.settle_currency) || null,
+    settleRates: rates(g.settle_rates),
+    settleSince: str(g.settle_since).slice(0, 10) || null,
   }));
   const invites: SharedInvite[] = arr(root.invites).map((i) => ({
     memberId: str(i.member_id), groupId: str(i.group_id), groupName: str(i.group_name), groupType: asType(i.group_type),
@@ -201,6 +216,16 @@ export function editExpense(input: {
 /** Turns "Simplificar deudas" on or off for everyone in the account (migration 0032). */
 export async function setSimplifyDebts(groupId: string, on: boolean): Promise<true> {
   await rpc<void>('shared_set_simplify', { p_group: groupId, p_on: on });
+  return true;
+}
+
+/**
+ * "Todo en una moneda" (migration 0033): converts what everyone owes to
+ * `currency` at today's rates, fixed from then on. The same currency again
+ * only adds the rate of a currency that didn't have one; null turns it off.
+ */
+export async function setSettleCurrency(groupId: string, currency: string | null): Promise<true> {
+  await rpc<void>('shared_set_settle_currency', { p_group: groupId, p_currency: currency });
   return true;
 }
 

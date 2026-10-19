@@ -33,6 +33,7 @@ interface Group {
   id: string; name: string; type: string; currency: string; invite_code: string; created_at: string;
   members: Member[]; expenses: Expense[]; settlements: Settlement[]; recurring: Recurring[];
   simplify_debts?: boolean;
+  settle_currency?: string | null; settle_rates?: Record<string, number>; settle_since?: string | null;
 }
 
 class FakeShared {
@@ -104,6 +105,15 @@ class FakeShared {
           date: String(a.p_date), splits, original_currency: null, original_amount: null, fx_rate: null,
         });
         return { status: 200, body: e.id };
+      }
+      case 'shared_set_settle_currency': {
+        const g = group(a.p_group);
+        const cur = (a.p_currency as string | null) ?? null;
+        // Today's rate, as fx_rates would give it: 1 USD = 4.000 COP.
+        Object.assign(g, cur
+          ? { simplify_debts: true, settle_currency: cur, settle_rates: cur === 'COP' ? { USD: 4000 } : { COP: 0.00025 }, settle_since: now.slice(0, 10) }
+          : { settle_currency: null, settle_rates: {}, settle_since: null });
+        return { status: 204, body: null };
       }
       case 'shared_set_simplify': {
         group(a.p_group).simplify_debts = a.p_on === true;
@@ -590,4 +600,61 @@ test('phone: edit my own expense, then simplify debts and back', async ({ page, 
   await expect(page.getByRole('switch', { name: 'Simplificar deudas' })).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByTestId('shared-balance-row')).toHaveCount(2);
   expect(g.expenses.map((e) => e.amount)).toEqual([120_000, 40_000]);
+});
+
+test('phone: simplified in one currency, a debt in dollars covers one in pesos', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  await signIn(page, false);
+  shared.call('shared_create_group', { p_name: 'Muxi', p_type: 'otro', p_currency: 'COP', p_display_name: 'Andrés' });
+  shared.join('ABCD2345', 'Emma');
+  shared.join('ABCD2345', 'Santi');
+  const g = shared.groups[0]!;
+  const [me, emma, santi] = g.members.map((m) => m.id) as [string, string, string];
+  const date = new Date().toISOString().slice(0, 10);
+  const created_at = new Date().toISOString();
+  // I owe Emma 31.928 COP; Santi owes me 22,66 USD (and Emma 20 USD, Santi 31.928 COP to Emma).
+  g.expenses.push(
+    {
+      id: 'e-cop', concept: 'Almuerzo', category_key: 'alimentacion', amount: 95_784, currency: 'COP', paid_by: emma,
+      split_mode: 'equal', date, created_at, mine: false,
+      splits: [{ member_id: me, amount: 31_928 }, { member_id: emma, amount: 31_928 }, { member_id: santi, amount: 31_928 }],
+    },
+    {
+      id: 'e-usd', concept: 'Hosting', category_key: 'otros', amount: 2266, currency: 'USD', paid_by: me,
+      split_mode: 'exact', date, created_at, mine: true, splits: [{ member_id: santi, amount: 2134 }, { member_id: emma, amount: 132 }],
+    },
+    {
+      id: 'e-usd2', concept: 'Dominio', category_key: 'otros', amount: 2000, currency: 'USD', paid_by: emma,
+      split_mode: 'exact', date, created_at, mine: false, splits: [{ member_id: santi, amount: 2000 }],
+    },
+  );
+  g.simplify_debts = true;
+
+  await page.goto(`compartidas/${g.id}`);
+  await page.getByRole('tab', { name: 'Saldos' }).click();
+  const one = page.getByRole('switch', { name: 'Todo en una moneda' });
+  await expect(one).toHaveAttribute('aria-checked', 'false');
+  await one.click();
+  await expect(one).toHaveAttribute('aria-checked', 'true');
+  expect(g.settle_currency).toBe('COP');
+  await expect(page.getByTestId('shared-one-currency')).toContainText('1 USD = $ 4.000 COP');
+
+  // One total for me, and two payments: Santi pays Emma (mine included) and passes me the rest.
+  await expect(page.getByTestId('shared-hero')).toContainText(/\$\s?58\.712/);
+  await expect(page.getByTestId('shared-hero')).not.toContainText('USD');
+  const rows = page.getByTestId('shared-balance-row');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: 'Santi → Emma' })).toContainText(/138\.576/);
+  await expect(rows.filter({ hasText: /Te debe/ })).toContainText(/58\.712/);
+  await rows.filter({ hasText: /Te debe/ }).getByRole('button', { name: /Saldar/ }).click();
+  await page.getByRole('button', { name: 'Registrar pago' }).click();
+  await expect.poll(() => g.settlements.length).toBe(1);
+  expect(g.settlements[0]).toMatchObject({ from: santi, to: me, amount: 58_712, currency: 'COP' });
+
+  // Off: each currency apart again.
+  await page.getByRole('tab', { name: 'Saldos' }).click();
+  await page.getByRole('switch', { name: 'Todo en una moneda' }).click();
+  expect(g.settle_currency).toBeNull();
 });

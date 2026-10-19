@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { savingsChange, savingsDelta, savingsTotal } from './total';
+import { SAVINGS_CATEGORY_ID } from '../types';
+import { savingsChange, savingsDelta, savingsPlannedChange, savingsPlannedTotal, savingsTotal } from './total';
 
 const row = (amount: number, date: string, extra: Partial<Parameters<typeof savingsDelta>[0]> = {}) => ({
   type: 'expense' as const, amount, date, status: 'paid' as const, categoryId: 'cat-ahorro', ...extra,
@@ -28,5 +29,20 @@ describe('Mis ahorros', () => {
   it('the change of a month stops at today', () => {
     const rows = [row(200, '2026-09-30'), row(300, '2026-10-05'), row(50, '2026-10-06', { savingsOut: true }), row(999, '2026-10-30')];
     expect(savingsChange(rows, '2026-10-01', '2026-10-31', '2026-10-15')).toBe(250);
+  });
+});
+
+describe('savingsPlannedTotal / savingsPlannedChange (a month still to come)', () => {
+  const rows = [
+    { type: 'expense' as const, amount: 100, date: '2026-10-05', status: 'paid' as const, categoryId: SAVINGS_CATEGORY_ID },
+    { type: 'expense' as const, amount: 5000, date: '2026-12-10', status: 'pending' as const, categoryId: SAVINGS_CATEGORY_ID },
+    { type: 'expense' as const, amount: 300, date: '2026-12-12', status: 'cancelled' as const, categoryId: SAVINGS_CATEGORY_ID },
+    { type: 'expense' as const, amount: 50, date: '2027-01-05', status: 'pending' as const, categoryId: SAVINGS_CATEGORY_ID },
+  ];
+  it('counts what is planned up to the end of that month, not after, never cancelled', () => {
+    expect(savingsPlannedTotal(rows, 10, '2026-12-24')).toBe(5110);
+  });
+  it('the month change includes its future rows', () => {
+    expect(savingsPlannedChange(rows, '2026-12-10', '2026-12-24')).toBe(5000);
   });
 });

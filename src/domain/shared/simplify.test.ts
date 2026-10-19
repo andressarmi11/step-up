@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pairBalance } from './balance';
 import { expense, group, member, payment } from './fixtures';
-import { canLeaveSimplified, memberNets, simplifiedPair, simplifiedTransfers, simplify, type Transfer } from './simplify';
+import { canLeaveSimplified, convertedNets, memberNets, missingRates, myNets, oneCurrency, simplifiedPair, simplifiedTransfers, simplify, type Transfer } from './simplify';
 import type { SharedGroup } from './types';
 
 /** What each member ends up with once the payments are made: every net back to zero. */
@@ -122,5 +122,62 @@ describe('simplify debts', () => {
   it('nothing to pay when everyone is even', () => {
     expect(simplifiedTransfers(abc([]))).toEqual([]);
     expect(simplify(new Map([['a', 0], ['b', 0]]))).toEqual([]);
+  });
+});
+
+describe('"Todo en una moneda" (migration 0033)', () => {
+  // Root's account: a = Root, b = Emmanuel, c = Santi. Emmanuel paid 95.784
+  // COP in three; in dollars Santi owes Root 21,34 and Emmanuel 20, and
+  // Emmanuel owes Root 1,32. The rate is fixed at 4.000 COP per dollar.
+  const root = (extra: Partial<SharedGroup> = {}) => ({
+    ...abc([
+      expense('cop', 'b', 95_784, { a: 31_928, b: 31_928, c: 31_928 }),
+      expense('usd1', 'a', 2266, { c: 2134, b: 132 }, '2026-09-16', { currency: 'USD' }),
+      expense('usd2', 'b', 2000, { c: 2000 }, '2026-09-16', { currency: 'USD' }),
+    ]),
+    simplifyDebts: true, settleCurrency: 'COP', settleRates: { USD: 4000 }, ...extra,
+  });
+
+  it('only with the account simplified', () => {
+    expect(oneCurrency(root())).toBe('COP');
+    expect(oneCurrency(root({ simplifyDebts: false }))).toBeNull();
+    expect(oneCurrency(root({ settleCurrency: null }))).toBeNull();
+  });
+
+  it('converts each net and leaves two payments: Santi covers what Root owes Emmanuel and passes Root the rest', () => {
+    const nets = convertedNets(root(), 'COP');
+    expect(Object.fromEntries(nets)).toEqual({ a: 58_712, b: 138_576, c: -197_288 });
+    expect(simplifiedTransfers(root())).toEqual([
+      { from: 'c', to: 'b', amount: 138_576, currency: 'COP' },
+      { from: 'c', to: 'a', amount: 58_712, currency: 'COP' },
+    ]);
+    // Root pays nothing; Root's header is one number.
+    expect(simplifiedPair(root(), 'a', 'b', 'COP')).toBe(0);
+    expect(simplifiedPair(root(), 'a', 'c', 'COP')).toBe(58_712);
+    expect(myNets(root())).toEqual([{ currency: 'COP', amount: 58_712 }]);
+  });
+
+  it('once the two payments are made, everyone is at zero and can leave', () => {
+    const g = root();
+    const paid = { ...g, settlements: [payment('p1', 'c', 'b', 138_576), payment('p2', 'c', 'a', 58_712)] };
+    expect(simplifiedTransfers(paid)).toEqual([]);
+    expect(myNets(paid)).toEqual([]);
+    expect(canLeaveSimplified(paid)).toBe(true);
+    expect(canLeaveSimplified(g)).toBe(false);
+  });
+
+  it('a currency without a fixed rate stays apart until it gets one', () => {
+    const g = root({ settleRates: {} });
+    expect(missingRates(g)).toEqual(['USD']);
+    expect(simplifiedTransfers(g).map((t) => t.currency)).toEqual(['COP', 'COP', 'USD', 'USD']);
+  });
+
+  it('rounding never leaves the payments unbalanced', () => {
+    const g = { ...abc([
+      expense('usd', 'a', 1000, { a: 334, b: 333, c: 333 }, '2026-09-16', { currency: 'USD' }),
+    ]), simplifyDebts: true, settleCurrency: 'COP', settleRates: { USD: 3_912.37 } };
+    const nets = convertedNets(g, 'COP');
+    expect([...nets.values()].reduce((x, y) => x + y, 0)).toBe(0);
+    expect(settles(nets, simplify(nets))).toBe(true);
   });
 });

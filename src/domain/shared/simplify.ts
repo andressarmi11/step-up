@@ -12,7 +12,8 @@
  * Amounts are integers in the currency's smallest unit (shared/money.ts),
  * so cents and whole pesos come out exact. Currencies never mix.
  */
-import { groupCurrencies } from './balance';
+import { groupCurrencies, groupNets } from './balance';
+import { scaleOf } from './money';
 import type { SharedGroup } from './types';
 
 export interface Transfer {
@@ -69,21 +70,86 @@ export function simplify(nets: Map<string, number>): Transfer[] {
   return out;
 }
 
-/** The simplified payments of the account, per currency (its own first). */
+type OneCurrency = Partial<Pick<SharedGroup, 'currency' | 'simplifyDebts' | 'settleCurrency' | 'settleRates'>>;
+
+/**
+ * "Todo en una moneda" (migration 0033): the currency everything is settled
+ * in, or null when each currency goes apart. Only with the account simplified.
+ */
+export function oneCurrency(group: OneCurrency): string | null {
+  return group.simplifyDebts && group.settleCurrency ? group.settleCurrency : null;
+}
+
+/** The currencies folded into the single one: it and every one with a fixed rate. */
+function folded(group: Money & OneCurrency, one: string): string[] {
+  return groupCurrencies(group).filter((c) => c === one || (group.settleRates?.[c] ?? 0) > 0);
+}
+
+/** Currencies of the account still without a fixed rate (they stay apart until it gets one). */
+export function missingRates(group: Money & OneCurrency): string[] {
+  const one = oneCurrency(group);
+  if (!one) return [];
+  return groupCurrencies(group).filter((c) => c !== one && !((group.settleRates?.[c] ?? 0) > 0));
+}
+
+/**
+ * Each member's net in the single currency: their net in every currency,
+ * converted at the fixed rate and rounded to its smallest unit, like the
+ * server's shared_net_in(). Rounding can leave the sum a few units off
+ * zero; for the suggested payments that remainder goes to the largest
+ * balance, so they still close exactly (the server allows that margin).
+ */
+export function convertedNets(group: Money & OneCurrency, one: string, balanced = true): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const c of folded(group, one)) {
+    const rate = c === one ? 1 : group.settleRates![c]!;
+    for (const [id, v] of memberNets(group, c)) {
+      out.set(id, (out.get(id) ?? 0) + Math.round((v / scaleOf(c)) * rate * scaleOf(one)));
+    }
+  }
+  if (balanced) {
+    const rest = [...out.values()].reduce((a, b) => a + b, 0);
+    if (rest !== 0) {
+      const [top] = [...out].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]) || (a[0] < b[0] ? -1 : 1));
+      if (top) out.set(top[0], top[1] - rest);
+    }
+  }
+  return out;
+}
+
+/** The simplified payments of the account, per currency (its own first), or all in one. */
 export function simplifiedTransfers(
-  group: Money & Partial<Pick<SharedGroup, 'currency'>>,
+  group: Money & OneCurrency,
 ): Array<Transfer & { currency: string }> {
-  return groupCurrencies(group).flatMap((currency) =>
-    simplify(memberNets(group, currency)).map((t) => ({ ...t, currency })));
+  const one = oneCurrency(group);
+  const apart = one ? missingRates(group) : groupCurrencies(group);
+  return [
+    ...(one ? simplify(convertedNets(group, one)).map((t) => ({ ...t, currency: one })) : []),
+    ...apart.flatMap((currency) => simplify(memberNets(group, currency)).map((t) => ({ ...t, currency }))),
+  ];
+}
+
+/**
+ * My net for the header: in the single currency when the account uses one
+ * (plus any currency still without a rate), else per currency as always.
+ */
+export function myNets(group: SharedGroup): Array<{ currency: string; amount: number }> {
+  const one = oneCurrency(group);
+  if (!one) return groupNets(group);
+  const mine = convertedNets(group, one, false).get(group.meId) ?? 0;
+  const apart = missingRates(group)
+    .map((currency) => ({ currency, amount: memberNets(group, currency).get(group.meId) ?? 0 }));
+  return [{ currency: one, amount: mine }, ...apart].filter((n) => n.amount !== 0);
 }
 
 /**
  * Between `a` and `b` in `currency`, from a's side, in the simplified
  * account: positive = b pays a, negative = a pays b (same sign as pairBalance).
  */
-export function simplifiedPair(group: Money, a: string, b: string, currency: string): number {
+export function simplifiedPair(group: Money & OneCurrency, a: string, b: string, currency: string): number {
   let v = 0;
-  for (const t of simplify(memberNets(group, currency))) {
+  const nets = oneCurrency(group) === currency ? convertedNets(group, currency) : memberNets(group, currency);
+  for (const t of simplify(nets)) {
     if (t.from === b && t.to === a) v += t.amount;
     if (t.from === a && t.to === b) v -= t.amount;
   }
@@ -92,5 +158,13 @@ export function simplifiedPair(group: Money, a: string, b: string, currency: str
 
 /** In a simplified account, leaving only needs my net at zero in every currency (migration 0032). */
 export function canLeaveSimplified(group: SharedGroup): boolean {
+  const one = oneCurrency(group);
+  if (one) {
+    // In one currency: the converted total at zero, give or take the
+    // rounding of each currency (shared_leave in migration 0033).
+    const mine = convertedNets(group, one, false).get(group.meId) ?? 0;
+    return Math.abs(mine) <= groupCurrencies(group).length * group.members.length
+      && missingRates(group).every((c) => (memberNets(group, c).get(group.meId) ?? 0) === 0);
+  }
   return groupCurrencies(group).every((c) => (memberNets(group, c).get(group.meId) ?? 0) === 0);
 }
