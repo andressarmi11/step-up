@@ -42,7 +42,7 @@ import {
 import { listRemoteBudgets, saveRemoteBudgets } from '../supabase/budgets';
 import { deletedIdsOf, makeTombstone, mergeTombstones, type Tombstone } from './tombstones';
 import { reconcileBudgets } from './budgets';
-import { remindersToUpload } from './reminders';
+import { reconcileReminders, remindersToUpload } from './reminders';
 import { newest as newer } from './newest';
 import { reconcileOccurrences } from './duplicateOccurrences';
 import { syncSavingsPlans } from './savingsPlans';
@@ -412,6 +412,8 @@ export async function pushLocalToCloud(snapshot?: RemoteSnapshot): Promise<SyncR
   await writeKnownTombstones(known);
 
   const deletedTx = deletedIdsOf(tombstones, 'transactions');
+  // Every pending movement gets its reminder, wherever it came from.
+  await reconcileReminders();
   const deletedCat = deletedIdsOf(tombstones, 'categories');
   const deletedPm = deletedIdsOf(tombstones, 'paymentMethods');
   const deletedRr = deletedIdsOf(tombstones, 'recurringRules');

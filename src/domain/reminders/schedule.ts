@@ -130,3 +130,37 @@ export function planReminder(
   if (existing && existing.remindAt === remindAt && existing.status !== 'dismissed') return null;
   return { id: txId, transactionId: txId, remindAt, status: 'scheduled', updatedAt: '' };
 }
+
+/**
+ * Every reminder write a sync should make, for all of the user's
+ * transactions at once: pending ones get theirs under the current rule
+ * (general or their own), settled ones lose a still-scheduled one.
+ *
+ * This is what makes reminders independent of WHERE a movement came from:
+ * the circle in a list, a recurring copy, an installment, a Shortcut, the
+ * inbox. Before, only the + sheet and "Editar gasto" armed one.
+ *
+ * A reminder whose instant has already passed is never created or moved:
+ * old pending movements would otherwise all fire at once. One that already
+ * exists for that same instant is left as it is (planReminder); a scheduled
+ * one whose new instant has passed (the rule changed) is dismissed, so it
+ * doesn't fire at the old time.
+ */
+export function planAllReminders(
+  txs: ReadonlyArray<Pick<Transaction, 'id' | 'date' | 'time' | 'reminder' | 'status'>>,
+  existing: ReadonlyMap<string, Reminder>,
+  general: ReminderRule,
+  now: number,
+): Reminder[] {
+  const out: Reminder[] = [];
+  for (const tx of txs) {
+    const current = existing.get(tx.id);
+    const settled = tx.status === 'paid' || tx.status === 'cancelled';
+    const remindAt = settled ? null : reminderInstant(tx, general);
+    const passed = remindAt !== null && Date.parse(remindAt) <= now;
+    if (passed && current?.remindAt === remindAt) continue;
+    const next = planReminder(tx.id, current, passed ? null : remindAt);
+    if (next) out.push(next);
+  }
+  return out;
+}

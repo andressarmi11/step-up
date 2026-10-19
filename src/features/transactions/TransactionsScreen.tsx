@@ -16,6 +16,7 @@ import { deleteInstallmentPlan, createInstallmentPlan } from '@/data/local/insta
 import { seedDemoTransactions } from '@/data/local/demoData';
 import { ensureMonthMaterialized } from '@/data/local/materialize';
 import { maybeScheduleReminder } from '@/features/notifications/scheduleReminder';
+import { useReminderIds } from '@/features/notifications/useReminderIds';
 import { formatMoney } from '@/domain/money/format';
 import { calculatePeriod, periodMonthOf, periodsOfMonth } from '@/domain/period/period';
 import { daysLeft, displayMonth } from '@/domain/period/display';
@@ -75,6 +76,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
 
   const today = todayISO();
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  const reminderIds = useReminderIds();
   // The month of today's PERIOD, not the calendar's (periodMonthOf): on the
   // 1st–9th, paid on the 10th/25th, today still sits in last month's view.
   const { y: todayYear, m: todayMonth } = periodMonthOf(today, settings.payDays);
@@ -661,6 +663,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                       category={tx.categoryId ? categoryById.get(tx.categoryId) : undefined}
                       paymentMethod={tx.paymentMethodId ? methodById.get(tx.paymentMethodId) : undefined}
                       onTogglePaid={() => togglePaid(tx)}
+                      hasReminder={reminderIds.has(tx.id)}
                       onOpen={() => { setEditing(tx); setFormOpen(true); }}
                       selected={selection?.has(tx.id)}
                       onSeleccionar={inSelection ? () => toggleSelection(tx.id) : undefined}
@@ -851,6 +854,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                   category={tx.categoryId ? categoryById.get(tx.categoryId) : undefined}
                   paymentMethod={tx.paymentMethodId ? methodById.get(tx.paymentMethodId) : undefined}
                   onTogglePaid={() => togglePaid(tx)}
+                      hasReminder={reminderIds.has(tx.id)}
                   onOpen={() => { setEditing(tx); setFormOpen(true); }}
                   selected={selection?.has(tx.id)}
                   onSeleccionar={inSelection ? () => toggleSelection(tx.id) : undefined}
