@@ -18,6 +18,8 @@ design and Ahorro as its own kind of movement (Ahorrar and Sacar, Mis
 ahorros, Saldo a favor; migration 0031, applied).
 
 ### Added
+- Compartidas: whoever created an expense can edit it (concept, category, amount, who paid, the split, the date and the currency), as long as nobody in it has left the account.
+- Compartidas: "Simplificar deudas", a switch per account in Saldos. On, the account suggests the fewest payments that settle everyone (like Splitwise), per currency, and you settle yours from there; off, it goes back to pair by pair. Needs migration 0032.
 - Nuevo movimiento: the mic dictates right there. What you say shows under the title and fills the amount, the name and the rest of the sheet, without opening another screen.
 
 ### Changed

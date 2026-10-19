@@ -12,11 +12,11 @@ import { getSupabase } from './client';
 /** Why a write was refused, as the screens explain it (texts `shared.err.*`). */
 export type SharedErrorCode =
   | 'unavailable' | 'offline' | 'not_member' | 'not_contact' | 'bad_split' | 'bad_payer' | 'bad_expense'
-  | 'bad_settlement' | 'over_balance' | 'unsettled' | 'member_left' | 'bad_code' | 'no_invite' | 'too_many' | 'bad_name' | 'unknown';
+  | 'bad_settlement' | 'over_balance' | 'unsettled' | 'member_left' | 'not_creator' | 'bad_code' | 'no_invite' | 'too_many' | 'bad_name' | 'unknown';
 
 const KNOWN: SharedErrorCode[] = [
   'not_member', 'not_contact', 'bad_split', 'bad_payer', 'bad_expense', 'bad_settlement', 'over_balance',
-  'unsettled', 'member_left', 'bad_code', 'no_invite', 'too_many', 'bad_name',
+  'unsettled', 'member_left', 'not_creator', 'bad_code', 'no_invite', 'too_many', 'bad_name',
 ];
 
 export class SharedError extends Error {
@@ -91,6 +91,7 @@ function expense(j: Json): SharedExpense {
     currency: str(j.currency), original, recurringId: j.recurring_id ? str(j.recurring_id) : null, paidBy: str(j.paid_by), splitMode: (['equal', 'pct', 'exact'].includes(str(j.split_mode)) ? j.split_mode : 'exact') as SplitMode,
     date: str(j.date).slice(0, 10), createdAt: str(j.created_at),
     splits: arr(j.splits).map((s) => ({ memberId: str(s.member_id), amount: num(s.amount), pct: s.pct == null ? null : num(s.pct) })),
+    mine: j.mine === true,
   };
 }
 
@@ -119,6 +120,7 @@ export function snapshotFromJson(json: unknown): SharedSnapshot {
     expenses: arr(g.expenses).map(expense),
     recurring: arr(g.recurring).map(recurring),
     settlements: arr(g.settlements).map(settlement),
+    simplifyDebts: g.simplify_debts === true,
   }));
   const invites: SharedInvite[] = arr(root.invites).map((i) => ({
     memberId: str(i.member_id), groupId: str(i.group_id), groupName: str(i.group_name), groupType: asType(i.group_type),
@@ -180,6 +182,26 @@ export function addExpense(input: {
     ...(input.currency ? { p_currency: input.currency } : {}),
     ...(input.repeat ? { p_repeat: input.repeat } : {}),
   });
+}
+
+/** Rewrites an expense its creator wrote down (migration 0032): amount and splits in `currency`. */
+export function editExpense(input: {
+  expenseId: string; concept: string; categoryKey: string; categoryName?: string; amount: number; paidBy: string;
+  mode: SplitMode; date: string; currency: string;
+  splits: Array<{ memberId: string; amount: number; pct?: number }>;
+}): Promise<string> {
+  return rpc<string>('shared_edit_expense', {
+    p_expense: input.expenseId, p_concept: input.concept, p_category_key: input.categoryKey, p_amount: input.amount,
+    p_paid_by: input.paidBy, p_split_mode: input.mode, p_date: input.date, p_currency: input.currency,
+    p_splits: input.splits.map((s) => ({ member_id: s.memberId, amount: s.amount, ...(s.pct != null ? { pct: s.pct } : {}) })),
+    p_category_name: input.categoryName ?? null,
+  });
+}
+
+/** Turns "Simplificar deudas" on or off for everyone in the account (migration 0032). */
+export async function setSimplifyDebts(groupId: string, on: boolean): Promise<true> {
+  await rpc<void>('shared_set_simplify', { p_group: groupId, p_on: on });
+  return true;
 }
 
 /** Stops a repeating expense: the ones already written stay. */

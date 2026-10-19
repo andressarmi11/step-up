@@ -82,6 +82,8 @@ export interface SharedExpense {
   date: ISODate;
   createdAt: string;
   splits: SharedSplit[];
+  /** This user wrote it down, so they can edit it (migration 0032). */
+  mine?: boolean;
 }
 
 /** A shared expense that repeats (migration 0024). Only active ones come down. */
@@ -119,6 +121,8 @@ export interface SharedGroup {
   expenses: SharedExpense[];
   recurring: SharedRecurring[];
   settlements: SharedSettlement[];
+  /** "Simplificar deudas" is on: Saldos shows the fewest payments (migration 0032). */
+  simplifyDebts?: boolean;
 }
 
 /** An invitation waiting for this user (by e-mail or as a contact). */

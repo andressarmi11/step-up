@@ -10,14 +10,15 @@ import { IconCalendar } from '@tabler/icons-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { formatMoney } from '@/domain/money/format';
 import { pairBalance } from '@/domain/shared/balance';
+import { simplifiedPair } from '@/domain/shared/simplify';
 import { cleanTyped, parseTyped, scaleOf, sharedMoney, toUnits } from '@/domain/shared/money';
 import { checkSplit, computeShares, initExact, initPct } from '@/domain/shared/split';
 import {
-  GROUP_TYPES, SETTLE_METHODS, SHARED_FREQUENCIES, type SettleMethod, type SharedFrequency, type SharedGroup, type SharedGroupType,
+  GROUP_TYPES, SETTLE_METHODS, SHARED_FREQUENCIES, type SettleMethod, type SharedExpense, type SharedFrequency, type SharedGroup, type SharedGroupType,
   type SharedSnapshot, type SplitMode,
 } from '@/domain/shared/types';
 import type { Category } from '@/domain/types';
-import { addExpense, createGroup, settle } from '@/data/supabase/shared';
+import { addExpense, createGroup, editExpense, settle } from '@/data/supabase/shared';
 import { memberName } from '@/data/sync/shared';
 import { db } from '@/data/db';
 import { withDefaults } from '@/data/local/localRepository';
@@ -303,9 +304,21 @@ export function sharedCategory(c: Pick<Category, 'id' | 'name'>): { key: string;
   return { key: m ? m[1]! : 'otros', name: c.name.trim().slice(0, 40) };
 }
 
-export function ExpenseForm({ layout, group, onClose, onSaved }: {
-  layout: Layout; group: SharedGroup; onClose: () => void; onSaved: () => void;
+/** What the amount field shows for a saved amount (smallest units): "80000", "20.5". */
+function typedOf(amount: number, currency: string): string {
+  const scale = scaleOf(currency);
+  if (scale === 1) return String(amount);
+  return amount % scale === 0 ? String(amount / scale) : (amount / scale).toFixed(2);
+}
+
+/**
+ * New expense, or `expense` to edit one its creator wrote down (migration
+ * 0032): the same form, filled in, without the repeat (the rule stays).
+ */
+export function ExpenseForm({ layout, group, expense, onClose, onSaved }: {
+  layout: Layout; group: SharedGroup; expense?: SharedExpense; onClose: () => void; onSaved: () => void;
 }) {
+  const editing = expense ?? null;
   const t = useT();
   const { busy, run } = useSharedAction();
   const categories = useLiveQuery(
@@ -317,20 +330,22 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
   const settings = useLiveQuery(() => db.settings.get('singleton').then(withDefaults), []);
   const members = group.members.filter((m) => m.status !== 'left');
   const allIds = members.map((m) => m.id);
-  const [amountText, setAmountText] = useState('');
-  const [concept, setConcept] = useState('');
+  const [amountText, setAmountText] = useState(() => (editing ? typedOf(editing.amount, editing.currency) : ''));
+  const [concept, setConcept] = useState(editing?.concept ?? '');
   const [catPick, setCat] = useState<string | null>(null);
-  const [currency, setCurrency] = useState(group.currency);
+  const [currency, setCurrency] = useState(editing?.currency ?? group.currency);
   const [repeat, setRepeat] = useState<SharedFrequency | 'none'>('none');
   // The phone tucks the currencies behind "COP ▾" (Índigo §4).
   const [curOpen, setCurOpen] = useState(false);
   // The day it happened: today unless they pick another. Its share lands
   // in the pay period of that day, like any dated transaction.
-  const [date, setDate] = useState(todayISO);
+  const [date, setDate] = useState(() => editing?.date ?? todayISO());
   const [dateOpen, setDateOpen] = useState(false);
-  const [payer, setPayer] = useState(group.meId);
-  const [mode, setMode] = useState<SplitMode>('equal');
-  const [incl, setIncl] = useState<Record<string, boolean>>(() => Object.fromEntries(members.map((m) => [m.id, m.status === 'active'])));
+  const [payer, setPayer] = useState(editing?.paidBy ?? group.meId);
+  const [mode, setMode] = useState<SplitMode>(editing?.splitMode ?? 'equal');
+  const [incl, setIncl] = useState<Record<string, boolean>>(() => Object.fromEntries(members.map((m) => [
+    m.id, editing ? editing.splits.some((x) => x.memberId === m.id) : m.status === 'active',
+  ])));
   const ids = allIds.filter((id) => incl[id]);
   // The expense stays in the currency it's typed in (20 USD split in two
   // is 10 USD each); only each member's own transactions convert it to
@@ -343,17 +358,25 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
   const fx = useFxRate(currency, main);
   const rate = fx.status === 'same' ? 1 : fx.status === 'ready' ? fx.rate : null;
   const foreign = currency !== main;
-  const [pct, setPct] = useState<Record<string, number>>(() => initPct(ids));
-  const [exact, setExact] = useState<Record<string, number>>({});
+  const [pct, setPct] = useState<Record<string, number>>(() => (editing?.splitMode === 'pct'
+    ? Object.fromEntries(editing.splits.map((x) => [x.memberId, x.pct ?? 0]))
+    : initPct(ids)));
+  const [exact, setExact] = useState<Record<string, number>>(() => (editing
+    ? Object.fromEntries(editing.splits.map((x) => [x.memberId, x.amount]))
+    : {}));
   // The exact amounts start even for every new total, also when it changes
-  // because the rate arrived or the currency did.
-  const [exactFor, setExactFor] = useState(0);
+  // because the rate arrived or the currency did (an edit keeps its own).
+  const [exactFor, setExactFor] = useState(editing?.amount ?? 0);
   if (exactFor !== amount) {
     setExactFor(amount);
     setExact(initExact(amount, ids, exactRound));
   }
 
+  // An edit starts on the category it was saved with: by name, else by key.
+  const savedName = editing?.categoryName?.trim().toLocaleLowerCase();
   const cat = categories?.find((c) => c.id === catPick)
+    ?? (editing ? categories?.find((c) => !!savedName && c.name.trim().toLocaleLowerCase() === savedName)
+      ?? categories?.find((c) => c.id === `cat-${editing.categoryKey}`) : undefined)
     ?? categories?.find((c) => c.id === 'cat-alimentacion') ?? categories?.[0] ?? null;
   const catName = cat?.name ?? categoryLook('otros').defaultName;
   const shares = computeShares(mode, amount, ids, { payer, pct, exact });
@@ -408,10 +431,21 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
   const save = async () => {
     if (!check.valid || busy || !amount) return;
     const category = cat ? sharedCategory(cat) : { key: 'otros', name: '' };
+    const splits = ids.map((m) => ({ memberId: m, amount: shares[m] ?? 0, ...(mode === 'pct' ? { pct: pct[m] ?? 0 } : {}) }));
+    if (editing) {
+      const done = await run(() => editExpense({
+        expenseId: editing.id, concept: concept.trim(), categoryKey: category.key, categoryName: category.name || undefined,
+        amount, paidBy: payer, mode, date, currency, splits,
+      }));
+      if (!done) return;
+      showToast(t('shared.expenseUpdated'));
+      onSaved();
+      return;
+    }
     const id = await run(() => addExpense({
       groupId: group.id, concept: concept.trim(), categoryKey: category.key, categoryName: category.name || undefined,
       amount, paidBy: payer, mode, date,
-      splits: ids.map((m) => ({ memberId: m, amount: shares[m] ?? 0, ...(mode === 'pct' ? { pct: pct[m] ?? 0 } : {}) })),
+      splits,
       ...(currency !== group.currency ? { currency } : {}),
       ...(repeat !== 'none' ? { repeat } : {}),
     }));
@@ -575,7 +609,7 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
         })}
       </div>
       <div role="status" data-testid="split-status" style={{ fontSize: 13, fontWeight: 600, color: statusColor, margin: '10px 4px 0' }}>{statusText}</div>
-      {desk ? (
+      {editing ? null : desk ? (
         <>
           <SectionLabel>{t('shared.repeat')}</SectionLabel>
           <div role="radiogroup" aria-label={t('shared.repeat')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -619,11 +653,11 @@ export function ExpenseForm({ layout, group, onClose, onSaved }: {
   return (
     <FormShell
       layout={layout}
-      title={t(desk ? 'shared.newExpense' : 'shared.addMovement')}
+      title={t(editing ? 'shared.editTitle' : desk ? 'shared.newExpense' : 'shared.addMovement')}
       subtitle={group.name}
       width={820}
       onClose={onClose}
-      cta={{ label: t('shared.saveExpense'), onClick: () => void save(), enabled: check.valid && !!amount && !busy }}
+      cta={{ label: t(editing ? 'shared.saveChanges' : 'shared.saveExpense'), onClick: () => void save(), enabled: check.valid && !!amount && !busy }}
     >
       {desk ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 26, marginTop: 16 }}>
@@ -645,7 +679,10 @@ export function SettleForm({ layout, group, memberId, currency = group.currency,
   const t = useT();
   const { busy, run } = useSharedAction();
   // One currency at a time: each is its own debt.
-  const balance = pairBalance(group, group.meId, memberId, currency);
+  // Simplified, what the account proposes between us (simplify.ts); else what we owe each other.
+  const balance = group.simplifyDebts
+    ? simplifiedPair(group, group.meId, memberId, currency)
+    : pairBalance(group, group.meId, memberId, currency);
   const pay = balance < 0;
   const full = Math.abs(balance);
   const [amount, setAmount] = useState(full);
