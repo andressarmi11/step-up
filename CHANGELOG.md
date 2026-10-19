@@ -8,6 +8,21 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [2.0.0] — 2026-10-19
+
+Índigo: the new phone design and the new way of handling savings. It
+gathers everything from 2.0.0-beta.1 to 2.0.0-beta.8 below. It is a major
+version because Ahorro becomes its own kind of movement: Apartar and Sacar
+(migration 0031, applied), Mis ahorros and Saldo a favor change how "Te
+queda" and Análisis count savings.
+
+### Changed
+- English: "Transaction type" instead of "Movement type" in the new-transaction sheet.
+
+### Docs
+- docs/FINANCIAL_LOGIC.md explains Mis ahorros (Apartar / Sacar) and Saldo a favor.
+- docs/rediseno/REFACTOR-INDIGO.md: checklist done, with what changed from the spec and why.
+
 ## [2.0.0-beta.8] — 2026-10-15
 
 Índigo phase 7: Ajustes.

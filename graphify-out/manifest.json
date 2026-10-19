@@ -258,8 +258,8 @@
     "semantic_hash": "6f9b681a488640962594af811be3e7a2"
   },
   "e2e/43-settings-grouped.spec.ts": {
-    "mtime": 1792048233.362112,
-    "seen": 1792414959.9917936,
+    "mtime": 1792415014.6874964,
+    "seen": 1792417332.1480813,
     "ast_hash": "3df5870b7df1d07c36e5310baa07473b",
     "semantic_hash": ""
   },
@@ -570,9 +570,9 @@
     "semantic_hash": "138dbec77dc9207816dd051cebf11efc"
   },
   "package.json": {
-    "mtime": 1792048502.390383,
-    "seen": 1792414959.9920435,
-    "ast_hash": "8485e60647c8025de4e80000d43ea831",
+    "mtime": 1792417304.765756,
+    "seen": 1792417332.1482453,
+    "ast_hash": "e96e278aa00f7f142ea4cab315326b86",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -1920,20 +1920,20 @@
     "semantic_hash": "388f30951c99a272c2653044a94a9a6f"
   },
   "src/features/notifications/ReminderRuleEditor.tsx": {
-    "mtime": 1792048011.4175415,
-    "seen": 1792414959.992629,
+    "mtime": 1792415014.7219026,
+    "seen": 1792417332.1489968,
     "ast_hash": "7ad5ab6f86f6881f94ee2c64e9fdb53c",
     "semantic_hash": ""
   },
   "src/features/notifications/reminderRuleText.test.ts": {
-    "mtime": 1792048300.2033737,
-    "seen": 1792414959.9926307,
+    "mtime": 1792415014.7220876,
+    "seen": 1792417332.1490004,
     "ast_hash": "a68ec91721e23e0d6d994a9c10a86ce0",
     "semantic_hash": ""
   },
   "src/features/notifications/reminderRuleText.ts": {
-    "mtime": 1792047947.238373,
-    "seen": 1792414959.9926326,
+    "mtime": 1792415014.7222176,
+    "seen": 1792417332.1490035,
     "ast_hash": "e17433e6628e70fb99a9532339fa705e",
     "semantic_hash": ""
   },
@@ -2100,8 +2100,8 @@
     "semantic_hash": "945f6c78aed2993ecf62723167f37710"
   },
   "src/features/settings/PayDaysScreen.tsx": {
-    "mtime": 1792048011.4185286,
-    "seen": 1792414959.9926946,
+    "mtime": 1792415014.7224872,
+    "seen": 1792417332.1490977,
     "ast_hash": "074686e6bb96ed3c8c6eba0df4041e46",
     "semantic_hash": ""
   },
@@ -2274,9 +2274,9 @@
     "semantic_hash": "f66059bc0122866439ed86e116c638ab"
   },
   "src/i18n/texts.ts": {
-    "mtime": 1792048228.1319153,
-    "seen": 1792414959.9927504,
-    "ast_hash": "7224a7a4cdc56dc6f54e62c4d7aba51e",
+    "mtime": 1792417273.181933,
+    "seen": 1792417332.1491733,
+    "ast_hash": "d744c2d9ed31cd2097a0f78545617228",
     "semantic_hash": ""
   },
   "src/lib/currencies.test.ts": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1792048502.1541529,
-    "seen": 1792414959.992838,
-    "ast_hash": "13da02a0dca522e2059141fe8885ac92",
+    "mtime": 1792417304.0816784,
+    "seen": 1792417332.149329,
+    "ast_hash": "c65fb72eddff26dbf9abde3e759fa906",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -2724,9 +2724,9 @@
     "semantic_hash": ""
   },
   "docs/FINANCIAL_LOGIC.md": {
-    "mtime": 1791954730.8485298,
-    "seen": 1791955940.2759018,
-    "ast_hash": "cba20ddee1687b91e17c3c2118b138f4",
+    "mtime": 1792417304.0598128,
+    "seen": 1792417332.149372,
+    "ast_hash": "1dece2b1332a8ff79995b44168990dfd",
     "semantic_hash": ""
   },
   "docs/NOTIFICATIONS.md": {
@@ -2742,9 +2742,9 @@
     "semantic_hash": ""
   },
   "docs/USER_MANUAL.md": {
-    "mtime": 1791954730.8485298,
-    "seen": 1791955940.2759132,
-    "ast_hash": "c62e5287b9be3eb771210e02f24dfa3b",
+    "mtime": 1792417322.566806,
+    "seen": 1792417332.1493826,
+    "ast_hash": "306a901dd20b40afbe5b243b1146866e",
     "semantic_hash": ""
   },
   "docs/auditoria/COSTOS.md": {
@@ -3306,8 +3306,8 @@
     "semantic_hash": ""
   },
   "src/features/settings/NotificationsScreen.tsx": {
-    "mtime": 1792048044.5647526,
-    "seen": 1792414959.9926927,
+    "mtime": 1792415014.7222176,
+    "seen": 1792417332.1490955,
     "ast_hash": "872cd778c85e49d8080baac2c250a0db",
     "semantic_hash": ""
   },
@@ -3354,9 +3354,9 @@
     "semantic_hash": ""
   },
   "docs/rediseno/REFACTOR-INDIGO.md": {
-    "mtime": 1792038134.7829654,
-    "seen": 1792040094.2918665,
-    "ast_hash": "ee49908819bfd39037bdc6b075b0f548",
+    "mtime": 1792417304.0608804,
+    "seen": 1792417332.1494339,
+    "ast_hash": "676cfb61f7964104cd8bde38e5391563",
     "semantic_hash": ""
   },
   "e2e/60-new-movement.spec.ts": {
@@ -3420,8 +3420,8 @@
     "semantic_hash": ""
   },
   "e2e/61-analytics-indigo.spec.ts": {
-    "mtime": 1792414934.8653312,
-    "seen": 1792414959.9918585,
+    "mtime": 1792415014.6874964,
+    "seen": 1792417332.1481447,
     "ast_hash": "54e3d2e0d629042fc9221b5802b61ffe",
     "semantic_hash": ""
   },

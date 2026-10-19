@@ -31,6 +31,20 @@ The date defaults to today (you can change it). There's a toggle
 "Already paid" — if you leave it off, the transaction stays pending
 (that's how almost all of them started in the original spreadsheet).
 
+### Savings (Ahorro)
+
+In the **+** sheet, pick **Ahorro** next to Gasto and Ingreso:
+
+- **Apartar** (set aside) moves money out of what you have available in
+  the pay period and adds it to **Mis ahorros** on Home.
+- **Sacar** (withdraw) only lowers Mis ahorros; it doesn't come back to
+  "Te queda". You can't take out more than you have saved.
+- The first time, you can enter what you already had saved.
+
+Savings never count as spending: Análisis shows them apart. When a pay
+period ends with money left, Home adds it to the next one as **Saldo a
+favor**.
+
 ## Transactions
 
 The full list, grouped by pay period — just like you organized it in
