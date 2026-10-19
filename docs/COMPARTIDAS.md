@@ -95,7 +95,7 @@ propio de Compartidas vive en `src/features/shared/SplitSection.tsx`.
 - Centavos (desde 1.28.0): en monedas con centavos (USD, EUR, MXN…) los montos de la cuenta van en centavos (`src/domain/shared/money.ts`); COP, CLP y ARS en pesos enteros. 20 USD entre 3 = 6,67 / 6,67 / 6,66. El servidor solo suma, no cambia.
 - El reparto por porcentaje redondea al peso y pone el residuo en el primero. En partes iguales, el residuo se reparte de a una unidad, empezando por quien pagó (20 USD entre 3 = 7/7/6).
 
-## Simplificar deudas en las finanzas de cada uno (1.3.0)
+## Simplificar deudas en las finanzas de cada uno (1.4.0)
 
 Con "Simplificar deudas" encendido (`simplifiedDrafts` en `src/domain/shared/effect.ts`):
 
@@ -113,7 +113,7 @@ Con "Simplificar deudas" encendido (`simplifiedDrafts` en `src/domain/shared/eff
 - `shared_members`: group_id, user_id | email, role (admin | member), status (pending | active | left).
 - `shared_expenses`: id, group_id, concept, category_key, amount, currency, paid_by, split_mode (equal | pct | exact), date, created_by.
 - `shared_splits`: expense_id, member_id, amount, pct.
-- Desde 0024: el gasto guarda también `category_name` (la categoría que eligió quien lo anotó; cada miembro lo lleva a la suya con ese nombre, si no a la de la clave, si no a "Otros"), y si se anotó en otra moneda `original_currency`, `original_amount` y `fx_rate` (el monto sigue en la moneda de la cuenta). `shared_recurring` guarda los gastos que se repiten (semanal, cada 2 semanas, mensual, anual) con su reparto; `shared_materialize`, que la app llama en cada sincronización, anota los que llegaron a su fecha (índice único regla + fecha) y `shared_stop_recurring` los detiene.
+- Desde 0024: el gasto guarda también `category_name` (la categoría que eligió quien lo anotó; cada miembro lo lleva a la suya con ese nombre, si no a la de la clave, si no a "Otros"), y si se anotó en otra moneda `original_currency`, `original_amount` y `fx_rate` (el monto sigue en la moneda de la cuenta). `shared_recurring` guarda los gastos que se repiten (semanal, cada 2 semanas, mensual, anual) con su reparto; `shared_materialize`, que la app llama en cada sincronización, anota los que llegaron a su fecha (índice único regla + fecha) y `shared_stop_recurring` los detiene. Desde 1.2.3 cada miembro ve en sus movimientos las próximas veces (hasta ~95 días) como pendientes, copias de la última anotada (`upcoming` en domain/shared/effect.ts); el día que el servidor la anota, la real toma el lugar de la copia. Borrar la única anotada de una regla también la detiene.
 - `shared_settlements`: id, group_id, from, to, amount, method, date.
 - Desde 0028: **datos de pago** en la fila de `settings` de cada persona (`pay_bank`, `pay_account_type` savings | checking | wallet | key, `pay_account`), guardados una vez y sincronizados como el perfil (Miembros → tu fila → "Agregar tus datos de pago"). La RLS de settings sigue igual (solo la propia fila); `shared_snapshot` añade `pay_info` a cada miembro ACTIVO de las cuentas de quien llama. Invitados pendientes y quienes salieron no los ven ni se muestran.
 - RLS: solo miembros `active` leen y escriben su grupo. Los movimientos personales siguen privados. La sincronización crea o actualiza el `Transaction` de cada miembro con un trigger o Edge Function (`on shared_splits change`).

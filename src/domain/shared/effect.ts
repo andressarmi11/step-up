@@ -26,11 +26,12 @@
  * same person write the same rows instead of duplicating them, and the
  * global uniqueness of transaction ids holds (member ids are unique).
  */
-import { SAVINGS_CATEGORY_ID, type Transaction } from '../types';
+import { addDays, clampDay, parseISO, shiftMonth, toISO } from '../dates';
+import { SAVINGS_CATEGORY_ID, type ISODate, type Transaction } from '../types';
 import { coveredDebts, receivables, type Receivable } from './balance';
 import { scaleOf, toUnits } from './money';
 import { missingRates, oneCurrency, simplifiedTransfers } from './simplify';
-import { kindSign, type SharedExpense, type SharedGroup } from './types';
+import { kindSign, type SharedExpense, type SharedFrequency, type SharedGroup } from './types';
 
 export interface EffectContext {
   /** The user's main currency. */
@@ -74,7 +75,50 @@ export const owedTxId = (groupId: string, from: string, currency: string) => `sh
 
 type Draft = Pick<Transaction,
   'id' | 'type' | 'concept' | 'date' | 'status' | 'notes' | 'sharedKind' | 'sharedGroupId' | 'sharedExpenseId' | 'sharedSettlementId' | 'savingsOut'
-> & { categoryKey: string | null; categoryName?: string | null; savings?: boolean; original: number; currency: string };
+> & {
+  categoryKey: string | null; categoryName?: string | null; savings?: boolean; original: number; currency: string;
+  /** The id this row had while it was still an upcoming copy (upcoming()). */
+  alias?: string;
+};
+
+/** How far ahead repeating shared movements show up, like the user's own repeating ones (materialize.ts). */
+export const UPCOMING_DAYS = 95;
+
+/** The day a repeating movement falls on its n-th time: shared_rec_date (migration 0024). */
+export function ruleDate(start: ISODate, frequency: SharedFrequency, n: number): ISODate {
+  const s = parseISO(start);
+  if (frequency === 'weekly') return toISO(addDays(s, 7 * n));
+  if (frequency === 'biweekly') return toISO(addDays(s, 14 * n));
+  const { y, m } = shiftMonth(s.y, s.m, frequency === 'yearly' ? 12 * n : n);
+  return toISO({ y, m, d: clampDay(y, m, s.d) });
+}
+
+export const upcomingExpenseId = (ruleId: string, date: ISODate) => `rec:${ruleId}:${date}`;
+
+/**
+ * The coming times of each repeating movement, up to UPCOMING_DAYS: the
+ * server only writes one on its day (shared_materialize), but my own
+ * finances should see it coming, pending, like my own repeating ones.
+ * Each is a copy of the last one written; on its day the real one takes
+ * its place (reconcileShared carries over what I set on the copy).
+ */
+export function upcoming(group: SharedGroup, today: ISODate): SharedExpense[] {
+  const until = toISO(addDays(parseISO(today), UPCOMING_DAYS));
+  const out: SharedExpense[] = [];
+  for (const r of group.recurring) {
+    const own = group.expenses.filter((e) => e.recurringId === r.id);
+    const last = own.reduce<SharedExpense | undefined>((a, e) => (!a || e.date > a.date ? e : a), undefined);
+    if (!last) continue;
+    const written = new Set(own.map((e) => e.date));
+    for (let n = 1; n <= 520; n++) {
+      const date = ruleDate(r.startDate, r.frequency, n);
+      if (date > until) break;
+      if (date <= today || date < r.nextDate || written.has(date)) continue;
+      out.push({ ...last, id: upcomingExpenseId(r.id, date), date });
+    }
+  }
+  return out;
+}
 
 /**
  * How my part of a shared movement looks in my own finances (migration
@@ -92,12 +136,14 @@ function personal(e: SharedExpense): Pick<Draft, 'type' | 'savings' | 'savingsOu
 
 /** What the account says this user's transactions should be (before currency and merging). */
 export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | 'texts' | 'money'> & Partial<Pick<EffectContext, 'now' | 'today'>>): Draft[] {
-  if (group.simplifyDebts) return simplifiedDrafts(group, ctx);
   const me = group.meId;
   // Like the + sheet: what's dated later stays pending until its day comes.
   const today = ctx.today ?? ctx.now?.slice(0, 10) ?? '9999-12-31';
   const done = (e: SharedExpense) => (e.date > today ? 'pending' as const : 'paid' as const);
-  const out: Draft[] = [];
+  // "Simplificar deudas": the account's movements go by the simplified
+  // payments (simplifiedDrafts); upcoming copies below as always.
+  const simple = group.simplifyDebts === true;
+  const out: Draft[] = simple ? simplifiedDrafts(group, ctx) : [];
   const coveredBy = new Map<string, Set<string>>();
   const covered = (payer: string) => {
     let set = coveredBy.get(payer);
@@ -119,11 +165,17 @@ export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | '
     return map.get(expenseId);
   };
 
+  // Upcoming copies of repeating movements: all still to pay or collect.
+  const coming = group.recurring.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(today) ? upcoming(group, today) : [];
+  const future = new Set(coming.map((e) => e.id));
+  const owed = (debtor: string, e: SharedExpense, amount: number): Receivable | undefined =>
+    future.has(e.id) ? { offset: 0, paid: 0, pending: amount } : owedFor(debtor, e.id);
+
   // What each one paid me in money that went to my part of something they
   // received: that money is already my income below, not a reimbursement.
   const cashForMine = new Map<string, number>();
 
-  for (const e of group.expenses) {
+  for (const e of [...(simple ? [] : group.expenses), ...coming]) {
     // What the account's own fund paid or received touches nobody's finances.
     if (e.paidBy === null) continue;
     const payer = e.paidBy;
@@ -143,7 +195,7 @@ export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | '
         out.push({ ...share, id: shareTxId(e.id, me), status: done(e), original: mine });
         continue;
       }
-      const r = owedFor(payer, e.id);
+      const r = owed(payer, e, mine);
       const settled = r ? r.offset + r.paid : 0;
       const pending = r ? r.pending : mine;
       const key = `${payer} ${e.currency}`;
@@ -157,7 +209,7 @@ export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | '
       out.push({
         ...share,
         id: shareTxId(e.id, me),
-        status: payer === me ? done(e) : covered(payer).has(e.id) ? 'paid' : 'pending',
+        status: payer === me ? done(e) : !future.has(e.id) && covered(payer).has(e.id) ? 'paid' : 'pending',
         original: mine,
       });
     }
@@ -179,7 +231,7 @@ export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | '
       });
       for (const s of e.splits) {
         if (s.memberId === me || s.amount <= 0) continue;
-        const r = owedFor(s.memberId, e.id);
+        const r = owed(s.memberId, e, s.amount);
         if (!r) continue;
         const name = ctx.nameOf(group, s.memberId);
         const back = { ...base, type: 'income' as const, sharedKind: 'reimbursement' as const, sharedSettlementId: undefined, categoryKey: null };
@@ -206,6 +258,16 @@ export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | '
       }
     }
   }
+
+  // A real one that was an upcoming copy until its day: same row ids, but
+  // for the copy's id (reconcileShared keeps what I set on the copy).
+  const was = new Map(group.expenses.filter((e) => e.recurringId).map((e) => [e.id, upcomingExpenseId(e.recurringId!, e.date)]));
+  for (const d of out) {
+    const alias = d.sharedExpenseId ? was.get(d.sharedExpenseId) : undefined;
+    if (alias) d.alias = d.id.replace(d.sharedExpenseId!, alias);
+  }
+
+  if (simple) return out;
 
   // Oldest payments first: the part that was my income above isn't counted again.
   const usedFor = new Map<string, number>();
@@ -492,11 +554,11 @@ export function reconcileShared(
   for (const g of groups) {
     for (const d of drafts(g, ctx)) {
       wanted.add(d.id);
-      const prev = byId.get(d.id);
+      const prev = byId.get(d.id) ?? (d.alias ? byId.get(d.alias) : undefined);
       const amount = money(d, prev, ctx);
       if (!amount) continue; // no rate yet: next sync
-      const { categoryKey, categoryName, savings, original: _o, currency: _c, ...fields } = d;
-      void _o; void _c;
+      const { categoryKey, categoryName, savings, original: _o, currency: _c, alias: _a, ...fields } = d;
+      void _o; void _c; void _a;
       if (!prev) {
         put.push(clean({
           ...fields,
@@ -515,7 +577,7 @@ export function reconcileShared(
         ...amount,
         status: mine(d.id, prev.status) ? prev.status : fields.status,
       } as Transaction);
-      if (COMPARED.some((k) => next[k] !== prev[k])) put.push({ ...next, updatedAt: ctx.now });
+      if (next.id !== prev.id || COMPARED.some((k) => next[k] !== prev[k])) put.push({ ...next, updatedAt: ctx.now });
     }
   }
 
