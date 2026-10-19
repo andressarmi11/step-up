@@ -8,6 +8,17 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [2.0.0-beta.8] — 2026-10-15
+
+Índigo phase 7: Ajustes.
+
+### Added
+- Ajustes > Notificaciones has "Enviar notificación de prueba" once notifications are allowed on this device, so you can check they arrive.
+
+### Changed
+- Reminders: the time is no longer moved with − and +. Tapping it opens a small panel under the row where you type it ("8", "8:30" or "830") and pick a. m. or p. m.; something that isn't a time is not saved and the panel says so.
+- Cómo te pagan: the pay days are typed (1 to 31) instead of stepped. If a day lands too close to the other pay day, it moves to the nearest valid day and a message says where it went.
+
 ## [2.0.0-beta.7] — 2026-10-15
 
 Índigo phase 6: Step up AI as a bubble.
