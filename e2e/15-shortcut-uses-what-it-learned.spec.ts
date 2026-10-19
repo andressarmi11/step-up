@@ -19,6 +19,8 @@ const FRASE = 'mercado 45 mil';
  */
 test('the Shortcut link respects the category you corrected', async ({ page }) => {
   // 1. The keyword table sends "mercado" to Alimentación.
+  // "Contarle a la app" is in the + menu of the tablet rail; on the phone the mic dictates inside Nuevo movimiento.
+  await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('');
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();
   await page.getByRole('button', { name: /Contarle a la app/ }).click();

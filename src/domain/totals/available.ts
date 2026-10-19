@@ -32,7 +32,7 @@ export function calculateMonthFlow(transactions: Transaction[]): MonthFlow {
   let toPay = 0;
 
   for (const tx of transactions) {
-    if (tx.status === 'cancelled') continue;
+    if (tx.status === 'cancelled' || tx.savingsOut) continue;
     const isPaid = tx.status === 'paid';
     if (tx.type === 'income') {
       if (isPaid) received += tx.amount;

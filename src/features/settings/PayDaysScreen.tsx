@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Screen } from '@/components/ui/Screen';
 import { Segmented } from '@/components/ui/Segmented';
@@ -7,7 +8,8 @@ import { useT } from '@/i18n/language';
 import { monthFromLabel, payPeriodLabel } from '@/i18n/periodLabels';
 import { fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
-import { ControlRow, SettingsGroup, Stepper, card, noteStyle, useSettingsBack } from './ui';
+import { ControlRow, SettingsGroup, card, noteStyle, useSettingsBack } from './ui';
+import { showToast } from '@/components/ui/Toast';
 import { payPreview } from './payPreview';
 
 /** Two pay days need at least a day between them: pago1 + 2 ≤ pago2. */
@@ -57,19 +59,21 @@ export function PayDaysScreen() {
         ]}
       />
 
+      {/* Índigo §7: the days are typed (1–31). One that collides with the
+          other is moved to the nearest valid day, and the screen says so. */}
       <SettingsGroup style={{ marginTop: 14 }}>
         {twice ? (
           <ControlRow label={t('set.firstPay')} dot="var(--q10)">
-            <Stepper label={t('set.firstPay')} value={pay1} min={1} max={pay2 - MIN_GAP} onChange={(v) => save([v, pay2])} />
+            <DayField label={t('set.firstPay')} value={pay1} min={1} max={pay2 - MIN_GAP} onChange={(v) => save([v, pay2])} />
           </ControlRow>
         ) : (
           <ControlRow label={t('settings.monthStartsOn')} dot="var(--q10)">
-            <Stepper label={t('settings.monthStartsOn')} value={pay1} min={1} max={31} onChange={(v) => save([v])} />
+            <DayField label={t('settings.monthStartsOn')} value={pay1} min={1} max={31} onChange={(v) => save([v])} />
           </ControlRow>
         )}
         {twice && (
           <ControlRow label={t('set.secondPay')} dot="var(--q25)">
-            <Stepper label={t('set.secondPay')} value={pay2} min={pay1 + MIN_GAP} max={31} onChange={(v) => save([pay1, v])} />
+            <DayField label={t('set.secondPay')} value={pay2} min={pay1 + MIN_GAP} max={31} onChange={(v) => save([pay1, v])} />
           </ControlRow>
         )}
       </SettingsGroup>
@@ -114,5 +118,42 @@ export function PayDaysScreen() {
           : t('set.payCrossNote')}
       </p>
     </Screen>
+  );
+}
+
+/** A day of the month, typed. Out of range it's moved to the closest valid day. */
+function DayField({ label, value, min, max, onChange }: {
+  label: string; value: number; min: number; max: number; onChange: (v: number) => void;
+}) {
+  const t = useT();
+  const [text, setText] = useState(String(value));
+  useEffect(() => { setText(String(value)); }, [value]);
+  function commit() {
+    const n = Number(text);
+    if (!text.trim() || !Number.isFinite(n)) { setText(String(value)); return; }
+    const typed = Math.round(n);
+    const next = Math.min(max, Math.max(min, typed));
+    setText(String(next));
+    // Moved because it collided with the other pay day: say why.
+    if (next !== typed && typed >= 1 && typed <= 31) showToast(fill(t('set.payDayAdjusted'), { day: next }));
+    if (next !== value) onChange(next);
+  }
+  return (
+    <input
+      type="number"
+      inputMode="numeric"
+      min={min}
+      max={max}
+      aria-label={label}
+      value={text}
+      onChange={(e) => setText(e.target.value.slice(0, 2))}
+      onBlur={commit}
+      onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
+      className="figures"
+      style={{
+        width: 64, height: 38, boxSizing: 'border-box', borderRadius: 12, textAlign: 'center', fontSize: 16, fontWeight: 700,
+        border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontFamily: 'inherit', flex: 'none',
+      }}
+    />
   );
 }

@@ -2,6 +2,7 @@ import { db } from '../db';
 import { DEFAULT_CATEGORIES } from '@/domain/seed/defaultCategories';
 import { DEFAULT_PAYMENT_METHODS } from '@/domain/seed/defaultPaymentMethods';
 import { DEFAULT_SETTINGS } from './localRepository';
+import { SAVINGS_CATEGORY_ID } from '@/domain/types';
 
 /**
  * Old colors of the seeded categories, before the generated system. Used
@@ -30,6 +31,18 @@ async function migrateCategoryColors(): Promise<void> {
 }
 
 /**
+ * Ahorro is fixed (Índigo §3, Root 2026-10-15): it always exists and can't
+ * be archived, because Mis ahorros and the Ahorro tab hang from it. Someone
+ * who archived or lost it gets it back as it ships.
+ */
+async function ensureSavingsCategory(): Promise<void> {
+  const current = await db.categories.get(SAVINGS_CATEGORY_ID);
+  if (current && !current.isArchived) return;
+  const shipped = DEFAULT_CATEGORIES.find((c) => c.id === SAVINGS_CATEGORY_ID)!;
+  await db.categories.put({ ...(current ?? shipped), isArchived: false, updatedAt: new Date().toISOString() });
+}
+
+/**
  * Runs once when the app opens. Doesn't overwrite anything that already
  * exists: it's safe to call on every start-up.
  */
@@ -42,7 +55,10 @@ export async function ensureSeedData(): Promise<void> {
   ]);
 
   if (categoryCount === 0) await db.categories.bulkPut(DEFAULT_CATEGORIES);
-  else await migrateCategoryColors();
+  else {
+    await migrateCategoryColors();
+    await ensureSavingsCategory();
+  }
   if (paymentMethodCount === 0) await db.paymentMethods.bulkPut(DEFAULT_PAYMENT_METHODS);
 
   if (!settings) {

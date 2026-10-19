@@ -38,6 +38,8 @@ test('an expense in dollars, paid in cash, is stored converted at today\'s rate'
   await dialog.getByRole('button', { name: 'Guardar' }).click();
   await expect(dialog).toBeHidden();
 
+  // Lista opens on Pendientes; a paid expense is under Todos.
+  await page.getByRole('button', { name: 'Todos', exact: true }).click();
   await expect(page.getByText('Libro de viaje')).toBeVisible();
   await expect(page.getByText('$ 80.000').first()).toBeVisible();
   await expect(page.getByText(/20 USD · tasa 4\.000/)).toBeVisible();
@@ -54,19 +56,24 @@ test('offline with no rate yet, a foreign amount cannot be saved', async ({ page
   await expect(dialog.getByRole('button', { name: 'Guardar' })).toBeDisabled();
 });
 
-test('"Más" reveals the other currencies, and the one picked stays as a chip', async ({ page }) => {
+test('"Ver más" reveals the other currencies on the same line and stays open', async ({ page }) => {
   await page.goto('movimientos?nuevo=1');
   const dialog = page.getByRole('dialog', { name: 'Agregar movimiento' });
   const currencies = dialog.getByRole('group', { name: 'Moneda' });
   await expect(currencies.getByRole('button', { name: /MXN/ })).toHaveCount(0);
-  await currencies.getByRole('button', { name: 'Más' }).click();
+  await currencies.getByRole('button', { name: 'Ver más' }).click();
+  await expect(currencies.getByRole('button', { name: 'Ver más' })).toHaveCount(0);
   await currencies.getByRole('button', { name: /MXN/ }).click();
   await expect(currencies.getByRole('button', { name: /MXN/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(currencies.getByRole('button', { name: 'Más' })).toBeVisible();
+  // Picking doesn't fold the line back: nothing jumps under the finger.
+  await expect(currencies.getByRole('button', { name: /ARS/ })).toBeVisible();
 });
 
 test('telling the app "20 dólares en efectivo" understands both', async ({ page }) => {
   await rates(page);
+  // "Contarle a la app" is behind the + menu of the tablet rail (on the
+  // phone the mic dictates inside Nuevo movimiento).
+  await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('');
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();
   await page.getByRole('button', { name: /Contarle a la app/ }).click();

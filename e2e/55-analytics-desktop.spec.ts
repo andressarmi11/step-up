@@ -83,7 +83,9 @@ test('desktop: the rows of prototype 4a, with the organise icon in the header', 
   const balance = page.getByTestId('balance-card');
   const plan = page.getByTestId('plan-entry');
   await expect(balance).toContainText('Te sobra');
-  await expect(balance).toContainText('$ 4.715.000');
+  // Ahorro is apart from Gastos (Índigo §5): the sample's 500.000 set aside.
+  await expect(balance).toContainText('$ 4.215.000');
+  await expect(balance).toContainText('Ahorro $ 500.000 aparte, no cuenta como gasto.');
   await expect(balance).toContainText('41 %');
   await expect(plan.getByRole('button', { name: 'Ver mi plan' })).toBeVisible();
   const [b, p] = [await box(balance), await box(plan)];
@@ -183,14 +185,17 @@ test('desktop: adapts from 1100px to a wide monitor without cutting anything', a
   }
 });
 
-test('below 1100px Análisis is the one from before: the wide organise button at the end', async ({ page }) => {
+test('below 1100px Análisis is the phone one: organise under the period selector, on the right', async ({ page }) => {
   for (const width of [1099, 390]) {
     await openAnalytics(page, width);
     await expect(page.getByTestId('balance-card')).toHaveCount(0);
     await expect(page.getByTestId('budget-columns-wide')).toHaveCount(0);
     const organize = page.getByRole('button', { name: /Organizar gráficos/ });
     await expect(organize).toHaveCount(1);
-    expect((await box(organize)).height).toBe(48);
+    const range = await box(page.getByRole('group', { name: 'Periodo' }));
+    const o = await box(organize);
+    expect(o.y).toBeGreaterThan(range.y + range.height - 1);
+    expect(Math.abs((o.x + o.width) - (range.x + range.width))).toBeLessThan(2);
   }
 });
 

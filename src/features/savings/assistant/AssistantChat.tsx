@@ -54,7 +54,13 @@ export function AssistantHeader({ onClose }: { onClose?: () => void }) {
  * Phone: chips scroll sideways, 48 px input. Desktop panel: chips wrap,
  * 46 px input.
  */
-export function AssistantChat({ a, desktop, onUsePlan }: { a: AssistantState; desktop: boolean; onUsePlan: UsePlan }) {
+export function AssistantChat({ a, desktop, onUsePlan, creates = false, onViewBudgets }: {
+  a: AssistantState; desktop: boolean; onUsePlan: UsePlan;
+  /** The bubble's chat (Índigo §6): the cards say "Crear este plan" and create it right there. */
+  creates?: boolean;
+  /** "Ver presupuestos" on the "Plan creado" card. */
+  onViewBudgets?: () => void;
+}) {
   const { t } = useLanguage();
   const [input, setInput] = useState('');
   const logRef = useRef<HTMLDivElement>(null);
@@ -85,7 +91,7 @@ export function AssistantChat({ a, desktop, onUsePlan }: { a: AssistantState; de
         style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10, padding: desktop ? '18px 22px' : '14px 0' }}
       >
         <Bubble from="ai" text={welcome} testId="ai-welcome" />
-        {a.messages.map((m) => <MessageView key={m.id} m={m} a={a} onUsePlan={onUsePlan} />)}
+        {a.messages.map((m) => <MessageView key={m.id} m={m} a={a} onUsePlan={onUsePlan} creates={creates} onViewBudgets={onViewBudgets} />)}
         {a.busy && <Typing />}
         {a.messages.length > 0 && !a.busy && (
           <button type="button" onClick={() => void a.clear()} style={{ alignSelf: 'center', border: 'none', background: 'none', color: 'var(--text-faint)', fontSize: 12, cursor: 'pointer', padding: 6 }}>
@@ -165,15 +171,35 @@ function Typing() {
   );
 }
 
-function MessageView({ m, a, onUsePlan }: { m: AssistantMessage; a: AssistantState; onUsePlan: UsePlan }) {
+function MessageView({ m, a, onUsePlan, creates, onViewBudgets }: {
+  m: AssistantMessage; a: AssistantState; onUsePlan: UsePlan; creates: boolean; onViewBudgets?: () => void;
+}) {
   const { t } = useLanguage();
+  if (m.created) {
+    return (
+      <section aria-label={t('ai.planCreated')} data-testid="ai-plan-created" style={{
+        alignSelf: 'flex-start', maxWidth: '86%', background: 'var(--surface)', border: '1.5px solid var(--positive)', borderRadius: 16, padding: 14,
+      }}>
+        <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--positive-text)' }}>✓ {t('ai.planCreated')}</div>
+        <div style={{ fontSize: 14, lineHeight: 1.45, marginTop: 6 }}>{m.text}</div>
+        {onViewBudgets && (
+          <button type="button" onClick={onViewBudgets} style={{
+            marginTop: 10, width: '100%', height: 40, borderRadius: 12, border: 'none', fontWeight: 700, fontSize: 14, cursor: 'pointer',
+            background: 'var(--surface-sunken)', color: 'var(--q10-text)',
+          }}>
+            {t('ai.viewBudgets')}
+          </button>
+        )}
+      </section>
+    );
+  }
   const cards = m.cards && a.ctx ? planCards(plansFor(a.ctx, m.cards.exclude), m.cards.goal, m.cards.months, !!m.cards.perMonth) : null;
   return (<>
     <Bubble from={m.role} text={m.text} />
     {cards && m.cards && (
       <div role="group" aria-label={t('ai.cardsLabel')} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {cards.map((c) => (
-          <PlanOption key={c.intensity} c={c} goal={m.cards!.goal} months={m.cards!.months} catName={a.catName}
+          <PlanOption key={c.intensity} c={c} goal={m.cards!.goal} months={m.cards!.months} catName={a.catName} creates={creates}
             onUse={() => onUsePlan(m.cards!.perMonth
               ? { intensity: c.intensity, goal: null, months: m.cards!.months, exclude: m.cards!.exclude, target: Math.max(0, (m.cards!.goal ?? 0) - c.setAside) }
               : { intensity: c.intensity, goal: m.cards!.goal, months: m.cards!.months, exclude: m.cards!.exclude })} />
@@ -183,8 +209,8 @@ function MessageView({ m, a, onUsePlan }: { m: AssistantMessage; a: AssistantSta
   </>);
 }
 
-function PlanOption({ c, goal, months, catName, onUse }: {
-  c: PlanCardData; goal: number | null; months: number | null; catName: (id: string) => string; onUse: () => void;
+function PlanOption({ c, goal, months, catName, creates, onUse }: {
+  c: PlanCardData; goal: number | null; months: number | null; catName: (id: string) => string; creates: boolean; onUse: () => void;
 }) {
   const { t } = useLanguage();
   const name = intensityName(t, c.intensity);
@@ -218,7 +244,7 @@ function PlanOption({ c, goal, months, catName, onUse }: {
         marginTop: 10, width: '100%', height: 40, borderRadius: 12, border: 'none', fontWeight: 700, fontSize: 14, cursor: 'pointer',
         background: c.recommended ? 'var(--positive)' : 'var(--surface-sunken)', color: c.recommended ? 'var(--paper)' : 'var(--text)',
       }}>
-        {t('ai.usePlan')}
+        {t(creates ? 'ai.createPlan' : 'ai.usePlan')}
       </button>
     </section>
   );

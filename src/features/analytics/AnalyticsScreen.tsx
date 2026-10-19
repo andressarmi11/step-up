@@ -1,7 +1,6 @@
 import { useT } from '@/i18n/language';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { Segmented } from '@/components/ui/Segmented';
-import { BigAmount } from '@/components/ui/BigAmount';
 import { fill } from '@/lib/dateLabels';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { MonthNav } from '@/components/ui/MonthNav';
@@ -15,6 +14,7 @@ import { useMatch, useNavigate } from 'react-router-dom';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { HelpMeSaveScreen } from '@/features/savings/HelpMeSaveScreen';
 import { PlanCard } from '@/features/savings/PlanCard';
+import { AssistantBubble } from '@/features/savings/assistant/AssistantBubble';
 import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { db } from '@/data/db';
@@ -25,17 +25,28 @@ import { calculateSpendByCategory } from '@/domain/totals/byCategory';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { budgetMonthsOf, filterByRange, rangeBounds, shiftAnchor, containsToday, type Range } from './periodAggregate';
 import type { Transaction, Category } from '@/domain/types';
-import { countsInAnalytics } from '@/domain/types';
+import { countsInAnalytics, SAVINGS_CATEGORY_ID } from '@/domain/types';
 import { todayISO } from '@/lib/todayISO';
 import { BudgetColumns, budgetColumnTransactions, budgetColumns, summarizeColumns, type BudgetColumn } from './BudgetColumns';
 import { BudgetStats, budgetHeader } from '@/features/budgets/BudgetStats';
 import { spendByMethod } from './byMethod';
 import { ChartManager } from './ChartManager';
+import { ChartEditor } from './ChartEditor';
+import { ChartWizard } from './ChartWizard';
+import { chartSeries } from './chartSeries';
+import { BUILTIN_SPECS, type ChartSpec } from './chartSpec';
+import { SeriesChart } from './SeriesChart';
+import { showToast } from '@/components/ui/Toast';
+import type { TextKey } from '@/i18n/texts';
 import { CategoryBar, CategoryRow, ChartCard } from './ChartCard';
 import { AnalyticsDesktopLayout } from './AnalyticsDesktopLayout';
 import {
-  saveChartLayout, readChartLayout, readCollapsed, saveCollapsed, type ChartLayout, type ChartId,
+  addCustom, isCustom, removeCustom, saveChartLayout, readChartLayout, readCollapsed, saveCollapsed, SERIES_CHARTS,
+  type BuiltinChartId, type ChartLayout, type ChartId,
 } from './chartLayout';
+
+/** The four cards desktop draws (AnalyticsDesktopLayout); the rest are the phone's for now. */
+const DESKTOP_CHARTS: ChartId[] = ['budgets', 'spend-by-category', 'fixed-vs-variable', 'by-method'];
 import { EMPTY } from '@/lib/empty';
 
 export function AnalyticsScreen() {
@@ -50,6 +61,9 @@ export function AnalyticsScreen() {
   // A budget column tapped: the same sheet, with the movements the column adds up.
   const [budgetDetailId, setBudgetDetailId] = useState<string | null>(null);
   const [layout, setLayout] = useState<ChartLayout>(readChartLayout);
+  // The pencil's sheet (E1) and "+ Crear gráfico propio" (E3).
+  const [editing, setEditing] = useState<ChartId | null>(null);
+  const [creating, setCreating] = useState(false);
 
   const apply = (d: ChartLayout) => { setLayout(d); saveChartLayout(d); };
   // Folded cards (§9c), remembered on this device next to the layout.
@@ -62,6 +76,8 @@ export function AnalyticsScreen() {
 
   // Shared accounts' "lent" and "reimbursement" rows aren't spending or income.
   const transactions = useLiveQuery(() => db.transactions.filter(countsInAnalytics).toArray(), []) ?? EMPTY;
+  // Every Ahorro row, "Sacar" included, for Ahorro acumulado.
+  const savingsRows = useLiveQuery(() => db.transactions.filter((t) => t.categoryId === SAVINGS_CATEGORY_ID).toArray(), []) ?? EMPTY;
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const paymentMethods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   // Needed for 'quincena': it's the only range that isn't a calendar one.
@@ -165,8 +181,18 @@ export function AnalyticsScreen() {
   const chartsRef = useRef<HTMLDivElement>(null);
   useEffect(() => { chartsRef.current?.toggleAttribute('inert', busy); }, [busy]);
 
+  // Ahorro is counted apart, never as spending (Índigo §5, Root 2026-10-15):
+  // the spending cards read everything but it.
+  const spendTransactions = useMemo(
+    () => rangedTransactions.filter((t) => t.categoryId !== SAVINGS_CATEGORY_ID),
+    [rangedTransactions],
+  );
+  const savedInRange = rangedTransactions
+    .filter((t) => t.categoryId === SAVINGS_CATEGORY_ID && t.type === 'expense' && t.status !== 'cancelled')
+    .reduce((a, t) => a + t.amount, 0);
+
   // Spend by category (top N + "Others")
-  const spendByCategory = useMemo(() => calculateSpendByCategory(rangedTransactions), [rangedTransactions]);
+  const spendByCategory = useMemo(() => calculateSpendByCategory(spendTransactions), [spendTransactions]);
   const spendTop = spendByCategory.slice(0, 7);
   const spendOtherAmount = spendByCategory.slice(7).reduce((a, c) => a + c.amount, 0);
   const spendTotal = spendByCategory.reduce((a, c) => a + c.amount, 0);
@@ -175,8 +201,14 @@ export function AnalyticsScreen() {
   const incomeByCategory = useMemo(() => calculateIncomeByCategory(rangedTransactions), [rangedTransactions]);
   const incomeTotal = incomeByCategory.reduce((a, c) => a + c.amount, 0);
 
-  const fixedVsVariable = useMemo(() => calculateFixedVsVariable(rangedTransactions), [rangedTransactions]);
-  const byMethod = useMemo(() => spendByMethod(rangedTransactions, paymentMethods), [rangedTransactions, paymentMethods]);
+  const fixedVsVariable = useMemo(() => calculateFixedVsVariable(spendTransactions), [spendTransactions]);
+  const byMethod = useMemo(() => spendByMethod(spendTransactions, paymentMethods), [spendTransactions, paymentMethods]);
+
+  // The drawn charts end on today while the range holds it, else on its last day.
+  const chartEnd = isCurrent ? today : rangeTo;
+  const preview = (spec: ChartSpec) => chartSeries(
+    spec, chartEnd, today, transactions, savingsRows, settings.savingsOpening ?? 0, settings.payDays,
+  );
 
   if (planRoute && desktop) {
     // Its own header (‹ Análisis, the title): the wide screen without Screen's.
@@ -195,7 +227,8 @@ export function AnalyticsScreen() {
 
   const fixedVariableTotal = fixedVsVariable.fixed + fixedVsVariable.variable;
   const methodTotal = byMethod.debit + byMethod.credit + byMethod.cash;
-  const balance = incomeTotal - spendTotal;
+  // What was set aside left the period's money too; it just isn't spending.
+  const balance = incomeTotal - spendTotal - savedInRange;
   const pctOf = (part: number, total: number) => (total > 0 ? Math.round((part / total) * 100) : 0);
 
   // Every category + "Others", for the bar and the list.
@@ -230,7 +263,7 @@ export function AnalyticsScreen() {
 
   // Each card, indexed by id, with the summary its folded header shows.
   // PAINTED in whatever order the user chose.
-  const sections: Record<ChartId, { title: string; summary: string; content: React.ReactNode }> = {
+  const sections: Partial<Record<ChartId, { title: string; summary: string; content: React.ReactNode; onEdit?: () => void }>> = {
     'spend-by-category': {
       title: t('analytics.spendByCategory'),
       summary: formatMoney(spendTotal),
@@ -284,6 +317,22 @@ export function AnalyticsScreen() {
       content: <SplitBar total={methodTotal} parts={methods} />,
     },
   };
+  // The drawn ones: the factory four and the user's own, each with its pencil.
+  const specOf = (id: ChartId): ChartSpec | null => layout.specs?.[id]
+    ?? (SERIES_CHARTS.includes(id as BuiltinChartId) ? BUILTIN_SPECS[id as keyof typeof BUILTIN_SPECS] : null);
+  for (const id of layout.order) {
+    const spec = specOf(id);
+    if (!spec) continue;
+    const title = isCustom(id) ? spec.name ?? t('analytics.ownChart') : t(`chart.title.${id}` as TextKey);
+    const shown = !layout.hiddenIds.includes(id) && !collapsed.includes(id);
+    const data = shown ? preview(spec) : null;
+    sections[id] = {
+      title,
+      summary: '',
+      onEdit: () => setEditing(id),
+      content: data && <SeriesChart spec={spec} buckets={data.buckets} values={data.values} />,
+    };
+  }
 
   const navProps = {
     busy,
@@ -300,8 +349,51 @@ export function AnalyticsScreen() {
     return { value: r, label: label.charAt(0).toUpperCase() + label.slice(1) };
   });
   const chartTitles = Object.fromEntries(
-    (Object.keys(sections) as ChartId[]).map((id) => [id, sections[id].title]),
+    (Object.keys(sections) as ChartId[]).map((id) => [id, sections[id]!.title]),
   ) as Record<ChartId, string>;
+  const chartKinds = Object.fromEntries(layout.order.map((id) => {
+    const spec = specOf(id);
+    return [id, spec ? `${t(`chart.kind.${spec.kind}` as TextKey)} · ${t(`chart.group.${spec.group}` as TextKey)}` : t('analytics.fixedFormat')];
+  })) as Record<ChartId, string>;
+  const thumb = (id: ChartId) => {
+    const spec = specOf(id);
+    if (!spec) return null;
+    const data = preview(spec);
+    return <SeriesChart compact spec={spec} buckets={data.buckets} values={data.values} />;
+  };
+  const editSpec = editing ? specOf(editing) : null;
+  const chartSheets = (<>
+    {editing && editSpec && (
+      <ChartEditor
+        title={chartTitles[editing] ?? ''}
+        spec={editSpec}
+        preview={preview}
+        onChange={(spec) => apply({ ...layout, specs: { ...layout.specs, [editing]: spec } })}
+        onReset={isCustom(editing) ? undefined : () => {
+          const specs = { ...layout.specs };
+          delete specs[editing];
+          apply({ ...layout, specs });
+        }}
+        onDelete={isCustom(editing) ? () => {
+          apply(removeCustom(layout, editing));
+          setEditing(null);
+          showToast(t('chart.deleted'));
+        } : undefined}
+        onClose={() => setEditing(null)}
+      />
+    )}
+    {creating && (
+      <ChartWizard
+        preview={preview}
+        onCreate={(spec) => {
+          apply(addCustom(layout, spec));
+          setCreating(false);
+          showToast(t('wizard.created'));
+        }}
+        onClose={() => setCreating(false)}
+      />
+    )}
+  </>);
   const detailSheet = detailCategoryId !== undefined && (
     <CategoryDetailSheet
       categoryId={detailCategoryId}
@@ -328,7 +420,7 @@ export function AnalyticsScreen() {
     // Below, the layout further down, untouched.
     const shown = (id: ChartId) => !layout.hiddenIds.includes(id);
     const card = (id: ChartId) => ({
-      id, title: sections[id].title, summary: sections[id].summary,
+      id, title: sections[id]!.title, summary: sections[id]!.summary,
       collapsed: collapsed.includes(id), onToggle: () => toggleCard(id),
     });
     return (
@@ -339,14 +431,14 @@ export function AnalyticsScreen() {
             <Segmented labelSize={13} label={t('analytics.range')} value={range} onChange={(r) => startTransition(() => setRange(r))} options={rangeOptions} />
           </div>
           <MonthNav large {...navProps} />
-          <ChartManager icon layout={layout} titles={chartTitles} onChange={apply} />
+          <ChartManager icon layout={layout} titles={chartTitles} onChange={apply} ids={DESKTOP_CHARTS} />
         </>)}
         chartsRef={chartsRef}
         busy={busy}
         balance={{
           heading: fill(t('analytics.balanceOf'), { period: heroRangeLabel(range, anchor, settings.payDays) }),
           days: rangeDays(range, anchor, settings.payDays),
-          income: incomeTotal, spend: spendTotal, balance,
+          income: incomeTotal, spend: spendTotal, saved: savedInRange, balance,
         }}
         plan={<PlanCard range={range} from={rangeFrom} to={rangeTo} desktop />}
         budgets={showBudgets && shown('budgets') ? {
@@ -391,8 +483,18 @@ export function AnalyticsScreen() {
           onChange={(r) => startTransition(() => setRange(r))}
           options={rangeOptions}
         />
+        {/* Índigo §5: under the period selector, on the right, apart from the title. */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
+          <ChartManager
+            layout={layout}
+            titles={chartTitles}
+            onChange={apply}
+            kinds={chartKinds}
+            thumbs={thumb}
+            onCreate={() => setCreating(true)}
+          />
+        </div>
       </div>
-
 
       {/* Dimmed and inert while the period loads: the numbers on screen
           belong to the period you're leaving. */}
@@ -407,49 +509,30 @@ export function AnalyticsScreen() {
           transition: busy ? 'opacity 150ms ease 150ms' : 'opacity 100ms ease',
         }}
       >
-        {/* Hero: the one big number of the screen is the balance. */}
-        <section style={{ textAlign: 'center', padding: '30px 0 26px' }}>
-          <h2 style={{ margin: '0 0 8px', fontSize: 15, fontWeight: 400, color: 'var(--text-muted)' }}>
-            {fill(t('analytics.balanceOf'), { period: heroRangeLabel(range, anchor, settings.payDays) })}
-          </h2>
-          {/* The real days when they aren't the calendar's: "Octubre" paid on
-              the 30th is 30 Sep – 29 Oct, and the screen says so. */}
-          {rangeDays(range, anchor, settings.payDays) && (
-            <p data-testid="range-days" style={{ margin: '-4px 0 8px', fontSize: 12, color: 'var(--text-faint)' }}>
-              {rangeDays(range, anchor, settings.payDays)}
-            </p>
-          )}
-          {/* The sign and the symbol carry the colour; the figure stays in
-              text colour (prototype 1a). */}
-          <BigAmount
-            value={balance}
-            size={50}
-            signed
-            accent={balance >= 0 ? 'var(--positive-text)' : 'var(--danger-text)'}
-          />
-          <p
-            className="figures"
-            style={{ margin: '12px 0 0', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '4px 12px', fontSize: 13, color: 'var(--text-muted)' }}
-          >
-            <span style={{ whiteSpace: 'nowrap' }}>{t('filter.income')} <b style={{ color: 'var(--positive-text)' }}>{formatMoney(incomeTotal)}</b></span>
-            <span style={{ whiteSpace: 'nowrap' }}>{t('filter.expenses')} <b style={{ color: 'var(--text)' }}>{formatMoney(spendTotal)}</b></span>
-          </p>
-        </section>
+        <BalanceCard
+          heading={fill(t('analytics.balanceOf'), { period: heroRangeLabel(range, anchor, settings.payDays) })}
+          days={rangeDays(range, anchor, settings.payDays)}
+          income={incomeTotal}
+          spend={spendTotal}
+          saved={savedInRange}
+          balance={balance}
+        />
 
         <PlanCard range={range} from={rangeFrom} to={rangeTo} />
 
         <div className="analytics-grid">
         {layout.order
-          .filter((id) => !layout.hiddenIds.includes(id) && !(id === 'budgets' && !showBudgets))
+          .filter((id) => sections[id] && !layout.hiddenIds.includes(id) && !(id === 'budgets' && !showBudgets))
           .map((id) => (
             <ChartCard
               key={id}
-              title={sections[id].title}
-              summary={sections[id].summary}
+              title={sections[id]!.title}
+              summary={sections[id]!.summary}
               collapsed={collapsed.includes(id)}
               onToggle={() => toggleCard(id)}
+              onEdit={sections[id]!.onEdit}
             >
-              {sections[id].content}
+              {sections[id]!.content}
             </ChartCard>
           ))}
         </div>
@@ -457,11 +540,59 @@ export function AnalyticsScreen() {
 
       {planRoute && <HelpMeSaveScreen key="help-me-save" />}
 
-      <ChartManager layout={layout} titles={chartTitles} onChange={apply} />
-
       {detailSheet}
       {budgetSheet}
+      {chartSheets}
+      {/* Step up AI floats over Análisis only, and hides under any sheet or screen. */}
+      <AssistantBubble hidden={planRoute || editing !== null || creating || detailCategoryId !== undefined || budgetDetailId !== null} />
     </Screen>
+  );
+}
+
+/**
+ * Análisis's balance (Índigo §5), not Inicio's: left-aligned, "Balance de
+ * Septiembre" with the days it covers when they aren't the calendar's, the
+ * balance at 26px, and a bar each for Ingresos and Gastos. What was set
+ * aside is said apart: it left the money but isn't spending. The Saldo a
+ * favor never counts as income here.
+ */
+function BalanceCard({ heading, days, income, spend, saved, balance }: {
+  heading: string; days: string; income: number; spend: number; saved: number; balance: number;
+}) {
+  const t = useT();
+  const top = Math.max(income, spend, 1);
+  const bar = (label: string, value: number, color: string) => (
+    <div style={{ marginTop: 10 }}>
+      <div className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13 }}>
+        <span style={{ color: 'var(--text-muted)' }}>{label}</span>
+        <b style={{ color: 'var(--text)' }}>{formatMoney(value)}</b>
+      </div>
+      <div style={{ height: 8, marginTop: 5, borderRadius: 4, background: 'var(--surface-sunken)', overflow: 'hidden' }}>
+        <span style={{ display: 'block', height: '100%', width: `${(value / top) * 100}%`, minWidth: value > 0 ? 4 : 0, borderRadius: 4, background: color }} />
+      </div>
+    </div>
+  );
+  return (
+    <section style={{ margin: '14px 0 12px', padding: 16, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-card)' }}>
+      <h2 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'var(--text-muted)' }}>{heading}</h2>
+      {/* The real days when they aren't the calendar's: "Octubre" paid on
+          the 30th is 30 Sep – 29 Oct, and the screen says so. */}
+      {days && <p data-testid="range-days" style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--text-faint)' }}>{days}</p>}
+      <p
+        data-testid="analytics-balance"
+        className="figures"
+        style={{ margin: '8px 0 4px', fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: balance >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}
+      >
+        {formatMoney(balance)}
+      </p>
+      {bar(t('filter.income'), income, 'var(--positive)')}
+      {bar(t('filter.expenses'), spend, 'var(--danger)')}
+      {saved > 0 && (
+        <p className="figures" style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+          {fill(t('analytics.savingApart'), { amount: formatMoney(saved) })}
+        </p>
+      )}
+    </section>
   );
 }
 

@@ -118,6 +118,26 @@ up, `'exceeded'` once you go over — but there's never an `if
 (exceeded) block the expense`. That was an explicit requirement: the
 app warns, it doesn't decide for the user.
 
+## Savings (`domain/savings/total.ts`)
+
+Ahorro is its own kind of movement, never spending. "Ahorrar" (formerly "Apartar") is an
+expense in the fixed Ahorro category (`cat-ahorro`): it leaves the pay
+period's money ("Te queda") and adds to Mis ahorros. "Sacar" is an Ahorro
+row with `savingsOut`: it only lowers Mis ahorros, never comes back to
+"Te queda", and can't take out more than there is. Mis ahorros =
+`savingsOpening` (what you already had) + set aside − taken out, counting
+only dates up to today and never cancelled rows. Análisis shows Ahorro
+apart: Gastos excludes it and the balance is income − spending − saved.
+
+## Saldo a favor (`domain/period/carry.ts`)
+
+When a pay period closes with money left, that amount becomes an income
+on the first day of the next period, with the id `carry:<periodKey>` so
+every device creates the same row once. Only a positive remainder carries
+(a period that ended short carries no debt), and only the period that
+just closed is looked at, so opening the app after months away doesn't
+fill the history.
+
 ## Series for charts (`domain/analytics/series.ts`)
 
 `monthlySeries` groups by the date's `'YYYY-MM'` prefix — a month with

@@ -8,10 +8,24 @@
  * Hence no React and nothing that needs the browser here.
  */
 import { formatMoney } from '@/domain/money/format';
+import { parseBankSms } from '@/domain/nlp/bankSms';
+import { normalizeText } from '@/domain/nlp/numbers';
 import { parseUtterance } from '@/domain/nlp/parse';
 import { TEXTS, type TextKey } from '@/i18n/texts';
 
 export type PushLanguage = 'es' | 'en';
+
+/**
+ * Is this bank SMS a movement? (Root, 2026-10-19.) iOS can only start the
+ * automation on one word, the bank's name, so every message from the bank
+ * reaches ingest: codes, notices, ads. Only a movement goes on: an amount
+ * after "$" AND a verb saying which way the money went (compraste,
+ * pagaste, recibiste…). Ads carry "$" but no such verb; codes and notices
+ * carry no "$". Bundled for ingest, which drops the rest in silence.
+ */
+export function smsIsMovement(text: string): boolean {
+  return parseBankSms(normalizeText(text)) !== null;
+}
 
 function fill(template: string, vars: Record<string, string | number>): string {
   return Object.entries(vars).reduce((s, [k, v]) => s.split(`{${k}}`).join(String(v)), template);

@@ -283,7 +283,7 @@ function DayInput({ label, value, onChange }: { label: string; value: number; on
         {label}
       </span>
       <input
-        type="number" min={1} max={31} value={value}
+        type="number" inputMode="numeric" min={1} max={31} value={value}
         onChange={(e) => {
           const n = Number(e.target.value);
           if (Number.isFinite(n)) onChange(Math.min(31, Math.max(1, Math.trunc(n))));

@@ -76,6 +76,9 @@ export default defineConfig({
     { name: 'cloud-sync', testMatch: CLOUD_SYNC, use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${PORT_SYNC}/step-up/` } },
     { name: 'chromium', testIgnore: [SOURCE_IMPORTING, CLOUD_SYNC], use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile-safari', testIgnore: [SOURCE_IMPORTING, CLOUD_SYNC], use: { ...devices['iPhone 13'] } },
+    // Local only (PW_MOBILE_CHROME=1): the phone layout in Chromium, for
+    // machines without WebKit. CI keeps mobile-safari for the phone.
+    ...(process.env.PW_MOBILE_CHROME ? [{ name: 'mobile-chrome', testIgnore: [SOURCE_IMPORTING, CLOUD_SYNC], use: { ...devices['iPhone 13'], ...devices['Desktop Chrome'], viewport: devices['iPhone 13'].viewport, isMobile: true, hasTouch: true, deviceScaleFactor: 3 } }] : []),
     {
       name: 'isolation',
       testMatch: SOURCE_IMPORTING,

@@ -17,7 +17,7 @@ export interface MonthPoint {
 export function monthlySeries(transactions: Transaction[]): MonthPoint[] {
   const map = new Map<string, MonthPoint>();
   for (const tx of transactions) {
-    if (tx.status === 'cancelled') continue;
+    if (tx.status === 'cancelled' || tx.savingsOut) continue;
     const key = tx.date.slice(0, 7); // 'YYYY-MM'
     let point = map.get(key);
     if (!point) {
@@ -41,7 +41,7 @@ export function calculateFixedVsVariable(transactions: Transaction[]): FixedVsVa
   let fixed = 0;
   let variable = 0;
   for (const tx of transactions) {
-    if (tx.type !== 'expense' || tx.status === 'cancelled') continue;
+    if (tx.type !== 'expense' || tx.status === 'cancelled' || tx.savingsOut) continue;
     if (tx.recurringRuleId) fixed += tx.amount; else variable += tx.amount;
   }
   return { fixed, variable };
@@ -56,7 +56,7 @@ export function calculateDebitVsCredit(transactions: Transaction[], creditMethod
   let debit = 0;
   let credit = 0;
   for (const tx of transactions) {
-    if (tx.type !== 'expense' || tx.status === 'cancelled') continue;
+    if (tx.type !== 'expense' || tx.status === 'cancelled' || tx.savingsOut) continue;
     if (tx.paymentMethodId && creditMethodIds.has(tx.paymentMethodId)) credit += tx.amount;
     else debit += tx.amount;
   }

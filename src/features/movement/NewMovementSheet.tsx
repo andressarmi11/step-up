@@ -1,0 +1,730 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { IconBell, IconBellOff, IconCalendar, IconMicrophone, IconPlayerStopFilled } from '@tabler/icons-react';
+import { useDialogo } from '@/components/ui/useDialogo';
+import { useVisualViewport } from '@/app/useVisualViewport';
+import { ChipRow } from '@/components/ui/ChipRow';
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
+import { CurrencyChips } from '@/components/ui/CurrencyChips';
+import { MethodPicker } from '@/components/ui/MethodPicker';
+import { MiniCalendar, relativeDayLabel } from '@/components/ui/MiniCalendar';
+import { Segmented } from '@/components/ui/Segmented';
+import { db } from '@/data/db';
+import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
+import { createInstallmentPlan } from '@/data/local/installmentPlans';
+import { materializeRecurringRules } from '@/data/local/materialize';
+import { isSupabaseConfigured } from '@/data/supabase/client';
+import { addExpense, editExpense } from '@/data/supabase/shared';
+import { dueTxId, shareTxId } from '@/domain/shared/effect';
+import { cleanTyped, parseTyped, scaleOf, toUnits } from '@/domain/shared/money';
+import type { SharedExpense, SharedGroup, SharedKind } from '@/domain/shared/types';
+import { sharedCategory } from '@/features/shared/Forms';
+import { SplitSection, useSplit } from '@/features/shared/SplitSection';
+import { useSharedAction, useSharedState } from '@/features/shared/useShared';
+import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
+import { inferFromConcept, normalize } from '@/domain/inference/conceptInference';
+import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
+import { interpretText } from '@/domain/nlp/interpret';
+import { categoryColor } from '@/domain/seed/categoryColor';
+import { savingsTotal } from '@/domain/savings/total';
+import { SAVINGS_CATEGORY_ID, type Category, type RecurringRule, type Transaction } from '@/domain/types';
+import { FxLine, type Prefill } from '@/features/transactions/TransactionForm';
+import { showToast } from '@/components/ui/Toast';
+import { listen, type Recognizer } from '@/lib/speech';
+import { maybeScheduleReminder } from '@/features/notifications/scheduleReminder';
+import { useT } from '@/i18n/language';
+import { CURRENCIES, convert, quickCurrencyList } from '@/lib/currencies';
+import { useFxRate } from '@/lib/fxRates';
+import { fill } from '@/lib/dateLabels';
+import { shortDay } from '@/lib/formatShortDate';
+import { EMPTY } from '@/lib/empty';
+import { haptic } from '@/lib/haptic';
+import { nowISO, todayISO } from '@/lib/todayISO';
+
+export type MovementKind = 'expense' | 'income' | 'saving';
+
+/** What the + (or a link) opens the sheet with. */
+export interface MovementPrefill extends Partial<Prefill> {
+  kind?: MovementKind;
+}
+
+/** What a shared account's "Agregar" opens the sheet with (migration 0035): the account, and the movement when editing one. */
+export interface SharedTarget {
+  group: SharedGroup;
+  expense?: SharedExpense;
+  onSaved: () => void;
+}
+
+/** What the amount field shows for a saved shared amount (smallest units): "80000", "20.5". */
+function typedOf(amount: number, currency: string): string {
+  const scale = scaleOf(currency);
+  if (scale === 1) return String(amount);
+  return amount % scale === 0 ? String(amount / scale) : (amount / scale).toFixed(2);
+}
+
+/** This month's `day` (the last one when the month is shorter): where a shared monthly repeat starts. */
+function dayThisMonth(today: string, day: number): string {
+  const [y, m] = today.split('-').map(Number) as [number, number];
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return `${today.slice(0, 8)}${String(Math.min(day, last)).padStart(2, '0')}`;
+}
+
+/**
+ * "Nuevo movimiento" (Índigo §3): one sheet for everything new. The + opens
+ * it directly; Gasto | Ingreso | Ahorro, "Se repite cada mes", the bell and
+ * the mic all live inside it, so there's no menu in between.
+ *
+ * A shared account adds or edits its movements with this same sheet (Root,
+ * 2026-10-19): `shared`, or an account picked under "Dividir", adds who
+ * paid or received it and how it's split. Personal edits keep TransactionForm.
+ */
+export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: MovementPrefill; onClose: () => void; shared?: SharedTarget }) {
+  const t = useT();
+  const navigate = useNavigate();
+  const today = todayISO();
+  const editing = shared?.expense ?? null;
+  const { snapshot } = useSharedState();
+  const { busy, run } = useSharedAction();
+  const [pickedGroup, setPickedGroup] = useState<string | null>(null);
+  const [groupsOpen, setGroupsOpen] = useState(false);
+  const group = shared?.group ?? snapshot.groups.find((g) => g.id === pickedGroup) ?? null;
+
+  const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
+  const methods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
+  const conceptIndex = useLiveQuery(() => db.conceptIndex.toArray(), []) ?? EMPTY;
+  const savingsRows = useLiveQuery(() => db.transactions.where('categoryId').equals(SAVINGS_CATEGORY_ID).toArray(), []) ?? EMPTY;
+
+  const mainCurrency = settings.currency;
+  const defaultMethodId = settings.defaultPaymentMethodId ?? methods.find((m) => m.isDefault)?.id ?? null;
+
+  const [kind, setKind] = useState<MovementKind>(editing
+    ? editing.kind === 'income' ? 'income' : editing.kind === 'saving' || editing.kind === 'withdrawal' ? 'saving' : 'expense'
+    : prefill?.kind ?? (prefill?.type === 'income' ? 'income' : 'expense'));
+  const [takeOut, setTakeOut] = useState(editing?.kind === 'withdrawal');
+  const [amountText, setAmountText] = useState(editing ? typedOf(editing.amount, editing.currency) : prefill?.amountText ?? '');
+  const [concept, setConcept] = useState(editing?.concept ?? prefill?.concept ?? '');
+  const [categoryId, setCategoryId] = useState<string | null>(prefill?.categoryId ?? null);
+  const [methodId, setMethodId] = useState<string | null | undefined>(prefill?.paymentMethodId);
+  const [currency, setCurrency] = useState(
+    editing?.currency ?? (prefill?.currency && CURRENCIES.some((c) => c.code === prefill.currency) ? prefill.currency : ''),
+  );
+  const [date, setDate] = useState(editing?.date ?? prefill?.date ?? today);
+  const [repeat, setRepeat] = useState(false);
+  const [repeatDay, setRepeatDay] = useState(String(Number((prefill?.date ?? today).slice(8, 10))));
+  const [reminder, setReminder] = useState<Transaction['reminder']>(null);
+  const [installments, setInstallments] = useState(1);
+  const [installmentText, setInstallmentText] = useState('');
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [curOpen, setCurOpen] = useState(false);
+  const [dateOpen, setDateOpen] = useState(false);
+  const [openingOpen, setOpeningOpen] = useState(false);
+  const [openingText, setOpeningText] = useState('');
+  // The mic dictates right here (Root, 2026-10-19): what's heard fills this sheet.
+  const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState('');
+  const [micError, setMicError] = useState('');
+  const recRef = useRef<Recognizer | null>(null);
+  const [touched, setTouched] = useState(false);
+  const inferredRef = useRef<string | null>(null);
+
+  const saving = kind === 'saving';
+  const income = kind === 'income';
+  // A shared one stays in the currency it's typed in (the account's by default), savings too.
+  const cur = group ? currency || group.currency : saving ? mainCurrency : currency || mainCurrency;
+  const method = saving || group ? null : methodId === undefined ? defaultMethodId : methodId;
+  const methodRow = methods.find((m) => m.id === method);
+  const isCredit = !income && methodRow?.type === 'credit';
+
+  // Category lists by kind; Ahorro lives only in its own tab.
+  const cats = useMemo(
+    () => categories.filter((c) => !c.isArchived && c.id !== SAVINGS_CATEGORY_ID && (c.kind === 'both' || c.kind === kind)),
+    [categories, kind],
+  );
+
+  // Editing a shared one starts on the category it was saved with: by name, else by key.
+  const savedName = editing?.categoryName?.trim().toLocaleLowerCase();
+  const pickedCategory = categoryId ?? (editing
+    ? (cats.find((c) => !!savedName && c.name.trim().toLocaleLowerCase() === savedName) ?? cats.find((c) => c.id === `cat-${editing.categoryKey}`))?.id ?? null
+    : null);
+  const sharedKind: SharedKind = saving ? (takeOut ? 'withdrawal' : 'saving') : income ? 'income' : 'expense';
+
+  // Learned category and method as the concept is typed (same as the form).
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const key = normalize(concept);
+      if (!key || key === inferredRef.current || saving) return;
+      const result = inferFromConcept(concept, conceptIndex, { categoryId, paymentMethodId: method });
+      if (result.confidence !== 'fallback' && result.source) {
+        if (categoryId === null && result.categoryId && cats.some((c) => c.id === result.categoryId)) setCategoryId(result.categoryId);
+        if (methodId === undefined && result.paymentMethodId) setMethodId(result.paymentMethodId);
+        inferredRef.current = key;
+      }
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [concept, conceptIndex, categoryId, method, methodId, cats, saving]);
+
+  const original = parseMoney(amountText);
+  const fx = useFxRate(cur, mainCurrency);
+  const fxRate = fx.status === 'same' ? 1 : fx.status === 'ready' ? fx.rate : null;
+  const amount = original !== null && fxRate !== null ? convert(original, fxRate) : null;
+
+  const saved = savingsTotal(savingsRows, settings.savingsOpening ?? 0, today);
+  const savedAfter = saved + (takeOut ? -(amount ?? 0) : amount ?? 0);
+  const day = Number(repeatDay);
+  const dayOk = Number.isInteger(day) && day >= 1 && day <= 31;
+  // The savings check is only about my own: a shared one takes out the account's.
+  const tooMuch = !group && saving && takeOut && amount !== null && amount > saved;
+  const conceptOk = saving || concept.trim().length > 0;
+  const defaultName = t(takeOut ? 'move.conceptOut' : 'move.conceptIn');
+
+  // Shared: in the currency's smallest unit (cents for dollars, shared/money.ts).
+  const sharedAmount = group ? parseTyped(amountText, cur) : 0;
+  const split = useSplit({ group, editing, amount: sharedAmount, currency: cur, concept: concept.trim() || (saving ? defaultName : '') });
+  const canSave = group
+    ? sharedAmount > 0 && conceptOk && split.valid && (!repeat || dayOk) && !busy
+    : amount !== null && amount > 0 && conceptOk && (!repeat || dayOk) && !tooMuch;
+
+  const title = editing ? t('shared.editTitle') : saving
+    ? t(repeat ? 'move.titleSavingRec' : 'move.titleSaving')
+    : income ? t(repeat ? 'move.titleIncomeRec' : 'form.newIncome') : t(repeat ? 'move.titleExpenseRec' : 'form.newExpense');
+  const money = (n: number) => formatMoney(n, mainCurrency);
+  const saveLabel = editing ? t('shared.saveChanges') : repeat
+    ? t('move.saveRecurring')
+    : saving
+      ? fill(t(takeOut ? 'move.takeOutAmount' : 'move.setAsideAmount'), {
+        amount: group ? (sharedAmount ? formatMoney(toUnits(sharedAmount, cur), cur) : '') : amount ? money(amount) : '',
+      }).trim()
+      : t(income ? 'move.saveIncome' : 'move.saveExpense');
+
+  function switchKind(next: MovementKind) {
+    if (next === kind) return;
+    setKind(next);
+    setTakeOut(false);
+    const keep = categories.find((c) => c.id === categoryId);
+    if (!keep || next === 'saving' || !(keep.kind === 'both' || keep.kind === next)) setCategoryId(null);
+    if (next === 'income' && methodRow?.type === 'credit') setMethodId(methods.find((m) => m.id === defaultMethodId && m.type !== 'credit')?.id ?? null);
+  }
+
+  function pickDate(iso: string) {
+    setDate(iso);
+  }
+
+  async function saveOpening() {
+    const value = parseMoney(openingText);
+    if (value === null || value < 0) return;
+    // Dated: it counts from this month on in Mis ahorros (Root, 2026-10-19).
+    await localRepository.saveSettings({ ...settings, savingsOpening: value, savingsOpeningSince: today, updatedAt: nowISO() });
+    setOpeningOpen(false);
+  }
+
+  async function saveShared(g: SharedGroup) {
+    const category = saving
+      ? { key: 'ahorro', name: '' }
+      : (() => { const c = categories.find((x) => x.id === pickedCategory); return c ? sharedCategory(c) : { key: 'otros', name: '' }; })();
+    const base = {
+      concept: concept.trim() || defaultName, categoryKey: category.key, categoryName: category.name || undefined,
+      amount: sharedAmount, paidBy: split.payer, mode: split.payer === null ? 'equal' as const : split.mode,
+      splits: split.splits, kind: sharedKind,
+    };
+    const id = editing
+      ? await run(() => editExpense({ ...base, expenseId: editing.id, date, currency: cur }))
+      : await run(() => addExpense({
+        ...base, groupId: g.id,
+        date: repeat ? dayThisMonth(today, day) : date,
+        ...(cur !== g.currency ? { currency: cur } : {}),
+        ...(repeat ? { repeat: 'monthly' as const } : {}),
+      }));
+    if (!id) return;
+    // The bell off: no reminder for my part (the account already wrote it, run() waited for it).
+    if (reminder === 'none') {
+      await db.transactions.where('id').anyOf([shareTxId(id, g.meId), dueTxId(id, g.meId)]).modify({ reminder: 'none', updatedAt: nowISO() });
+    }
+    showToast(t(editing ? 'shared.expenseUpdated' : 'shared.movementSaved'));
+    if (shared) shared.onSaved();
+    else onClose();
+  }
+
+  async function handleSave() {
+    setTouched(true);
+    if (group) {
+      if (canSave) { haptic('medium'); await saveShared(group); }
+      return;
+    }
+    if (!canSave || amount === null || original === null || fxRate === null) return;
+    haptic('medium');
+    const foreign = cur !== mainCurrency ? { currency: cur, originalAmount: original, fxRate } : {};
+    const name = concept.trim() || t(takeOut ? 'move.conceptOut' : 'move.conceptIn');
+    const categoryOf = saving ? SAVINGS_CATEGORY_ID : categoryId;
+
+    if (repeat) {
+      const rule: RecurringRule = {
+        id: crypto.randomUUID(), name, type: income ? 'income' : 'expense', amount, ...foreign,
+        categoryId: categoryOf, paymentMethodId: method, frequency: 'monthly', dayOfMonth: day,
+        startDate: today, isActive: true, updatedAt: '',
+      };
+      await localRepository.saveRecurringRule(rule);
+      await materializeRecurringRules();
+      onClose();
+      return;
+    }
+
+    const now = nowISO();
+    const cycle = isCredit ? calculateCreditCardCycle(date, methodRow?.cutoffDay, methodRow?.paymentDay) : null;
+    // A past or today's date already happened; a future one stays pending.
+    // A card purchase is owed until its statement is paid (TransactionForm).
+    const paid = prefill?.markPaidNow ?? (date <= today && !isCredit);
+    const tx: Transaction = {
+      id: crypto.randomUUID(), type: income ? 'income' : 'expense', concept: name, amount, date,
+      categoryId: categoryOf, paymentMethodId: method, ...foreign,
+      ...(reminder != null ? { reminder } : {}),
+      status: paid ? 'paid' : 'pending', quincenaKey: null,
+      cycleCutoffDate: cycle?.cycleCutoff, cyclePaymentDate: cycle?.paymentDate,
+      ...(saving && takeOut ? { savingsOut: true } : {}),
+      createdAt: now, updatedAt: now,
+    };
+    if (isCredit && installments > 1) {
+      await createInstallmentPlan(tx, installments, methodRow, parseMoney(installmentText) ?? undefined);
+    } else {
+      await localRepository.saveTransaction(tx);
+      void maybeScheduleReminder(tx, settings).catch((e: unknown) => console.error(e));
+    }
+    onClose();
+  }
+
+  /** "Contarle a la app" → "Ajustar": what was understood fills this sheet. */
+  function fromText(text: string) {
+    const { parsed, categoryId: cat, paymentMethodId: pm } = interpretText(text, today, {
+      conceptIndex, categoryIds: categories.map((c) => c.id), methodRows: methods, defaultMethodId: defaultMethodId,
+    });
+    if (parsed.amount != null) setAmountText(String(parsed.amount));
+    if (parsed.concept) setConcept(parsed.concept);
+    if (parsed.date) setDate(parsed.date);
+    // On Ahorro only the amount, the name and the date apply.
+    if (saving) return;
+    setKind(parsed.type === 'income' ? 'income' : 'expense');
+    setCategoryId(cat === SAVINGS_CATEGORY_ID ? null : cat);
+    setMethodId(pm);
+    if (parsed.currency && CURRENCIES.some((c) => c.code === parsed.currency)) setCurrency(parsed.currency);
+  }
+
+  useEffect(() => () => recRef.current?.stop(), []);
+
+  function dictate() {
+    setMicError('');
+    if (listening) { recRef.current?.stop(); return; }
+    const rec = listen({
+      lang: settings.locale || 'es-CO',
+      onText: (text, final) => {
+        setHeard(text);
+        if (final) fromText(text);
+      },
+      onError: (m) => { setMicError(m); setListening(false); },
+      onEnd: () => setListening(false),
+    });
+    if (!rec) { setMicError(t('move.noDictation')); return; }
+    setHeard('');
+    setListening(true);
+    recRef.current = rec;
+  }
+
+  function toggleReminder() {
+    // null = the general rule from Ajustes > Recordatorios; 'none' = no reminder.
+    const next = reminder === 'none' ? null : 'none';
+    setReminder(next);
+    showToast(t(next === 'none' ? 'move.reminderOffToast' : 'move.reminderOnToast'));
+  }
+
+  const dialogRef = useDialogo(onClose);
+  // The phone's own keyboard: the sheet fits in what stays visible, with Guardar right above it.
+  const box = useVisualViewport();
+  const quick = quickCurrencyList(mainCurrency, settings.quickCurrencies);
+
+  // The amount's own currency: symbol small and grey beside the figure.
+  const sample = formatMoney(0, cur);
+  const symbol = sample.replace(/[\d\s]/g, '');
+  // With cents (a shared one in dollars) it shows as typed: "20,5".
+  const decimal = !!group && scaleOf(cur) > 1;
+  const figure = !amountText ? '' : decimal ? amountText : formatMoney(Number(amountText), cur).replace(symbol, '').trim();
+  const hasAmount = group ? sharedAmount > 0 : !!(amount && amount > 0);
+  const amountColor = !hasAmount ? 'var(--text-dim)' : income ? 'var(--positive-text)' : 'var(--text)';
+  const shownMain = group ? (sharedAmount && fxRate !== null ? convert(toUnits(sharedAmount, cur), fxRate) : null) : amount;
+  const typeAmount = (raw: string) => setAmountText(group ? cleanTyped(raw, cur) : raw.replace(/[^0-9]/g, '').slice(0, 12));
+  const reminderOn = reminder !== 'none';
+
+  const summary = [
+    ...(saving && !group ? [] : [cur]),
+    repeat ? t('move.monthly') : relativeDayLabel(date, today, t),
+    ...(saving ? [] : [methodRow?.name ?? '']),
+  ].filter(Boolean).join(' · ');
+
+  return (
+    <>
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-label={title}
+        onClick={onClose}
+        style={{
+          position: 'fixed', inset: 0, ...(box ? { top: box.top, height: box.height, bottom: 'auto' } : {}),
+          background: 'color-mix(in srgb, black 40%, transparent)',
+          display: 'flex', alignItems: 'flex-end', zIndex: 50, animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
+        }}
+      >
+        <div
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)',
+            borderRadius: '28px 28px 0 0', display: 'flex', flexDirection: 'column',
+            maxHeight: 'calc(100% - 54px)', overflow: 'hidden',
+            animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
+          }}
+        >
+          <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', scrollbarWidth: 'none', padding: '10px 16px 0' }}>
+          <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 10px' }} />
+
+          {/* Cancelar · title · bell + mic */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center' }}>
+            <button type="button" onClick={onClose} style={{ justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 16, cursor: 'pointer' }}>
+              {t('action.cancel')}
+            </button>
+            <span style={{ textAlign: 'center', minWidth: 0 }}>
+              <span style={{ display: 'block', fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+              {group && <span data-testid="move-group" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{group.name}</span>}
+            </span>
+            <span style={{ justifySelf: 'end', display: 'flex', gap: 6 }}>
+              {!repeat && (
+                <button
+                  type="button"
+                  aria-label={t('move.reminder')}
+                  aria-pressed={reminderOn}
+                  onClick={toggleReminder}
+                  style={{
+                    ...roundButton,
+                    background: reminderOn ? 'color-mix(in srgb, var(--q25) 18%, var(--surface))' : 'var(--surface-sunken)',
+                    color: reminderOn ? 'var(--q25-text)' : 'var(--text-muted)',
+                  }}
+                >
+                  {reminderOn ? <IconBell size={17} stroke={1.9} aria-hidden /> : <IconBellOff size={17} stroke={1.9} aria-hidden />}
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label={t(listening ? 'move.stopDictating' : 'move.dictate')}
+                aria-pressed={listening}
+                onClick={dictate}
+                style={{
+                  ...roundButton,
+                  background: listening ? 'var(--danger)' : 'var(--surface-sunken)',
+                  color: listening ? 'var(--on-accent)' : 'var(--q10-text)',
+                }}
+              >
+                {listening ? <IconPlayerStopFilled size={14} aria-hidden /> : <IconMicrophone size={17} stroke={1.9} aria-hidden />}
+              </button>
+            </span>
+          </div>
+
+          {(listening || heard || micError) && (
+            <div
+              role="status"
+              data-testid="move-heard"
+              style={{
+                marginTop: 10, padding: '10px 12px', borderRadius: 14, background: 'var(--paper)', fontSize: 14,
+                color: micError ? 'var(--danger-text)' : heard ? 'var(--text)' : 'var(--text-muted)',
+              }}
+            >
+              {micError || (heard ? `“${heard}”` : t('move.listening'))}
+            </div>
+          )}
+
+          {/* Amount (54px) and concept */}
+          <div style={{ textAlign: 'center', padding: '26px 0 8px' }}>
+            <label style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-start', gap: 4 }}>
+              <span aria-hidden className="figures" style={{ fontSize: 24, fontWeight: 700, marginTop: 7, color: 'var(--text-faint)', letterSpacing: '-0.035em' }}>{symbol}</span>
+              <span style={{ position: 'relative', display: 'inline-block', maxWidth: '100%' }}>
+                <span aria-hidden className="figures" style={{ display: 'block', visibility: 'hidden', whiteSpace: 'pre', fontSize: 54, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1, padding: '0 1px' }}>
+                  {figure || '0'}
+                </span>
+                <input
+                  value={figure}
+                  onChange={(e) => typeAmount(e.target.value)}
+                  placeholder="0"
+                  inputMode={decimal ? 'decimal' : 'numeric'}
+                  enterKeyHint="next"
+                  autoFocus={!editing}
+                  aria-label={t('form.amount')}
+                  className="figures"
+                  size={1}
+                  style={{
+                    position: 'absolute', inset: 0, width: '100%', minWidth: 0, border: 'none', background: 'none', outline: 'none',
+                    textAlign: 'center', padding: 0, fontSize: 54, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1, color: amountColor,
+                  }}
+                />
+              </span>
+            </label>
+            {cur !== mainCurrency
+              ? <FxLine fx={fx} amount={shownMain} main={mainCurrency} compact />
+              : <div aria-hidden style={{ height: 16, marginTop: 4 }} />}
+            <input
+              value={concept}
+              onChange={(e) => setConcept(e.target.value)}
+              placeholder={t('form.conceptPlaceholder')}
+              aria-label={t('form.concept')}
+              enterKeyHint="done"
+              style={{ width: '100%', margin: '4px 0 0', padding: '6px 0', border: 'none', outline: 'none', background: 'none', color: 'var(--text)', fontSize: 16, textAlign: 'center' }}
+            />
+            {touched && amount !== null && amount > 0 && !conceptOk && <p style={errorText}>{t('transactions.writeWhatItIs')}</p>}
+          </div>
+
+          {/* Gasto | Ingreso | Ahorro */}
+          <Segmented
+            label={t('move.type')}
+            value={kind}
+            onChange={switchKind}
+            options={[
+              { value: 'expense', label: t('desk.typeExpense') },
+              { value: 'income', label: t('desk.typeIncome') },
+              { value: 'saving', label: t('move.typeSaving') },
+            ]}
+          />
+
+          {saving && (
+            <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div role="group" aria-label={t('move.direction')} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                {([false, true] as const).map((out) => {
+                  const on = takeOut === out;
+                  return (
+                    <button
+                      key={String(out)}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => { setTakeOut(out); if (out) setRepeat(false); }}
+                      style={{
+                        height: 38, borderRadius: 12, cursor: 'pointer', fontWeight: 700, fontSize: 14,
+                        border: `1.5px solid ${on ? 'var(--q10)' : 'var(--line)'}`,
+                        background: on ? 'color-mix(in srgb, var(--q10) 14%, var(--surface))' : 'transparent',
+                        color: on ? 'var(--q10-text)' : 'var(--text-muted)',
+                      }}
+                    >
+                      {t(out ? 'move.takeOut' : 'move.setAside')}
+                    </button>
+                  );
+                })}
+              </div>
+              {!group && <div data-testid="savings-preview" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 14px', borderRadius: 14, background: 'color-mix(in srgb, var(--q10) 9%, var(--paper))' }}>
+                <span style={{ flex: 1, fontSize: 13, color: 'var(--text-muted)' }}>
+                  {t('move.yourSavings')}{' '}
+                  <button type="button" onClick={() => { setOpeningOpen((o) => !o); setOpeningText(String(settings.savingsOpening ?? '')); }} style={linkButton}>
+                    {settings.savingsOpening === undefined && saved === 0 ? t('move.openingAsk') : t('move.openingEdit')}
+                  </button>
+                </span>
+                <span className="figures" style={{ fontSize: 13, color: 'var(--text-faint)' }}>{money(saved)}</span>
+                <span aria-hidden style={{ color: 'var(--text-faint)' }}>→</span>
+                <b className="figures" style={{ fontSize: 14, color: takeOut ? 'var(--danger-text)' : 'var(--positive-text)' }}>{money(Math.max(0, savedAfter))}</b>
+              </div>}
+              {openingOpen && !group && (
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <input
+                    value={openingText}
+                    onChange={(e) => setOpeningText(groupTyped(e.target.value))}
+                    inputMode="numeric"
+                    aria-label={t('move.openingLabel')}
+                    placeholder={t('move.openingLabel')}
+                    style={{ flex: 1, height: 40, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontSize: 16, padding: '0 12px' }}
+                  />
+                  <button type="button" aria-label={t('move.openingSave')} onClick={() => void saveOpening()} style={{ height: 40, padding: '0 14px', borderRadius: 12, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, cursor: 'pointer' }}>
+                    {t('action.save')}
+                  </button>
+                </div>
+              )}
+              {!group && <p style={{ margin: 0, fontSize: 12, color: tooMuch ? 'var(--danger-text)' : 'var(--text-muted)', textAlign: 'center' }}>
+                {tooMuch
+                  ? saved > 0 ? fill(t('move.notEnough'), { amount: money(saved) }) : t('move.nothingSaved')
+                  : t(takeOut ? 'move.takeOutNote' : 'move.savingNote')}
+              </p>}
+            </div>
+          )}
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 14 }}>
+            {!saving && (
+              <ChipRow<Category>
+                items={cats}
+                keyOf={(c) => c.id}
+                selected={pickedCategory}
+                onSelect={(c) => setCategoryId(c.id)}
+                visible={income ? 2 : 3}
+                moreLabel={t('action.seeMore')}
+                ariaLabel={t('form.category')}
+                renderChip={(c) => (
+                  <><span style={{ display: 'flex', color: categoryColor(c) }}><CategoryIcon icon={c.icon} size={15} /></span>{c.name}</>
+                )}
+              />
+            )}
+
+            {group && (
+              <SplitSection
+                group={group}
+                split={split}
+                kind={sharedKind}
+                amount={sharedAmount}
+                currency={cur}
+                categoryName={saving ? t('move.typeSaving') : categories.find((c) => c.id === pickedCategory)?.name ?? t('shared.otherCategory')}
+              />
+            )}
+
+            {/* "COP · Hoy · Débito ▾" */}
+            <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} style={{ alignSelf: 'center', ...linkButton, color: 'var(--text-faint)', fontSize: 13 }}>
+              {summary} {moreOpen ? '▴' : '▾'}
+            </button>
+
+            {moreOpen && (
+              <>
+                {/* "Dividir": pick the shared account right here, keeping what's typed. */}
+                {!shared && isSupabaseConfigured() && (
+                  <button
+                    type="button"
+                    aria-expanded={groupsOpen}
+                    onClick={() => (snapshot.groups.length ? setGroupsOpen((o) => !o) : (onClose(), navigate('/compartidas?elegir=1')))}
+                    style={{ height: 40, borderRadius: 12, border: '1px dashed var(--line-strong)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
+                  >
+                    {t('move.split')}
+                  </button>
+                )}
+                {!shared && groupsOpen && (
+                  <div role="radiogroup" aria-label={t('move.split')} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+                    {snapshot.groups.map((g) => {
+                      const on = pickedGroup === g.id;
+                      return (
+                        <button
+                          key={g.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          onClick={() => { setPickedGroup(on ? null : g.id); if (!on) setCurrency(g.currency); }}
+                          style={{
+                            minHeight: 36, padding: '0 14px', borderRadius: 18, cursor: 'pointer', fontSize: 13, fontWeight: 600,
+                            border: `1.5px solid ${on ? 'var(--q10)' : 'var(--line)'}`,
+                            background: on ? 'color-mix(in srgb, var(--q10) 14%, var(--surface))' : 'transparent',
+                            color: on ? 'var(--q10-text)' : 'var(--text)',
+                          }}
+                        >
+                          {g.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {(!saving || group) && (
+                  <>
+                    <button type="button" aria-expanded={curOpen} onClick={() => setCurOpen((o) => !o)} style={{ alignSelf: 'center', ...linkButton, color: 'var(--text-faint)', fontSize: 13 }}>
+                      {cur} ▾
+                    </button>
+                    {curOpen && <CurrencyChips value={cur} quick={quick} onChange={setCurrency} />}
+                  </>
+                )}
+                <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
+                  {!saving && !group && (
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <MethodPicker inset methods={methods.filter((m) => !income || m.type !== 'credit')} value={method} onChange={(id) => setMethodId(id)} />
+                    </div>
+                  )}
+                  {!repeat && (
+                    <button
+                      type="button"
+                      onClick={() => setDateOpen((o) => !o)}
+                      aria-expanded={dateOpen}
+                      aria-label={fill(t('form.chooseDate'), { date: relativeDayLabel(date, today, t) })}
+                      style={{
+                        flex: saving || group ? 1 : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40, padding: '0 12px',
+                        borderRadius: 12, cursor: 'pointer', fontSize: 13, fontWeight: 600,
+                        border: `1px solid ${dateOpen ? 'var(--q10)' : 'transparent'}`,
+                        background: dateOpen ? 'var(--q10-soft)' : 'var(--paper)', color: 'var(--text)',
+                      }}
+                    >
+                      <IconCalendar size={15} stroke={2} aria-hidden />
+                      {relativeDayLabel(date, today, t)}
+                    </button>
+                  )}
+                </div>
+                {dateOpen && !repeat && <MiniCalendar value={date} today={today} onChange={pickDate} />}
+                {!repeat && date > today && (
+                  <p style={{ margin: 0, fontSize: 12, color: 'var(--q25-text)', textAlign: 'center' }}>{t('form.datePendingNote')}</p>
+                )}
+                {isCredit && !repeat && (
+                  <>
+                    <p style={{ margin: 0, fontSize: 12, color: 'var(--q25-text)', textAlign: 'center' }}>
+                      {fill(t('form.cardCycle'), { cutoff: methodRow?.cutoffDay ?? 15, payment: shortDay(calculateCreditCardCycle(date, methodRow?.cutoffDay, methodRow?.paymentDay).paymentDate) })}
+                    </p>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <label htmlFor="mv-cuotas" style={{ flex: 1, fontSize: 14, color: 'var(--text-muted)' }}>{t('form.installments')}</label>
+                      <input id="mv-cuotas" inputMode="numeric" value={installments} onChange={(e) => setInstallments(Math.max(1, Math.min(48, Number(e.target.value.replace(/\D/g, '')) || 1)))} style={smallInput} />
+                      {installments > 1 && (
+                        <input inputMode="numeric" aria-label={t('form.installmentAmount')} placeholder={t('form.installmentAmount')} value={installmentText} onChange={(e) => setInstallmentText(groupTyped(e.target.value))} style={{ ...smallInput, width: 130 }} />
+                      )}
+                    </div>
+                  </>
+                )}
+                {repeat && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--paper)', borderRadius: 12, padding: '4px 4px 4px 12px' }}>
+                    <label htmlFor="mv-dia" style={{ flex: 1, fontSize: 14, color: 'var(--text-muted)' }}>{t('move.everyMonthDay')}</label>
+                    <input
+                      id="mv-dia"
+                      value={repeatDay}
+                      onChange={(e) => {
+                        const v = parseInt(e.target.value.replace(/\D/g, '') || '0', 10);
+                        setRepeatDay(v ? String(Math.min(31, v)) : '');
+                      }}
+                      inputMode="numeric"
+                      placeholder="1–31"
+                      maxLength={2}
+                      style={smallInput}
+                    />
+                  </div>
+                )}
+                {touched && repeat && !dayOk && <p style={errorText}>{t('move.dayInvalid')}</p>}
+                {!(saving && takeOut) && !editing && (
+                  <button type="button" role="switch" aria-checked={repeat} onClick={() => { setRepeat((r) => !r); setDateOpen(false); }} style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 14, textAlign: 'left' }}>
+                    <span style={{ flex: 1 }}>{t('move.repeats')}</span>
+                    <span aria-hidden style={{ width: 42, height: 26, borderRadius: 13, background: repeat ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
+                      <span style={{ position: 'absolute', top: 3, left: repeat ? 19 : 3, width: 20, height: 20, borderRadius: 10, background: 'var(--knob)', transition: 'left var(--dur-fast)' }} />
+                    </span>
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+
+          </div>
+
+          <div style={{ flex: 'none', padding: `10px 16px ${box?.keyboard ? '10px' : 'calc(var(--safe-bottom) + 20px)'}` }}>
+          <button
+            type="button"
+            onClick={() => void handleSave()}
+            disabled={!canSave}
+            style={{
+              width: '100%', height: 54, border: 'none', borderRadius: 17, fontWeight: 700, fontSize: 16,
+              cursor: canSave ? 'pointer' : 'not-allowed',
+              background: canSave ? 'var(--q10)' : 'var(--surface-sunken)', color: canSave ? 'var(--on-accent)' : 'var(--text-faint)',
+            }}
+          >
+            {saveLabel}
+          </button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+const roundButton: React.CSSProperties = {
+  width: 34, height: 34, borderRadius: 17, border: 'none', cursor: 'pointer', display: 'grid', placeItems: 'center',
+};
+const linkButton: React.CSSProperties = {
+  border: 'none', background: 'none', padding: '2px 4px', cursor: 'pointer', fontWeight: 600, color: 'var(--q10-text)', fontSize: 13,
+};
+const smallInput: React.CSSProperties = {
+  width: 64, height: 38, borderRadius: 10, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)',
+  color: 'var(--text)', textAlign: 'center', fontSize: 16, fontWeight: 700, outline: 'none',
+};
+const errorText: React.CSSProperties = { margin: '4px 0 0', fontSize: 'var(--text-xs)', color: 'var(--danger-text)', textAlign: 'center' };

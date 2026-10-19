@@ -84,7 +84,7 @@ export function buildChatContext(input: ChatInput): ChatContext {
   const out = calculateOutstanding(monthTxs);
   const counted = new Set(input.analyticsTransactions.map((t) => t.id));
   const expenses = monthTxs
-    .filter((t) => t.type === 'expense' && t.status !== 'cancelled' && counted.has(t.id))
+    .filter((t) => t.type === 'expense' && t.status !== 'cancelled' && !t.savingsOut && counted.has(t.id))
     .sort((a, b) => b.amount - a.amount);
 
   const spentBy = new Map<string, number>();

@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, verTodos } from './fixtures';
 
 /**
  * Redesign §9g — tablet (760–1099px): the tab bar becomes a 72px rail on
@@ -60,5 +60,6 @@ test('sheets open as a centred 480px dialog with 24px corners', async ({ page })
   await form.getByLabel('Concepto').fill('Café tablet');
   await form.getByRole('button', { name: 'Guardar' }).click();
   await expect(form).toBeHidden();
+  await verTodos(page);
   await expect(page.getByText('Café tablet')).toBeVisible();
 });

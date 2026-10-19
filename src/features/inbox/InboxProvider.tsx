@@ -5,7 +5,7 @@ import type { Draft } from './review';
 import { InboxPanel } from './InboxPanel';
 import { InboxSheet } from './InboxSheet';
 import { InboxToast } from './InboxToast';
-import { useInboxReview } from './useInboxReview';
+import { useInboxReview, type InboxReview } from './useInboxReview';
 
 interface InboxContextValue {
   /** Signed in with the cloud: the inbox exists. */
@@ -26,6 +26,16 @@ const InboxContext = createContext<InboxContextValue>({
 
 export function useInboxContext(): InboxContextValue {
   return useContext(InboxContext);
+}
+
+/**
+ * The whole review, for the phone's Por revisar screen (Índigo §2.1). Its
+ * own context: it changes on every keystroke of the review, and only that
+ * screen needs it, so the rest of the app doesn't re-render with it.
+ */
+const ReviewContext = createContext<InboxReview | null>(null);
+export function useInboxReviewContext(): InboxReview | null {
+  return useContext(ReviewContext);
 }
 
 /**
@@ -56,7 +66,7 @@ export function InboxProvider({ children }: { children: ReactNode }) {
 
   return (
     <InboxContext.Provider value={value}>
-      {children}
+      <ReviewContext.Provider value={review}>{children}</ReviewContext.Provider>
       {open && enabled && (desktop ? <InboxPanel review={review} /> : <InboxSheet review={review} />)}
       {enabled && <InboxToast toast={review.toast} sheetOpen={open} onUndo={() => void review.undo()} />}
     </InboxContext.Provider>

@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, verTodos } from './fixtures';
 
 // Written against the phone layout (the + and its sheets, the Movimientos
 // screen, the grouped Ajustes list). The default project is Desktop Chrome,
@@ -19,6 +19,7 @@ test('creates an expense', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Guardar' }).click();
 
   await expect(dialog).toBeHidden();
+  await verTodos(page);
   await expect(page.getByText('Mercado de prueba')).toBeVisible();
   await expect(page.getByText('$ 85.000').first()).toBeVisible();
 });

@@ -1,4 +1,5 @@
 import { test, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { verTodos } from './fixtures';
 
 /**
  * Two browsers, one account. Each context has its own IndexedDB and
@@ -225,6 +226,7 @@ async function addMovement(page: Page, concept: string, amount: string, income =
   await dialog.getByLabel('Valor', { exact: true }).fill(amount);
   await dialog.getByRole('button', { name: 'Guardar' }).click();
   await expect(dialog).toBeHidden();
+  await verTodos(page);
 }
 
 const toggleOf = (page: Page, concept: string) =>
@@ -249,6 +251,7 @@ test('expenses, income and checks travel between two browsers, both ways', async
 
   const b = await openBrowser(browser, backend);
   await b.page.goto('movimientos');
+  await verTodos(b.page);
   await expect(b.page.getByText('Almuerzo prueba')).toBeVisible();
   await expect(b.page.getByText('Ingreso prueba')).toBeVisible();
   await expect(toggleOf(b.page, 'Almuerzo prueba')).toHaveAttribute('aria-label', almuerzoFinal!);
@@ -287,6 +290,7 @@ test('a check on a recurring payment is not undone by the other browser generati
   // A goes four months ahead — outside the window the app generates on
   // its own at start-up — and pays the rent early.
   await a.page.goto('movimientos');
+  await verTodos(a.page);
   for (let i = 0; i < 4; i++) await a.page.getByRole('button', { name: 'Mes siguiente' }).click();
   await a.page.getByRole('button', { name: 'Marcar Arriendo como pagado' }).click();
   await expect(a.page.getByRole('button', { name: 'Marcar Arriendo como pendiente' })).toBeVisible();
@@ -304,6 +308,7 @@ test('a check on a recurring payment is not undone by the other browser generati
   // next time it opens. That reload generates the month again BEFORE
   // pulling — the moment the stale copy used to win.
   await syncAfter(b.page, backend, () => b.page.reload());
+  await verTodos(b.page);
   for (let i = 0; i < 4; i++) await b.page.getByRole('button', { name: 'Mes siguiente' }).click();
 
   // The check has to survive, in the cloud and in B.
@@ -372,6 +377,7 @@ test('after the first sync, a browser only downloads what changed', async ({ bro
   const before = backend.txDownloaded(b.context);
   await syncAfter(b.page, backend, () => b.page.reload());
   await b.page.goto('movimientos');
+  await verTodos(b.page);
   await expect(b.page.getByText('Uno nuevo')).toBeVisible();
 
   // The new one (plus what A's own sync re-stamped), not the 300 again.
@@ -428,10 +434,12 @@ test('restoring a backup replaces the cloud too: what came after it does not com
   // And it stays gone, here after another cycle and in a new browser.
   await syncAfter(a.page, backend, () => a.page.reload());
   await a.page.goto('movimientos');
+  await verTodos(a.page);
   await expect(a.page.getByText('Antes del backup')).toBeVisible();
   await expect(a.page.getByText('Después del backup')).toBeHidden();
   const b = await openBrowser(browser, backend);
   await b.page.goto('movimientos');
+  await verTodos(b.page);
   await expect(b.page.getByText('Antes del backup')).toBeVisible();
   await expect(b.page.getByText('Después del backup')).toBeHidden();
 

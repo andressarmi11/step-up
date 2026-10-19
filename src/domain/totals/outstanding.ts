@@ -37,7 +37,7 @@ export function calculateOutstanding(transactions: Transaction[]): Outstanding {
 
   for (const tx of transactions) {
     if (tx.type !== 'expense') continue;
-    if (tx.status === 'paid' || tx.status === 'cancelled') continue;
+    if (tx.status === 'paid' || tx.status === 'cancelled' || tx.savingsOut) continue;
 
     if (tx.cyclePaymentDate) onCard.push(tx);
     else if (tx.status === 'scheduled') scheduled.push(tx);

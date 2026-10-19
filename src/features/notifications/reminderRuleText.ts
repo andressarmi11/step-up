@@ -77,3 +77,23 @@ export function reminderPreview(rule: ReminderRule): { at: string; lead: Preview
   const at = hhmm((((nine - back) % 1440) + 1440) % 1440);
   return { at, lead: kind === 'hours' ? { kind: 'inHours', n } : { kind: 'inMinutes', n } };
 }
+
+/**
+ * A typed hour on a 12-hour clock ("8", "8:30", "830") with a. m. or p. m.,
+ * as HH:MM. Null when it isn't a real time (Índigo §7: hours are typed).
+ */
+export function typedClock(text: string, pm: boolean): string | null {
+  const m = /^\s*(\d{1,2})(?:[:.h]?(\d{2}))?\s*$/.exec(text);
+  if (!m) return null;
+  const h12 = Number(m[1]);
+  const min = m[2] === undefined ? 0 : Number(m[2]);
+  if (h12 < 1 || h12 > 12 || min > 59) return null;
+  return hhmm((h12 % 12 + (pm ? 12 : 0)) * 60 + min);
+}
+
+/** "8:30" and whether it's p. m., for the typed field. */
+export function clockParts(time: string): { text: string; pm: boolean } {
+  const m = parseHHMM(time) ?? parseHHMM(DEFAULT_REMINDER_TIME)!;
+  const h = Math.floor(m / 60);
+  return { text: `${h % 12 === 0 ? 12 : h % 12}:${String(m % 60).padStart(2, '0')}`, pm: h >= 12 };
+}

@@ -7,6 +7,7 @@ import { QuickEntrySheet } from '@/features/quick/QuickEntrySheet';
 import { haptic } from '@/lib/haptic';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { isSupabaseConfigured } from '@/data/supabase/client';
+import { NewMovementSheet } from '@/features/movement/NewMovementSheet';
 
 /**
  * Three tabs (redesign §2). Movimientos hangs from Inicio and the calendar
@@ -175,7 +176,11 @@ export function TabBar() {
         {add}
       </div>
       )}
-      <QuickActions open={quickOpen} onClose={() => setQuickOpen(false)} />
+      {/* Phone: the + opens "Nuevo movimiento" straight away (Índigo §3);
+          the tablet rail keeps the menu. */}
+      {rail
+        ? <QuickActions open={quickOpen} onClose={() => setQuickOpen(false)} />
+        : quickOpen && <NewMovementSheet onClose={() => setQuickOpen(false)} />}
     </>
   );
 }

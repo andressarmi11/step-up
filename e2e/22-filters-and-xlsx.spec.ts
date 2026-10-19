@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, verTodos } from './fixtures';
 
 // Written against the phone layout (the + and its sheets, the Movimientos
 // screen, the grouped Ajustes list). The default project is Desktop Chrome,
@@ -24,6 +24,8 @@ test.describe('list filters', () => {
     await agregar(page, 'Mercado', '200000');
 
     await page.goto('movimientos');
+
+    await verTodos(page);
     const remainder = page.getByText('Restante').locator('xpath=following-sibling::*[1]');
     const antes = await remainder.textContent();
 
@@ -40,6 +42,8 @@ test.describe('list filters', () => {
     await agregar(page, 'Mercado', '200000');
 
     await page.goto('movimientos');
+
+    await verTodos(page);
     await page.getByRole('button', { name: 'Gastos' }).click();
     await expect(page.getByText('Sueldo')).toBeHidden();
     await page.getByRole('button', { name: 'Gastos' }).click();

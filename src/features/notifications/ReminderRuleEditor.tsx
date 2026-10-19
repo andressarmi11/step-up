@@ -22,7 +22,7 @@ import type { ReminderRule } from '@/domain/types';
 import { useLanguage } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
 import {
-  DAYS_RANGE, HOURS_RANGE, MINUTES_RANGE, clamp, formatClock, reminderPreview, sameDayOption, stepTime,
+  DAYS_RANGE, HOURS_RANGE, MINUTES_RANGE, clamp, clockParts, formatClock, reminderPreview, sameDayOption, typedClock,
   type SameDayOption,
 } from './reminderRuleText';
 
@@ -60,12 +60,81 @@ function Stepper({ value, onLess, onMore, lessLabel, moreLabel, canLess, canMore
   );
 }
 
+/** The time, tapped to change it (Índigo §7): the button shows it, the panel under the row takes it typed. */
+function TimeButton({ label, time, open, onToggle }: { label: string; time: string; open: boolean; onToggle: () => void }) {
+  const { t, language } = useLanguage();
+  const clock = formatClock(time, language);
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-label={t('reminderRule.changeTime').replace('{label}', label).replace('{time}', clock)}
+      onClick={onToggle}
+      className="figures"
+      style={{
+        flex: 'none', minWidth: 96, height: 36, padding: '0 12px', borderRadius: 12, cursor: 'pointer', fontFamily: 'inherit',
+        fontSize: 14, fontWeight: 700, color: open ? 'var(--q10-text)' : 'var(--text)',
+        border: `1px solid ${open ? 'var(--q10)' : 'transparent'}`, background: open ? 'var(--q10-soft)' : 'var(--paper)',
+      }}
+    >
+      {clock}
+    </button>
+  );
+}
+
+function TimePanel({ time, onChange, onDone }: { time: string; onChange: (time: string) => void; onDone: () => void }) {
+  const { t } = useLanguage();
+  const parts = clockParts(time);
+  const [text, setText] = useState(parts.text);
+  const [pm, setPm] = useState(parts.pm);
+  const [bad, setBad] = useState(false);
+  const commit = (raw: string, isPm: boolean) => {
+    const next = typedClock(raw, isPm);
+    setBad(next === null);
+    if (next !== null && next !== time) onChange(next);
+    return next !== null;
+  };
+  return (
+    <div style={{ padding: '4px 14px 14px', display: 'grid', gap: 8 }}>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value.slice(0, 5))}
+          onBlur={() => commit(text, pm)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && commit(text, pm)) onDone(); }}
+          inputMode="decimal"
+          aria-label={t('reminderRule.typeTime')}
+          placeholder="8:00"
+          autoFocus
+          className="figures"
+          style={{
+            width: 96, height: 40, boxSizing: 'border-box', borderRadius: 12, padding: '0 12px', fontSize: 16, fontWeight: 700,
+            border: `1px solid ${bad ? 'var(--danger)' : 'var(--line-strong)'}`, background: 'var(--paper)', color: 'var(--text)', fontFamily: 'inherit',
+          }}
+        />
+        <div style={{ flex: 1 }}>
+          <Segmented
+            inset
+            label={t('reminderRule.amPm')}
+            value={pm ? 'pm' : 'am'}
+            onChange={(v) => { setPm(v === 'pm'); commit(text, v === 'pm'); }}
+            options={[{ value: 'am', label: t('reminderRule.am') }, { value: 'pm', label: t('reminderRule.pm') }]}
+          />
+        </div>
+      </div>
+      {bad && <p role="alert" style={{ margin: 0, fontSize: 12, color: 'var(--danger-text)' }}>{t('reminderRule.timeInvalid')}</p>}
+    </div>
+  );
+}
+
 export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps) {
   const { t, language } = useLanguage();
   const fmt = (key: TextKey, vars: Record<string, string | number>) =>
     Object.entries(vars).reduce((s, [k, v]) => s.split(`{${k}}`).join(String(v)), t(key));
   const clock = (time: string) => formatClock(time, language);
   const groupName = useId();
+  // Which time is being typed: the "A las" of Días antes, or "A una hora exacta".
+  const [editingTime, setEditingTime] = useState<'days' | 'at' | null>(null);
 
   // The selected radio shows what `value` says (it can change from outside,
   // e.g. settings loading after mount); the others show what they held the
@@ -166,14 +235,14 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
             </div>
             <div style={row}>
               <span style={{ flex: 1, fontSize: 16, color: 'var(--text)' }}>{t('reminderRule.time')}</span>
-              <Stepper
-                value={clock(value.time)} width={78}
-                lessLabel={t('reminderRule.earlier')} moreLabel={t('reminderRule.later')}
-                canLess={stepTime(value.time, -1) !== value.time} canMore={stepTime(value.time, 1) !== value.time}
-                onLess={() => onChange({ ...value, time: stepTime(value.time, -1) })}
-                onMore={() => onChange({ ...value, time: stepTime(value.time, 1) })}
+              <TimeButton
+                label={t('reminderRule.time')} time={value.time} open={editingTime === 'days'}
+                onToggle={() => setEditingTime(editingTime === 'days' ? null : 'days')}
               />
             </div>
+            {editingTime === 'days' && (
+              <TimePanel time={value.time} onChange={(time) => onChange({ ...value, time })} onDone={() => setEditingTime(null)} />
+            )}
           </>
         ) : (
           <div role="radiogroup" aria-label={t('reminderRule.sameDayOptions')}>
@@ -197,14 +266,18 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
               />
             ))}
             {radio('at', t('reminderRule.atTime'), (
-              <Stepper
-                value={clock(atTime)} width={64}
-                lessLabel={t('reminderRule.earlier')} moreLabel={t('reminderRule.later')}
-                canLess={stepTime(atTime, -1) !== atTime} canMore={stepTime(atTime, 1) !== atTime}
-                onLess={() => { const v = stepTime(atTime, -1); setAtTime(v); setSameDay({ kind: 'at', value: v }); }}
-                onMore={() => { const v = stepTime(atTime, 1); setAtTime(v); setSameDay({ kind: 'at', value: v }); }}
+              <TimeButton
+                label={t('reminderRule.atTime')} time={atTime} open={editingTime === 'at'}
+                onToggle={() => { if (option !== 'at' || value.mode !== 'sameDay') choose('at'); setEditingTime(editingTime === 'at' ? null : 'at'); }}
               />
             ))}
+            {editingTime === 'at' && (
+              <TimePanel
+                time={atTime}
+                onChange={(v) => { setAtTime(v); setSameDay({ kind: 'at', value: v }); }}
+                onDone={() => setEditingTime(null)}
+              />
+            )}
           </div>
         )}
       </div>

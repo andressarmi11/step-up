@@ -26,10 +26,10 @@
  * same person write the same rows instead of duplicating them, and the
  * global uniqueness of transaction ids holds (member ids are unique).
  */
-import type { Transaction } from '../types';
+import { SAVINGS_CATEGORY_ID, type Transaction } from '../types';
 import { coveredDebts, receivables, type Receivable } from './balance';
 import { toUnits } from './money';
-import type { SharedGroup } from './types';
+import { kindSign, type SharedExpense, type SharedGroup } from './types';
 
 export interface EffectContext {
   /** The user's main currency. */
@@ -37,7 +37,7 @@ export interface EffectContext {
   /** Units of the main currency per unit of `currency`; null if not known yet. */
   rate: (currency: string) => number | null;
   /** The user's own category for a shared expense's key and category name (null = none). */
-  categoryIdFor: (key: string, name?: string | null) => string | null;
+  categoryIdFor: (key: string, name?: string | null, type?: 'expense' | 'income') => string | null;
   /** Display name of a member of the group. */
   nameOf: (group: SharedGroup, memberId: string) => string;
   texts: {
@@ -54,6 +54,8 @@ export interface EffectContext {
   /** Formats a shared amount (smallest units, shared/money.ts) in its currency, for the notes. */
   money: (amount: number, currency: string) => string;
   now: string;
+  /** The user's local day; a movement dated after it is scheduled (pending). Defaults to `now`'s day. */
+  today?: string;
 }
 
 export const shareTxId = (expenseId: string, memberId: string) => `shared:${expenseId}:${memberId}`;
@@ -63,12 +65,29 @@ export const dueTxId = (expenseId: string, memberId: string) => `shared:${expens
 export const offsetTxId = (expenseId: string, memberId: string) => `shared:${expenseId}:${memberId}:offset`;
 
 type Draft = Pick<Transaction,
-  'id' | 'type' | 'concept' | 'date' | 'status' | 'notes' | 'sharedKind' | 'sharedGroupId' | 'sharedExpenseId' | 'sharedSettlementId'
-> & { categoryKey: string | null; categoryName?: string | null; original: number; currency: string };
+  'id' | 'type' | 'concept' | 'date' | 'status' | 'notes' | 'sharedKind' | 'sharedGroupId' | 'sharedExpenseId' | 'sharedSettlementId' | 'savingsOut'
+> & { categoryKey: string | null; categoryName?: string | null; savings?: boolean; original: number; currency: string };
+
+/**
+ * How my part of a shared movement looks in my own finances (migration
+ * 0035): an expense, an income, or a saving put aside or taken out (Ahorro,
+ * the way the + writes them).
+ */
+function personal(e: SharedExpense): Pick<Draft, 'type' | 'savings' | 'savingsOut'> {
+  switch (e.kind) {
+    case 'income': return { type: 'income' };
+    case 'saving': return { type: 'expense', savings: true };
+    case 'withdrawal': return { type: 'expense', savings: true, savingsOut: true };
+    default: return { type: 'expense' };
+  }
+}
 
 /** What the account says this user's transactions should be (before currency and merging). */
-export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | 'texts' | 'money'>): Draft[] {
+export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | 'texts' | 'money'> & Partial<Pick<EffectContext, 'now' | 'today'>>): Draft[] {
   const me = group.meId;
+  // Like the + sheet: what's dated later stays pending until its day comes.
+  const today = ctx.today ?? ctx.now?.slice(0, 10) ?? '9999-12-31';
+  const done = (e: SharedExpense) => (e.date > today ? 'pending' as const : 'paid' as const);
   const out: Draft[] = [];
   const coveredBy = new Map<string, Set<string>>();
   const covered = (payer: string) => {
@@ -91,37 +110,62 @@ export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | '
     return map.get(expenseId);
   };
 
+  // What each one paid me in money that went to my part of something they
+  // received: that money is already my income below, not a reimbursement.
+  const cashForMine = new Map<string, number>();
+
   for (const e of group.expenses) {
+    // What the account's own fund paid or received touches nobody's finances.
+    if (e.paidBy === null) continue;
+    const payer = e.paidBy;
     const mine = e.splits.find((s) => s.memberId === me)?.amount ?? 0;
     const base = { sharedGroupId: group.id, sharedExpenseId: e.id, date: e.date, currency: e.currency };
+    const look = personal(e);
+    const share = {
+      ...base, ...look, concept: e.concept, notes: ctx.texts.shareNote(group.name, ctx.money(e.amount, e.currency)),
+      sharedKind: 'share' as const, sharedSettlementId: undefined, categoryKey: e.categoryKey, categoryName: e.categoryName,
+    };
+
+    if (kindSign(e.kind) < 0) {
+      // An income (or savings taken out) that reached `payer`: my part is
+      // mine once they hand it over (or it's evened out with what I owe them).
+      if (mine <= 0) continue;
+      if (payer === me) {
+        out.push({ ...share, id: shareTxId(e.id, me), status: done(e), original: mine });
+        continue;
+      }
+      const r = owedFor(payer, e.id);
+      const settled = r ? r.offset + r.paid : 0;
+      const pending = r ? r.pending : mine;
+      const key = `${payer} ${e.currency}`;
+      cashForMine.set(key, (cashForMine.get(key) ?? 0) + (r?.paid ?? 0));
+      if (settled > 0) out.push({ ...share, id: shareTxId(e.id, me), status: 'paid', original: settled });
+      if (pending > 0) out.push({ ...share, id: dueTxId(e.id, me), status: 'pending', original: pending });
+      continue;
+    }
+
     if (mine > 0) {
       out.push({
-        ...base,
+        ...share,
         id: shareTxId(e.id, me),
-        type: 'expense',
-        concept: e.concept,
-        status: e.paidBy === me || covered(e.paidBy).has(e.id) ? 'paid' : 'pending',
-        notes: ctx.texts.shareNote(group.name, ctx.money(e.amount, e.currency)),
-        sharedKind: 'share',
-        sharedSettlementId: undefined,
-        categoryKey: e.categoryKey,
-        categoryName: e.categoryName,
+        status: payer === me ? done(e) : covered(payer).has(e.id) ? 'paid' : 'pending',
         original: mine,
       });
     }
-    const lent = e.paidBy === me ? e.amount - mine : 0;
+    const lent = payer === me ? e.amount - mine : 0;
     if (lent > 0) {
       out.push({
         ...base,
         id: lentTxId(e.id, me),
         type: 'expense',
         concept: ctx.texts.lentConcept(e.concept),
-        status: 'paid',
+        status: done(e),
         notes: ctx.texts.lentNote(group.name),
         sharedKind: 'lent',
         sharedSettlementId: undefined,
-        categoryKey: e.categoryKey,
-        categoryName: e.categoryName,
+        // What I put in for the others is not my saving.
+        categoryKey: look.savings ? null : e.categoryKey,
+        categoryName: look.savings ? null : e.categoryName,
         original: lent,
       });
       for (const s of e.splits) {
@@ -154,8 +198,21 @@ export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | '
     }
   }
 
+  // Oldest payments first: the part that was my income above isn't counted again.
+  const usedFor = new Map<string, number>();
+  const oldestFirst = [...group.settlements].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt));
+  for (const s of oldestFirst) {
+    const key = `${s.from} ${s.currency}`;
+    const left = cashForMine.get(key) ?? 0;
+    if (s.to !== me || left <= 0) continue;
+    const used = Math.min(s.amount, left);
+    cashForMine.set(key, left - used);
+    usedFor.set(s.id, used);
+  }
   for (const s of group.settlements) {
     if (s.to !== me) continue;
+    const used = usedFor.get(s.id) ?? 0;
+    if (s.amount - used <= 0) continue;
     out.push({
       id: reimbursementTxId(s.id),
       type: 'income',
@@ -168,7 +225,7 @@ export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | '
       sharedExpenseId: undefined,
       sharedSettlementId: s.id,
       categoryKey: null,
-      original: s.amount,
+      original: s.amount - used,
       currency: s.currency,
     });
   }
@@ -194,7 +251,7 @@ function money(d: Draft, existing: Transaction | undefined, ctx: EffectContext):
 
 const COMPARED: Array<keyof Transaction> = [
   'type', 'concept', 'date', 'status', 'notes', 'amount', 'currency', 'originalAmount', 'fxRate',
-  'sharedKind', 'sharedGroupId', 'sharedExpenseId', 'sharedSettlementId',
+  'sharedKind', 'sharedGroupId', 'sharedExpenseId', 'sharedSettlementId', 'savingsOut',
 ];
 
 function clean<T extends object>(o: T): T {
@@ -229,13 +286,13 @@ export function reconcileShared(
       const prev = byId.get(d.id);
       const amount = money(d, prev, ctx);
       if (!amount) continue; // no rate yet: next sync
-      const { categoryKey, categoryName, original: _o, currency: _c, ...fields } = d;
+      const { categoryKey, categoryName, savings, original: _o, currency: _c, ...fields } = d;
       void _o; void _c;
       if (!prev) {
         put.push(clean({
           ...fields,
           ...amount,
-          categoryId: categoryKey ? ctx.categoryIdFor(categoryKey, categoryName) : null,
+          categoryId: savings ? SAVINGS_CATEGORY_ID : categoryKey ? ctx.categoryIdFor(categoryKey, categoryName, fields.type) : null,
           paymentMethodId: null,
           quincenaKey: null,
           createdAt: ctx.now,

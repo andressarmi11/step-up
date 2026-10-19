@@ -257,3 +257,17 @@ body:has([role="dialog"]) .fab-add {
   box-shadow: 0 1px 4px rgb(0 0 0 / .3);
 }
 .intensity-range:focus-visible { outline: 2px solid var(--q10); outline-offset: 2px; border-radius: 12px; }
+
+/* One line of chips (ChipRow, Índigo §0): scrolls, never wraps; the inner
+   box centres itself when it fits without clipping the start when it doesn't. */
+.chip-row { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px; }
+.chip-row::-webkit-scrollbar { display: none; }
+.chip-row-inner { display: flex; gap: 6px; width: max-content; margin: 0 auto; }
+.chip {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px;
+  border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: var(--text-muted);
+  font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.chip[data-active] { border-color: var(--q10); background: var(--q10-soft); color: var(--text); }
+.chip-more { border-style: dashed; border-color: var(--line-strong); background: none; }
+.chip:focus-visible { outline: 2px solid var(--q10); outline-offset: 2px; }

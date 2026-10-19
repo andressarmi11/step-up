@@ -56,6 +56,12 @@ export interface SettingsRow {
   reminder?: unknown;
   /** Migration 0028: where they receive payments in shared accounts. */
   pay_bank?: string | null; pay_account_type?: string | null; pay_account?: string | null;
+  /** Migration 0031: what they had saved before Ahorro (Mis ahorros). */
+  savings_opening?: number | string | null;
+  /** Migration 0034: the day it was entered. */
+  savings_opening_since?: string | null;
+  /** Migration 0031: Por revisar's discarded merchants. */
+  ignored_merchants?: string[] | null;
   updated_at: string;
 }
 export function settingsFromRow(row: SettingsRow): Settings {
@@ -78,6 +84,9 @@ export function settingsFromRow(row: SettingsRow): Settings {
     ...(row.pay_account !== undefined
       ? { payInfo: cleanPayInfo({ bank: row.pay_bank ?? '', accountType: row.pay_account_type as PayAccountType, number: row.pay_account ?? '' }) }
       : {}),
+    ...(row.savings_opening != null ? { savingsOpening: Number(row.savings_opening) } : {}),
+    ...(row.savings_opening_since ? { savingsOpeningSince: row.savings_opening_since.slice(0, 10) } : {}),
+    ...(row.ignored_merchants?.length ? { ignoredMerchants: [...row.ignored_merchants] } : {}),
     updatedAt: row.updated_at,
   };
 }
@@ -99,6 +108,10 @@ export function settingsToRow(userId: string, s: Settings): SettingsRow {
     ...(s.payInfo !== undefined ? {
       pay_bank: s.payInfo?.bank ?? null, pay_account_type: s.payInfo?.accountType ?? null, pay_account: s.payInfo?.number ?? null,
     } : {}),
+    // Only once set, for the same reason as payInfo (migration 0031).
+    ...(s.savingsOpening !== undefined ? { savings_opening: s.savingsOpening } : {}),
+    ...(s.savingsOpeningSince !== undefined ? { savings_opening_since: s.savingsOpeningSince } : {}),
+    ...(s.ignoredMerchants !== undefined ? { ignored_merchants: [...s.ignoredMerchants] } : {}),
     // Explicit: if it's not sent, Postgres's now() default overwrites the
     // date and the remote row always looks newer than the local one.
     updated_at: s.updatedAt || new Date().toISOString(),
@@ -168,6 +181,8 @@ export interface TransactionRow {
   /** Migration 0022. Only sent when set, like source. */
   shared_kind?: string | null; shared_group_id?: string | null;
   shared_expense_id?: string | null; shared_settlement_id?: string | null;
+  /** Migration 0031. Only sent when true, like source. */
+  savings_out?: boolean | null;
   created_at: string; updated_at: string;
 }
 const SOURCES: readonly string[] = ['sms', 'atajo', 'dictation'];
@@ -199,6 +214,7 @@ export function transactionFromRow(row: TransactionRow): Transaction {
     ...(row.shared_group_id ? { sharedGroupId: row.shared_group_id } : {}),
     ...(row.shared_expense_id ? { sharedExpenseId: row.shared_expense_id } : {}),
     ...(row.shared_settlement_id ? { sharedSettlementId: row.shared_settlement_id } : {}),
+    ...(row.savings_out ? { savingsOut: true } : {}),
     createdAt: row.created_at, updatedAt: row.updated_at,
   };
 }
@@ -224,6 +240,7 @@ export function transactionToRow(userId: string, t: Transaction): TransactionRow
       shared_expense_id: t.sharedExpenseId ?? null,
       shared_settlement_id: t.sharedSettlementId ?? null,
     } : {}),
+    ...(t.savingsOut ? { savings_out: true } : {}),
     created_at: t.createdAt, updated_at: t.updatedAt,
   };
 }

@@ -21,16 +21,20 @@ interface Member {
   pay_info?: { bank: string; account_type: string; number: string } | null;
 }
 interface Expense {
-  id: string; concept: string; category_key: string; amount: number; currency: string; paid_by: string;
+  id: string; concept: string; category_key: string; amount: number; currency: string; paid_by: string | null;
+  kind?: string;
   split_mode: string; date: string; created_at: string; splits: Array<{ member_id: string; amount: number; pct?: number | null }>;
   category_name?: string | null; original_currency?: string | null; original_amount?: number | null; fx_rate?: number | null;
   recurring_id?: string | null;
+  mine?: boolean;
 }
 interface Recurring { id: string; concept: string; frequency: string; start_date: string; next_date: string }
 interface Settlement { id: string; from: string; to: string; amount: number; currency: string; method: string; date: string; created_at: string }
 interface Group {
   id: string; name: string; type: string; currency: string; invite_code: string; created_at: string;
   members: Member[]; expenses: Expense[]; settlements: Settlement[]; recurring: Recurring[];
+  simplify_debts?: boolean;
+  settle_currency?: string | null; settle_rates?: Record<string, number>; settle_since?: string | null;
 }
 
 class FakeShared {
@@ -70,16 +74,21 @@ class FakeShared {
         this.groups.push(g);
         return { status: 200, body: g.id };
       }
-      case 'shared_add_expense': {
+      case 'shared_add_expense':
+      case 'shared_add_movement': {
         const g = group(a.p_group);
-        const splits = a.p_splits as Expense['splits'];
+        // Migration 0035: p_paid_by null is the account's own fund, with no splits.
+        const fund = a.p_paid_by == null;
+        const splits = fund ? [] : a.p_splits as Expense['splits'];
         const sum = splits.reduce((s, x) => s + x.amount, 0);
-        if (sum !== a.p_amount) return { status: 400, body: { code: 'P0001', message: 'shared:bad_split' } };
+        if (!fund && sum !== a.p_amount) return { status: 400, body: { code: 'P0001', message: 'shared:bad_split' } };
         const e: Expense = {
           id: this.id('e'), concept: String(a.p_concept), category_key: String(a.p_category_key), amount: Number(a.p_amount),
-          currency: (a.p_currency as string) ?? g.currency, paid_by: String(a.p_paid_by), split_mode: String(a.p_split_mode), date: String(a.p_date), created_at: now, splits,
+          currency: (a.p_currency as string) ?? g.currency, paid_by: fund ? null : String(a.p_paid_by), split_mode: String(a.p_split_mode), date: String(a.p_date), created_at: now, splits,
+          kind: (a.p_kind as string) ?? 'expense',
           category_name: (a.p_category_name as string) ?? null, original_currency: (a.p_original_currency as string) ?? null,
           original_amount: (a.p_original_amount as number) ?? null, fx_rate: (a.p_fx_rate as number) ?? null, recurring_id: null,
+          mine: true,
         };
         if (a.p_repeat && a.p_repeat !== 'none') {
           const r: Recurring = { id: this.id('r'), concept: e.concept, frequency: String(a.p_repeat), start_date: e.date, next_date: '2099-01-01' };
@@ -88,6 +97,33 @@ class FakeShared {
         }
         g.expenses.push(e);
         return { status: 200, body: e.id };
+      }
+      // Migrations 0032 and 0035: only whoever wrote it down edits it, with its type.
+      case 'shared_edit_movement': {
+        const e = this.groups.flatMap((g) => g.expenses).find((x) => x.id === a.p_expense)!;
+        if (!e.mine) return { status: 400, body: { code: '42501', message: 'shared:not_creator' } };
+        const fund = a.p_paid_by == null;
+        const splits = fund ? [] : a.p_splits as Expense['splits'];
+        if (!fund && splits.reduce((s, x) => s + x.amount, 0) !== a.p_amount) return { status: 400, body: { code: 'P0001', message: 'shared:bad_split' } };
+        Object.assign(e, {
+          concept: String(a.p_concept), category_key: String(a.p_category_key), category_name: (a.p_category_name as string) ?? null,
+          amount: Number(a.p_amount), currency: String(a.p_currency), paid_by: fund ? null : String(a.p_paid_by), split_mode: String(a.p_split_mode),
+          date: String(a.p_date), splits, original_currency: null, original_amount: null, fx_rate: null, kind: String(a.p_kind ?? 'expense'),
+        });
+        return { status: 200, body: e.id };
+      }
+      case 'shared_set_settle_currency': {
+        const g = group(a.p_group);
+        const cur = (a.p_currency as string | null) ?? null;
+        // Today's rate, as fx_rates would give it: 1 USD = 4.000 COP.
+        Object.assign(g, cur
+          ? { simplify_debts: true, settle_currency: cur, settle_rates: cur === 'COP' ? { USD: 4000 } : { COP: 0.00025 }, settle_since: now.slice(0, 10) }
+          : { settle_currency: null, settle_rates: {}, settle_since: null });
+        return { status: 204, body: null };
+      }
+      case 'shared_set_simplify': {
+        group(a.p_group).simplify_debts = a.p_on === true;
+        return { status: 204, body: null };
       }
       case 'shared_materialize': return { status: 200, body: 0 };
       case 'shared_stop_recurring': {
@@ -229,8 +265,12 @@ test('desktop, Spanish: create, split 40/30/30, settle and leave', async ({ page
   // An expense of 120.000, first by percent (live check), then 40/30/30 exact.
   await page.getByRole('button', { name: '+ Agregar gasto' }).click();
   const exp = page.getByRole('dialog', { name: 'Nuevo gasto' });
-  await exp.getByLabel('Monto').fill('120000');
+  await exp.getByLabel('Valor').fill('120000');
   await exp.getByLabel('Concepto').fill('Hotel');
+  // Who paid and the split stay folded: by default I paid, in equal parts.
+  await expect(exp.getByTestId('split-summary')).toHaveText('Pagaste tú · Partes iguales ▾');
+  await expect(exp.getByRole('tab', { name: 'Porcentaje' })).toHaveCount(0);
+  await exp.getByTestId('split-summary').click();
   await exp.getByRole('tab', { name: 'Porcentaje' }).click();
   await exp.getByRole('button', { name: 'Más · Tú' }).click();
   await expect(exp.getByTestId('split-status')).toContainText('%');
@@ -281,7 +321,7 @@ test('desktop, Spanish: create, split 40/30/30, settle and leave', async ({ page
   await expect(page.getByRole('heading', { name: 'Viaje a Cartagena' })).toBeHidden();
 });
 
-test('phone, English: the + menu, pick an account, my share', async ({ page, context }) => {
+test('phone, English: the + sheet, pick an account, my share', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => localStorage.setItem('step-up:language', 'en'));
   const shared = new FakeShared();
@@ -294,25 +334,36 @@ test('phone, English: the + menu, pick an account, my share', async ({ page, con
   });
   shared.join('ABCD2345', 'Vale');
 
-  // The + menu has "Shared expense": it asks which account.
+  // Inicio's header has the door to shared accounts; nothing owed, no dot.
+  await expect(page.getByTestId('shared-header-button')).toBeVisible();
+  await expect(page.getByTestId('shared-dot')).toHaveCount(0);
+
+  // The account is read once (opening Compartidas), then back to Inicio.
+  await page.goto('compartidas');
+  await expect(page.getByText('Apartment').first()).toBeVisible();
+  await page.goto('');
+
+  // The + sheet has "Split with friends" under its details: the account is
+  // picked right there, and what's typed stays (Root, 2026-10-19).
   await page.getByRole('button', { name: 'Add transaction' }).click();
-  await page.getByRole('button', { name: /Shared expense/ }).click();
-  await expect(page).toHaveURL(/\/compartidas\?elegir=1$/);
-  await expect(page.getByText('Pick the account for this expense')).toBeVisible();
-  await page.getByRole('button', { name: /Apartment/ }).click();
-  await expect(page).toHaveURL(/\/compartidas\/g-1\/gasto$/);
+  const sheet = page.getByRole('dialog', { name: 'New expense' });
+  await sheet.getByLabel('Amount').fill('80000');
+  await sheet.getByLabel('Description').fill('Groceries');
+  await sheet.getByRole('button', { name: /^COP · / }).click();
+  await sheet.getByRole('button', { name: 'Split with friends' }).click();
+  await sheet.getByRole('radio', { name: 'Apartment' }).click();
+  await expect(sheet.getByTestId('move-group')).toHaveText('Apartment');
+  await expect(sheet.getByLabel('Amount')).toHaveValue('80.000');
 
-  // Equal split, live status, and the CTA pinned at the bottom.
-  await page.getByLabel('Amount').fill('80000');
-  await page.getByLabel('Description').fill('Groceries');
-  await expect(page.getByTestId('split-status')).toHaveText(/40\.000 each$/);
-  const save = page.getByRole('button', { name: 'Save expense' });
-  const box = await save.boundingBox();
-  expect(box!.y + box!.height).toBeGreaterThan(844 - 60);
-  await save.click();
+  // Equal split, live status.
+  await expect(sheet.getByTestId('split-summary')).toHaveText('You paid · Split equally ▾');
+  await sheet.getByTestId('split-summary').click();
+  await expect(sheet.getByTestId('split-status')).toHaveText(/40\.000 each$/);
+  await sheet.getByRole('button', { name: 'Save expense' }).click();
+  await expect(sheet).toBeHidden();
 
-  // Back on the account: Vale owes me 40.000; the overlay covers the tab bar.
-  await expect(page).toHaveURL(/\/compartidas\/g-1$/);
+  // On the account: Vale owes me 40.000; the overlay covers the tab bar.
+  await page.goto('compartidas/g-1');
   await expect(page.getByTestId('shared-overlay')).toBeVisible();
   await expect(page.getByTestId('shared-hero')).toContainText('40.000');
   await page.getByRole('tab', { name: 'Balances' }).click();
@@ -367,14 +418,26 @@ test('phone: an expense in dollars, in my own category, every month', async ({ p
   });
 
   await page.goto('compartidas/g-1/gasto');
+  // The + sheet over the account: the currencies wait behind its details.
+  const sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
+  await expect(sheet.getByTestId('move-group')).toHaveText('Casa');
+  await expect(page.getByRole('group', { name: 'Moneda' })).toHaveCount(0);
+  await sheet.getByRole('button', { name: /^COP · Hoy/ }).click();
+  await sheet.getByRole('button', { name: 'COP ▾' }).click();
   await page.getByRole('group', { name: 'Moneda' }).getByRole('button', { name: /USD/ }).click();
-  await page.getByLabel('Monto').fill('20');
+  await page.getByLabel('Valor').fill('20');
   await expect(page.getByText(/≈ \$\s?80\.000/)).toBeVisible();
   await page.getByLabel('Concepto').fill('Netflix');
-  await page.getByRole('radiogroup', { name: 'Categoría' }).getByRole('button', { name: 'Streaming' }).click();
-  await page.getByRole('radiogroup', { name: '¿Se repite?' }).getByRole('button', { name: 'Mensual' }).click();
+  // Three categories and "Ver más", like a normal movement; mine is past the cut.
+  const cats = page.getByRole('group', { name: 'Categoría' });
+  await expect(cats.getByRole('button', { name: 'Streaming' })).toHaveCount(0);
+  await cats.getByRole('button', { name: 'Ver más' }).click();
+  await cats.getByRole('button', { name: 'Streaming' }).click();
+  // "Se repite cada mes", like the +.
+  await page.getByRole('switch', { name: 'Se repite cada mes' }).click();
+  await page.getByTestId('split-summary').click();
   await expect(page.getByTestId('split-status')).toHaveText(/\$\s?10 por persona$/);
-  await page.getByRole('button', { name: 'Guardar gasto' }).click();
+  await page.getByRole('button', { name: 'Guardar recurrente' }).click();
 
   // It stays in dollars in the account, in cents (10 each), with my category and the rule.
   await expect(page).toHaveURL(/\/compartidas\/g-1$/);
@@ -443,10 +506,12 @@ test('phone: an expense from another day, and where to pay each other', async ({
 
   // Vale paid yesterday's groceries: the date chip starts on Hoy.
   await page.goto('compartidas/g-1/gasto');
-  await page.getByLabel('Monto').fill('80000');
+  await page.getByLabel('Valor').fill('80000');
   await page.getByLabel('Concepto').fill('Mercado');
+  await page.getByTestId('split-summary').click();
   await page.getByRole('radiogroup', { name: '¿Quién pagó?' }).getByRole('button', { name: /Vale/ }).click();
-  const chip = page.getByTestId('shared-date');
+  await page.getByRole('button', { name: /^COP · Hoy/ }).click();
+  const chip = page.getByRole('button', { name: /^Elegir fecha/ });
   await expect(chip).toHaveText('Hoy');
   await chip.click();
   await page.getByRole('button', { name: 'Ayer', exact: true }).click();
@@ -479,4 +544,179 @@ test('phone: an expense from another day, and where to pay each other', async ({
   await form.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Nequi · Llave Bre-B')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Editar datos de pago' })).toBeVisible();
+});
+
+test('phone: edit my own expense, then simplify debts and back', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  await signIn(page, false);
+  shared.call('shared_create_group', { p_name: 'Casa', p_type: 'hogar', p_currency: 'COP', p_display_name: 'Andrés' });
+  shared.join('ABCD2345', 'Vale');
+  shared.join('ABCD2345', 'Leo');
+  const g = shared.groups[0]!;
+  const [me, vale, leo] = g.members.map((m) => m.id) as [string, string, string];
+  const date = new Date().toISOString().slice(0, 10);
+  const created_at = new Date().toISOString();
+  // I wrote down the groceries; Vale wrote down a taxi she paid for Leo.
+  g.expenses.push(
+    {
+      id: 'e-mercado', concept: 'Mercado', category_key: 'alimentacion', amount: 90_000, currency: 'COP', paid_by: me,
+      split_mode: 'equal', date, created_at, mine: true,
+      splits: [{ member_id: me, amount: 30_000 }, { member_id: vale, amount: 30_000 }, { member_id: leo, amount: 30_000 }],
+    },
+    {
+      id: 'e-taxi', concept: 'Taxi', category_key: 'transporte', amount: 40_000, currency: 'COP', paid_by: vale,
+      split_mode: 'exact', date, created_at, mine: false, splits: [{ member_id: leo, amount: 40_000 }],
+    },
+  );
+
+  // Someone else's expense: no Editar.
+  await page.goto(`compartidas/${g.id}`);
+  await page.getByRole('button', { name: /Taxi/ }).click();
+  await expect(page.getByRole('button', { name: 'Editar gasto' })).toHaveCount(0);
+
+  // Mine: the same form, filled in.
+  await page.getByRole('button', { name: /Mercado/ }).click();
+  await page.getByRole('button', { name: 'Editar gasto' }).click();
+  await expect(page).toHaveURL(new RegExp(`/compartidas/${g.id}/gasto/e-mercado$`));
+  await expect(page.getByRole('dialog', { name: 'Editar gasto' })).toBeVisible();
+  await expect(page.getByLabel('Valor')).toHaveValue('90.000');
+  await expect(page.getByLabel('Concepto')).toHaveValue('Mercado');
+  await page.getByLabel('Valor').fill('120000');
+  await page.getByLabel('Concepto').fill('Mercado grande');
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(page).toHaveURL(new RegExp(`/compartidas/${g.id}$`));
+  const edited = g.expenses.find((e) => e.id === 'e-mercado')!;
+  expect(edited.concept).toBe('Mercado grande');
+  expect(edited.amount).toBe(120_000);
+  expect(edited.splits.map((x) => x.amount)).toEqual([40_000, 40_000, 40_000]);
+  expect(g.expenses).toHaveLength(2);
+
+  // Saldos, pair by pair: Vale and Leo each owe me 40.000 (and Leo owes Vale).
+  await page.getByRole('tab', { name: 'Saldos' }).click();
+  const rows = page.getByTestId('shared-balance-row');
+  await expect(rows).toHaveCount(2);
+  const toggle = page.getByRole('switch', { name: 'Simplificar deudas' });
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+
+  // Simplified: Leo pays me everything, in one payment.
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  expect(g.simplify_debts).toBe(true);
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText('Leo');
+  await expect(rows).toContainText(/Te debe \$\s?80\.000/);
+  await rows.getByRole('button', { name: /Saldar/ }).click();
+  await page.getByRole('button', { name: 'Registrar pago' }).click();
+  await expect.poll(() => g.settlements.length).toBe(1);
+  expect(g.settlements[0]).toMatchObject({ from: leo, to: me, amount: 80_000 });
+
+  // Off again: back to what each pair owes; the expenses never changed.
+  await page.getByRole('tab', { name: 'Saldos' }).click();
+  await expect(page.getByTestId('shared-balance-row')).toHaveCount(0);
+  await page.getByRole('switch', { name: 'Simplificar deudas' }).click();
+  await expect(page.getByRole('switch', { name: 'Simplificar deudas' })).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByTestId('shared-balance-row')).toHaveCount(2);
+  expect(g.expenses.map((e) => e.amount)).toEqual([120_000, 40_000]);
+});
+
+test('phone: simplified in one currency, a debt in dollars covers one in pesos', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  await signIn(page, false);
+  shared.call('shared_create_group', { p_name: 'Muxi', p_type: 'otro', p_currency: 'COP', p_display_name: 'Andrés' });
+  shared.join('ABCD2345', 'Emma');
+  shared.join('ABCD2345', 'Santi');
+  const g = shared.groups[0]!;
+  const [me, emma, santi] = g.members.map((m) => m.id) as [string, string, string];
+  const date = new Date().toISOString().slice(0, 10);
+  const created_at = new Date().toISOString();
+  // I owe Emma 31.928 COP; Santi owes me 22,66 USD (and Emma 20 USD, Santi 31.928 COP to Emma).
+  g.expenses.push(
+    {
+      id: 'e-cop', concept: 'Almuerzo', category_key: 'alimentacion', amount: 95_784, currency: 'COP', paid_by: emma,
+      split_mode: 'equal', date, created_at, mine: false,
+      splits: [{ member_id: me, amount: 31_928 }, { member_id: emma, amount: 31_928 }, { member_id: santi, amount: 31_928 }],
+    },
+    {
+      id: 'e-usd', concept: 'Hosting', category_key: 'otros', amount: 2266, currency: 'USD', paid_by: me,
+      split_mode: 'exact', date, created_at, mine: true, splits: [{ member_id: santi, amount: 2134 }, { member_id: emma, amount: 132 }],
+    },
+    {
+      id: 'e-usd2', concept: 'Dominio', category_key: 'otros', amount: 2000, currency: 'USD', paid_by: emma,
+      split_mode: 'exact', date, created_at, mine: false, splits: [{ member_id: santi, amount: 2000 }],
+    },
+  );
+  g.simplify_debts = true;
+
+  await page.goto(`compartidas/${g.id}`);
+  await page.getByRole('tab', { name: 'Saldos' }).click();
+  const one = page.getByRole('switch', { name: 'Todo en una moneda' });
+  await expect(one).toHaveAttribute('aria-checked', 'false');
+  await one.click();
+  await expect(one).toHaveAttribute('aria-checked', 'true');
+  expect(g.settle_currency).toBe('COP');
+  await expect(page.getByTestId('shared-one-currency')).toContainText('1 USD = $ 4.000 COP');
+
+  // One total for me, and two payments: Santi pays Emma (mine included) and passes me the rest.
+  await expect(page.getByTestId('shared-hero')).toContainText(/\$\s?58\.712/);
+  await expect(page.getByTestId('shared-hero')).not.toContainText('USD');
+  const rows = page.getByTestId('shared-balance-row');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: 'Santi → Emma' })).toContainText(/138\.576/);
+  await expect(rows.filter({ hasText: /Te debe/ })).toContainText(/58\.712/);
+  await rows.filter({ hasText: /Te debe/ }).getByRole('button', { name: /Saldar/ }).click();
+  await page.getByRole('button', { name: 'Registrar pago' }).click();
+  await expect.poll(() => g.settlements.length).toBe(1);
+  expect(g.settlements[0]).toMatchObject({ from: santi, to: me, amount: 58_712, currency: 'COP' });
+
+  // Off: each currency apart again.
+  await page.getByRole('tab', { name: 'Saldos' }).click();
+  await page.getByRole('switch', { name: 'Todo en una moneda' }).click();
+  expect(g.settle_currency).toBeNull();
+});
+
+test('phone: an income someone received, and an expense the account itself paid', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  await signIn(page, false);
+  shared.call('shared_create_group', { p_name: 'Casa', p_type: 'hogar', p_currency: 'COP', p_display_name: 'Andrés' });
+  shared.join('ABCD2345', 'Vale');
+  const g = shared.groups[0]!;
+  const vale = g.members[1]!.id;
+
+  // The + sheet's Ingreso, with "¿Quién recibió?": Vale got it, she owes me my half.
+  await page.goto('compartidas/g-1/gasto');
+  await page.getByRole('dialog', { name: 'Nuevo gasto' }).getByRole('button', { name: 'Ingreso', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Nuevo ingreso' });
+  await sheet.getByLabel('Valor').fill('60000');
+  await sheet.getByLabel('Concepto').fill('Venta sofá');
+  await expect(sheet.getByTestId('split-summary')).toHaveText('Recibiste tú · Partes iguales ▾');
+  await sheet.getByTestId('split-summary').click();
+  await sheet.getByRole('radiogroup', { name: '¿Quién recibió?' }).getByRole('button', { name: /Vale/ }).click();
+  await expect(sheet.getByTestId('split-status')).toHaveText(/30\.000 por persona$/);
+  await sheet.getByRole('button', { name: 'Guardar ingreso' }).click();
+  await expect(page).toHaveURL(/\/compartidas\/g-1$/);
+  expect(g.expenses[0]).toMatchObject({ kind: 'income', paid_by: vale, amount: 60_000 });
+  await expect(page.getByTestId('shared-hero')).toContainText('30.000');
+  await expect(page.getByTestId('shared-expenses')).toContainText('Recibió Vale');
+
+  // "Cuenta compartida" paid the repair: no split, nobody's finances.
+  await page.goto('compartidas/g-1/gasto');
+  await page.getByLabel('Valor').fill('50000');
+  await page.getByLabel('Concepto').fill('Arreglo');
+  await page.getByTestId('split-summary').click();
+  await page.getByRole('radiogroup', { name: '¿Quién pagó?' }).getByRole('button', { name: /Cuenta compartida/ }).click();
+  await expect(page.getByTestId('split-summary')).toHaveText('Pagó la cuenta compartida ▴');
+  await expect(page.getByTestId('split-status')).toHaveCount(0);
+  await expect(page.getByTestId('shared-effect')).toContainText('no entra a las finanzas de nadie');
+  await page.getByRole('button', { name: 'Guardar gasto' }).click();
+  await expect(page).toHaveURL(/\/compartidas\/g-1$/);
+  expect(g.expenses[1]).toMatchObject({ kind: 'expense', paid_by: null, splits: [] });
+  await expect(page.getByTestId('shared-expenses')).toContainText('De la cuenta');
+  await expect(page.getByTestId('shared-fund')).toContainText('50.000');
+  await expect(page.getByTestId('shared-hero')).toContainText('30.000');
 });

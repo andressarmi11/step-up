@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useT } from '@/i18n/language';
 import { CURRENCIES, flagOf } from '@/lib/currencies';
+import { ChipRow } from './ChipRow';
 
 /**
  * Currency of one transaction (redesign §9b): the quick ones (3 by default,
@@ -16,6 +17,36 @@ export function CurrencyChips({ value, quick, onChange, align = 'center' }: {
   /** 'start' in the desktop form: left-aligned and wrapping, under its label. */
   align?: 'center' | 'start';
 }) {
+  if (align === 'center') return <CurrencyLine value={value} quick={quick} onChange={onChange} />;
+  return <CurrencyWrap value={value} quick={quick} onChange={onChange} />;
+}
+
+/**
+ * The phone sheet (Índigo §0): one line, the quick ones + "Ver más", which
+ * only goes away when tapped and reveals every currency on the same line.
+ */
+function CurrencyLine({ value, quick, onChange }: { value: string; quick: string[]; onChange: (code: string) => void }) {
+  const t = useT();
+  const all = [...quick, ...CURRENCIES.map((c) => c.code).filter((c) => !quick.includes(c))];
+  return (
+    <div style={{ marginBottom: 12 }}>
+      <ChipRow
+        items={all}
+        keyOf={(c) => c}
+        selected={value}
+        onSelect={onChange}
+        visible={quick.length}
+        moreLabel={t('action.seeMore')}
+        ariaLabel={t('form.currency')}
+        renderChip={(code) => <><span aria-hidden style={{ fontSize: 17, lineHeight: 1 }}>{flagOf(code)}</span>{code}</>}
+      />
+    </div>
+  );
+}
+
+/** Desktop form: left-aligned and wrapping, under its label. */
+function CurrencyWrap({ value, quick, onChange }: { value: string; quick: string[]; onChange: (code: string) => void }) {
+  const align = 'start';
   const t = useT();
   const [expanded, setExpanded] = useState(false);
   const rowRef = useRef<HTMLDivElement>(null);
@@ -48,7 +79,7 @@ export function CurrencyChips({ value, quick, onChange, align = 'center' }: {
             key={code}
             type="button"
             aria-pressed={active}
-            onClick={() => { onChange(code); setExpanded(false); }}
+            onClick={() => onChange(code)}
             style={{
               flex: 'none', display: 'flex', alignItems: 'center', gap: 6,
               height: 36, padding: '0 12px 0 8px', borderRadius: 18, cursor: 'pointer',
@@ -73,7 +104,7 @@ export function CurrencyChips({ value, quick, onChange, align = 'center' }: {
             fontSize: 13, fontWeight: 600,
           }}
         >
-          {t('form.moreCurrencies')}
+          {t('action.seeMore')}
         </button>
       )}
     </div>

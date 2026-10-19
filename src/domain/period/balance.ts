@@ -18,7 +18,7 @@
  */
 import { periodsOfMonth, DEFAULT_PAY_DAYS, type PayDays } from './period';
 import type { ResolvedPeriods } from './resolve';
-import type { PeriodKey, Transaction } from '../types';
+import { carriedFrom, type PeriodKey, type Transaction } from '../types';
 
 export interface PeriodBalance {
   key: PeriodKey;
@@ -48,13 +48,19 @@ export function calculatePeriodBalance(
 ): PeriodBalance {
   let income = 0;
   let expense = 0;
+  let carriedOut = 0;
   for (const tx of transactionsWithKey) {
-    if (tx.status === 'cancelled') continue;
+    // Its Saldo a favor went on to the next period: the money moves, it
+    // doesn't count twice (Índigo §2).
+    if (tx.status !== 'cancelled' && carriedFrom(tx) === key) carriedOut += tx.amount;
+    // Cancelled never counted; taking money out of savings never touches
+    // the period's money (Índigo, Root 2026-10-15).
+    if (tx.status === 'cancelled' || tx.savingsOut) continue;
     if (tx.chargePeriodKey !== key) continue;
     if (tx.type === 'income') income += tx.amount;
     else expense += tx.amount;
   }
-  return { key, income, expense, remainder: income - expense };
+  return { key, income, expense, remainder: income - expense - carriedOut };
 }
 
 export function calculateMonthBalance(

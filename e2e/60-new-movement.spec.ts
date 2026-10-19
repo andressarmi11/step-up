@@ -1,0 +1,137 @@
+import { test, expect } from './fixtures';
+
+// "Nuevo movimiento" (Índigo §3): on the phone the + opens it straight away.
+test.use({ viewport: { width: 390, height: 844 } });
+
+test('the + opens Nuevo gasto and saves an expense', async ({ page }) => {
+  await page.goto('');
+  await page.getByRole('button', { name: 'Agregar movimiento' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
+  await expect(sheet).toBeVisible();
+  // The phone's own keyboard: numbers for the amount (focused), letters for the concept; no built-in keypad.
+  const amount = sheet.getByLabel('Valor', { exact: true });
+  await expect(amount).toBeFocused();
+  await expect(amount).toHaveAttribute('inputmode', 'numeric');
+  await expect(sheet.getByPlaceholder('¿En qué fue? ej. Almuerzo')).not.toHaveAttribute('inputmode', /./);
+  await expect(sheet.getByRole('group', { name: 'Teclado numérico' })).toHaveCount(0);
+
+  await amount.fill('23000');
+  await sheet.getByPlaceholder('¿En qué fue? ej. Almuerzo').fill('Pan del barrio');
+  await sheet.getByRole('button', { name: 'Guardar gasto' }).click();
+  await expect(sheet).toBeHidden();
+
+  // Lista opens on Pendientes; what was paid today is under Todos.
+  await page.goto('movimientos');
+  await expect(page.getByText('Pan del barrio')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Todos', exact: true }).click();
+  await expect(page.getByText('Pan del barrio')).toBeVisible();
+});
+
+test('Ahorro: set aside adds to what you had, and you cannot take out more than you have', async ({ page }) => {
+  await page.goto('');
+  await page.getByRole('button', { name: 'Agregar movimiento' }).click();
+  let sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
+  await sheet.getByRole('group', { name: 'Tipo de movimiento' }).getByRole('button', { name: 'Ahorro', exact: true }).click();
+  sheet = page.getByRole('dialog', { name: 'Nuevo ahorro' });
+  await expect(sheet).toBeVisible();
+
+  // What you already had: 40 M.
+  await sheet.getByRole('button', { name: '¿Ya tenías algo ahorrado?' }).click();
+  await sheet.getByLabel('Lo que ya tenías ahorrado').fill('40000000');
+  await sheet.getByRole('button', { name: 'Guardar lo que ya tenías' }).click();
+
+  await sheet.getByLabel('Valor', { exact: true }).fill('3000000');
+  const preview = sheet.getByTestId('savings-preview');
+  await expect(preview).toContainText('$ 40.000.000');
+  await expect(preview).toContainText('$ 43.000.000');
+  await sheet.getByRole('button', { name: 'Ahorrar $ 3.000.000' }).click();
+  await expect(sheet).toBeHidden();
+
+  // Taking out more than 43 M is not allowed.
+  await page.getByRole('button', { name: 'Agregar movimiento' }).click();
+  sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
+  await sheet.getByRole('group', { name: 'Tipo de movimiento' }).getByRole('button', { name: 'Ahorro', exact: true }).click();
+  sheet = page.getByRole('dialog', { name: 'Nuevo ahorro' });
+  await sheet.getByRole('button', { name: 'Sacar', exact: true }).click();
+  await sheet.getByLabel('Valor', { exact: true }).fill('50000000');
+  await expect(sheet.getByText(/No puedes sacar más de lo que tienes ahorrado/)).toBeVisible();
+  await expect(sheet.getByRole('button', { name: /^Sacar \$/ })).toBeDisabled();
+
+  // 1 M is fine, and it leaves 42 M.
+  await sheet.getByLabel('Valor', { exact: true }).fill('1000000');
+  await expect(sheet.getByTestId('savings-preview')).toContainText('$ 42.000.000');
+  await sheet.getByRole('button', { name: 'Sacar $ 1.000.000' }).click();
+  await expect(sheet).toBeHidden();
+
+  // Inicio: Mis ahorros shows the total, and tapping it opens Ahorro.
+  await page.goto('');
+  const card = page.getByTestId('home-savings');
+  await expect(card).toContainText('$ 42.000.000');
+  await expect(card).toContainText('+ $ 2.000.000 este mes');
+  await expect(page.getByTestId('home-carry')).toContainText('Saldo a favor');
+  // A month before anything was saved (or entered as "ya tenías") shows nothing.
+  await page.getByRole('button', { name: 'Mes anterior' }).first().click();
+  await expect(card).toContainText('Aún no tienes ahorros');
+  await expect(card).not.toContainText('$');
+  await page.getByRole('button', { name: 'Mes siguiente' }).first().click();
+  await expect(card).toContainText('$ 42.000.000');
+  await card.click();
+  await expect(page.getByRole('dialog', { name: 'Nuevo ahorro' })).toBeVisible();
+});
+
+test('a monthly expense from the same sheet becomes a recurring rule', async ({ page }) => {
+  await page.goto('');
+  await page.getByRole('button', { name: 'Agregar movimiento' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
+  await sheet.getByLabel('Valor', { exact: true }).fill('89000');
+  await sheet.getByPlaceholder('¿En qué fue? ej. Almuerzo').fill('Internet casa');
+  await sheet.getByRole('button', { name: /Hoy/ }).first().click();
+  await sheet.getByRole('switch', { name: 'Se repite cada mes' }).click();
+  const rec = page.getByRole('dialog', { name: 'Nuevo gasto recurrente' });
+  await rec.getByLabel('Cada mes, el día').fill('5');
+  await rec.getByRole('button', { name: 'Guardar recurrente' }).click();
+  await expect(rec).toBeHidden();
+
+  await page.goto('ajustes/recurrentes');
+  await expect(page.getByText('Internet casa')).toBeVisible();
+});
+
+test('the mic dictates inside the sheet and the bell only turns the general reminder on or off', async ({ page }) => {
+  // A fake recognizer: whatever is "said" arrives as one final result.
+  await page.addInitScript(() => {
+    class Fake {
+      lang = ''; continuous = false; interimResults = true; maxAlternatives = 1;
+      onresult: ((e: unknown) => void) | null = null;
+      onerror: ((e: unknown) => void) | null = null;
+      onend: (() => void) | null = null;
+      start() {
+        setTimeout(() => {
+          const r = Object.assign([{ transcript: 'veinte mil de almuerzo' }], { isFinal: true });
+          this.onresult?.({ resultIndex: 0, results: Object.assign([r], { length: 1 }) });
+          this.onend?.();
+        }, 50);
+      }
+      stop() { this.onend?.(); }
+      abort() { /* nothing to release */ }
+    }
+    (window as unknown as { SpeechRecognition: unknown }).SpeechRecognition = Fake;
+  });
+  await page.goto('');
+  await page.getByRole('button', { name: 'Agregar movimiento' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
+
+  // The bell starts on (the rule from Ajustes > Recordatorios) and only toggles.
+  const bell = sheet.getByRole('button', { name: 'Recordatorio' });
+  await expect(bell).toHaveAttribute('aria-pressed', 'true');
+  await bell.click();
+  await expect(bell).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByText('Sin recordatorio para este movimiento.')).toBeVisible();
+  await expect(page.getByRole('radio')).toHaveCount(0);
+
+  // The mic doesn't leave the sheet: what's heard fills it right there.
+  await sheet.getByRole('button', { name: 'Dictar el movimiento' }).click();
+  await expect(page.getByRole('dialog', { name: 'Contarle a la app' })).toHaveCount(0);
+  await expect(sheet.getByTestId('move-heard')).toContainText('veinte mil de almuerzo');
+  await expect(sheet.getByLabel('Valor', { exact: true })).toHaveValue(/20/);
+  await expect(sheet.getByPlaceholder('¿En qué fue? ej. Almuerzo')).toHaveValue(/almuerzo/i);
+});

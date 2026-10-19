@@ -66,7 +66,7 @@ export function InboxSheet({ review }: { review: InboxReview }) {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: 8, marginTop: 14 }}>
               <button
                 type="button"
-                onClick={review.discard}
+                onClick={() => review.discard()}
                 disabled={review.busy}
                 style={{
                   height: 50, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none',
@@ -77,7 +77,7 @@ export function InboxSheet({ review }: { review: InboxReview }) {
               </button>
               <button
                 type="button"
-                onClick={review.accept}
+                onClick={() => review.accept()}
                 disabled={!review.canAccept}
                 style={{
                   height: 50, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 15,

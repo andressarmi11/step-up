@@ -138,7 +138,7 @@ describe('InboxSheet', () => {
       doneCount: 0, recorded: 0, discarded: 0, bulkCount, busy: false, canAccept: current.complete,
       fx: { status: 'same' }, toast: null, fresh: new Set(), mainCurrency: 'COP', quickCurrencies: undefined,
       payDays: [10, 25], categories: [], methods: [], today: TODAY,
-      openAt: noop, close: noop, move: noop, goTo: noop, patch: noop, accept: noop, discard: noop, acceptAll: noop,
+      openAt: noop, close: noop, move: noop, goTo: noop, patch: noop, accept: noop, canAcceptItem: () => false, discard: noop, acceptAll: noop,
       undo: async () => {},
     };
   }

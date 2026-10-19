@@ -1,3 +1,4 @@
+import { useVisualViewport } from '@/app/useVisualViewport';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { useT } from '@/i18n/language';
 import { useEffect, useState } from 'react';
@@ -137,6 +138,7 @@ export function RecurringRuleForm({
   }
 
   const dialogRef = useDialogo(onCancel);
+  const box = useVisualViewport();
   // The currency's own symbol, small and grey beside the figure.
   const symbol = formatMoney(0, currency).replace(/[\d\s.,]/g, '');
   const digits = amountText.replace(/[^0-9]/g, '');
@@ -148,12 +150,12 @@ export function RecurringRuleForm({
       ref={dialogRef}
       role="dialog"
       aria-label={existing ? t('action.edit') : t('action.newRecurring')}
-      style={{ position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)', display: 'flex', alignItems: 'flex-end', zIndex: 50 }}
+      style={{ position: 'fixed', inset: 0, ...(box ? { top: box.top, height: box.height, bottom: 'auto' } : {}), background: 'color-mix(in srgb, black 40%, transparent)', display: 'flex', alignItems: 'flex-end', zIndex: 50 }}
       onClick={onCancel}
     >
       {/* The same sheet as a new expense (redesign §9b, prototype 1a
           "Recurrente"): Gasto | Ingreso on top, "Cada mes, el día" instead
-          of the date, and the keypad. The rest of the schedule lives in
+          of the date. The rest of the schedule lives in
           "Más opciones". */}
       <div
         onClick={(e) => e.stopPropagation()}
@@ -213,7 +215,7 @@ export function RecurringRuleForm({
                 value={figure}
                 onChange={(e) => setAmountText(e.target.value.replace(/[^0-9]/g, '').slice(0, 12))}
                 placeholder="0"
-                inputMode="none"
+                inputMode="numeric"
                 size={1}
                 aria-label={t('form.amount')}
                 className="figures"
@@ -294,25 +296,6 @@ export function RecurringRuleForm({
           {repeat !== 'none' && (
             <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--text-muted)', textAlign: 'center' }}>{t('recurring.setInMore')}</p>
           )}
-        </div>
-
-        {/* The keypad, as in the expense sheet. */}
-        <div role="group" aria-label={t('form.keypad')} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 20 }}>
-          {['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', '⌫'].map((key) => (
-            <button
-              key={key}
-              type="button"
-              aria-label={key === '⌫' ? t('form.deleteDigit') : undefined}
-              onClick={() => setAmountText((v) => {
-                if (key === '⌫') return v.slice(0, -1);
-                const next = (v + key).replace(/^0+/, '');
-                return next.length > 10 ? v : next;
-              })}
-              style={{ height: 56, border: 'none', borderRadius: 16, cursor: 'pointer', background: 'var(--surface-sunken)', color: 'var(--text)', fontSize: 22, fontWeight: 500 }}
-            >
-              {key}
-            </button>
-          ))}
         </div>
 
         <div style={{ marginTop: 12 }}>

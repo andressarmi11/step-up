@@ -39,18 +39,18 @@ export function reasonText(t: T, r: Reason): string {
   }
 }
 
-/** "1 sep 2026" / "Sep 1, 2026". */
+/** "1 Sep 2026" / "Sep 1, 2026". Months always capitalised (Índigo §0). */
 export function fullDate(iso: string, language: 'es' | 'en'): string {
   const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
   const mon = monthName(m).slice(0, 3);
-  return language === 'en' ? `${mon} ${d}, ${y}` : `${d} ${mon.toLowerCase()} ${y}`;
+  return language === 'en' ? `${mon} ${d}, ${y}` : `${d} ${mon} ${y}`;
 }
 
-/** "nov 2026" / "Nov 2026". */
-export function monthYear(iso: string, language: 'es' | 'en'): string {
+/** "Nov 2026". */
+export function monthYear(iso: string): string {
   const [y, m] = iso.split('-').map(Number) as [number, number];
   const mon = monthName(m).slice(0, 3);
-  return `${language === 'en' ? mon : mon.toLowerCase()} ${y}`;
+  return `${mon} ${y}`;
 }
 
 /** "3 meses", "1 semana". */

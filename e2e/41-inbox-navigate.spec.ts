@@ -33,7 +33,9 @@ test('phone: › and a swipe move without deciding, and typed values survive', a
   const page = await context.newPage();
   await signIn(page);
 
-  await page.getByRole('button', { name: 'Abrir movimientos por revisar: 3' }).click();
+  // Inicio's strip opens Por revisar; tapping a row opens the one-by-one sheet there.
+  await page.getByTestId('arrived-strip').filter({ hasText: '3 movimientos llegaron solos' }).click();
+  await page.getByTestId('review-row').first().getByRole('button').first().click();
   const sheet = page.getByRole('dialog', { name: 'Por revisar' });
   const concept = sheet.getByLabel('Concepto');
   await expect(sheet).toContainText('1 de 3');

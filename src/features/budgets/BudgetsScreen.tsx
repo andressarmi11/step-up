@@ -271,7 +271,7 @@ function RemoveBudgetSheet({ category, month, onConfirm, onCancel }: { category:
     <div
       ref={dialogRef}
       role="dialog"
-      aria-label={fill(t('budgets.removeQuestion'), { name: category.name, month, monthLower: month.toLowerCase() })}
+      aria-label={fill(t('budgets.removeQuestion'), { name: category.name, month, monthLower: month })}
       onClick={onCancel}
       style={{
         position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)',
@@ -289,7 +289,7 @@ function RemoveBudgetSheet({ category, month, onConfirm, onCancel }: { category:
       >
         <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 16px' }} />
         <h2 style={{ margin: '0 0 6px', fontSize: 'var(--text-lg)', fontWeight: 700 }}>
-          {fill(t('budgets.removeQuestion'), { name: category.name, month, monthLower: month.toLowerCase() })}
+          {fill(t('budgets.removeQuestion'), { name: category.name, month, monthLower: month })}
         </h2>
         <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: 'var(--text-base)', lineHeight: 'var(--lh-normal)' }}>
           {t('budgets.removeBody')}

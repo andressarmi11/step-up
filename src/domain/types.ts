@@ -90,6 +90,23 @@ export interface Settings {
    */
   payInfo?: PayInfo | null;
   /**
+   * What they already had saved before using Ahorro in the app (Índigo §2,
+   * migration 0031). Mis ahorros = this + what they set aside − what they
+   * took out. Missing = 0.
+   */
+  savingsOpening?: number;
+  /**
+   * The day `savingsOpening` was entered (migration 0034): it counts in
+   * Mis ahorros from that month on, never in the months before. Missing
+   * (set before 1.0.0): from the first movement on.
+   */
+  savingsOpeningSince?: ISODate;
+  /**
+   * Por revisar (Índigo §2.1): merchants the user discarded, normalized.
+   * What arrives from them later is discarded without asking.
+   */
+  ignoredMerchants?: string[];
+  /**
    * When this was last saved. Sync needs this: without it, pulling from
    * the cloud blindly overwrote local data and wiped out onboarding just
    * completed on every login.
@@ -155,8 +172,33 @@ export type SharedTxKind = 'share' | 'lent' | 'reimbursement';
  * Money lent in a shared account and money paid back aren't expenses or
  * income: they only move what's left this month (COMPARTIDAS.md).
  */
-export function countsInAnalytics(t: Pick<Transaction, 'sharedKind'>): boolean {
-  return t.sharedKind !== 'lent' && t.sharedKind !== 'reimbursement';
+export function countsInAnalytics(t: Pick<Transaction, 'id' | 'sharedKind' | 'savingsOut'>): boolean {
+  return t.sharedKind !== 'lent' && t.sharedKind !== 'reimbursement' && !t.savingsOut && carriedFrom(t) === null;
+}
+
+/**
+ * "Saldo a favor" (Índigo §2): what was left in a closed pay period, passed
+ * on as income to the next one. Its id is `carry:<period key>`, the period
+ * it came from: one per period on every device, and once deleted its
+ * tombstone keeps it from coming back. That period's remainder drops by the
+ * same amount, so the money moves instead of counting twice. Not real
+ * income: Análisis leaves it out.
+ */
+export const CARRY_PREFIX = 'carry:';
+export function carriedFrom(t: Pick<Transaction, 'id'>): PeriodKey | null {
+  return t.id.startsWith(CARRY_PREFIX) ? t.id.slice(CARRY_PREFIX.length) : null;
+}
+
+/** The fixed Ahorro category (Índigo §3): always there, never edited. */
+export const SAVINGS_CATEGORY_ID = 'cat-ahorro';
+
+/**
+ * Whether a transaction moves the money of its pay period ("Te queda").
+ * Taking money out of savings ("Sacar", Root 2026-10-15) only lowers Mis
+ * ahorros: it never comes back to what's left this month.
+ */
+export function affectsBalance(t: Pick<Transaction, 'savingsOut'>): boolean {
+  return !t.savingsOut;
 }
 
 export interface Transaction extends ForeignAmount {
@@ -227,6 +269,13 @@ export interface Transaction extends ForeignAmount {
   sharedGroupId?: Id;
   sharedExpenseId?: Id;
   sharedSettlementId?: Id;
+
+  /**
+   * "Sacar" from savings (Índigo §3, migration 0031): an Ahorro row that only
+   * lowers Mis ahorros. It never touches "Te queda", Análisis or budgets.
+   * Putting money aside ("Apartar") is a plain expense in Ahorro.
+   */
+  savingsOut?: boolean;
 
   createdAt: string;
   updatedAt: string;

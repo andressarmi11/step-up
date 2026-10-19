@@ -3,13 +3,15 @@
  * panel): its header and hero, the expenses (a list on the phone, a table on
  * desktop), the balances with "Saldar", and the members.
  */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { formatMoney } from '@/domain/money/format';
-import { sharedMoney } from '@/domain/shared/money';
-import { canLeave, myBalances, timeline } from '@/domain/shared/balance';
-import type { SharedExpense, SharedGroup } from '@/domain/shared/types';
-import { deleteExpense, leaveGroup, stopRecurring } from '@/data/supabase/shared';
+import { scaleOf, sharedMoney } from '@/domain/shared/money';
+import { canLeave, fundBalances, myBalances, timeline } from '@/domain/shared/balance';
+import { canLeaveSimplified, missingRates, oneCurrency, simplifiedTransfers } from '@/domain/shared/simplify';
+import { groupCurrencies } from '@/domain/shared/balance';
+import { kindSign, type SharedExpense, type SharedGroup } from '@/domain/shared/types';
+import { deleteExpense, leaveGroup, setSettleCurrency, setSimplifyDebts, stopRecurring } from '@/data/supabase/shared';
 import { db } from '@/data/db';
 import { memberName } from '@/data/sync/shared';
 import { useT } from '@/i18n/language';
@@ -19,7 +21,7 @@ import {
   Avatar, card, categoryLook, memberColor, SETTLE_ICON, SvgIcon, TextButton, Tile, TYPE_LOOK,
 } from './ui';
 import { groupSub, NetParts, netLook } from './SharedList';
-import { inviteLink, useSharedAction } from './useShared';
+import { inviteLink, useSharedAction, useSharedNav } from './useShared';
 import { MyPayInfo, PayInfoLine } from './PayInfo';
 
 type T = ReturnType<typeof useT>;
@@ -59,6 +61,27 @@ export function Hero({ group, size = 'phone' }: { group: SharedGroup; size?: 'ph
       <div className="figures" style={{ fontSize: big, fontWeight: 700, letterSpacing: '-0.035em', color: b.color, marginTop: desk ? 0 : 4 }}>
         {settled ? '✓' : <NetParts parts={b.parts} />}
       </div>
+      <FundLine group={group} />
+    </div>
+  );
+}
+
+/** "Fondo de la cuenta: $500.000 · $300.000 ahorrado": what the account itself paid and received (migration 0035). */
+function FundLine({ group }: { group: SharedGroup }) {
+  const t = useT();
+  const funds = fundBalances(group);
+  if (funds.length === 0) return null;
+  return (
+    <div data-testid="shared-fund" className="figures" style={{ marginTop: 8, fontSize: 13, color: 'var(--text-muted)' }}>
+      {t('shared.fund')}:{' '}
+      {funds.map((f, i) => (
+        <span key={f.currency}>
+          {i > 0 && ' · '}
+          <b style={{ color: f.amount < 0 ? 'var(--danger-text)' : 'var(--text)' }}>{sharedMoney(f.amount, f.currency)}</b>
+          {f.currency !== group.currency && ` ${f.currency}`}
+          {f.saved !== 0 && ` (${fill(t('shared.fundSaved'), { amount: sharedMoney(f.saved, f.currency) })})`}
+        </span>
+      ))}
     </div>
   );
 }
@@ -68,7 +91,21 @@ function modeWord(e: SharedExpense, t: T): string {
 }
 
 function effectOf(group: SharedGroup, e: SharedExpense, t: T): { text: string; color: string } {
+  // The account's own fund: nobody's share (migration 0035).
+  if (e.paidBy === null) return { text: t('shared.fundOnly'), color: 'var(--text-faint)' };
   const mine = e.splits.find((s) => s.memberId === group.meId)?.amount ?? 0;
+  if (kindSign(e.kind) < 0) {
+    // An income: whoever received it owes the others their part.
+    if (e.paidBy === group.meId) {
+      const owe = e.amount - mine;
+      return owe
+        ? { text: fill(t('shared.youOweOthers'), { amount: sharedMoney(owe, e.currency) }), color: 'var(--danger-text)' }
+        : { text: t('shared.justYou'), color: 'var(--positive-text)' };
+    }
+    return mine
+      ? { text: fill(t('shared.yourPart'), { amount: sharedMoney(mine, e.currency) }), color: 'var(--positive-text)' }
+      : { text: t('shared.notInvolved'), color: 'var(--text-faint)' };
+  }
   if (e.paidBy === group.meId) {
     const lent = e.amount - mine;
     return { text: lent ? fill(t('shared.youLent'), { amount: sharedMoney(lent, e.currency) }) : t('shared.justYou'), color: 'var(--positive-text)' };
@@ -76,6 +113,17 @@ function effectOf(group: SharedGroup, e: SharedExpense, t: T): { text: string; c
   return mine
     ? { text: fill(t('shared.yourShare'), { amount: sharedMoney(mine, e.currency) }), color: 'var(--danger-text)' }
     : { text: t('shared.notInvolved'), color: 'var(--text-faint)' };
+}
+
+/** "Pagó Sofía", "Recibió Sofía", "De la cuenta". */
+export function payerText(group: SharedGroup, e: SharedExpense, t: T): string {
+  if (e.paidBy === null) return t('shared.fromAccount');
+  return fill(t(kindSign(e.kind) < 0 ? 'shared.receivedBy' : 'shared.paidBy'), { name: nameIn(group, e.paidBy, t) });
+}
+
+/** The amount, with a + when it came in (an income, savings taken out). */
+function signedMoney(e: SharedExpense): string {
+  return `${kindSign(e.kind) < 0 ? '+ ' : ''}${sharedMoney(e.amount, e.currency)}`;
 }
 
 /** "$20 USD": the symbol alone doesn't tell dollars from pesos. */
@@ -96,7 +144,8 @@ function extras(group: SharedGroup, e: SharedExpense, t: T): string {
 function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense; desk: boolean }) {
   const t = useT();
   const { busy, run } = useSharedAction();
-  const label = e.splitMode === 'equal' ? t('shared.splitEqual') : e.splitMode === 'pct' ? t('shared.splitPct') : t('shared.splitExact');
+  const nav = useSharedNav();
+  const label = e.paidBy === null ? t('shared.splitFund') : e.splitMode === 'equal' ? t('shared.splitEqual') : e.splitMode === 'pct' ? t('shared.splitPct') : t('shared.splitExact');
   const rule = e.recurringId ? group.recurring.find((r) => r.id === e.recurringId) : undefined;
   // Someone in it left (after settling up): it stays as the account's history.
   const kept = [e.paidBy, ...e.splits.map((s) => s.memberId)]
@@ -138,6 +187,8 @@ function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense;
       )}
       <div style={desk ? { marginLeft: 'auto', display: 'flex', gap: 14 } : { marginTop: 4, display: 'flex', gap: 14 }}>
         {rule && <TextButton onClick={() => { if (!busy) stop(); }}>{t('shared.stopRepeat')}</TextButton>}
+        {/* Only whoever wrote it down edits it (migration 0032). */}
+        {e.mine && !kept && <TextButton onClick={() => nav.go(`/compartidas/${group.id}/gasto/${e.id}`)}>{t('shared.editExpense')}</TextButton>}
         {kept
           ? <span data-testid="shared-expense-kept" style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('shared.expenseKept')}</span>
           : <TextButton tone="danger" onClick={() => { if (!busy) remove(); }}>{t('shared.deleteExpense')}</TextButton>}
@@ -213,7 +264,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
         const eff = effectOf(group, e, t);
         const isOpen = open === e.id;
         const toggle = () => setOpen(isOpen ? null : e.id);
-        const payer = fill(t('shared.paidBy'), { name: nameIn(group, e.paidBy, t) });
+        const payer = payerText(group, e, t);
         return (
           <div key={e.id} style={{ borderTop: divider }}>
             {desk ? (
@@ -230,7 +281,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
                   <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{payer} · {modeWord(e, t)}{extras(group, e, t)}</span>
                 </span>
                 <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{dateLabel(e.date, t)}</span>
-                <span className="figures" style={{ textAlign: 'right', fontSize: 15, fontWeight: 700 }}>{sharedMoney(e.amount, e.currency)}</span>
+                <span className="figures" style={{ textAlign: 'right', fontSize: 15, fontWeight: 700 }}>{signedMoney(e)}</span>
                 <span className="figures" style={{ textAlign: 'right', fontSize: 13, fontWeight: 600, color: eff.color }}>{eff.text}</span>
               </button>
             ) : (
@@ -246,7 +297,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
                   <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>{payer} · {dateLabel(e.date, t)}{extras(group, e, t)}</span>
                 </span>
                 <span style={{ textAlign: 'right', flex: 'none' }}>
-                  <span className="figures" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{sharedMoney(e.amount, e.currency)}</span>
+                  <span className="figures" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{signedMoney(e)}</span>
                   <span className="figures" style={{ display: 'block', fontSize: 12, fontWeight: 600, color: eff.color }}>{eff.text}</span>
                 </span>
               </button>
@@ -267,25 +318,45 @@ export function Balances({ group, onSettle, size = 'phone' }: {
 }) {
   const t = useT();
   const desk = size === 'desktop';
+  const simplified = group.simplifyDebts === true;
   // A row per person and currency: each currency is settled on its own.
-  const rows = myBalances(group);
+  // Simplified, the fewest payments for the whole account (simplify.ts):
+  // mine with "Saldar", the others' too, so everyone sees the same plan.
+  const rows: Array<{ memberId: string; currency: string; amount: number; between?: [string, string] }> = simplified
+    ? simplifiedTransfers(group).map((x) => (
+      x.to === group.meId ? { memberId: x.from, currency: x.currency, amount: x.amount }
+        : x.from === group.meId ? { memberId: x.to, currency: x.currency, amount: -x.amount }
+          : { memberId: x.from, currency: x.currency, amount: x.amount, between: [x.from, x.to] }))
+    : myBalances(group);
+  // A currency that reached the account after "Todo en una moneda" was
+  // turned on gets its rate (today's) the first time someone looks.
+  const one = oneCurrency(group);
+  const missing = missingRates(group).join(',');
+  const asked = useRef('');
+  useEffect(() => {
+    if (!one || !missing || asked.current === missing) return;
+    asked.current = missing;
+    void setSettleCurrency(group.id, one).catch(() => {});
+  }, [group.id, one, missing]);
   const many = new Set(rows.map((b) => b.currency)).size > 1;
   const list = rows.map((b, i) => {
     const code = many || b.currency !== group.currency ? ` ${b.currency}` : '';
     const amount = sharedMoney(Math.abs(b.amount), b.currency) + code;
-    const text = b.amount > 0 ? fill(t('shared.owesYou'), { amount })
-      : b.amount < 0 ? fill(t('shared.youOwe'), { amount })
-      : t('shared.settledUp');
-    const color = b.amount > 0 ? 'var(--positive-text)' : b.amount < 0 ? 'var(--danger-text)' : 'var(--text-faint)';
-    const name = memberName(group, b.memberId);
+    const pair = b.between ? { from: memberName(group, b.between[0]), to: memberName(group, b.between[1]) } : null;
+    const text = pair ? fill(t('shared.othersPay'), { ...pair, amount })
+      : b.amount > 0 ? fill(t('shared.owesYou'), { amount })
+        : b.amount < 0 ? fill(t('shared.youOwe'), { amount })
+          : t('shared.settledUp');
+    const color = pair ? 'var(--text-muted)' : b.amount > 0 ? 'var(--positive-text)' : b.amount < 0 ? 'var(--danger-text)' : 'var(--text-faint)';
+    const name = pair ? `${pair.from} → ${pair.to}` : memberName(group, b.memberId);
     return (
-      <div key={`${b.memberId}:${b.currency}`} data-testid="shared-balance-row" style={{ display: 'flex', alignItems: 'center', gap: desk ? 10 : 12, padding: desk ? '8px 0' : '12px 14px', borderTop: !desk && i ? '1px solid var(--line)' : 'none' }}>
-        <Avatar name={name} color={memberColor(group, b.memberId)} size={desk ? 32 : 36} />
+      <div key={`${b.between?.join('>') ?? b.memberId}:${b.currency}`} data-testid="shared-balance-row" style={{ display: 'flex', alignItems: 'center', gap: desk ? 10 : 12, padding: desk ? '8px 0' : '12px 14px', borderTop: !desk && i ? '1px solid var(--line)' : 'none' }}>
+        <Avatar name={memberName(group, b.memberId)} color={memberColor(group, b.memberId)} size={desk ? 32 : 36} />
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: desk ? 14 : 15, fontWeight: 600 }}>{name}</span>
           <span className="figures" style={{ display: 'block', fontSize: 13, fontWeight: 600, color }}>{text}</span>
         </span>
-        {b.amount !== 0 && (
+        {!pair && b.amount !== 0 && (
           <button
             type="button"
             onClick={() => onSettle(b.memberId, b.currency)}
@@ -298,22 +369,125 @@ export function Balances({ group, onSettle, size = 'phone' }: {
       </div>
     );
   });
+  const empty = simplified && rows.length === 0
+    ? <div style={{ padding: desk ? '8px 0' : '14px', fontSize: 14, color: 'var(--text-faint)' }}>{t('shared.allSettled')}</div>
+    : null;
   const note = <p style={{ margin: desk ? '8px 0 0' : '10px 4px 0', fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.45 }}>{t('shared.paymentsNote')}</p>;
   if (desk) {
     return (
       <div style={{ ...card, overflow: 'visible', padding: 18 }}>
         <Hero group={group} size="desktop" />
         <div style={{ height: 1, background: 'var(--line)', margin: '14px 0 4px' }} />
+        <SimplifySwitch group={group} desk />
         {list}
+        {empty}
         {note}
       </div>
     );
   }
   return (
     <>
-      <div style={{ ...card, marginTop: 14 }}>{list}</div>
+      <div style={{ ...card, marginTop: 14, padding: '12px 14px' }}><SimplifySwitch group={group} /></div>
+      <div style={{ ...card, marginTop: 10 }}>{list}{empty}</div>
       {note}
     </>
+  );
+}
+
+/** "Simplificar deudas": one switch for the whole account, the same for everyone in it (migration 0032). */
+function SimplifySwitch({ group, desk = false }: { group: SharedGroup; desk?: boolean }) {
+  const t = useT();
+  const { busy, run } = useSharedAction();
+  const on = group.simplifyDebts === true;
+  const toggle = () => {
+    if (busy) return;
+    void run(() => setSimplifyDebts(group.id, !on)).then((r) => {
+      if (r !== null) showToast(t(on ? 'shared.simplifiedOff' : 'shared.simplifiedOn'));
+    });
+  };
+  return (
+    <div style={{ padding: desk ? '6px 0 8px' : 0 }}>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        disabled={busy}
+        onClick={toggle}
+        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 32, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: desk ? 14 : 15, fontWeight: 600, fontFamily: 'inherit', textAlign: 'left' }}
+      >
+        <span style={{ flex: 1 }}>{t('shared.simplify')}</span>
+        <span aria-hidden style={{ width: 42, height: 26, borderRadius: 13, background: on ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
+          <span style={{ position: 'absolute', top: 3, left: on ? 19 : 3, width: 20, height: 20, borderRadius: 10, background: 'var(--knob)', transition: 'left var(--dur-fast)' }} />
+        </span>
+      </button>
+      <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+        {t(on ? 'shared.simplifyOnHint' : 'shared.simplifyOffHint')}
+      </p>
+      {on && <OneCurrencySwitch group={group} desk={desk} />}
+    </div>
+  );
+}
+
+/**
+ * "Todo en una moneda" (migration 0033), under Simplificar deudas: what
+ * everyone owes in other currencies is converted at today's rate, fixed
+ * from then on, and the fewest payments are worked out in that currency.
+ */
+function OneCurrencySwitch({ group, desk }: { group: SharedGroup; desk: boolean }) {
+  const t = useT();
+  const { busy, run } = useSharedAction();
+  const one = oneCurrency(group);
+  const on = one !== null;
+  const choices = groupCurrencies(group);
+  const pick = (currency: string | null) => {
+    if (busy) return;
+    void run(() => setSettleCurrency(group.id, currency)).then((r) => {
+      if (r !== null) showToast(currency ? fill(t('shared.oneCurrencyOn'), { currency }) : t('shared.oneCurrencyOff'));
+    });
+  };
+  const rates = on
+    ? choices.filter((c) => c !== one && group.settleRates?.[c])
+      .map((c) => `1 ${c} = ${sharedMoney(Math.round(group.settleRates![c]! * scaleOf(one)), one)} ${one}`)
+    : [];
+  return (
+    <div data-testid="shared-one-currency" style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--line)' }}>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        disabled={busy}
+        onClick={() => pick(on ? null : group.currency)}
+        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 32, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: desk ? 14 : 15, fontWeight: 600, fontFamily: 'inherit', textAlign: 'left' }}
+      >
+        <span style={{ flex: 1 }}>{t('shared.oneCurrency')}</span>
+        <span aria-hidden style={{ width: 42, height: 26, borderRadius: 13, background: on ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
+          <span style={{ position: 'absolute', top: 3, left: on ? 19 : 3, width: 20, height: 20, borderRadius: 10, background: 'var(--knob)', transition: 'left var(--dur-fast)' }} />
+        </span>
+      </button>
+      {on && choices.length > 1 && (
+        <div role="group" aria-label={t('shared.oneCurrencyPick')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+          {choices.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={c === one}
+              disabled={busy}
+              onClick={() => { if (c !== one) pick(c); }}
+              style={{ minHeight: 32, padding: '0 14px', borderRadius: 16, border: `1px solid ${c === one ? 'var(--q10)' : 'var(--line-strong)'}`, background: c === one ? 'color-mix(in srgb, var(--q10) 16%, transparent)' : 'none', color: 'var(--text)', fontWeight: 600, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
+      <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+        {on
+          ? [fill(t('shared.oneCurrencyOnHint'), { currency: one! }), rates.length
+            ? fill(t('shared.oneCurrencyRates'), { rates: rates.join(' · '), date: group.settleSince ? dateLabel(group.settleSince, t) : '' })
+            : ''].filter(Boolean).join(' ')
+          : t('shared.oneCurrencyOffHint')}
+      </p>
+    </div>
   );
 }
 
@@ -330,7 +504,8 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
   const desk = size === 'desktop';
   const { busy, run } = useSharedAction();
   const leave = () => {
-    if (!canLeave(group)) {
+    // Simplified, my net at zero is enough (migration 0032); else every pair at zero.
+    if (!(group.simplifyDebts ? canLeaveSimplified(group) : canLeave(group))) {
       showToast(t('shared.settleFirst'));
       return;
     }

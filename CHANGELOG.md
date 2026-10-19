@@ -8,6 +8,133 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-10-19
+
+Step up starts its numbering again here (Root, 2026-10-19): this is the
+first release of the Índigo design, and versions go up from 1.0.0 with the
+usual rules. Everything up to 1.28.0 below is the history before the
+restart. It gathers 1.0.0-beta.1 to 1.0.0-beta.8 below: the new phone
+design and Ahorro as its own kind of movement (Ahorrar and Sacar, Mis
+ahorros, Saldo a favor; migration 0031, applied).
+
+### Added
+- Compartidas: whoever created an expense can edit it (concept, category, amount, who paid, the split, the date and the currency), as long as nobody in it has left the account.
+- Compartidas: "Simplificar deudas", a switch per account in Saldos. On, the account suggests the fewest payments that settle everyone (like Splitwise), per currency, and you settle yours from there; off, it goes back to pair by pair. Needs migration 0032.
+- Compartidas: "Todo en una moneda", under Simplificar deudas. Whatever you owe each other in other currencies is converted at that day's rate, which then stays fixed, and the fewest payments are worked out in that currency: if Santi owes you dollars and you owe Emmanuel pesos, Santi pays Emmanuel your part and passes you the rest. The Saldos total becomes one number. Needs migration 0033 (applied).
+- Inicio: Mis ahorros follows the month you are looking at. Each month shows what was saved up to its end, the current and coming ones with what is planned in them, like "Falta recibir" and "Falta pagar" do ("+ $5.000.000 planeado este mes"). Before your first saving it says "Aún no tienes ahorros". What you already had saved ("¿Ya tenías algo ahorrado?") now keeps the day you entered it and counts from that month on, never in the months before (migration 0034, applied). For saving every month, Nuevo ahorro has "Se repite cada mes".
+- Compartidas: adding or editing a shared movement opens the same sheet as the +, with Gasto, Ingreso and Ahorro (Ahorrar and Sacar), the bell, the mic, the date and "Se repite cada mes". The only extras are who paid it (or received it) and how it's split. From the + itself, "Dividir con amigos" picks the account inside the sheet and keeps what you typed. Payment method and cuotas are not offered in a shared movement.
+- Compartidas: "Cuenta compartida" as who paid or received a movement. It comes from or goes to the account's own fund: it touches nobody's personal finances and creates no debts, and the fund's balance shows at the top of the account. A shared income received by someone means they owe the others their parts, and each member gets their part as income; a shared saving goes to each member's Mis ahorros. Needs migration 0035 (applied).
+- Nuevo movimiento: the mic dictates right there. What you say shows under the title and fills the amount, the name and the rest of the sheet, without opening another screen.
+
+### Changed
+- Nuevo movimiento, Compartidas, editing a movement and repeated movements: the phone's own keyboard instead of the built-in number pad. The amount opens the number keyboard (with a comma when the currency has cents) and the name opens the letters one; Guardar stays right above the keyboard. Every number field in the app (days, cuotas) asks for the number keyboard.
+- Compartidas: who paid and how it's split are folded into one line, "Pagaste tú · Partes iguales ▾", like the currency and date line. Tap it to change them; if a split doesn't add up, the line says so.
+- Ahorro: the button that puts money in your savings says "Ahorrar" ("Ahorrar $ 100.000") instead of "Apartar".
+- Nuevo movimiento: the bell only turns the reminder on or off. On, it follows the general rule in Ajustes > Recordatorios; off, this movement has no reminder.
+- Step up AI's bubble sticks to the closest side when you let it go, and never goes lower than the bottom bar.
+- Movimientos > Lista opens on Pendientes on the phone; Todos and Pagados are one tap away. When nothing is pending, "Ver todos" shows the rest.
+- English: "Transaction type" instead of "Movement type" in the new-transaction sheet.
+
+### Fixed
+- Bank SMS: the iOS automation runs on every message from the bank, so codes, notices and ads reached Por revisar with a notification. Now only a movement goes on (an amount after "$" and a verb like compraste, pagaste or recibiste); the rest is dropped without a trace. Needs the ingest function redeployed.
+
+### Docs
+- docs/FINANCIAL_LOGIC.md explains Mis ahorros (Ahorrar / Sacar) and Saldo a favor.
+- docs/rediseno/REFACTOR-INDIGO.md: checklist done, with what changed from the spec and why.
+
+## [1.0.0-beta.8] — 2026-10-15
+
+Índigo phase 7: Ajustes.
+
+### Added
+- Ajustes > Notificaciones has "Enviar notificación de prueba" once notifications are allowed on this device, so you can check they arrive.
+
+### Changed
+- Reminders: the time is no longer moved with − and +. Tapping it opens a small panel under the row where you type it ("8", "8:30" or "830") and pick a. m. or p. m.; something that isn't a time is not saved and the panel says so.
+- Cómo te pagan: the pay days are typed (1 to 31) instead of stepped. If a day lands too close to the other pay day, it moves to the nearest valid day and a message says where it went.
+
+## [1.0.0-beta.7] — 2026-10-15
+
+Índigo phase 6: Step up AI as a bubble.
+
+### Added
+- On the phone, a see-through ✦ bubble floats over Análisis, starting just above the +. Drag it anywhere with a finger or the mouse and it stays there on this device; a short tap opens Step up AI. It hides while a sheet or another screen is open, and it doesn't appear on other tabs.
+- In that chat, "Crear este plan" creates the plan and its budgets right there, and the chat answers with a "Plan creado" card that has "Ver presupuestos". "‹ Análisis" closes the chat.
+
+### Changed
+- On the phone, the "Ayúdame a ahorrar" entry card is gone when you have no plan: the bubble is the way in. The plan screen still opens from an active plan's card and from Presupuestos, to adjust a plan by hand, and the card comes back if Step up AI is turned off. Desktop is unchanged. There is still no AI model: the answers are rules run on the device.
+
+## [1.0.0-beta.6] — 2026-10-15
+
+Índigo phase 5: Análisis on the phone.
+
+### Added
+- Drawn charts with a pencil: Ingresos vs. gastos (shown by default) plus Tendencia del gasto, Gasto por día and Ahorro acumulado (hidden until added from the Galería). Each one shows the value on each bar or at the end of the line, the average of each series and the highest, and a reading line like "Gastos en Septiembre: 7,5M, 3 % más que en Agosto". Tapping or hovering a column or point spells it out below, including "Sobra" when both income and expenses are shown.
+- Editing a chart (the pencil) opens a sheet with a live preview: Barras | Línea | Combinado, Qué mostrar (Ingresos, Gastos, Ahorro, Balance; at least one), Agrupar por Día | Semana | Mes, and Periodo (14 days, 8 weeks, 6 or 12 months). The charts that come with the app can be restored to the original; your own can be deleted.
+- "+ Crear gráfico propio": three steps (Datos, Cómo, Nombre) under a fixed preview. The new chart goes in second place.
+- Organizar gráficos has Lista, Compacta and Galería views. In Lista and Compacta you drag by the handle or use ↑ ↓, and the eye shows or hides a chart. In Galería you tap a thumbnail to add or remove it.
+
+### Changed
+- Ahorro counts apart in Análisis, never as Gastos. The balance still subtracts what you set aside, and the card says "Ahorro $ X aparte, no cuenta como gasto."
+- The phone's balance card is left-aligned: "Balance de {Mes}" with its days, the balance at 26px, and an Ingresos bar and a Gastos bar.
+- The default order is Presupuestos, Gastos por categoría, Ingresos vs. gastos, Fijos vs. variables, Por método de pago. A saved order keeps its arrangement, and new charts are added at the end.
+- "Organizar gráficos" now sits under the period selector, on the right. Its count only includes charts you hid yourself.
+
+## [1.0.0-beta.5] — 2026-10-15
+
+Índigo phase 4: shared accounts on the phone.
+
+### Changed
+- The phone's shared expense form is "Agregar movimiento" and looks like a normal movement: categories in one line with three and "Ver más", the currency behind a discreet "COP ▾", and a "Se repite" switch (monthly, with the other frequencies under it). ¿Quién pagó? and ¿Cómo se divide? stay as they were.
+- The phone's new-account types sit in one chip line. Desktop dialogs are unchanged.
+
+## [1.0.0-beta.4] — 2026-10-15
+
+Índigo phase 3: Inicio.
+
+### Added
+- Inicio's header has a Cuentas compartidas button beside the month, with an amber dot while you owe something; the card at the end of Inicio is gone.
+- "N movimientos llegaron solos · Revisar ›" under the hero opens Por revisar, a full screen with Pendientes | Anotados: change the category on the row, Descartar or Anotar right there ("Sin categoría" goes to Compras); one missing its amount says "Completar" and opens the one-by-one sheet, as does tapping the row. "Todo al día" when nothing is left.
+- Mis ahorros and Saldo a favor cards. Mis ahorros shows the total and this month's change, and opens Nuevo movimiento on Ahorro. Saldo a favor is always there; it reads $ 0 when nothing passed or it was deleted.
+- An Ahorro row in "Falta este mes" says "Se suma a tu ahorro".
+
+### Changed
+- Chip rows: a chosen chip past the cut takes the last visible slot instead of adding one more.
+
+## [1.0.0-beta.3] — 2026-10-15
+
+Índigo: new data for Inicio (Saldo a favor, Por revisar) and phase 3.
+
+### Added
+- Saldo a favor: when a pay period closes with money left, that money passes to the running one as income ("Saldo a favor · De la Quincena del 25", or "De Septiembre" when paid monthly). The closed period drops by the same amount, so the month counts it once. Only when something is left; no debt is carried. It can be edited or deleted like any income and, once deleted, doesn't come back. Análisis leaves it out.
+- Por revisar remembers the merchants you discard and discards what comes from them later without asking; "Deshacer" forgets it again. Migration 0031 (`ignored_merchants`).
+
+## [1.0.0-beta.2] — 2026-10-15
+
+Índigo phase 2: the + and "Nuevo movimiento".
+
+### Added
+- On the phone the + opens "Nuevo movimiento" straight away: Gasto | Ingreso | Ahorro, the amount large, categories on one line, and "COP · Hoy · Débito ▾" for currency, date, method, installments and "Dividir con amigos". The bell sets a reminder and the mic opens "Contarle a la app", whose "Ajustar" fills this sheet.
+- "Se repite cada mes" in the same sheet, with the day typed in, saves a recurring rule.
+- Ahorro, a fixed category that can't be edited or archived. "Apartar" leaves the month's money as an outflow and adds to Mis ahorros; "Sacar" only lowers Mis ahorros (it never comes back to "Te queda") and can't take out more than there is. "Tu ahorro" shows the before and after, and "¿Ya tenías algo ahorrado?" sets the starting amount (40 M + 3 M set aside = 43 M). Migration 0031 (`savings_out`, `savings_opening`).
+
+### Changed
+- "Sacar" rows stay out of every sum (balance, Te queda, Análisis); showing Ahorro apart from Gastos in Análisis comes in phase 5.
+- The tablet rail and the desktop "Nuevo movimiento" keep the menu for now; links (`?nuevo=1`, Atajos) keep opening the full form.
+
+## [1.0.0-beta.1] — 2026-10-15
+
+Índigo redesign (docs/rediseno/REFACTOR-INDIGO.md), phase 1: visual base. Lives on the integration branch until 1.0.0.
+
+### Changed
+- Light theme takes the Índigo tokens (paper, sunken, lines, text, amber, green, red); dark already matched. New `--text-2`. Readable text keeps its AA `-text` colors, and `--text-faint` stays at 4.5:1: the spec's `#99A0B3` goes to `--text-dim` (chevrons, decoration).
+- Months always start with a capital, mid-sentence too ("Solo para Octubre", "1 Sep 2026").
+- Currency chips on the phone: one line that scrolls, centred when it fits; "Ver más" only goes away when tapped and the rest appears on the same line. Picking one no longer folds the line back.
+- WhatsApp button colors come from tokens; a unit test now fails on any hex literal in a component.
+
+### Added
+- `ChipRow`, the shared one-line chip row (categories, currencies, account types).
+
 ## [1.28.0] — 2026-10-14
 
 ### Added
