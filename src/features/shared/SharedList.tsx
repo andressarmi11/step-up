@@ -4,7 +4,7 @@
  * the "Nueva cuenta compartida" CTA (drawn by the screen).
  */
 import { formatMoney } from '@/domain/money/format';
-import { groupNets } from '@/domain/shared/balance';
+import { myNets } from '@/domain/shared/simplify';
 import { sharedMoney } from '@/domain/shared/money';
 import type { SharedGroup, SharedInvite } from '@/domain/shared/types';
 import { answerInvite } from '@/data/supabase/shared';
@@ -29,7 +29,8 @@ export function balanceLook(n: number, t: ReturnType<typeof useT>): { text: stri
 export function netLook(group: SharedGroup, t: ReturnType<typeof useT>): {
   text: string; color: string; parts: Array<{ key: string; text: string; color: string }>;
 } {
-  const nets = groupNets(group);
+  // "Todo en una moneda": a single total (simplify.ts); else per currency.
+  const nets = myNets(group);
   const many = nets.length > 1 || nets.some((n) => n.currency !== group.currency);
   const signs = new Set(nets.map((n) => Math.sign(n.amount)));
   const head = signs.size > 1

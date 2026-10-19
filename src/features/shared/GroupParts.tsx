@@ -3,14 +3,15 @@
  * panel): its header and hero, the expenses (a list on the phone, a table on
  * desktop), the balances with "Saldar", and the members.
  */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { formatMoney } from '@/domain/money/format';
-import { sharedMoney } from '@/domain/shared/money';
+import { scaleOf, sharedMoney } from '@/domain/shared/money';
 import { canLeave, myBalances, timeline } from '@/domain/shared/balance';
-import { canLeaveSimplified, simplifiedTransfers } from '@/domain/shared/simplify';
+import { canLeaveSimplified, missingRates, oneCurrency, simplifiedTransfers } from '@/domain/shared/simplify';
+import { groupCurrencies } from '@/domain/shared/balance';
 import type { SharedExpense, SharedGroup } from '@/domain/shared/types';
-import { deleteExpense, leaveGroup, setSimplifyDebts, stopRecurring } from '@/data/supabase/shared';
+import { deleteExpense, leaveGroup, setSettleCurrency, setSimplifyDebts, stopRecurring } from '@/data/supabase/shared';
 import { db } from '@/data/db';
 import { memberName } from '@/data/sync/shared';
 import { useT } from '@/i18n/language';
@@ -281,6 +282,16 @@ export function Balances({ group, onSettle, size = 'phone' }: {
         : x.from === group.meId ? { memberId: x.to, currency: x.currency, amount: -x.amount }
           : { memberId: x.from, currency: x.currency, amount: x.amount, between: [x.from, x.to] }))
     : myBalances(group);
+  // A currency that reached the account after "Todo en una moneda" was
+  // turned on gets its rate (today's) the first time someone looks.
+  const one = oneCurrency(group);
+  const missing = missingRates(group).join(',');
+  const asked = useRef('');
+  useEffect(() => {
+    if (!one || !missing || asked.current === missing) return;
+    asked.current = missing;
+    void setSettleCurrency(group.id, one).catch(() => {});
+  }, [group.id, one, missing]);
   const many = new Set(rows.map((b) => b.currency)).size > 1;
   const list = rows.map((b, i) => {
     const code = many || b.currency !== group.currency ? ` ${b.currency}` : '';
@@ -365,6 +376,70 @@ function SimplifySwitch({ group, desk = false }: { group: SharedGroup; desk?: bo
       </button>
       <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
         {t(on ? 'shared.simplifyOnHint' : 'shared.simplifyOffHint')}
+      </p>
+      {on && <OneCurrencySwitch group={group} desk={desk} />}
+    </div>
+  );
+}
+
+/**
+ * "Todo en una moneda" (migration 0033), under Simplificar deudas: what
+ * everyone owes in other currencies is converted at today's rate, fixed
+ * from then on, and the fewest payments are worked out in that currency.
+ */
+function OneCurrencySwitch({ group, desk }: { group: SharedGroup; desk: boolean }) {
+  const t = useT();
+  const { busy, run } = useSharedAction();
+  const one = oneCurrency(group);
+  const on = one !== null;
+  const choices = groupCurrencies(group);
+  const pick = (currency: string | null) => {
+    if (busy) return;
+    void run(() => setSettleCurrency(group.id, currency)).then((r) => {
+      if (r !== null) showToast(currency ? fill(t('shared.oneCurrencyOn'), { currency }) : t('shared.oneCurrencyOff'));
+    });
+  };
+  const rates = on
+    ? choices.filter((c) => c !== one && group.settleRates?.[c])
+      .map((c) => `1 ${c} = ${sharedMoney(Math.round(group.settleRates![c]! * scaleOf(one)), one)} ${one}`)
+    : [];
+  return (
+    <div data-testid="shared-one-currency" style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--line)' }}>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        disabled={busy}
+        onClick={() => pick(on ? null : group.currency)}
+        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 32, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: desk ? 14 : 15, fontWeight: 600, fontFamily: 'inherit', textAlign: 'left' }}
+      >
+        <span style={{ flex: 1 }}>{t('shared.oneCurrency')}</span>
+        <span aria-hidden style={{ width: 42, height: 26, borderRadius: 13, background: on ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
+          <span style={{ position: 'absolute', top: 3, left: on ? 19 : 3, width: 20, height: 20, borderRadius: 10, background: 'var(--knob)', transition: 'left var(--dur-fast)' }} />
+        </span>
+      </button>
+      {on && choices.length > 1 && (
+        <div role="group" aria-label={t('shared.oneCurrencyPick')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+          {choices.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={c === one}
+              disabled={busy}
+              onClick={() => { if (c !== one) pick(c); }}
+              style={{ minHeight: 32, padding: '0 14px', borderRadius: 16, border: `1px solid ${c === one ? 'var(--q10)' : 'var(--line-strong)'}`, background: c === one ? 'color-mix(in srgb, var(--q10) 16%, transparent)' : 'none', color: 'var(--text)', fontWeight: 600, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
+      <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+        {on
+          ? [fill(t('shared.oneCurrencyOnHint'), { currency: one! }), rates.length
+            ? fill(t('shared.oneCurrencyRates'), { rates: rates.join(' · '), date: group.settleSince ? dateLabel(group.settleSince, t) : '' })
+            : ''].filter(Boolean).join(' ')
+          : t('shared.oneCurrencyOffHint')}
       </p>
     </div>
   );

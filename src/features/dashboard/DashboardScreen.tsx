@@ -40,7 +40,7 @@ import { QuickActions } from '@/components/ui/TabBar';
 import { SharedHeaderButton } from '@/features/shared/SharedHomeCard';
 import { NewMovementSheet } from '@/features/movement/NewMovementSheet';
 import { useInboxContext } from '@/features/inbox/InboxProvider';
-import { savingsChange, savingsTotal } from '@/domain/savings/total';
+import { savingsChange, savingsPlannedChange, savingsPlannedTotal, savingsTotal } from '@/domain/savings/total';
 import { previousPeriodKey } from '@/domain/period/carry';
 import { carryNote } from './periodName';
 import { BudgetColumns, budgetColumns, summarizeColumns } from '@/features/analytics/BudgetColumns';
@@ -202,11 +202,18 @@ export function DashboardScreen() {
   }
 
   // Mis ahorros: everything up to today; its change over the shown month.
-  const saved = savingsTotal(transactions, settings.savingsOpening ?? 0, today);
+  // A month still to come previews what's planned up to its end, like
+  // "Falta pagar" does.
   const shownRange = monthKeys.length > 0
     ? { from: rangeFromKey(monthKeys[0]!, settings.payDays).start, to: rangeFromKey(monthKeys[monthKeys.length - 1]!, settings.payDays).end }
     : null;
-  const savedMonth = shownRange ? savingsChange(transactions, shownRange.from, shownRange.to, today) : 0;
+  const savingsAhead = shownRange !== null && shownRange.from > today;
+  const saved = savingsAhead
+    ? savingsPlannedTotal(transactions, settings.savingsOpening ?? 0, shownRange.to)
+    : savingsTotal(transactions, settings.savingsOpening ?? 0, today);
+  const savedMonth = !shownRange ? 0
+    : savingsAhead ? savingsPlannedChange(transactions, shownRange.from, shownRange.to)
+      : savingsChange(transactions, shownRange.from, shownRange.to, today);
   // Saldo a favor: what reached the period the hero line talks about. A
   // deleted one shows $ 0; the card never goes away.
   const lineKey = monthKeys[linePeriodIdx];
@@ -612,7 +619,7 @@ export function DashboardScreen() {
             {formatMoney(saved)}
           </span>
           <span className="figures" style={{ display: 'block', fontSize: 12, fontWeight: 600, marginTop: 2, color: savedMonth >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
-            {fill(t('home.savedThisMonth'), { amount: `${savedMonth >= 0 ? '+' : '−'} ${formatMoney(Math.abs(savedMonth))}` })}
+            {fill(t(savingsAhead ? 'home.savedPlannedMonth' : 'home.savedThisMonth'), { amount: `${savedMonth >= 0 ? '+' : '−'} ${formatMoney(Math.abs(savedMonth))}` })}
           </span>
         </button>
         <div

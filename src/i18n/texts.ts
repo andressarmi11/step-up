@@ -1750,6 +1750,15 @@ export const TEXTS = {
     'transactions.nothingPendingBody': 'Todo lo de este mes ya está pagado.',
     'transactions.seeAll': 'Ver todos',
     'move.openingSave': 'Guardar lo que ya tenías',
+    'home.savedPlannedMonth': '{amount} planeado este mes',
+    'shared.oneCurrency': 'Todo en una moneda',
+    'shared.oneCurrencyPick': 'Moneda para saldar',
+    'shared.oneCurrencyOffHint': 'Actívalo para cruzar también lo que se deben en otras monedas: todo se pasa a una sola con la tasa de hoy.',
+    'shared.oneCurrencyOnHint': 'Todo se cuenta y se salda en {currency}.',
+    'shared.oneCurrencyRates': 'Tasa fija desde el {date}: {rates}.',
+    'shared.oneCurrencyOn': 'Ahora todo se salda en {currency}',
+    'shared.oneCurrencyOff': 'Cada moneda vuelve a ir por aparte',
+    'shared.err.no_rate': 'Aún no hay tasa de hoy para una de las monedas. Intenta en un rato.',
   },
 
   en: {
@@ -3469,6 +3478,15 @@ export const TEXTS = {
     'transactions.nothingPendingBody': 'Everything this month is already paid.',
     'transactions.seeAll': 'See all',
     'move.openingSave': 'Save what you already had',
+    'home.savedPlannedMonth': '{amount} planned this month',
+    'shared.oneCurrency': 'Everything in one currency',
+    'shared.oneCurrencyPick': 'Currency to settle in',
+    'shared.oneCurrencyOffHint': 'Turn it on to also net what you owe each other in other currencies: everything moves to one at today\'s rate.',
+    'shared.oneCurrencyOnHint': 'Everything is counted and settled in {currency}.',
+    'shared.oneCurrencyRates': 'Rate fixed since {date}: {rates}.',
+    'shared.oneCurrencyOn': 'Everything is now settled in {currency}',
+    'shared.oneCurrencyOff': 'Each currency goes apart again',
+    'shared.err.no_rate': 'There\'s no rate for one of the currencies yet today. Try again in a while.',
   },
 } as const;
 
