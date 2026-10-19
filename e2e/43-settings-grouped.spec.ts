@@ -74,7 +74,7 @@ test('the name in Perfil is the greeting on Inicio', async ({ page }) => {
   await expect(page.getByText(/Hola, Andrea/)).toBeVisible();
 });
 
-test('pay days: steppers keep two days apart and the preview follows', async ({ page }) => {
+test('pay days: typed days keep two days apart and the preview follows', async ({ page }) => {
   await page.goto('ajustes/pagos');
   const first = page.getByRole('spinbutton', { name: 'Primer pago, día' });
   await expect(first).toHaveValue('10');
@@ -87,8 +87,15 @@ test('pay days: steppers keep two days apart and the preview follows', async ({ 
   await expect(first).toHaveValue('23');
   await expect(page.getByText('Quincena del 23')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Segundo pago, día: más' }).click();
-  await expect(page.getByRole('spinbutton', { name: 'Segundo pago, día' })).toHaveValue('26');
+  // Índigo §7: typed, no − / +. One that collides is moved and the screen says so.
+  const second = page.getByRole('spinbutton', { name: 'Segundo pago, día' });
+  await second.fill('20');
+  await second.blur();
+  await expect(second).toHaveValue('25');
+  await expect(page.getByText('Ajustado al 25 para dejar al menos un día entre los dos pagos.')).toBeVisible();
+  await second.fill('26');
+  await second.blur();
+  await expect(second).toHaveValue('26');
   await page.goto('ajustes');
   await expect(page.getByRole('link', { name: 'Cómo te pagan 23 y 26' })).toBeVisible();
 });
@@ -138,6 +145,30 @@ test('reminders: days before or the same day, with a live preview', async ({ pag
   await expect(page.getByText('GYM vence en 1 hora')).toBeVisible();
   await page.goto('ajustes');
   await expect(page.getByRole('link', { name: /^Recordatorios El mismo día/ })).toBeVisible();
+});
+
+test('reminders: the time is typed in a small panel under its row, with a. m. | p. m.', async ({ page }) => {
+  await page.goto('ajustes/recordatorios');
+  // Índigo §7: no half-hour − / +; tapping the time opens the panel.
+  await expect(page.getByRole('button', { name: 'Media hora después' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'A las: 9:00 a. m., cambiar' }).click();
+  const field = page.getByLabel('Escribe la hora');
+  await field.fill('7:30');
+  await page.getByRole('group', { name: 'a. m. o p. m.' }).getByRole('button', { name: 'p. m.' }).click();
+  await expect(page.getByRole('button', { name: 'A las: 7:30 p. m., cambiar' })).toBeVisible();
+  await field.fill('13');
+  await field.blur();
+  await expect(page.getByRole('alert')).toHaveText('Escribe una hora entre 1:00 y 12:59.');
+
+  // The same at an exact time on the same day.
+  await page.getByRole('button', { name: 'El mismo día' }).click();
+  await page.getByRole('button', { name: /^A una hora exacta: .*, cambiar$/ }).click();
+  await expect(page.getByRole('radio', { name: 'A una hora exacta' })).toBeChecked();
+  await page.getByLabel('Escribe la hora').fill('6');
+  await page.getByLabel('Escribe la hora').press('Enter');
+  await expect(page.getByRole('button', { name: /^A una hora exacta: 6:00 a\. m\., cambiar$/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: /^A una hora exacta: 6:00 a\. m\., cambiar$/ })).toBeVisible();
 });
 
 test('your data: three exports with what each is for, and the restore', async ({ page }) => {

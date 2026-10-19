@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { Screen } from '@/components/ui/Screen';
 import { NotificationsSection } from '@/features/notifications/NotificationsSection';
+import { usePushNotifications } from '@/features/notifications/usePushNotifications';
+import { showToast } from '@/components/ui/Toast';
 import { useT } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
 import { RowChevron, SettingsGroup, useSettingsBack } from './ui';
@@ -20,11 +22,38 @@ const WHAT: Array<{ title: TextKey; sub: TextKey; to?: string }> = [
 export function NotificationsScreen() {
   const t = useT();
   const back = useSettingsBack();
+  const push = usePushNotifications();
+  // Índigo §7: a local notification through the app's service worker, so
+  // the person sees what one looks like on this device. Nothing is sent
+  // to the server.
+  const sendTest = async () => {
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification(t('set.notifyTestTitle'), {
+        body: t('set.notifyTestBody'), icon: `${import.meta.env.BASE_URL}icons/icon-192.png`, tag: `test-${Date.now()}`,
+      });
+      showToast(t('set.notifyTestSent'));
+    } catch {
+      showToast(t('set.notifyTestFailed'));
+    }
+  };
   return (
     <Screen title={t('notifications.title')} subtitle={t('set.notifyIntro')} back={back}>
       <SettingsGroup>
         <NotificationsSection />
       </SettingsGroup>
+      {push.state === 'granted' && (
+        <button
+          type="button"
+          onClick={() => void sendTest()}
+          style={{
+            width: '100%', height: 46, margin: '12px 0 0', borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none',
+            color: 'var(--q10-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit',
+          }}
+        >
+          {t('set.notifyTest')}
+        </button>
+      )}
 
       <SettingsGroup title={t('set.notifyWhat')}>
         {WHAT.map(({ title, sub, to }) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clamp, formatClock, reminderPreview, sameDayOption, stepTime } from './reminderRuleText';
+import { clamp, clockParts, formatClock, reminderPreview, sameDayOption, stepTime, typedClock } from './reminderRuleText';
 import type { ReminderRule } from '@/domain/types';
 
 const rule = (over: Partial<ReminderRule>): ReminderRule => ({
@@ -66,5 +66,27 @@ describe('reminderPreview', () => {
     expect(reminderPreview(sd({ kind: 'minutes', value: 30 }))).toEqual({ at: '08:30', lead: { kind: 'inMinutes', n: 30 } });
     expect(reminderPreview(sd({ kind: 'at', value: '07:00' }))).toEqual({ at: '07:00', lead: { kind: 'today' } });
     expect(reminderPreview(sd({ kind: 'hours', value: 12 }))).toEqual({ at: '21:00', lead: { kind: 'inHours', n: 12 } });
+  });
+});
+
+describe('typedClock (Índigo §7: the hour is typed)', () => {
+  it('reads 12-hour times with a. m. or p. m.', () => {
+    expect(typedClock('8', false)).toBe('08:00');
+    expect(typedClock('8:30', true)).toBe('20:30');
+    expect(typedClock('830', false)).toBe('08:30');
+    expect(typedClock('12', false)).toBe('00:00');
+    expect(typedClock('12:15', true)).toBe('12:15');
+  });
+
+  it('turns down what is not a time', () => {
+    expect(typedClock('13', false)).toBeNull();
+    expect(typedClock('0', false)).toBeNull();
+    expect(typedClock('7:75', false)).toBeNull();
+    expect(typedClock('abc', true)).toBeNull();
+  });
+
+  it('splits a stored time back for the field', () => {
+    expect(clockParts('20:30')).toEqual({ text: '8:30', pm: true });
+    expect(clockParts('00:05')).toEqual({ text: '12:05', pm: false });
   });
 });
