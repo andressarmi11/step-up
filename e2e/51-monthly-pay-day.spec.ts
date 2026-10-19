@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, verTodos } from './fixtures';
 import type { Page } from '@playwright/test';
 
 /**
@@ -65,6 +65,7 @@ test('paid on the 30th, Inicio, Análisis and Movimientos show the same month, n
 
   // Movimientos: the same name.
   await page.goto('movimientos');
+  await verTodos(page);
   await expect(page.getByText('Oct 2026', { exact: true })).toBeVisible();
   await expect(page.getByTestId('period-now')).toHaveText('Ahora · faltan 25 días');
 });
@@ -87,6 +88,7 @@ test('paid on the 10th and 25th, on October 4th Movimientos puts the running pay
     };
   }));
   await page.goto('movimientos');
+  await verTodos(page);
 
   // Still September's view (25 Sep – 9 Oct is the 25th's pay period of
   // September), but the one running now comes first and says so.

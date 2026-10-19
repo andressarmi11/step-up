@@ -77,3 +77,11 @@ export const test = base.extend<object>({
 });
 
 export { expect };
+
+/**
+ * Movimientos > Lista opens on Pendientes (1.0.0); tests that look for
+ * something already paid switch the list to Todos first.
+ */
+export async function verTodos(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Todos', exact: true }).first().click();
+}

@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, verTodos } from './fixtures';
 
 /**
  * Editing a rule's amount reaches the pending copies that are still ahead,
@@ -18,6 +18,7 @@ test('editing the amount updates upcoming pending payments but not a paid one', 
 
   // Pay this month's copy.
   await page.goto('movimientos');
+  await verTodos(page);
   await page.getByRole('button', { name: 'Marcar Gym E2E como pagado' }).first().click();
   await expect(page.getByRole('button', { name: 'Marcar Gym E2E como pendiente' })).toBeVisible();
 
@@ -31,6 +32,7 @@ test('editing the amount updates upcoming pending payments but not a paid one', 
 
   // This month: still 100.000 (paid, history). Next month: 150.000.
   await page.goto('movimientos');
+  await verTodos(page);
   await expect(page.getByText(/100\.000/).first()).toBeVisible();
   await expect(page.getByText(/150\.000/)).toHaveCount(0);
   await page.getByRole('button', { name: 'Mes siguiente' }).click();

@@ -7,6 +7,8 @@ import { test, expect } from './fixtures';
 test.use({ viewport: { width: 390, height: 844 } });
 
 test('telling the app in Spanish saves the transaction', async ({ page }) => {
+  // \"Contarle a la app\" is in the + menu of the tablet rail; on the phone the mic dictates inside Nuevo movimiento.
+  await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('');
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();
   await page.getByRole('button', { name: /Contarle a la app/ }).click();
@@ -33,6 +35,8 @@ test('telling the app in Spanish saves the transaction', async ({ page }) => {
 });
 
 test('asks for the missing part instead of making it up', async ({ page }) => {
+  // \"Contarle a la app\" is in the + menu of the tablet rail; on the phone the mic dictates inside Nuevo movimiento.
+  await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('');
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();
   await page.getByRole('button', { name: /Contarle a la app/ }).click();
@@ -44,6 +48,8 @@ test('asks for the missing part instead of making it up', async ({ page }) => {
 });
 
 test('it learns: a corrected category repeats next time', async ({ page }) => {
+  // \"Contarle a la app\" is in the + menu of the tablet rail; on the phone the mic dictates inside Nuevo movimiento.
+  await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('');
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();
   await page.getByRole('button', { name: /Contarle a la app/ }).click();

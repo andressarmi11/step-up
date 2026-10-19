@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { verTodos } from './fixtures';
 import { fakeBackend, inbox, signIn, signInDesktop } from './cloudFake';
 
 /**
@@ -83,6 +84,8 @@ test('review one by one: type the missing amount, record, undo', async ({ browse
   await expect(sheet).toBeHidden();
 
   await page.goto('movimientos');
+
+  await verTodos(page);
   const row = page.getByRole('button', { name: /^Uber/ }).first();
   await expect(row.getByRole('img', { name: 'Llegó solo' })).toBeVisible();
   await row.click();
