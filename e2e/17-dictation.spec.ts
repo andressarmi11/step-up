@@ -103,8 +103,13 @@ async function conDictadoFalso(page: Page) {
   });
 }
 
-/** Opens the "Contarle a la app" sheet. */
+/**
+ * Opens the "Contarle a la app" sheet. On the phone the +'s mic now dictates
+ * inside Nuevo movimiento (60-new-movement); this sheet lives behind the +
+ * menu of the tablet rail and the desktop header, so it's opened there.
+ */
 async function abrirHoja(page: Page) {
+  await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('');
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();
   await page.getByRole('button', { name: /Contarle a la app/ }).click();

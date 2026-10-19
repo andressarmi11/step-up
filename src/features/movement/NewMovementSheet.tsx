@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { IconBell, IconCalendar, IconMicrophone } from '@tabler/icons-react';
+import { IconBell, IconBellOff, IconCalendar, IconMicrophone, IconPlayerStopFilled } from '@tabler/icons-react';
 import { useDialogo } from '@/components/ui/useDialogo';
 import { ChipRow } from '@/components/ui/ChipRow';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { CurrencyChips } from '@/components/ui/CurrencyChips';
 import { MethodPicker } from '@/components/ui/MethodPicker';
 import { MiniCalendar, relativeDayLabel } from '@/components/ui/MiniCalendar';
-import { ReminderChips } from '@/components/ui/ReminderChips';
 import { Segmented } from '@/components/ui/Segmented';
 import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
@@ -23,7 +22,8 @@ import { categoryColor } from '@/domain/seed/categoryColor';
 import { savingsTotal } from '@/domain/savings/total';
 import { SAVINGS_CATEGORY_ID, type Category, type RecurringRule, type Transaction } from '@/domain/types';
 import { FxLine, Keypad, type Prefill } from '@/features/transactions/TransactionForm';
-import { QuickEntrySheet } from '@/features/quick/QuickEntrySheet';
+import { showToast } from '@/components/ui/Toast';
+import { listen, type Recognizer } from '@/lib/speech';
 import { maybeScheduleReminder } from '@/features/notifications/scheduleReminder';
 import { useT } from '@/i18n/language';
 import { CURRENCIES, convert, quickCurrencyList } from '@/lib/currencies';
@@ -77,13 +77,16 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
   const [reminder, setReminder] = useState<Transaction['reminder']>(null);
   const [installments, setInstallments] = useState(1);
   const [installmentText, setInstallmentText] = useState('');
-  const [remOpen, setRemOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [curOpen, setCurOpen] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
   const [openingOpen, setOpeningOpen] = useState(false);
   const [openingText, setOpeningText] = useState('');
-  const [talking, setTalking] = useState(false);
+  // The mic dictates right here (Root, 2026-10-19): what's heard fills this sheet.
+  const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState('');
+  const [micError, setMicError] = useState('');
+  const recRef = useRef<Recognizer | null>(null);
   const [touched, setTouched] = useState(false);
   const inferredRef = useRef<string | null>(null);
 
@@ -206,19 +209,45 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
     const { parsed, categoryId: cat, paymentMethodId: pm } = interpretText(text, today, {
       conceptIndex, categoryIds: categories.map((c) => c.id), methodRows: methods, defaultMethodId: defaultMethodId,
     });
-    setKind(parsed.type === 'income' ? 'income' : 'expense');
-    setTakeOut(false);
     if (parsed.amount != null) setAmountText(String(parsed.amount));
-    setConcept(parsed.concept);
+    if (parsed.concept) setConcept(parsed.concept);
+    if (parsed.date) setDate(parsed.date);
+    // On Ahorro only the amount, the name and the date apply.
+    if (saving) return;
+    setKind(parsed.type === 'income' ? 'income' : 'expense');
     setCategoryId(cat === SAVINGS_CATEGORY_ID ? null : cat);
     setMethodId(pm);
     if (parsed.currency && CURRENCIES.some((c) => c.code === parsed.currency)) setCurrency(parsed.currency);
-    if (parsed.date) setDate(parsed.date);
-    setTalking(false);
   }
 
-  // Off while "Contarle a la app" is on top, so Escape closes only that one.
-  const dialogRef = useDialogo(onClose, !talking);
+  useEffect(() => () => recRef.current?.stop(), []);
+
+  function dictate() {
+    setMicError('');
+    if (listening) { recRef.current?.stop(); return; }
+    const rec = listen({
+      lang: settings.locale || 'es-CO',
+      onText: (text, final) => {
+        setHeard(text);
+        if (final) fromText(text);
+      },
+      onError: (m) => { setMicError(m); setListening(false); },
+      onEnd: () => setListening(false),
+    });
+    if (!rec) { setMicError(t('move.noDictation')); return; }
+    setHeard('');
+    setListening(true);
+    recRef.current = rec;
+  }
+
+  function toggleReminder() {
+    // null = the general rule from Ajustes > Recordatorios; 'none' = no reminder.
+    const next = reminder === 'none' ? null : 'none';
+    setReminder(next);
+    showToast(t(next === 'none' ? 'move.reminderOffToast' : 'move.reminderOnToast'));
+  }
+
+  const dialogRef = useDialogo(onClose);
   const quick = quickCurrencyList(mainCurrency, settings.quickCurrencies);
 
   // The amount's own currency: symbol small and grey beside the figure.
@@ -226,7 +255,7 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
   const symbol = sample.replace(/[\d\s]/g, '');
   const figure = amountText ? formatMoney(Number(amountText), cur).replace(symbol, '').trim() : '';
   const amountColor = !(amount && amount > 0) ? 'var(--text-dim)' : income ? 'var(--positive-text)' : 'var(--text)';
-  const reminderSet = reminder != null;
+  const reminderOn = reminder !== 'none';
 
   const summary = [
     ...(saving ? [] : [cur]),
@@ -243,7 +272,7 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
         onClick={onClose}
         style={{
           position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)',
-          display: talking ? 'none' : 'flex', alignItems: 'flex-end', zIndex: 50, animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
+          display: 'flex', alignItems: 'flex-end', zIndex: 50, animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
         }}
       >
         <div
@@ -268,27 +297,43 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
                 <button
                   type="button"
                   aria-label={t('move.reminder')}
-                  aria-expanded={remOpen}
-                  onClick={() => setRemOpen((o) => !o)}
+                  aria-pressed={reminderOn}
+                  onClick={toggleReminder}
                   style={{
                     ...roundButton,
-                    background: reminderSet ? 'color-mix(in srgb, var(--q25) 18%, var(--surface))' : 'var(--surface-sunken)',
-                    color: reminderSet ? 'var(--q25-text)' : 'var(--text-muted)',
+                    background: reminderOn ? 'color-mix(in srgb, var(--q25) 18%, var(--surface))' : 'var(--surface-sunken)',
+                    color: reminderOn ? 'var(--q25-text)' : 'var(--text-muted)',
                   }}
                 >
-                  <IconBell size={17} stroke={1.9} aria-hidden />
+                  {reminderOn ? <IconBell size={17} stroke={1.9} aria-hidden /> : <IconBellOff size={17} stroke={1.9} aria-hidden />}
                 </button>
               )}
-              <button type="button" aria-label={t('action.tellIt')} onClick={() => setTalking(true)} style={{ ...roundButton, background: 'var(--surface-sunken)', color: 'var(--q10-text)' }}>
-                <IconMicrophone size={17} stroke={1.9} aria-hidden />
+              <button
+                type="button"
+                aria-label={t(listening ? 'move.stopDictating' : 'move.dictate')}
+                aria-pressed={listening}
+                onClick={dictate}
+                style={{
+                  ...roundButton,
+                  background: listening ? 'var(--danger)' : 'var(--surface-sunken)',
+                  color: listening ? 'var(--on-accent)' : 'var(--q10-text)',
+                }}
+              >
+                {listening ? <IconPlayerStopFilled size={14} aria-hidden /> : <IconMicrophone size={17} stroke={1.9} aria-hidden />}
               </button>
             </span>
           </div>
 
-          {remOpen && !repeat && (
-            <div style={{ marginTop: 10, padding: '10px 12px 0', borderRadius: 14, background: 'var(--paper)' }}>
-              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-faint)', marginBottom: 8 }}>{t('move.remindMe')}</div>
-              <ReminderChips value={reminder} onChange={setReminder} wrap />
+          {(listening || heard || micError) && (
+            <div
+              role="status"
+              data-testid="move-heard"
+              style={{
+                marginTop: 10, padding: '10px 12px', borderRadius: 14, background: 'var(--paper)', fontSize: 14,
+                color: micError ? 'var(--danger-text)' : heard ? 'var(--text)' : 'var(--text-muted)',
+              }}
+            >
+              {micError || (heard ? `“${heard}”` : t('move.listening'))}
             </div>
           )}
 
@@ -384,7 +429,7 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
                     placeholder={t('move.openingLabel')}
                     style={{ flex: 1, height: 40, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontSize: 16, padding: '0 12px' }}
                   />
-                  <button type="button" onClick={() => void saveOpening()} style={{ height: 40, padding: '0 14px', borderRadius: 12, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, cursor: 'pointer' }}>
+                  <button type="button" aria-label={t('move.openingSave')} onClick={() => void saveOpening()} style={{ height: 40, padding: '0 14px', borderRadius: 12, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, cursor: 'pointer' }}>
                     {t('action.save')}
                   </button>
                 </div>
@@ -532,7 +577,6 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
           </button>
         </div>
       </div>
-      {talking && <QuickEntrySheet onClose={() => { setTalking(false); onClose(); }} onAdjust={fromText} />}
     </>
   );
 }

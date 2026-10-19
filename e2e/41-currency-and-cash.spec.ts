@@ -38,6 +38,8 @@ test('an expense in dollars, paid in cash, is stored converted at today\'s rate'
   await dialog.getByRole('button', { name: 'Guardar' }).click();
   await expect(dialog).toBeHidden();
 
+  // Lista opens on Pendientes; a paid expense is under Todos.
+  await page.getByRole('button', { name: 'Todos', exact: true }).click();
   await expect(page.getByText('Libro de viaje')).toBeVisible();
   await expect(page.getByText('$ 80.000').first()).toBeVisible();
   await expect(page.getByText(/20 USD · tasa 4\.000/)).toBeVisible();
@@ -69,6 +71,9 @@ test('"Ver más" reveals the other currencies on the same line and stays open', 
 
 test('telling the app "20 dólares en efectivo" understands both', async ({ page }) => {
   await rates(page);
+  // "Contarle a la app" is behind the + menu of the tablet rail (on the
+  // phone the mic dictates inside Nuevo movimiento).
+  await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('');
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();
   await page.getByRole('button', { name: /Contarle a la app/ }).click();

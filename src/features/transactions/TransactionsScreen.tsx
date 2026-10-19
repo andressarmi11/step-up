@@ -59,7 +59,9 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   const query = embedded ? embedded.query : ownQuery;
   const setQuery = embedded ? embedded.onQueryChange : setOwnQuery;
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('todos');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('todos');
+  // Root (2026-10-19): the phone's Lista opens on what's still to pay;
+  // Todos or Pagados are one tap away. Desktop keeps showing everything.
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>(embedded ? 'todos' : 'pendientes');
   // Just recorded from the inbox: first in its group, tinted for a few seconds (BANDEJA-WEB.md).
   const { fresh } = useInboxContext();
   // "Tarjeta" (prototype 1a): only what went on a credit card.
@@ -761,12 +763,20 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
           action={{ label: loadingDemo ? t('home.loading') : t('home.loadSample'), onClick: handleLoadDemo }}
         />
       ) : groups.length === 0 ? (
+        statusFilter === 'pendientes' && !searching ? (
+          <EmptyState
+            title={t('transactions.nothingPendingTitle')}
+            body={t('transactions.nothingPendingBody')}
+            action={{ label: t('transactions.seeAll'), onClick: () => setStatusFilter('todos') }}
+          />
+        ) : (
         <EmptyState
           title={searching ? t('transactions.noResultsTitle') : t('transactions.empty')}
           body={searching
             ? `${t('transactions.nothingMatches')} "${query}".`
             : `${t('transactions.noTransactionsThisMonth')} ${monthInSentence(shown.m)} ${shown.y}.`}
         />
+        )
       ) : (
         groups.map((group) => {
           const isCollapsed = collapsed[group.key] === true;

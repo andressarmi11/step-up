@@ -35,7 +35,7 @@ The date defaults to today (you can change it). There's a toggle
 
 In the **+** sheet, pick **Ahorro** next to Gasto and Ingreso:
 
-- **Apartar** (set aside) moves money out of what you have available in
+- **Ahorrar** (save) moves money out of what you have available in
   the pay period and adds it to **Mis ahorros** on Home.
 - **Sacar** (withdraw) only lowers Mis ahorros; it doesn't come back to
   "Te queda". You can't take out more than you have saved.

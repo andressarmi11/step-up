@@ -20,19 +20,30 @@ test('the bubble moves, opens the chat, and a plan is created inside it', async 
   // The old entry card is gone on the phone.
   await expect(page.getByRole('button', { name: /^Ayúdame a ahorrar/ })).toHaveCount(0);
 
-  // Dragging moves it and doesn't open it; it stays there after a reload.
+  // Dragging moves it and doesn't open it. Let go, it sticks to the closest
+  // side (here the left one) and stays there after a reload.
   const before = (await bubble.boundingBox())!;
+  expect(390 - (before.x + before.width)).toBeLessThan(16);
   await page.mouse.move(before.x + 27, before.y + 27);
   await page.mouse.down();
-  await page.mouse.move(before.x - 80, before.y - 200, { steps: 8 });
+  await page.mouse.move(before.x - 250, before.y - 200, { steps: 8 });
   await page.mouse.up();
   await expect(page.getByRole('region', { name: 'Step up AI' })).toHaveCount(0);
+  await expect.poll(async () => (await bubble.boundingBox())!.x).toBeLessThan(16);
   const after = (await bubble.boundingBox())!;
-  expect(after.x).toBeLessThan(before.x - 60);
   expect(after.y).toBeLessThan(before.y - 150);
   await page.reload();
   const back = (await page.getByRole('button', { name: 'Abrir Step up AI' }).boundingBox())!;
   expect(Math.abs(back.y - after.y)).toBeLessThan(2);
+  expect(back.x).toBeLessThan(16);
+
+  // It never goes over or behind the bottom bar.
+  await page.mouse.move(back.x + 27, back.y + 27);
+  await page.mouse.down();
+  await page.mouse.move(back.x + 27, 840, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(async () => { const b = (await page.getByRole('button', { name: 'Abrir Step up AI' }).boundingBox())!; return b.y + b.height; })
+    .toBeLessThanOrEqual(844 - 96 + 1);
 
   // Not in other tabs.
   await page.goto('');
