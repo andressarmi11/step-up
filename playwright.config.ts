@@ -14,6 +14,11 @@ const BASE_DEV = `http://localhost:${PORT_DEV}/step-up/`;
 // line silently moves it onto the preview build, where its imports 404 and
 // it fails in a way that looks like the app broke.
 const SOURCE_IMPORTING = /account-isolation|sync-duplicate-occurrences|xlsx-is-a-zip/;
+// The desktop landing (docs/LANDING.md). The preview builds turn it off
+// (VITE_DESKTOP_LANDING=off) so the desktop specs keep testing the app;
+// it runs against its own dev server, the only one with the landing on.
+const LANDING = /desktop-landing/;
+const PORT_LANDING = 5175;
 
 // Two-browser sync runs against a build whose Supabase is a fake
 // `.test` host the spec answers with route() — real login, real sync,
@@ -48,14 +53,20 @@ export default defineConfig({
   webServer: [
     {
       // Forces fully local mode for E2E — no AuthGate in front of the dashboard.
-      command: 'VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= VITE_TURNSTILE_SITE_KEY= VITE_VAPID_PUBLIC_KEY= npm run build && npm run preview -- --port 4173',
+      command: 'VITE_DESKTOP_LANDING=off VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= VITE_TURNSTILE_SITE_KEY= VITE_VAPID_PUBLIC_KEY= npm run build && npm run preview -- --port 4173',
       url: BASE,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
     {
-      command: `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run dev -- --port ${PORT_DEV}`,
+      command: `VITE_DESKTOP_LANDING=off VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run dev -- --port ${PORT_DEV}`,
       url: BASE_DEV,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      command: `VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run dev -- --port ${PORT_LANDING} --strictPort`,
+      url: `http://localhost:${PORT_LANDING}/step-up/`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
@@ -66,7 +77,7 @@ export default defineConfig({
       // node_modules/.cache, which git and ESLint already ignore.
       // Cloudflare's public always-pass test key: the build carries the
       // captcha and its CSP; the spec answers the Turnstile script itself.
-      command: `VITE_SUPABASE_URL=http://fake-supabase.test VITE_SUPABASE_ANON_KEY=fake-anon-key VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA VITE_SHORTCUT_DICTATION_URL=https://files.test/atajos/dictado.shortcut VITE_SHORTCUT_SMS_URL=https://files.test/atajos/sms.shortcut npx vite build --outDir node_modules/.cache/dist-sync --emptyOutDir && npx vite preview --outDir node_modules/.cache/dist-sync --port ${PORT_SYNC} --strictPort`,
+      command: `VITE_DESKTOP_LANDING=off VITE_SUPABASE_URL=http://fake-supabase.test VITE_SUPABASE_ANON_KEY=fake-anon-key VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA VITE_SHORTCUT_DICTATION_URL=https://files.test/atajos/dictado.shortcut VITE_SHORTCUT_SMS_URL=https://files.test/atajos/sms.shortcut npx vite build --outDir node_modules/.cache/dist-sync --emptyOutDir && npx vite preview --outDir node_modules/.cache/dist-sync --port ${PORT_SYNC} --strictPort`,
       url: `http://localhost:${PORT_SYNC}/step-up/`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
@@ -74,11 +85,12 @@ export default defineConfig({
   ],
   projects: [
     { name: 'cloud-sync', testMatch: CLOUD_SYNC, use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${PORT_SYNC}/step-up/` } },
-    { name: 'chromium', testIgnore: [SOURCE_IMPORTING, CLOUD_SYNC], use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile-safari', testIgnore: [SOURCE_IMPORTING, CLOUD_SYNC], use: { ...devices['iPhone 13'] } },
+    { name: 'chromium', testIgnore: [SOURCE_IMPORTING, CLOUD_SYNC, LANDING], use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile-safari', testIgnore: [SOURCE_IMPORTING, CLOUD_SYNC, LANDING], use: { ...devices['iPhone 13'] } },
     // Local only (PW_MOBILE_CHROME=1): the phone layout in Chromium, for
     // machines without WebKit. CI keeps mobile-safari for the phone.
-    ...(process.env.PW_MOBILE_CHROME ? [{ name: 'mobile-chrome', testIgnore: [SOURCE_IMPORTING, CLOUD_SYNC], use: { ...devices['iPhone 13'], ...devices['Desktop Chrome'], viewport: devices['iPhone 13'].viewport, isMobile: true, hasTouch: true, deviceScaleFactor: 3 } }] : []),
+    ...(process.env.PW_MOBILE_CHROME ? [{ name: 'mobile-chrome', testIgnore: [SOURCE_IMPORTING, CLOUD_SYNC, LANDING], use: { ...devices['iPhone 13'], ...devices['Desktop Chrome'], viewport: devices['iPhone 13'].viewport, isMobile: true, hasTouch: true, deviceScaleFactor: 3 } }] : []),
+    { name: 'landing', testMatch: LANDING, use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${PORT_LANDING}/step-up/` } },
     {
       name: 'isolation',
       testMatch: SOURCE_IMPORTING,

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0B0D12;font-family:'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}a{color:#9DB0FF;text-decoration:none}a:hover{color:#C9D2FF}button{font:inherit;color:inherit}@keyframes ring{0%{transform:scale(.92);opacity:.95}100%{transform:scale(1.35);opacity:0}}@keyframes blink{50%{opacity:0}}.noscroll::-webkit-scrollbar{display:none}</style>
+</helmet>
+<div style="position:relative;min-height:100vh;overflow:hidden;color:#F4F6FA;background:radial-gradient(900px 600px at 82% 40%, rgba(47,79,224,.55), transparent 70%), radial-gradient(700px 500px at 8% 0%, rgba(107,138,255,.22), transparent 70%), radial-gradient(600px 400px at 60% 105%, rgba(255,179,64,.16), transparent 70%), #0B0D12">
+<div style="max-width:1280px;margin:0 auto;padding:24px 40px 24px;display:flex;flex-direction:column;min-height:100vh;box-sizing:border-box">
+
+<div style="display:flex;align-items:center;gap:12px">
+<span style="flex:1"></span>
+<div style="display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:3px">
+<button aria-label="Español" onClick="{{ setEs }}" style="height:30px;width:46px;border:none;border-radius:9px;background:{{ esBg }};color:{{ esColor }};font-weight:700;font-size:13px;cursor:pointer">ES</button>
+<button aria-label="English" onClick="{{ setEn }}" style="height:30px;width:46px;border:none;border-radius:9px;background:{{ enBg }};color:{{ enColor }};font-weight:700;font-size:13px;cursor:pointer">EN</button>
+</div>
+</div>
+
+<div style="flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:40px 56px;padding:18px 0">
+
+<div style="flex:1 1 420px;min-width:300px;max-width:560px">
+<img alt="Step up" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cdefs%3E%3CclipPath%20id%3D'c'%3E%3Crect%20width%3D'24'%20height%3D'24'%20rx%3D'5.5'%2F%3E%3C%2FclipPath%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'0'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%236B8AFF'%20stop-opacity%3D'.95'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%236B8AFF'%20stop-opacity%3D'.15'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'24'%20height%3D'24'%20rx%3D'5.5'%20fill%3D'%230B0D12'%2F%3E%3Cg%20clip-path%3D'url(%23c)'%3E%3Cpath%20d%3D'M0%206H24M0%2012H24M0%2018H24'%20stroke%3D'%236B8AFF'%20stroke-width%3D'.4'%20opacity%3D'.25'%2F%3E%3Cpath%20d%3D'M0%2019.5C4%2019%206%2015%2010%2014.5S15%209.5%2018.5%208.6S22%205%2024%204.2V24H0Z'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M0%2019.5C4%2019%206%2015%2010%2014.5S15%209.5%2018.5%208.6S22%205%2024%204.2'%20fill%3D'none'%20stroke%3D'%23FFB340'%20stroke-width%3D'1.7'%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'8.6'%20r%3D'2.2'%20fill%3D'%230B0D12'%2F%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'8.6'%20r%3D'1.4'%20fill%3D'%23FFB340'%2F%3E%3C%2Fsvg%3E" style="width:96px;height:96px;border-radius:22px;display:block;box-shadow:0 14px 36px rgba(0,0,0,.45)"></img>
+<h1 style="margin:22px 0 0;font-size:64px;line-height:1;font-weight:700;letter-spacing:-.04em">Step up</h1>
+<p style="margin:14px 0 0;font-size:30px;line-height:1.2;font-weight:500;letter-spacing:-.02em;color:#E4E8F5"><span style="display:block">{{ t.tag }}</span><span style="display:block;color:#8FA6FF;white-space:nowrap">{{ typed }}<span style="display:inline-block;width:3px;height:.85em;margin-left:4px;background:#FFB340;vertical-align:-.08em;border-radius:2px;animation:blink 1s steps(1) infinite"></span></span></p>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:30px">
+<div style="display:flex;align-items:center;gap:12px;height:58px;padding:0 22px 0 16px;border-radius:14px;background:#000;border:1px solid rgba(255,255,255,.22)">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"></path></svg>
+<span style="line-height:1.15"><span style="display:block;font-size:11px;color:#C4C8D2">{{ t.soon }}</span><span style="display:block;font-size:20px;font-weight:600;letter-spacing:-.01em">App Store</span></span></div>
+<div style="display:flex;align-items:center;gap:12px;height:58px;padding:0 22px 0 16px;border-radius:14px;background:#000;border:1px solid rgba(255,255,255,.22)">
+<svg width="26" height="26" viewBox="0 0 24 24"><path d="M3.8 2.3V21.7L13.5 12Z" fill="#32A0FF"></path><path d="M3.8 2.3L16.9 9.1L13.5 12Z" fill="#00F076"></path><path d="M16.9 9.1L20.6 11.2C21.1 11.5 21.1 12.5 20.6 12.8L16.9 14.9L13.5 12Z" fill="#FFD500"></path><path d="M3.8 21.7L13.5 12L16.9 14.9Z" fill="#FF3A44"></path></svg>
+<span style="line-height:1.15"><span style="display:block;font-size:11px;color:#C4C8D2">{{ t.soon }}</span><span style="display:block;font-size:20px;font-weight:600;letter-spacing:-.01em">Google Play</span></span></div>
+</div>
+<p style="margin:26px 0 0;font-size:18px;line-height:1.5;color:#D5DAE8;text-wrap:pretty">{{ t.desc }}</p>
+<p style="margin:10px 0 0;font-size:18px;line-height:1.5;color:#D5DAE8">{{ t.desc2 }}</p>
+<p style="margin:22px 0 0;font-size:15px;color:#A3ABBA">{{ t.openWeb }} <a href="https://stepup-finance.com/" target="_blank" style="font-weight:700">stepup-finance.com ↗</a></p>
+</div>
+
+<div style="flex:1 1 420px;min-width:340px;display:flex;flex-direction:column;align-items:center">
+<div style="display:flex;align-items:center;justify-content:center;gap:clamp(8px,2.5vw,36px);width:100%">
+<button aria-label="{{ t.prevLbl }}" onClick="{{ prev }}" style="width:48px;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);cursor:pointer;display:grid;place-items:center;flex:none" style-hover="background:rgba(255,255,255,.14)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F4F6FA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7l7 7"></path></svg></button>
+
+<div style="width:340px;height:700px;border-radius:56px;background:#000;padding:10px;box-sizing:border-box;box-shadow:0 40px 90px rgba(0,0,0,.55), 0 0 0 1.5px #2a2f3a;flex:none">
+<div style="position:relative;width:100%;height:100%;border-radius:46px;overflow:hidden;background:#0B0D12;color:#F4F6FA">
+
+<sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;inset:0;background:#0B0D12;padding:60px 20px 0;box-sizing:border-box">
+<img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cdefs%3E%3CclipPath%20id%3D'c'%3E%3Crect%20width%3D'24'%20height%3D'24'%20rx%3D'5.5'%2F%3E%3C%2FclipPath%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'0'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%236B8AFF'%20stop-opacity%3D'.95'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%236B8AFF'%20stop-opacity%3D'.15'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'24'%20height%3D'24'%20rx%3D'5.5'%20fill%3D'%230B0D12'%2F%3E%3Cg%20clip-path%3D'url(%23c)'%3E%3Cpath%20d%3D'M0%206H24M0%2012H24M0%2018H24'%20stroke%3D'%236B8AFF'%20stroke-width%3D'.4'%20opacity%3D'.25'%2F%3E%3Cpath%20d%3D'M0%2019.5C4%2019%206%2015%2010%2014.5S15%209.5%2018.5%208.6S22%205%2024%204.2V24H0Z'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M0%2019.5C4%2019%206%2015%2010%2014.5S15%209.5%2018.5%208.6S22%205%2024%204.2'%20fill%3D'none'%20stroke%3D'%23FFB340'%20stroke-width%3D'1.7'%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'8.6'%20r%3D'2.2'%20fill%3D'%230B0D12'%2F%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'8.6'%20r%3D'1.4'%20fill%3D'%23FFB340'%2F%3E%3C%2Fsvg%3E" style="width:46px;height:46px;border-radius:12px;display:block"></img>
+<div style="font-size:27px;font-weight:700;letter-spacing:-.035em;margin-top:14px">{{ t.hello }}</div>
+<div style="font-size:12.5px;color:#A3ABBA;margin-top:3px">{{ t.helloSub }}</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;background:#151922;border-radius:12px;padding:3px;margin-top:14px"><span style="height:32px;border-radius:9px;background:#2B323E;display:grid;place-items:center;font-weight:600;font-size:12.5px">{{ t.tabIn }}</span><span style="height:32px;display:grid;place-items:center;font-weight:600;font-size:12.5px;color:#7C8595">{{ t.tabNew }}</span></div>
+<div style="font-size:11.5px;font-weight:600;color:#A3ABBA;margin:12px 2px 5px">{{ t.email }}</div>
+<div style="height:40px;border-radius:12px;background:#151922;border:1px solid #2B323E;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:13px;color:#7C8595"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7C8595" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 7l9 6l9-6"></path></svg>tu@correo.com</div>
+<div style="font-size:11.5px;font-weight:600;color:#A3ABBA;margin:10px 2px 5px">{{ t.pass }}</div>
+<div style="height:40px;border-radius:12px;background:#151922;border:1px solid #2B323E;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:13px;color:#7C8595"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7C8595" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z M8 11V7a4 4 0 1 1 8 0v4"></path></svg><span style="flex:1">{{ t.passPh }}</span></div>
+<div style="text-align:right;font-size:12px;font-weight:600;color:#6B8AFF;margin:10px 2px 0">{{ t.forgot }}</div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border-radius:11px;background:#151922;font-size:11.5px;color:#A3ABBA"><span style="width:16px;height:16px;border-radius:8px;background:#3DD16B;flex:none"></span><span style="flex:1">{{ t.secure }}</span><span style="font-size:10px;color:#7C8595">Cloudflare</span></div>
+<div style="position:relative;margin-top:10px;height:44px;border-radius:13px;background:#1D222C;color:{{ loginBtnColor }};background:{{ loginBtnBg }};font-weight:700;font-size:15px;display:grid;place-items:center">{{ t.signIn }}<sc-if value="{{ a7 }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;inset:-4px;border-radius:16px;border:2px solid #FFB340;animation:ring 1.6s ease-out infinite;pointer-events:none"></span></sc-if></div>
+<div style="text-align:center;font-size:10.5px;color:#7C8595;margin-top:10px;line-height:1.45"><span style="display:block">{{ t.foot1 }}</span><span style="display:block">{{ t.foot2 }}</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ dimOn }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:5"></div></sc-if>
+
+<sc-if value="{{ showBar }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:10px;right:10px;bottom:14px;display:flex;gap:8px;z-index:4">
+<span style="width:44px;height:44px;border-radius:22px;background:rgba(52,54,62,.95);display:grid;place-items:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3ABBA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7l7 7"></path></svg></span>
+<span style="position:relative;flex:1;height:44px;border-radius:22px;background:rgba(52,54,62,.95);display:flex;align-items:center;padding:0 14px;gap:10px"><span style="position:relative;display:flex;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4F6FA" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"></path></svg><sc-if value="{{ a2 }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;inset:-8px;border-radius:14px;border:2px solid #FFB340;animation:ring 1.6s ease-out infinite;pointer-events:none"></span></sc-if></span><span style="flex:1;text-align:center;font-size:14px;font-weight:500">stepup-finance.com</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F4F6FA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-3-6.2 M20 4v5h-5"></path></svg><sc-if value="{{ a1 }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;inset:-4px;border-radius:26px;border:2px solid #FFB340;animation:ring 1.6s ease-out infinite;pointer-events:none"></span></sc-if></span>
+<span style="width:44px;height:44px;border-radius:22px;background:rgba(52,54,62,.95);display:grid;place-items:center;flex:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#F4F6FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="3"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg></span>
+</div>
+</sc-if>
+
+<sc-if value="{{ a2 }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:46px;bottom:66px;width:218px;background:rgba(48,50,58,.97);border-radius:22px;padding:6px 8px;z-index:8;box-shadow:0 14px 40px rgba(0,0,0,.5)">
+<sc-for list="{{ menuItems }}" as="m" hint-placeholder-count="6">
+<div style="position:relative;display:flex;align-items:center;gap:10px;height:{{ m.h }};padding:0 6px;border-top:{{ m.line }};border-radius:10px;background:{{ m.bg }};font-size:13px;font-weight:{{ m.fw }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="{{ m.icon }}"></path></svg><span style="flex:1">{{ m.t }}</span><sc-if value="{{ m.ring }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;inset:0;border-radius:10px;border:2px solid #FFB340;animation:ring 1.6s ease-out infinite;pointer-events:none"></span></sc-if></div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSheet }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:6px;right:6px;bottom:6px;top:{{ sheetTop }};background:rgba(38,40,47,.98);border-radius:30px;padding:14px 14px 14px;box-sizing:border-box;z-index:8;overflow:hidden">
+<div style="display:flex;align-items:center;gap:12px"><span style="width:52px;height:52px;border-radius:13px;background:#fff;display:grid;place-items:center;flex:none"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cdefs%3E%3CclipPath%20id%3D'c'%3E%3Crect%20width%3D'24'%20height%3D'24'%20rx%3D'5.5'%2F%3E%3C%2FclipPath%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'0'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%236B8AFF'%20stop-opacity%3D'.95'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%236B8AFF'%20stop-opacity%3D'.15'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'24'%20height%3D'24'%20rx%3D'5.5'%20fill%3D'%230B0D12'%2F%3E%3Cg%20clip-path%3D'url(%23c)'%3E%3Cpath%20d%3D'M0%206H24M0%2012H24M0%2018H24'%20stroke%3D'%236B8AFF'%20stroke-width%3D'.4'%20opacity%3D'.25'%2F%3E%3Cpath%20d%3D'M0%2019.5C4%2019%206%2015%2010%2014.5S15%209.5%2018.5%208.6S22%205%2024%204.2V24H0Z'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M0%2019.5C4%2019%206%2015%2010%2014.5S15%209.5%2018.5%208.6S22%205%2024%204.2'%20fill%3D'none'%20stroke%3D'%23FFB340'%20stroke-width%3D'1.7'%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'8.6'%20r%3D'2.2'%20fill%3D'%230B0D12'%2F%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'8.6'%20r%3D'1.4'%20fill%3D'%23FFB340'%2F%3E%3C%2Fsvg%3E" style="width:34px;height:34px;border-radius:5px"></img></span><span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:700">Step up</span><span style="display:block;font-size:12px;color:#A3ABBA">stepup-finance.com</span><span style="display:inline-block;margin-top:5px;height:22px;line-height:22px;padding:0 10px;border-radius:11px;background:#3A3D46;font-size:11.5px">{{ t.options }} ›</span></span><sc-if value="{{ a4 }}" hint-placeholder-val="{{ false }}"><span style="width:30px;height:30px;border-radius:15px;background:#3A3D46;display:grid;place-items:center;font-size:13px;align-self:flex-start">✕</span></sc-if></div>
+<div style="height:1px;background:#3A3D46;margin:12px 0 10px"></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center"><sc-for list="{{ contacts }}" as="c" hint-placeholder-count="4"><div><span style="position:relative;display:inline-grid;place-items:center;width:48px;height:48px;border-radius:24px;background:{{ c.bg }};font-weight:700;font-size:17px;color:#fff">{{ c.i }}<span style="position:absolute;right:-3px;bottom:-1px;width:18px;height:18px;border-radius:6px;background:#25D366;border:2px solid #26282F"></span></span><div style="font-size:10.5px;margin-top:4px;color:#E4E8F5">{{ c.n }}</div></div></sc-for></div>
+<div style="height:1px;background:#3A3D46;margin:10px 0"></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center"><sc-for list="{{ shareApps }}" as="c" hint-placeholder-count="4"><div><span style="display:inline-grid;place-items:center;width:48px;height:48px;border-radius:13px;background:{{ c.bg }};color:#fff"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ c.icon }}"></path></svg></span><div style="font-size:10.5px;margin-top:4px;color:#E4E8F5">{{ c.n }}</div></div></sc-for></div>
+<div style="height:1px;background:#3A3D46;margin:10px 0"></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center"><sc-for list="{{ shareActs }}" as="c" hint-placeholder-count="4"><div><span style="position:relative;display:inline-grid;place-items:center;width:48px;height:48px;border-radius:24px;background:#3A3D46;color:#F4F6FA"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ c.icon }}"></path></svg><sc-if value="{{ c.ring }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;inset:-4px;border-radius:28px;border:2px solid #FFB340;animation:ring 1.6s ease-out infinite;pointer-events:none"></span></sc-if></span><div style="font-size:10.5px;margin-top:4px;color:#E4E8F5;line-height:1.2">{{ c.n }}</div></div></sc-for></div>
+<sc-if value="{{ a4 }}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px;background:#3A3D46;border-radius:20px;padding:4px 10px">
+<sc-for list="{{ shareList }}" as="m" hint-placeholder-count="5"><div style="position:relative;display:flex;align-items:center;gap:12px;height:40px;border-top:{{ m.line }};font-size:13.5px;font-weight:{{ m.fw }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="{{ m.icon }}"></path></svg><span style="flex:1">{{ m.t }}</span><sc-if value="{{ m.ring }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;inset:1px -4px;border-radius:12px;border:2px solid #FFB340;animation:ring 1.6s ease-out infinite;pointer-events:none"></span></sc-if></div></sc-for>
+</div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ a5 }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#000;z-index:8"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;top:46px;background:#1C1C1E;border-radius:30px 30px 0 0;z-index:9;display:flex;flex-direction:column;overflow:hidden">
+<div style="display:flex;align-items:center;padding:12px 12px 12px"><span style="width:38px;height:38px;border-radius:19px;background:#3A3A3C;display:grid;place-items:center;font-size:14px;flex:none">✕</span><span style="flex:1;text-align:center;font-weight:600;font-size:15px">{{ t.addHomeTitle }}</span><span style="position:relative;height:38px;padding:0 16px;border-radius:19px;background:#3E8BFF;color:#fff;font-weight:600;font-size:14px;display:grid;place-items:center;flex:none">{{ t.add }}<span style="position:absolute;inset:-4px;border-radius:23px;border:2px solid #FFB340;animation:ring 1.6s ease-out infinite;pointer-events:none"></span></span></div>
+<div style="height:1px;background:#38383A"></div>
+<div style="background:#2C2C2E;display:flex;align-items:center;gap:12px;padding:12px 14px"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cdefs%3E%3CclipPath%20id%3D'c'%3E%3Crect%20width%3D'24'%20height%3D'24'%20rx%3D'5.5'%2F%3E%3C%2FclipPath%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'0'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%236B8AFF'%20stop-opacity%3D'.95'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%236B8AFF'%20stop-opacity%3D'.15'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'24'%20height%3D'24'%20rx%3D'5.5'%20fill%3D'%230B0D12'%2F%3E%3Cg%20clip-path%3D'url(%23c)'%3E%3Cpath%20d%3D'M0%206H24M0%2012H24M0%2018H24'%20stroke%3D'%236B8AFF'%20stroke-width%3D'.4'%20opacity%3D'.25'%2F%3E%3Cpath%20d%3D'M0%2019.5C4%2019%206%2015%2010%2014.5S15%209.5%2018.5%208.6S22%205%2024%204.2V24H0Z'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M0%2019.5C4%2019%206%2015%2010%2014.5S15%209.5%2018.5%208.6S22%205%2024%204.2'%20fill%3D'none'%20stroke%3D'%23FFB340'%20stroke-width%3D'1.7'%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'8.6'%20r%3D'2.2'%20fill%3D'%230B0D12'%2F%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'8.6'%20r%3D'1.4'%20fill%3D'%23FFB340'%2F%3E%3C%2Fsvg%3E" style="width:56px;height:56px;border-radius:13px;flex:none"></img><span style="flex:1;min-width:0"><span style="display:block;font-size:16px;padding-bottom:7px;border-bottom:1px solid #444">Step up<span style="display:inline-block;width:2px;height:16px;background:#3E8BFF;vertical-align:-3px;margin-left:1px"></span></span><span style="display:block;font-size:13px;color:#8E8E93;padding-top:7px">https://stepup-finance.com/</span></span></div>
+<div style="height:1px;background:#38383A;margin-top:14px"></div>
+<div style="background:#2C2C2E;display:flex;align-items:center;padding:0 14px;height:46px;font-size:14.5px"><span style="flex:1">{{ t.webApp }}</span><span style="width:46px;height:28px;border-radius:14px;background:#30D158;position:relative"><span style="position:absolute;right:2px;top:2px;width:24px;height:24px;border-radius:12px;background:#fff"></span></span></div>
+<div style="padding:8px 14px;font-size:11.5px;color:#8E8E93;line-height:1.4">{{ t.addHomeDesc }}</div>
+<div style="flex:1"></div>
+<div style="background:#2A2A2C;border-radius:18px 18px 0 0;padding:8px 4px 6px">
+<div style="display:flex;justify-content:space-around;font-size:13px;color:#C7C7CC;padding:4px 0 8px"><span>“up”</span><span>upon</span><span>UP!</span></div>
+<sc-for list="{{ kbRows }}" as="r" hint-placeholder-count="3"><div style="display:flex;gap:4px;padding:0 3px;margin-bottom:6px;justify-content:center"><sc-for list="{{ r.keys }}" as="k" hint-placeholder-count="10"><span style="flex:{{ k.f }};height:34px;border-radius:6px;background:{{ k.bg }};display:grid;place-items:center;font-size:17px;color:#fff">{{ k.k }}</span></sc-for></div></sc-for>
+<div style="display:flex;gap:4px;padding:0 3px 4px"><span style="flex:1.5;height:34px;border-radius:6px;background:#5A5A5E;display:grid;place-items:center;font-size:14px;color:#fff">123</span><span style="flex:5;height:34px;border-radius:6px;background:#5A5A5E"></span><span style="flex:2;height:34px;border-radius:6px;background:#0A84FF;display:grid;place-items:center;font-size:18px;color:#fff">✓</span></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ a6 }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:radial-gradient(420px 300px at 20% 12%, #8FB4E8, transparent 70%), radial-gradient(400px 360px at 90% 60%, #6E6A3C, transparent 70%), linear-gradient(#5E7FA6, #3E4A3A)">
+<div style="padding:70px 14px 0"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px 6px;justify-items:center">
+<sc-for list="{{ homeApps }}" as="ic" hint-placeholder-count="12"><div style="display:flex;flex-direction:column;align-items:center;gap:5px;width:64px"><span style="position:relative;width:56px;height:56px;border-radius:14px;background:{{ ic.bg }};display:block;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.25)"><sc-if value="{{ ic.su }}" hint-placeholder-val="{{ false }}"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cdefs%3E%3CclipPath%20id%3D'c'%3E%3Crect%20width%3D'24'%20height%3D'24'%20rx%3D'5.5'%2F%3E%3C%2FclipPath%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'0'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%236B8AFF'%20stop-opacity%3D'.95'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%236B8AFF'%20stop-opacity%3D'.15'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'24'%20height%3D'24'%20rx%3D'5.5'%20fill%3D'%230B0D12'%2F%3E%3Cg%20clip-path%3D'url(%23c)'%3E%3Cpath%20d%3D'M0%206H24M0%2012H24M0%2018H24'%20stroke%3D'%236B8AFF'%20stroke-width%3D'.4'%20opacity%3D'.25'%2F%3E%3Cpath%20d%3D'M0%2019.5C4%2019%206%2015%2010%2014.5S15%209.5%2018.5%208.6S22%205%2024%204.2V24H0Z'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M0%2019.5C4%2019%206%2015%2010%2014.5S15%209.5%2018.5%208.6S22%205%2024%204.2'%20fill%3D'none'%20stroke%3D'%23FFB340'%20stroke-width%3D'1.7'%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'8.6'%20r%3D'2.2'%20fill%3D'%230B0D12'%2F%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'8.6'%20r%3D'1.4'%20fill%3D'%23FFB340'%2F%3E%3C%2Fsvg%3E" style="width:56px;height:56px;display:block"></img></sc-if></span><span style="font-size:10.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);white-space:nowrap">{{ ic.n }}</span><sc-if value="{{ ic.su }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;margin-top:-9px;width:68px;height:68px;border-radius:19px;border:2px solid #FFB340;animation:ring 1.6s ease-out infinite;pointer-events:none"></span></sc-if></div></sc-for>
+</div></div>
+<div style="position:absolute;left:0;right:0;bottom:104px;display:flex;justify-content:center"><span style="height:30px;padding:0 18px;border-radius:15px;background:rgba(0,0,0,.28);font-size:12.5px;color:#fff;display:flex;align-items:center">⌕ {{ t.search }}</span></div>
+<div style="position:absolute;left:12px;right:12px;bottom:14px;height:76px;border-radius:30px;background:rgba(255,255,255,.22);display:flex;justify-content:space-around;align-items:center"><span style="width:52px;height:52px;border-radius:13px;background:#34C759"></span><span style="width:52px;height:52px;border-radius:13px;background:#0A84FF"></span><span style="width:52px;height:52px;border-radius:13px;background:#30D158"></span><span style="width:52px;height:52px;border-radius:13px;background:#FF375F"></span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ a8 }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;padding:56px 18px 0;box-sizing:border-box;overflow:hidden">
+<div style="display:flex;align-items:center;justify-content:space-between;height:40px"><span style="display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cdefs%3E%3CclipPath%20id%3D'c'%3E%3Crect%20width%3D'24'%20height%3D'24'%20rx%3D'5.5'%2F%3E%3C%2FclipPath%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'0'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%236B8AFF'%20stop-opacity%3D'.95'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%236B8AFF'%20stop-opacity%3D'.15'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'24'%20height%3D'24'%20rx%3D'5.5'%20fill%3D'%230B0D12'%2F%3E%3Cg%20clip-path%3D'url(%23c)'%3E%3Cpath%20d%3D'M0%206H24M0%2012H24M0%2018H24'%20stroke%3D'%236B8AFF'%20stroke-width%3D'.4'%20opacity%3D'.25'%2F%3E%3Cpath%20d%3D'M0%2019.5C4%2019%206%2015%2010%2014.5S15%209.5%2018.5%208.6S22%205%2024%204.2V24H0Z'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M0%2019.5C4%2019%206%2015%2010%2014.5S15%209.5%2018.5%208.6S22%205%2024%204.2'%20fill%3D'none'%20stroke%3D'%23FFB340'%20stroke-width%3D'1.7'%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'8.6'%20r%3D'2.2'%20fill%3D'%230B0D12'%2F%3E%3Ccircle%20cx%3D'18.5'%20cy%3D'8.6'%20r%3D'1.4'%20fill%3D'%23FFB340'%2F%3E%3C%2Fsvg%3E" style="width:22px;height:22px;border-radius:6px"></img>Step up</span><span style="font-size:12px;font-weight:600;padding:6px 12px;border-radius:15px;background:#151922;border:1px solid #232936">‹ {{ t.monthYear }} ›</span></div>
+<div style="text-align:center;padding:20px 0 16px"><div style="font-size:13px;color:#A3ABBA">{{ t.hi }}</div><div style="font-size:42px;font-weight:700;letter-spacing:-.035em;margin-top:6px;font-variant-numeric:tabular-nums">{{ t.left }}</div><div style="font-size:12px;color:#A3ABBA;margin-top:8px"><span style="color:#FFB340;font-weight:600">● {{ t.period }}</span> · {{ t.periodLeft }}</div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#232936;border-radius:18px;overflow:hidden;border:1px solid #232936">
+<div style="background:#151922;padding:11px 13px"><div style="font-size:11px;color:#A3ABBA">{{ t.f1 }}</div><div style="font-size:14px;font-weight:700;color:#3DD16B">{{ t.v1 }}</div></div>
+<div style="background:#151922;padding:11px 13px"><div style="font-size:11px;color:#A3ABBA">{{ t.f2 }}</div><div style="font-size:14px;font-weight:700;color:#7C8595">{{ t.v2 }}</div></div>
+<div style="background:#151922;padding:11px 13px"><div style="font-size:11px;color:#A3ABBA">{{ t.f3 }}</div><div style="font-size:14px;font-weight:700">{{ t.v3 }}</div></div>
+<div style="background:#151922;padding:11px 13px"><div style="font-size:11px;color:#A3ABBA">{{ t.f4 }}</div><div style="font-size:14px;font-weight:700;color:#FF7A70">{{ t.v4 }}</div></div></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px"><span style="font-weight:700;font-size:16px">{{ t.due }}</span><span style="font-size:12px;color:#6B8AFF;font-weight:600">{{ t.seeAll }}</span></div>
+<div style="background:#151922;border:1px solid #232936;border-radius:18px;overflow:hidden">
+<sc-for list="{{ homeTx }}" as="x" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:{{ x.div }}"><span style="width:22px;height:22px;border-radius:11px;border:1.5px solid #3A4250;flex:none"></span><span style="width:32px;height:32px;border-radius:10px;background:{{ x.bg }};color:{{ x.c }};display:grid;place-items:center;font-weight:700;font-size:13px;flex:none">{{ x.i }}</span><span style="flex:1;min-width:0"><span style="display:block;font-size:13px;font-weight:500">{{ x.n }}</span><span style="display:block;font-size:10.5px;color:#A3ABBA">{{ x.d }}</span></span><span style="font-weight:700;font-size:13px;font-variant-numeric:tabular-nums">{{ x.a }}</span></div></sc-for></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ a9 }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#0B0D12;opacity:.5"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;top:52px;background:#151922;border-radius:26px 26px 0 0;padding:10px 18px 16px;box-sizing:border-box;display:flex;flex-direction:column">
+<div style="width:36px;height:5px;border-radius:3px;background:#3A4250;margin:0 auto 10px"></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#6B8AFF;font-size:15px">{{ t.cancel }}</span><span style="font-weight:700;font-size:15px">{{ t.newExp }}</span><span style="height:30px;padding:0 14px;border-radius:15px;background:#6B8AFF;color:#0B0D12;font-weight:700;font-size:13px;display:grid;place-items:center">{{ t.save }}</span></div>
+<div style="text-align:center;padding:22px 0 6px"><span style="font-size:26px;font-weight:700;color:#7C8595;vertical-align:top;margin-right:4px">$</span><span style="font-size:48px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums">{{ t.amt }}</span></div>
+<div style="text-align:center;font-size:15px;color:#F4F6FA">{{ t.concept }}</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);background:#0B0D12;border-radius:12px;padding:3px;margin-top:16px"><span style="height:32px;border-radius:9px;background:#2B323E;display:grid;place-items:center;font-weight:600;font-size:12.5px">{{ t.tExp }}</span><span style="height:32px;display:grid;place-items:center;font-weight:600;font-size:12.5px;color:#7C8595">{{ t.tInc }}</span><span style="height:32px;display:grid;place-items:center;font-weight:600;font-size:12.5px;color:#7C8595">{{ t.tSav }}</span></div>
+<div style="display:flex;justify-content:center;gap:6px;margin-top:14px"><span style="height:30px;padding:0 11px;border-radius:15px;border:1px solid #F7945A;background:rgba(247,148,90,.16);display:flex;align-items:center;font-size:12px;font-weight:600">{{ t.c1 }}</span><span style="height:30px;padding:0 11px;border-radius:15px;border:1px solid #232936;display:flex;align-items:center;font-size:12px;font-weight:600">{{ t.c2 }}</span><span style="height:30px;padding:0 11px;border-radius:15px;border:1px dashed #2B323E;display:flex;align-items:center;font-size:12px;font-weight:600;color:#A3ABBA">{{ t.more }}</span></div>
+<div style="text-align:center;font-size:12px;color:#7C8595;margin-top:12px">{{ t.meta }}</div>
+<div style="flex:1"></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px"><sc-for list="{{ keys }}" as="k" hint-placeholder-count="12"><span style="height:44px;border-radius:13px;background:#1D222C;display:grid;place-items:center;font-size:20px;font-weight:500">{{ k }}</span></sc-for></div>
+<div style="height:48px;border-radius:15px;background:#6B8AFF;color:#0B0D12;font-weight:700;font-size:15px;display:grid;place-items:center">{{ t.saveExp }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ a10 }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;padding:56px 18px 0;box-sizing:border-box;overflow:hidden">
+<div style="font-size:28px;font-weight:700;letter-spacing:-.025em;height:44px;display:flex;align-items:center">{{ t.insights }}</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);background:#151922;border-radius:12px;padding:3px;border:1px solid #232936;margin-top:4px"><span style="height:30px;display:grid;place-items:center;font-size:11px;font-weight:600;color:#A3ABBA">{{ t.p1 }}</span><span style="height:30px;border-radius:9px;background:#2B323E;display:grid;place-items:center;font-size:11px;font-weight:600">{{ t.p2 }}</span><span style="height:30px;display:grid;place-items:center;font-size:11px;font-weight:600;color:#A3ABBA">{{ t.p3 }}</span><span style="height:30px;display:grid;place-items:center;font-size:11px;font-weight:600;color:#A3ABBA">{{ t.p4 }}</span></div>
+<div style="padding:18px 2px 10px"><div style="font-size:12px;color:#A3ABBA">{{ t.balance }}</div><div style="font-size:30px;font-weight:700;letter-spacing:-.03em;color:#3DD16B;font-variant-numeric:tabular-nums">{{ t.bal }}</div>
+<div style="display:flex;margin-top:10px;height:8px"><span style="flex:1;background:#3DD16B;border-radius:4px"></span></div><div style="display:flex;margin-top:5px;height:8px"><span style="flex:3212400;background:#FF7A70;border-radius:4px"></span><span style="flex:2887600"></span></div></div>
+<div style="background:#151922;border:1px solid #232936;border-radius:18px;padding:13px 14px"><div style="font-weight:700;font-size:14px">{{ t.catTitle }}</div>
+<div style="display:flex;gap:3px;height:9px;margin:10px 0 4px"><sc-for list="{{ cats }}" as="c" hint-placeholder-count="4"><span style="flex:{{ c.f }};background:{{ c.c }};border-radius:5px"></span></sc-for></div>
+<sc-for list="{{ cats }}" as="c" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #232936"><span style="width:8px;height:8px;border-radius:4px;background:{{ c.c }};flex:none"></span><span style="flex:1;font-size:13px">{{ c.n }}</span><span style="font-size:13px;font-weight:700;font-variant-numeric:tabular-nums">{{ c.a }}</span></div></sc-for></div>
+<div style="display:flex;align-items:flex-end;gap:7px;height:78px;margin-top:12px;padding:0 6px"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="6"><span style="flex:1;height:{{ b.h }};border-radius:6px;background:{{ b.c }}"></span></sc-for></div>
+</div>
+</sc-if>
+
+<div style="position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:6px 26px 0;z-index:30;font-weight:600;font-size:14px;pointer-events:none"><span>9:41</span><span style="width:104px;height:30px;border-radius:18px;background:#000;position:absolute;left:50%;top:9px;transform:translateX(-50%)"></span><span style="display:flex;gap:4px;align-items:center"><span style="width:16px;height:9px;border-radius:2px;background:#F4F6FA"></span><span style="width:22px;height:10px;border-radius:3px;border:1.5px solid #F4F6FA;padding:1px;display:flex"><span style="flex:1;background:#F4F6FA;border-radius:1px"></span></span></span></div>
+<div style="position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.55);z-index:40;pointer-events:none"></div>
+</div>
+</div>
+
+<button aria-label="{{ t.nextLbl }}" onClick="{{ next }}" style="width:48px;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);cursor:pointer;display:grid;place-items:center;flex:none" style-hover="background:rgba(255,255,255,.14)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F4F6FA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7l-7 7"></path></svg></button>
+</div>
+
+<div style="margin-top:22px;width:100%;max-width:520px;text-align:center">
+<div style="display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#FFB340">{{ group }}</span><span style="font-size:11px;color:#7C8595">· {{ stepOf }}</span></div>
+<div style="font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:4px">{{ title }}</div>
+<div style="font-size:15px;color:#C4CAD8;line-height:1.45;margin-top:4px;min-height:44px;text-wrap:pretty">{{ desc }}</div>
+<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px">
+<button aria-label="{{ t.pauseLbl }}" onClick="{{ togglePlay }}" style="width:30px;height:30px;border-radius:15px;border:1px solid rgba(255,255,255,.2);background:none;cursor:pointer;display:grid;place-items:center;color:#F4F6FA;font-size:11px">{{ playIcon }}</button>
+<div style="display:flex;gap:8px;align-items:center"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="10"><button aria-label="{{ d.label }}" onClick="{{ d.go }}" style="width:{{ d.w }};height:10px;border-radius:5px;border:none;background:{{ d.bg }};cursor:pointer;padding:0;transition:all .25s;position:relative;overflow:hidden"><span style="position:absolute;left:0;top:0;bottom:0;width:{{ d.fill }};background:#FFB340"></span></button></sc-for></div>
+</div>
+</div>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#A3ABBA;padding-top:6px"><span>© 2026 Step up</span><a href="#">{{ t.privacy }}</a><a href="#">{{ t.terms }}</a><a href="#">{{ t.contact }}</a></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const LOGO_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><defs><clipPath id='c'><rect width='24' height='24' rx='5.5'/></clipPath><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#6B8AFF' stop-opacity='.95'/><stop offset='1' stop-color='#6B8AFF' stop-opacity='.15'/></linearGradient></defs><rect width='24' height='24' rx='5.5' fill='#0B0D12'/><g clip-path='url(#c)'><path d='M0 6H24M0 12H24M0 18H24' stroke='#6B8AFF' stroke-width='.4' opacity='.25'/><path d='M0 19.5C4 19 6 15 10 14.5S15 9.5 18.5 8.6S22 5 24 4.2V24H0Z' fill='url(#g)'/><path d='M0 19.5C4 19 6 15 10 14.5S15 9.5 18.5 8.6S22 5 24 4.2' fill='none' stroke='#FFB340' stroke-width='1.7'/></g><circle cx='18.5' cy='8.6' r='2.2' fill='#0B0D12'/><circle cx='18.5' cy='8.6' r='1.4' fill='#FFB340'/></svg>";
+const LOGO_URI = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(LOGO_SVG);
+const IC = { siri: 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M6 14c3-4 9-4 12 0', tr: 'M4 5h8 M8 3v2 M6 5c0 4 3 7 6 8 M10 5c0 3-2 6-5 8 M14 21l4-10l4 10 M15.5 18h5', share: 'M12 15V3 M8 7l4-4l4 4 M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1', star: 'M12 3l2.7 5.6l6.1.9l-4.4 4.3l1 6.1L12 17l-5.4 2.9l1-6.1L3.2 9.5l6.1-.9z', book: 'M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3z M21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z', find: 'M4 3h10l4 4v3 M4 3v18h7 M16 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M21 21l-2-2', zoom: 'M10 10m-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M20 20l-5.5-5.5 M10 7v6 M7 10h6', copy: 'M9 9h10v12H9z M5 15V3h10', bm: 'M6 3h12v18l-6-4l-6 4z', glasses: 'M2 15a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M14 15a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M10 14h4', down: 'M5 9l7 7l7-7', up: 'M5 15l7-7l7 7', note: 'M4 4h16v16H4z M8 14l3-4l2 3l3-5', add: 'M4 4h16v16H4z M12 8v8 M8 12h8', air: 'M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M7 12a5 5 0 0 1 10 0 M4 12a8 8 0 0 1 16 0', msg: 'M4 5h16v11H9l-5 4z', mail: 'M3 6h18v12H3z M3 7l9 6l9-6', notes: 'M7 8h10 M7 12h10 M7 16h6' };
+class Component extends DCLogic {
+  state = { step: 0, prog: 0, playing: true, lang: 'es', wi: 0, n: 0, del: false };
+  _hold = 0;
+  words() { return this.state.lang === 'en' ? ['paycheck by paycheck.', 'month by month.'] : ['quincena a quincena.', 'mes a mes.']; }
+  componentDidMount() {
+    this._t = setInterval(() => { if (!this.state.playing) return; const p = this.state.prog + 0.02; if (p >= 1) this.setState((s) => ({ step: (s.step + 1) % 10, prog: 0 })); else this.setState({ prog: p }); }, 100);
+    this._w = setInterval(() => { const s = this.state; const w = this.words()[s.wi % 2]; if (!s.del && s.n < w.length) { this._hold = 0; this.setState({ n: s.n + 1 }); } else if (!s.del) { this._hold++; if (this._hold > 26) { this._hold = 0; this.setState({ del: true }); } } else if (s.n > 0) this.setState({ n: s.n - 1 }); else this.setState({ wi: (s.wi + 1) % 2, del: false }); }, 75);
+  }
+  componentWillUnmount() { clearInterval(this._t); clearInterval(this._w); }
+  go(i) { this.setState({ step: (i + 10) % 10, prog: 0 }); }
+  setLang(l) { this.setState({ lang: l, wi: 0, n: 0, del: false }); this._hold = 0; }
+  renderVals() {
+    const s = this.state; const en = s.lang === 'en'; const L = (a, b) => (en ? b : a);
+    const at = (i) => s.step === i;
+    const sep = en ? ',' : '.'; const fm = (n) => '$ ' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+    const STEPS = [
+      { g: L('Instalar', 'Install'), t: L('Abre stepup-finance.com en Safari', 'Open stepup-finance.com in Safari'), d: L('Escribe la dirección en Safari, en tu iPhone. No necesitas descargar nada.', 'Type the address in Safari on your iPhone. Nothing to download.') },
+      { g: L('Instalar', 'Install'), t: L('Abre el menú de la página', 'Open the page menu'), d: L('Toca el ícono de las tres líneas, a la izquierda de la barra de direcciones.', 'Tap the three-line icon on the left of the address bar.') },
+      { g: L('Instalar', 'Install'), t: L('Elige "Compartir" y luego "Ver más"', 'Choose "Share", then "View More"'), d: L('En la hoja de compartir, toca la flecha de abajo a la derecha para ver todas las opciones.', 'In the share sheet, tap the arrow at the bottom right to see every option.') },
+      { g: L('Instalar', 'Install'), t: L('Toca "Agregar a Inicio"', 'Tap "Add to Home Screen"'), d: L('Está al final de la lista. Desliza hacia arriba si no la ves.', 'It is at the end of the list. Scroll up if you do not see it.') },
+      { g: L('Instalar', 'Install'), t: L('Confirma con "Agregar"', 'Confirm with "Add"'), d: L('Puedes dejar el nombre "Step up" y la opción "Abrir como app web" activada.', 'Keep the name "Step up" and leave "Open as Web App" turned on.') },
+      { g: L('Instalar', 'Install'), t: L('Encuentra el ícono en tu inicio', 'Find the icon on your Home Screen'), d: L('Aparece como una app más. Tócalo para abrirla a pantalla completa.', 'It shows up like any other app. Tap it to open it full screen.') },
+      { g: L('Entrar', 'Sign in'), t: L('Entra o crea tu cuenta', 'Sign in or create your account'), d: L('Con tu correo y contraseña. Tus datos se respaldan en tu cuenta y funcionan sin conexión.', 'With your email and password. Your data is backed up to your account and works offline.') },
+      { g: L('Conócela', 'Explore'), t: L('Mira cuánto te queda', 'See how much you have left'), d: L('Un solo número para el mes, lo que ya recibiste y lo que falta pagar. Los datos son de ejemplo.', 'One number for the month, what you already received and what is still due. Sample data.') },
+      { g: L('Conócela', 'Explore'), t: L('Anota un movimiento en segundos', 'Log a transaction in seconds'), d: L('Escribe el monto, elige gasto, ingreso o ahorro y listo. La categoría y la moneda se cambian solo si hace falta.', 'Type the amount, pick expense, income or savings, done. Change category and currency only if needed.') },
+      { g: L('Conócela', 'Explore'), t: L('Entiende a dónde se va tu plata', 'Understand where your money goes'), d: L('Balance del mes, gastos por categoría y gráficos que tú armas a tu gusto.', 'Monthly balance, spending by category and charts you build your way.') },
+    ];
+    const st = STEPS[s.step];
+    const dark = (x) => x;
+    const menu = [[L('Pedirle a Siri', 'Ask Siri'), IC.siri, 0], [L('Traducir a inglés', 'Translate to English'), IC.tr, 0], [L('Compartir', 'Share'), IC.share, 1], [L('Agregar a Favoritos', 'Add to Favorites'), IC.star, 0], [L('Agregar marcador a…', 'Add Bookmark to…'), IC.book, 0], [L('Buscar en la página', 'Find on Page'), IC.find, 0], [L('Zoom de la página', 'Page Zoom'), IC.zoom, 0]];
+    const menuItems = menu.map(([t, icon, hl], i) => ({ t, icon, h: '36px', line: i === 2 || i === 5 ? '1px solid #4A4D56' : 'none', bg: hl ? 'rgba(107,138,255,.22)' : 'transparent', fw: hl ? 700 : 500, ring: !!hl }));
+    const lastIcon = at(2) ? IC.down : IC.up;
+    const list = [[L('Agregar marcador a…', 'Add Bookmark to…'), IC.book, 0], [L('Agregar a Favoritos', 'Add to Favorites'), IC.star, 0], [L('Agregar a nota rápida', 'Add to Quick Note'), IC.note, 0], [L('Buscar en la página', 'Find on Page'), IC.find, 0], [L('Agregar a Inicio', 'Add to Home Screen'), IC.add, 1]];
+    const kb = ['qwertyuiop'.split('').map((k) => ({ k, f: 1, bg: '#5A5A5E' })), 'asdfghjklñ'.split('').map((k) => ({ k, f: 1, bg: '#5A5A5E' })), [{ k: '⇧', f: 1.5, bg: '#3E3E41' }, ...'zxcvbnm'.split('').map((k) => ({ k, f: 1, bg: '#5A5A5E' })), { k: '⌫', f: 1.5, bg: '#3E3E41' }]];
+    const apps = [['Calendario', 'Calendar', '#FF453A'], ['Fotos', 'Photos', '#FFD60A'], ['Cámara', 'Camera', '#8E8E93'], ['Mapas', 'Maps', '#30B0C7'], ['Notas', 'Notes', '#FFCC00'], ['Reloj', 'Clock', '#1C1C1E'], ['Clima', 'Weather', '#0A84FF'], ['Step up', 'Step up', '#0B0D12'], ['Música', 'Music', '#FF375F'], ['Salud', 'Health', '#FF2D55'], ['Ajustes', 'Settings', '#8E8E93'], ['Mensajes', 'Messages', '#34C759']];
+    const t = {
+      tag: L('Tu plata,', 'Your money,'), soon: L('Próximamente en', 'Coming soon to'),
+      desc: L('Sabes cuánto te queda, qué falta pagar y cuándo, sin hojas de cálculo. Organiza tus ingresos, gastos y ahorros por quincena o por mes, divide gastos con amigos y mira en qué puedes ahorrar.', 'Know how much you have left, what is still due and when, with no spreadsheets. Organize income, spending and savings by pay period or month, split costs with friends and see where you can save.'),
+      desc2: L('Funciona sin conexión · Tus datos son solo tuyos.', 'Works offline · Your data is yours alone.'), openWeb: L('Ábrela en el navegador:', 'Open it in your browser:'),
+      prevLbl: L('Paso anterior', 'Previous step'), nextLbl: L('Paso siguiente', 'Next step'), pauseLbl: L('Pausar o reanudar', 'Pause or resume'),
+      hello: L('Hola de nuevo', 'Welcome back'), helloSub: L('Entra y tus números aparecen donde estés.', 'Sign in and your numbers follow you.'), tabIn: L('Ya tengo cuenta', 'I have an account'), tabNew: L('Crear cuenta', 'Create account'),
+      email: L('Correo', 'Email'), pass: L('Contraseña', 'Password'), passPh: L('Tu contraseña', 'Your password'), forgot: L('¿Olvidaste tu contraseña?', 'Forgot your password?'), secure: L('Verificación de seguridad lista', 'Security check ready'), signIn: L('Entrar', 'Sign in'),
+      foot1: L('Tus datos viven en tu teléfono y se respaldan en tu cuenta.', 'Your data lives on your phone and is backed up to your account.'), foot2: L('Sin anuncios ni rastreo.', 'No ads, no tracking.'),
+      options: L('Opciones', 'Options'), addHomeTitle: L('Agregar a Inicio', 'Add to Home Screen'), add: L('Agregar', 'Add'), webApp: L('Abrir como app web', 'Open as Web App'), addHomeDesc: L('Se agregará un ícono a la pantalla de inicio para acceder más rápido a este sitio web.', 'An icon will be added to your Home Screen so you can quickly access this website.'), search: L('Buscar', 'Search'),
+      monthYear: L('Octubre 2026', 'October 2026'), hi: L('Hola, Valeria. Te queda en octubre', 'Hi, Valeria. You have left in October'), left: fm(2348600), period: L('Quincena del 15', 'Pay period of the 15th'), periodLeft: L('quedan ' + fm(1126000), fm(1126000) + ' left'),
+      f1: L('Ya recibiste', 'Received so far'), v1: fm(6100000), f2: L('Falta recibir', 'Still to receive'), v2: fm(850000), f3: L('Ya pagaste', 'Paid so far'), v3: fm(3212400), f4: L('Falta pagar', 'Still to pay'), v4: fm(538900), due: L('Falta este mes', 'Still due this month'), seeAll: L('Ver todos', 'See all'),
+      cancel: L('Cancelar', 'Cancel'), newExp: L('Nuevo gasto', 'New expense'), save: L('Guardar', 'Save'), amt: en ? '86,500' : '86.500', concept: L('Cena con amigos', 'Dinner with friends'), tExp: L('Gasto', 'Expense'), tInc: L('Ingreso', 'Income'), tSav: L('Ahorro', 'Savings'), c1: L('Alimentación', 'Food'), c2: L('Salidas', 'Outings'), more: L('Ver más', 'Show more'), meta: L('COP · Hoy · Débito ▾', 'COP · Today · Debit ▾'), saveExp: L('Guardar gasto', 'Save expense'),
+      insights: L('Análisis', 'Insights'), p1: L('Quincena', 'Pay period'), p2: L('Mes', 'Month'), p3: L('Trimestre', 'Quarter'), p4: L('Año', 'Year'), balance: L('Balance de octubre', 'October balance'), bal: '+' + fm(2887600), catTitle: L('Gastos por categoría', 'Spending by category'),
+      privacy: L('Privacidad', 'Privacy'), terms: L('Términos y condiciones', 'Terms and conditions'), contact: L('Contacto', 'Contact'),
+    };
+    return {
+      t, logoUri: LOGO_URI, typed: this.words()[s.wi % 2].slice(0, s.n),
+      esBg: en ? 'transparent' : '#6B8AFF', esColor: en ? '#C4C8D2' : '#0B0D12', enBg: en ? '#6B8AFF' : 'transparent', enColor: en ? '#0B0D12' : '#C4C8D2',
+      setEs: () => this.setLang('es'), setEn: () => this.setLang('en'),
+      a1: at(0), a2: at(1), a4: at(3), a5: at(4), a6: at(5), a7: at(6), a8: at(7), a9: at(8), a10: at(9),
+      isLogin: s.step <= 4 && s.step !== 4 || at(6), showBar: at(0) || at(1), dimOn: at(1) || at(2) || at(3), isSheet: at(2) || at(3), sheetTop: at(2) ? 'auto' : '40px',
+      loginBtnBg: at(6) ? '#6B8AFF' : '#1D222C', loginBtnColor: at(6) ? '#0B0D12' : '#4A5263',
+      menuItems,
+      contacts: [['Camila', '#8A5A44'], ['Mateo', '#44668A'], ['Familia', '#8A4468'], ['Trabajo', '#5A8A44']].map(([n, bg]) => ({ n, bg, i: n.charAt(0) })),
+      shareApps: [[L('AirDrop', 'AirDrop'), '#0A84FF', IC.air], [L('Mensajes', 'Messages'), '#34C759', IC.msg], ['Mail', '#0A84FF', IC.mail], [L('Notas', 'Notes'), '#FFB800', IC.notes]].map(([n, bg, icon]) => ({ n, bg, icon })),
+      shareActs: [{ n: L('Copiar', 'Copy'), icon: IC.copy }, { n: L('Agregar a Favoritos', 'Add to Favorites'), icon: IC.bm }, { n: L('Agregar a Lecturas', 'Add to Reading List'), icon: IC.glasses }, { n: at(2) ? L('Ver más', 'View More') : L('Ver menos', 'View Less'), icon: lastIcon, ring: at(2) }],
+      shareList: list.map(([tx, icon, hl], i) => ({ t: tx, icon, line: i ? '1px solid #4A4D56' : 'none', fw: hl ? 700 : 500, ring: !!hl })),
+      kbRows: kb.map((keys) => ({ keys })),
+      homeApps: apps.map(([es, e, bg]) => ({ n: L(es, e), bg, su: es === 'Step up' })),
+      homeTx: [{ n: 'Netflix', i: 'N', d: L('19 oct · Suscripciones', '19 Oct · Subscriptions'), a: fm(29900), bg: 'rgba(0,200,227,.16)', c: '#00C8E3', div: 'none' }, { n: L('Gimnasio', 'Gym'), i: 'G', d: L('21 oct · Salud', '21 Oct · Health'), a: fm(120000), bg: 'rgba(0,204,198,.16)', c: '#00CCC6', div: '1px solid #232936' }, { n: L('Seguro de la moto', 'Motorbike insurance'), i: 'S', d: L('28 oct · Transporte', '28 Oct · Transport'), a: fm(389000), bg: 'rgba(197,179,55,.16)', c: '#C5B337', div: '1px solid #232936' }],
+      keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', '⌫'],
+      cats: [{ n: L('Arriendo', 'Rent'), a: fm(1600000), f: 50, c: '#F889AD' }, { n: L('Mercado', 'Groceries'), a: fm(1020000), f: 32, c: '#F7945A' }, { n: L('Transporte', 'Transport'), a: fm(330000), f: 10, c: '#C5B337' }, { n: L('Salidas', 'Outings'), a: fm(262400), f: 8, c: '#A4BE50' }],
+      bars: [{ h: '46%', c: '#2B323E' }, { h: '62%', c: '#2B323E' }, { h: '55%', c: '#2B323E' }, { h: '78%', c: '#2B323E' }, { h: '66%', c: '#2B323E' }, { h: '88%', c: '#6B8AFF' }],
+      group: st.g.toUpperCase(), stepOf: L('Paso ' + (s.step + 1) + ' de 10', 'Step ' + (s.step + 1) + ' of 10'), title: st.t, desc: st.d, playIcon: s.playing ? '❚❚' : '▶',
+      next: () => this.go(s.step + 1), prev: () => this.go(s.step - 1), togglePlay: () => this.setState((x) => ({ playing: !x.playing })),
+      dots: STEPS.map((x, i) => ({ label: L('Paso ', 'Step ') + (i + 1), w: i === s.step ? '30px' : '10px', bg: i === s.step ? 'rgba(255,255,255,.22)' : i < s.step ? '#6B8AFF' : 'rgba(255,255,255,.25)', fill: i === s.step ? Math.round(s.prog * 100) + '%' : '0%', go: () => this.go(i) })),
+    };
+  }
+}
+</script>
+</body>
+</html>

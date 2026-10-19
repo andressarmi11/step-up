@@ -45,4 +45,4 @@ jobs:
       # 'cloud-sync' runs against a build with a fake Supabase host the specs
       # answer themselves (two-browser sync, the login screen): nothing leaves
       # the runner.
-      - run: npm run test:e2e -- --project=chromium --project=isolation --project=cloud-sync
+      - run: npm run test:e2e -- --project=chromium --project=isolation --project=cloud-sync --project=landing

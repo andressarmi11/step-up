@@ -5,9 +5,11 @@ import { describe, expect, it } from 'vitest';
  * tokens in tokens.css, so light and dark stay in one place. A hex string
  * literal in a component is a color that ignores the theme.
  * Logo.tsx is the exception: its fixed variants are the app icon's colors.
+ * So is the desktop landing (docs/LANDING.md): always dark whatever the app
+ * theme, and its phone copies iOS's own colors.
  */
 const SOURCES = import.meta.glob<string>(
-  ['/src/{app,components,features}/**/*.tsx', '!/src/components/ui/Logo.tsx'],
+  ['/src/{app,components,features}/**/*.tsx', '!/src/components/ui/Logo.tsx', '!/src/features/landing/**'],
   { query: '?raw', import: 'default', eager: true },
 );
 

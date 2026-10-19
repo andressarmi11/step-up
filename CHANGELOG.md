@@ -8,6 +8,23 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-10-19
+
+### Added
+- Desktop landing (docs/LANDING.md): on desktop (≥ 1100 px) every route
+  shows it, with the logo, "Tu plata," and the typewriter line, the
+  "Próximamente" App Store and Google Play badges (not links yet), the link
+  to stepup-finance.com and a ten-step tutorial on a phone (autoplay every
+  5 s, arrows, dots, pause) with Vicent's sample data. ES/EN translates
+  everything, the phone included.
+- The legal pages on desktop in the landing's look; the footer links to
+  Privacidad, Términos and Contacto (mail).
+- SEO: title, description and og/twitter tags in index.html.
+
+### Changed
+- The desktop app is still in the code but not shown for now; the e2e
+  builds turn the landing off (`VITE_DESKTOP_LANDING=off`) to keep testing it.
+
 ## [1.0.0] — 2026-10-19
 
 Step up starts its numbering again here (Root, 2026-10-19): this is the
