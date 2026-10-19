@@ -55,6 +55,12 @@ describe('smsIsMovement (Root, 2026-10-19: only movements from the bank go on)',
     expect(smsIsMovement('Bancolombia: Enviaste $50.000 a JUAN PEREZ desde tu cuenta *7145 el 10/09/2026.')).toBe(true);
   });
 
+  it('lets through "COP" amounts and a message cut right after its verb (2026-10-19)', () => {
+    expect(smsIsMovement('Bancolombia: Compraste COP45.990,00 en TIENDA PRUEBA con tu T.Cred *1234, el 18/10')).toBe(true);
+    expect(smsIsMovement('Bancolombia: JUAN PEREZ GOMEZ pagaste')).toBe(true);
+    expect(smsIsMovement('Bancolombia: Recibiste')).toBe(true);
+  });
+
   it('drops codes, notices and ads', () => {
     expect(smsIsMovement('Bancolombia: Tu clave dinamica es 482913. No la compartas con nadie.')).toBe(false);
     expect(smsIsMovement('Bancolombia: Ingresaste a la App Bancolombia el 19/10/2026 a las 08:12. Si no fuiste tu llama al 018000931987.')).toBe(false);

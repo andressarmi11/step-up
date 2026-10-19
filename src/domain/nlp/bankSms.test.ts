@@ -24,6 +24,11 @@ describe('bank SMS, as they really come', () => {
     expect(didi).toMatchObject({ type: 'expense', amount: 21_300, concept: 'Didi' });
   });
 
+  it('an amount written with "COP" instead of "$"', () => {
+    const r = p('Bancolombia: Compraste COP45.990,00 en TIENDA PRUEBA con tu T.Cred *1234, el 18/10');
+    expect(r).toMatchObject({ type: 'expense', amount: 45_990, concept: 'Tienda Prueba' });
+  });
+
   it('a QR payment and a deposit at a corresponsal', () => {
     const qr = p('Bancolombia: ANDRES FELIPE PALACIOS SARMIENTO pagaste $71,200.00 por codigo QR desde tu cuenta *7145 a la llave 0052549599 el 18/06/2026 a las 18:30. Con codigo QR es facil y de una. Dudas al 018000912345');
     expect(qr).toMatchObject({ type: 'expense', amount: 71_200, concept: 'Pago QR' });
