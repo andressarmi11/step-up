@@ -12,7 +12,7 @@
  * Amounts are integers in the currency's smallest unit (shared/money.ts),
  * so cents and whole pesos come out exact. Currencies never mix.
  */
-import { groupCurrencies, groupNets } from './balance';
+import { groupCurrencies, groupNets, pairBalance, totals } from './balance';
 import { scaleOf } from './money';
 import { kindSign, type SharedGroup } from './types';
 
@@ -169,4 +169,79 @@ export function canLeaveSimplified(group: SharedGroup): boolean {
       && missingRates(group).every((c) => (memberNets(group, c).get(group.meId) ?? 0) === 0);
   }
   return groupCurrencies(group).every((c) => (memberNets(group, c).get(group.meId) ?? 0) === 0);
+}
+
+/**
+ * "Te deben" / "Debes" across every account, in the main currency
+ * (`convert`). A simplified account counts only the payments that will
+ * really happen (what got netted out is nobody's debt any more); the
+ * others, per person as always (balance.ts totals()).
+ */
+export function sharedTotals(
+  groups: SharedGroup[],
+  convert: (amount: number, currency: string) => number = (x) => x,
+): { owed: number; owe: number } {
+  let owed = 0;
+  let owe = 0;
+  for (const g of groups) {
+    if (!g.simplifyDebts) {
+      const t = totals([g], convert);
+      owed += t.owed;
+      owe += t.owe;
+      continue;
+    }
+    for (const t of simplifiedTransfers(g)) {
+      if (t.to === g.meId) owed += convert(t.amount, t.currency);
+      if (t.from === g.meId) owe += convert(t.amount, t.currency);
+    }
+  }
+  return { owed, owe };
+}
+
+export interface Passed {
+  /** `from` owed `via` and `via` owed `to`: with the account simplified, `from` pays `to` directly. */
+  from: string;
+  via: string;
+  to: string;
+  amount: number;
+  currency: string;
+}
+
+/**
+ * The Historial's "why" (COMPARTIDAS.md): which debts simplifying passed
+ * on to whom. For everyone who both owes and is owed, what they're owed
+ * is matched, largest first, against what they owe: that part their
+ * debtor pays their creditor directly. Per currency, or in the single
+ * one at the fixed rates. Empty when the account isn't simplified.
+ */
+export function passedDebts(group: SharedGroup): Passed[] {
+  if (!group.simplifyDebts) return [];
+  const one = oneCurrency(group);
+  const ids = group.members.map((m) => m.id);
+  const buckets = one ? [one, ...missingRates(group)] : groupCurrencies(group);
+  const out: Passed[] = [];
+  for (const currency of buckets) {
+    const curs = currency === one ? folded(group, one) : [currency];
+    // a's side with b, positive = b owes a, in `currency`.
+    const pair = (a: string, b: string) => curs.reduce((acc, c) => {
+      const v = pairBalance(group, a, b, c);
+      const rate = c === currency ? 1 : group.settleRates![c]!;
+      return acc + (c === currency ? v : Math.round((v / scaleOf(c)) * rate * scaleOf(currency)));
+    }, 0);
+    const byBig = (a: { id: string; left: number }, b: { id: string; left: number }) => b.left - a.left || (a.id < b.id ? -1 : 1);
+    for (const via of ids) {
+      const debtors = ids.map((id) => ({ id, left: pair(via, id) })).filter((x) => x.left > 0).sort(byBig);
+      const creditors = ids.map((id) => ({ id, left: -pair(via, id) })).filter((x) => x.left > 0).sort(byBig);
+      for (const d of debtors) {
+        for (const c of creditors) {
+          if (d.id === c.id || d.left <= 0 || c.left <= 0) continue;
+          const amount = Math.min(d.left, c.left);
+          out.push({ from: d.id, via, to: c.id, amount, currency });
+          d.left -= amount;
+          c.left -= amount;
+        }
+      }
+    }
+  }
+  return out;
 }

@@ -40,7 +40,7 @@ import {
   applyRemoteDeletions, listRemoteTombstoneIds, listRemoteTombstonesSince, saveRemoteTombstones,
 } from '../supabase/deletions';
 import { listRemoteBudgets, saveRemoteBudgets } from '../supabase/budgets';
-import { deletedIdsOf, makeTombstone, mergeTombstones, type Tombstone } from './tombstones';
+import { deletedIdsOf, KNOWN_TOMBSTONES, makeTombstone, mergeTombstones, type Tombstone } from './tombstones';
 import { reconcileBudgets } from './budgets';
 import { reconcileReminders, remindersToUpload } from './reminders';
 import { newest as newer } from './newest';
@@ -174,7 +174,7 @@ const TOMB_CURSOR = 'cursor:deletions';
 /** id → updated_at of the movements this device knows the cloud has. */
 const TX_VERSIONS = 'known:transactionVersions';
 /** Ids of the tombstones this device knows the cloud has. */
-const TOMB_IDS = 'known:tombstoneIds';
+const TOMB_IDS = KNOWN_TOMBSTONES;
 
 async function readJSON<T>(key: string): Promise<T | null> {
   const raw = (await db.meta.get(key))?.value;

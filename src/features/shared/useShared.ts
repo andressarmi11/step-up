@@ -6,7 +6,8 @@ import { isSupabaseConfigured } from '@/data/supabase/client';
 import { SharedError, type SharedErrorCode } from '@/data/supabase/shared';
 import { EMPTY_SNAPSHOT, refreshShared } from '@/data/sync/shared';
 import { requestSyncSoon } from '@/data/sync/useCloudSync';
-import { groupCurrencies, totals } from '@/domain/shared/balance';
+import { groupCurrencies } from '@/domain/shared/balance';
+import { sharedTotals } from '@/domain/shared/simplify';
 import { toUnits } from '@/domain/shared/money';
 import type { SharedGroup, SharedSnapshot } from '@/domain/shared/types';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
@@ -60,19 +61,26 @@ function useRates(main: string, needed: boolean): RateTable | null {
   return table;
 }
 
-/** "Te deben" / "Debes" across every account, in the main currency. */
-export function useSharedTotals(groups: SharedGroup[]): { owed: number; owe: number } {
+/**
+ * A shared amount (smallest units, shared/money.ts) in whole units of the
+ * user's main currency; null while the rate isn't known yet.
+ */
+export function useToMain(groups: SharedGroup[]): (amount: number, currency: string) => number | null {
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
   const main = settings.currency;
   const rates = useRates(main, groups.some((g) => groupCurrencies(g).some((c) => c !== main)));
-  return useMemo(
-    // Shared amounts are in cents for dollars and the like (shared/money.ts).
-    () => totals(groups, (amount, currency) => {
-      const units = toUnits(amount, currency);
-      return Math.round(currency === main ? units : units * (rates?.perUnit[currency] ?? 1));
-    }),
-    [groups, main, rates],
-  );
+  return useCallback((amount: number, currency: string) => {
+    const units = toUnits(amount, currency);
+    if (currency === main) return Math.round(units);
+    const rate = rates?.perUnit[currency];
+    return rate ? Math.round(units * rate) : null;
+  }, [main, rates]);
+}
+
+/** "Te deben" / "Debes" across every account, in the main currency. */
+export function useSharedTotals(groups: SharedGroup[]): { owed: number; owe: number } {
+  const toMain = useToMain(groups);
+  return useMemo(() => sharedTotals(groups, (amount, currency) => toMain(amount, currency) ?? 0), [groups, toMain]);
 }
 
 export function errorText(code: SharedErrorCode): string {

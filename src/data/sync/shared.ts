@@ -7,10 +7,12 @@
 import { db, type SharedCacheRow } from '../db';
 import { isSupabaseConfigured } from '../supabase/client';
 import { fetchSharedSnapshot, materializeRecurring, SharedError } from '../supabase/shared';
-import { makeTombstone, deletedIdsOf } from './tombstones';
+import { makeTombstone, deletedIdsOf, KNOWN_TOMBSTONES, tombstoneId } from './tombstones';
+import { deleteRemoteTombstones } from '../supabase/deletions';
 import { groupCurrencies } from '@/domain/shared/balance';
 import { sharedMoney } from '@/domain/shared/money';
-import { reconcileShared, type EffectContext } from '@/domain/shared/effect';
+import { accountStatuses, reconcileShared, type EffectContext } from '@/domain/shared/effect';
+import type { Transaction } from '@/domain/types';
 import type { SharedGroup, SharedSnapshot } from '@/domain/shared/types';
 import type { Category } from '@/domain/types';
 import { withDefaults } from '../local/localRepository';
@@ -44,13 +46,22 @@ export function memberName(group: SharedGroup, memberId: string): string {
   return group.members.find((m) => m.id === memberId)?.displayName || '—';
 }
 
+/** The status the accounts gave each row last time (effect.ts accountStatuses). */
+const STATUSES = 'shared:accountStatuses';
+
+function readStatuses(raw: string | undefined): Map<string, Transaction['status']> | null {
+  if (!raw) return null;
+  try { return new Map(Object.entries(JSON.parse(raw) as Record<string, Transaction['status']>)); } catch { return null; }
+}
+
 /** Writes the user's shared transactions to match the snapshot. Returns how many rows changed. */
 export async function materializeShared(snapshot: SharedSnapshot, now = new Date().toISOString()): Promise<number> {
-  const [settings, categories, existing, tombstones] = await Promise.all([
+  const [settings, categories, existing, tombstones, last] = await Promise.all([
     db.settings.get('singleton').then(withDefaults),
     db.categories.toArray(),
     db.transactions.toArray(),
     db.deletions.toArray(),
+    db.meta.get(STATUSES),
   ]);
   const main = settings.currency;
   const foreign = snapshot.groups.some((g) => groupCurrencies(g).some((c) => c !== main));
@@ -71,19 +82,33 @@ export async function materializeShared(snapshot: SharedSnapshot, now = new Date
       dueNote: (g) => fill(translate('shared.tx.dueNote'), { group: g }),
       offsetConcept: (n, c) => fill(translate('shared.tx.offsetConcept'), { name: n, concept: c }),
       offsetNote: (g) => fill(translate('shared.tx.offsetNote'), { group: g }),
+      owedConcept: (n) => fill(translate('shared.tx.owedConcept'), { name: n }),
+      owedNote: (g) => fill(translate('shared.tx.owedNote'), { group: g }),
+      nettedConcept: (c) => fill(translate('shared.tx.nettedConcept'), { concept: c }),
+      nettedNote: (g) => fill(translate('shared.tx.nettedNote'), { group: g }),
     },
     money: sharedMoney,
     now,
     today: todayISO(),
   };
-  const { put, del } = reconcileShared(
-    snapshot.groups,
-    existing.filter((t) => t.sharedKind),
-    deletedIdsOf(tombstones, 'transactions'),
-    ctx,
-  );
+  const { put, del } = reconcileShared(snapshot.groups, existing.filter((t) => t.sharedKind), ctx, readStatuses(last?.value));
+  await db.meta.put({ id: STATUSES, value: JSON.stringify(Object.fromEntries(accountStatuses(snapshot.groups, ctx))) });
   if (put.length === 0 && del.length === 0) return 0;
-  await db.transaction('rw', [db.transactions, db.reminders, db.deletions], async () => {
+  // What the account deleted and wants back (e.g. "Simplificar deudas" turned
+  // off again): its tombstone goes, here and in the cloud, or sync drops it.
+  const deleted = deletedIdsOf(tombstones, 'transactions');
+  const revived = put.filter((t) => deleted.has(t.id)).map((t) => tombstoneId('transactions', t.id));
+  await db.transaction('rw', [db.transactions, db.reminders, db.deletions, db.meta], async () => {
+    if (revived.length > 0) {
+      await db.deletions.bulkDelete(revived);
+      // So that deleting it again sends the new tombstone up.
+      const known = await db.meta.get(KNOWN_TOMBSTONES);
+      if (known) {
+        const gone = new Set(revived);
+        const ids = (JSON.parse(known.value) as string[]).filter((id) => !gone.has(id));
+        await db.meta.put({ id: KNOWN_TOMBSTONES, value: JSON.stringify(ids) });
+      }
+    }
     if (put.length > 0) await db.transactions.bulkPut(put);
     for (const id of del) {
       await db.transactions.delete(id);
@@ -91,8 +116,10 @@ export async function materializeShared(snapshot: SharedSnapshot, now = new Date
       await db.deletions.put(makeTombstone('transactions', id, now));
     }
   });
+  if (revived.length > 0) await deleteRemoteTombstones(revived).catch((e) => console.warn('Shared accounts: could not lift tombstones', e));
   return put.length + del.length;
 }
+
 
 async function save(row: Omit<SharedCacheRow, 'id'>): Promise<void> {
   await db.shared.put({ id: 'snapshot', ...row });
