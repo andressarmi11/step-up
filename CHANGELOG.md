@@ -8,6 +8,17 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-10-19
+
+### Added
+- Nuevo ahorro: a "¿Ya lo tenías ahorrado?" switch under Ahorrar. On, the
+  big amount is saved as what you already had (dated "Lo tenías desde")
+  and the note says it doesn't leave your available.
+- A new user's first Ahorro asks "¿Empiezas de cero o ya tenías algo?".
+
+### Removed
+- The "Ajustar" link and its separate field for what you already had.
+
 ## [1.2.3] — 2026-10-19
 
 ### Fixed
