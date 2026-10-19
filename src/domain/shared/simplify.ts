@@ -14,7 +14,7 @@
  */
 import { groupCurrencies, groupNets } from './balance';
 import { scaleOf } from './money';
-import type { SharedGroup } from './types';
+import { kindSign, type SharedGroup } from './types';
 
 export interface Transfer {
   /** Member ids: `from` pays `to`. */
@@ -30,10 +30,12 @@ export function memberNets(group: Money, currency: string): Map<string, number> 
   const nets = new Map<string, number>();
   const add = (id: string, v: number) => nets.set(id, (nets.get(id) ?? 0) + v);
   for (const e of group.expenses) {
-    if (e.currency !== currency) continue;
+    // The account's own fund owes and is owed nothing (migration 0035).
+    if (e.currency !== currency || e.paidBy === null) continue;
+    const sign = kindSign(e.kind);
     for (const s of e.splits) {
-      add(e.paidBy, s.amount);
-      add(s.memberId, -s.amount);
+      add(e.paidBy, sign * s.amount);
+      add(s.memberId, -sign * s.amount);
     }
   }
   for (const s of group.settlements) {

@@ -7,10 +7,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { formatMoney } from '@/domain/money/format';
 import { scaleOf, sharedMoney } from '@/domain/shared/money';
-import { canLeave, myBalances, timeline } from '@/domain/shared/balance';
+import { canLeave, fundBalances, myBalances, timeline } from '@/domain/shared/balance';
 import { canLeaveSimplified, missingRates, oneCurrency, simplifiedTransfers } from '@/domain/shared/simplify';
 import { groupCurrencies } from '@/domain/shared/balance';
-import type { SharedExpense, SharedGroup } from '@/domain/shared/types';
+import { kindSign, type SharedExpense, type SharedGroup } from '@/domain/shared/types';
 import { deleteExpense, leaveGroup, setSettleCurrency, setSimplifyDebts, stopRecurring } from '@/data/supabase/shared';
 import { db } from '@/data/db';
 import { memberName } from '@/data/sync/shared';
@@ -61,6 +61,27 @@ export function Hero({ group, size = 'phone' }: { group: SharedGroup; size?: 'ph
       <div className="figures" style={{ fontSize: big, fontWeight: 700, letterSpacing: '-0.035em', color: b.color, marginTop: desk ? 0 : 4 }}>
         {settled ? '✓' : <NetParts parts={b.parts} />}
       </div>
+      <FundLine group={group} />
+    </div>
+  );
+}
+
+/** "Fondo de la cuenta: $500.000 · $300.000 ahorrado": what the account itself paid and received (migration 0035). */
+function FundLine({ group }: { group: SharedGroup }) {
+  const t = useT();
+  const funds = fundBalances(group);
+  if (funds.length === 0) return null;
+  return (
+    <div data-testid="shared-fund" className="figures" style={{ marginTop: 8, fontSize: 13, color: 'var(--text-muted)' }}>
+      {t('shared.fund')}:{' '}
+      {funds.map((f, i) => (
+        <span key={f.currency}>
+          {i > 0 && ' · '}
+          <b style={{ color: f.amount < 0 ? 'var(--danger-text)' : 'var(--text)' }}>{sharedMoney(f.amount, f.currency)}</b>
+          {f.currency !== group.currency && ` ${f.currency}`}
+          {f.saved !== 0 && ` (${fill(t('shared.fundSaved'), { amount: sharedMoney(f.saved, f.currency) })})`}
+        </span>
+      ))}
     </div>
   );
 }
@@ -70,7 +91,21 @@ function modeWord(e: SharedExpense, t: T): string {
 }
 
 function effectOf(group: SharedGroup, e: SharedExpense, t: T): { text: string; color: string } {
+  // The account's own fund: nobody's share (migration 0035).
+  if (e.paidBy === null) return { text: t('shared.fundOnly'), color: 'var(--text-faint)' };
   const mine = e.splits.find((s) => s.memberId === group.meId)?.amount ?? 0;
+  if (kindSign(e.kind) < 0) {
+    // An income: whoever received it owes the others their part.
+    if (e.paidBy === group.meId) {
+      const owe = e.amount - mine;
+      return owe
+        ? { text: fill(t('shared.youOweOthers'), { amount: sharedMoney(owe, e.currency) }), color: 'var(--danger-text)' }
+        : { text: t('shared.justYou'), color: 'var(--positive-text)' };
+    }
+    return mine
+      ? { text: fill(t('shared.yourPart'), { amount: sharedMoney(mine, e.currency) }), color: 'var(--positive-text)' }
+      : { text: t('shared.notInvolved'), color: 'var(--text-faint)' };
+  }
   if (e.paidBy === group.meId) {
     const lent = e.amount - mine;
     return { text: lent ? fill(t('shared.youLent'), { amount: sharedMoney(lent, e.currency) }) : t('shared.justYou'), color: 'var(--positive-text)' };
@@ -78,6 +113,17 @@ function effectOf(group: SharedGroup, e: SharedExpense, t: T): { text: string; c
   return mine
     ? { text: fill(t('shared.yourShare'), { amount: sharedMoney(mine, e.currency) }), color: 'var(--danger-text)' }
     : { text: t('shared.notInvolved'), color: 'var(--text-faint)' };
+}
+
+/** "Pagó Sofía", "Recibió Sofía", "De la cuenta". */
+export function payerText(group: SharedGroup, e: SharedExpense, t: T): string {
+  if (e.paidBy === null) return t('shared.fromAccount');
+  return fill(t(kindSign(e.kind) < 0 ? 'shared.receivedBy' : 'shared.paidBy'), { name: nameIn(group, e.paidBy, t) });
+}
+
+/** The amount, with a + when it came in (an income, savings taken out). */
+function signedMoney(e: SharedExpense): string {
+  return `${kindSign(e.kind) < 0 ? '+ ' : ''}${sharedMoney(e.amount, e.currency)}`;
 }
 
 /** "$20 USD": the symbol alone doesn't tell dollars from pesos. */
@@ -99,7 +145,7 @@ function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense;
   const t = useT();
   const { busy, run } = useSharedAction();
   const nav = useSharedNav();
-  const label = e.splitMode === 'equal' ? t('shared.splitEqual') : e.splitMode === 'pct' ? t('shared.splitPct') : t('shared.splitExact');
+  const label = e.paidBy === null ? t('shared.splitFund') : e.splitMode === 'equal' ? t('shared.splitEqual') : e.splitMode === 'pct' ? t('shared.splitPct') : t('shared.splitExact');
   const rule = e.recurringId ? group.recurring.find((r) => r.id === e.recurringId) : undefined;
   // Someone in it left (after settling up): it stays as the account's history.
   const kept = [e.paidBy, ...e.splits.map((s) => s.memberId)]
@@ -218,7 +264,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
         const eff = effectOf(group, e, t);
         const isOpen = open === e.id;
         const toggle = () => setOpen(isOpen ? null : e.id);
-        const payer = fill(t('shared.paidBy'), { name: nameIn(group, e.paidBy, t) });
+        const payer = payerText(group, e, t);
         return (
           <div key={e.id} style={{ borderTop: divider }}>
             {desk ? (
@@ -235,7 +281,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
                   <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{payer} · {modeWord(e, t)}{extras(group, e, t)}</span>
                 </span>
                 <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{dateLabel(e.date, t)}</span>
-                <span className="figures" style={{ textAlign: 'right', fontSize: 15, fontWeight: 700 }}>{sharedMoney(e.amount, e.currency)}</span>
+                <span className="figures" style={{ textAlign: 'right', fontSize: 15, fontWeight: 700 }}>{signedMoney(e)}</span>
                 <span className="figures" style={{ textAlign: 'right', fontSize: 13, fontWeight: 600, color: eff.color }}>{eff.text}</span>
               </button>
             ) : (
@@ -251,7 +297,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
                   <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>{payer} · {dateLabel(e.date, t)}{extras(group, e, t)}</span>
                 </span>
                 <span style={{ textAlign: 'right', flex: 'none' }}>
-                  <span className="figures" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{sharedMoney(e.amount, e.currency)}</span>
+                  <span className="figures" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{signedMoney(e)}</span>
                   <span className="figures" style={{ display: 'block', fontSize: 12, fontWeight: 600, color: eff.color }}>{eff.text}</span>
                 </span>
               </button>

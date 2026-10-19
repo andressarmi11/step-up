@@ -28,7 +28,8 @@ import { formatMoney } from '@/domain/money/format';
 import { useSession } from '@/features/auth/useSession';
 import { GroupCard, Invites, Totals } from './SharedList';
 import { Balances, Expenses, GroupHeader, Hero, Members } from './GroupParts';
-import { ExpenseForm, InviteForm, NewGroupForm, SettleForm } from './Forms';
+import { InviteForm, NewGroupForm, SettleForm } from './Forms';
+import { NewMovementSheet } from '@/features/movement/NewMovementSheet';
 import { ghostButton, primaryButton, SectionLabel, Segmented, SvgIcon, USERS_ICON } from './ui';
 import { sharedEnabled, useRefreshOnOpen, useSharedNav, useSharedState, useSharedTotals } from './useShared';
 
@@ -187,6 +188,8 @@ function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedS
       </Overlay>
     );
   }
+  // "Agregar" and editing open the + sheet over the account (Root, 2026-10-19).
+  let sheet: ReactNode = null;
   if (view.kind === 'expense') {
     const editing = editable(group, view.eid);
     if (view.eid && !editing) {
@@ -196,12 +199,11 @@ function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedS
         </Overlay>
       );
     }
-    return (
-      <Overlay onBack={() => nav.back(groupPath)} backLabel={group.name} bottomSpace>
-        <ExpenseForm key={view.eid ?? 'new'} layout="phone" group={group} expense={editing} onClose={() => nav.back(groupPath)} onSaved={() => nav.replace(groupPath)} />
-      </Overlay>
+    sheet = (
+      <NewMovementSheet key={view.eid ?? 'new'} shared={{ group, expense: editing, onSaved: () => nav.replace(groupPath) }} onClose={() => nav.back(groupPath)} />
     );
   }
+  const tab = view.kind === 'group' ? view.tab : 'gastos';
   if (view.kind === 'settle') {
     return (
       <Overlay onBack={() => nav.back(`${groupPath}?tab=saldos`)} backLabel={group.name} bottomSpace>
@@ -222,7 +224,7 @@ function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedS
     <Overlay
       onBack={() => nav.back(BASE)}
       backLabel={t('shared.nav')}
-      bottomSpace={view.tab === 'gastos'}
+      bottomSpace={tab === 'gastos'}
       right={(
         <button type="button" onClick={() => nav.go(`${groupPath}/invitar`)} style={{ border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer', minHeight: 44 }}>
           {t('shared.invite')}
@@ -233,20 +235,21 @@ function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedS
       <Hero group={group} />
       <Segmented<Tab>
         label={group.name}
-        value={view.tab}
+        value={tab}
         onChange={(tab) => nav.replace(tab === 'gastos' ? groupPath : `${groupPath}?tab=${tab}`)}
         options={[['gastos', t('shared.tabExpenses')], ['saldos', t('shared.tabBalances')], ['miembros', t('shared.tabMembers')]]}
       />
-      {view.tab === 'gastos' && (
+      {tab === 'gastos' && (
         <>
           <div style={{ marginTop: 14 }}><Expenses group={group} /></div>
           <BottomCta label={t('shared.addExpense')} onClick={() => nav.go(`${groupPath}/gasto`)} />
         </>
       )}
-      {view.tab === 'saldos' && <Balances group={group} onSettle={(mid, cur) => nav.go(`${groupPath}/saldar/${mid}?moneda=${cur}`)} />}
-      {view.tab === 'miembros' && (
+      {tab === 'saldos' && <Balances group={group} onSettle={(mid, cur) => nav.go(`${groupPath}/saldar/${mid}?moneda=${cur}`)} />}
+      {tab === 'miembros' && (
         <Members group={group} myName={myName} onInvite={() => nav.go(`${groupPath}/invitar`)} onLeft={() => nav.replace(BASE)} />
       )}
+      {sheet}
     </Overlay>
   );
 }
@@ -375,7 +378,7 @@ function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: Share
         <InviteForm layout="desktop" group={group} onClose={closeTo(groupPath)} onDone={() => nav.replace(groupPath)} />
       )}
       {group && view.kind === 'expense' && (!view.eid || editable(group, view.eid)) && (
-        <ExpenseForm key={view.eid ?? 'new'} layout="desktop" group={group} expense={editable(group, view.eid)} onClose={closeTo(groupPath)} onSaved={() => nav.replace(groupPath)} />
+        <NewMovementSheet key={view.eid ?? 'new'} shared={{ group, expense: editable(group, view.eid), onSaved: () => nav.replace(groupPath) }} onClose={closeTo(groupPath)} />
       )}
       {group && view.kind === 'settle' && (
         <SettleForm layout="desktop" group={group} memberId={view.mid} currency={view.currency} myName={myName} onClose={closeTo(groupPath)} onSaved={() => nav.replace(groupPath)} />

@@ -185,3 +185,74 @@ describe('what a shared account writes into my transactions', () => {
     expect(mine.filter((id) => hers.includes(id))).toEqual([]);
   });
 });
+
+describe('incomes, savings and the account\'s own fund (migration 0035)', () => {
+  const two = (expenses: ReturnType<typeof expense>[], settlements: ReturnType<typeof payment>[] = []) =>
+    group({ expenses, settlements });
+
+  it('an income sofía received: my part is a pending income until she hands it over', () => {
+    const g = two([expense('venta', 'sofia', 60_000, { me: 30_000, sofia: 30_000 }, '2026-09-15', { kind: 'income' })]);
+    const m = byId(reconcileShared([g], [], new Set(), ctx()).put);
+    expect(m.get(dueTxId('venta', 'me'))).toMatchObject({ type: 'income', amount: 30_000, status: 'pending', sharedKind: 'share', categoryId: 'cat-alimentacion' });
+    expect(m.size).toBe(1);
+  });
+
+  it('when she pays it, it is my income (not a reimbursement as well)', () => {
+    const g = two(
+      [expense('venta', 'sofia', 60_000, { me: 30_000, sofia: 30_000 }, '2026-09-15', { kind: 'income' })],
+      [payment('p1', 'sofia', 'me', 30_000)],
+    );
+    const m = byId(reconcileShared([g], [], new Set(), ctx()).put);
+    expect(m.get(shareTxId('venta', 'me'))).toMatchObject({ type: 'income', amount: 30_000, status: 'paid' });
+    expect(m.has(reimbursementTxId('p1'))).toBe(false);
+    expect(m.size).toBe(1);
+  });
+
+  it('an income I received: only my part, and it evens out what I lent them', () => {
+    const g = two([
+      expense('venta', 'me', 60_000, { me: 30_000, sofia: 30_000 }, '2026-09-10', { kind: 'income' }),
+      expense('mercado', 'me', 40_000, { me: 20_000, sofia: 20_000 }, '2026-09-12'),
+    ]);
+    const m = byId(reconcileShared([g], [], new Set(), ctx()).put);
+    expect(m.get(shareTxId('venta', 'me'))).toMatchObject({ type: 'income', amount: 30_000, status: 'paid' });
+    // Her 20.000 of the groceries is settled by the 30.000 of hers I'm holding.
+    expect(m.get(offsetTxId('mercado', 'sofia'))).toMatchObject({ type: 'income', amount: 20_000, status: 'paid' });
+    expect(m.has(dueTxId('mercado', 'sofia'))).toBe(false);
+  });
+
+  it('a saving sofía paid: my part goes to Mis ahorros, owed to her until I pay', () => {
+    const g = two([expense('fondo', 'sofia', 100_000, { me: 50_000, sofia: 50_000 }, '2026-09-15', { kind: 'saving' })]);
+    const m = byId(reconcileShared([g], [], new Set(), ctx()).put);
+    expect(m.get(shareTxId('fondo', 'me'))).toMatchObject({ type: 'expense', categoryId: 'cat-ahorro', amount: 50_000, status: 'pending' });
+  });
+
+  it('a saving I paid for both: what I put in for her is lent, not my saving', () => {
+    const g = two([expense('fondo', 'me', 100_000, { me: 50_000, sofia: 50_000 }, '2026-09-15', { kind: 'saving' })]);
+    const m = byId(reconcileShared([g], [], new Set(), ctx()).put);
+    expect(m.get(shareTxId('fondo', 'me'))).toMatchObject({ categoryId: 'cat-ahorro', amount: 50_000, status: 'paid' });
+    expect(m.get(lentTxId('fondo', 'me'))).toMatchObject({ sharedKind: 'lent', categoryId: null, amount: 50_000 });
+  });
+
+  it('savings taken out: my part leaves Mis ahorros', () => {
+    const g = two([expense('sacar', 'me', 40_000, { me: 20_000, sofia: 20_000 }, '2026-09-15', { kind: 'withdrawal' })]);
+    const m = byId(reconcileShared([g], [], new Set(), ctx()).put);
+    expect(m.get(shareTxId('sacar', 'me'))).toMatchObject({ categoryId: 'cat-ahorro', savingsOut: true, amount: 20_000 });
+  });
+
+  it('what the account itself paid or received touches nobody', () => {
+    const g = two([
+      expense('arriendo', null, 900_000, {}, '2026-09-15', { kind: 'income' }),
+      expense('luz', null, 100_000, {}, '2026-09-16'),
+    ]);
+    expect(reconcileShared([g], [], new Set(), ctx()).put).toEqual([]);
+  });
+});
+
+describe('a shared movement dated later', () => {
+  it('stays pending until its day, like the + sheet', () => {
+    const g = group({ expenses: [expense('arriendo', 'me', 100_000, { me: 50_000, sofia: 50_000 }, '2026-11-01')], settlements: [] });
+    const m = byId(reconcileShared([g], [], new Set(), ctx({ today: '2026-10-08' })).put);
+    expect(m.get(shareTxId('arriendo', 'me'))?.status).toBe('pending');
+    expect(m.get(lentTxId('arriendo', 'me'))?.status).toBe('pending');
+  });
+});
