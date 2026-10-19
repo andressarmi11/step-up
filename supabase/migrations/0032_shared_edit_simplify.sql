@@ -1,4 +1,4 @@
--- Compartidas: editar un gasto y "Simplificar deudas" (2.0.0). Re-ejecutable
+-- Compartidas: editar un gasto y "Simplificar deudas" (1.0.0). Re-ejecutable
 -- y aditiva: sobre 0022, 0024, 0027, 0028 y 0029 (docs/COMPARTIDAS.md).
 --
 --  * Quien anotó un gasto (shared_expenses.created_by) puede editarlo:
