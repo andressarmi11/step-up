@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  calculateReminderTime, effectiveReminderRule, generalReminderRule, parseHHMM, planReminder, reminderInstant,
+  calculateReminderTime, effectiveReminderRule, generalReminderRule, parseHHMM, planAllReminders, planReminder, reminderInstant,
 } from './schedule';
 import type { Reminder, ReminderRule } from '../types';
 
@@ -223,5 +223,44 @@ describe('planReminder', () => {
     expect(planReminder('tx-1', stored(), null)).toMatchObject({ status: 'dismissed', remindAt: at9, updatedAt: '' });
     expect(planReminder('tx-1', stored({ status: 'sent' }), null)).toBeNull();
     expect(planReminder('tx-1', undefined, null)).toBeNull();
+  });
+});
+
+describe('planAllReminders', () => {
+  // 2026-10-19 14:23 Colombia = 19:23 UTC; the rule says "today at 2:25 p. m.".
+  const now = Date.parse('2026-10-19T19:23:00.000Z');
+  const rule = at('14:25');
+  const tx = (over: Partial<{ id: string; date: string; status: 'pending' | 'paid' | 'cancelled'; reminder: 'none' | null }> = {}) =>
+    ({ id: 't1', date: '2026-10-19', time: undefined, reminder: null, status: 'pending' as const, ...over });
+  const rem = (over: Partial<Reminder> = {}): Reminder =>
+    ({ id: 't1', transactionId: 't1', remindAt: '2026-10-19T19:25:00.000Z', status: 'scheduled', updatedAt: 'x', ...over });
+
+  it('arms a pending movement that has none (e.g. turned pending with the circle)', () => {
+    expect(planAllReminders([tx()], new Map(), rule, now)).toEqual([
+      { id: 't1', transactionId: 't1', remindAt: '2026-10-19T19:25:00.000Z', status: 'scheduled', updatedAt: '' },
+    ]);
+  });
+
+  it('writes nothing when the stored one already matches', () => {
+    expect(planAllReminders([tx()], new Map([['t1', rem()]]), rule, now)).toEqual([]);
+  });
+
+  it('dismisses a scheduled one once the movement is paid', () => {
+    expect(planAllReminders([tx({ status: 'paid' })], new Map([['t1', rem()]]), rule, now))
+      .toEqual([{ ...rem(), status: 'dismissed', updatedAt: '' }]);
+  });
+
+  it('never creates one in the past', () => {
+    expect(planAllReminders([tx({ date: '2026-10-10' })], new Map(), rule, now)).toEqual([]);
+  });
+
+  it('moves a scheduled one when the rule changes, and dismisses it if the new time has passed', () => {
+    const existing = new Map([['t1', rem()]]);
+    expect(planAllReminders([tx()], existing, at('15:00'), now)[0]?.remindAt).toBe('2026-10-19T20:00:00.000Z');
+    expect(planAllReminders([tx()], existing, at('08:00'), now)[0]?.status).toBe('dismissed');
+  });
+
+  it('respects the movement turning its reminder off', () => {
+    expect(planAllReminders([tx({ reminder: 'none' })], new Map([['t1', rem()]]), rule, now)[0]?.status).toBe('dismissed');
   });
 });

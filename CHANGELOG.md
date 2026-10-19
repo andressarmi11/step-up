@@ -8,12 +8,24 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [1.1.1] — 2026-10-19
+## [1.2.1] — 2026-10-19
 
 ### Fixed
 - Cerrar un modal con Escape devuelve el foco al botón que lo abrió también cuando el modal enfoca un campo al abrirse (el + del teléfono). `useDialogo` guarda el botón en el primer render, antes del autoFocus.
 
-## [1.1.0] — 2026-10-19
+## [1.2.0] — 2026-10-19
+
+### Added
+- A bell beside every movement whose reminder is still to fire, in
+  Movimientos (phone and desktop) and in Inicio's scheduled list.
+
+### Fixed
+- Reminders are armed for every pending movement on each sync, wherever it
+  came from: marked pending with the circle, recurring copies, installments,
+  Shortcuts, the inbox. Before, only the + sheet and "Editar gasto" created
+  one, so an expense turned pending from the list never reminded. Changing
+  the rule in Recordatorios now moves the reminders still to come.
+ — 2026-10-19
 
 ### Added
 - Desktop landing (docs/LANDING.md): on desktop (≥ 1100 px) every route
