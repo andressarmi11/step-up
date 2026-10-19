@@ -930,9 +930,9 @@
     "semantic_hash": ""
   },
   "src/data/supabase/mappers.ts": {
-    "mtime": 1792043940.6125886,
-    "seen": 1792044784.4901304,
-    "ast_hash": "f2daee53341a1008ce3cc4d25d39ccd9",
+    "mtime": 1792428170.006057,
+    "seen": 1792428686.7444985,
+    "ast_hash": "7c6c0a246ec125081cf4b7baaeee7a5a",
     "semantic_hash": ""
   },
   "src/data/supabase/pushSubscriptions.ts": {
@@ -1554,9 +1554,9 @@
     "semantic_hash": ""
   },
   "src/domain/types.ts": {
-    "mtime": 1792043940.613403,
-    "seen": 1792044784.4906101,
-    "ast_hash": "a6ec1a2456be3e65807146db7ccaf5d7",
+    "mtime": 1792428170.0038657,
+    "seen": 1792428686.744701,
+    "ast_hash": "7bb7f92f5a6a781faa1861a22744e2ab",
     "semantic_hash": ""
   },
   "src/features/analytics/AnalyticsDesktopLayout.tsx": {
@@ -1788,9 +1788,9 @@
     "semantic_hash": "9ae5bbc265255df27f901ca939523c9d"
   },
   "src/features/dashboard/DashboardScreen.tsx": {
-    "mtime": 1792425751.8214269,
-    "seen": 1792426348.7375345,
-    "ast_hash": "4940f0f9dcab613eda8bb67687bc83ec",
+    "mtime": 1792428170.0086234,
+    "seen": 1792428686.7447739,
+    "ast_hash": "4b7159867451d8cab88b82f9a42ae37e",
     "semantic_hash": ""
   },
   "src/features/dashboard/ToPaySheet.tsx": {
@@ -2274,9 +2274,9 @@
     "semantic_hash": "f66059bc0122866439ed86e116c638ab"
   },
   "src/i18n/texts.ts": {
-    "mtime": 1792426028.8349776,
-    "seen": 1792426348.7377396,
-    "ast_hash": "9ff4024e03360220aa012e04a88d9861",
+    "mtime": 1792428170.0343978,
+    "seen": 1792428686.7449143,
+    "ast_hash": "b3487086f72dfa9923773d0f881ae654",
     "semantic_hash": ""
   },
   "src/lib/currencies.test.ts": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1792426339.8530056,
-    "seen": 1792426348.7378685,
-    "ast_hash": "889040f931a5cee5c1107b03ec36ee98",
+    "mtime": 1792428283.7351665,
+    "seen": 1792428686.745004,
+    "ast_hash": "3c40bebe54d4a7b553e404db46083576",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -3360,9 +3360,9 @@
     "semantic_hash": ""
   },
   "e2e/60-new-movement.spec.ts": {
-    "mtime": 1792422403.2271647,
-    "seen": 1792422441.741169,
-    "ast_hash": "e4f52c8a6459e5b7f8e45db5032f22de",
+    "mtime": 1792428207.0957012,
+    "seen": 1792428686.7443087,
+    "ast_hash": "5556db509ec719fd9a8a9d27869b573f",
     "semantic_hash": ""
   },
   "src/domain/savings/total.test.ts": {
@@ -3378,9 +3378,9 @@
     "semantic_hash": ""
   },
   "src/features/movement/NewMovementSheet.tsx": {
-    "mtime": 1792421722.5338886,
-    "seen": 1792422441.741967,
-    "ast_hash": "301238fef26cfba2cf1ebddd27b97454",
+    "mtime": 1792428170.0067139,
+    "seen": 1792428686.7448099,
+    "ast_hash": "5be4cb7727776780066b4bacd7cc1171",
     "semantic_hash": ""
   },
   "supabase/migrations/0031_indigo_savings.sql": {
@@ -3495,6 +3495,12 @@
     "mtime": 1792425983.2504072,
     "seen": 1792426348.7378604,
     "ast_hash": "005e2d2a1465c14d2d8b71b3dab636f8",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/0034_savings_opening_since.sql": {
+    "mtime": 1792428170.03887,
+    "seen": 1792428686.744997,
+    "ast_hash": "3ca11f6e840b8ba86b4bd292687a481f",
     "semantic_hash": ""
   }
 }

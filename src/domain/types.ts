@@ -96,6 +96,12 @@ export interface Settings {
    */
   savingsOpening?: number;
   /**
+   * The day `savingsOpening` was entered (migration 0034): it counts in
+   * Mis ahorros from that month on, never in the months before. Missing
+   * (set before 1.0.0): from the first movement on.
+   */
+  savingsOpeningSince?: ISODate;
+  /**
    * Por revisar (Índigo §2.1): merchants the user discarded, normalized.
    * What arrives from them later is discarded without asking.
    */

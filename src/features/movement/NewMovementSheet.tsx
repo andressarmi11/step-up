@@ -157,7 +157,8 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
   async function saveOpening() {
     const value = parseMoney(openingText);
     if (value === null || value < 0) return;
-    await localRepository.saveSettings({ ...settings, savingsOpening: value, updatedAt: nowISO() });
+    // Dated: it counts from this month on in Mis ahorros (Root, 2026-10-19).
+    await localRepository.saveSettings({ ...settings, savingsOpening: value, savingsOpeningSince: today, updatedAt: nowISO() });
     setOpeningOpen(false);
   }
 
