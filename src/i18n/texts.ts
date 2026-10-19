@@ -1776,6 +1776,15 @@ export const TEXTS = {
     'shared.receivedShort': 'Recibió',
     'shared.fund': 'Fondo de la cuenta',
     'shared.fundSaved': '{amount} ahorrado',
+    'shared.sum.paidYou': 'Pagaste tú',
+    'shared.sum.receivedYou': 'Recibiste tú',
+    'shared.sum.paidBy': 'Pagó {name}',
+    'shared.sum.receivedBy': 'Recibió {name}',
+    'shared.sum.fund': 'Pagó la cuenta',
+    'shared.sum.fundIn': 'Lo recibe la cuenta',
+    'shared.sum.equal': 'Partes iguales',
+    'shared.sum.pct': 'Por porcentaje',
+    'shared.sum.exact': 'Montos exactos',
   },
 
   en: {
@@ -3521,6 +3530,15 @@ export const TEXTS = {
     'shared.receivedShort': 'Received',
     'shared.fund': 'Account fund',
     'shared.fundSaved': '{amount} saved',
+    'shared.sum.paidYou': 'You paid',
+    'shared.sum.receivedYou': 'You received',
+    'shared.sum.paidBy': '{name} paid',
+    'shared.sum.receivedBy': '{name} received',
+    'shared.sum.fund': 'The account paid',
+    'shared.sum.fundIn': 'The account receives it',
+    'shared.sum.equal': 'Split equally',
+    'shared.sum.pct': 'By percentage',
+    'shared.sum.exact': 'Exact amounts',
   },
 } as const;
 

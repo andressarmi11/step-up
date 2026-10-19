@@ -267,6 +267,10 @@ test('desktop, Spanish: create, split 40/30/30, settle and leave', async ({ page
   const exp = page.getByRole('dialog', { name: 'Nuevo gasto' });
   await exp.getByLabel('Valor').fill('120000');
   await exp.getByLabel('Concepto').fill('Hotel');
+  // Who paid and the split stay folded: by default I paid, in equal parts.
+  await expect(exp.getByTestId('split-summary')).toHaveText('Pagaste tú · Partes iguales ▾');
+  await expect(exp.getByRole('tab', { name: 'Porcentaje' })).toHaveCount(0);
+  await exp.getByTestId('split-summary').click();
   await exp.getByRole('tab', { name: 'Porcentaje' }).click();
   await exp.getByRole('button', { name: 'Más · Tú' }).click();
   await expect(exp.getByTestId('split-status')).toContainText('%');
@@ -352,6 +356,8 @@ test('phone, English: the + sheet, pick an account, my share', async ({ page, co
   await expect(sheet.getByLabel('Amount')).toHaveValue('80.000');
 
   // Equal split, live status.
+  await expect(sheet.getByTestId('split-summary')).toHaveText('You paid · Split equally ▾');
+  await sheet.getByTestId('split-summary').click();
   await expect(sheet.getByTestId('split-status')).toHaveText(/40\.000 each$/);
   await sheet.getByRole('button', { name: 'Save expense' }).click();
   await expect(sheet).toBeHidden();
@@ -429,6 +435,7 @@ test('phone: an expense in dollars, in my own category, every month', async ({ p
   await cats.getByRole('button', { name: 'Streaming' }).click();
   // "Se repite cada mes", like the +.
   await page.getByRole('switch', { name: 'Se repite cada mes' }).click();
+  await page.getByTestId('split-summary').click();
   await expect(page.getByTestId('split-status')).toHaveText(/\$\s?10 por persona$/);
   await page.getByRole('button', { name: 'Guardar recurrente' }).click();
 
@@ -501,6 +508,7 @@ test('phone: an expense from another day, and where to pay each other', async ({
   await page.goto('compartidas/g-1/gasto');
   await page.getByLabel('Valor').fill('80000');
   await page.getByLabel('Concepto').fill('Mercado');
+  await page.getByTestId('split-summary').click();
   await page.getByRole('radiogroup', { name: '¿Quién pagó?' }).getByRole('button', { name: /Vale/ }).click();
   await page.getByRole('button', { name: /^COP · Hoy/ }).click();
   const chip = page.getByRole('button', { name: /^Elegir fecha/ });
@@ -686,6 +694,8 @@ test('phone: an income someone received, and an expense the account itself paid'
   const sheet = page.getByRole('dialog', { name: 'Nuevo ingreso' });
   await sheet.getByLabel('Valor').fill('60000');
   await sheet.getByLabel('Concepto').fill('Venta sofá');
+  await expect(sheet.getByTestId('split-summary')).toHaveText('Recibiste tú · Partes iguales ▾');
+  await sheet.getByTestId('split-summary').click();
   await sheet.getByRole('radiogroup', { name: '¿Quién recibió?' }).getByRole('button', { name: /Vale/ }).click();
   await expect(sheet.getByTestId('split-status')).toHaveText(/30\.000 por persona$/);
   await sheet.getByRole('button', { name: 'Guardar ingreso' }).click();
@@ -698,7 +708,9 @@ test('phone: an income someone received, and an expense the account itself paid'
   await page.goto('compartidas/g-1/gasto');
   await page.getByLabel('Valor').fill('50000');
   await page.getByLabel('Concepto').fill('Arreglo');
+  await page.getByTestId('split-summary').click();
   await page.getByRole('radiogroup', { name: '¿Quién pagó?' }).getByRole('button', { name: /La cuenta/ }).click();
+  await expect(page.getByTestId('split-summary')).toHaveText('Pagó la cuenta ▴');
   await expect(page.getByTestId('split-status')).toHaveCount(0);
   await expect(page.getByTestId('shared-effect')).toContainText('no entra a las finanzas de nadie');
   await page.getByRole('button', { name: 'Guardar gasto' }).click();
