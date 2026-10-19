@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import ReactDOM from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 import { router } from './app/router';
+import { useBreakpoint } from './app/useBreakpoint';
 import { LanguageProvider } from './i18n/language';
 import { ensureSeedData } from './data/local/seed';
 import { materializeRecurringRules } from './data/local/materialize';
@@ -18,10 +19,25 @@ void ensureSeedData().then(() => materializeRecurringRules());
 // The default window covers last month and ~3 ahead. When the
 // user navigates further, each screen requests its month (ensureMonthMaterialized).
 
+/**
+ * Desktop (≥ 1100 px) shows only the landing, on every route (docs/LANDING.md).
+ * The desktop app stays in the code, just not shown for now; the e2e builds
+ * set VITE_DESKTOP_LANDING=off to keep testing it. Its own chunk, so phones
+ * never download it.
+ */
+const DESKTOP_LANDING = import.meta.env.VITE_DESKTOP_LANDING !== 'off';
+const Landing = lazy(() => import('./features/landing/Landing'));
+
+function Root() {
+  const desktop = useBreakpoint() === 'desktop';
+  if (DESKTOP_LANDING && desktop) return <Suspense fallback={null}><Landing /></Suspense>;
+  return <RouterProvider router={router} />;
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <LanguageProvider>
-      <RouterProvider router={router} />
+      <Root />
     </LanguageProvider>
   </React.StrictMode>,
 );
