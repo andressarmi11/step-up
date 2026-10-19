@@ -26,8 +26,11 @@ export const EMPTY_SNAPSHOT: SharedSnapshot = { groups: [], invites: [] };
  * wrote it down picked (their own custom one, or a namesake of it), else
  * the seeded one for its key if they still have it, else "Otros".
  */
-export function categoryFor(categories: Category[], key: string, name?: string | null): string | null {
-  const live = categories.filter((c) => !c.isArchived && c.kind !== 'income');
+export function categoryFor(
+  categories: Category[], key: string, name?: string | null, type: 'expense' | 'income' = 'expense',
+): string | null {
+  // An income goes under one of the user's income categories (migration 0035).
+  const live = categories.filter((c) => !c.isArchived && c.kind !== (type === 'income' ? 'expense' : 'income'));
   const wanted = name?.trim().toLocaleLowerCase();
   const named = wanted ? live.find((c) => c.name.trim().toLocaleLowerCase() === wanted) : undefined;
   if (named) return named.id;
@@ -56,7 +59,7 @@ export async function materializeShared(snapshot: SharedSnapshot, now = new Date
   const ctx: EffectContext = {
     mainCurrency: main,
     rate: (c) => table?.perUnit[c] ?? null,
-    categoryIdFor: (k, name) => categoryFor(categories, k, name),
+    categoryIdFor: (k, name, type) => categoryFor(categories, k, name, type),
     nameOf: memberName,
     texts: {
       shareNote: (g, total) => fill(translate('shared.tx.shareNote'), { group: g, total }),
@@ -71,6 +74,7 @@ export async function materializeShared(snapshot: SharedSnapshot, now = new Date
     },
     money: sharedMoney,
     now,
+    today: todayISO(),
   };
   const { put, del } = reconcileShared(
     snapshot.groups,

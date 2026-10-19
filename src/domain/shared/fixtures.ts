@@ -7,7 +7,7 @@ export function member(id: string, extra: Partial<SharedMember> = {}): SharedMem
 
 export function expense(
   id: string,
-  paidBy: string,
+  paidBy: string | null,
   amount: number,
   shares: Record<string, number>,
   date = '2026-09-15',

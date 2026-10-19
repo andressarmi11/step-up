@@ -10,6 +10,19 @@ export type SplitMode = 'equal' | 'pct' | 'exact';
 export type MemberStatus = 'pending' | 'active' | 'left';
 export type SettleMethod = 'transfer' | 'cash' | 'nequi';
 export type SharedFrequency = 'weekly' | 'biweekly' | 'monthly' | 'yearly';
+/**
+ * What a shared movement is (migration 0035): an expense or a saving left
+ * whoever paid it, so the others owe them their part; an income or money
+ * taken out of savings reached whoever received it, so they owe the
+ * others theirs.
+ */
+export type SharedKind = 'expense' | 'income' | 'saving' | 'withdrawal';
+export const SHARED_KINDS: SharedKind[] = ['expense', 'income', 'saving', 'withdrawal'];
+
+/** +1 when it left whoever paid it (expense, saving), -1 when it reached them (income, withdrawal). */
+export function kindSign(kind: SharedKind | undefined): 1 | -1 {
+  return kind === 'income' || kind === 'withdrawal' ? -1 : 1;
+}
 
 export const GROUP_TYPES: SharedGroupType[] = ['hogar', 'viaje', 'comida', 'salida', 'otro'];
 export const SETTLE_METHODS: SettleMethod[] = ['transfer', 'cash', 'nequi'];
@@ -76,8 +89,10 @@ export interface SharedExpense {
   original: { currency: string; amount: number; rate: number } | null;
   /** The rule it came from, when it repeats. */
   recurringId: Id | null;
-  /** Member id. */
-  paidBy: Id;
+  /** Member id; null when the account itself paid or received it (its common fund: no parts, no debts). */
+  paidBy: Id | null;
+  /** 'expense' when missing (before migration 0035). */
+  kind?: SharedKind;
   splitMode: SplitMode;
   date: ISODate;
   createdAt: string;

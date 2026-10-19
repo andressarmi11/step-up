@@ -66,6 +66,26 @@
 - **Editar o eliminar un gasto** recalcula o borra el movimiento de cada miembro. Cada usuario solo ve los movimientos de la cuenta compartida, nunca los demás.
 - **Moneda** (desde 1.27.0, migración 0029): el gasto se queda en la moneda en que se anotó, también su reparto (20 USD entre dos = 10 USD cada uno). Solo en los Movimientos de cada miembro se convierte a su moneda principal con la tasa del día, que queda fija, con la etiqueta "(equivale a 10 USD)". Los gastos de antes siguen en la moneda de la cuenta.
 
+## Tipos y el fondo de la cuenta (1.0.0, migración 0035)
+
+Agregar y editar usan la hoja del + (`NewMovementSheet` con `shared`); lo
+propio de Compartidas vive en `src/features/shared/SplitSection.tsx`.
+
+- `kind`: `expense` | `income` | `saving` | `withdrawal` (Sacar). Signo
+  (`kindSign`, `shared_sign`): +1 gasto/ahorro (salió de quien pagó: los
+  demás le deben su parte), −1 ingreso/retiro (le llegó a quien recibió: él
+  les debe su parte a los demás).
+- `paid_by` null = "La cuenta": el fondo común. Sin reparto, sin deudas, sin
+  filas personales. Saldo del fondo (`fundBalances`) = ingresos − gastos −
+  ahorros + retiros, por moneda; arriba en la cuenta.
+- Finanzas personales: ingreso recibido por otro = mi parte como ingreso
+  pendiente hasta que me la pase; ahorro = mi parte en Mis ahorros
+  (categoría Ahorro), retiro igual pero `savingsOut`.
+- Repetir: mensual en un día (las reglas semanales viejas siguen).
+- Campana: recordatorio solo de mi parte. Método/cuotas no aplican.
+- Servidor: `shared_add_movement` y `shared_edit_movement` (las viejas
+  `shared_add_expense`/`shared_edit_expense` siguen para la versión en main).
+
 ## Saldos
 
 - Saldo entre tú y X = Σ(partes de X en gastos que pagaste tú) − Σ(tu parte en gastos que pagó X) − pagos de X a ti + pagos tuyos a X.

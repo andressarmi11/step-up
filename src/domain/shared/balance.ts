@@ -14,11 +14,19 @@
  * 10 USD y 50.000 COP", each settled on its own. Pass `currency` to get one;
  * without it every amount is added as is (only right with one currency).
  */
-import type { SharedExpense, SharedGroup, SharedSettlement } from './types';
+import { kindSign, type SharedExpense, type SharedGroup, type SharedSettlement } from './types';
 
 function shareOf(e: SharedExpense, memberId: string): number {
-  return e.splits.find((s) => s.memberId === memberId)?.amount ?? 0;
+  return e.paidBy === null ? 0 : e.splits.find((s) => s.memberId === memberId)?.amount ?? 0;
 }
+
+/**
+ * Since migration 0035 a movement can also be an income or money taken out
+ * of savings: it reached whoever received it, so the debt runs the other
+ * way (they owe the others their part). The ones the account's own fund
+ * paid or received (paidBy null) touch nobody's balance.
+ */
+const out = (e: SharedExpense) => kindSign(e.kind) > 0;
 
 type Money = Pick<SharedGroup, 'expenses' | 'settlements'>;
 
@@ -47,8 +55,9 @@ export function pairBalance(group: Money, a: string, b: string, currency?: strin
   const g = inCurrency(group, currency);
   let v = 0;
   for (const e of g.expenses) {
-    if (e.paidBy === a) v += shareOf(e, b);
-    if (e.paidBy === b) v -= shareOf(e, a);
+    const sign = kindSign(e.kind);
+    if (e.paidBy === a) v += sign * shareOf(e, b);
+    if (e.paidBy === b) v -= sign * shareOf(e, a);
   }
   for (const s of g.settlements) {
     if (s.from === b && s.to === a) v -= s.amount;
@@ -143,24 +152,29 @@ function coveredIn(
 ): Set<string> {
   const me = group.meId;
   // Everything that has gone from me to them, in their favour of my debts:
-  // what I paid them, plus what they owe me for things I paid, minus what
-  // they already paid me back.
+  // what I paid them, plus what they owe me (for things I paid, and my part
+  // of what they received), minus what they already paid me back.
   let credit = 0;
   for (const s of group.settlements) {
     if (s.from === me && s.to === payer) credit += s.amount;
     if (s.from === payer && s.to === me) credit -= s.amount;
   }
-  for (const e of group.expenses) if (e.paidBy === me) credit += shareOf(e, payer);
+  for (const e of group.expenses) {
+    if (e.paidBy === me && out(e)) credit += shareOf(e, payer);
+    if (e.paidBy === payer && !out(e)) credit += shareOf(e, me);
+  }
 
+  // My debts with them: my part of what they paid, and their part of what
+  // I received (that one has no transaction to mark, it only uses credit).
   const debts = group.expenses
-    .filter((e) => e.paidBy === payer && shareOf(e, me) > 0)
+    .filter((e) => (e.paidBy === payer && out(e) && shareOf(e, me) > 0) || (e.paidBy === me && !out(e) && shareOf(e, payer) > 0))
     .sort(byDateThenCreated);
   const covered = new Set<string>();
   for (const e of debts) {
-    const mine = shareOf(e, me);
+    const mine = e.paidBy === payer ? shareOf(e, me) : shareOf(e, payer);
     if (credit < mine) break;
     credit -= mine;
-    covered.add(e.id);
+    if (e.paidBy === payer) covered.add(e.id);
   }
   return covered;
 }
@@ -220,25 +234,49 @@ function receivablesIn(
     if (s.from === me && s.to === debtor) iPaidThem += s.amount;
     if (s.from === debtor && s.to === me) theyPaidMe += s.amount;
   }
+  // What I owe them: my part of what they paid, their part of what I received.
   let mineOfTheirs = 0;
-  for (const e of group.expenses) if (e.paidBy === debtor) mineOfTheirs += shareOf(e, me);
+  for (const e of group.expenses) {
+    if (e.paidBy === debtor && out(e)) mineOfTheirs += shareOf(e, me);
+    if (e.paidBy === me && !out(e)) mineOfTheirs += shareOf(e, debtor);
+  }
   // What I paid them in money goes to my debts with them first.
   let offsetLeft = Math.max(0, mineOfTheirs - iPaidThem);
   let cashLeft = theyPaidMe;
 
-  const out = new Map<string, Receivable>();
+  // What they owe me: their part of what I paid, my part of what they received.
+  const result = new Map<string, Receivable>();
   const owed = group.expenses
-    .filter((e) => e.paidBy === me && shareOf(e, debtor) > 0)
+    .filter((e) => (e.paidBy === me && out(e) && shareOf(e, debtor) > 0) || (e.paidBy === debtor && !out(e) && shareOf(e, me) > 0))
     .sort(byDateThenCreated);
   for (const e of owed) {
-    let left = shareOf(e, debtor);
+    let left = e.paidBy === me ? shareOf(e, debtor) : shareOf(e, me);
     const offset = Math.min(left, offsetLeft);
     offsetLeft -= offset;
     left -= offset;
     const paid = Math.min(left, cashLeft);
     cashLeft -= paid;
     left -= paid;
-    out.set(e.id, { offset, paid, pending: left });
+    result.set(e.id, { offset, paid, pending: left });
   }
-  return out;
+  return result;
+}
+
+/**
+ * The account's own fund (migration 0035), per currency: what came into it
+ * minus what went out (expenses and savings paid by the account itself),
+ * and of that, what it has put aside in savings.
+ */
+export function fundBalances(group: Pick<SharedGroup, 'expenses' | 'currency'>): Array<{ currency: string; amount: number; saved: number }> {
+  const by = new Map<string, { amount: number; saved: number }>();
+  for (const e of group.expenses) {
+    if (e.paidBy !== null) continue;
+    const row = by.get(e.currency) ?? { amount: 0, saved: 0 };
+    row.amount -= kindSign(e.kind) * e.amount;
+    if (e.kind === 'saving') row.saved += e.amount;
+    if (e.kind === 'withdrawal') row.saved -= e.amount;
+    by.set(e.currency, row);
+  }
+  return [...by].map(([currency, r]) => ({ currency, ...r }))
+    .sort((a, b) => Number(b.currency === group.currency) - Number(a.currency === group.currency));
 }

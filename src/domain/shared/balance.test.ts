@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { canLeave, coveredDebts, groupNet, groupNets, myBalances, pairBalance, timeline, totals } from './balance';
+import { canLeave, coveredDebts, fundBalances, groupNet, groupNets, myBalances, pairBalance, timeline, totals } from './balance';
+import { memberNets } from './simplify';
 import { expense, group, payment } from './fixtures';
 
 describe('balance between two people', () => {
@@ -122,5 +123,30 @@ describe('which of my debts a payment covers', () => {
 describe('timeline', () => {
   it('expenses and payments together, newest first', () => {
     expect(timeline(group()).map((x) => x.item.id)).toEqual(['s1', 'cena', 'vuelos', 'hotel']);
+  });
+});
+
+describe('incomes and the account\'s own fund (migration 0035)', () => {
+  it('whoever received an income owes the others their part', () => {
+    const g = group({
+      expenses: [expense('venta', 'sofia', 60_000, { me: 20_000, sofia: 20_000, mateo: 20_000 }, '2026-09-15', { kind: 'income' })],
+      settlements: [],
+    });
+    expect(pairBalance(g, 'me', 'sofia')).toBe(20_000);
+    expect(pairBalance(g, 'mateo', 'sofia')).toBe(20_000);
+    expect(memberNets(g, 'COP').get('sofia')).toBe(-40_000);
+  });
+
+  it('the fund owes nothing and keeps its own balance', () => {
+    const g = group({
+      expenses: [
+        expense('arriendo', null, 900_000, {}, '2026-09-15', { kind: 'income' }),
+        expense('luz', null, 100_000, {}, '2026-09-16'),
+        expense('guardado', null, 300_000, {}, '2026-09-17', { kind: 'saving' }),
+      ],
+      settlements: [],
+    });
+    expect(pairBalance(g, 'me', 'sofia')).toBe(0);
+    expect(fundBalances(g)).toEqual([{ currency: 'COP', amount: 500_000, saved: 300_000 }]);
   });
 });

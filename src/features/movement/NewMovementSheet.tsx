@@ -14,6 +14,13 @@ import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository'
 import { createInstallmentPlan } from '@/data/local/installmentPlans';
 import { materializeRecurringRules } from '@/data/local/materialize';
 import { isSupabaseConfigured } from '@/data/supabase/client';
+import { addExpense, editExpense } from '@/data/supabase/shared';
+import { dueTxId, shareTxId } from '@/domain/shared/effect';
+import { cleanTyped, parseTyped, scaleOf, toUnits } from '@/domain/shared/money';
+import type { SharedExpense, SharedGroup, SharedKind } from '@/domain/shared/types';
+import { sharedCategory } from '@/features/shared/Forms';
+import { SplitSection, useSplit } from '@/features/shared/SplitSection';
+import { useSharedAction, useSharedState } from '@/features/shared/useShared';
 import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
 import { inferFromConcept, normalize } from '@/domain/inference/conceptInference';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
@@ -41,17 +48,46 @@ export interface MovementPrefill extends Partial<Prefill> {
   kind?: MovementKind;
 }
 
+/** What a shared account's "Agregar" opens the sheet with (migration 0035): the account, and the movement when editing one. */
+export interface SharedTarget {
+  group: SharedGroup;
+  expense?: SharedExpense;
+  onSaved: () => void;
+}
+
+/** What the amount field shows for a saved shared amount (smallest units): "80000", "20.5". */
+function typedOf(amount: number, currency: string): string {
+  const scale = scaleOf(currency);
+  if (scale === 1) return String(amount);
+  return amount % scale === 0 ? String(amount / scale) : (amount / scale).toFixed(2);
+}
+
+/** This month's `day` (the last one when the month is shorter): where a shared monthly repeat starts. */
+function dayThisMonth(today: string, day: number): string {
+  const [y, m] = today.split('-').map(Number) as [number, number];
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return `${today.slice(0, 8)}${String(Math.min(day, last)).padStart(2, '0')}`;
+}
+
 /**
  * "Nuevo movimiento" (Índigo §3): one sheet for everything new. The + opens
  * it directly; Gasto | Ingreso | Ahorro, "Se repite cada mes", the bell and
  * the mic all live inside it, so there's no menu in between.
  *
- * Editing keeps TransactionForm: this sheet only creates.
+ * A shared account adds or edits its movements with this same sheet (Root,
+ * 2026-10-19): `shared`, or an account picked under "Dividir", adds who
+ * paid or received it and how it's split. Personal edits keep TransactionForm.
  */
-export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefill; onClose: () => void }) {
+export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: MovementPrefill; onClose: () => void; shared?: SharedTarget }) {
   const t = useT();
   const navigate = useNavigate();
   const today = todayISO();
+  const editing = shared?.expense ?? null;
+  const { snapshot } = useSharedState();
+  const { busy, run } = useSharedAction();
+  const [pickedGroup, setPickedGroup] = useState<string | null>(null);
+  const [groupsOpen, setGroupsOpen] = useState(false);
+  const group = shared?.group ?? snapshot.groups.find((g) => g.id === pickedGroup) ?? null;
 
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
@@ -62,16 +98,18 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
   const mainCurrency = settings.currency;
   const defaultMethodId = settings.defaultPaymentMethodId ?? methods.find((m) => m.isDefault)?.id ?? null;
 
-  const [kind, setKind] = useState<MovementKind>(prefill?.kind ?? (prefill?.type === 'income' ? 'income' : 'expense'));
-  const [takeOut, setTakeOut] = useState(false);
-  const [amountText, setAmountText] = useState(prefill?.amountText ?? '');
-  const [concept, setConcept] = useState(prefill?.concept ?? '');
+  const [kind, setKind] = useState<MovementKind>(editing
+    ? editing.kind === 'income' ? 'income' : editing.kind === 'saving' || editing.kind === 'withdrawal' ? 'saving' : 'expense'
+    : prefill?.kind ?? (prefill?.type === 'income' ? 'income' : 'expense'));
+  const [takeOut, setTakeOut] = useState(editing?.kind === 'withdrawal');
+  const [amountText, setAmountText] = useState(editing ? typedOf(editing.amount, editing.currency) : prefill?.amountText ?? '');
+  const [concept, setConcept] = useState(editing?.concept ?? prefill?.concept ?? '');
   const [categoryId, setCategoryId] = useState<string | null>(prefill?.categoryId ?? null);
   const [methodId, setMethodId] = useState<string | null | undefined>(prefill?.paymentMethodId);
   const [currency, setCurrency] = useState(
-    prefill?.currency && CURRENCIES.some((c) => c.code === prefill.currency) ? prefill.currency : '',
+    editing?.currency ?? (prefill?.currency && CURRENCIES.some((c) => c.code === prefill.currency) ? prefill.currency : ''),
   );
-  const [date, setDate] = useState(prefill?.date ?? today);
+  const [date, setDate] = useState(editing?.date ?? prefill?.date ?? today);
   const [repeat, setRepeat] = useState(false);
   const [repeatDay, setRepeatDay] = useState(String(Number((prefill?.date ?? today).slice(8, 10))));
   const [reminder, setReminder] = useState<Transaction['reminder']>(null);
@@ -92,8 +130,9 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
 
   const saving = kind === 'saving';
   const income = kind === 'income';
-  const cur = saving ? mainCurrency : currency || mainCurrency;
-  const method = saving ? null : methodId === undefined ? defaultMethodId : methodId;
+  // A shared one stays in the currency it's typed in (the account's by default), savings too.
+  const cur = group ? currency || group.currency : saving ? mainCurrency : currency || mainCurrency;
+  const method = saving || group ? null : methodId === undefined ? defaultMethodId : methodId;
   const methodRow = methods.find((m) => m.id === method);
   const isCredit = !income && methodRow?.type === 'credit';
 
@@ -102,6 +141,13 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
     () => categories.filter((c) => !c.isArchived && c.id !== SAVINGS_CATEGORY_ID && (c.kind === 'both' || c.kind === kind)),
     [categories, kind],
   );
+
+  // Editing a shared one starts on the category it was saved with: by name, else by key.
+  const savedName = editing?.categoryName?.trim().toLocaleLowerCase();
+  const pickedCategory = categoryId ?? (editing
+    ? (cats.find((c) => !!savedName && c.name.trim().toLocaleLowerCase() === savedName) ?? cats.find((c) => c.id === `cat-${editing.categoryKey}`))?.id ?? null
+    : null);
+  const sharedKind: SharedKind = saving ? (takeOut ? 'withdrawal' : 'saving') : income ? 'income' : 'expense';
 
   // Learned category and method as the concept is typed (same as the form).
   useEffect(() => {
@@ -127,18 +173,28 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
   const savedAfter = saved + (takeOut ? -(amount ?? 0) : amount ?? 0);
   const day = Number(repeatDay);
   const dayOk = Number.isInteger(day) && day >= 1 && day <= 31;
-  const tooMuch = saving && takeOut && amount !== null && amount > saved;
+  // The savings check is only about my own: a shared one takes out the account's.
+  const tooMuch = !group && saving && takeOut && amount !== null && amount > saved;
   const conceptOk = saving || concept.trim().length > 0;
-  const canSave = amount !== null && amount > 0 && conceptOk && (!repeat || dayOk) && !tooMuch;
+  const defaultName = t(takeOut ? 'move.conceptOut' : 'move.conceptIn');
 
-  const title = saving
+  // Shared: in the currency's smallest unit (cents for dollars, shared/money.ts).
+  const sharedAmount = group ? parseTyped(amountText, cur) : 0;
+  const split = useSplit({ group, editing, amount: sharedAmount, currency: cur, concept: concept.trim() || (saving ? defaultName : '') });
+  const canSave = group
+    ? sharedAmount > 0 && conceptOk && split.valid && (!repeat || dayOk) && !busy
+    : amount !== null && amount > 0 && conceptOk && (!repeat || dayOk) && !tooMuch;
+
+  const title = editing ? t('shared.editTitle') : saving
     ? t(repeat ? 'move.titleSavingRec' : 'move.titleSaving')
     : income ? t(repeat ? 'move.titleIncomeRec' : 'form.newIncome') : t(repeat ? 'move.titleExpenseRec' : 'form.newExpense');
   const money = (n: number) => formatMoney(n, mainCurrency);
-  const saveLabel = repeat
+  const saveLabel = editing ? t('shared.saveChanges') : repeat
     ? t('move.saveRecurring')
     : saving
-      ? fill(t(takeOut ? 'move.takeOutAmount' : 'move.setAsideAmount'), { amount: amount ? money(amount) : '' }).trim()
+      ? fill(t(takeOut ? 'move.takeOutAmount' : 'move.setAsideAmount'), {
+        amount: group ? (sharedAmount ? formatMoney(toUnits(sharedAmount, cur), cur) : '') : amount ? money(amount) : '',
+      }).trim()
       : t(income ? 'move.saveIncome' : 'move.saveExpense');
 
   function switchKind(next: MovementKind) {
@@ -162,8 +218,39 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
     setOpeningOpen(false);
   }
 
+  async function saveShared(g: SharedGroup) {
+    const category = saving
+      ? { key: 'ahorro', name: '' }
+      : (() => { const c = categories.find((x) => x.id === pickedCategory); return c ? sharedCategory(c) : { key: 'otros', name: '' }; })();
+    const base = {
+      concept: concept.trim() || defaultName, categoryKey: category.key, categoryName: category.name || undefined,
+      amount: sharedAmount, paidBy: split.payer, mode: split.payer === null ? 'equal' as const : split.mode,
+      splits: split.splits, kind: sharedKind,
+    };
+    const id = editing
+      ? await run(() => editExpense({ ...base, expenseId: editing.id, date, currency: cur }))
+      : await run(() => addExpense({
+        ...base, groupId: g.id,
+        date: repeat ? dayThisMonth(today, day) : date,
+        ...(cur !== g.currency ? { currency: cur } : {}),
+        ...(repeat ? { repeat: 'monthly' as const } : {}),
+      }));
+    if (!id) return;
+    // The bell off: no reminder for my part (the account already wrote it, run() waited for it).
+    if (reminder === 'none') {
+      await db.transactions.where('id').anyOf([shareTxId(id, g.meId), dueTxId(id, g.meId)]).modify({ reminder: 'none', updatedAt: nowISO() });
+    }
+    showToast(t(editing ? 'shared.expenseUpdated' : 'shared.movementSaved'));
+    if (shared) shared.onSaved();
+    else onClose();
+  }
+
   async function handleSave() {
     setTouched(true);
+    if (group) {
+      if (canSave) { haptic('medium'); await saveShared(group); }
+      return;
+    }
     if (!canSave || amount === null || original === null || fxRate === null) return;
     haptic('medium');
     const foreign = cur !== mainCurrency ? { currency: cur, originalAmount: original, fxRate } : {};
@@ -254,12 +341,17 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
   // The amount's own currency: symbol small and grey beside the figure.
   const sample = formatMoney(0, cur);
   const symbol = sample.replace(/[\d\s]/g, '');
-  const figure = amountText ? formatMoney(Number(amountText), cur).replace(symbol, '').trim() : '';
-  const amountColor = !(amount && amount > 0) ? 'var(--text-dim)' : income ? 'var(--positive-text)' : 'var(--text)';
+  // With cents (a shared one in dollars) it shows as typed: "20,5".
+  const decimal = !!group && scaleOf(cur) > 1;
+  const figure = !amountText ? '' : decimal ? amountText : formatMoney(Number(amountText), cur).replace(symbol, '').trim();
+  const hasAmount = group ? sharedAmount > 0 : !!(amount && amount > 0);
+  const amountColor = !hasAmount ? 'var(--text-dim)' : income ? 'var(--positive-text)' : 'var(--text)';
+  const shownMain = group ? (sharedAmount && fxRate !== null ? convert(toUnits(sharedAmount, cur), fxRate) : null) : amount;
+  const typeAmount = (raw: string) => setAmountText(group ? cleanTyped(raw, cur) : raw.replace(/[^0-9]/g, '').slice(0, 12));
   const reminderOn = reminder !== 'none';
 
   const summary = [
-    ...(saving ? [] : [cur]),
+    ...(saving && !group ? [] : [cur]),
     repeat ? t('move.monthly') : relativeDayLabel(date, today, t),
     ...(saving ? [] : [methodRow?.name ?? '']),
   ].filter(Boolean).join(' · ');
@@ -292,7 +384,10 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
             <button type="button" onClick={onClose} style={{ justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 16, cursor: 'pointer' }}>
               {t('action.cancel')}
             </button>
-            <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+            <span style={{ textAlign: 'center', minWidth: 0 }}>
+              <span style={{ display: 'block', fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+              {group && <span data-testid="move-group" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{group.name}</span>}
+            </span>
             <span style={{ justifySelf: 'end', display: 'flex', gap: 6 }}>
               {!repeat && (
                 <button
@@ -348,7 +443,7 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
                 </span>
                 <input
                   value={figure}
-                  onChange={(e) => setAmountText(e.target.value.replace(/[^0-9]/g, '').slice(0, 12))}
+                  onChange={(e) => typeAmount(e.target.value)}
                   placeholder="0"
                   inputMode="none"
                   aria-label={t('form.amount')}
@@ -362,7 +457,7 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
               </span>
             </label>
             {cur !== mainCurrency
-              ? <FxLine fx={fx} amount={amount} main={mainCurrency} compact />
+              ? <FxLine fx={fx} amount={shownMain} main={mainCurrency} compact />
               : <div aria-hidden style={{ height: 16, marginTop: 4 }} />}
             <input
               value={concept}
@@ -409,7 +504,7 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
                   );
                 })}
               </div>
-              <div data-testid="savings-preview" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 14px', borderRadius: 14, background: 'color-mix(in srgb, var(--q10) 9%, var(--paper))' }}>
+              {!group && <div data-testid="savings-preview" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 14px', borderRadius: 14, background: 'color-mix(in srgb, var(--q10) 9%, var(--paper))' }}>
                 <span style={{ flex: 1, fontSize: 13, color: 'var(--text-muted)' }}>
                   {t('move.yourSavings')}{' '}
                   <button type="button" onClick={() => { setOpeningOpen((o) => !o); setOpeningText(String(settings.savingsOpening ?? '')); }} style={linkButton}>
@@ -419,8 +514,8 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
                 <span className="figures" style={{ fontSize: 13, color: 'var(--text-faint)' }}>{money(saved)}</span>
                 <span aria-hidden style={{ color: 'var(--text-faint)' }}>→</span>
                 <b className="figures" style={{ fontSize: 14, color: takeOut ? 'var(--danger-text)' : 'var(--positive-text)' }}>{money(Math.max(0, savedAfter))}</b>
-              </div>
-              {openingOpen && (
+              </div>}
+              {openingOpen && !group && (
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <input
                     value={openingText}
@@ -435,11 +530,11 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
                   </button>
                 </div>
               )}
-              <p style={{ margin: 0, fontSize: 12, color: tooMuch ? 'var(--danger-text)' : 'var(--text-muted)', textAlign: 'center' }}>
+              {!group && <p style={{ margin: 0, fontSize: 12, color: tooMuch ? 'var(--danger-text)' : 'var(--text-muted)', textAlign: 'center' }}>
                 {tooMuch
                   ? saved > 0 ? fill(t('move.notEnough'), { amount: money(saved) }) : t('move.nothingSaved')
                   : t(takeOut ? 'move.takeOutNote' : 'move.savingNote')}
-              </p>
+              </p>}
             </div>
           )}
 
@@ -448,7 +543,7 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
               <ChipRow<Category>
                 items={cats}
                 keyOf={(c) => c.id}
-                selected={categoryId}
+                selected={pickedCategory}
                 onSelect={(c) => setCategoryId(c.id)}
                 visible={income ? 2 : 3}
                 moreLabel={t('action.seeMore')}
@@ -459,6 +554,17 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
               />
             )}
 
+            {group && (
+              <SplitSection
+                group={group}
+                split={split}
+                kind={sharedKind}
+                amount={sharedAmount}
+                currency={cur}
+                categoryName={saving ? t('move.typeSaving') : categories.find((c) => c.id === pickedCategory)?.name ?? t('shared.otherCategory')}
+              />
+            )}
+
             {/* "COP · Hoy · Débito ▾" */}
             <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} style={{ alignSelf: 'center', ...linkButton, color: 'var(--text-faint)', fontSize: 13 }}>
               {summary} {moreOpen ? '▴' : '▾'}
@@ -466,12 +572,42 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
 
             {moreOpen && (
               <>
-                {kind === 'expense' && isSupabaseConfigured() && (
-                  <button type="button" onClick={() => { onClose(); navigate('/compartidas?elegir=1'); }} style={{ height: 40, borderRadius: 12, border: '1px dashed var(--line-strong)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+                {/* "Dividir": pick the shared account right here, keeping what's typed. */}
+                {!shared && isSupabaseConfigured() && (
+                  <button
+                    type="button"
+                    aria-expanded={groupsOpen}
+                    onClick={() => (snapshot.groups.length ? setGroupsOpen((o) => !o) : (onClose(), navigate('/compartidas?elegir=1')))}
+                    style={{ height: 40, borderRadius: 12, border: '1px dashed var(--line-strong)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
+                  >
                     {t('move.split')}
                   </button>
                 )}
-                {!saving && (
+                {!shared && groupsOpen && (
+                  <div role="radiogroup" aria-label={t('move.split')} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+                    {snapshot.groups.map((g) => {
+                      const on = pickedGroup === g.id;
+                      return (
+                        <button
+                          key={g.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          onClick={() => { setPickedGroup(on ? null : g.id); if (!on) setCurrency(g.currency); }}
+                          style={{
+                            minHeight: 36, padding: '0 14px', borderRadius: 18, cursor: 'pointer', fontSize: 13, fontWeight: 600,
+                            border: `1.5px solid ${on ? 'var(--q10)' : 'var(--line)'}`,
+                            background: on ? 'color-mix(in srgb, var(--q10) 14%, var(--surface))' : 'transparent',
+                            color: on ? 'var(--q10-text)' : 'var(--text)',
+                          }}
+                        >
+                          {g.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {(!saving || group) && (
                   <>
                     <button type="button" aria-expanded={curOpen} onClick={() => setCurOpen((o) => !o)} style={{ alignSelf: 'center', ...linkButton, color: 'var(--text-faint)', fontSize: 13 }}>
                       {cur} ▾
@@ -480,7 +616,7 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
                   </>
                 )}
                 <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
-                  {!saving && (
+                  {!saving && !group && (
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <MethodPicker inset methods={methods.filter((m) => !income || m.type !== 'credit')} value={method} onChange={(id) => setMethodId(id)} />
                     </div>
@@ -492,7 +628,7 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
                       aria-expanded={dateOpen}
                       aria-label={fill(t('form.chooseDate'), { date: relativeDayLabel(date, today, t) })}
                       style={{
-                        flex: saving ? 1 : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40, padding: '0 12px',
+                        flex: saving || group ? 1 : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40, padding: '0 12px',
                         borderRadius: 12, cursor: 'pointer', fontSize: 13, fontWeight: 600,
                         border: `1px solid ${dateOpen ? 'var(--q10)' : 'transparent'}`,
                         background: dateOpen ? 'var(--q10-soft)' : 'var(--paper)', color: 'var(--text)',
@@ -539,7 +675,7 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
                   </div>
                 )}
                 {touched && repeat && !dayOk && <p style={errorText}>{t('move.dayInvalid')}</p>}
-                {!(saving && takeOut) && (
+                {!(saving && takeOut) && !editing && (
                   <button type="button" role="switch" aria-checked={repeat} onClick={() => { setRepeat((r) => !r); setDateOpen(false); }} style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 14, textAlign: 'left' }}>
                     <span style={{ flex: 1 }}>{t('move.repeats')}</span>
                     <span aria-hidden style={{ width: 42, height: 26, borderRadius: 13, background: repeat ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
@@ -556,8 +692,10 @@ export function NewMovementSheet({ prefill, onClose }: { prefill?: MovementPrefi
             <Keypad
               label={t('form.keypad')}
               deleteLabel={t('form.deleteDigit')}
+              decimal={decimal}
               onKey={(key) => setAmountText((v) => {
                 if (key === '⌫') return v.slice(0, -1);
+                if (group) return cleanTyped(v + key, cur);
                 const next = (v + key).replace(/^0+/, '');
                 return next.length > 10 ? v : next;
               })}

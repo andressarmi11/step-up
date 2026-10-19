@@ -894,11 +894,15 @@ function DeskLabel({ children, id }: { children: React.ReactNode; id?: string })
 
 /** The sheet's own number pad. Buttons, so it reads fine with a screen
  *  reader; the amount field above stays the real input. */
-export function Keypad({ onKey, label, deleteLabel }: { onKey: (key: string) => void; label: string; deleteLabel: string }) {
+export function Keypad({ onKey, label, deleteLabel, decimal = false }: {
+  onKey: (key: string) => void; label: string; deleteLabel: string;
+  /** A ',' instead of '000', for amounts with cents (a shared one in dollars). */
+  decimal?: boolean;
+}) {
   const [pressed, setPressed] = useState<string | null>(null);
   return (
     <div role="group" aria-label={label} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 20 }}>
-      {['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', '⌫'].map((key) => (
+      {['1', '2', '3', '4', '5', '6', '7', '8', '9', decimal ? ',' : '000', '0', '⌫'].map((key) => (
         <button
           key={key}
           type="button"
