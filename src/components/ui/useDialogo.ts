@@ -34,7 +34,7 @@ export function useDialogo<T extends HTMLElement = HTMLDivElement>(
   // Read on the first render, not in the effect: an autoFocus inside the
   // dialog has already moved focus by the time the effect runs, so the
   // effect would remember the dialog's own input.
-  const [opener] = useState(() => document.activeElement as HTMLElement | null);
+  const [opener] = useState(() => (typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null));
   // The callback lives in a ref: otherwise every render changes its identity
   // and the effect would remount, stealing focus while the user is
   // typing.
