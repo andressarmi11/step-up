@@ -97,7 +97,8 @@ function counterpart(text: string, after: number, kind: 'merchant' | 'from' | 't
  * that says which way the money went): the generic reader handles it.
  */
 export function parseBankSms(text: string): BankSms | null {
-  const dollar = /\$\s{0,2}(\d[\d.,]{0,20})/.exec(text);
+  // "$30,000.00", or "COP272.007,00" (credit card purchases).
+  const dollar = /(?:\$|\bcop)\s{0,2}(\d[\d.,]{0,20})/.exec(text);
   if (!dollar) return null;
   const amount = moneyAfterDollar(dollar[1]!);
   if (amount == null || amount <= 0) return null;
@@ -130,4 +131,15 @@ export function parseBankSms(text: string): BankSms | null {
   }
 
   return { type, amount, concept: concept ?? '' };
+}
+
+/**
+ * A bank SMS that iOS handed over cut right after its verb ("Bancolombia:
+ * NAME pagaste", the amount lost). It is a movement all the same: it goes
+ * to the inbox for the user to add the amount. Only when the text STOPS at
+ * the verb: "Compra aprobada en UBER con tu tarjeta." is a notice, not this.
+ */
+export function cutAtMovementVerb(text: string): boolean {
+  if (text.includes('$')) return false;
+  return [...OUT, ...IN].some((w) => new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, '\\s+')}[\\s,:;.]{0,3}$`).test(text));
 }

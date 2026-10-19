@@ -8,7 +8,7 @@
  * Hence no React and nothing that needs the browser here.
  */
 import { formatMoney } from '@/domain/money/format';
-import { parseBankSms } from '@/domain/nlp/bankSms';
+import { cutAtMovementVerb, parseBankSms } from '@/domain/nlp/bankSms';
 import { normalizeText } from '@/domain/nlp/numbers';
 import { parseUtterance } from '@/domain/nlp/parse';
 import { TEXTS, type TextKey } from '@/i18n/texts';
@@ -22,9 +22,13 @@ export type PushLanguage = 'es' | 'en';
  * after "$" AND a verb saying which way the money went (compraste,
  * pagaste, recibiste…). Ads carry "$" but no such verb; codes and notices
  * carry no "$". Bundled for ingest, which drops the rest in silence.
+ * Also a movement: "COP" before the amount (credit card purchases), and a
+ * message iOS cut right after the verb (the amount lost): it still goes to
+ * the inbox so the user adds the amount.
  */
 export function smsIsMovement(text: string): boolean {
-  return parseBankSms(normalizeText(text)) !== null;
+  const normalized = normalizeText(text);
+  return parseBankSms(normalized) !== null || cutAtMovementVerb(normalized);
 }
 
 function fill(template: string, vars: Record<string, string | number>): string {
