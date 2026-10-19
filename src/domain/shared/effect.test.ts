@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { countsInAnalytics, type Transaction } from '../types';
 import { calculateMonthFlow } from '../totals/available';
-import { dueTxId, lentTxId, offsetTxId, reconcileShared, reimbursementTxId, shareTxId, type EffectContext } from './effect';
-import { expense, group, payment } from './fixtures';
+import { dueTxId, lentTxId, offsetTxId, owedTxId, reconcileShared, reimbursementTxId, shareTxId, type EffectContext } from './effect';
+import { expense, group, member, payment } from './fixtures';
 
 const ctx = (extra: Partial<EffectContext> = {}): EffectContext => ({
   mainCurrency: 'COP',
@@ -254,5 +254,57 @@ describe('a shared movement dated later', () => {
     const m = byId(reconcileShared([g], [], new Set(), ctx({ today: '2026-10-08' })).put);
     expect(m.get(shareTxId('arriendo', 'me'))?.status).toBe('pending');
     expect(m.get(lentTxId('arriendo', 'me'))?.status).toBe('pending');
+  });
+});
+
+describe('with "Simplificar deudas": only what will really be paid stays pending', () => {
+  // I paid dinner for Santi; Emma paid a taxi for the three of us.
+  // Santi owes me 100 and Emma 40, I owe Emma 40: simplified, Santi pays
+  // Emma 80 and me 60, and I pay nobody.
+  const trio = (extra: Parameters<typeof group>[0] = {}) => group({
+    members: [member('me'), member('santi'), member('emma')],
+    simplifyDebts: true,
+    expenses: [
+      expense('cena', 'me', 150, { me: 50, santi: 100 }, '2026-09-10'),
+      expense('taxi', 'emma', 120, { me: 40, santi: 40, emma: 40 }, '2026-09-12'),
+    ],
+    settlements: [],
+    ...extra,
+  });
+
+  it('one pending row for what Santi will pay me; the rest is netted out and paid', () => {
+    const { put } = reconcileShared([trio()], [], new Set(), ctx());
+    const m = byId(put);
+    expect(m.get(owedTxId('g2', 'santi', 'COP'))).toMatchObject({ type: 'income', amount: 60, status: 'pending', sharedKind: 'reimbursement' });
+    expect(m.get(offsetTxId('cena', 'me'))).toMatchObject({ type: 'income', amount: 40, status: 'paid' });
+    // My taxi share is netted out against what Santi owed me: paid.
+    expect(m.get(shareTxId('taxi', 'me'))).toMatchObject({ type: 'expense', amount: 40, status: 'paid' });
+    expect(m.get(lentTxId('cena', 'me'))).toMatchObject({ amount: 100, status: 'paid' });
+    // No per-expense "te debe" rows any more.
+    expect(m.has(dueTxId('cena', 'santi'))).toBe(false);
+    // In the end I spent exactly my shares: 50 + 40.
+    const out = put.filter((t) => t.type === 'expense').reduce((a, t) => a + t.amount, 0);
+    const back = put.filter((t) => t.type === 'income').reduce((a, t) => a + t.amount, 0);
+    expect(out - back).toBe(90);
+  });
+
+  it("when Santi pays me, the pending row goes and the payment is its own row", () => {
+    const { put } = reconcileShared([trio({ settlements: [payment('p1', 'santi', 'me', 60)] })], [], new Set(), ctx());
+    const m = byId(put);
+    expect(m.has(owedTxId('g2', 'santi', 'COP'))).toBe(false);
+    expect(m.get(reimbursementTxId('p1'))).toMatchObject({ amount: 60, status: 'paid' });
+    expect(m.get(offsetTxId('cena', 'me'))?.amount).toBe(40);
+  });
+
+  it('what I really owe stays pending on my newest shares', () => {
+    // Emma also paid a 300 hotel for me alone: I owe her 340, Santi owes me 100.
+    const g = trio();
+    g.expenses.push(expense('hotel', 'emma', 300, { me: 300 }, '2026-09-20'));
+    const m = byId(reconcileShared([g], [], new Set(), ctx()).put);
+    // Simplified I pay Emma 240: the hotel stays pending for 240 and 60 of it is paid.
+    expect(m.get(shareTxId('hotel', 'me'))).toMatchObject({ amount: 60, status: 'paid' });
+    expect(m.get(dueTxId('hotel', 'me'))).toMatchObject({ amount: 240, status: 'pending' });
+    expect(m.get(shareTxId('taxi', 'me'))?.status).toBe('paid');
+    expect(m.has(owedTxId('g2', 'santi', 'COP'))).toBe(false);
   });
 });

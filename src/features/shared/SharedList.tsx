@@ -46,6 +46,23 @@ export function netLook(group: SharedGroup, t: ReturnType<typeof useT>): {
   };
 }
 
+/**
+ * The same, in the user's main currency for the list of accounts (each
+ * account keeps its own currencies inside). Null while a rate is missing.
+ */
+export function mainNetLook(
+  group: SharedGroup, t: ReturnType<typeof useT>, toMain: (amount: number, currency: string) => number | null,
+): ReturnType<typeof netLook> | null {
+  let total = 0;
+  for (const n of myNets(group)) {
+    const v = toMain(n.amount, n.currency);
+    if (v === null) return null;
+    total += v;
+  }
+  const head = balanceLook(total, t);
+  return { ...head, parts: total ? [{ key: 'main', text: formatMoney(Math.abs(total)), color: head.color }] : [] };
+}
+
 export function NetParts({ parts }: { parts: ReturnType<typeof netLook>['parts'] }) {
   return (
     <>
@@ -139,11 +156,14 @@ export function Invites({ invites, myName, compact = false }: { invites: SharedI
   );
 }
 
-export function GroupCard({ group, selected = false, compact = false, onOpen }: {
-  group: SharedGroup; selected?: boolean; compact?: boolean; onOpen: () => void;
+export function GroupCard({ group, selected = false, compact = false, toMain, onOpen }: {
+  group: SharedGroup; selected?: boolean; compact?: boolean;
+  /** Shows the balance in the user's main currency. */
+  toMain?: (amount: number, currency: string) => number | null;
+  onOpen: () => void;
 }) {
   const t = useT();
-  const b = netLook(group, t);
+  const b = (toMain && mainNetLook(group, t, toMain)) || netLook(group, t);
   const look = TYPE_LOOK[group.type];
   const live = group.members.filter((m) => m.status !== 'left');
   return (

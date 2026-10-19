@@ -8,6 +8,20 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-10-19
+
+### Added
+- Cuentas compartidas: pestaña Historial con qué deuda se pasó a quién al
+  simplificar y por qué, y cada pago de deuda.
+
+### Changed
+- Con "Simplificar deudas", tus movimientos solo dejan pendiente lo que de
+  verdad vas a pagar o te van a pagar (una fila por pago simplificado); lo
+  compensado queda pagado. Los totales de Compartidas cuentan igual.
+- En la lista de Compartidas, los totales y el saldo de cada cuenta van en
+  tu moneda principal; dentro de la cuenta se mantiene la moneda de cada
+  gasto o pago.
+
 ## [1.2.2] — 2026-10-19
 
 ### Fixed

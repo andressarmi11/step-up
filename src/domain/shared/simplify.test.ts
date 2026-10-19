@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pairBalance } from './balance';
 import { expense, group, member, payment } from './fixtures';
-import { canLeaveSimplified, convertedNets, memberNets, missingRates, myNets, oneCurrency, simplifiedPair, simplifiedTransfers, simplify, type Transfer } from './simplify';
+import { canLeaveSimplified, convertedNets, memberNets, missingRates, myNets, oneCurrency, passedDebts, sharedTotals, simplifiedPair, simplifiedTransfers, simplify, type Transfer } from './simplify';
 import type { SharedGroup } from './types';
 
 /** What each member ends up with once the payments are made: every net back to zero. */
@@ -179,5 +179,26 @@ describe('"Todo en una moneda" (migration 0033)', () => {
     const nets = convertedNets(g, 'COP');
     expect([...nets.values()].reduce((x, y) => x + y, 0)).toBe(0);
     expect(settles(nets, simplify(nets))).toBe(true);
+  });
+});
+
+describe('what simplifying passes on, and the totals', () => {
+  // a paid 150 (a 50, b 100); c paid 120 split in three: b owes a 100, a owes c 40, b owes c 40.
+  const g = (simplifyDebts: boolean) => ({
+    ...abc([
+      expense('cena', 'a', 150, { a: 50, b: 100 }),
+      expense('taxi', 'c', 120, { a: 40, b: 40, c: 40 }),
+    ]),
+    simplifyDebts,
+  });
+
+  it('b pays c directly the 40 that went through a', () => {
+    expect(passedDebts(g(true))).toEqual([{ from: 'b', via: 'a', to: 'c', amount: 40, currency: 'COP' }]);
+    expect(passedDebts(g(false))).toEqual([]);
+  });
+
+  it('the totals count only the simplified payments', () => {
+    expect(sharedTotals([g(true)])).toEqual({ owed: 60, owe: 0 });
+    expect(sharedTotals([g(false)])).toEqual({ owed: 100, owe: 40 });
   });
 });

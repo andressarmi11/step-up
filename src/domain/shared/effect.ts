@@ -28,7 +28,8 @@
  */
 import { SAVINGS_CATEGORY_ID, type Transaction } from '../types';
 import { coveredDebts, receivables, type Receivable } from './balance';
-import { toUnits } from './money';
+import { scaleOf, toUnits } from './money';
+import { missingRates, oneCurrency, simplifiedTransfers } from './simplify';
 import { kindSign, type SharedExpense, type SharedGroup } from './types';
 
 export interface EffectContext {
@@ -50,6 +51,11 @@ export interface EffectContext {
     dueNote: (groupName: string) => string;
     offsetConcept: (name: string, concept: string) => string;
     offsetNote: (groupName: string) => string;
+    /** With "Simplificar deudas": what someone will really pay me, and what got netted out in the account. */
+    owedConcept?: (name: string) => string;
+    owedNote?: (groupName: string) => string;
+    nettedConcept?: (concept: string) => string;
+    nettedNote?: (groupName: string) => string;
   };
   /** Formats a shared amount (smallest units, shared/money.ts) in its currency, for the notes. */
   money: (amount: number, currency: string) => string;
@@ -63,6 +69,8 @@ export const lentTxId = (expenseId: string, memberId: string) => `shared:${expen
 export const reimbursementTxId = (settlementId: string) => `shared-pay:${settlementId}`;
 export const dueTxId = (expenseId: string, memberId: string) => `shared:${expenseId}:${memberId}:due`;
 export const offsetTxId = (expenseId: string, memberId: string) => `shared:${expenseId}:${memberId}:offset`;
+/** With "Simplificar deudas": what `from` will pay me in `currency`, one row per simplified payment. */
+export const owedTxId = (groupId: string, from: string, currency: string) => `shared-owed:${groupId}:${from}:${currency}`;
 
 type Draft = Pick<Transaction,
   'id' | 'type' | 'concept' | 'date' | 'status' | 'notes' | 'sharedKind' | 'sharedGroupId' | 'sharedExpenseId' | 'sharedSettlementId' | 'savingsOut'
@@ -84,6 +92,7 @@ function personal(e: SharedExpense): Pick<Draft, 'type' | 'savings' | 'savingsOu
 
 /** What the account says this user's transactions should be (before currency and merging). */
 export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | 'texts' | 'money'> & Partial<Pick<EffectContext, 'now' | 'today'>>): Draft[] {
+  if (group.simplifyDebts) return simplifiedDrafts(group, ctx);
   const me = group.meId;
   // Like the + sheet: what's dated later stays pending until its day comes.
   const today = ctx.today ?? ctx.now?.slice(0, 10) ?? '9999-12-31';
@@ -230,6 +239,197 @@ export function drafts(group: SharedGroup, ctx: Pick<EffectContext, 'nameOf' | '
     });
   }
   return out;
+}
+
+type DraftCtx = Parameters<typeof drafts>[1];
+
+/**
+ * With "Simplificar deudas" (COMPARTIDAS.md): the same rows, but what's
+ * pending follows the simplified payments, not each expense. My part of
+ * every expense is still my expense; what I paid for the others is still
+ * "lent". Of what I'm owed, only what someone will really pay me stays
+ * pending (one row per simplified payment); the rest got netted out across
+ * the account and is a paid reimbursement. Of what I owe, only what I'll
+ * really pay stays pending (the newest shares); the rest is paid.
+ *
+ * Amounts are matched per "bucket": each currency apart, or with "Todo en
+ * una moneda" every currency with a fixed rate counted in the single one.
+ */
+function simplifiedDrafts(group: SharedGroup, ctx: DraftCtx): Draft[] {
+  const me = group.meId;
+  const today = ctx.today ?? ctx.now?.slice(0, 10) ?? '9999-12-31';
+  const done = (e: SharedExpense) => (e.date > today ? 'pending' as const : 'paid' as const);
+  const one = oneCurrency(group);
+  const apart = new Set(one ? missingRates(group) : []);
+  const bucketOf = (c: string) => (one && !apart.has(c) ? one : c);
+  const rate = (c: string) => (c === bucketOf(c) ? 1 : group.settleRates![c]!);
+  // To the bucket's smallest units and back.
+  const conv = (v: number, c: string) => (c === bucketOf(c) ? v : Math.round((v / scaleOf(c)) * rate(c) * scaleOf(bucketOf(c))));
+  const back = (v: number, c: string) => (c === bucketOf(c) ? v : Math.round((v / scaleOf(bucketOf(c)) / rate(c)) * scaleOf(c)));
+  const tx = {
+    owedConcept: ctx.texts.owedConcept ?? ((n: string) => ctx.texts.reimbursementConcept(n)),
+    owedNote: ctx.texts.owedNote ?? ctx.texts.dueNote,
+    nettedConcept: ctx.texts.nettedConcept ?? ((c: string) => ctx.texts.offsetConcept(group.name, c)),
+    nettedNote: ctx.texts.nettedNote ?? ctx.texts.offsetNote,
+  };
+
+  const out: Draft[] = [];
+  type Item = { e: SharedExpense; value: number; date: string; write?: (covered: number, pending: number) => void };
+  const buckets = new Map<string, { credits: Item[]; debts: Item[]; got: number }>();
+  const bucket = (c: string) => {
+    const k = bucketOf(c);
+    let b = buckets.get(k);
+    if (!b) buckets.set(k, (b = { credits: [], debts: [], got: 0 }));
+    return b;
+  };
+  const cashOnIncome = new Map<string, number>();
+
+  for (const e of group.expenses) {
+    if (e.paidBy === null) continue;
+    const payer = e.paidBy;
+    const mine = e.splits.find((s) => s.memberId === me)?.amount ?? 0;
+    const base = { sharedGroupId: group.id, sharedExpenseId: e.id, date: e.date, currency: e.currency };
+    const look = personal(e);
+    const share = {
+      ...base, ...look, concept: e.concept, notes: ctx.texts.shareNote(group.name, ctx.money(e.amount, e.currency)),
+      sharedKind: 'share' as const, sharedSettlementId: undefined, categoryKey: e.categoryKey, categoryName: e.categoryName,
+    };
+    const b = bucket(e.currency);
+    // My part: paid, except what's still `pending` (in the bucket's units).
+    const split = (_covered: number, pending: number) => {
+      const p = Math.min(mine, back(pending, e.currency));
+      if (mine - p > 0) out.push({ ...share, id: shareTxId(e.id, me), status: 'paid', original: mine - p });
+      if (p > 0) out.push({ ...share, id: mine - p > 0 ? dueTxId(e.id, me) : shareTxId(e.id, me), status: 'pending', original: p });
+    };
+
+    if (kindSign(e.kind) < 0) {
+      if (payer === me) {
+        if (mine > 0) out.push({ ...share, id: shareTxId(e.id, me), status: done(e), original: mine });
+        // The others' parts of what I received: I owe them, with no row of mine.
+        const theirs = e.splits.reduce((a, s) => a + (s.memberId === me ? 0 : s.amount), 0);
+        if (theirs > 0) b.debts.push({ e, value: conv(theirs, e.currency), date: e.date });
+      } else if (mine > 0) {
+        b.credits.push({ e, value: conv(mine, e.currency), date: e.date, write: split });
+      }
+      continue;
+    }
+
+    if (payer !== me) {
+      if (mine > 0) b.debts.push({ e, value: conv(mine, e.currency), date: e.date, write: split });
+      continue;
+    }
+    if (mine > 0) out.push({ ...share, id: shareTxId(e.id, me), status: done(e), original: mine });
+    const lent = e.amount - mine;
+    if (lent <= 0) continue;
+    out.push({
+      ...base,
+      id: lentTxId(e.id, me),
+      type: 'expense',
+      concept: ctx.texts.lentConcept(e.concept),
+      status: done(e),
+      notes: ctx.texts.lentNote(group.name),
+      sharedKind: 'lent',
+      sharedSettlementId: undefined,
+      categoryKey: look.savings ? null : e.categoryKey,
+      categoryName: look.savings ? null : e.categoryName,
+      original: lent,
+    });
+    b.credits.push({
+      e, value: conv(lent, e.currency), date: e.date,
+      write: (covered) => {
+        const v = back(covered, e.currency);
+        if (v > 0) {
+          out.push({
+            ...base, id: offsetTxId(e.id, me), type: 'income', concept: tx.nettedConcept(e.concept), status: 'paid',
+            notes: tx.nettedNote(group.name), sharedKind: 'reimbursement', sharedSettlementId: undefined, categoryKey: null, original: v,
+          });
+        }
+      },
+    });
+  }
+  for (const s of group.settlements) {
+    if (s.to === me) bucket(s.currency).got += conv(s.amount, s.currency);
+  }
+
+  const transfers = simplifiedTransfers(group);
+  for (const [k, b] of buckets) {
+    const toMe = transfers.filter((t) => t.currency === k && t.to === me);
+    const owed = toMe.reduce((a, t) => a + t.amount, 0);
+    const owe = transfers.filter((t) => t.currency === k && t.from === me).reduce((a, t) => a + t.amount, 0);
+
+    // What I'm owed: my parts of incomes first, then what I lent, oldest
+    // first. Netted out first, then paid in money, and what's still pending
+    // lands on the newest.
+    const credits = [...b.credits].sort((x, y) => Number(kindSign(x.e.kind) > 0) - Number(kindSign(y.e.kind) > 0) || byDate(x, y));
+    const total = credits.reduce((a, c) => a + c.value, 0);
+    const pending = Math.min(owed, total);
+    let coverLeft = total - pending;
+    let nettedLeft = coverLeft - Math.min(b.got, coverLeft);
+    let cashUsed = 0;
+    let pendingOnLent = 0;
+    for (const c of credits) {
+      const covered = Math.min(c.value, coverLeft);
+      coverLeft -= covered;
+      const netted = Math.min(covered, nettedLeft);
+      nettedLeft -= netted;
+      const p = c.value - covered;
+      if (kindSign(c.e.kind) > 0) {
+        // The part paid in money is its own row (the payment).
+        c.write?.(netted, p);
+        pendingOnLent += p;
+      } else {
+        cashUsed += covered - netted;
+        c.write?.(covered, p);
+      }
+    }
+    cashOnIncome.set(k, cashUsed);
+
+    // One row per simplified payment to me, for what's pending on what I lent.
+    const last = credits.reduce((d, c) => (c.date > d ? c.date : d), '');
+    for (const t of toMe) {
+      const v = Math.min(t.amount, pendingOnLent);
+      pendingOnLent -= v;
+      if (v <= 0) continue;
+      const name = ctx.nameOf(group, t.from);
+      out.push({
+        id: owedTxId(group.id, t.from, k), type: 'income', concept: tx.owedConcept(name), date: last || today, status: 'pending',
+        notes: tx.owedNote(group.name), sharedKind: 'reimbursement', sharedGroupId: group.id, sharedExpenseId: undefined,
+        sharedSettlementId: undefined, categoryKey: null, original: v, currency: k,
+      });
+    }
+
+    // What I owe: oldest covered first; only what I'll really pay stays pending.
+    const debts = [...b.debts].sort(byDate);
+    let debtCover = debts.reduce((a, d) => a + d.value, 0) - owe;
+    for (const d of debts) {
+      const covered = Math.max(0, Math.min(d.value, debtCover));
+      debtCover -= covered;
+      d.write?.(covered, d.value - covered);
+    }
+  }
+
+  // Payments to me, minus the money that went to my part of an income they received (it's that income already).
+  const oldestFirst = [...group.settlements].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt));
+  for (const s of oldestFirst) {
+    if (s.to !== me) continue;
+    const k = bucketOf(s.currency);
+    const left = cashOnIncome.get(k) ?? 0;
+    const v = conv(s.amount, s.currency);
+    const used = Math.min(v, left);
+    cashOnIncome.set(k, left - used);
+    const rest = used ? s.amount - back(used, s.currency) : s.amount;
+    if (rest <= 0) continue;
+    out.push({
+      id: reimbursementTxId(s.id), type: 'income', concept: ctx.texts.reimbursementConcept(ctx.nameOf(group, s.from)), date: s.date,
+      status: 'paid', notes: ctx.texts.reimbursementNote(group.name), sharedKind: 'reimbursement', sharedGroupId: group.id,
+      sharedExpenseId: undefined, sharedSettlementId: s.id, categoryKey: null, original: rest, currency: s.currency,
+    });
+  }
+  return out;
+}
+
+function byDate(a: { e: SharedExpense }, b: { e: SharedExpense }): number {
+  return a.e.date.localeCompare(b.e.date) || a.e.createdAt.localeCompare(b.e.createdAt) || a.e.id.localeCompare(b.e.id);
 }
 
 /** The amount in the main currency. A rate already saved on the row is kept: amounts never move afterwards. */
