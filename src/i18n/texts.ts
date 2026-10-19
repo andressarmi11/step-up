@@ -1759,6 +1759,7 @@ export const TEXTS = {
     'shared.oneCurrencyOn': 'Ahora todo se salda en {currency}',
     'shared.oneCurrencyOff': 'Cada moneda vuelve a ir por aparte',
     'shared.err.no_rate': 'Aún no hay tasa de hoy para una de las monedas. Intenta en un rato.',
+    'home.noSavingsYet': 'Aún no tienes ahorros',
   },
 
   en: {
@@ -3487,6 +3488,7 @@ export const TEXTS = {
     'shared.oneCurrencyOn': 'Everything is now settled in {currency}',
     'shared.oneCurrencyOff': 'Each currency goes apart again',
     'shared.err.no_rate': 'There\'s no rate for one of the currencies yet today. Try again in a while.',
+    'home.noSavingsYet': 'No savings yet',
   },
 } as const;
 

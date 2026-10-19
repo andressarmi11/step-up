@@ -40,7 +40,7 @@ import { QuickActions } from '@/components/ui/TabBar';
 import { SharedHeaderButton } from '@/features/shared/SharedHomeCard';
 import { NewMovementSheet } from '@/features/movement/NewMovementSheet';
 import { useInboxContext } from '@/features/inbox/InboxProvider';
-import { savingsChange, savingsPlannedChange, savingsPlannedTotal, savingsTotal } from '@/domain/savings/total';
+import { savingsChange, savingsDelta, savingsPlannedChange, savingsPlannedTotal, savingsTotal } from '@/domain/savings/total';
 import { previousPeriodKey } from '@/domain/period/carry';
 import { carryNote } from './periodName';
 import { BudgetColumns, budgetColumns, summarizeColumns } from '@/features/analytics/BudgetColumns';
@@ -209,8 +209,14 @@ export function DashboardScreen() {
   // Root, 2026-10-19: every month shows what was saved up to its end, this
   // one and the coming ones with what's planned in them. Before the first
   // movement there was nothing yet, not even "what you already had".
-  const firstDate = transactions.reduce<string | null>((min, tx) => (tx.status !== 'cancelled' && (!min || tx.date < min) ? tx.date : min), null);
-  const opening = shownRange && firstDate && shownRange.to >= firstDate ? settings.savingsOpening ?? 0 : 0;
+  // "Lo que ya tenías" counts from the day it was entered (older ones,
+  // undated, from the first movement).
+  const openingSince = settings.savingsOpeningSince
+    ?? transactions.reduce<string | null>((min, tx) => (tx.status !== 'cancelled' && (!min || tx.date < min) ? tx.date : min), null);
+  const opening = shownRange && openingSince && shownRange.to >= openingSince ? settings.savingsOpening ?? 0 : 0;
+  // Before the first saving (or "lo que ya tenías") there's nothing to show.
+  const noSavingsYet = shownRange !== null && opening === 0
+    && !transactions.some((tx) => tx.date <= shownRange.to && savingsDelta(tx) !== 0);
   const saved = shownRange
     ? savingsPlannedTotal(transactions, opening, shownRange.to)
     : savingsTotal(transactions, settings.savingsOpening ?? 0, today);
@@ -618,12 +624,20 @@ export function DashboardScreen() {
             </span>
             {t('home.mySavings')}
           </span>
-          <span className="figures" style={{ display: 'block', fontSize: 22, fontWeight: 700, letterSpacing: '-0.025em', marginTop: 6 }}>
-            {formatMoney(saved)}
-          </span>
-          <span className="figures" style={{ display: 'block', fontSize: 12, fontWeight: 600, marginTop: 2, color: savedMonth >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
-            {fill(t(savingsAhead ? 'home.savedPlannedMonth' : 'home.savedThisMonth'), { amount: `${savedMonth >= 0 ? '+' : '−'} ${formatMoney(Math.abs(savedMonth))}` })}
-          </span>
+          {noSavingsYet ? (
+            <span style={{ display: 'block', fontSize: 14, fontWeight: 600, marginTop: 8, color: 'var(--text-muted)', lineHeight: 1.35 }}>
+              {t('home.noSavingsYet')}
+            </span>
+          ) : (
+            <>
+              <span className="figures" style={{ display: 'block', fontSize: 22, fontWeight: 700, letterSpacing: '-0.025em', marginTop: 6 }}>
+                {formatMoney(saved)}
+              </span>
+              <span className="figures" style={{ display: 'block', fontSize: 12, fontWeight: 600, marginTop: 2, color: savedMonth >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
+                {fill(t(savingsAhead ? 'home.savedPlannedMonth' : 'home.savedThisMonth'), { amount: `${savedMonth >= 0 ? '+' : '−'} ${formatMoney(Math.abs(savedMonth))}` })}
+              </span>
+            </>
+          )}
         </button>
         <div
           data-testid="home-carry"

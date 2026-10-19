@@ -1,17 +1,17 @@
 # Graph Report - step-up  (2026-10-19)
 
 ## Corpus Check
-- 529 files · ~657,447 words
+- 530 files · ~657,758 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 48 file(s) not represented in the graph (top: (none) 16, .xml 7, .plist 4)
 
 ## Summary
-- 3795 nodes · 11288 edges · 266 communities (175 shown, 91 thin omitted)
+- 3797 nodes · 11290 edges · 268 communities (175 shown, 93 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 324 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4672cf2e`
+- Built from commit: `3bf7318f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -244,7 +244,7 @@
 5. `formatMoney()` - 93 edges
 6. `vitest` - 91 edges
 7. `Changelog` - 75 edges
-8. `DashboardScreen()` - 65 edges
+8. `DashboardScreen()` - 66 edges
 9. `useLanguage()` - 65 edges
 10. `parseISO()` - 61 edges
 
@@ -263,7 +263,7 @@
 ## Import Cycles
 - 4-file cycle: `src/data/local/localRepository.ts -> src/data/sync/useCloudSync.ts -> src/data/sync/syncService.ts -> src/data/sync/shared.ts -> src/data/local/localRepository.ts`
 
-## Communities (266 total, 91 thin omitted)
+## Communities (268 total, 93 thin omitted)
 
 ### Community 0 - "InstallShortcuts.tsx"
 Cohesion: 0.10
@@ -326,8 +326,8 @@ Cohesion: 0.09
 Nodes (39): deleteBudgetForMonths(), existingFor(), listCategoryBudgets(), setBudgetForMonths(), setBudgetKind(), requestSyncSoon(), budgetKind(), BudgetSummary (+31 more)
 
 ### Community 15 - "categoryColor"
-Cohesion: 0.09
-Nodes (31): 10. Checklist, 9d. Subpantallas de Ajustes (detalle), FROM_EMOJI, ICON_REGISTRY, IconName, SELECTABLE_ICONS, ensureSavingsCategory(), ensureSeedData() (+23 more)
+Cohesion: 0.10
+Nodes (37): 10. Checklist, 9d. Subpantallas de Ajustes (detalle), CategoryAvatar(), FROM_EMOJI, ICON_REGISTRY, IconName, SELECTABLE_ICONS, formatMoneyCents() (+29 more)
 
 ### Community 16 - "mappers.ts"
 Cohesion: 0.10
@@ -338,8 +338,8 @@ Cohesion: 0.09
 Nodes (41): addExpense(), answerInvite(), arr(), asType(), createGroup(), editExpense(), expense(), GROUP_TYPES (+33 more)
 
 ### Community 18 - "AnalyticsDesktopLayout.tsx"
-Cohesion: 0.21
-Nodes (18): AnalyticsDesktopLayout(), BalanceCard(), Bar(), BigSplit(), BudgetsCard(), card, CategoriesCard(), DesktopSideCard (+10 more)
+Cohesion: 0.15
+Nodes (27): BigAmount(), CurrencyFormat, currencySymbol(), current, formatCompact(), formatFor(), formatMoney(), FORMATS (+19 more)
 
 ### Community 19 - "ChartEditor.tsx"
 Cohesion: 0.12
@@ -354,8 +354,8 @@ Cohesion: 0.13
 Nodes (29): allocate(), allOf(), buildPlan(), CategoryStats, conceptTotals(), Ctx, effortOf(), EMPTY (+21 more)
 
 ### Community 22 - "OnboardingScreen.tsx"
-Cohesion: 0.19
-Nodes (16): requestSync(), CURRENCIES, CurrencyOption, currencySample(), safeDisplayNames(), setMoneyLocale(), buttonStyle, DayInput() (+8 more)
+Cohesion: 0.13
+Nodes (22): ensureSavingsCategory(), ensureSeedData(), LEGACY_COLORS, migrateCategoryColors(), requestSync(), CURRENCIES, CurrencyOption, currencySample() (+14 more)
 
 ### Community 23 - "useInboxReview.ts"
 Cohesion: 0.11
@@ -434,8 +434,8 @@ Cohesion: 0.16
 Nodes (13): Phase 8 — Hybrid credit card, A. Modelo y migración, C. UI: gestión de tarjetas, D-bis. El método por defecto tiene dos fuentes de verdad, E-bis. Saldos sin pagar, en el inicio, E. CreditCardScreen con varias tarjetas, Entrega, F. Pruebas (+5 more)
 
 ### Community 42 - "DashboardScreen.tsx"
-Cohesion: 0.11
-Nodes (40): 3. Inicio (`src/features/dashboard/DashboardScreen.tsx`), consumeSearchFocus(), onSearchFocusRequest(), BigAmount(), CategoryAvatar(), EmptyState(), formatMoney(), chargeDate() (+32 more)
+Cohesion: 0.12
+Nodes (32): 3. Inicio (`src/features/dashboard/DashboardScreen.tsx`), consumeSearchFocus(), onSearchFocusRequest(), EmptyState(), chargeDate(), Row, savingsChange(), savingsDelta() (+24 more)
 
 ### Community 43 - "tombstones.dart"
 Cohesion: 0.10
@@ -454,8 +454,8 @@ Cohesion: 0.18
 Nodes (4): public.shared_add_expense(), public.shared_materialize(), public.shared_pair(), public.shared_put_expense()
 
 ### Community 47 - "TransactionsScreen"
-Cohesion: 0.08
-Nodes (37): MovimientosRoute(), deleteInstallmentPlan(), groupInstallments(), CurrencyFormat, currencySymbol(), current, formatCompact(), formatFor() (+29 more)
+Cohesion: 0.10
+Nodes (24): MovimientosRoute(), deleteInstallmentPlan(), groupInstallments(), applyFilters(), StatusFilter, TypeFilter, canDeleteHere(), useActiveSharedGroups() (+16 more)
 
 ### Community 48 - "newest"
 Cohesion: 0.20
@@ -967,23 +967,23 @@ Nodes (3): Changed, Redesign v4: visual polish against the prototype, Tests
 
 ## Knowledge Gaps
 - **333 isolated node(s):** `XCTest`, `dbName`, `dbVersion`, `path`, `crearEsquema` (+328 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1445 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **91 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1447 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **93 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@playwright/test` connect `@playwright/test` to `17-dictation.spec.ts`, `switchLanguage`, `56-shared-accounts.spec.ts`, `20-installments.spec.ts`, `e2e/fixtures.ts`, `44-logout-clear-local.spec.ts`, `13-account-isolation.spec.ts`, `28-cloud-sync-two-browsers.spec.ts`, `48-english-everywhere.spec.ts`, `54-budgets-per-range.spec.ts`, `50-help-me-save.spec.ts`, `18-card-charges-when-paid.spec.ts`, `iphone-preview.mjs`, `package.json`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+- **Why does `Changelog` connect `Changelog` to `[1.18.0] — 2026-10-09`, `[1.12.1] — 2026-10-08`, `[1.14.0] — 2026-10-08`, `[1.22.0] — 2026-10-13`, `[1.27.1] — 2026-10-14`, `[1.6.2] — 2026-10-03`, `[1.8.1] — 2026-10-04`, `[1.12.2] — 2026-10-08`, `[1.6.1] — 2026-10-01`, `[1.10.0] — 2026-10-07`, `[0.4.0] — Phases 15 to 17: E2E, deployment and final documentation`, `[1.0.0-beta.8] — 2026-10-15`, `[1.11.0] — 2026-10-08`, `[1.12.3] — 2026-10-08`, `[1.3.0] — Scheduling by voice, flexible budgets and recurring items`, `[1.9.1] — 2026-10-04`, `[1.19.0] — 2026-10-12`, `[1.17.0] — 2026-10-09`, `[1.4.1] — 2026-10-01`, `[1.23.2] — 2026-10-13`, `[1.7.0] — 2026-10-03`, `[1.17.9] — 2026-10-09`, `[1.13.0] — 2026-10-08`, `[1.5.0] — 2026-10-01`, `[1.18.1] — 2026-10-09`, `[0.2.0] — Phase 2: financial logic + tests`, `[1.26.0] — 2026-10-14`, `[1.6.0] — 2026-10-01`, `[1.20.3] — 2026-10-13`, `[1.21.0] — 2026-10-13`, `[1.23.3] — 2026-10-14`, `[1.8.0] — 2026-10-04`, `[1.24.0] — 2026-10-14`, `[1.15.0] — 2026-10-08`, `[1.4.0] — 2026-09-30`, `[0.3.0] — Phases 3 to 12: complete local-first MVP`, `[1.20.0] — 2026-10-12`, `[1.0.0] — 2026-10-19`, `[1.25.0] — 2026-10-14`, `[1.23.1] — 2026-10-13`, `[1.9.2] — 2026-10-04`, `[1.16.1] — 2026-10-09`, `[1.28.0] — 2026-10-14`, `[1.13.2] — 2026-10-08`, `[1.0.0-beta.7] — 2026-10-15`, `[1.0.0-beta.1] — 2026-10-15`, `[1.0.0-beta.2] — 2026-10-15`, `[1.0.0-beta.4] — 2026-10-15`, `README.md`, `[1.7.1] — 2026-10-03`, `[1.0.0-beta.6] — 2026-10-15`, `[1.13.1] — 2026-10-08`, `[1.23.0] — 2026-10-13`, `[1.0.0-beta.3] — 2026-10-15`, `[1.0.0-beta.5] — 2026-10-15`, `[1.10.1] — 2026-10-07`?**
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
 - **Are the 9 inferred relationships involving `Transaction` (e.g. with `Added` and `Data model`) actually correct?**
   _`Transaction` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `XCTest`, `dbName`, `dbVersion` to the rest of the system?**
   _333 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `InstallShortcuts.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.0989247311827957 - nodes in this community are weakly interconnected._
-- **Why does `vitest` connect `vitest` to `ReminderRuleEditor.tsx`, `describe.ts`, `useShared.ts`, `syncService.ts`, `replaceCloud.ts`, `intents.ts`, `xlsxRows.ts`, `AnalyticsScreen.tsx`, `useBreakpoint.ts`, `mappers.ts`, `supabase/shared.ts`, `categoryColor`, `ChartEditor.tsx`, `context.ts`, `answers.ts`, `useInboxReview.ts`, `domain/types.ts`, `shared/balance.ts`, `AnalyticsScreen.tsx`, `fill`, `parseISO`, `translate`, `periodAggregate.ts`, `interpret.ts`, `getSupabase`, `DashboardScreen.tsx`, `nlp/parse.ts`, `TransactionsScreen`, `newest`, `send-reminders/index.ts`, `package.json`, `usePlanDraft.ts`, `shared/balance.ts`, `ISODate`, `dateLabels.ts`, `GroupParts.tsx`, `fxRates.ts`, `SignInScreen.tsx`, `split.ts`, `NavBarSection.tsx`, `materialize.ts`, `numbers.ts`, `getSupabase`, `bankSms.ts`, `TransactionForm.tsx`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+- **Why does `@playwright/test` connect `@playwright/test` to `17-dictation.spec.ts`, `switchLanguage`, `56-shared-accounts.spec.ts`, `20-installments.spec.ts`, `e2e/fixtures.ts`, `44-logout-clear-local.spec.ts`, `13-account-isolation.spec.ts`, `28-cloud-sync-two-browsers.spec.ts`, `48-english-everywhere.spec.ts`, `54-budgets-per-range.spec.ts`, `50-help-me-save.spec.ts`, `18-card-charges-when-paid.spec.ts`, `iphone-preview.mjs`, `package.json`?**
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
 - **Should `useT` be split into smaller, more focused modules?**
   _Cohesion score 0.08813982521847691 - nodes in this community are weakly interconnected._
-- **Why does `Changelog` connect `Changelog` to `[1.18.0] — 2026-10-09`, `[1.12.1] — 2026-10-08`, `[1.14.0] — 2026-10-08`, `[1.22.0] — 2026-10-13`, `[1.27.1] — 2026-10-14`, `[1.6.2] — 2026-10-03`, `[1.8.1] — 2026-10-04`, `[1.12.2] — 2026-10-08`, `[1.6.1] — 2026-10-01`, `[1.10.0] — 2026-10-07`, `[0.4.0] — Phases 15 to 17: E2E, deployment and final documentation`, `[1.0.0-beta.8] — 2026-10-15`, `[1.11.0] — 2026-10-08`, `[1.12.3] — 2026-10-08`, `[1.3.0] — Scheduling by voice, flexible budgets and recurring items`, `[1.9.1] — 2026-10-04`, `[1.19.0] — 2026-10-12`, `[1.17.0] — 2026-10-09`, `[1.4.1] — 2026-10-01`, `[1.23.2] — 2026-10-13`, `[1.7.0] — 2026-10-03`, `[1.17.9] — 2026-10-09`, `[1.13.0] — 2026-10-08`, `[1.5.0] — 2026-10-01`, `[1.18.1] — 2026-10-09`, `[0.2.0] — Phase 2: financial logic + tests`, `[1.26.0] — 2026-10-14`, `[1.6.0] — 2026-10-01`, `[1.20.3] — 2026-10-13`, `[1.21.0] — 2026-10-13`, `[1.23.3] — 2026-10-14`, `[1.8.0] — 2026-10-04`, `[1.24.0] — 2026-10-14`, `[1.15.0] — 2026-10-08`, `[1.4.0] — 2026-09-30`, `[0.3.0] — Phases 3 to 12: complete local-first MVP`, `[1.20.0] — 2026-10-12`, `[1.0.0] — 2026-10-19`, `[1.25.0] — 2026-10-14`, `[1.23.1] — 2026-10-13`, `[1.9.2] — 2026-10-04`, `[1.16.1] — 2026-10-09`, `[1.28.0] — 2026-10-14`, `[1.13.2] — 2026-10-08`, `[1.0.0-beta.7] — 2026-10-15`, `[1.0.0-beta.1] — 2026-10-15`, `[1.0.0-beta.2] — 2026-10-15`, `[1.0.0-beta.4] — 2026-10-15`, `README.md`, `[1.7.1] — 2026-10-03`, `[1.0.0-beta.6] — 2026-10-15`, `[1.13.1] — 2026-10-08`, `[1.23.0] — 2026-10-13`, `[1.0.0-beta.3] — 2026-10-15`, `[1.0.0-beta.5] — 2026-10-15`, `[1.10.1] — 2026-10-07`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+- **Why does `vitest` connect `vitest` to `ReminderRuleEditor.tsx`, `describe.ts`, `useShared.ts`, `syncService.ts`, `replaceCloud.ts`, `intents.ts`, `xlsxRows.ts`, `AnalyticsScreen.tsx`, `useBreakpoint.ts`, `mappers.ts`, `supabase/shared.ts`, `AnalyticsDesktopLayout.tsx`, `categoryColor`, `ChartEditor.tsx`, `context.ts`, `answers.ts`, `useInboxReview.ts`, `domain/types.ts`, `shared/balance.ts`, `AnalyticsScreen.tsx`, `fill`, `parseISO`, `translate`, `periodAggregate.ts`, `interpret.ts`, `getSupabase`, `DashboardScreen.tsx`, `nlp/parse.ts`, `newest`, `send-reminders/index.ts`, `package.json`, `usePlanDraft.ts`, `shared/balance.ts`, `ISODate`, `dateLabels.ts`, `GroupParts.tsx`, `fxRates.ts`, `SignInScreen.tsx`, `split.ts`, `NavBarSection.tsx`, `materialize.ts`, `numbers.ts`, `getSupabase`, `bankSms.ts`, `TransactionForm.tsx`?**
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
