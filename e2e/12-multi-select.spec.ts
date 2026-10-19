@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, verTodos } from './fixtures';
 
 // Written against the phone layout (the + and its sheets, the Movimientos
 // screen, the grouped Ajustes list). The default project is Desktop Chrome,
@@ -14,6 +14,7 @@ async function conDatos(page: import('@playwright/test').Page) {
   const demo = page.getByRole('button', { name: 'Cargar datos de ejemplo' });
   await demo.waitFor({ state: 'visible', timeout: 15_000 });
   await demo.click();
+  await verTodos(page);
   // Seeding is async: wait for the list to actually exist.
   await page.getByText('Mercado').first().waitFor({ state: 'visible', timeout: 15_000 });
 }

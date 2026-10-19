@@ -126,7 +126,7 @@ Hoja con selector **Lista | Compacta | Galería**:
 
 ## 9. Checklist
 
-Hecho en 2.0.0 (fases 1 a 8, PRs #90 a #97). Diferencias con lo de arriba,
+Hecho en 1.0.0 (fases 1 a 8, PRs #90 a #98; la numeración vuelve a empezar aquí). Diferencias con lo de arriba,
 decididas con Root el 2026-10-15 o por límites técnicos:
 
 - Saldo a favor aparece solo cuando sobra dinero en el periodo (quincena o mes), no siempre.

@@ -82,9 +82,13 @@ async function sweep(page: Page, width: number): Promise<string[]> {
     : page.getByRole('button', { name: 'Add transaction' });
   await add.first().click();
   await check('quick actions');
-  await page.getByRole('button', { name: /^Tell the app/ }).click();
-  await page.getByRole('textbox').first().fill('gasté 20 dólares en efectivo en un taxi');
-  await check('tell the app');
+  // "Tell the app" lives in the + menu from the tablet up; on the phone
+  // the + opens the new-transaction sheet, whose mic dictates in place.
+  if (width >= 760) {
+    await page.getByRole('button', { name: /^Tell the app/ }).click();
+    await page.getByRole('textbox').first().fill('gasté 20 dólares en efectivo en un taxi');
+    await check('tell the app');
+  }
   await page.keyboard.press('Escape');
 
   await page.goto('');
@@ -125,6 +129,8 @@ test('desktop: no Spanish in English, screens and sheets', async ({ page }) => {
 
 test('the detector works: the Spanish interface is flagged', async ({ page }) => {
   await page.goto('ajustes');
+  // Read once the screen is up, not while the app is still mounting.
+  await expect(page.getByText('Notificaciones').first()).toBeVisible();
   const flagged = spanishIn(await visible(page));
   expect(flagged.length).toBeGreaterThan(5);
 });

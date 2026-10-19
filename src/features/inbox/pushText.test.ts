@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pushText } from './pushText';
+import { pushText, smsIsMovement } from './pushText';
 
 const base = { today: '2026-09-30', currency: 'COP', pending: 1 } as const;
 
@@ -44,5 +44,28 @@ describe('pushText (BANDEJA.md, 3a)', () => {
         }
       }
     }
+  });
+});
+
+describe('smsIsMovement (Root, 2026-10-19: only movements from the bank go on)', () => {
+  it('lets real movements through', () => {
+    expect(smsIsMovement('Bancolombia: Compraste $17.686,00 en RAPPI COLOMBIA*DL con tu T.Deb *9838, el 20/06/2026 a las 15:02.')).toBe(true);
+    expect(smsIsMovement('Bancolombia: Recibiste una transferencia por $37,500 de BRYAN VELEZ en tu cuenta **7145.')).toBe(true);
+    expect(smsIsMovement('Bancolombia: ANDRES pagaste $71,200.00 por codigo QR desde tu cuenta *7145.')).toBe(true);
+    expect(smsIsMovement('Bancolombia: Enviaste $50.000 a JUAN PEREZ desde tu cuenta *7145 el 10/09/2026.')).toBe(true);
+  });
+
+  it('drops codes, notices and ads', () => {
+    expect(smsIsMovement('Bancolombia: Tu clave dinamica es 482913. No la compartas con nadie.')).toBe(false);
+    expect(smsIsMovement('Bancolombia: Ingresaste a la App Bancolombia el 19/10/2026 a las 08:12. Si no fuiste tu llama al 018000931987.')).toBe(false);
+    expect(smsIsMovement('Bancolombia te presta hasta $20.000.000 con tasa preferencial. Solicitalo en la App.')).toBe(false);
+    expect(smsIsMovement('Bancolombia: Compra aprobada en UBER con tu tarjeta.')).toBe(false);
+  });
+
+  it('the bundle for ingest drops the same', async () => {
+    // @ts-expect-error generated plain JS, no types
+    const bundled = (await import('../../../supabase/functions/ingest/pushText.gen.js')) as { smsIsMovement: typeof smsIsMovement };
+    expect(bundled.smsIsMovement('Bancolombia: Tu clave dinamica es 482913.')).toBe(false);
+    expect(bundled.smsIsMovement('Bancolombia: Compraste $4.860 en OXXO con tu T.Deb *9838.')).toBe(true);
   });
 });

@@ -8,22 +8,35 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [2.0.0] — 2026-10-19
+## [1.0.0] — 2026-10-19
 
-Índigo: the new phone design and the new way of handling savings. It
-gathers everything from 2.0.0-beta.1 to 2.0.0-beta.8 below. It is a major
-version because Ahorro becomes its own kind of movement: Apartar and Sacar
-(migration 0031, applied), Mis ahorros and Saldo a favor change how "Te
-queda" and Análisis count savings.
+Step up starts its numbering again here (Root, 2026-10-19): this is the
+first release of the Índigo design, and versions go up from 1.0.0 with the
+usual rules. Everything up to 1.28.0 below is the history before the
+restart. It gathers 1.0.0-beta.1 to 1.0.0-beta.8 below: the new phone
+design and Ahorro as its own kind of movement (Ahorrar and Sacar, Mis
+ahorros, Saldo a favor; migration 0031, applied).
+
+### Added
+- Compartidas: whoever created an expense can edit it (concept, category, amount, who paid, the split, the date and the currency), as long as nobody in it has left the account.
+- Compartidas: "Simplificar deudas", a switch per account in Saldos. On, the account suggests the fewest payments that settle everyone (like Splitwise), per currency, and you settle yours from there; off, it goes back to pair by pair. Needs migration 0032.
+- Nuevo movimiento: the mic dictates right there. What you say shows under the title and fills the amount, the name and the rest of the sheet, without opening another screen.
 
 ### Changed
+- Ahorro: the button that puts money in your savings says "Ahorrar" ("Ahorrar $ 100.000") instead of "Apartar".
+- Nuevo movimiento: the bell only turns the reminder on or off. On, it follows the general rule in Ajustes > Recordatorios; off, this movement has no reminder.
+- Step up AI's bubble sticks to the closest side when you let it go, and never goes lower than the bottom bar.
+- Movimientos > Lista opens on Pendientes on the phone; Todos and Pagados are one tap away. When nothing is pending, "Ver todos" shows the rest.
 - English: "Transaction type" instead of "Movement type" in the new-transaction sheet.
 
+### Fixed
+- Bank SMS: the iOS automation runs on every message from the bank, so codes, notices and ads reached Por revisar with a notification. Now only a movement goes on (an amount after "$" and a verb like compraste, pagaste or recibiste); the rest is dropped without a trace. Needs the ingest function redeployed.
+
 ### Docs
-- docs/FINANCIAL_LOGIC.md explains Mis ahorros (Apartar / Sacar) and Saldo a favor.
+- docs/FINANCIAL_LOGIC.md explains Mis ahorros (Ahorrar / Sacar) and Saldo a favor.
 - docs/rediseno/REFACTOR-INDIGO.md: checklist done, with what changed from the spec and why.
 
-## [2.0.0-beta.8] — 2026-10-15
+## [1.0.0-beta.8] — 2026-10-15
 
 Índigo phase 7: Ajustes.
 
@@ -34,7 +47,7 @@ queda" and Análisis count savings.
 - Reminders: the time is no longer moved with − and +. Tapping it opens a small panel under the row where you type it ("8", "8:30" or "830") and pick a. m. or p. m.; something that isn't a time is not saved and the panel says so.
 - Cómo te pagan: the pay days are typed (1 to 31) instead of stepped. If a day lands too close to the other pay day, it moves to the nearest valid day and a message says where it went.
 
-## [2.0.0-beta.7] — 2026-10-15
+## [1.0.0-beta.7] — 2026-10-15
 
 Índigo phase 6: Step up AI as a bubble.
 
@@ -45,7 +58,7 @@ queda" and Análisis count savings.
 ### Changed
 - On the phone, the "Ayúdame a ahorrar" entry card is gone when you have no plan: the bubble is the way in. The plan screen still opens from an active plan's card and from Presupuestos, to adjust a plan by hand, and the card comes back if Step up AI is turned off. Desktop is unchanged. There is still no AI model: the answers are rules run on the device.
 
-## [2.0.0-beta.6] — 2026-10-15
+## [1.0.0-beta.6] — 2026-10-15
 
 Índigo phase 5: Análisis on the phone.
 
@@ -61,7 +74,7 @@ queda" and Análisis count savings.
 - The default order is Presupuestos, Gastos por categoría, Ingresos vs. gastos, Fijos vs. variables, Por método de pago. A saved order keeps its arrangement, and new charts are added at the end.
 - "Organizar gráficos" now sits under the period selector, on the right. Its count only includes charts you hid yourself.
 
-## [2.0.0-beta.5] — 2026-10-15
+## [1.0.0-beta.5] — 2026-10-15
 
 Índigo phase 4: shared accounts on the phone.
 
@@ -69,7 +82,7 @@ queda" and Análisis count savings.
 - The phone's shared expense form is "Agregar movimiento" and looks like a normal movement: categories in one line with three and "Ver más", the currency behind a discreet "COP ▾", and a "Se repite" switch (monthly, with the other frequencies under it). ¿Quién pagó? and ¿Cómo se divide? stay as they were.
 - The phone's new-account types sit in one chip line. Desktop dialogs are unchanged.
 
-## [2.0.0-beta.4] — 2026-10-15
+## [1.0.0-beta.4] — 2026-10-15
 
 Índigo phase 3: Inicio.
 
@@ -82,7 +95,7 @@ queda" and Análisis count savings.
 ### Changed
 - Chip rows: a chosen chip past the cut takes the last visible slot instead of adding one more.
 
-## [2.0.0-beta.3] — 2026-10-15
+## [1.0.0-beta.3] — 2026-10-15
 
 Índigo: new data for Inicio (Saldo a favor, Por revisar) and phase 3.
 
@@ -90,7 +103,7 @@ queda" and Análisis count savings.
 - Saldo a favor: when a pay period closes with money left, that money passes to the running one as income ("Saldo a favor · De la Quincena del 25", or "De Septiembre" when paid monthly). The closed period drops by the same amount, so the month counts it once. Only when something is left; no debt is carried. It can be edited or deleted like any income and, once deleted, doesn't come back. Análisis leaves it out.
 - Por revisar remembers the merchants you discard and discards what comes from them later without asking; "Deshacer" forgets it again. Migration 0031 (`ignored_merchants`).
 
-## [2.0.0-beta.2] — 2026-10-15
+## [1.0.0-beta.2] — 2026-10-15
 
 Índigo phase 2: the + and "Nuevo movimiento".
 
@@ -103,9 +116,9 @@ queda" and Análisis count savings.
 - "Sacar" rows stay out of every sum (balance, Te queda, Análisis); showing Ahorro apart from Gastos in Análisis comes in phase 5.
 - The tablet rail and the desktop "Nuevo movimiento" keep the menu for now; links (`?nuevo=1`, Atajos) keep opening the full form.
 
-## [2.0.0-beta.1] — 2026-10-15
+## [1.0.0-beta.1] — 2026-10-15
 
-Índigo redesign (docs/rediseno/REFACTOR-INDIGO.md), phase 1: visual base. Lives on the integration branch until 2.0.0.
+Índigo redesign (docs/rediseno/REFACTOR-INDIGO.md), phase 1: visual base. Lives on the integration branch until 1.0.0.
 
 ### Changed
 - Light theme takes the Índigo tokens (paper, sunken, lines, text, amber, green, red); dark already matched. New `--text-2`. Readable text keeps its AA `-text` colors, and `--text-faint` stays at 4.5:1: the spec's `#99A0B3` goes to `--text-dim` (chevrons, decoration).

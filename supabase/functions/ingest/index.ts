@@ -27,7 +27,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
-import { pushText } from './pushText.gen.js';
+import { pushText, smsIsMovement } from './pushText.gen.js';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -197,6 +197,13 @@ Deno.serve(async (req) => {
   // Mismo mensaje y mismo tiempo de respuesta para token inexistente y
   // token equivocado: no hay nada que aprender probando.
   if (errToken || !fila) return responder(401, { error: 'Token inválido.' });
+
+  // A bank SMS that isn't a movement (a code, a notice, an ad) is dropped
+  // here: no inbox row, no notification. 200 so the Shortcut stays quiet.
+  if (origen === 'sms' && !smsIsMovement(texto)) {
+    console.log('ingest sms ignored');
+    return responder(200, { ok: true, ignored: true });
+  }
 
   const minuteAgo = new Date(Date.now() - 60_000).toISOString();
   const [{ count: recent }, { count: pending }] = await Promise.all([

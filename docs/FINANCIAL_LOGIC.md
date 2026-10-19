@@ -120,7 +120,7 @@ app warns, it doesn't decide for the user.
 
 ## Savings (`domain/savings/total.ts`)
 
-Ahorro is its own kind of movement, never spending. "Apartar" is an
+Ahorro is its own kind of movement, never spending. "Ahorrar" (formerly "Apartar") is an
 expense in the fixed Ahorro category (`cat-ahorro`): it leaves the pay
 period's money ("Te queda") and adds to Mis ahorros. "Sacar" is an Ahorro
 row with `savingsOut`: it only lowers Mis ahorros, never comes back to

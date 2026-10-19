@@ -22,9 +22,15 @@ const SIZE = 54;
 /** Where it was left, from the bottom-right corner, on this device. */
 const POS_KEY = 'analytics.aiBubble';
 /** Over the + with some room: the bar is 62px plus its margin. */
-const DEFAULT_POS = { right: 22, bottom: 104 };
+const DEFAULT_POS = { right: 12, bottom: 104 };
 /** Past this many pixels a press is a drag, not a tap. */
 const DRAG_SLOP = 6;
+/** Root (2026-10-19): it rests against a side, never over or behind the bar. */
+const EDGE = 12;
+/** The bottom bar (62px) plus its margin: the bubble never goes lower. */
+const MIN_BOTTOM = 96;
+/** Room for the status bar and the screen title. */
+const MIN_TOP = 64;
 
 type Pos = { right: number; bottom: number };
 
@@ -37,21 +43,29 @@ function readPos(): Pos {
 }
 
 function clamp(p: Pos): Pos {
-  const maxR = Math.max(0, window.innerWidth - SIZE);
-  const maxB = Math.max(0, window.innerHeight - SIZE);
-  return { right: Math.min(maxR, Math.max(0, p.right)), bottom: Math.min(maxB, Math.max(0, p.bottom)) };
+  const maxR = Math.max(EDGE, window.innerWidth - SIZE - EDGE);
+  const maxB = Math.max(MIN_BOTTOM, window.innerHeight - SIZE - MIN_TOP);
+  return { right: Math.min(maxR, Math.max(EDGE, p.right)), bottom: Math.min(maxB, Math.max(MIN_BOTTOM, p.bottom)) };
+}
+
+/** Let go: it slides to the closest side, at the height it was left. */
+function snap(p: Pos): Pos {
+  const centre = window.innerWidth - p.right - SIZE / 2;
+  const right = centre < window.innerWidth / 2 ? window.innerWidth - SIZE - EDGE : EDGE;
+  return clamp({ right, bottom: p.bottom });
 }
 
 export function AssistantBubble({ hidden = false }: { hidden?: boolean }) {
   const { t } = useLanguage();
   const on = useAssistantEnabled() === true;
   const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState<Pos>(readPos);
+  const [pos, setPos] = useState<Pos>(() => snap(readPos()));
+  const [dragging, setDragging] = useState(false);
   const drag = useRef<{ x: number; y: number; start: Pos; moved: boolean } | null>(null);
 
   // A smaller screen (rotation) never leaves it out of reach.
   useEffect(() => {
-    const fit = () => setPos((p) => clamp(p));
+    const fit = () => setPos((p) => snap(p));
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
@@ -77,6 +91,7 @@ export function AssistantBubble({ hidden = false }: { hidden?: boolean }) {
         const dy = e.clientY - d.y;
         if (!d.moved && Math.hypot(dx, dy) < DRAG_SLOP) return;
         d.moved = true;
+        setDragging(true);
         setPos(clamp({ right: d.start.right - dx, bottom: d.start.bottom - dy }));
       }}
       onPointerUp={() => {
@@ -84,12 +99,15 @@ export function AssistantBubble({ hidden = false }: { hidden?: boolean }) {
         drag.current = null;
         if (!d) return;
         if (d.moved) {
-          try { localStorage.setItem(POS_KEY, JSON.stringify(pos)); } catch { /* per-device nicety */ }
+          const rest = snap(pos);
+          setDragging(false);
+          setPos(rest);
+          try { localStorage.setItem(POS_KEY, JSON.stringify(rest)); } catch { /* per-device nicety */ }
         } else {
           setOpen(true);
         }
       }}
-      onPointerCancel={() => { drag.current = null; }}
+      onPointerCancel={() => { drag.current = null; setDragging(false); setPos((p) => snap(p)); }}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(true); } }}
       style={{
         position: 'fixed', right: pos.right, bottom: pos.bottom, zIndex: 40, width: SIZE, height: SIZE, borderRadius: SIZE / 2,
@@ -97,6 +115,7 @@ export function AssistantBubble({ hidden = false }: { hidden?: boolean }) {
         border: '1px solid var(--line-strong)', color: 'var(--q10-text)',
         background: 'color-mix(in srgb, var(--surface) 55%, transparent)',
         backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', boxShadow: 'var(--shadow-3)',
+        transition: dragging ? 'none' : 'right 0.22s ease-out, bottom 0.22s ease-out',
       }}
     >
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

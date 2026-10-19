@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, verTodos } from './fixtures';
 
 // Written against the phone layout (the + and its sheets, the Movimientos
 // screen, the grouped Ajustes list). The default project is Desktop Chrome,
@@ -7,6 +7,8 @@ import { test, expect } from './fixtures';
 test.use({ viewport: { width: 390, height: 844 } });
 
 test('telling the app in Spanish saves the transaction', async ({ page }) => {
+  // "Contarle a la app" is in the + menu of the tablet rail; on the phone the mic dictates inside Nuevo movimiento.
+  await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('');
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();
   await page.getByRole('button', { name: /Contarle a la app/ }).click();
@@ -28,11 +30,14 @@ test('telling the app in Spanish saves the transaction', async ({ page }) => {
 
   await sheet.getByRole('button', { name: 'Cancelar' }).click();
   await page.goto('movimientos');
+  await verTodos(page);
   await expect(page.getByText('Almuerzo').first()).toBeVisible();
   await expect(page.getByText('$ 45.000').first()).toBeVisible();
 });
 
 test('asks for the missing part instead of making it up', async ({ page }) => {
+  // "Contarle a la app" is in the + menu of the tablet rail; on the phone the mic dictates inside Nuevo movimiento.
+  await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('');
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();
   await page.getByRole('button', { name: /Contarle a la app/ }).click();
@@ -44,6 +49,8 @@ test('asks for the missing part instead of making it up', async ({ page }) => {
 });
 
 test('it learns: a corrected category repeats next time', async ({ page }) => {
+  // "Contarle a la app" is in the + menu of the tablet rail; on the phone the mic dictates inside Nuevo movimiento.
+  await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('');
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();
   await page.getByRole('button', { name: /Contarle a la app/ }).click();
