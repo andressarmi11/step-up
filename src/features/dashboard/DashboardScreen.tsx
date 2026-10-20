@@ -41,6 +41,7 @@ import { SEARCH_INPUT_ID, consumeSearchFocus, onSearchFocusRequest } from '@/app
 import { QuickActions } from '@/components/ui/TabBar';
 import { SharedHeaderButton } from '@/features/shared/SharedHomeCard';
 import { NewMovementSheet } from '@/features/movement/NewMovementSheet';
+import { PocketBar, PocketsSheet, usePocketEntries } from '@/features/pockets/PocketsSheet';
 import { useInboxContext } from '@/features/inbox/InboxProvider';
 import { savingsChange, savingsDelta, savingsPlannedChange, savingsPlannedTotal, savingsTotal } from '@/domain/savings/total';
 import { previousPeriodKey } from '@/domain/period/carry';
@@ -62,6 +63,7 @@ export function DashboardScreen() {
   const [loadingDemo, setLoadingDemo] = useState(false);
   const [porPagarOpen, setPorPagarOpen] = useState(false);
   const [savingOpen, setSavingOpen] = useState(false);
+  const pocketEntries = usePocketEntries();
   // Welcome tour (TUTORIAL.md): owed after the initial setup or asked for
   // again from Ajustes. Its last button opens Nuevo movimiento.
   const [tourOn, setTourOn] = useState(isTourPending);
@@ -685,6 +687,8 @@ export function DashboardScreen() {
               <span className="figures" style={{ display: 'block', fontSize: 12, fontWeight: 600, marginTop: 2, color: savedMonth >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
                 {fill(t(savingsAhead ? 'home.savedPlannedMonth' : 'home.savedThisMonth'), { amount: `${savedMonth >= 0 ? '+' : '−'} ${formatMoney(Math.abs(savedMonth))}` })}
               </span>
+              {/* One colour per pocket (BOLSILLOS.md §2), today's split. */}
+              {pocketEntries.pockets.length > 0 && <span style={{ display: 'block', marginTop: 9 }}><PocketBar entries={pocketEntries.entries} height={5} /></span>}
             </>
           )}
         </button>
@@ -735,7 +739,7 @@ export function DashboardScreen() {
       {porPagarOpen && (
         <ToPaySheet toPay={toPay} onClose={() => setPorPagarOpen(false)} />
       )}
-      {savingOpen && <NewMovementSheet prefill={{ kind: 'saving' }} onClose={() => setSavingOpen(false)} />}
+      {savingOpen && <PocketsSheet onClose={() => setSavingOpen(false)} />}
       {tour}
     </HomeFrame>
   );

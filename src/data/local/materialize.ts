@@ -230,6 +230,7 @@ export async function materializeRecurringRules(requested: Range = defaultRange(
         periodKey: occ.periodKey,
         cycleCutoffDate: cycle?.cycleCutoff,
         cyclePaymentDate: cycle?.paymentDate,
+        ...(rule.pocketId ? { pocketId: rule.pocketId } : {}),
         createdAt: now,
         updatedAt: GENERATED_AT,
       });

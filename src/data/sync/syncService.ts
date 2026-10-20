@@ -46,6 +46,7 @@ import { reconcileReminders, remindersToUpload } from './reminders';
 import { newest as newer } from './newest';
 import { reconcileOccurrences } from './duplicateOccurrences';
 import { syncSavingsPlans } from './savingsPlans';
+import { syncPockets } from './pockets';
 import { refreshShared } from './shared';
 import type { Budget, Category, PaymentMethod, RecurringRule, Reminder, Settings, Transaction } from '@/domain/types';
 
@@ -500,7 +501,12 @@ export async function syncBidirectional(): Promise<SyncResult> {
   const push = await pushLocalToCloud(pull.remote);
   // After budgets: a plan's budgets travel with the budgets' own sync.
   const plans = await syncSavingsPlans();
-  return { pushed: push.pushed + plans.pushed, pulled: pull.pulled + plans.pulled + shared.changed, deleted: pull.deleted };
+  const pockets = await syncPockets();
+  return {
+    pushed: push.pushed + plans.pushed + pockets.pushed,
+    pulled: pull.pulled + plans.pulled + pockets.pulled + shared.changed,
+    deleted: pull.deleted,
+  };
 }
 
 /**

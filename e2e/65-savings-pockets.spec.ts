@@ -1,0 +1,140 @@
+import { test, expect, type Page } from './fixtures';
+
+// Savings pockets (docs/BOLSILLOS.md): the "Mis ahorros" sheet from Inicio and the row in the +.
+test.use({ viewport: { width: 390, height: 844 } });
+
+async function newSaving(page: Page) {
+  await page.getByRole('button', { name: 'Agregar movimiento' }).click();
+  await page.getByRole('dialog', { name: 'Nuevo gasto' }).getByRole('group', { name: 'Tipo de movimiento' }).getByRole('button', { name: 'Ahorro', exact: true }).click();
+  return page.getByRole('dialog', { name: 'Nuevo ahorro' });
+}
+
+/** 900.000 "ya tenía ahorrado" + 100.000 saved: 1.000.000, all in Sin asignar (from before pockets). */
+async function startWithSavings(page: Page) {
+  await page.goto('');
+  let sheet = await newSaving(page);
+  await sheet.getByTestId('savings-welcome').getByRole('button', { name: 'Ya tenía ahorrado' }).click();
+  await sheet.getByLabel('Valor', { exact: true }).fill('900000');
+  await sheet.getByRole('button', { name: 'Guardar lo que ya tenías' }).click();
+  await expect(sheet).toBeHidden();
+  sheet = await newSaving(page);
+  await sheet.getByLabel('Valor', { exact: true }).fill('100000');
+  await sheet.getByRole('button', { name: 'Ahorrar $ 100.000' }).click();
+  await expect(sheet).toBeHidden();
+}
+
+async function openPockets(page: Page) {
+  await page.getByTestId('home-savings').click();
+  const sheet = page.getByRole('dialog', { name: 'Mis ahorros' });
+  await expect(sheet).toBeVisible();
+  return sheet;
+}
+
+async function createPocket(page: Page, name: string, goal?: string) {
+  const sheet = page.getByRole('dialog', { name: 'Mis ahorros' });
+  await sheet.getByRole('button', { name: '+ Nuevo bolsillo' }).click();
+  await sheet.getByLabel('Nombre').fill(name);
+  if (goal) {
+    const field = sheet.getByLabel('Meta (opcional)');
+    await field.fill(goal);
+    await expect(field).toHaveValue('3.000.000');
+  }
+  await sheet.getByRole('button', { name: 'Crear bolsillo' }).click();
+  await expect(page.getByText('Bolsillo creado')).toBeVisible();
+}
+
+const row = (page: Page, name: string) => page.getByRole('dialog', { name: 'Mis ahorros' }).getByTestId('pocket-row').filter({ hasText: name });
+
+test('create, put in, move, take out and delete a pocket without leaving the sheet', async ({ page }) => {
+  await startWithSavings(page);
+  const sheet = await openPockets(page);
+  await expect(sheet.getByTestId('pockets-total')).toHaveText('$ 1.000.000');
+  await expect(row(page, 'Sin asignar')).toContainText('$ 1.000.000');
+
+  // Crear
+  await createPocket(page, 'Viaje', '3000000');
+  await expect(row(page, 'Viaje')).toContainText('Meta $ 3.000.000 · llevas 0 %');
+  await expect(page.getByTestId('home-savings').getByTestId('pocket-bar')).toBeAttached();
+
+  // Ingresar: grouped as typed, no suggested amounts.
+  await sheet.getByRole('button', { name: 'Ingresar', exact: true }).click();
+  const amount = sheet.getByLabel('Valor', { exact: true });
+  await amount.fill('200000');
+  await expect(amount).toHaveValue('200.000');
+  await expect(sheet.getByRole('button', { name: /mil$/ })).toHaveCount(0);
+  await sheet.getByRole('radiogroup', { name: 'Bolsillo' }).getByRole('radio', { name: 'Viaje' }).click();
+  await expect(sheet.getByTestId('pocket-preview')).toContainText('$ 0→$ 200.000');
+  await sheet.getByRole('button', { name: 'Ingresar $ 200.000' }).click();
+  await expect(sheet.getByTestId('pockets-total')).toHaveText('$ 1.200.000');
+  await expect(row(page, 'Viaje')).toContainText('$ 200.000');
+  await expect(row(page, 'Viaje')).toContainText('llevas 7 %');
+
+  // Mover: never more than the source has; the total stays.
+  await sheet.getByRole('button', { name: 'Mover', exact: true }).click();
+  await sheet.getByRole('radiogroup', { name: 'De' }).getByRole('radio', { name: 'Sin asignar' }).click();
+  await sheet.getByRole('radiogroup', { name: 'A' }).getByRole('radio', { name: 'Viaje' }).click();
+  await sheet.getByLabel('Valor', { exact: true }).fill('1500000');
+  await expect(sheet.getByRole('button', { name: 'Mover $ 1.500.000' })).toBeDisabled();
+  await sheet.getByLabel('Valor', { exact: true }).fill('300000');
+  await expect(sheet.getByText('No cambia el total de tus ahorros ni tu saldo disponible.')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Mover $ 300.000' }).click();
+  await expect(sheet.getByTestId('pockets-total')).toHaveText('$ 1.200.000');
+  await expect(row(page, 'Viaje')).toContainText('$ 500.000');
+  await expect(row(page, 'Sin asignar')).toContainText('$ 700.000');
+
+  // Sacar: never more than the pocket has, and asked first.
+  await sheet.getByRole('button', { name: 'Sacar', exact: true }).click();
+  await sheet.getByRole('radiogroup', { name: 'Bolsillo' }).getByRole('radio', { name: 'Viaje' }).click();
+  await sheet.getByLabel('Valor', { exact: true }).fill('600000');
+  await expect(sheet.getByText('No puedes sacar más de lo que hay en Viaje ($ 500.000).')).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Sacar $ 600.000' })).toBeDisabled();
+  await sheet.getByLabel('Valor', { exact: true }).fill('100000');
+  await sheet.getByRole('button', { name: 'Sacar $ 100.000' }).click();
+  const confirm = page.getByRole('alertdialog', { name: '¿Sacar $ 100.000 de tus ahorros?' });
+  await expect(confirm).toContainText('$ 500.000 → $ 400.000');
+  await confirm.getByRole('button', { name: 'Sacar $ 100.000' }).click();
+  await expect(sheet.getByTestId('pockets-total')).toHaveText('$ 1.100.000');
+  await expect(row(page, 'Viaje')).toContainText('$ 400.000');
+
+  // Eliminar: after confirming, its balance goes to Sin asignar and the total stays.
+  await row(page, 'Viaje').click();
+  await sheet.getByRole('button', { name: 'Eliminar bolsillo' }).click();
+  const del = page.getByRole('alertdialog', { name: '¿Eliminar Viaje?' });
+  await expect(del).toContainText('$ 400.000');
+  await del.getByRole('button', { name: 'Eliminar bolsillo' }).click();
+  await expect(row(page, 'Viaje')).toHaveCount(0);
+  await expect(row(page, 'Sin asignar')).toContainText('$ 1.100.000');
+  await expect(sheet.getByTestId('pockets-total')).toHaveText('$ 1.100.000');
+});
+
+test('the + Ahorro picks the pocket and "Tu ahorro" follows it', async ({ page }) => {
+  await startWithSavings(page);
+  await openPockets(page);
+  await createPocket(page, 'Moto');
+  await page.getByRole('dialog', { name: 'Mis ahorros' }).getByRole('button', { name: 'Cerrar' }).click();
+
+  let sheet = await newSaving(page);
+  const pick = sheet.getByRole('radiogroup', { name: 'Ingresar en el bolsillo' });
+  await expect(pick.getByRole('radio', { name: 'Sin asignar' })).toHaveAttribute('aria-checked', 'true');
+  await sheet.getByLabel('Valor', { exact: true }).fill('50000');
+  await expect(sheet.getByTestId('savings-preview')).toContainText('$ 1.000.000');
+  await pick.getByRole('radio', { name: 'Moto' }).click();
+  await expect(sheet.getByTestId('savings-preview')).toContainText('$ 0');
+  await expect(sheet.getByTestId('savings-preview')).toContainText('$ 50.000');
+  await sheet.getByRole('button', { name: 'Ahorrar $ 50.000' }).click();
+  await expect(sheet).toBeHidden();
+
+  // Sacar del bolsillo: limited to that pocket.
+  sheet = await newSaving(page);
+  await sheet.getByRole('button', { name: 'Sacar', exact: true }).click();
+  await sheet.getByRole('radiogroup', { name: 'Sacar del bolsillo' }).getByRole('radio', { name: 'Moto' }).click();
+  await sheet.getByLabel('Valor', { exact: true }).fill('80000');
+  await expect(sheet.getByRole('button', { name: 'Sacar $ 80.000' })).toBeDisabled();
+  await sheet.getByLabel('Valor', { exact: true }).fill('');
+  await sheet.getByRole('button', { name: 'Cancelar' }).first().click();
+  await expect(sheet).toBeHidden();
+
+  await openPockets(page);
+  await expect(row(page, 'Moto')).toContainText('$ 50.000');
+  await expect(page.getByRole('dialog', { name: 'Mis ahorros' }).getByTestId('pockets-total')).toHaveText('$ 1.050.000');
+});

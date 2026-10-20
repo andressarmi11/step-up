@@ -1,0 +1,44 @@
+/** Savings pockets on this device (BOLSILLOS.md); they travel through sync like savings plans. */
+import { useLiveQuery } from 'dexie-react-hooks';
+import type { PocketColor, SavingsMove, SavingsPocket } from '@/features/pockets/types';
+import { nowISO } from '@/lib/todayISO';
+import { db } from '../db';
+import { requestSyncSoon } from '../sync/useCloudSync';
+
+const NONE: never[] = [];
+
+/** Live pockets, oldest first. */
+export function usePockets(): SavingsPocket[] {
+  return useLiveQuery(async () => (await db.savingsPockets.toArray())
+    .filter((p) => !p.deletedAt)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt)), []) ?? NONE;
+}
+
+export function useMoves(): SavingsMove[] {
+  return useLiveQuery(() => db.savingsMoves.toArray(), []) ?? NONE;
+}
+
+export async function savePocket(draft: { id?: string; name: string; goal?: number; color: PocketColor }): Promise<SavingsPocket> {
+  const now = nowISO();
+  const prev = draft.id ? await db.savingsPockets.get(draft.id) : undefined;
+  const pocket: SavingsPocket = {
+    id: prev?.id ?? crypto.randomUUID(), name: draft.name, color: draft.color,
+    ...(draft.goal ? { goal: draft.goal } : {}),
+    createdAt: prev?.createdAt ?? now, updatedAt: now,
+  };
+  await db.savingsPockets.put(pocket);
+  requestSyncSoon();
+  return pocket;
+}
+
+/** Its balance falls to Sin asignar by itself (features/pockets/balance.ts). */
+export async function deletePocket(id: string): Promise<void> {
+  const now = nowISO();
+  await db.savingsPockets.update(id, { deletedAt: now, updatedAt: now });
+  requestSyncSoon();
+}
+
+export async function addMove(fromPocketId: string | null, toPocketId: string | null, amount: number, date: string): Promise<void> {
+  await db.savingsMoves.put({ id: crypto.randomUUID(), fromPocketId, toPocketId, amount, date, updatedAt: nowISO() });
+  requestSyncSoon();
+}

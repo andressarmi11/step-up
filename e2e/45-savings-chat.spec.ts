@@ -39,7 +39,7 @@ test.describe('phone', () => {
     const recommended = cards.getByRole('region').filter({ hasText: 'Recomendado' });
     await recommended.getByRole('button', { name: 'Usar este plan' }).click();
     await expect(plan.getByText('1 · Tu plan')).toBeVisible();
-    await expect(plan.getByText('Para tu meta puedes apartar')).toBeVisible();
+    await expect(plan.getByText('Para tu meta puedes ingresar a tus ahorros')).toBeVisible();
     await page.goto('ajustes/presupuestos');
     await expect(page.getByRole('button', { name: /Armar con Ayúdame a ahorrar/ })).toBeVisible();
 

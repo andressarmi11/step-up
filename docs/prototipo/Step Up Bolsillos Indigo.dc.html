@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#E9E8E4;font-family:'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}a{color:#6B8AFF}a:hover{color:#8FA6FF}button{font:inherit;cursor:pointer}input{font:inherit}.ns::-webkit-scrollbar{display:none}</style></helmet>
+<div style="display:flex;justify-content:center;padding:32px 16px">
+<div style="width:390px;height:844px;border-radius:56px;background:#000;padding:10px;box-sizing:border-box;flex:none">
+<div style="position:relative;width:100%;height:100%;border-radius:46px;overflow:hidden;background:#0B0D12;color:#F4F6FA">
+<div style="position:absolute;top:0;left:0;right:0;height:50px;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font-weight:600;font-size:15px"><span>9:41</span><span style="width:110px;height:32px;border-radius:20px;background:#000;position:absolute;left:50%;top:10px;transform:translateX(-50%)"></span></div>
+
+<div style="position:absolute;inset:0;padding:56px 16px 0">
+<div style="height:44px;display:flex;align-items:center;justify-content:space-between"><span style="font-weight:700;font-size:16px">Step up</span><span style="height:34px;padding:0 14px;border-radius:17px;border:1px solid #232936;background:#151922;display:flex;align-items:center;font-size:13px;font-weight:600">Sep</span></div>
+<div style="text-align:center;padding:26px 0 24px"><div style="font-size:15px;color:#A3ABBA">Hola, Andres. Te queda en septiembre</div><div style="font-size:54px;font-weight:700;letter-spacing:-.035em;margin-top:8px;line-height:1">$ 2.140.000</div><div style="margin-top:12px;font-size:14px;color:#A3ABBA"><span style="color:#3DD16B;font-weight:600">Vas bien</span> · Quincena del 10</div></div>
+<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:10px">
+<button onClick="{{ openSheet }}" style="text-align:left;padding:14px;border-radius:20px;border:1px solid color-mix(in srgb,#6B8AFF 28%,#232936);background:color-mix(in srgb,#6B8AFF 9%,#151922);color:#F4F6FA;min-width:0"><div style="font-size:12px;font-weight:600;color:#A3ABBA;display:flex;justify-content:space-between"><span>Mis ahorros</span><span>›</span></div><div style="font-size:22px;font-weight:700;letter-spacing:-.025em;margin-top:6px">{{ totalTxt }}</div><div style="font-size:12px;font-weight:600;color:#3DD16B;margin-top:2px">+ $ 175.094 este mes</div><span style="display:flex;gap:2px;height:5px;margin-top:10px;border-radius:3px;overflow:hidden"><sc-for list="{{ segs }}" as="g" hint-placeholder-count="4"><span style="width:{{ g.w }}%;background:{{ g.c }}"></span></sc-for></span></button>
+<div style="padding:14px;border-radius:20px;border:1px solid color-mix(in srgb,#FFB340 30%,#232936);background:color-mix(in srgb,#FFB340 8%,#151922)"><div style="font-size:12px;font-weight:600;color:#A3ABBA">Saldo a favor</div><div style="font-size:22px;font-weight:700;letter-spacing:-.025em;margin-top:6px">$ 0</div><div style="font-size:12px;color:#A3ABBA;margin-top:2px">De la Quincena del 10</div></div></div>
+<div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#232936;border-radius:20px;overflow:hidden;border:1px solid #232936"><div style="background:#151922;padding:14px 16px"><div style="font-size:12px;color:#A3ABBA">Ya recibiste</div><div style="font-size:17px;font-weight:700;color:#3DD16B;margin-top:2px">$ 8.322.000</div></div><div style="background:#151922;padding:14px 16px"><div style="font-size:12px;color:#A3ABBA">Falta recibir</div><div style="font-size:17px;font-weight:700;color:#7C8595;margin-top:2px">$ 0</div></div><div style="background:#151922;padding:14px 16px"><div style="font-size:12px;color:#A3ABBA">Ya pagaste</div><div style="font-size:17px;font-weight:700;margin-top:2px">$ 6.182.000</div></div><div style="background:#151922;padding:14px 16px"><div style="font-size:12px;color:#A3ABBA">Falta pagar</div><div style="font-size:17px;font-weight:700;margin-top:2px">$ 1.380.000</div></div></div>
+</div>
+<div style="position:absolute;left:16px;bottom:24px;width:268px;height:62px;border-radius:31px;background:#151922;border:1px solid #2B323E;display:flex;align-items:center;justify-content:space-around;font-size:13px;font-weight:600;color:#A3ABBA"><span style="color:#F4F6FA">Inicio</span><span>Análisis</span><span>Ajustes</span></div>
+<button onClick="{{ openPlus }}" aria-label="Nuevo movimiento" style="position:absolute;left:292px;bottom:24px;width:62px;height:62px;border-radius:31px;border:none;background:#6B8AFF;color:#0B0D12;font-size:32px;line-height:1">+</button>
+
+<sc-if value="{{ anyOv }}" hint-placeholder-val="{{ false }}"><div onClick="{{ closeAll }}" style="position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:20"></div></sc-if>
+
+<div class="ns" style="position:absolute;left:0;right:0;bottom:0;z-index:30;max-height:88%;overflow-y:auto;background:#151922;border-radius:28px 28px 0 0;padding:10px 20px 30px;transform:{{ sheetT }};transition:transform .35s cubic-bezier(.22,1,.36,1);scrollbar-width:none">
+<div style="width:36px;height:5px;border-radius:3px;background:#3A4250;margin:0 auto 14px"></div>
+<sc-if value="{{ vList }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:#A3ABBA">Mis ahorros</span><button onClick="{{ closeAll }}" style="border:none;background:#1D222C;width:30px;height:30px;border-radius:15px;color:#A3ABBA">✕</button></div>
+<div style="font-size:36px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:2px">{{ totalTxt }}</div>
+<div style="font-size:12px;font-weight:600;color:#3DD16B;margin-top:2px">+ $ 175.094 este mes</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 4px"><button onClick="{{ goIng }}" style="height:44px;border-radius:22px;border:none;background:#6B8AFF;color:#0B0D12;font-weight:700;font-size:14px">Ingresar</button><button onClick="{{ goSac }}" style="height:44px;border-radius:22px;border:1px solid #2B323E;background:#1D222C;color:#F4F6FA;font-weight:600;font-size:14px">Sacar</button><button onClick="{{ goMov }}" style="height:44px;border-radius:22px;border:1px solid #2B323E;background:#1D222C;color:#F4F6FA;font-weight:600;font-size:14px">Mover</button></div>
+<div style="font-size:15px;font-weight:700;margin:18px 2px 10px">Bolsillos</div>
+<div style="display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;margin-bottom:12px"><sc-for list="{{ segs }}" as="g" hint-placeholder-count="4"><span style="width:{{ g.w }}%;background:{{ g.c }}"></span></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{ rows }}" as="p" hint-placeholder-count="4"><button onClick="{{ p.open }}" style="text-align:left;padding:13px 14px;border-radius:18px;border:1px solid #232936;background:#0B0D12;color:#F4F6FA;width:100%"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px"><span style="width:9px;height:9px;border-radius:5px;background:{{ p.c }}"></span>{{ p.n }}</span><span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums">{{ p.aTxt }}</span></div><div style="height:5px;border-radius:3px;background:#232936;margin-top:10px;overflow:hidden"><div style="height:100%;width:{{ p.pct }}%;background:{{ p.c }}"></div></div><div style="font-size:12px;color:#A3ABBA;margin-top:7px">{{ p.meta }}</div></button></sc-for>
+<button onClick="{{ newPocket }}" style="height:50px;border-radius:18px;border:1px dashed #2B323E;background:none;color:#A3ABBA;font-weight:600;font-size:14px">+ Nuevo bolsillo</button></div>
+</sc-if>
+
+<sc-if value="{{ vForm }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:center"><button onClick="{{ back }}" style="border:none;background:none;color:#A3ABBA;font-size:15px;font-weight:600;padding:0">‹ Bolsillos</button><span style="font-size:15px;font-weight:700">{{ formTitle }}</span><span style="width:70px"></span></div>
+<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px"><span style="font-size:26px;font-weight:700;color:#A3ABBA">$</span><input value="{{ amtTxt }}" onChange="{{ onAmt }}" inputmode="numeric" placeholder="0" style="width:{{ amtW }};text-align:center;border:none;background:none;outline:none;color:#F4F6FA;font-size:46px;font-weight:700;letter-spacing:-.035em;padding:0"></div>
+<div style="font-size:12px;font-weight:600;color:#A3ABBA;margin:16px 2px 8px">{{ fromLbl }}</div>
+<div class="ns" style="overflow-x:auto;scrollbar-width:none"><div style="display:flex;gap:8px;width:max-content;margin:0 auto"><sc-for list="{{ fromChips }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.fn }}" style="height:36px;padding:0 14px;border-radius:18px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:#F4F6FA;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;white-space:nowrap"><span style="width:8px;height:8px;border-radius:4px;background:{{ c.c }}"></span>{{ c.n }}</button></sc-for></div></div>
+<sc-if value="{{ isMov }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;font-weight:600;color:#A3ABBA;margin:14px 2px 8px">A</div>
+<div class="ns" style="overflow-x:auto;scrollbar-width:none"><div style="display:flex;gap:8px;width:max-content;margin:0 auto"><sc-for list="{{ toChips }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.fn }}" style="height:36px;padding:0 14px;border-radius:18px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:#F4F6FA;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;white-space:nowrap"><span style="width:8px;height:8px;border-radius:4px;background:{{ c.c }}"></span>{{ c.n }}</button></sc-for></div></div></sc-if>
+<div style="margin-top:16px;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:color-mix(in srgb,var(--q10,#6B8AFF) 9%,#0B0D12)"><span style="flex:1;font-size:13px;color:var(--muted,#A3ABBA)">{{ cardLbl }}</span><span style="font-size:13px;color:var(--faint,#7C8595);font-variant-numeric:tabular-nums">{{ before }}</span><span style="color:var(--faint,#7C8595)">→</span><b style="font-size:14px;color:{{ afterC }};font-variant-numeric:tabular-nums">{{ after }}</b></div>
+<div style="font-size:12px;color:#A3ABBA;text-align:center;margin-top:10px">{{ note }}</div>
+<button onClick="{{ save }}" style="width:100%;height:52px;margin-top:16px;border-radius:26px;border:none;background:#6B8AFF;color:#0B0D12;font-weight:700;font-size:16px;opacity:{{ saveOp }}">{{ saveTxt }}</button>
+</sc-if>
+
+<sc-if value="{{ vEdit }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;align-items:center"><button onClick="{{ back }}" style="border:none;background:none;color:#A3ABBA;font-size:15px;font-weight:600;padding:0">‹ Bolsillos</button><span style="font-size:15px;font-weight:700">{{ edTitle }}</span><span style="width:70px"></span></div>
+<div style="font-size:12px;font-weight:600;color:#A3ABBA;margin:18px 2px 8px">Nombre</div>
+<input value="{{ edName }}" onChange="{{ onName }}" placeholder="Ej: Viaje, Estudios, Moto" style="width:100%;box-sizing:border-box;height:50px;border-radius:16px;border:1px solid #2B323E;background:#0B0D12;color:#F4F6FA;padding:0 16px;font-size:16px;outline:none">
+<div style="font-size:12px;font-weight:600;color:#A3ABBA;margin:16px 2px 8px">Meta (opcional)</div>
+<input value="{{ edGoal }}" onChange="{{ onGoal }}" inputmode="numeric" placeholder="$ 0" style="width:100%;box-sizing:border-box;height:50px;border-radius:16px;border:1px solid #2B323E;background:#0B0D12;color:#F4F6FA;padding:0 16px;font-size:16px;outline:none">
+<div style="font-size:12px;font-weight:600;color:#A3ABBA;margin:16px 2px 8px">Color</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><sc-for list="{{ swatches }}" as="w" hint-placeholder-count="8"><button onClick="{{ w.fn }}" style="width:38px;height:38px;border-radius:19px;border:3px solid {{ w.ring }};background:{{ w.c }};padding:0;box-shadow:0 0 0 2px #151922 inset"></button></sc-for></div>
+<sc-if value="{{ canDel }}" hint-placeholder-val="{{ false }}"><button onClick="{{ del }}" style="width:100%;height:46px;margin-top:22px;border-radius:23px;border:1px solid #2B323E;background:#1D222C;color:#FF7A70;font-weight:600;font-size:14px">{{ delTxt }}</button></sc-if>
+<button onClick="{{ edSave }}" style="width:100%;height:52px;margin-top:14px;border-radius:26px;border:none;background:#6B8AFF;color:#0B0D12;font-weight:700;font-size:16px;opacity:{{ edOp }}">{{ edSaveTxt }}</button>
+</sc-if>
+</div>
+
+<div class="ns" style="position:absolute;left:0;right:0;bottom:0;z-index:30;background:#151922;border-radius:28px 28px 0 0;max-height:calc(100% - 54px);overflow-y:auto;scrollbar-width:none;transition:transform .4s cubic-bezier(.22,1,.36,1);padding:10px 16px 24px;transform:{{ plusT }}">
+<div style="width:36px;height:5px;border-radius:3px;background:#3A4250;margin:0 auto 10px"></div>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<button onClick="{{ closeAll }}" style="border:none;background:none;color:#6B8AFF;font-size:16px;padding:0">Cancelar</button>
+<span style="font-weight:700;font-size:16px">Nuevo ahorro</span>
+<span style="display:flex;gap:6px"><span style="background:#1D222C;color:#A3ABBA;width:34px;height:34px;border-radius:17px;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6 M9 17v1a3 3 0 0 0 6 0v-1"></path></svg></span><span style="background:#1D222C;color:#6B8AFF;width:34px;height:34px;border-radius:17px;display:grid;place-items:center"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5a3 3 0 0 1 3 -3a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3a3 3 0 0 1 -3 -3z M5 10a7 7 0 0 0 14 0 M8 21h8 M12 17v4"></path></svg></span></span>
+</div>
+<div style="text-align:center;padding:26px 0 8px">
+<div style="display:flex;justify-content:center;align-items:flex-start;gap:4px;letter-spacing:-.035em;font-variant-numeric:tabular-nums"><span style="font-size:24px;font-weight:700;margin-top:7px;color:#7C8595">$</span><span style="font-size:54px;font-weight:700;line-height:1;color:{{ pAmtColor }}">{{ pAmtTxt }}</span></div>
+<div style="height:16px;margin-top:4px"></div>
+<input placeholder="¿En qué fue? ej. Almuerzo" style="margin-top:4px;width:100%;text-align:center;border:none;background:none;outline:none;color:#F4F6FA;font-size:16px">
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);background:#0B0D12;border-radius:12px;padding:3px;margin-top:4px"><span style="height:34px;display:grid;place-items:center;font-weight:600;font-size:13px;color:#A3ABBA">Gasto</span><span style="height:34px;display:grid;place-items:center;font-weight:600;font-size:13px;color:#A3ABBA">Ingreso</span><span style="height:34px;display:grid;place-items:center;border-radius:9px;background:#2B323E;font-weight:600;font-size:13px">Ahorro</span></div>
+<div style="margin-top:10px;display:flex;flex-direction:column;gap:8px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ pModes }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.fn }}" style="height:38px;border-radius:12px;border:1.5px solid {{ m.bd }};background:{{ m.bg }};color:{{ m.fg }};font-weight:700;font-size:14px;cursor:pointer">{{ m.l }}</button></sc-for></div>
+<div style="display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:color-mix(in srgb,#6B8AFF 9%,#0B0D12)"><span style="flex:1;font-size:13px;color:#A3ABBA">Tu ahorro</span><span style="font-size:13px;color:#7C8595;font-variant-numeric:tabular-nums">{{ pBefore }}</span><span style="color:#7C8595">→</span><b style="font-size:14px;color:{{ pAfterC }};font-variant-numeric:tabular-nums">{{ pAfter }}</b></div>
+<div style="font-size:12px;font-weight:600;color:#A3ABBA;margin:2px 2px 0">{{ pLbl }}</div>
+<div class="ns" style="overflow-x:auto;scrollbar-width:none"><div style="display:flex;gap:8px;width:max-content;margin:0 auto"><sc-for list="{{ pPockets }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.fn }}" style="height:36px;padding:0 14px;border-radius:18px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:#F4F6FA;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;white-space:nowrap;cursor:pointer"><span style="width:8px;height:8px;border-radius:4px;background:{{ c.c }}"></span>{{ c.n }}</button></sc-for></div></div></div>
+<div style="display:flex;flex-direction:column;gap:12px;margin-top:14px"><span style="align-self:center;color:#7C8595;font-size:13px;font-weight:600;padding:2px 10px">Hoy  ▾</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px"><sc-for list="{{ pKeys }}" as="k" hint-placeholder-count="12"><button onClick="{{ k.fn }}" style="height:56px;border:none;border-radius:16px;background:#1D222C;font-size:22px;font-weight:500;cursor:pointer;color:#F4F6FA">{{ k.l }}</button></sc-for></div>
+<button onClick="{{ pSave }}" style="width:100%;height:54px;margin-top:12px;border:none;border-radius:17px;background:#6B8AFF;color:#0B0D12;font-weight:700;font-size:16px;cursor:pointer;opacity:{{ pOp }}">{{ pSaveTxt }}</button>
+</div>
+
+<sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:24px;right:24px;bottom:104px;padding:12px 16px;border-radius:18px;background:#1D222C;border:1px solid #2B323E;font-size:14px;font-weight:600;text-align:center;z-index:40">{{ toast }}</div></sc-if>
+</div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = this.init();
+  init() { return { ov: null, v: 'list', mode: 'ing', amt: 0, from: 'sin', to: 'sin', ed: { id: null, n: '', g: '', c: '#6B8AFF' }, delAsk: false, toast: '', pMode: 'ing', pAmt: 0, pPocket: 'sin',
+    pockets: [{ id: 'eme', n: 'Fondo de emergencia', a: 1200000, g: 3000000, c: '#3DD16B' }, { id: 'jp', n: 'Viaje a Japón', a: 600000, g: 6000000, c: '#6B8AFF' }, { id: 'est', n: 'Estudios', a: 450000, g: 2500000, c: '#FFB340' }, { id: 'moto', n: 'Moto', a: 300000, g: 4000000, c: '#B79CFF' }, { id: 'reg', n: 'Regalos', a: 150000, g: 0, c: '#F889AD' }, { id: 'masc', n: 'Mascota', a: 120000, g: 0, c: '#00CCC6' }], sinA: 380000 }; }
+  f(n) { return '$ ' + Math.round(n).toLocaleString('es-CO'); }
+  flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2000); }
+  renderVals() {
+    const S = this.state, f = (n) => this.f(n), set = (o) => this.setState(o), PAL = ['#6B8AFF', '#3DD16B', '#FFB340', '#B79CFF', '#F889AD', '#00CCC6', '#F7945A', '#A4BE50'];
+    const all = [...S.pockets, { id: 'sin', n: 'Sin asignar', a: S.sinA, g: 0, c: '#7C8595' }], get = (id) => all.find((p) => p.id === id) || all[all.length - 1];
+    const total = all.reduce((x, p) => x + p.a, 0), pct = (p) => (p.g ? Math.min(100, Math.round((p.a / p.g) * 100)) : 0);
+    const apply = (mode, from, to, amt) => { const P = S.pockets.map((p) => ({ ...p })); let sin = S.sinA; const add = (id, d) => { if (id === 'sin') sin += d; else P.find((p) => p.id === id).a += d; };
+      if (mode === 'ing') add(from, amt); else if (mode === 'sac') add(from, -amt); else { add(from, -amt); add(to, amt); } return { pockets: P, sinA: sin }; };
+    const chip = (p, on, fn) => ({ n: p.n, c: p.c, bg: on ? '#1D222C' : '#0B0D12', bd: on ? '#6B8AFF' : '#2B323E', fn });
+    const amts = (cur, key) => [50000, 100000, 200000, 500000].map((x) => ({ l: '+ ' + x / 1000 + ' mil', fn: () => set({ [key]: cur + x }) })).concat([{ l: 'Borrar', fn: () => set({ [key]: 0 }) }]);
+    const openF = (m) => () => set({ v: 'form', mode: m, amt: 0, from: m === 'mov' ? (all.find((p) => p.a > 0) || all[0]).id : 'sin', to: 'sin' });
+    const fp = get(S.from), tp = get(S.to), m = S.mode, bad = S.amt <= 0 || (m !== 'ing' && S.amt > fp.a) || (m === 'mov' && S.from === S.to);
+    const after = m === 'ing' ? fp.a + S.amt : fp.a - S.amt;
+    const save = () => { if (bad) return; set({ ...apply(m, S.from, S.to, S.amt), v: 'list' }); this.flash(m === 'ing' ? 'Ingresaste ' + f(S.amt) + ' en ' + fp.n : m === 'sac' ? 'Sacaste ' + f(S.amt) + ' de ' + fp.n : 'Moviste ' + f(S.amt) + ' a ' + tp.n); };
+    const ed = S.ed, edOk = ed.n.trim().length > 0;
+    const edSave = () => { if (!edOk) return; const g = parseInt(String(ed.g).replace(/\D/g, ''), 10) || 0;
+      set({ pockets: ed.id ? S.pockets.map((p) => (p.id === ed.id ? { ...p, n: ed.n.trim(), g, c: ed.c } : p)) : [...S.pockets, { id: 'p' + Date.now(), n: ed.n.trim(), a: 0, g, c: ed.c }], v: 'list' }); this.flash(ed.id ? 'Bolsillo actualizado' : 'Bolsillo creado'); };
+    const del = () => { if (!S.delAsk) { set({ delAsk: true }); return; } const d = get(ed.id); set({ pockets: S.pockets.filter((p) => p.id !== ed.id), sinA: S.sinA + d.a, v: 'list', delAsk: false }); this.flash('Bolsillo eliminado'); };
+    const pp = get(S.pPocket), pbad = S.pAmt <= 0 || (S.pMode === 'sac' && S.pAmt > pp.a), pafter = S.pMode === 'ing' ? pp.a + S.pAmt : pp.a - S.pAmt;
+    const pSave = () => { if (pbad) return; set({ ...apply(S.pMode, S.pPocket, null, S.pAmt), ov: null, pAmt: 0 }); this.flash((S.pMode === 'ing' ? 'Ingresaste ' : 'Sacaste ') + f(S.pAmt) + (S.pMode === 'ing' ? ' en ' : ' de ') + pp.n); };
+    const mk = (id, l, c) => ({ l, bg: S.pMode === id ? '#1D222C' : 'transparent', fg: S.pMode === id ? c : '#A3ABBA', fn: () => set({ pMode: id }) });
+    return {
+      totalTxt: f(total), segs: all.map((p) => ({ w: Math.max(2, (p.a / total) * 100), c: p.c })), anyOv: !!S.ov, closeAll: () => set({ ov: null, v: 'list' }),
+      openSheet: () => set({ ov: 'sheet', v: 'list' }), openPlus: () => set({ ov: 'plus', pMode: 'ing', pAmt: 0, pPocket: 'sin' }),
+      sheetT: S.ov === 'sheet' ? 'translateY(0)' : 'translateY(105%)', plusT: S.ov === 'plus' ? 'translateY(0)' : 'translateY(105%)',
+      vList: S.v === 'list', vForm: S.v === 'form', vEdit: S.v === 'edit', back: () => set({ v: 'list' }),
+      rows: all.map((p) => ({ n: p.n, aTxt: f(p.a), c: p.c, pct: pct(p), meta: p.g ? 'Meta ' + f(p.g) + ' · llevas ' + pct(p) + ' %' : p.id === 'sin' ? 'Ahorro sin un propósito aún' : 'Sin meta', open: () => { if (p.id !== 'sin') set({ v: 'edit', delAsk: false, ed: { id: p.id, n: p.n, g: p.g ? String(p.g) : '', c: p.c } }); } })),
+      goIng: openF('ing'), goSac: openF('sac'), goMov: openF('mov'),
+      newPocket: () => set({ v: 'edit', delAsk: false, ed: { id: null, n: '', g: '', c: PAL.find((c) => !S.pockets.some((p) => p.c === c)) || PAL[0] } }),
+      formTitle: m === 'ing' ? 'Ingresar a ahorros' : m === 'sac' ? 'Sacar de ahorros' : 'Mover entre bolsillos', amtTxt: S.amt ? S.amt.toLocaleString('es-CO') : '', amtW: (S.amt ? S.amt.toLocaleString('es-CO').length : 1) + 0.4 + 'ch', onAmt: (e) => set({ amt: parseInt(e.target.value.replace(/\D/g, ''), 10) || 0 }),
+      fromLbl: m === 'mov' ? 'De' : 'Bolsillo', isMov: m === 'mov',
+      fromChips: all.map((p) => chip(p, p.id === S.from, () => set({ from: p.id, to: S.to === p.id ? (all.find((q) => q.id !== p.id) || p).id : S.to }))),
+      toChips: all.filter((p) => p.id !== S.from).map((p) => chip(p, p.id === S.to, () => set({ to: p.id }))),
+      cardLbl: fp.n, before: f(fp.a), after: f(Math.max(0, after)), afterC: m === 'ing' ? '#3DD16B' : '#FF7A70',
+      note: m === 'ing' ? 'Baja tu saldo disponible y sube Mis ahorros.' : m === 'sac' ? 'Sube tu saldo disponible y baja Mis ahorros.' : 'No cambia el total de tus ahorros ni tu saldo disponible.',
+      saveTxt: (m === 'ing' ? 'Ingresar ' : m === 'sac' ? 'Sacar ' : 'Mover ') + (S.amt ? f(S.amt) : ''), saveOp: bad ? 0.4 : 1, save,
+      edTitle: ed.id ? 'Editar bolsillo' : 'Nuevo bolsillo', edName: ed.n, edGoal: ed.g ? (parseInt(String(ed.g).replace(/\D/g, ''), 10) || 0).toLocaleString('es-CO') : '', onName: (e) => set({ ed: { ...ed, n: e.target.value } }), onGoal: (e) => set({ ed: { ...ed, g: e.target.value.replace(/\D/g, '') } }),
+      swatches: PAL.map((c) => ({ c, ring: ed.c === c ? '#F4F6FA' : 'transparent', fn: () => set({ ed: { ...ed, c } }) })), canDel: !!ed.id, delTxt: S.delAsk ? 'Toca otra vez: su saldo pasa a Sin asignar' : 'Eliminar bolsillo', del,
+      edOp: edOk ? 1 : 0.4, edSaveTxt: ed.id ? 'Guardar' : 'Crear bolsillo', edSave,
+      pModes: [['ing', 'Ingresar', '#3DD16B'], ['sac', 'Sacar', '#FF7A70']].map(([id, l]) => { const on = S.pMode === id; return { l, bg: on ? 'color-mix(in srgb,#6B8AFF 14%,#151922)' : '#0B0D12', bd: on ? '#6B8AFF' : 'transparent', fg: on ? '#F4F6FA' : '#A3ABBA', fn: () => set({ pMode: id }) }; }),
+      pAmtTxt: S.pAmt ? S.pAmt.toLocaleString('es-CO') : '0', pAmtColor: S.pAmt ? '#F4F6FA' : '#4A5263',
+      pKeys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', '⌫'].map((l) => ({ l, fn: () => set({ pAmt: l === '⌫' ? Math.floor(S.pAmt / 10) : Math.min(9999999999, parseInt(String(S.pAmt || '') + l, 10)) }) })),
+      pBefore: f(pp.a), pAfter: f(Math.max(0, pafter)), pAfterC: S.pMode === 'ing' ? '#3DD16B' : '#FF7A70', pLbl: S.pMode === 'ing' ? 'Ingresar en el bolsillo' : 'Sacar del bolsillo',
+      pPockets: all.map((p) => chip(p, p.id === S.pPocket, () => set({ pPocket: p.id }))), pSave, pOp: pbad ? 0.4 : 1, pSaveTxt: (S.pMode === 'ing' ? 'Ingresar ' : 'Sacar ') + (S.pAmt ? f(S.pAmt) : ''),
+      toastOn: S.toast !== '', toast: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
