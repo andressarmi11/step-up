@@ -34,7 +34,7 @@ test('phone: › and a swipe move without deciding, and typed values survive', a
   await signIn(page);
 
   // Inicio's strip opens Por revisar; tapping a row opens the one-by-one sheet there.
-  await page.getByTestId('arrived-strip').filter({ hasText: '3 movimientos llegaron solos' }).click();
+  await page.getByTestId('arrived-strip').filter({ hasText: 'Tienes 3 movimientos por confirmar' }).click();
   await page.getByTestId('review-row').first().getByRole('button').first().click();
   const sheet = page.getByRole('dialog', { name: 'Por revisar' });
   const concept = sheet.getByLabel('Concepto');

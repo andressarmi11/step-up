@@ -40,7 +40,7 @@ test('phone: the inbox card and the review sheet in English', async ({ browser }
   await page.goto('');
 
   const strip = page.getByTestId('arrived-strip');
-  await expect(strip).toContainText('2 transactions arrived on their own');
+  await expect(strip).toContainText('You have 2 transactions to confirm');
   await strip.click();
   const card = page.getByRole('region', { name: 'To review' });
   await expect(card.getByTestId('review-row')).toHaveCount(2);
