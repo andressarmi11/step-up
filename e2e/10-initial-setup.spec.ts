@@ -125,6 +125,8 @@ base('you can switch to monthly later, from Settings', async ({ page }) => {
   await page.getByRole('link', { name: /^Cómo te pagan/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Cómo te pagan' })).toBeVisible();
   await page.getByRole('button', { name: 'Una vez al mes' }).click();
+  // Pay days reshape every period: asked first (DIALOGOS.md 2i).
+  await page.getByRole('alertdialog', { name: '¿Cambiar tus días de pago?' }).getByRole('button', { name: 'Cambiar y recalcular' }).click();
 
   await expect(page.getByText('Tu mes empieza el día')).toBeVisible();
   await expect(page.getByText('Segundo pago, día')).toBeHidden();

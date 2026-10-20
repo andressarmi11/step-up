@@ -312,6 +312,10 @@ test('desktop, Spanish: create, split 40/30/30, settle and leave', async ({ page
   const settle = page.getByRole('dialog', { name: 'Saldar cuentas' });
   await expect(settle.getByText('Sofía te paga')).toBeVisible();
   await settle.getByRole('button', { name: 'Registrar pago' }).click();
+  // Money between two people: asked first, with what's left (DIALOGOS.md 2b).
+  const sure = page.getByRole('alertdialog', { name: /^¿Registrar que Sofía te pagó/ });
+  await expect(sure).toContainText('Saldo que queda');
+  await sure.getByRole('button', { name: 'Registrar pago' }).click();
   await expect(settle).toBeHidden();
   await expect(page.getByTestId('shared-balance-row').filter({ hasText: 'Sofía' })).toContainText('A paz y salvo');
 
@@ -322,8 +326,9 @@ test('desktop, Spanish: create, split 40/30/30, settle and leave', async ({ page
 
   await page.getByRole('button', { name: 'Saldar · Mateo' }).click();
   await page.getByRole('dialog', { name: 'Saldar cuentas' }).getByRole('button', { name: 'Registrar pago' }).click();
-  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Registrar pago' }).click();
   await page.getByRole('button', { name: 'Salir', exact: true }).click();
+  await page.getByRole('alertdialog', { name: '¿Salir de Viaje a Cartagena?' }).getByRole('button', { name: 'Salir' }).click();
   await expect(page.getByText('Saliste de Viaje a Cartagena')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Viaje a Cartagena' })).toBeHidden();
 });
@@ -461,8 +466,8 @@ test('phone: an expense in dollars, in my own category, every month', async ({ p
   await expect(list).toContainText('Netflix');
   await expect(list).toContainText(/USD · Mensual/);
   await list.getByRole('button', { name: /Netflix/ }).click();
-  page.once('dialog', (d) => void d.accept());
   await list.getByRole('button', { name: 'Dejar de repetir' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Dejar de repetir' }).click();
   await expect(page.getByText('Ya no se repite')).toBeVisible();
   expect(shared.groups[0]!.recurring).toEqual([]);
   await expect(list).toContainText('Netflix');
@@ -475,6 +480,7 @@ test('phone: an expense in dollars, in my own category, every month', async ({ p
   await row.getByRole('button', { name: /Saldar/ }).click();
   await expect(page).toHaveURL(/saldar\/.+\?moneda=USD$/);
   await page.getByRole('button', { name: 'Registrar pago' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Registrar pago' }).click();
   await expect(row).toContainText('A paz y salvo');
   expect(shared.groups[0]!.settlements[0]).toMatchObject({ amount: 1_000, currency: 'USD' });
 });
@@ -639,6 +645,7 @@ test('phone: edit my own expense, then simplify debts and back', async ({ page, 
   await page.getByRole('tab', { name: 'Saldos' }).click();
   await rows.getByRole('button', { name: /Saldar/ }).click();
   await page.getByRole('button', { name: 'Registrar pago' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Registrar pago' }).click();
   await expect.poll(() => g.settlements.length).toBe(1);
   expect(g.settlements[0]).toMatchObject({ from: leo, to: me, amount: 80_000 });
 
@@ -699,13 +706,14 @@ test('phone: simplified in one currency, a debt in dollars covers one in pesos',
   await expect(rows.filter({ hasText: /Te debe/ })).toContainText(/58\.712/);
   await rows.filter({ hasText: /Te debe/ }).getByRole('button', { name: /Saldar/ }).click();
   await page.getByRole('button', { name: 'Registrar pago' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Registrar pago' }).click();
   await expect.poll(() => g.settlements.length).toBe(1);
   expect(g.settlements[0]).toMatchObject({ from: santi, to: me, amount: 58_712, currency: 'COP' });
 
   // Off: each currency apart again.
   await page.getByRole('tab', { name: 'Saldos' }).click();
   await page.getByRole('switch', { name: 'Todo en una moneda' }).click();
-  expect(g.settle_currency).toBeNull();
+  await expect.poll(() => g.settle_currency).toBeNull();
 });
 
 test('phone: an income someone received, and an expense the account itself paid', async ({ page, context }) => {

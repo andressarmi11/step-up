@@ -78,6 +78,10 @@ test('deleting one instalment deletes the whole plan', async ({ page }) => {
   await page.getByText('Nevera').click();
   const editar = page.getByRole('dialog', { name: 'Editar movimiento' });
   await editar.getByRole('button', { name: 'Eliminar' }).click();
+  // The confirmation says the whole plan goes.
+  const confirm = page.getByRole('alertdialog', { name: '¿Eliminar este movimiento?' });
+  await expect(confirm).toContainText('Se borran las 3 cuotas');
+  await confirm.getByRole('button', { name: 'Eliminar' }).click();
   await expect(editar).toBeHidden();
 
   // Neither this one nor the ones in the following months.
@@ -101,6 +105,7 @@ test('editing one instalment keeps it in its plan', async ({ page }) => {
   await expect(page.getByText(/cuota 1 de 3/)).toBeVisible();
   await page.getByText('Nevera LG').click();
   await editar.getByRole('button', { name: 'Eliminar' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Eliminar' }).click();
   await page.getByRole('button', { name: 'Mes siguiente' }).click();
   await expect(page.getByText('Nevera')).toBeHidden();
 });

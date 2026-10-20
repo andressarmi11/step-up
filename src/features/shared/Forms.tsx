@@ -22,6 +22,7 @@ import type { TextKey } from '@/i18n/texts';
 import { fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
 import { showToast } from '@/components/ui/Toast';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { useDialogo } from '@/components/ui/useDialogo';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import {
@@ -328,8 +329,21 @@ export function SettleForm({ layout, group, memberId, currency = group.currency,
 
   const save = async () => {
     if (!amount || busy) return;
+    const paid = Math.min(amount, full);
+    // Records money moving between two people: asked first (DIALOGOS.md 2b).
+    if (!(await confirmAction({
+      tone: 'q10',
+      title: fill(t(pay ? 'cf.settlePayTitle' : 'cf.settleReceiveTitle'), { name: other, amount: money(paid) }),
+      body: group.name,
+      rows: [
+        { label: pay ? fill(t('cf.youOwe'), { name: other }) : fill(t('cf.owesYou'), { name: other }), value: money(full) },
+        { label: t('cf.settleNow'), value: money(paid), tone: pay ? 'neg' : 'pos' },
+        { label: t('cf.remainingBalance'), value: money(full - paid) },
+      ],
+      confirmLabel: t('shared.recordPayment'),
+    }))) return;
     const id = await run(() => settle({
-      groupId: group.id, from, to, amount: Math.min(amount, full), method, date: todayISO(),
+      groupId: group.id, from, to, amount: paid, method, date: todayISO(),
       ...(currency !== group.currency ? { currency } : {}),
     }));
     if (!id) return;

@@ -118,10 +118,16 @@ test('desktop: the side panel, where ⌫ discards and ⏎ records', async ({ bro
   // Measured once the entry animation has settled.
   await expect.poll(async () => Math.round((await page.getByTestId('inbox-panel').boundingBox())!.width)).toBe(480);
 
-  // The newest first: Restaurante, complete. ⌫ discards it, no questions asked.
+  // The newest first: Restaurante, complete. ⌫ discards it, after "Solo este movimiento" (DIALOGOS.md 1c).
   await expect(dialog.getByLabel('Concepto')).toHaveValue(/Restaurante/i);
   await expect(dialog.getByRole('button', { name: /^Anotar/ })).toBeFocused();
   await page.keyboard.press('Backspace');
+  const ask = page.getByRole('alertdialog', { name: /^¿Descartar Restaurante/i });
+  await expect(ask).toContainText('No se tiene en cuenta este movimiento.');
+  // Its keys stay in the confirmation: another ⌫ doesn't discard behind it.
+  await page.keyboard.press('Backspace');
+  await expect(ask).toBeVisible();
+  await ask.getByRole('button', { name: 'Solo este movimiento' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Descartado · Restaurante' })).toBeVisible();
   await expect.poll(() => patches).toContainEqual({ id: 'e-cielo', status: 'discarded' });
 
@@ -151,6 +157,16 @@ test('Por revisar: pick a category and record from the list, discard the other, 
   await expect.poll(() => patches).toContainEqual({ id: 'e-cielo', status: 'done' });
 
   await card.getByTestId('review-row').filter({ hasText: 'Uber' }).getByRole('button', { name: 'Descartar' }).click();
+  // "Descartar siempre" takes a second, red step; Cancelar there discards nothing.
+  await page.getByRole('alertdialog', { name: '¿Descartar Uber?' }).getByRole('button', { name: 'Descartar siempre' }).click();
+  const always = page.getByRole('alertdialog', { name: '¿Descartar Uber siempre?' });
+  await expect(always).toContainText('la app no volverá a preguntar por este comercio');
+  await always.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(always).toBeHidden();
+  expect(patches).not.toContainEqual({ id: 'e-uber', status: 'discarded' });
+  await card.getByTestId('review-row').filter({ hasText: 'Uber' }).getByRole('button', { name: 'Descartar' }).click();
+  await page.getByRole('alertdialog', { name: '¿Descartar Uber?' }).getByRole('button', { name: 'Descartar siempre' }).click();
+  await always.getByRole('button', { name: 'Descartar siempre' }).click();
   await expect.poll(() => patches).toContainEqual({ id: 'e-uber', status: 'discarded' });
   await expect(card).toContainText('Todo al día');
   await expect(page.getByText(/Step up recuerda el comercio/)).toBeVisible();

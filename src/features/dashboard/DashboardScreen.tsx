@@ -31,6 +31,8 @@ import { todayISO, nowISO } from '@/lib/todayISO';
 import { selectUpcoming, relevantDate } from './upcoming';
 import { ToPaySheet } from './ToPaySheet';
 import { haptic } from '@/lib/haptic';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
+import { showToast } from '@/components/ui/Toast';
 import { carriedFrom, countsInAnalytics, SAVINGS_CATEGORY_ID, type Transaction } from '@/domain/types';
 import { EMPTY } from '@/lib/empty';
 import { IconPlus, IconSearch } from '@tabler/icons-react';
@@ -205,11 +207,26 @@ export function DashboardScreen() {
   }
 
   async function toggleTxPaid(tx: Transaction) {
+    const paid = tx.status !== 'paid';
+    // A recurring saving moves money to Mis ahorros: asked first (DIALOGOS.md 2a).
+    if (paid && tx.recurringRuleId && tx.categoryId === SAVINGS_CATEGORY_ID && !tx.savingsOut) {
+      const ok = await confirmAction({
+        tone: 'q10',
+        title: t('cf.markPaidTitle'),
+        body: fill(t('cf.markSavingBody'), { concept: tx.concept, amount: formatMoney(tx.amount) }),
+        rows: [
+          { label: t('cf.toSavings'), value: `+ ${formatMoney(tx.amount)}`, tone: 'pos' },
+          { label: t('cf.availableBalance'), value: `− ${formatMoney(tx.amount)}`, tone: 'neg' },
+        ],
+        confirmLabel: t('cf.markPaid'),
+      });
+      if (!ok) return;
+    }
     haptic('medium');
-    await localRepository.saveTransaction({
-      ...tx,
-      status: tx.status === 'paid' ? 'pending' : 'paid',
-      updatedAt: nowISO(),
+    await localRepository.saveTransaction({ ...tx, status: paid ? 'paid' : 'pending', updatedAt: nowISO() });
+    // Reversible: a Deshacer instead of a confirmation (DIALOGOS.md §1).
+    showToast(t(paid ? (tx.type === 'income' ? 'cf.receivedOne' : 'cf.paidOne') : 'cf.pendingOne'), () => {
+      void localRepository.saveTransaction({ ...tx, updatedAt: nowISO() });
     });
   }
 

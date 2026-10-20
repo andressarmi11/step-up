@@ -60,6 +60,10 @@ test('the bubble moves, opens the chat, and a plan is created inside it', async 
   const cards = chat.getByRole('group', { name: 'Opciones de plan' });
   await expect(cards.getByRole('region')).toHaveCount(3);
   await cards.getByRole('region').filter({ hasText: 'Recomendado' }).getByRole('button', { name: 'Crear este plan' }).click();
+  // Creating writes budgets: asked first, with goal, term and monthly amount (DIALOGOS.md 2g).
+  const sure = page.getByRole('alertdialog', { name: '¿Crear este plan?' });
+  await expect(sure).toContainText('Aporte mensual');
+  await sure.getByRole('button', { name: 'Crear este plan' }).click();
   const created = chat.getByTestId('ai-plan-created');
   await expect(created).toContainText('Plan creado');
   await expect(created).toContainText(/al mes, del .+ al .+\. Los topes ya están en tus presupuestos\./);

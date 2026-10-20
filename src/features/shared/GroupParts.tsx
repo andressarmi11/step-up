@@ -17,6 +17,8 @@ import { memberName } from '@/data/sync/shared';
 import { useT } from '@/i18n/language';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { showToast } from '@/components/ui/Toast';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
+import { IconTrash } from '@tabler/icons-react';
 import {
   Avatar, card, categoryLook, memberColor, SETTLE_ICON, SvgIcon, TextButton, Tile, TYPE_LOOK,
 } from './ui';
@@ -150,8 +152,14 @@ function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense;
   // Someone in it left (after settling up): it stays as the account's history.
   const kept = [e.paidBy, ...e.splits.map((s) => s.memberId)]
     .some((id) => group.members.find((m) => m.id === id)?.status === 'left');
-  const remove = () => {
-    if (!window.confirm(fill(t('shared.deleteConfirm'), { concept: e.concept }))) return;
+  const remove = async () => {
+    if (!(await confirmAction({
+      tone: 'neg', icon: <IconTrash size={22} stroke={1.8} />,
+      title: t('cf.deleteTxTitle'),
+      body: fill(t('shared.deleteConfirm'), { concept: e.concept }),
+      rows: [{ label: e.concept, value: sharedMoney(e.amount, e.currency) }],
+      confirmLabel: t('action.delete'),
+    }))) return;
     // The last one of a repeating movement: nothing would show its rule any
     // more to stop it, and it would come back by itself next time.
     const last = rule && !group.expenses.some((x) => x.id !== e.id && x.recurringId === rule.id);
@@ -160,8 +168,10 @@ function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense;
       return last ? stopRecurring(rule.id) : true;
     }).then((r) => { if (r !== null) showToast(t('shared.expenseDeleted')); });
   };
-  const stop = () => {
-    if (!rule || !window.confirm(fill(t('shared.stopRepeatConfirm'), { concept: e.concept }))) return;
+  const stop = async () => {
+    if (!rule || !(await confirmAction({
+      tone: 'neg', title: fill(t('shared.stopRepeatConfirm'), { concept: e.concept }), confirmLabel: t('cf.stopRepeat'),
+    }))) return;
     void run(() => stopRecurring(rule.id)).then((r) => { if (r !== null) showToast(t('shared.repeatStopped')); });
   };
   return (
@@ -192,12 +202,12 @@ function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense;
         </div>
       )}
       <div style={desk ? { marginLeft: 'auto', display: 'flex', gap: 14 } : { marginTop: 4, display: 'flex', gap: 14 }}>
-        {rule && <TextButton onClick={() => { if (!busy) stop(); }}>{t('shared.stopRepeat')}</TextButton>}
+        {rule && <TextButton onClick={() => { if (!busy) void stop(); }}>{t('shared.stopRepeat')}</TextButton>}
         {/* Only whoever wrote it down edits it (migration 0032). */}
         {e.mine && !kept && <TextButton onClick={() => nav.go(`/compartidas/${group.id}/gasto/${e.id}`)}>{t('shared.editExpense')}</TextButton>}
         {kept
           ? <span data-testid="shared-expense-kept" style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('shared.expenseKept')}</span>
-          : <TextButton tone="danger" onClick={() => { if (!busy) remove(); }}>{t('shared.deleteExpense')}</TextButton>}
+          : <TextButton tone="danger" onClick={() => { if (!busy) void remove(); }}>{t('shared.deleteExpense')}</TextButton>}
       </div>
     </div>
   );
@@ -590,13 +600,18 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
   const t = useT();
   const desk = size === 'desktop';
   const { busy, run } = useSharedAction();
-  const leave = () => {
+  const leave = async () => {
     // Simplified, my net at zero is enough (migration 0032); else every pair at zero.
     if (!(group.simplifyDebts ? canLeaveSimplified(group) : canLeave(group))) {
       showToast(t('shared.settleFirst'));
       return;
     }
-    if (!window.confirm(fill(t('shared.leaveConfirm'), { group: group.name }))) return;
+    if (!(await confirmAction({
+      tone: 'neg', title: fill(t('cf.leaveGroupTitle'), { group: group.name }),
+      body: fill(t('shared.leaveConfirm'), { group: group.name }),
+      rows: [{ label: t('cf.pendingBalance'), value: t('cf.youAreSettled'), tone: 'pos' }],
+      confirmLabel: t('shared.leaveShort'),
+    }))) return;
     void run(() => leaveGroup(group.id)).then((r) => {
       if (r === null) return;
       showToast(fill(t('shared.left'), { group: group.name }));
@@ -635,7 +650,7 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
           <button type="button" onClick={onInvite} style={{ flex: 1, minHeight: 36, borderRadius: 10, border: '1px dashed var(--q10)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
             {t('shared.inviteFriends')}
           </button>
-          <button type="button" disabled={busy} onClick={leave} style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+          <button type="button" disabled={busy} onClick={() => void leave()} style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
             {t('shared.leaveShort')}
           </button>
         </div>
@@ -648,7 +663,7 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
       <button type="button" onClick={onInvite} style={{ marginTop: 12, width: '100%', minHeight: 46, borderRadius: 14, border: '1px dashed var(--q10)', background: 'color-mix(in srgb, var(--q10) 8%, transparent)', color: 'var(--q10-text)', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>
         {t('shared.inviteFriends')}
       </button>
-      <button type="button" disabled={busy} onClick={leave} style={{ marginTop: 10, width: '100%', minHeight: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>
+      <button type="button" disabled={busy} onClick={() => void leave()} style={{ marginTop: 10, width: '100%', minHeight: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>
         {t('shared.leave')}
       </button>
     </>

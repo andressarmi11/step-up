@@ -37,6 +37,8 @@ import { chartSeries } from './chartSeries';
 import { BUILTIN_SPECS, type ChartSpec } from './chartSpec';
 import { SeriesChart } from './SeriesChart';
 import { showToast } from '@/components/ui/Toast';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
+import { IconTrash } from '@tabler/icons-react';
 import type { TextKey } from '@/i18n/texts';
 import { CategoryBar, CategoryRow, ChartCard } from './ChartCard';
 import { AnalyticsDesktopLayout } from './AnalyticsDesktopLayout';
@@ -369,12 +371,27 @@ export function AnalyticsScreen() {
         spec={editSpec}
         preview={preview}
         onChange={(spec) => apply({ ...layout, specs: { ...layout.specs, [editing]: spec } })}
-        onReset={isCustom(editing) ? undefined : () => {
+        onReset={isCustom(editing) ? undefined : async () => {
+          const original = BUILTIN_SPECS[editing as keyof typeof BUILTIN_SPECS];
+          const look = (sp: ChartSpec) => `${t(`chart.kind.${sp.kind}` as TextKey)} · ${t(`chart.group.${sp.group}` as TextKey)} · ${sp.count}`;
+          if (!(await confirmAction({
+            tone: 'q25',
+            title: fill(t('cf.resetChartTitle'), { name: chartTitles[editing] ?? '' }),
+            body: t('cf.resetChartBody'),
+            rows: [{ label: t('cf.now'), value: look(editSpec) }, { label: t('cf.original'), value: look(original) }],
+            confirmLabel: t('cf.reset'),
+          }))) return;
           const specs = { ...layout.specs };
           delete specs[editing];
           apply({ ...layout, specs });
         }}
-        onDelete={isCustom(editing) ? () => {
+        onDelete={isCustom(editing) ? async () => {
+          if (!(await confirmAction({
+            tone: 'neg', icon: <IconTrash size={22} stroke={1.8} />,
+            title: fill(t('cf.deleteChartTitle'), { name: chartTitles[editing] ?? '' }),
+            body: t('cf.deleteChartBody'),
+            confirmLabel: t('chart.delete'),
+          }))) return;
           apply(removeCustom(layout, editing));
           setEditing(null);
           showToast(t('chart.deleted'));

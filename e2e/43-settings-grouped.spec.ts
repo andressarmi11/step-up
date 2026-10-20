@@ -84,6 +84,15 @@ test('pay days: typed days keep two days apart and the preview follows', async (
   // pago1 + 2 ≤ pago2: 24 is clamped to 23.
   await first.fill('24');
   await first.blur();
+  // Changing a pay day recalculates the periods: asked first (DIALOGOS.md 2i), Cancelar puts it back.
+  const confirm = page.getByRole('alertdialog', { name: '¿Cambiar tus días de pago?' });
+  await expect(confirm).toContainText('Días 10 y 25');
+  await expect(confirm).toContainText('Días 23 y 25');
+  await confirm.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(first).toHaveValue('10');
+  await first.fill('24');
+  await first.blur();
+  await confirm.getByRole('button', { name: 'Cambiar y recalcular' }).click();
   await expect(first).toHaveValue('23');
   await expect(page.getByText('Quincena del 23')).toBeVisible();
 
@@ -95,7 +104,9 @@ test('pay days: typed days keep two days apart and the preview follows', async (
   await expect(page.getByText('Ajustado al 25 para dejar al menos un día entre los dos pagos.')).toBeVisible();
   await second.fill('26');
   await second.blur();
+  await confirm.getByRole('button', { name: 'Cambiar y recalcular' }).click();
   await expect(second).toHaveValue('26');
+  await expect(page.getByText('Quincena del 26')).toBeVisible();
   await page.goto('ajustes');
   await expect(page.getByRole('link', { name: 'Cómo te pagan 23 y 26' })).toBeVisible();
 });

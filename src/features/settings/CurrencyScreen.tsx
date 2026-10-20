@@ -9,6 +9,7 @@ import { CURRENCIES as ORDER, DEFAULT_QUICK_CURRENCIES, flagOf } from '@/lib/cur
 const CURRENCIES = ORDER.map((o) => OPTIONS.find((c) => c.code === o.code)).filter((c) => c !== undefined);
 import { useLanguage } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { SettingsGroup, noteStyle, rowStyle, useSettingsBack } from './ui';
 
 const MAX_QUICK = 3;
@@ -38,6 +39,19 @@ export function CurrencyScreen() {
     void localRepository.saveSettings({ ...settings!, quickCurrencies: next });
   }
 
+  // Every amount is shown in it: asked first (DIALOGOS.md 2h).
+  async function pickMain(c: (typeof CURRENCIES)[number]) {
+    if (c.code === settings!.currency) return;
+    if (!(await confirmAction({
+      tone: 'q10',
+      title: fill(t('cf.currencyTitle'), { code: c.code }),
+      body: t('cf.currencyBody'),
+      rows: [{ label: t('cf.currencyNow'), value: settings!.currency }, { label: t('cf.currencyNew'), value: c.code }],
+      confirmLabel: fill(t('cf.currencyChange'), { code: c.code }),
+    }))) return;
+    await localRepository.saveSettings({ ...settings!, currency: c.code, locale: c.locale });
+  }
+
   return (
     <Screen title={t('settings.currency')} subtitle={t('set.currencyIntro')} back={back}>
       <SettingsGroup title={t('set.mainCurrency')} cardClassName="currency-main">
@@ -48,7 +62,7 @@ export function CurrencyScreen() {
               key={c.code}
               type="button"
               aria-pressed={active}
-              onClick={() => void localRepository.saveSettings({ ...settings, currency: c.code, locale: c.locale })}
+              onClick={() => void pickMain(c)}
               style={{ ...rowStyle, minHeight: 54 }}
             >
               <span aria-hidden style={{ fontSize: 22, lineHeight: 1, flex: 'none' }}>{flagOf(c.code)}</span>

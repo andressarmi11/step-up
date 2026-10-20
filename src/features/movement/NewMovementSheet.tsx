@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { IconBell, IconBellOff, IconCalendar, IconMicrophone, IconPlayerStopFilled } from '@tabler/icons-react';
 import { useDialogo } from '@/components/ui/useDialogo';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { useVisualViewport } from '@/app/useVisualViewport';
 import { ChipRow } from '@/components/ui/ChipRow';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
@@ -105,6 +106,8 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const [takeOut, setTakeOut] = useState(editing?.kind === 'withdrawal');
   const [amountText, setAmountText] = useState(editing ? typedOf(editing.amount, editing.currency) : prefill?.amountText ?? '');
   const [concept, setConcept] = useState(editing?.concept ?? prefill?.concept ?? '');
+  // What it opened with: leaving with anything else typed asks first (DIALOGOS.md 1d).
+  const startRef = useRef({ amountText, concept });
   const [categoryId, setCategoryId] = useState<string | null>(prefill?.categoryId ?? null);
   const [methodId, setMethodId] = useState<string | null | undefined>(prefill?.paymentMethodId);
   const [currency, setCurrency] = useState(
@@ -264,6 +267,17 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
       return;
     }
     if (!canSave || amount === null || original === null || fxRate === null) return;
+    // Sacar moves money out of Mis ahorros: asked first (DIALOGOS.md 1b).
+    if (saving && takeOut && !asOpening) {
+      const ok = await confirmAction({
+        tone: 'q10',
+        title: fill(t('cf.takeOutTitle'), { amount: money(amount) }),
+        body: t('cf.takeOutBody'),
+        rows: [{ label: t('cf.yourSavings'), value: `${money(saved)} → ${money(savedAfter)}`, tone: 'neg' }],
+        confirmLabel: fill(t('move.takeOutAmount'), { amount: money(amount) }).trim(),
+      });
+      if (!ok) return;
+    }
     haptic('medium');
     if (asOpening) {
       // Dated: it counts from that month on in Mis ahorros; never in the future.
@@ -353,7 +367,6 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     showToast(t(next === 'none' ? 'move.reminderOffToast' : 'move.reminderOnToast'));
   }
 
-  const dialogRef = useDialogo(onClose);
   // The phone's own keyboard: the sheet fits in what stays visible, with Guardar right above it.
   const box = useVisualViewport();
   const quick = quickCurrencyList(mainCurrency, settings.quickCurrencies);
@@ -370,6 +383,27 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const typeAmount = (raw: string) => setAmountText(group ? cleanTyped(raw, cur) : raw.replace(/[^0-9]/g, '').slice(0, 12));
   const reminderOn = reminder !== 'none';
 
+  async function requestClose() {
+    const start = startRef.current;
+    if (amountText !== start.amountText || concept !== start.concept) {
+      const ok = await confirmAction({
+        variant: 'center', tone: 'neg',
+        title: t('cf.leaveTitle'),
+        body: hasAmount
+          ? fill(t(saving ? 'cf.leaveSaving' : income ? 'cf.leaveIncome' : 'cf.leaveExpense'), {
+            amount: group ? formatMoney(toUnits(sharedAmount, cur), cur) : money(amount ?? 0),
+          })
+          : t('cf.leaveBody'),
+        cancelLabel: t('cf.keepEditing'),
+        confirmLabel: t('cf.leave'),
+      });
+      if (!ok) return;
+    }
+    onClose();
+  }
+
+  const dialogRef = useDialogo(() => void requestClose());
+
   const summary = [
     ...(saving && !group ? [] : [cur]),
     repeat ? t('move.monthly') : asOpening ? fill(t('move.alreadySince'), { date: relativeDayLabel(date, today, t) }) : relativeDayLabel(date, today, t),
@@ -382,7 +416,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
         ref={dialogRef}
         role="dialog"
         aria-label={title}
-        onClick={onClose}
+        onClick={() => void requestClose()}
         style={{
           position: 'fixed', inset: 0, ...(box ? { top: box.top, height: box.height, bottom: 'auto' } : {}),
           background: 'color-mix(in srgb, black 40%, transparent)',
@@ -403,7 +437,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
 
           {/* Cancelar · title · bell + mic */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center' }}>
-            <button type="button" onClick={onClose} style={{ justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 16, cursor: 'pointer' }}>
+            <button type="button" onClick={() => void requestClose()} style={{ justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 16, cursor: 'pointer' }}>
               {t('action.cancel')}
             </button>
             <span style={{ textAlign: 'center', minWidth: 0 }}>

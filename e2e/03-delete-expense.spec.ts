@@ -20,6 +20,15 @@ test('deletes an expense', async ({ page }) => {
   await page.getByText('Gasto a borrar').click();
   const editDialog = page.getByRole('dialog', { name: 'Editar movimiento' });
   await editDialog.getByRole('button', { name: 'Eliminar' }).click();
+  // It asks first (DIALOGOS.md 1a): Cancelar leaves it alone.
+  const confirm = page.getByRole('alertdialog', { name: '¿Eliminar este movimiento?' });
+  await expect(confirm).toContainText('Gasto a borrar');
+  await expect(confirm).toContainText('saldo disponible');
+  await confirm.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(confirm).toBeHidden();
+  await expect(editDialog).toBeVisible();
+  await editDialog.getByRole('button', { name: 'Eliminar' }).click();
+  await confirm.getByRole('button', { name: 'Eliminar' }).click();
 
   await expect(editDialog).toBeHidden();
   await expect(page.getByText('Gasto a borrar')).not.toBeVisible();

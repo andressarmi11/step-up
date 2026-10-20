@@ -1,4 +1,6 @@
 import { useT } from '@/i18n/language';
+import { showToast } from '@/components/ui/Toast';
+import { fill } from '@/lib/dateLabels';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -43,9 +45,13 @@ export function CreditCardScreen() {
    *  "statement" entity: it's the status of its transactions. */
   async function markCyclePaid(cycle: CreditCycleGroup) {
     haptic('medium');
-    for (const tx of cycle.transactions) {
-      if (tx.status === 'paid') continue;
-      await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: nowISO() });
+    const changed = cycle.transactions.filter((tx) => tx.status !== 'paid');
+    for (const tx of changed) await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: nowISO() });
+    // Reversible: a Deshacer instead of a confirmation (DIALOGOS.md §1).
+    if (changed.length) {
+      showToast(fill(t('cf.paidMany'), { n: changed.length }), () => {
+        void Promise.all(changed.map((tx) => localRepository.saveTransaction({ ...tx, updatedAt: nowISO() })));
+      });
     }
   }
 

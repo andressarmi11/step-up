@@ -164,7 +164,7 @@ test('sign out keeps this phone\'s data unless "erase it from this phone" is tic
   await addExpense(page, 'Almuerzo privado');
   await page.goto('ajustes');
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
-  let sheet = page.getByRole('dialog', { name: '¿Cerrar sesión?' });
+  let sheet = page.getByRole('alertdialog', { name: '¿Cerrar sesión?' });
   await expect(sheet.getByText(new RegExp(`Entra otra vez con ${EMAIL}`))).toBeVisible();
   await expect(sheet.getByRole('checkbox', { name: /Borrar también de este teléfono/ })).not.toBeChecked();
   await sheet.getByRole('button', { name: 'Cerrar sesión' }).click();
@@ -180,7 +180,7 @@ test('sign out keeps this phone\'s data unless "erase it from this phone" is tic
   await page.evaluate(() => localStorage.setItem('movimientos.collapsed', '["2026-09-Q1"]'));
   await page.goto('ajustes/cuenta');
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
-  sheet = page.getByRole('dialog', { name: '¿Cerrar sesión?' });
+  sheet = page.getByRole('alertdialog', { name: '¿Cerrar sesión?' });
   await sheet.getByText('Borrar también de este teléfono').click();
   await expect(sheet.getByRole('checkbox', { name: /Borrar también de este teléfono/ })).toBeChecked();
   // Wiping ends in a reload, so nothing of the account stays in memory either.
