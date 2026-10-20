@@ -762,7 +762,7 @@ function ArrivedStrip() {
       <span style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>
         {n === 1 ? t('home.arrivedOne') : fill(t('home.arrivedMany'), { n })}
       </span>
-      <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--q10-text)' }}>{t('inbox.review')} ›</span>
+      <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--q10-text)' }}>{t('home.arrivedCta')} ›</span>
     </button>
   );
 }

@@ -8,6 +8,15 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.6.1] — 2026-10-20
+
+### Changed
+
+- Inicio: the strip for movements that arrived from automations now reads
+  "Tienes n movimientos por confirmar" with a "Confirmar ›" button.
+- Nuevo movimiento › Ahorro: the bottom button says "Ingresar" instead of
+  "Ahorrar" (the Ahorrar/Sacar selector stays the same).
+
 ## [1.6.0] — 2026-10-20
 
 ### Added

@@ -35,7 +35,7 @@ test('Ahorro is apart from Gastos, and the balance takes it', async ({ page }) =
   await sheet.getByRole('group', { name: 'Tipo de movimiento' }).getByRole('button', { name: 'Ahorro', exact: true }).click();
   sheet = page.getByRole('dialog', { name: 'Nuevo ahorro' });
   await sheet.getByLabel('Valor', { exact: true }).fill('100000');
-  await sheet.getByRole('button', { name: 'Ahorrar $ 100.000' }).click();
+  await sheet.getByRole('button', { name: 'Ingresar $ 100.000' }).click();
   await expect(sheet).toBeHidden();
 
   await page.goto('analisis');

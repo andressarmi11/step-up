@@ -32,7 +32,7 @@ test('review one by one: type the missing amount, record, undo', async ({ browse
   await signIn(page);
 
   // Inicio's strip, then Por revisar (Índigo §2.1).
-  await page.getByTestId('arrived-strip').filter({ hasText: '2 movimientos llegaron solos' }).click();
+  await page.getByTestId('arrived-strip').filter({ hasText: 'Tienes 2 movimientos por confirmar' }).click();
   await expect(page.getByRole('heading', { name: 'Por revisar' })).toBeVisible();
   const card = page.getByRole('region', { name: 'Por revisar' });
   await expect(card).toContainText('Falta el monto');

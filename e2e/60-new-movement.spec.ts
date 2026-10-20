@@ -54,7 +54,7 @@ test('Ahorro: set aside adds to what you had, and you cannot take out more than 
   const preview = sheet.getByTestId('savings-preview');
   await expect(preview).toContainText('$ 40.000.000');
   await expect(preview).toContainText('$ 43.000.000');
-  await sheet.getByRole('button', { name: 'Ahorrar $ 3.000.000' }).click();
+  await sheet.getByRole('button', { name: 'Ingresar $ 3.000.000' }).click();
   await expect(sheet).toBeHidden();
 
   // Taking out more than 43 M is not allowed.
