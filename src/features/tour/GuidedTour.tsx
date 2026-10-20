@@ -1,0 +1,166 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useT } from '@/i18n/language';
+import { fill } from '@/lib/dateLabels';
+import { shortDay } from '@/lib/formatShortDate';
+import { todayISO } from '@/lib/todayISO';
+import { calculatePeriod } from '@/domain/period/period';
+import { haptic } from '@/lib/haptic';
+import { markTourDone } from './tourFlag';
+import type { TextKey } from '@/i18n/texts';
+
+/**
+ * Welcome tour over Inicio (TUTORIAL.md §2–4): four steps that light up
+ * the real elements (data-tour="…"), then the "Todo listo" sheet.
+ *
+ * Not a [role=dialog]: index.css hides the + while one is open, and step
+ * 2 is precisely about the +. The dim doesn't catch taps either, so the
+ * app stays usable underneath ("no bloquea la navegación").
+ */
+const STEPS: { target: string; radius: number; title: TextKey; body: TextKey }[] = [
+  { target: 'saldo', radius: 24, title: 'tour.s1.title', body: 'tour.s1.bodyTwice' },
+  { target: 'nuevo', radius: 99, title: 'tour.s2.title', body: 'tour.s2.body' },
+  { target: 'por-confirmar', radius: 20, title: 'tour.s3.title', body: 'tour.s3.body' },
+  { target: 'barra', radius: 99, title: 'tour.s4.title', body: 'tour.s4.body' },
+];
+const PAD = 6;
+const DIM = 'color-mix(in srgb, black 78%, transparent)';
+
+type Box = { top: number; left: number; width: number; height: number };
+
+export function GuidedTour({ payDays, onClose }: {
+  payDays: number[];
+  /** `addFirst`: "Registrar mi primer movimiento" was tapped. */
+  onClose: (addFirst: boolean) => void;
+}) {
+  const t = useT();
+  const [step, setStep] = useState(0);
+  const [box, setBox] = useState<Box | null>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const final = step >= STEPS.length;
+
+  const close = useCallback((addFirst: boolean) => {
+    markTourDone();
+    onClose(addFirst);
+  }, [onClose]);
+
+  // The real position of the element, plus 6 px, never past the screen's sides.
+  useLayoutEffect(() => {
+    if (final) return;
+    const el = document.querySelector<HTMLElement>(`[data-tour="${STEPS[step]!.target}"]`);
+    if (!el) { setBox(null); return; }
+    if (getComputedStyle(el).position !== 'fixed') el.scrollIntoView({ block: 'nearest' });
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      const left = Math.max(4, r.left - PAD);
+      const right = Math.min(window.innerWidth - 4, r.right + PAD);
+      setBox({ top: r.top - PAD, left, width: right - left, height: r.height + PAD * 2 });
+    };
+    measure();
+    const frame = requestAnimationFrame(measure);
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', measure, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', measure);
+    };
+  }, [step, final]);
+
+  useEffect(() => { nextRef.current?.focus({ preventScroll: true }); }, [step]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [close]);
+
+  const next = () => { haptic('light'); setStep((s) => s + 1); };
+
+  if (final) {
+    return (
+      <div role="region" aria-label={t('tour.label')} style={{ position: 'fixed', inset: 0, zIndex: 70, background: DIM, display: 'flex', alignItems: 'flex-end', padding: 10, animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)' }}>
+        <div
+          style={{
+            width: '100%', maxWidth: 560, margin: '0 auto',
+            background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 28,
+            padding: '10px 20px calc(var(--safe-bottom) + 20px)', color: 'var(--text)',
+            animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
+          }}
+        >
+          <div aria-hidden style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--handle)', margin: '0 auto 18px' }} />
+          <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>{t('tour.doneTitle')}</h2>
+          <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.45, color: 'var(--text-muted)' }}>{t('tour.doneBody')}</p>
+          <button ref={nextRef} type="button" onClick={() => close(true)} style={{ ...primary, width: '100%', height: 52, marginTop: 20, fontSize: 16 }}>
+            {t('tour.firstMovement')}
+          </button>
+          <button type="button" onClick={() => close(false)} style={{ ...quiet, width: '100%', height: 42, marginTop: 6 }}>
+            {t('tour.goHome')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const s = STEPS[step]!;
+  const body = step === 0 ? stepOneBody(t, payDays) : t(s.body);
+  // Under the highlight when it sits in the top half, above it otherwise.
+  const below = !box || box.top + box.height / 2 < window.innerHeight / 2;
+  const cardPlace: CSSProperties = below
+    ? { top: (box ? box.top + box.height : 80) + 12 }
+    : { bottom: window.innerHeight - (box?.top ?? 0) + 12 };
+
+  return (
+    <div role="region" aria-label={t('tour.label')} style={{ position: 'fixed', inset: 0, zIndex: 70, pointerEvents: 'none' }}>
+      <div
+        data-testid="tour-highlight"
+        aria-hidden
+        style={{
+          position: 'absolute', boxSizing: 'border-box', pointerEvents: 'none',
+          ...(box ?? { top: 0, left: 0, width: 0, height: 0 }),
+          borderRadius: box ? Math.min(s.radius, box.height / 2) : 0,
+          border: box ? '2px solid var(--q10)' : 'none',
+          boxShadow: `0 0 0 200vmax ${DIM}`,
+          transition: 'all 350ms ease',
+        }}
+      />
+      <div
+        aria-live="polite"
+        style={{
+          position: 'absolute', left: 16, right: 16, maxWidth: 420, marginInline: 'auto', ...cardPlace,
+          background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 24,
+          padding: '18px 18px 14px', color: 'var(--text)', pointerEvents: 'auto',
+          transition: 'top 350ms ease, bottom 350ms ease',
+        }}
+      >
+        <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--q10-text)' }}>{fill(t('tour.counter'), { n: step + 1 })}</div>
+        <h2 style={{ margin: '4px 0 0', fontSize: 19, fontWeight: 700, letterSpacing: '-0.02em' }}>{t(s.title)}</h2>
+        <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.45, color: 'var(--text-muted)' }}>{body}</p>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 }}>
+          <button type="button" onClick={() => close(false)} style={{ ...quiet, padding: '8px 0' }}>{t('tour.skip')}</button>
+          <div aria-hidden style={{ display: 'flex', gap: 6 }}>
+            {STEPS.map((_, i) => (
+              <span key={i} style={{ width: i === step ? 18 : 6, height: 6, borderRadius: 3, background: i === step ? 'var(--q10)' : 'var(--line-strong)', transition: 'all 300ms' }} />
+            ))}
+          </div>
+          <button ref={nextRef} type="button" onClick={next} style={{ ...primary, height: 42, padding: '0 22px', fontSize: 14 }}>
+            {t('tour.next')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Step 1 follows "Cómo te pagan": the active fortnight or the active month. */
+function stepOneBody(t: (k: TextKey) => string, payDays: number[]): string {
+  const { start, end } = calculatePeriod(todayISO(), payDays);
+  return payDays.length > 1
+    ? fill(t('tour.s1.bodyTwice'), { a: Number(start.slice(8)), b: Number(end.slice(8)) })
+    : fill(t('tour.s1.bodyOnce'), { a: shortDay(start), b: shortDay(end) });
+}
+
+const primary: CSSProperties = {
+  borderRadius: 26, border: 'none', cursor: 'pointer', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700,
+};
+const quiet: CSSProperties = {
+  border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontWeight: 600, fontSize: 14,
+};

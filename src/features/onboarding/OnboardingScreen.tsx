@@ -9,6 +9,7 @@ import { requestSync } from '@/data/sync/useCloudSync';
 import type { Settings } from '@/domain/types';
 import { categoryColor } from '@/domain/seed/categoryColor';
 import { useLanguage } from '@/i18n/language';
+import { requestTour } from '@/features/tour/tourFlag';
 
 const STEPS = ['nombre', 'moneda', 'quincenas', 'categorias'] as const;
 type Step = typeof STEPS[number];
@@ -44,6 +45,8 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
 
   async function finish() {
     setGuardando(true);
+    // Before saving: saving swaps this screen for Inicio, which reads it.
+    requestTour();
     try {
       await localRepository.saveSettings({
         ...settings,
