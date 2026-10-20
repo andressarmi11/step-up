@@ -16,7 +16,7 @@ import { createInstallmentPlan } from '@/data/local/installmentPlans';
 import { materializeRecurringRules } from '@/data/local/materialize';
 import { isSupabaseConfigured } from '@/data/supabase/client';
 import { addExpense, editExpense } from '@/data/supabase/shared';
-import { dueTxId, shareTxId } from '@/domain/shared/effect';
+import { shareTxId } from '@/domain/shared/effect';
 import { cleanTyped, parseTyped, scaleOf, toUnits } from '@/domain/shared/money';
 import type { SharedExpense, SharedGroup, SharedKind } from '@/domain/shared/types';
 import { sharedCategory } from '@/features/shared/Forms';
@@ -248,7 +248,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     if (!id) return;
     // The bell off: no reminder for my part (the account already wrote it, run() waited for it).
     if (reminder === 'none') {
-      await db.transactions.where('id').anyOf([shareTxId(id, g.meId), dueTxId(id, g.meId)]).modify({ reminder: 'none', updatedAt: nowISO() });
+      await db.transactions.where('id').equals(shareTxId(id, g.meId)).modify({ reminder: 'none', updatedAt: nowISO() });
     }
     showToast(t(editing ? 'shared.expenseUpdated' : 'shared.movementSaved'));
     if (shared) shared.onSaved();

@@ -2,6 +2,7 @@ import { useLanguage } from '@/i18n/language';
 import { useEffect, useMemo, useState } from 'react';
 import { useDialogo } from '@/components/ui/useDialogo';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { isSharedMonth } from '@/domain/shared/effect';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -305,7 +306,14 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     }
   }
 
+  // A shared account's month row opens the account; everything else, its form.
+  function openTx(tx: Transaction) {
+    if (isSharedMonth(tx) && tx.sharedGroupId) navigate(`/compartidas/${tx.sharedGroupId}`);
+    else { setEditing(tx); setFormOpen(true); }
+  }
+
   async function togglePaid(tx: Transaction) {
+    if (isSharedMonth(tx)) return openTx(tx);
     await localRepository.saveTransaction({
       ...tx,
       status: tx.status === 'paid' ? 'pending' : 'paid',
@@ -664,7 +672,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                       paymentMethod={tx.paymentMethodId ? methodById.get(tx.paymentMethodId) : undefined}
                       onTogglePaid={() => togglePaid(tx)}
                       hasReminder={reminderIds.has(tx.id)}
-                      onOpen={() => { setEditing(tx); setFormOpen(true); }}
+                      onOpen={() => openTx(tx)}
                       selected={selection?.has(tx.id)}
                       onSeleccionar={inSelection ? () => toggleSelection(tx.id) : undefined}
                     />
@@ -855,7 +863,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                   paymentMethod={tx.paymentMethodId ? methodById.get(tx.paymentMethodId) : undefined}
                   onTogglePaid={() => togglePaid(tx)}
                       hasReminder={reminderIds.has(tx.id)}
-                  onOpen={() => { setEditing(tx); setFormOpen(true); }}
+                  onOpen={() => openTx(tx)}
                   selected={selection?.has(tx.id)}
                   onSeleccionar={inSelection ? () => toggleSelection(tx.id) : undefined}
                 />

@@ -8,6 +8,23 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-10-20
+
+### Changed
+
+- Shared accounts in Movimientos: only what you paid (or received) shows, for
+  its full amount and in its category, and each account gets one row per month
+  with what is left to settle ("Viaje te debe" or "Le debes a Viaje"). Tapping
+  that row opens the account. Each payment is its own row and lowers the month;
+  payments settle the oldest months first. No more per-expense "tu parte",
+  "prestado" or "X te debe: <gasto>" rows. Análisis counts what you paid in full.
+- The month rows add up to what Saldos says: upcoming copies of a repeating
+  movement show your own row but count toward debts only once they are real.
+- A shared charge in another currency follows the day's rate until its date and
+  then stays at that day's rate (card charges in dollars).
+- "Todo en una moneda" shows the rate the readable way round ("1 USD = 3.183
+  COP" instead of "1 COP = 0 USD").
+
 ## [1.4.1] — 2026-10-19
 
 ### Fixed
