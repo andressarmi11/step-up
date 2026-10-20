@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-10-20
+
+### Added
+
+- Shared accounts: each person can save up to five accounts in their payment
+  details, national (bank, wallet, Bre-B key) or international (bank account
+  with IBAN and SWIFT, PayPal, Wise), each with its own Copiar. Members and
+  Saldar show them all. Migration 0036 (`settings.pay_accounts`,
+  `shared_pay_accounts`); older versions keep seeing the first national one.
+
 ## [1.5.0] — 2026-10-20
 
 ### Changed

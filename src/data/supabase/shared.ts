@@ -6,7 +6,7 @@ import type {
   MemberStatus, SettleMethod, SharedExpense, SharedFrequency, SharedGroup, SharedGroupType, SharedInvite, SharedKind, SharedMember,
   SharedRecurring, SharedSettlement, SharedSnapshot, SplitMode,
 } from '@/domain/shared/types';
-import { cleanPayInfo, SHARED_FREQUENCIES, SHARED_KINDS, type PayAccountType, type PayInfo } from '@/domain/shared/types';
+import { cleanPayAccounts, cleanPayInfo, SHARED_FREQUENCIES, SHARED_KINDS, type PayAccountType, type PayInfo } from '@/domain/shared/types';
 import { getSupabase } from './client';
 
 /** Why a write was refused, as the screens explain it (texts `shared.err.*`). */
@@ -71,14 +71,29 @@ function member(j: Json): SharedMember {
     displayName: str(j.display_name),
     role: j.role === 'admin' ? 'admin' : 'member',
     status: (['pending', 'active', 'left'].includes(str(j.status)) ? j.status : 'pending') as MemberStatus,
-    payInfo: payInfo(j.pay_info),
+    payAccounts: payInfo(j.pay_info),
   };
 }
 
-function payInfo(v: unknown): PayInfo | null {
-  if (!v || typeof v !== 'object') return null;
+/** shared_snapshot carries only the first national one (0028); shared_pay_accounts (0036) brings them all. */
+function payInfo(v: unknown): PayInfo[] {
+  if (!v || typeof v !== 'object') return [];
   const j = v as Json;
-  return cleanPayInfo({ bank: str(j.bank), accountType: str(j.account_type) as PayAccountType, number: str(j.number) });
+  const p = cleanPayInfo({ bank: str(j.bank), accountType: str(j.account_type) as PayAccountType, number: str(j.number) });
+  return p ? [p] : [];
+}
+
+/** Every member's full list (member id → accounts), over what the snapshot had. */
+export function withPayAccounts(snap: SharedSnapshot, json: unknown): SharedSnapshot {
+  if (!json || typeof json !== 'object') return snap;
+  const byMember = json as Json;
+  for (const g of snap.groups) {
+    for (const m of g.members) {
+      const list = m.status === 'active' ? cleanPayAccounts(byMember[m.id]) : [];
+      if (list.length) m.payAccounts = list;
+    }
+  }
+  return snap;
 }
 
 function expense(j: Json): SharedExpense {
@@ -148,7 +163,12 @@ export function snapshotFromJson(json: unknown): SharedSnapshot {
 }
 
 export async function fetchSharedSnapshot(): Promise<SharedSnapshot> {
-  return snapshotFromJson(await rpc<unknown>('shared_snapshot'));
+  // Before migration 0036 there's no shared_pay_accounts: the snapshot's one account is enough.
+  const [snap, accounts] = await Promise.all([
+    rpc<unknown>('shared_snapshot'),
+    rpc<unknown>('shared_pay_accounts').catch(() => null),
+  ]);
+  return withPayAccounts(snapshotFromJson(snap), accounts);
 }
 
 export interface InvitePreview { id: string; name: string; type: SharedGroupType; memberCount: number; alreadyMember: boolean }

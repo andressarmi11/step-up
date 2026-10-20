@@ -8,7 +8,7 @@ import type {
   Budget, Category, ForeignAmount, PaymentMethod, RecurringRule, Reminder, ReminderRule, Settings, Transaction,
 } from '@/domain/types';
 import { clampIntensity } from '@/domain/seed/categoryColor';
-import { cleanPayInfo, type PayAccountType } from '@/domain/shared/types';
+import { cleanPayAccounts, cleanPayInfo, type PayAccountType } from '@/domain/shared/types';
 
 /**
  * Foreign-currency columns (migration 0013). All three or none: a row with
@@ -56,6 +56,8 @@ export interface SettingsRow {
   reminder?: unknown;
   /** Migration 0028: where they receive payments in shared accounts. */
   pay_bank?: string | null; pay_account_type?: string | null; pay_account?: string | null;
+  /** Migration 0036: every account, national and international. */
+  pay_accounts?: unknown;
   /** Migration 0031: what they had saved before Ahorro (Mis ahorros). */
   savings_opening?: number | string | null;
   /** Migration 0034: the day it was entered. */
@@ -84,6 +86,7 @@ export function settingsFromRow(row: SettingsRow): Settings {
     ...(row.pay_account !== undefined
       ? { payInfo: cleanPayInfo({ bank: row.pay_bank ?? '', accountType: row.pay_account_type as PayAccountType, number: row.pay_account ?? '' }) }
       : {}),
+    ...(row.pay_accounts != null ? { payAccounts: cleanPayAccounts(row.pay_accounts) } : {}),
     ...(row.savings_opening != null ? { savingsOpening: Number(row.savings_opening) } : {}),
     ...(row.savings_opening_since ? { savingsOpeningSince: row.savings_opening_since.slice(0, 10) } : {}),
     ...(row.ignored_merchants?.length ? { ignoredMerchants: [...row.ignored_merchants] } : {}),
@@ -108,6 +111,8 @@ export function settingsToRow(userId: string, s: Settings): SettingsRow {
     ...(s.payInfo !== undefined ? {
       pay_bank: s.payInfo?.bank ?? null, pay_account_type: s.payInfo?.accountType ?? null, pay_account: s.payInfo?.number ?? null,
     } : {}),
+    // Only once set, for the same reason as payInfo (migration 0036).
+    ...(s.payAccounts !== undefined ? { pay_accounts: s.payAccounts } : {}),
     // Only once set, for the same reason as payInfo (migration 0031).
     ...(s.savingsOpening !== undefined ? { savings_opening: s.savingsOpening } : {}),
     ...(s.savingsOpeningSince !== undefined ? { savings_opening_since: s.savingsOpeningSince } : {}),

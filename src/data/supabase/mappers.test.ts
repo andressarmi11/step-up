@@ -296,8 +296,22 @@ describe('payment details (migration 0028)', () => {
     expect(settingsFromRow(settingsToRow(USER, cleared))).toEqual(cleared);
   });
 
+  it('round-trips the full list of accounts (0036)', () => {
+    const saved: Settings = {
+      ...base,
+      payInfo: { bank: 'Nequi', accountType: 'wallet', number: '3001234567' },
+      payAccounts: [
+        { bank: 'Nequi', accountType: 'wallet', number: '3001234567' },
+        { bank: 'Wise', accountType: 'wise', number: 'yo@correo.co' },
+      ],
+    };
+    expect(settingsToRow(USER, saved).pay_accounts).toEqual(saved.payAccounts);
+    expect(settingsFromRow(settingsToRow(USER, saved))).toEqual(saved);
+  });
+
   it('never touched: the columns are not sent, so a server without 0028 still takes the row', () => {
     expect(settingsToRow(USER, base)).not.toHaveProperty('pay_account');
+    expect(settingsToRow(USER, base)).not.toHaveProperty('pay_accounts');
     expect(settingsFromRow(settingsToRow(USER, base))).toEqual(base);
   });
 });

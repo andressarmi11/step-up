@@ -30,7 +30,7 @@ import {
 } from './ui';
 import { copyInviteLink } from './GroupParts';
 import { displayLink, inviteLink, useSharedAction } from './useShared';
-import { MyPayInfo, PayInfoLine } from './PayInfo';
+import { MyPayInfo, PayAccounts } from './PayInfo';
 
 type Layout = 'phone' | 'desktop';
 
@@ -310,7 +310,7 @@ export function SettleForm({ layout, group, memberId, currency = group.currency,
   const [amount, setAmount] = useState(full);
   const [method, setMethod] = useState<SettleMethod>('transfer');
   const other = memberName(group, memberId);
-  const payeeInfo = group.members.find((m) => m.id === memberId)?.payInfo ?? null;
+  const payee = group.members.find((m) => m.id === memberId)?.payAccounts ?? [];
   const from = pay ? group.meId : memberId;
   const to = pay ? memberId : group.meId;
   const money = (n: number) => sharedMoney(n, currency);
@@ -376,7 +376,7 @@ export function SettleForm({ layout, group, memberId, currency = group.currency,
       <SectionLabel>{pay ? fill(t('shared.pay.sendTo'), { name: other }) : t('shared.pay.yours')}</SectionLabel>
       <div style={{ padding: '11px 13px', borderRadius: 12, background: fieldBg(layout) }}>
         {pay
-          ? (payeeInfo ? <PayInfoLine info={payeeInfo} /> : (
+          ? (payee.length ? <PayAccounts accounts={payee} /> : (
             <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{fill(t('shared.pay.missing'), { name: other })}</div>
           ))
           : <MyPayInfo background={layout === 'desktop' ? 'var(--surface)' : 'var(--paper)'} />}
