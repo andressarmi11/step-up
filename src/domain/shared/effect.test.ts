@@ -173,6 +173,18 @@ describe('what a shared account writes into my transactions', () => {
     expect(reconcileShared([usd], [first], ctx({ rate: () => 4100 })).put).toEqual([]);
   });
 
+  it('a charge in dollars dated later follows the rate until its day, then stays at that day\'s rate', () => {
+    const later = group({ currency: 'USD', expenses: [expense('gh', 'me', 3_000, { me: 1_000, sofia: 2_000 }, '2026-11-10', { currency: 'USD' })], settlements: [] });
+    const row = (txs: Transaction[]) => txs.find((t) => t.id === shareTxId('gh', 'me'))!;
+    const first = row(reconcileShared([later], [], ctx({ rate: () => 4000, now: '2026-10-20T10:00:00Z' })).put);
+    expect(first.amount).toBe(120_000);
+    const before = row(reconcileShared([later], [first], ctx({ rate: () => 4100, now: '2026-11-01T10:00:00Z' })).put);
+    expect(before.amount).toBe(123_000);
+    const onTheDay = row(reconcileShared([later], [before], ctx({ rate: () => 4200, now: '2026-11-10T10:00:00Z' })).put);
+    expect(onTheDay).toMatchObject({ amount: 126_000, fxRate: 4200 });
+    expect(reconcileShared([later], [onTheDay], ctx({ rate: () => 4300, now: '2026-11-12T10:00:00Z' })).put.find((t) => t.id === first.id)).toBeUndefined();
+  });
+
   it('keeps the cents of an amount in another currency', () => {
     const usd = group({ currency: 'USD', expenses: [expense('x', 'sofia', 2_000, { me: 667, sofia: 667, mateo: 666 }, '2026-09-01', { currency: 'USD' })], settlements: [] });
     const mine = reconcileShared([usd], [], ctx({ rate: () => 4000 })).put[0]!;
@@ -285,21 +297,24 @@ describe('a repeating shared movement', () => {
     expect(ruleDate('2024-02-29', 'yearly', 1)).toBe('2025-02-28');
   });
 
-  it('shows up pending in the coming months, before the server writes it, with its month row', () => {
+  it('shows up pending in the coming months, before the server writes it; what they owe counts once it is real', () => {
     const m = byId(reconcileShared([g], [], ctx({ today })).put);
     for (const date of ['2026-11-17', '2026-12-17', '2027-01-17']) {
       const id = upcomingExpenseId('r1', date);
       expect(m.get(shareTxId(id, 'me'))).toMatchObject({ date, status: 'pending', amount: 600 });
-      expect(m.get(monthTxId('g2', date.slice(0, 7), 'COP'))).toMatchObject({ type: 'income', status: 'pending', amount: 400 });
+      expect(m.has(monthTxId('g2', date.slice(0, 7), 'COP'))).toBe(false);
     }
+    // The month rows add up to what Saldos says: only the real one.
+    expect(m.get(monthTxId('g2', '2026-10', 'COP'))).toMatchObject({ type: 'income', amount: 400 });
     expect(m.has(shareTxId(upcomingExpenseId('r1', '2027-02-17'), 'me'))).toBe(false);
   });
 
-  it('when someone else pays, I owe the account my part each month', () => {
+  it('when someone else pays, I owe the account my part once each one is real', () => {
     const theirs = group({ expenses: [{ ...first, paidBy: 'sofia' }], recurring: [rule], settlements: [] });
     const m = byId(reconcileShared([theirs], [], ctx({ today })).put);
     expect(m.has(shareTxId(upcomingExpenseId('r1', '2026-11-17'), 'me'))).toBe(false);
-    expect(m.get(monthTxId('g2', '2026-11', 'COP'))).toMatchObject({ type: 'expense', status: 'pending', amount: 200 });
+    expect(m.has(monthTxId('g2', '2026-11', 'COP'))).toBe(false);
+    expect(m.get(monthTxId('g2', '2026-10', 'COP'))).toMatchObject({ type: 'expense', status: 'pending', amount: 200 });
   });
 
   it('on its day the real one takes the place of the copy, keeping what I set on it', () => {

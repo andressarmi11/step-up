@@ -528,7 +528,13 @@ function OneCurrencySwitch({ group, desk }: { group: SharedGroup; desk: boolean 
   };
   const rates = on
     ? choices.filter((c) => c !== one && group.settleRates?.[c])
-      .map((c) => `1 ${c} = ${sharedMoney(Math.round(group.settleRates![c]! * scaleOf(one)), one)} ${one}`)
+      // The way round that reads well: "1 USD = 3.183 COP", never "1 COP = 0 USD".
+      .map((c) => {
+        const r = group.settleRates![c]!;
+        return r >= 1
+          ? `1 ${c} = ${sharedMoney(Math.round(r * scaleOf(one)), one)} ${one}`
+          : `1 ${one} = ${sharedMoney(Math.round(scaleOf(c) / r), c)} ${c}`;
+      })
     : [];
   return (
     <div data-testid="shared-one-currency" style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--line)' }}>

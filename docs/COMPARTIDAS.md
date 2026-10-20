@@ -77,8 +77,13 @@ saldar; tocarla abre la cuenta. Plan: `/mnt/project-files/compartidas-mes/plan.m
 - Con "Todo en una moneda" la fila del mes va en la moneda única. "Simplificar
   deudas" no cambia tus filas: solo cambia a quién le pagas dentro de la cuenta.
 - **Editar o eliminar un gasto** recalcula o borra la fila completa y la del mes.
+- Las copias que vienen de un movimiento que se repite muestran tu fila completa
+  pendiente, pero lo que te deben o debes solo cuenta cuando la cuenta ya lo
+  tiene: así las filas del mes suman lo mismo que Saldos.
 - **Moneda** (desde 1.27.0, migración 0029): cada fila se convierte a tu moneda
-  principal con la tasa del día, que queda fija ("equivale a 10 USD").
+  principal. Hasta su fecha sigue la tasa del día (la tarjeta cobra en dólares
+  ese día); desde su fecha queda fija con la tasa de ese día ("equivale a 10 USD").
+- "Todo en una moneda" muestra la tasa en el sentido que se lee: "1 USD = 3.183 COP".
 
 ## Tipos y el fondo de la cuenta (1.0.0, migración 0035)
 

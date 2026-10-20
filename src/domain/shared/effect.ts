@@ -161,6 +161,9 @@ export function drafts(
     byMonth.set(key, m);
   };
 
+  // Upcoming copies only show my own row: what they owe count once the
+  // account has them, so the month rows always add up to Saldos.
+  const real = (e: SharedExpense, v: number) => { if (!coming.includes(e)) add(e, v); };
   for (const e of [...group.expenses, ...coming]) {
     // What the account's own fund paid or received touches nobody's finances.
     if (e.paidBy === null) continue;
@@ -168,7 +171,7 @@ export function drafts(
     const mine = e.splits.find((s) => s.memberId === me)?.amount ?? 0;
     if (e.paidBy !== me) {
       // Theirs: I owe them my part of what they paid, they owe me mine of what they received.
-      if (mine > 0) add(e, -sign * mine);
+      if (mine > 0) real(e, -sign * mine);
       continue;
     }
     // Mine: the whole of it, as it left (or reached) my money.
@@ -179,7 +182,7 @@ export function drafts(
       categoryKey: e.categoryKey, categoryName: e.categoryName, original: e.amount, currency: e.currency,
     });
     const theirs = e.amount - mine;
-    if (theirs > 0) add(e, sign * theirs);
+    if (theirs > 0) real(e, sign * theirs);
   }
 
   // A real one that was an upcoming copy until its day: same row ids, but
@@ -257,7 +260,7 @@ export function settle(values: number[], got: number, gave: number): number[] {
   return v;
 }
 
-/** The amount in the main currency. A rate already saved on the row is kept: amounts never move afterwards. */
+/** The amount in the main currency, at the rate of its day: saved on the row once that day has come. */
 function money(d: Draft, existing: Transaction | undefined, ctx: EffectContext):
   Pick<Transaction, 'amount' | 'currency' | 'originalAmount' | 'fxRate'> | null {
   // The account counts in cents for dollars and the like (shared/money.ts);
@@ -266,7 +269,10 @@ function money(d: Draft, existing: Transaction | undefined, ctx: EffectContext):
   if (d.currency === ctx.mainCurrency) {
     return { amount: Math.round(units), currency: undefined, originalAmount: undefined, fxRate: undefined };
   }
-  if (existing && existing.currency === d.currency && existing.originalAmount === units && existing.fxRate) {
+  // Until its day comes the rate follows the market (a card charges in dollars
+  // on the day); from then on it stays fixed.
+  const fixed = !existing?.updatedAt || existing.updatedAt.slice(0, 10) >= d.date;
+  if (existing && fixed && existing.currency === d.currency && existing.originalAmount === units && existing.fxRate) {
     return { amount: existing.amount, currency: existing.currency, originalAmount: existing.originalAmount, fxRate: existing.fxRate };
   }
   const rate = ctx.rate(d.currency);
