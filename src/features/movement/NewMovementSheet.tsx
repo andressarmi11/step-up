@@ -180,15 +180,17 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const dayOk = Number.isInteger(day) && day >= 1 && day <= 31;
   // The savings check is only about my own: a shared one takes out the account's.
   const tooMuch = !group && saving && takeOut && amount !== null && amount > saved;
-  const conceptOk = saving || concept.trim().length > 0;
-  const defaultName = t(takeOut ? 'move.conceptOut' : 'move.conceptIn');
+  // The concept is optional: an empty one takes the category's name, else Gasto/Ingreso.
+  const defaultName = saving
+    ? t(takeOut ? 'move.conceptOut' : 'move.conceptIn')
+    : categories.find((c) => c.id === pickedCategory)?.name || t(income ? 'set.kindIncome' : 'set.kindExpense');
 
   // Shared: in the currency's smallest unit (cents for dollars, shared/money.ts).
   const sharedAmount = group ? parseTyped(amountText, cur) : 0;
-  const split = useSplit({ group, editing, amount: sharedAmount, currency: cur, concept: concept.trim() || (saving ? defaultName : '') });
+  const split = useSplit({ group, editing, amount: sharedAmount, currency: cur, concept: concept.trim() || defaultName });
   const canSave = group
-    ? sharedAmount > 0 && conceptOk && split.valid && (!repeat || dayOk) && !busy
-    : amount !== null && amount > 0 && conceptOk && (!repeat || dayOk) && !tooMuch;
+    ? sharedAmount > 0 && split.valid && (!repeat || dayOk) && !busy
+    : amount !== null && amount > 0 && (!repeat || dayOk) && !tooMuch;
 
   const title = editing ? t('shared.editTitle') : saving
     ? t(repeat ? 'move.titleSavingRec' : 'move.titleSaving')
@@ -270,7 +272,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
       return;
     }
     const foreign = cur !== mainCurrency ? { currency: cur, originalAmount: original, fxRate } : {};
-    const name = concept.trim() || t(takeOut ? 'move.conceptOut' : 'move.conceptIn');
+    const name = concept.trim() || defaultName;
     const categoryOf = saving ? SAVINGS_CATEGORY_ID : categoryId;
 
     if (repeat) {
@@ -489,7 +491,6 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               enterKeyHint="done"
               style={{ width: '100%', margin: '4px 0 0', padding: '6px 0', border: 'none', outline: 'none', background: 'none', color: 'var(--text)', fontSize: 16, textAlign: 'center' }}
             />
-            {touched && amount !== null && amount > 0 && !conceptOk && <p style={errorText}>{t('transactions.writeWhatItIs')}</p>}
           </div>
 
           {/* Gasto | Ingreso | Ahorro */}
