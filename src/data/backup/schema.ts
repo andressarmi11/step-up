@@ -51,6 +51,13 @@ const SettingsBase = z.object({
     accountType: z.enum(['savings', 'checking', 'wallet', 'key']),
     number: z.string().min(1).max(60),
   }).nullable().optional(),
+  // Migration 0036: every account, national and international.
+  payAccounts: z.array(z.object({
+    bank: z.string().min(1).max(40),
+    accountType: z.enum(['savings', 'checking', 'wallet', 'key', 'intl', 'paypal', 'wise']),
+    number: z.string().min(1).max(60),
+    swift: z.string().max(11).optional(),
+  })).max(5).optional(),
 });
 
 /**

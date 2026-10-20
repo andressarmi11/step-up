@@ -28,29 +28,63 @@ export const GROUP_TYPES: SharedGroupType[] = ['hogar', 'viaje', 'comida', 'sali
 export const SETTLE_METHODS: SettleMethod[] = ['transfer', 'cash', 'nequi'];
 export const SHARED_FREQUENCIES: SharedFrequency[] = ['weekly', 'biweekly', 'monthly', 'yearly'];
 
-/** Where someone receives a payment: account (savings/checking), a digital wallet, or a Bre-B key. */
-export type PayAccountType = 'savings' | 'checking' | 'wallet' | 'key';
-export const PAY_ACCOUNT_TYPES: PayAccountType[] = ['savings', 'checking', 'wallet', 'key'];
+/**
+ * Where someone receives a payment. In Colombia: an account (savings/checking),
+ * a digital wallet or a Bre-B key. Abroad: a bank account (IBAN/number + SWIFT),
+ * PayPal or Wise.
+ */
+export type PayAccountType = 'savings' | 'checking' | 'wallet' | 'key' | 'intl' | 'paypal' | 'wise';
+export type PayScope = 'national' | 'international';
+export const NATIONAL_PAY_TYPES: PayAccountType[] = ['savings', 'checking', 'wallet', 'key'];
+export const INTERNATIONAL_PAY_TYPES: PayAccountType[] = ['intl', 'paypal', 'wise'];
+export const PAY_ACCOUNT_TYPES: PayAccountType[] = [...NATIONAL_PAY_TYPES, ...INTERNATIONAL_PAY_TYPES];
+/** How many accounts each person can list (Settings.payAccounts, migration 0036). */
+export const MAX_PAY_ACCOUNTS = 5;
+
+export const payScope = (type: PayAccountType): PayScope => (INTERNATIONAL_PAY_TYPES.includes(type) ? 'international' : 'national');
 
 /**
- * The details a member saves once (Settings.payInfo, migration 0028) so the
+ * One of the accounts a member saves (Settings.payAccounts, migration 0036;
+ * the first national one is also Settings.payInfo, migration 0028) so the
  * others in their shared accounts know where to send a payment. Only
- * members of a shared account they belong to see them (shared_snapshot).
+ * members of a shared account they belong to see them.
  */
 export interface PayInfo {
+  /** The bank or wallet; PayPal/Wise for those. */
   bank: string;
   accountType: PayAccountType;
-  /** The account number, or the key when accountType is 'key'. */
+  /** The account number (or IBAN), the key when 'key', the e-mail for PayPal/Wise. */
   number: string;
+  /** Only on international bank accounts. */
+  swift?: string;
 }
+
+const PROVIDER: Partial<Record<PayAccountType, string>> = { paypal: 'PayPal', wise: 'Wise' };
 
 /** Trimmed and bounded, or null when there's nothing usable (both bank and number are needed). */
 export function cleanPayInfo(p: Partial<PayInfo> | null | undefined): PayInfo | null {
-  const bank = (p?.bank ?? '').trim().slice(0, 40);
-  const number = (p?.number ?? '').trim().replace(/\s+/g, ' ').slice(0, 60);
   const accountType = PAY_ACCOUNT_TYPES.includes(p?.accountType as PayAccountType) ? p!.accountType! : 'savings';
-  return bank && number ? { bank, accountType, number } : null;
+  const bank = (PROVIDER[accountType] ?? (p?.bank ?? '').trim()).slice(0, 40);
+  const number = (p?.number ?? '').trim().replace(/\s+/g, ' ').slice(0, 60);
+  const swift = accountType === 'intl' ? (p?.swift ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11) : '';
+  if (!bank || !number) return null;
+  return swift ? { bank, accountType, number, swift } : { bank, accountType, number };
 }
+
+/** The usable ones, without repeats, at most MAX_PAY_ACCOUNTS. */
+export function cleanPayAccounts(list: unknown): PayInfo[] {
+  const out: PayInfo[] = [];
+  for (const raw of Array.isArray(list) ? list : []) {
+    const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+    const p = cleanPayInfo({
+      bank: String(r.bank ?? ''), accountType: String(r.accountType ?? r.account_type ?? '') as PayAccountType,
+      number: String(r.number ?? ''), swift: r.swift ? String(r.swift) : undefined,
+    });
+    if (p && !out.some((o) => o.accountType === p.accountType && o.number === p.number)) out.push(p);
+  }
+  return out.slice(0, MAX_PAY_ACCOUNTS);
+}
+
 /** The categories offered for a shared expense (keys of the seeded ones, cat-<key>). */
 export const SHARED_CATEGORY_KEYS = [
   'alimentacion', 'hogar', 'transporte', 'viajes', 'entretenimiento', 'salud', 'servicios', 'compras', 'otros',
@@ -65,8 +99,8 @@ export interface SharedMember {
   displayName: string;
   role: 'admin' | 'member';
   status: MemberStatus;
-  /** Where to pay them, when they saved it and are active (migration 0028). */
-  payInfo: PayInfo | null;
+  /** Where to pay them, when they saved it and are active (migrations 0028, 0036). */
+  payAccounts: PayInfo[];
 }
 
 export interface SharedSplit {

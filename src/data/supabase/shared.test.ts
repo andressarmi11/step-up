@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sharedErrorCode, snapshotFromJson } from './shared';
+import { sharedErrorCode, snapshotFromJson, withPayAccounts } from './shared';
 
 describe('sharedErrorCode', () => {
   it('reads the shared:<code> the RPCs raise', () => {
@@ -37,14 +37,43 @@ describe('snapshotFromJson', () => {
     });
     const g = s.groups[0]!;
     expect(g.meId).toBe('m1');
-    expect(g.members[0]!.payInfo).toEqual({ bank: 'Nequi', accountType: 'wallet', number: '3001234567' });
-    expect(g.members[1]!.payInfo).toBeNull();
+    expect(g.members[0]!.payAccounts).toEqual([{ bank: 'Nequi', accountType: 'wallet', number: '3001234567' }]);
+    expect(g.members[1]!.payAccounts).toEqual([]);
     expect(g.inviteCode).toBe('ABCD2345');
     expect(g.members[1]).toMatchObject({ email: 'b@x.co', status: 'pending', userId: null });
     expect(g.expenses[0]).toMatchObject({ amount: 90000, categoryKey: 'alimentacion', paidBy: 'm1', splitMode: 'pct' });
     expect(g.expenses[0]!.splits[1]).toEqual({ memberId: 'm2', amount: 45000, pct: 50 });
     expect(g.settlements[0]).toMatchObject({ from: 'm2', to: 'm1', method: 'nequi' });
     expect(s.invites[0]).toEqual({ memberId: 'm9', groupId: 'g9', groupName: 'Viaje', groupType: 'viaje', inviterName: 'Leo', memberCount: 3 });
+  });
+  it('takes every active member\'s accounts from shared_pay_accounts (0036)', () => {
+    const s = snapshotFromJson({
+      groups: [{
+        id: 'g1', me_id: 'm1', members: [
+          { id: 'm1', status: 'active', pay_info: { bank: 'Nequi', account_type: 'wallet', number: '300' } },
+          { id: 'm2', status: 'pending' },
+        ],
+      }],
+    });
+    withPayAccounts(s, {
+      m1: [
+        { bank: 'Nequi', accountType: 'wallet', number: '300' },
+        { bank: 'Banco X', accountType: 'intl', number: 'DE00 1234', swift: 'abcd ef12' },
+        { bank: '', accountType: 'wise', number: 'yo@correo.co' },
+        { bank: '', accountType: 'savings', number: '' },
+      ],
+      m2: [{ bank: 'Nequi', accountType: 'wallet', number: '301' }],
+    });
+    expect(s.groups[0]!.members[0]!.payAccounts).toEqual([
+      { bank: 'Nequi', accountType: 'wallet', number: '300' },
+      { bank: 'Banco X', accountType: 'intl', number: 'DE00 1234', swift: 'ABCDEF12' },
+      { bank: 'Wise', accountType: 'wise', number: 'yo@correo.co' },
+    ]);
+    // Not active: nothing, whatever arrives.
+    expect(s.groups[0]!.members[1]!.payAccounts).toEqual([]);
+    // Before 0036 (null): the snapshot's account stays.
+    expect(withPayAccounts(snapshotFromJson({ groups: [{ id: 'g1', members: [{ id: 'm1', status: 'active', pay_info: { bank: 'Nequi', account_type: 'wallet', number: '300' } }] }] }), null)
+      .groups[0]!.members[0]!.payAccounts).toHaveLength(1);
   });
   it('reads the original currency, the category name and the repeating expenses (0024)', () => {
     const s = snapshotFromJson({

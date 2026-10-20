@@ -19,6 +19,8 @@ const EMAIL = 'shared-test@example.test';
 interface Member {
   id: string; user_id: string | null; email: string | null; display_name: string; role: string; status: string;
   pay_info?: { bank: string; account_type: string; number: string } | null;
+  /** Migration 0036: every account, as shared_pay_accounts returns it. */
+  pay_accounts?: { bank: string; accountType: string; number: string; swift?: string }[];
 }
 interface Expense {
   id: string; concept: string; category_key: string; amount: number; currency: string; paid_by: string | null;
@@ -65,6 +67,10 @@ class FakeShared {
     const group = (id: unknown) => this.groups.find((g) => g.id === id)!;
     switch (fn) {
       case 'shared_snapshot': return { status: 200, body: this.snapshot() };
+      case 'shared_pay_accounts': return {
+        status: 200,
+        body: Object.fromEntries(this.groups.flatMap((g) => g.members).filter((m) => m.pay_accounts?.length).map((m) => [m.id, m.pay_accounts])),
+      };
       case 'shared_create_group': {
         const g: Group = {
           id: this.id('g'), name: String(a.p_name), type: String(a.p_type), currency: String(a.p_currency),
@@ -504,6 +510,10 @@ test('phone: an expense from another day, and where to pay each other', async ({
   shared.call('shared_create_group', { p_name: 'Casa', p_type: 'hogar', p_currency: 'COP', p_display_name: 'Andrés' });
   shared.join('ABCD2345', 'Vale');
   shared.groups[0]!.members[1]!.pay_info = { bank: 'Bancolombia', account_type: 'savings', number: '123-456789-01' };
+  shared.groups[0]!.members[1]!.pay_accounts = [
+    { bank: 'Bancolombia', accountType: 'savings', number: '123-456789-01' },
+    { bank: 'Wise', accountType: 'wise', number: 'vale@example.test' },
+  ];
 
   // Vale paid yesterday's groceries: the date chip starts on Hoy.
   await page.goto('compartidas/g-1/gasto');
@@ -530,10 +540,14 @@ test('phone: an expense from another day, and where to pay each other', async ({
   await page.getByRole('tab', { name: 'Saldos' }).click();
   await page.getByTestId('shared-balance-row').getByRole('button', { name: /Saldar/ }).click();
   await expect(page.getByText('Transfiérele a Vale')).toBeVisible();
+  // Both of them: the national one and the international one.
   const vale = page.getByTestId('pay-info');
-  await expect(vale).toContainText('Bancolombia · Ahorros');
-  await expect(vale).toContainText('123-456789-01');
-  await expect(vale.getByRole('button', { name: 'Copiar' })).toBeVisible();
+  await expect(vale).toHaveCount(2);
+  await expect(vale.first()).toContainText('Bancolombia · Ahorros');
+  await expect(vale.first()).toContainText('123-456789-01');
+  await expect(vale.first().getByRole('button', { name: 'Copiar' })).toBeVisible();
+  await expect(vale.nth(1)).toContainText('Internacional · Wise');
+  await expect(vale.nth(1)).toContainText('vale@example.test');
 
   // My own, from Miembros: a Bre-B key.
   await page.goto('compartidas/g-1?tab=miembros');
@@ -544,7 +558,18 @@ test('phone: an expense from another day, and where to pay each other', async ({
   await form.getByLabel('Llave').fill('@andres');
   await form.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Nequi · Llave Bre-B')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Editar datos de pago' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Editar', exact: true })).toBeVisible();
+
+  // And an international one, with its SWIFT.
+  await page.getByRole('button', { name: '+ Agregar otra cuenta' }).click();
+  await expect(form.getByRole('button', { name: 'Internacional' })).toHaveAttribute('aria-pressed', 'true');
+  await form.getByLabel('Banco').fill('Banco Ejemplo');
+  await form.getByLabel('IBAN o número de cuenta').fill('DE00 0000 0000 0000');
+  await form.getByLabel('SWIFT / BIC').fill('exmpde00');
+  await form.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('Internacional · Banco Ejemplo')).toBeVisible();
+  await expect(page.getByText('EXMPDE00')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Editar', exact: true })).toHaveCount(2);
 });
 
 test('phone: edit my own expense, then simplify debts and back', async ({ page, context }) => {

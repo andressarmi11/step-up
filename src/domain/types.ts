@@ -90,6 +90,11 @@ export interface Settings {
    */
   payInfo?: PayInfo | null;
   /**
+   * All of them, national and international (migration 0036); payInfo keeps
+   * the first national one for older versions. Missing = only payInfo.
+   */
+  payAccounts?: PayInfo[];
+  /**
    * What they already had saved before using Ahorro in the app (Índigo §2,
    * migration 0031). Mis ahorros = this + what they set aside − what they
    * took out. Missing = 0.

@@ -22,7 +22,7 @@ import {
 } from './ui';
 import { groupSub, NetParts, netLook } from './SharedList';
 import { inviteLink, useSharedAction, useSharedNav } from './useShared';
-import { MyPayInfo, PayInfoLine } from './PayInfo';
+import { MyPayInfo, PayAccounts } from './PayInfo';
 
 type T = ReturnType<typeof useT>;
 
@@ -609,7 +609,7 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
     const sub = m.status === 'pending' ? t('shared.invitePending') : m.status === 'left' ? t('shared.leftAccount') : m.role === 'admin' ? t('shared.admin') : t('shared.member');
     // Where to pay them: your own with Editar, the others' with Copiar.
     const pay = me ? <MyPayInfo background={desk ? 'var(--paper)' : 'var(--surface)'} />
-      : m.status === 'active' && m.payInfo ? <div style={{ marginTop: 6 }}><PayInfoLine info={m.payInfo} /></div> : null;
+      : m.status === 'active' && m.payAccounts.length ? <div style={{ marginTop: 6 }}><PayAccounts accounts={m.payAccounts} /></div> : null;
     return (
       <div key={m.id} style={{ padding: desk ? '7px 0' : '11px 14px', borderTop: !desk && i ? '1px solid var(--line)' : 'none' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: desk ? 10 : 12 }}>
