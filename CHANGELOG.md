@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-10-20
+
+### Fixed
+- Compartidas: los meses que vienen ya muestran la fila "X te debe" / "Le debes a X" con lo que dejarán los gastos compartidos que se repiten (antes solo salía la copia del gasto, sin la deuda, y el Restante de esos meses quedaba por debajo). Los pagos siguen saldando solo los meses reales.
+
 ## [1.1.0] — 2026-10-20
 
 Version set back to 1.1.0 at Root's request (main was 1.8.0).

@@ -297,24 +297,33 @@ describe('a repeating shared movement', () => {
     expect(ruleDate('2024-02-29', 'yearly', 1)).toBe('2025-02-28');
   });
 
-  it('shows up pending in the coming months, before the server writes it; what they owe counts once it is real', () => {
+  it('shows up pending in the coming months, before the server writes it, with what they will owe', () => {
     const m = byId(reconcileShared([g], [], ctx({ today })).put);
     for (const date of ['2026-11-17', '2026-12-17', '2027-01-17']) {
       const id = upcomingExpenseId('r1', date);
       expect(m.get(shareTxId(id, 'me'))).toMatchObject({ date, status: 'pending', amount: 600 });
-      expect(m.has(monthTxId('g2', date.slice(0, 7), 'COP'))).toBe(false);
+      expect(m.get(monthTxId('g2', date.slice(0, 7), 'COP'))).toMatchObject({ type: 'income', status: 'pending', date, amount: 400 });
     }
-    // The month rows add up to what Saldos says: only the real one.
     expect(m.get(monthTxId('g2', '2026-10', 'COP'))).toMatchObject({ type: 'income', amount: 400 });
     expect(m.has(shareTxId(upcomingExpenseId('r1', '2027-02-17'), 'me'))).toBe(false);
   });
 
-  it('when someone else pays, I owe the account my part once each one is real', () => {
+  it('when someone else pays, the coming months show what I will owe', () => {
     const theirs = group({ expenses: [{ ...first, paidBy: 'sofia' }], recurring: [rule], settlements: [] });
     const m = byId(reconcileShared([theirs], [], ctx({ today })).put);
     expect(m.has(shareTxId(upcomingExpenseId('r1', '2026-11-17'), 'me'))).toBe(false);
-    expect(m.has(monthTxId('g2', '2026-11', 'COP'))).toBe(false);
+    expect(m.get(monthTxId('g2', '2026-11', 'COP'))).toMatchObject({ type: 'expense', status: 'pending', amount: 200 });
     expect(m.get(monthTxId('g2', '2026-10', 'COP'))).toMatchObject({ type: 'expense', status: 'pending', amount: 200 });
+  });
+
+  it('payments only settle the real months, never the coming ones', () => {
+    const paid = group({
+      expenses: [first], recurring: [rule],
+      settlements: [payment('s1', 'sofia', 'me', 400, '2026-10-18')],
+    });
+    const m = byId(reconcileShared([paid], [], ctx({ today })).put);
+    expect(m.has(monthTxId('g2', '2026-10', 'COP'))).toBe(false);
+    expect(m.get(monthTxId('g2', '2026-11', 'COP'))).toMatchObject({ type: 'income', amount: 400 });
   });
 
   it('on its day the real one takes the place of the copy, keeping what I set on it', () => {

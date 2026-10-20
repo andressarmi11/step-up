@@ -9,7 +9,8 @@
  *    counts it whole too (Root's choice).
  *  - What the others paid → no row of its own.
  *  - Per account and month (the user's pay-cycle month) → one pending row
- *    with what's left between me and the account: "Muxi Org te debe" or
+ *    with what's left between me and the account (coming months count the
+ *    upcoming copies of repeating movements too): "Muxi Org te debe" or
  *    "Le debes a Muxi Org". Tapping it opens the account. A 'reimbursement':
  *    it moves "Te queda" but isn't income or expense in Análisis.
  *  - Payments (Saldar) → their own paid row, in or out, on their day. They
@@ -149,11 +150,14 @@ export function drafts(
   const coming = group.recurring.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(today) ? upcoming(group, today) : [];
   const out: Draft[] = [];
   // Per currency, each month: what the account owes me (+) or I owe it (−), and its last day.
+  // Upcoming copies go apart: payments only settle what's real.
   const months = new Map<string, Map<string, { value: number; last: ISODate }>>();
+  const ahead = new Map<string, Map<string, { value: number; last: ISODate }>>();
   const add = (e: SharedExpense, v: number) => {
     const b = bucketOf(e.currency);
-    const byMonth = months.get(b) ?? new Map<string, { value: number; last: ISODate }>();
-    months.set(b, byMonth);
+    const all = coming.includes(e) ? ahead : months;
+    const byMonth = all.get(b) ?? new Map<string, { value: number; last: ISODate }>();
+    all.set(b, byMonth);
     const key = monthOf(e.date);
     const m = byMonth.get(key) ?? { value: 0, last: e.date };
     m.value += conv(v, e.currency);
@@ -161,9 +165,6 @@ export function drafts(
     byMonth.set(key, m);
   };
 
-  // Upcoming copies only show my own row: what they owe count once the
-  // account has them, so the month rows always add up to Saldos.
-  const real = (e: SharedExpense, v: number) => { if (!coming.includes(e)) add(e, v); };
   for (const e of [...group.expenses, ...coming]) {
     // What the account's own fund paid or received touches nobody's finances.
     if (e.paidBy === null) continue;
@@ -171,7 +172,7 @@ export function drafts(
     const mine = e.splits.find((s) => s.memberId === me)?.amount ?? 0;
     if (e.paidBy !== me) {
       // Theirs: I owe them my part of what they paid, they owe me mine of what they received.
-      if (mine > 0) real(e, -sign * mine);
+      if (mine > 0) add(e, -sign * mine);
       continue;
     }
     // Mine: the whole of it, as it left (or reached) my money.
@@ -182,7 +183,7 @@ export function drafts(
       categoryKey: e.categoryKey, categoryName: e.categoryName, original: e.amount, currency: e.currency,
     });
     const theirs = e.amount - mine;
-    if (theirs > 0) real(e, sign * theirs);
+    if (theirs > 0) add(e, sign * theirs);
   }
 
   // A real one that was an upcoming copy until its day: same row ids, but
@@ -211,18 +212,26 @@ export function drafts(
     });
   }
 
-  for (const b of new Set([...months.keys(), ...got.keys(), ...gave.keys()])) {
+  for (const b of new Set([...months.keys(), ...ahead.keys(), ...got.keys(), ...gave.keys()])) {
     const list = [...(months.get(b) ?? new Map()).entries()]
       .sort(([x], [y]) => x.localeCompare(y))
       .map(([month, m]) => ({ month, ...m }));
-    for (const left of settle(list.map((m) => m.value), got.get(b) ?? 0, gave.get(b) ?? 0).map((v, i) => ({ v, m: list[i]! }))) {
-      if (left.v === 0) continue;
+    const left = new Map(settle(list.map((m) => m.value), got.get(b) ?? 0, gave.get(b) ?? 0)
+      .map((v, i) => [list[i]!.month, { value: v, last: list[i]!.last }]));
+    // Then what the upcoming copies will leave in their months (Root, 1.1.1):
+    // a coming month shows what they'll owe too, like its expenses show.
+    for (const [month, m] of ahead.get(b) ?? []) {
+      const l = left.get(month);
+      left.set(month, l ? { value: l.value + m.value, last: m.last > l.last ? m.last : l.last } : { ...m });
+    }
+    for (const [month, m] of left) {
+      if (m.value === 0) continue;
       out.push({
-        id: monthTxId(group.id, left.m.month, b), type: left.v > 0 ? 'income' : 'expense',
-        concept: left.v > 0 ? ctx.texts.monthOwedConcept(group.name) : ctx.texts.monthOweConcept(group.name),
-        date: left.m.last, status: 'pending', notes: ctx.texts.monthNote(group.name), sharedKind: 'reimbursement',
+        id: monthTxId(group.id, month, b), type: m.value > 0 ? 'income' : 'expense',
+        concept: m.value > 0 ? ctx.texts.monthOwedConcept(group.name) : ctx.texts.monthOweConcept(group.name),
+        date: m.last, status: 'pending', notes: ctx.texts.monthNote(group.name), sharedKind: 'reimbursement',
         sharedGroupId: group.id, sharedExpenseId: undefined, sharedSettlementId: undefined, categoryKey: null,
-        original: Math.abs(left.v), currency: b,
+        original: Math.abs(m.value), currency: b,
       });
     }
   }
