@@ -570,9 +570,9 @@
     "semantic_hash": "138dbec77dc9207816dd051cebf11efc"
   },
   "package.json": {
-    "mtime": 1792457947.5217326,
-    "seen": 1792457961.3280103,
-    "ast_hash": "24e866c269fb5cb3f4264193722dbe44",
+    "mtime": 1792458538.925706,
+    "seen": 1792458546.1675897,
+    "ast_hash": "97d7d0a6326bb6c91cf4723ce18e3b7e",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -2274,9 +2274,9 @@
     "semantic_hash": "f66059bc0122866439ed86e116c638ab"
   },
   "src/i18n/texts.ts": {
-    "mtime": 1792457938.8493726,
-    "seen": 1792457961.328542,
-    "ast_hash": "179a1484f8eb06c3c37549147b4b0736",
+    "mtime": 1792458538.521094,
+    "seen": 1792458546.1679678,
+    "ast_hash": "7d8817b679e88157f844db60037b089a",
     "semantic_hash": ""
   },
   "src/lib/currencies.test.ts": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1792457947.579008,
-    "seen": 1792457961.328619,
-    "ast_hash": "602ae158dbe84bb341155f23318ee050",
+    "mtime": 1792458538.5247004,
+    "seen": 1792458546.168039,
+    "ast_hash": "9ce662df1b3c3b7946ee2d2764df4ae3",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -3360,9 +3360,9 @@
     "semantic_hash": ""
   },
   "e2e/60-new-movement.spec.ts": {
-    "mtime": 1792457938.8528574,
-    "seen": 1792457961.327966,
-    "ast_hash": "848c1fcf01f872c60bb21f55652c7f39",
+    "mtime": 1792458538.5240362,
+    "seen": 1792458546.167539,
+    "ast_hash": "6a59a5da71ec25926500caa35ec4d594",
     "semantic_hash": ""
   },
   "src/domain/savings/total.test.ts": {
@@ -3420,9 +3420,9 @@
     "semantic_hash": ""
   },
   "e2e/61-analytics-indigo.spec.ts": {
-    "mtime": 1792457938.852715,
-    "seen": 1792457961.3279674,
-    "ast_hash": "63164f1209b3a4b16e546697ce0820c2",
+    "mtime": 1792458538.5237362,
+    "seen": 1792458546.1675415,
+    "ast_hash": "fda22527e52fc3850ad3e64c7d2e7bbd",
     "semantic_hash": ""
   },
   "src/features/analytics/ChartEditor.tsx": {

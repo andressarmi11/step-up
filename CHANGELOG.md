@@ -8,6 +8,13 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.6.2] — 2026-10-20
+
+### Fixed
+
+- Nuevo movimiento › Ahorro: "Ingresar" now goes on the Ingresar/Sacar
+  selector, and the bottom button says "Ahorrar" again.
+
 ## [1.6.1] — 2026-10-20
 
 ### Changed
