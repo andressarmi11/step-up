@@ -5,7 +5,8 @@ import {
   accountStatuses, drafts, isSharedMonth, monthTxId, reconcileShared, reimbursementTxId, ruleDate, settle, shareTxId, upcomingExpenseId,
   type EffectContext,
 } from './effect';
-import { expense, group, payment } from './fixtures';
+import { expense, group, member, payment } from './fixtures';
+import { parseISO, shiftMonth } from '../dates';
 
 const ctx = (extra: Partial<EffectContext> = {}): EffectContext => ({
   mainCurrency: 'COP',
@@ -316,6 +317,15 @@ describe('a repeating shared movement', () => {
     expect(m.get(monthTxId('g2', '2026-10', 'COP'))).toMatchObject({ type: 'expense', status: 'pending', amount: 200 });
   });
 
+  it('reaches as far as asked, up to the month a screen shows', () => {
+    const m = byId(reconcileShared([g], [], ctx({ today, until: '2027-03-31' })).put);
+    for (const date of ['2027-02-17', '2027-03-17']) {
+      expect(m.get(shareTxId(upcomingExpenseId('r1', date), 'me'))).toMatchObject({ date, status: 'pending' });
+      expect(m.get(monthTxId('g2', date.slice(0, 7), 'COP'))).toMatchObject({ type: 'income', amount: 400 });
+    }
+    expect(m.has(shareTxId(upcomingExpenseId('r1', '2027-04-17'), 'me'))).toBe(false);
+  });
+
   it('payments only settle the real months, never the coming ones', () => {
     const paid = group({
       expenses: [first], recurring: [rule],
@@ -335,5 +345,59 @@ describe('a repeating shared movement', () => {
     const { put, del } = reconcileShared([later], mine, ctx({ today: '2026-11-17' }));
     expect(byId(put).get(shareTxId('railway-2', 'me'))).toMatchObject({ status: 'paid', categoryId: 'cat-mia', sharedExpenseId: 'railway-2' });
     expect(del).toContain(copyId);
+  });
+});
+
+describe('an account in dollars with monthly subscriptions (a real case, 2026-10-20)', () => {
+  // Three people split each subscription; "me" pays some, "emma" others.
+  const sp = (me: number, santi: number, emma: number) => ({ me, santi, emma });
+  const usd = { currency: 'USD' };
+  const monthly = (id: string, start: string, next: string) => ({ id, concept: id, frequency: 'monthly' as const, startDate: start, nextDate: next });
+  const team = group({
+    members: [member('me', { role: 'admin' }), member('santi'), member('emma')],
+    expenses: [
+      expense('dominio', 'emma', 31830, sp(10610, 10610, 10610), '2026-09-05', { recurringId: 'dom' }),
+      expense('bitwarden', 'emma', 44476, sp(14825, 14825, 14826), '2026-10-13', { recurringId: 'bit' }),
+      expense('google', 'emma', 19480, sp(6493, 6493, 6494), '2026-10-15'),
+      expense('vercel', 'emma', 6000, sp(2000, 2000, 2000), '2026-10-15', { ...usd, recurringId: 'ver' }),
+      expense('railway', 'me', 500, sp(167, 167, 166), '2026-10-17', { ...usd, recurringId: 'rai' }),
+      expense('sentry', 'me', 2900, sp(967, 967, 966), '2026-10-17', { ...usd, recurringId: 'sen' }),
+      expense('github', 'me', 3000, sp(1000, 1000, 1000), '2026-11-10', { ...usd, recurringId: 'git' }),
+    ],
+    recurring: [
+      { id: 'dom', concept: 'dominio', frequency: 'yearly', startDate: '2026-09-05', nextDate: '2027-09-05' },
+      monthly('bit', '2026-10-13', '2026-11-13'), monthly('ver', '2026-10-15', '2026-11-15'),
+      monthly('rai', '2026-10-17', '2026-11-17'), monthly('sen', '2026-10-17', '2026-11-17'),
+      monthly('git', '2026-11-10', '2026-12-10'),
+    ],
+    settlements: [], simplifyDebts: true, settleCurrency: 'USD', settleRates: { COP: 0.00031418842335384582 },
+  });
+  // Paid on the 10th and the 25th: a month runs from the 10th to the 9th.
+  const monthOf = (d: string) => {
+    const { y, m } = parseISO(d);
+    const s = parseISO(d).d >= 10 ? { y, m } : shiftMonth(y, m, -1);
+    return `${s.y}-${String(s.m).padStart(2, '0')}`;
+  };
+  const rows = (until?: string) => byId(reconcileShared([team], [], ctx({ today: '2026-10-20', rate: () => 3174.5, monthOf, until })).put);
+
+  it('each month shows its net, and what was owed before comes off the first month that owes me', () => {
+    const m = rows();
+    // 18 − 3.33 (dominio) − 4.04 (October's net): what the account already says, 12.63, minus November's coming −2.
+    expect(m.get(monthTxId('g2', '2026-11', 'USD'))).toMatchObject({ type: 'income', amount: 33745, originalAmount: 10.63 });
+    for (const month of ['2026-12', '2027-01']) {
+      expect(m.get(monthTxId('g2', month, 'USD'))).toMatchObject({ type: 'income', amount: 57141, originalAmount: 18 });
+    }
+    expect(m.has(monthTxId('g2', '2026-09', 'USD'))).toBe(false);
+    expect(m.has(monthTxId('g2', '2026-10', 'USD'))).toBe(false);
+  });
+
+  it('later months keep coming when a screen asks for them, the yearly one on its month', () => {
+    const m = rows('2027-09-30');
+    for (const month of ['2027-02', '2027-03', '2027-07']) {
+      expect(m.get(monthTxId('g2', month, 'USD'))).toMatchObject({ amount: 57141, originalAmount: 18 });
+    }
+    expect(m.get(shareTxId(upcomingExpenseId('git', '2027-03-10'), 'me'))).toMatchObject({ status: 'pending', originalAmount: 30 });
+    // The domain renews on 5 Sep, in the month that starts on 10 Aug: 18 minus my third of it.
+    expect(m.get(monthTxId('g2', '2027-08', 'USD'))).toMatchObject({ originalAmount: 14.67 });
   });
 });

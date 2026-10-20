@@ -55,6 +55,8 @@ export interface EffectContext {
   today?: string;
   /** The month a day belongs to, as the screens name it ('2026-11'); calendar month by default. */
   monthOf?: (date: ISODate) => string;
+  /** How far ahead repeating movements show up; `today` + UPCOMING_DAYS by default. */
+  until?: ISODate;
 }
 
 export const shareTxId = (expenseId: string, memberId: string) => `shared:${expenseId}:${memberId}`;
@@ -75,7 +77,11 @@ type Draft = Pick<Transaction,
   alias?: string;
 };
 
-/** How far ahead repeating shared movements show up, like the user's own repeating ones (materialize.ts). */
+/**
+ * How far ahead repeating shared movements show up at least, like the
+ * user's own repeating ones (materialize.ts). Paging to a later month
+ * takes them further (sync/shared.ts, extendSharedHorizon).
+ */
 export const UPCOMING_DAYS = 95;
 
 /** The day a repeating movement falls on its n-th time: shared_rec_date (migration 0024). */
@@ -90,21 +96,20 @@ export function ruleDate(start: ISODate, frequency: SharedFrequency, n: number):
 export const upcomingExpenseId = (ruleId: string, date: ISODate) => `rec:${ruleId}:${date}`;
 
 /**
- * The coming times of each repeating movement, up to UPCOMING_DAYS: the
+ * The coming times of each repeating movement, up to `until`: the
  * server only writes one on its day (shared_materialize), but my own
  * finances should see it coming, pending, like my own repeating ones.
  * Each is a copy of the last one written; on its day the real one takes
  * its place (reconcileShared carries over what I set on the copy).
  */
-export function upcoming(group: SharedGroup, today: ISODate): SharedExpense[] {
-  const until = toISO(addDays(parseISO(today), UPCOMING_DAYS));
+export function upcoming(group: SharedGroup, today: ISODate, until = toISO(addDays(parseISO(today), UPCOMING_DAYS))): SharedExpense[] {
   const out: SharedExpense[] = [];
   for (const r of group.recurring) {
     const own = group.expenses.filter((e) => e.recurringId === r.id);
     const last = own.reduce<SharedExpense | undefined>((a, e) => (!a || e.date > a.date ? e : a), undefined);
     if (!last) continue;
     const written = new Set(own.map((e) => e.date));
-    for (let n = 1; n <= 520; n++) {
+    for (let n = 1; n <= 1100; n++) {
       const date = ruleDate(r.startDate, r.frequency, n);
       if (date > until) break;
       if (date <= today || date < r.nextDate || written.has(date)) continue;
@@ -131,7 +136,7 @@ function personal(e: SharedExpense): Pick<Draft, 'type' | 'savings' | 'savingsOu
 /** What the account says this user's transactions should be (before currency and merging). */
 export function drafts(
   group: SharedGroup,
-  ctx: Pick<EffectContext, 'nameOf' | 'texts' | 'money'> & Partial<Pick<EffectContext, 'now' | 'today' | 'monthOf'>>,
+  ctx: Pick<EffectContext, 'nameOf' | 'texts' | 'money'> & Partial<Pick<EffectContext, 'now' | 'today' | 'monthOf' | 'until'>>,
 ): Draft[] {
   const me = group.meId;
   // Like the + sheet: what's dated later stays pending until its day comes.
@@ -147,7 +152,7 @@ export function drafts(
     : Math.round((v / scaleOf(c)) * group.settleRates![c]! * scaleOf(bucketOf(c))));
 
   // Upcoming copies of repeating movements, so the coming months show too.
-  const coming = group.recurring.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(today) ? upcoming(group, today) : [];
+  const coming = group.recurring.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(today) ? upcoming(group, today, ctx.until) : [];
   const out: Draft[] = [];
   // Per currency, each month: what the account owes me (+) or I owe it (−), and its last day.
   // Upcoming copies go apart: payments only settle what's real.

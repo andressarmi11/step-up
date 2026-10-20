@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.1.2] — 2026-10-20
+
+### Fixed
+- Compartidas: los gastos compartidos que se repiten y la fila "X te debe" / "Le debes a X" ya salen en cualquier mes que mires (hasta 2 años), igual que tus recurrentes. Antes se cortaban a los 95 días y desde febrero no salían. El límite se guarda en el dispositivo y solo crece, para no borrar y volver a escribir filas al reabrir la app.
+
 ## [1.1.1] — 2026-10-20
 
 ### Fixed
