@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-10-20
+
+### Added
+- Welcome tour over Inicio (docs/TUTORIAL.md): four steps that highlight the
+  available balance, the +, "Movimientos por confirmar" and the tab bar,
+  then "Todo listo" with "Registrar mi primer movimiento". Shown once after
+  the initial setup (`onboardingTourDone` per user), "Omitir" on every
+  step, step 1 follows "Cómo te pagan". With an empty Inicio it shows a
+  balance and a strip marked "Ejemplo". Ajustes → "Ver el recorrido otra vez".
+
 ## [1.6.3] — 2026-10-20
 
 - The + sheet saves a gasto or ingreso with just the amount: "¿En qué fue?" is optional and an empty one takes the category's name, else "Gasto"/"Ingreso".

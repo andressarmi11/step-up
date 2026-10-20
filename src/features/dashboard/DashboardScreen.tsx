@@ -4,7 +4,7 @@ import { fill } from '@/lib/dateLabels';
 import { Logo } from '@/components/ui/Logo';
 import { BigAmount } from '@/components/ui/BigAmount';
 import { IconCheck, IconCreditCardOff } from '@tabler/icons-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -50,6 +50,8 @@ import { InboxButton } from '@/features/inbox/InboxButton';
 import { InboxCard } from '@/features/inbox/InboxCard';
 import { ArrivedAloneMark, ReminderMark } from '@/features/transactions/TransactionRow';
 import { useReminderIds } from '@/features/notifications/useReminderIds';
+import { GuidedTour } from '@/features/tour/GuidedTour';
+import { isTourPending } from '@/features/tour/tourFlag';
 
 
 export function DashboardScreen() {
@@ -58,6 +60,14 @@ export function DashboardScreen() {
   const [loadingDemo, setLoadingDemo] = useState(false);
   const [porPagarOpen, setPorPagarOpen] = useState(false);
   const [savingOpen, setSavingOpen] = useState(false);
+  // Welcome tour (TUTORIAL.md): owed after the initial setup or asked for
+  // again from Ajustes. Its last button opens Nuevo movimiento.
+  const [tourOn, setTourOn] = useState(isTourPending);
+  const [firstOpen, setFirstOpen] = useState(false);
+  const closeTour = useCallback((addFirst: boolean) => {
+    setTourOn(false);
+    if (addFirst) setFirstOpen(true);
+  }, []);
 
   const today = todayISO();
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
@@ -272,6 +282,11 @@ export function DashboardScreen() {
     />
   );
 
+  const tour = !desktop && (<>
+    {tourOn && <GuidedTour payDays={settings.payDays} onClose={closeTour} />}
+    {firstOpen && <NewMovementSheet onClose={() => setFirstOpen(false)} />}
+  </>);
+
   if (transactions.length === 0 && !desktop) {
     return (
       <HomeFrame>
@@ -279,8 +294,22 @@ export function DashboardScreen() {
         <h1 style={{ margin: '0 0 16px', fontSize: 32, fontWeight: 700, letterSpacing: '-0.025em' }}>
           {settings.displayName ? `${t('home.hello')}, ${settings.displayName}` : t('home.title')}
         </h1>
-        <ArrivedStrip />
+        {/* An empty Inicio has no balance to point at: the tour shows one
+            marked "Ejemplo", gone when it ends. */}
+        {tourOn && (
+          <section data-tour="saldo" style={{ textAlign: 'center', padding: '18px 0 22px' }}>
+            <ExampleTag />
+            <p style={{ margin: '8px 0 0', fontSize: 15, color: 'var(--text-muted)' }}>
+              {fill(t('home.heroLineNoName'), { month: monthInSentence })}
+            </p>
+            <div style={{ marginTop: 8 }}>
+              <BigAmount value={settings.currency === 'COP' ? 1_240_000 : 1_240} size={56} color="var(--text)" />
+            </div>
+          </section>
+        )}
+        <ArrivedStrip example={tourOn} />
         {emptyHome}
+        {tour}
       </HomeFrame>
     );
   }
@@ -592,7 +621,7 @@ export function DashboardScreen() {
 
       {/* Hero: how the month ends up if everything goes as planned. No
           coloured card — the one big number is the whole point. */}
-      <section style={{ textAlign: 'center', padding: '34px 0 30px' }}>
+      <section data-tour="saldo" style={{ textAlign: 'center', padding: '34px 0 30px' }}>
         <h1 style={{ margin: 0, fontSize: 15, fontWeight: 400, color: 'var(--text-muted)' }}>
           {heroLine}
         </h1>
@@ -607,7 +636,7 @@ export function DashboardScreen() {
         {periodDays}
       </section>
 
-      <ArrivedStrip />
+      <ArrivedStrip example={tourOn} />
 
       {/* Mis ahorros and Saldo a favor (Índigo §2): always both. */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
@@ -690,6 +719,7 @@ export function DashboardScreen() {
         <ToPaySheet toPay={toPay} onClose={() => setPorPagarOpen(false)} />
       )}
       {savingOpen && <NewMovementSheet prefill={{ kind: 'saving' }} onClose={() => setSavingOpen(false)} />}
+      {tour}
     </HomeFrame>
   );
 }
@@ -738,20 +768,23 @@ function FlowCell({ label, value, tone, onClick, inset = false }: {
 const PIGGY_ICON = 'M15 11v.01 M16 4v3.803a6.019 6.019 0 0 1 2.658 3.197h1.341a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-1.342c-.336 .95 -.907 1.8 -1.658 2.473v2.027a1.5 1.5 0 0 1 -3 0v-.583a6.04 6.04 0 0 1 -1 .083h-4a6.04 6.04 0 0 1 -1 -.083v.583a1.5 1.5 0 0 1 -3 0v-2.027a6 6 0 0 1 4 -10.473h2.5l4.5 -3z';
 
 /**
- * "N movimientos llegaron solos · Revisar ›" (Índigo §2): only while
- * something waits, and it opens Por revisar.
+ * "Tienes N movimientos por confirmar · Confirmar ›" (Índigo §2): only while
+ * something waits, and it opens Por revisar. During the tour, with nothing
+ * waiting, an "Ejemplo" one stands in for step 3.
  */
-function ArrivedStrip() {
+function ArrivedStrip({ example = false }: { example?: boolean }) {
   const t = useT();
   const navigate = useNavigate();
   const { enabled, items } = useInboxContext();
-  if (!enabled || items.length === 0) return null;
-  const n = items.length;
+  const real = enabled && items.length > 0;
+  if (!real && !example) return null;
+  const n = real ? items.length : 3;
   return (
     <button
       type="button"
       data-testid="arrived-strip"
-      onClick={() => navigate('/revisar')}
+      data-tour="por-confirmar"
+      onClick={() => { if (real) navigate('/revisar'); }}
       style={{
         width: '100%', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '11px 14px',
         borderRadius: 16, background: 'var(--surface)', border: '1px solid var(--line)', cursor: 'pointer',
@@ -762,7 +795,18 @@ function ArrivedStrip() {
       <span style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>
         {n === 1 ? t('home.arrivedOne') : fill(t('home.arrivedMany'), { n })}
       </span>
+      {!real && <ExampleTag />}
       <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--q10-text)' }}>{t('home.arrivedCta')} ›</span>
     </button>
+  );
+}
+
+/** The "Ejemplo" mark on what the tour shows when Inicio has nothing yet. */
+function ExampleTag() {
+  const t = useT();
+  return (
+    <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 10, color: 'var(--q10-text)', background: 'color-mix(in srgb, var(--q10) 14%, transparent)' }}>
+      {t('home.example')}
+    </span>
   );
 }

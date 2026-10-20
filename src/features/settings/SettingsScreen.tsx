@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { generalReminderRule } from '@/domain/reminders/schedule';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   IconBell, IconBolt, IconCalendar, IconCash, IconClock, IconCreditCard,
-  IconDatabase, IconFileText, IconLogout, IconMoon, IconRepeat, IconTag, IconWorld,
+  IconDatabase, IconFileText, IconLogout, IconMoon, IconRepeat, IconRoute, IconTag, IconWorld,
 } from '@tabler/icons-react';
 import { Screen } from '@/components/ui/Screen';
 import { localRepository } from '@/data/local/localRepository';
@@ -22,6 +22,7 @@ import { RowChevron, SettingsGroup, SettingsRow } from './ui';
 import { LanguageSheet } from './LanguageSheet';
 import { useNavBarLabel } from './NavBarSection';
 import { LogoutSheet } from './LogoutSheet';
+import { requestTour } from '@/features/tour/tourFlag';
 
 const THEME_LABEL: Record<Settings['theme'], TextKey> = {
   system: 'settings.themeSystem',
@@ -68,6 +69,7 @@ export function SettingsScreen({ asNav = false }: {
   const [sheet, setSheet] = useState<'language' | 'logout' | null>(null);
   const navBarLabel = useNavBarLabel();
   const push = usePushNotifications();
+  const navigate = useNavigate();
 
   if (!settings) return null;
 
@@ -149,6 +151,9 @@ export function SettingsScreen({ asNav = false }: {
           value: t('set.exportImport'), to: '/ajustes/datos' })}
         {row({ icon: <IconFileText {...ICON} />, tint: 'var(--text-muted)', label: t('settings.legal'),
           to: '/ajustes/legal' })}
+        {/* The tour lives on the phone's Inicio; desktop shows the landing. */}
+        {!asNav && row({ icon: <IconRoute {...ICON} />, tint: 'var(--q10)', label: t('set.replayTour'),
+          onClick: () => { requestTour(); navigate('/'); } })}
       </SettingsGroup>
 
       {cloud && (

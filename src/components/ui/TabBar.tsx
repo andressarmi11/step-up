@@ -131,6 +131,7 @@ export function TabBar() {
         >
           {add}
           <nav
+            data-tour="barra"
             aria-label={t('nav.mainNavigation')}
             style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}
           >
@@ -155,6 +156,7 @@ export function TabBar() {
         }}
       >
         <nav
+          data-tour="barra"
           aria-label={t('nav.mainNavigation')}
           style={{
             flex: 1,
@@ -239,6 +241,7 @@ function AddButton({ onClick, hidden, size }: { onClick: () => void; hidden?: bo
       type="button"
       aria-label={t('action.addTransaction')}
       className="fab-add"
+      data-tour="nuevo"
       // The action lives in onClick, not onPointerUp. Pointer events
       // only arrive with a finger or mouse: with the keyboard (Enter/Space) and
       // with VoiceOver —which activates by sending a click— this button did

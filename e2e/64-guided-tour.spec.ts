@@ -1,0 +1,76 @@
+import { test as base, expect, type Page } from '@playwright/test';
+
+// The welcome tour over the phone's Inicio (docs/TUTORIAL.md). Raw test,
+// not the fixture: the fixture skips the tour, which is what's under test.
+base.use({ viewport: { width: 390, height: 844 } });
+
+async function setUp(page: Page, monthly = false) {
+  await page.goto('');
+  await page.getByLabel('Tu nombre').fill('Andrés');
+  await page.getByRole('button', { name: 'Siguiente' }).click(); // currency
+  await page.getByRole('button', { name: 'Siguiente' }).click(); // how often
+  if (monthly) await page.getByRole('button', { name: /Una vez al mes/ }).click();
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+  await page.getByRole('button', { name: 'Empezar' }).click();
+}
+
+const tour = (page: Page) => page.getByRole('region', { name: 'Recorrido de bienvenida' });
+
+base('complete: four steps, then "Registrar mi primer movimiento" opens the + sheet', async ({ page }) => {
+  await setUp(page);
+  const t = tour(page);
+  await expect(t.getByText('1 de 4')).toBeVisible();
+  await expect(t.getByRole('heading', { name: 'Tu saldo disponible' })).toBeVisible();
+  await expect(t.getByText(/la quincena activa va del \d+ al \d+\./)).toBeVisible();
+  // Inicio is empty after the setup: the balance it points at is an example.
+  await expect(page.getByText('Ejemplo', { exact: true }).first()).toBeVisible();
+
+  // The highlight stays inside the screen.
+  const box = (await page.getByTestId('tour-highlight').boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+
+  await t.getByRole('button', { name: 'Siguiente' }).click();
+  await expect(t.getByRole('heading', { name: 'Anota un movimiento' })).toBeVisible();
+  await t.getByRole('button', { name: 'Siguiente' }).click();
+  await expect(t.getByRole('heading', { name: 'Movimientos por confirmar' })).toBeVisible();
+  await expect(page.getByTestId('arrived-strip')).toContainText('Ejemplo');
+  await t.getByRole('button', { name: 'Siguiente' }).click();
+  await expect(t.getByRole('heading', { name: 'Análisis y Step up AI' })).toBeVisible();
+  // "Omitir" on every step.
+  await expect(t.getByRole('button', { name: 'Omitir' })).toBeVisible();
+  await t.getByRole('button', { name: 'Siguiente' }).click();
+
+  await expect(t.getByRole('heading', { name: 'Todo listo' })).toBeVisible();
+  await t.getByRole('button', { name: 'Registrar mi primer movimiento' }).click();
+  await expect(page.getByRole('dialog', { name: 'Nuevo gasto' })).toBeVisible();
+  await expect(tour(page)).toHaveCount(0);
+  // The examples go away with it.
+  await expect(page.getByText('Ejemplo', { exact: true })).toHaveCount(0);
+
+  // Once only.
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Hola, Andrés' })).toBeVisible();
+  await expect(tour(page)).toHaveCount(0);
+});
+
+base('skip: "Omitir" closes it for good', async ({ page }) => {
+  await setUp(page);
+  await tour(page).getByRole('button', { name: 'Omitir' }).click();
+  await expect(tour(page)).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Hola, Andrés' })).toBeVisible();
+  await expect(tour(page)).toHaveCount(0);
+});
+
+base('replay from Ajustes, with the monthly wording', async ({ page }) => {
+  await setUp(page, true);
+  await expect(tour(page).getByText(/el mes activo va del .+ al .+\./)).toBeVisible();
+  await tour(page).getByRole('button', { name: 'Omitir' }).click();
+
+  await page.goto('ajustes');
+  await page.getByRole('button', { name: 'Ver el recorrido otra vez' }).click();
+  await expect(tour(page).getByText('1 de 4')).toBeVisible();
+  await tour(page).getByRole('button', { name: 'Siguiente' }).click();
+  await expect(tour(page).getByText('2 de 4')).toBeVisible();
+});
