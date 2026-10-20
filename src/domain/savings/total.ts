@@ -1,8 +1,8 @@
 /**
  * Mis ahorros (Índigo §2, Root's rule 2026-10-15): what you already had,
- * plus what you set aside, minus what you took out.
+ * plus what you put in, minus what you took out.
  *
- *  - "Apartar" is an expense in the fixed Ahorro category: it leaves the
+ *  - "Ingresar" is an expense in the fixed Ahorro category: it leaves the
  *    pay period's money ("Te queda") and adds here.
  *  - "Sacar" is an Ahorro row with `savingsOut`: it only lowers this total
  *    and never comes back to "Te queda".
@@ -12,7 +12,7 @@ import { SAVINGS_CATEGORY_ID, type ISODate, type Transaction } from '../types';
 
 type Row = Pick<Transaction, 'type' | 'amount' | 'date' | 'status' | 'categoryId' | 'savingsOut'>;
 
-/** + for "Apartar", − for "Sacar", 0 for anything else. */
+/** + for "Ingresar", − for "Sacar", 0 for anything else. */
 export function savingsDelta(t: Row): number {
   if (t.status === 'cancelled' || t.categoryId !== SAVINGS_CATEGORY_ID || t.type !== 'expense') return 0;
   return t.savingsOut ? -t.amount : t.amount;

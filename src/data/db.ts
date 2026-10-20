@@ -6,6 +6,7 @@ import type { ConceptIndexEntry } from '@/domain/inference/conceptInference';
 import type { Tombstone } from './sync/tombstones';
 import type { RowMeta } from './sync/owner';
 import type { SharedSnapshot } from '@/domain/shared/types';
+import type { SavingsMove, SavingsPocket } from '@/features/pockets/types';
 
 /**
  * The shared accounts as last read from the cloud (COMPARTIDAS.md). One row,
@@ -56,6 +57,8 @@ export class MyFinanceDB extends Dexie {
   budgets!: EntityTable<Budget, 'id'>;
   reminders!: EntityTable<Reminder, 'id'>;
   savingsPlans!: EntityTable<SavingsPlan, 'id'>;
+  savingsPockets!: EntityTable<SavingsPocket, 'id'>;
+  savingsMoves!: EntityTable<SavingsMove, 'id'>;
   conceptIndex!: EntityTable<ConceptIndexEntry, 'id'>;
   deletions!: EntityTable<Tombstone, 'id'>;
   /** Device-local data, never synced. See sync/owner.ts. */
@@ -106,6 +109,12 @@ export class MyFinanceDB extends Dexie {
     // v7: Step up AI's conversation (AHORRO-AI.md), on this device only.
     this.version(7).stores({
       assistant: 'id',
+    });
+    // v8: savings pockets (BOLSILLOS.md) and the moves between them. Deleted
+    // ones stay as rows (deletedAt) so the deletion syncs.
+    this.version(8).stores({
+      savingsPockets: 'id, updatedAt',
+      savingsMoves: 'id, updatedAt',
     });
   }
 }

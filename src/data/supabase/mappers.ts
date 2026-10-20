@@ -188,6 +188,8 @@ export interface TransactionRow {
   shared_expense_id?: string | null; shared_settlement_id?: string | null;
   /** Migration 0031. Only sent when true, like source. */
   savings_out?: boolean | null;
+  /** Migration 0037. Only sent once a row has a pocket (or had one). */
+  pocket_id?: string | null;
   created_at: string; updated_at: string;
 }
 const SOURCES: readonly string[] = ['sms', 'atajo', 'dictation'];
@@ -220,6 +222,7 @@ export function transactionFromRow(row: TransactionRow): Transaction {
     ...(row.shared_expense_id ? { sharedExpenseId: row.shared_expense_id } : {}),
     ...(row.shared_settlement_id ? { sharedSettlementId: row.shared_settlement_id } : {}),
     ...(row.savings_out ? { savingsOut: true } : {}),
+    ...(row.pocket_id ? { pocketId: row.pocket_id } : {}),
     createdAt: row.created_at, updatedAt: row.updated_at,
   };
 }
@@ -246,6 +249,7 @@ export function transactionToRow(userId: string, t: Transaction): TransactionRow
       shared_settlement_id: t.sharedSettlementId ?? null,
     } : {}),
     ...(t.savingsOut ? { savings_out: true } : {}),
+    ...(t.pocketId !== undefined ? { pocket_id: t.pocketId } : {}),
     created_at: t.createdAt, updated_at: t.updatedAt,
   };
 }
@@ -257,6 +261,8 @@ export interface RecurringRuleRow {
   interval_every: number | null; interval_unit: string | null; months: number[] | null;
   /** Migration 0013. */
   currency?: string | null; original_amount?: number | string | null; fx_rate?: number | string | null;
+  /** Migration 0037. Only sent when set. */
+  pocket_id?: string | null;
 }
 export function recurringRuleFromRow(row: RecurringRuleRow): RecurringRule {
   return {
@@ -269,6 +275,7 @@ export function recurringRuleFromRow(row: RecurringRuleRow): RecurringRule {
     months: cleanMonths(row.months),
     startDate: row.start_date, endDate: row.end_date ?? undefined, isActive: row.is_active,
     ...foreignFromRow(row),
+    ...(row.pocket_id ? { pocketId: row.pocket_id } : {}),
     updatedAt: row.updated_at,
   };
 }
@@ -281,6 +288,7 @@ export function recurringRuleToRow(userId: string, r: RecurringRule): RecurringR
     months: r.months?.length ? r.months : null,
     start_date: r.startDate, end_date: r.endDate ?? null, is_active: r.isActive,
     ...foreignToRow(r),
+    ...(r.pocketId !== undefined ? { pocket_id: r.pocketId } : {}),
     updated_at: r.updatedAt || new Date().toISOString(),
   };
 }

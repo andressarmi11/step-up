@@ -77,7 +77,7 @@ test('Ahorro: set aside adds to what you had, and you cannot take out more than 
   await confirm.getByRole('button', { name: 'Sacar $ 1.000.000' }).click();
   await expect(sheet).toBeHidden();
 
-  // Inicio: Mis ahorros shows the total, and tapping it opens Ahorro.
+  // Inicio: Mis ahorros shows the total.
   await page.goto('');
   const card = page.getByTestId('home-savings');
   await expect(card).toContainText('$ 42.000.000');
@@ -89,8 +89,9 @@ test('Ahorro: set aside adds to what you had, and you cannot take out more than 
   await expect(card).not.toContainText('$');
   await page.getByRole('button', { name: 'Mes siguiente' }).first().click();
   await expect(card).toContainText('$ 42.000.000');
+  // Tapping it opens the pockets sheet (BOLSILLOS.md), not another screen.
   await card.click();
-  await expect(page.getByRole('dialog', { name: 'Nuevo ahorro' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Mis ahorros' })).toBeVisible();
 });
 
 test('a monthly expense from the same sheet becomes a recurring rule', async ({ page }) => {

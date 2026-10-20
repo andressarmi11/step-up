@@ -31,6 +31,7 @@ import { categoryColor } from '@/domain/seed/categoryColor';
 import { savingsTotal } from '@/domain/savings/total';
 import { SAVINGS_CATEGORY_ID, type Category, type RecurringRule, type Transaction } from '@/domain/types';
 import { FxLine, type Prefill } from '@/features/transactions/TransactionForm';
+import { PocketChips, usePocketEntries } from '@/features/pockets/PocketsSheet';
 import { showToast } from '@/components/ui/Toast';
 import { listen, type Recognizer } from '@/lib/speech';
 import { maybeScheduleReminder } from '@/features/notifications/scheduleReminder';
@@ -124,6 +125,9 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const [dateOpen, setDateOpen] = useState(false);
   // "¿Ya lo tenías ahorrado?": the amount becomes the savings starting point (Root, 2026-10-19).
   const [already, setAlready] = useState(false);
+  // The pocket of this saving (BOLSILLOS.md §4); null = Sin asignar.
+  const [pocketId, setPocketId] = useState<string | null>(null);
+  const { entries: pocketEntries, pockets } = usePocketEntries();
   const [welcomeDone, setWelcomeDone] = useState(false);
   // The mic dictates right here (Root, 2026-10-19): what's heard fills this sheet.
   const [listening, setListening] = useState(false);
@@ -174,11 +178,14 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const fxRate = fx.status === 'same' ? 1 : fx.status === 'ready' ? fx.rate : null;
   const amount = original !== null && fxRate !== null ? convert(original, fxRate) : null;
 
-  const saved = savingsTotal(savingsRows, settings.savingsOpening ?? 0, today);
+  const total = savingsTotal(savingsRows, settings.savingsOpening ?? 0, today);
+  const asOpening = saving && !takeOut && !group && !editing && already;
+  // With pockets, "Tu ahorro" and the Sacar limit are about the chosen one (what you already had goes to Sin asignar).
+  const showPockets = saving && !group && !editing && !asOpening && pockets.length > 0;
+  const saved = showPockets ? pocketEntries.find((e) => e.id === pocketId)?.balance ?? 0 : total;
   // What you already had replaces the old starting point; it never leaves the available.
   const savedAfter = already ? saved - (settings.savingsOpening ?? 0) + (amount ?? 0) : saved + (takeOut ? -(amount ?? 0) : amount ?? 0);
-  const asOpening = saving && !takeOut && !group && !editing && already;
-  const showWelcome = saving && !takeOut && !group && !editing && !welcomeDone && settings.savingsOpening === undefined && saved === 0;
+  const showWelcome = saving && !takeOut && !group && !editing && !welcomeDone && settings.savingsOpening === undefined && total === 0;
   const day = Number(repeatDay);
   const dayOk = Number.isInteger(day) && day >= 1 && day <= 31;
   // The savings check is only about my own: a shared one takes out the account's.
@@ -294,6 +301,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
         id: crypto.randomUUID(), name, type: income ? 'income' : 'expense', amount, ...foreign,
         categoryId: categoryOf, paymentMethodId: method, frequency: 'monthly', dayOfMonth: day,
         startDate: today, isActive: true, updatedAt: '',
+        ...(showPockets && pocketId ? { pocketId } : {}),
       };
       await localRepository.saveRecurringRule(rule);
       await materializeRecurringRules();
@@ -313,6 +321,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
       status: paid ? 'paid' : 'pending', quincenaKey: null,
       cycleCutoffDate: cycle?.cycleCutoff, cyclePaymentDate: cycle?.paymentDate,
       ...(saving && takeOut ? { savingsOut: true } : {}),
+      ...(showPockets && pocketId ? { pocketId } : {}),
       createdAt: now, updatedAt: now,
     };
     if (isCredit && installments > 1) {
@@ -589,6 +598,12 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                 <span aria-hidden style={{ color: 'var(--text-faint)' }}>→</span>
                 <b className="figures" style={{ fontSize: 14, color: takeOut ? 'var(--danger-text)' : 'var(--positive-text)' }}>{money(Math.max(0, savedAfter))}</b>
               </div>}
+              {showPockets && (
+                <div style={{ display: 'grid', gap: 6 }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{t(takeOut ? 'pk.outPocket' : 'pk.inPocket')}</span>
+                  <PocketChips entries={pocketEntries} value={pocketId} onChange={setPocketId} label={t(takeOut ? 'pk.outPocket' : 'pk.inPocket')} />
+                </div>
+              )}
               {!group && <p style={{ margin: 0, fontSize: 12, color: tooMuch ? 'var(--danger-text)' : 'var(--text-muted)', textAlign: 'center' }}>
                 {tooMuch
                   ? saved > 0 ? fill(t('move.notEnough'), { amount: money(saved) }) : t('move.nothingSaved')

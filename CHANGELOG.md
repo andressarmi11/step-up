@@ -8,6 +8,26 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-10-20
+
+Version set back to 1.1.0 at Root's request (main was 1.8.0).
+
+### Added
+- Savings pockets (docs/BOLSILLOS.md): Mis ahorros split by purpose, with
+  "Sin asignar" for the rest (everything saved before stays there). Inicio's
+  Mis ahorros card shows a colour bar per pocket and opens the "Mis ahorros"
+  sheet: list with goal progress, Ingresar / Sacar / Mover and create / edit /
+  delete, without leaving Inicio. Sacar and Mover can't exceed the pocket's
+  balance; Mover doesn't change the total or the available balance; deleting
+  a pocket asks first and its balance goes to Sin asignar.
+- Nuevo movimiento · Ahorro (+) keeps its form and adds the pocket row
+  ("Ingresar en el bolsillo" / "Sacar del bolsillo") under "Tu ahorro",
+  which now follows the chosen pocket.
+- Migration 0037 (savings_pockets, savings_moves, pocket_id), applied.
+
+### Changed
+- "Apartar" is now "Ingresar" in Step up AI and the savings plan texts.
+
 ## [1.8.0] — 2026-10-20
 
 ### Added

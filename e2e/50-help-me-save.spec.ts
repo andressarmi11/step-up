@@ -63,7 +63,7 @@ test.describe('phone', () => {
     const monthly = await plan.getByTestId('plan-foot-amount').innerText();
 
     await plan.getByRole('button', { name: 'Ver plan' }).click();
-    await expect(plan.getByText(/Para Viaje puedes apartar/)).toBeVisible();
+    await expect(plan.getByText(/Para Viaje puedes ingresar a tus ahorros/)).toBeVisible();
     await expect(plan.getByTestId('plan-hero-amount')).toHaveText(monthly);
     await expect(plan.getByTestId('cut-cat-entretenimiento')).toHaveCount(0);
     await plan.getByRole('button', { name: 'Crear presupuesto con este plan' }).click();

@@ -96,7 +96,7 @@ export interface Settings {
   payAccounts?: PayInfo[];
   /**
    * What they already had saved before using Ahorro in the app (Índigo §2,
-   * migration 0031). Mis ahorros = this + what they set aside − what they
+   * migration 0031). Mis ahorros = this + what they put in − what they
    * took out. Missing = 0.
    */
   savingsOpening?: number;
@@ -278,9 +278,11 @@ export interface Transaction extends ForeignAmount {
   /**
    * "Sacar" from savings (Índigo §3, migration 0031): an Ahorro row that only
    * lowers Mis ahorros. It never touches "Te queda", Análisis or budgets.
-   * Putting money aside ("Apartar") is a plain expense in Ahorro.
+   * Putting money in ("Ingresar") is a plain expense in Ahorro.
    */
   savingsOut?: boolean;
+  /** The savings pocket of an Ahorro row (BOLSILLOS.md, migration 0037); missing or null = "Sin asignar". */
+  pocketId?: Id | null;
 
   createdAt: string;
   updatedAt: string;
@@ -306,6 +308,8 @@ export interface RecurringRule extends ForeignAmount {
   startDate: ISODate;
   endDate?: ISODate;
   isActive: boolean;
+  /** A repeating saving's pocket (migration 0037): its copies go there. */
+  pocketId?: Id | null;
   /**
    * When this was last saved. Sync needs this: without it, pulling from
    * the cloud blindly overwrote local data and every edit undid itself
