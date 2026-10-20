@@ -8,6 +8,10 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.6.3] — 2026-10-20
+
+- The + sheet saves a gasto or ingreso with just the amount: "¿En qué fue?" is optional and an empty one takes the category's name, else "Gasto"/"Ingreso".
+
 ## [1.6.2] — 2026-10-20
 
 ### Fixed
