@@ -8,6 +8,32 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-10-20
+
+### Added
+
+- Confirmation before critical actions (docs/DIALOGOS.md): one `ConfirmSheet`
+  (floating bottom sheet, or a centred dialog to leave without saving) with
+  `useConfirm()`, Cancelar on the left and the action on the right, coloured
+  red, blue or amber by what it does, with a summary card when a balance
+  changes. Asks before: deleting one or several movements (with the effect on
+  the saldo disponible), taking money out of Mis ahorros, marking a recurring
+  saving as paid on Inicio, leaving the + sheet, a budget amount or the chart
+  wizard with unsaved data, recording a payment in a shared account, leaving
+  one, deleting a shared expense or stopping its repeat, deleting your own
+  chart or resetting a built-in one, removing a budget or goal, creating a
+  Step up AI plan, changing the main currency or the pay days, signing out,
+  deleting a payment method and clearing the AI chat.
+- Marking as paid (Inicio, Movimientos, selection, card statement) stays one
+  tap and shows a toast with Deshacer instead.
+
+### Changed
+
+- Por revisar: Descartar asks "Solo este movimiento" or "Descartar siempre";
+  only "siempre" remembers the merchant, after a second red step. Before, every
+  discard remembered it.
+- The browser's own `window.confirm` boxes in Compartidas are gone.
+
 ## [1.6.3] — 2026-10-20
 
 - The + sheet saves a gasto or ingreso with just the amount: "¿En qué fue?" is optional and an empty one takes the category's name, else "Gasto"/"Ingreso".

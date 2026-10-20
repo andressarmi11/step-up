@@ -55,6 +55,7 @@
   --line: #E4E7EF;
   --line-strong: #D8DCE8;
   --handle: #C6CCD6;       /* the sheets' drag handle (prototype dim2) */
+  --scrim: rgba(0, 0, 0, .6); /* behind a ConfirmSheet (DIALOGOS.md §1), both themes */
   /* WhatsApp brand button (Compartidas invite): same in both themes. */
   --whatsapp: #25D366;
   --on-whatsapp: #0B0D12;

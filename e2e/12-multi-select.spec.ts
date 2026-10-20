@@ -46,15 +46,15 @@ test('deleting several asks for confirmation and says how much money they add up
   await page.getByRole('button', { name: /^Seleccionar Mercado$/ }).click();
   await page.getByRole('button', { name: 'Eliminar' }).click();
 
-  const dialogo = page.getByRole('dialog', { name: 'Confirmar eliminación' });
+  const dialogo = page.getByRole('alertdialog', { name: '¿Eliminar este movimiento?' });
   await expect(dialogo).toBeVisible();
-  await expect(dialogo.getByText(/¿Eliminar 1 movimiento\?/)).toBeVisible();
-  await expect(dialogo.getByText(/no se puede deshacer/)).toBeVisible();
-  // It lists what is about to go, not just how many.
-  await expect(dialogo.getByRole('listitem')).toHaveCount(1);
-  await expect(dialogo.getByRole('listitem')).toContainText('Mercado');
+  await expect(dialogo.getByText(/No se puede deshacer/)).toBeVisible();
+  // It says which ones go, not just how many, and what that does to the balance.
+  await expect(dialogo).toContainText('Mercado');
+  await expect(dialogo).toContainText('Gastos (1)');
+  await expect(dialogo).toContainText('Efecto en tu saldo disponible');
 
-  await dialogo.getByRole('button', { name: 'Sí, eliminar' }).click();
+  await dialogo.getByRole('button', { name: 'Eliminar', exact: true }).click();
   await expect(dialogo).toBeHidden();
   await expect(page.getByText('Mercado')).toBeHidden();
 });
@@ -64,8 +64,7 @@ test('can be cancelled without touching anything', async ({ page }) => {
   await page.getByRole('button', { name: /^Seleccionar Mercado$/ }).click();
 
   await page.getByRole('button', { name: 'Eliminar' }).click();
-  await page.getByRole('dialog', { name: 'Confirmar eliminación' })
-    .getByRole('button', { name: 'Cancelar' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar' }).click();
   await expect(page.getByText('Mercado')).toBeVisible();
 
   await page.getByRole('button', { name: 'Cancelar' }).click();
@@ -139,18 +138,17 @@ test('a shared account row is not promised away: the dialog says where it is del
   // Only the shared row: nothing to delete here, and no "Sí, eliminar".
   await page.getByRole('button', { name: /^Seleccionar Cena compartida$/ }).click();
   await page.getByRole('button', { name: 'Eliminar' }).click();
-  const dialogo = page.getByRole('dialog', { name: 'Confirmar eliminación' });
-  await expect(dialogo).toContainText('se eliminan desde su cuenta compartida');
-  await expect(dialogo.getByRole('button', { name: 'Sí, eliminar' })).toHaveCount(0);
-  await dialogo.getByRole('button', { name: 'Cerrar' }).click();
+  // Nothing is asked: a notice says where it is deleted.
+  await expect(page.getByRole('status').filter({ hasText: 'se eliminan desde su cuenta compartida' })).toBeVisible();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
 
   // With a normal one too: that one goes, the shared one stays, and it says so.
   await page.getByRole('button', { name: /^Seleccionar Mercado$/ }).click();
   await page.getByRole('button', { name: 'Eliminar' }).click();
-  await expect(dialogo.getByText(/¿Eliminar 1 movimiento\?/)).toBeVisible();
-  await expect(dialogo.getByRole('listitem')).toHaveCount(1);
-  await expect(dialogo.getByTestId('delete-shared-note')).toContainText('1 movimiento viene de una cuenta compartida');
-  await dialogo.getByRole('button', { name: 'Sí, eliminar' }).click();
+  const dialogo = page.getByRole('alertdialog', { name: '¿Eliminar este movimiento?' });
+  await expect(dialogo).toContainText('Mercado');
+  await expect(dialogo).toContainText('1 movimiento viene de una cuenta compartida');
+  await dialogo.getByRole('button', { name: 'Eliminar', exact: true }).click();
   await expect(dialogo).toBeHidden();
   await expect(page.getByText('Mercado')).toBeHidden();
   await expect(page.getByText('Cena compartida').first()).toBeVisible();
@@ -177,10 +175,9 @@ test('a shared row of an account the user left can be deleted here', async ({ pa
   await page.getByRole('button', { name: 'Seleccionar' }).click();
   await page.getByRole('button', { name: /^Seleccionar Cena compartida$/ }).click();
   await page.getByRole('button', { name: 'Eliminar' }).click();
-  const dialogo = page.getByRole('dialog', { name: 'Confirmar eliminación' });
-  await expect(dialogo.getByText(/¿Eliminar 1 movimiento\?/)).toBeVisible();
-  await expect(dialogo.getByTestId('delete-shared-note')).toHaveCount(0);
-  await dialogo.getByRole('button', { name: 'Sí, eliminar' }).click();
+  const dialogo = page.getByRole('alertdialog', { name: '¿Eliminar este movimiento?' });
+  await expect(dialogo).not.toContainText('cuenta compartida');
+  await dialogo.getByRole('button', { name: 'Eliminar', exact: true }).click();
   await expect(dialogo).toBeHidden();
   await expect(page.getByText('Cena compartida')).toBeHidden();
 });

@@ -1,6 +1,7 @@
 import { useLanguage } from '@/i18n/language';
 import { useEffect, useMemo, useState } from 'react';
-import { useDialogo } from '@/components/ui/useDialogo';
+import { useConfirm } from '@/components/ui/ConfirmSheet';
+import { showToast } from '@/components/ui/Toast';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isSharedMonth } from '@/domain/shared/effect';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -8,7 +9,7 @@ import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { MonthNav, monthName, widestMonthLabel } from '@/components/ui/MonthNav';
 import { Segmented } from '@/components/ui/Segmented';
-import { IconChevronDown, IconSearch } from '@tabler/icons-react';
+import { IconChevronDown, IconSearch, IconTrash } from '@tabler/icons-react';
 import { fill } from '@/lib/dateLabels';
 import { CalendarView } from '@/features/calendar/CalendarView';
 import { db } from '@/data/db';
@@ -71,7 +72,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   // null = we're not selecting. An empty Set = selection mode, with nothing
   // chosen yet. modify
   const [selection, setSelection] = useState<Set<string> | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const confirm = useConfirm();
   const [applying, setApplying] = useState(false);
   const [loadingDemo, setLoadingDemo] = useState(false);
 
@@ -285,21 +286,51 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     setApplying(true);
     try {
       const now = new Date().toISOString();
-      for (const tx of selectedIds) {
-        if (tx.status === 'paid') continue; // already was; don't move its date
-        await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: now });
-      }
+      const changed = selectedIds.filter((tx) => tx.status !== 'paid'); // already paid: don't move its date
+      for (const tx of changed) await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: now });
       setSelection(null);
+      // Reversible: no confirmation, a Deshacer instead (DIALOGOS.md §1).
+      if (changed.length) {
+        showToast(fill(t('cf.paidMany'), { n: changed.length }), () => {
+          const later = new Date().toISOString();
+          void Promise.all(changed.map((tx) => localRepository.saveTransaction({ ...tx, updatedAt: later })));
+        });
+      }
     } finally {
       setApplying(false);
     }
   }
 
   async function deleteSelected() {
+    const skipped = sharedSelected > 0
+      ? ' ' + fill(t(sharedSelected === 1 ? 'transactions.sharedSkippedOne' : 'transactions.sharedSkippedMany'), { n: sharedSelected })
+      : '';
+    if (deletable.length === 0) {
+      showToast(t('transactions.sharedOnlyTitle') + '.' + skipped);
+      return;
+    }
+    const expenses = deletable.filter((tx) => tx.type !== 'income');
+    const incomes = deletable.filter((tx) => tx.type === 'income');
+    const sum = (list: Transaction[]) => list.reduce((a, tx) => a + tx.amount, 0);
+    // Deleting an expense gives the money back; deleting an income takes it away.
+    const effect = sum(expenses) - sum(incomes);
+    const n = deletable.length;
+    const ok = await confirm({
+      tone: 'neg', icon: <IconTrash size={22} stroke={1.8} />,
+      title: n === 1 ? t('cf.deleteTxTitle') : fill(t('cf.deleteManyTitle'), { n }),
+      // Which ones, not only how many: the first three by name.
+      body: `${deletable.slice(0, 3).map((tx) => tx.concept).join(', ')}${n > 3 ? ` ${fill(t('cf.andMore'), { n: n - 3 })}` : ''}. ${t('cf.deleteManyBody')}${skipped}`,
+      rows: [
+        ...(expenses.length ? [{ label: fill(t('cf.rowExpenses'), { n: expenses.length }), value: formatMoney(sum(expenses)), tone: 'neg' as const }] : []),
+        ...(incomes.length ? [{ label: fill(t('cf.rowIncomes'), { n: incomes.length }), value: formatMoney(sum(incomes)), tone: 'pos' as const }] : []),
+        { label: t('cf.rowEffect'), value: `${effect < 0 ? '−' : '+'} ${formatMoney(Math.abs(effect))}` },
+      ],
+      confirmLabel: n === 1 ? t('action.delete') : fill(t('cf.deleteN'), { n }),
+    });
+    if (!ok) return;
     setApplying(true);
     try {
       for (const tx of deletable) await localRepository.deleteTransaction(tx.id);
-      setConfirmDelete(false);
       setSelection(null);
     } finally {
       setApplying(false);
@@ -314,10 +345,11 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
 
   async function togglePaid(tx: Transaction) {
     if (isSharedMonth(tx)) return openTx(tx);
-    await localRepository.saveTransaction({
-      ...tx,
-      status: tx.status === 'paid' ? 'pending' : 'paid',
-      updatedAt: new Date().toISOString(),
+    const paid = tx.status !== 'paid';
+    await localRepository.saveTransaction({ ...tx, status: paid ? 'paid' : 'pending', updatedAt: new Date().toISOString() });
+    // Reversible: no confirmation, a Deshacer instead (DIALOGOS.md §1).
+    showToast(t(paid ? (tx.type === 'income' ? 'cf.receivedOne' : 'cf.paidOne') : 'cf.pendingOne'), () => {
+      void localRepository.saveTransaction({ ...tx, updatedAt: new Date().toISOString() });
     });
   }
 
@@ -339,6 +371,16 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
    *  at installment 7 means nothing, and silently throws off the limit. */
   async function handleDelete() {
     if (!editing) return;
+    const plan = editing.installmentGroupId && (editing.installmentCount ?? 1) > 1;
+    const ok = await confirm({
+      tone: 'neg', icon: <IconTrash size={22} stroke={1.8} />,
+      title: t('cf.deleteTxTitle'),
+      body: fill(t(plan ? 'cf.deletePlanBody' : 'cf.deleteTxBody'), {
+        concept: editing.concept, amount: formatMoney(editing.amount), n: editing.installmentCount ?? 1,
+      }),
+      confirmLabel: t('action.delete'),
+    });
+    if (!ok) return;
     await deleteInstallmentPlan(editing);
     closeForm();
   }
@@ -394,92 +436,10 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     />
   );
 
-  const dialogRef = useDialogo(() => setConfirmDelete(false), confirmDelete);
   const selectedLabel = t('transactions.nSelected')
     .replace('{n}', String(selectedIds.length))
     .replace('{s}', selectedIds.length === 1 ? '' : 's');
   const dialogs = (<>
-      {confirmDelete && (
-        <div
-      ref={dialogRef}
-          role="dialog"
-          aria-label={t('transactions.confirmDeleteLabel')}
-          onClick={() => setConfirmDelete(false)}
-          style={{
-            position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)',
-            display: 'flex', alignItems: 'flex-end', zIndex: 70,
-            animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)',
-              borderRadius: '28px 28px 0 0', padding: '10px 20px calc(var(--safe-bottom) + 20px)',
-              animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
-            }}
-          >
-            <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 16px' }} />
-            <h2 style={{ margin: '0 0 6px', fontSize: 'var(--text-lg)', fontWeight: 700 }}>
-              {deletable.length === 0
-                ? t('transactions.sharedOnlyTitle')
-                : t('transactions.deleteQuestion')
-                  .replace('{n}', String(deletable.length))
-                  .replace('{noun}', deletable.length === 1 ? t('transactions.transaction') : t('transactions.transactionsPl'))}
-            </h2>
-            {deletable.length > 0 && <ul
-              className="divided"
-              style={{
-                listStyle: 'none', margin: '0 0 12px', padding: '0 14px',
-                maxHeight: 220, overflowY: 'auto',
-                background: 'var(--paper)', borderRadius: 14, border: '1px solid var(--line)',
-              }}
-            >
-              {deletable.map((tx) => (
-                <li key={tx.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '10px 0', fontSize: 'var(--text-base)' }}>
-                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx.concept}</span>
-                  <span className="figures" style={{ flex: 'none', fontWeight: 600 }}>{formatMoney(tx.amount)}</span>
-                </li>
-              ))}
-            </ul>}
-            {deletable.length > 0 && (
-              <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: 'var(--text-base)', lineHeight: 'var(--lh-normal)' }}>
-                {t('transactions.theyAddUpTo')} {formatMoney(deletable.reduce((a, tx) => a + tx.amount, 0))}.{' '}
-                {t('transactions.deleteWarning')}
-              </p>
-            )}
-            {sharedSelected > 0 && (
-              <p data-testid="delete-shared-note" style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: 'var(--text-base)', lineHeight: 'var(--lh-normal)' }}>
-                {fill(t(sharedSelected === 1 ? 'transactions.sharedSkippedOne' : 'transactions.sharedSkippedMany'), { n: sharedSelected })}
-              </p>
-            )}
-            {deletable.length > 0 && <button
-              type="button"
-              onClick={deleteSelected}
-              disabled={applying}
-              style={{
-                width: '100%', minHeight: 48, borderRadius: 'var(--radius-s)', border: 'none',
-                background: 'var(--danger)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 16,
-                cursor: applying ? 'not-allowed' : 'pointer', marginBottom: 8,
-              }}
-            >
-              {applying ? t('action.deleting') : t('transactions.yesDelete')}
-            </button>}
-            <button
-              type="button"
-              onClick={() => setConfirmDelete(false)}
-              style={{
-                width: '100%', minHeight: 44, borderRadius: 'var(--radius-s)', border: 'none',
-                background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600,
-                fontSize: 'var(--text-base)', cursor: 'pointer',
-              }}
-            >
-              {deletable.length === 0 ? t('action.close') : t('action.cancel')}
-            </button>
-          </div>
-        </div>
-      )}
-
       {formOpen && (
         <TransactionForm
           existing={editing}
@@ -587,7 +547,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
               </button>
               <button
                 type="button"
-                onClick={() => setConfirmDelete(true)}
+                onClick={() => void deleteSelected()}
                 disabled={selectedIds.length === 0 || applying}
                 style={{ ...actionStyle(selectedIds.length > 0 && !applying, 'var(--danger)', 'var(--danger-text)'), minHeight: 32 }}
               >
@@ -921,7 +881,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
           </button>
           <button
             type="button"
-            onClick={() => setConfirmDelete(true)}
+            onClick={() => void deleteSelected()}
             disabled={selectedIds.length === 0 || applying}
             style={actionStyle(selectedIds.length > 0 && !applying, 'var(--danger)', 'var(--danger-text)')}
           >

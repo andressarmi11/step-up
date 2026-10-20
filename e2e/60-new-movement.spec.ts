@@ -71,6 +71,10 @@ test('Ahorro: set aside adds to what you had, and you cannot take out more than 
   await sheet.getByLabel('Valor', { exact: true }).fill('1000000');
   await expect(sheet.getByTestId('savings-preview')).toContainText('$ 42.000.000');
   await sheet.getByRole('button', { name: 'Sacar $ 1.000.000' }).click();
+  // Taking money out of Mis ahorros asks first, with the before → after (DIALOGOS.md 1b).
+  const confirm = page.getByRole('alertdialog', { name: '¿Sacar $ 1.000.000 de tus ahorros?' });
+  await expect(confirm).toContainText('$ 43.000.000 → $ 42.000.000');
+  await confirm.getByRole('button', { name: 'Sacar $ 1.000.000' }).click();
   await expect(sheet).toBeHidden();
 
   // Inicio: Mis ahorros shows the total, and tapping it opens Ahorro.

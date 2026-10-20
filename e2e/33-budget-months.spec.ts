@@ -47,17 +47,17 @@ test('sets a budget for 3 months, edits it and removes it after confirming', asy
   const zero = page.getByRole('dialog', { name: 'Editar presupuesto' });
   await zero.getByLabel('Presupuesto mensual').fill('0');
   await zero.getByRole('button', { name: 'Guardar en 1 mes' }).click();
-  await page.getByRole('dialog', { name: new RegExp(`^¿Quitar el presupuesto de ${category} en `) }).getByRole('button', { name: 'Cancelar' }).click();
+  await page.getByRole('alertdialog', { name: new RegExp(`^¿Quitar el presupuesto de ${category} en `) }).getByRole('button', { name: 'Cancelar' }).click();
 
   // Remove: asks first, and cancel leaves it alone.
   await page.getByRole('dialog', { name: 'Editar presupuesto' }).getByRole('button', { name: 'Quitar presupuesto' }).click();
-  const confirm = page.getByRole('dialog', { name: new RegExp(`^¿Quitar el presupuesto de ${category} en `) });
+  const confirm = page.getByRole('alertdialog', { name: new RegExp(`^¿Quitar el presupuesto de ${category} en `) });
   await expect(confirm.getByText(/Los demás meses no cambian/)).toBeVisible();
   await expect(confirm.getByText('Tus gastos no se borran; solo deja de haber un tope.')).toBeVisible();
   await confirm.getByRole('button', { name: 'Cancelar' }).click();
   await expect(confirm).toBeHidden();
   await page.getByRole('dialog', { name: 'Editar presupuesto' }).getByRole('button', { name: 'Quitar presupuesto' }).click();
-  await page.getByRole('dialog', { name: new RegExp(`^¿Quitar el presupuesto de ${category} en `) }).getByRole('button', { name: 'Sí, quitar' }).click();
+  await page.getByRole('alertdialog', { name: new RegExp(`^¿Quitar el presupuesto de ${category} en `) }).getByRole('button', { name: 'Sí, quitar' }).click();
   await expect(amountButton('300.000')).toBeHidden();
   // Only the viewed month went: next month keeps its 200.000.
   await page.getByRole('button', { name: 'Mes siguiente' }).click();

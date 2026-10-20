@@ -13,6 +13,7 @@ import { EMPTY } from '@/lib/empty';
 import { fill } from '@/lib/dateLabels';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { useT } from '@/i18n/language';
+import { choose, confirmAction } from '@/components/ui/ConfirmSheet';
 import { bulkable, buildDraft, moveIndex, toTransaction, type Draft, type Edits } from './review';
 import { useInbox } from './useInbox';
 
@@ -207,17 +208,37 @@ export function useInboxReview() {
   const discard = (target?: Draft) => {
     const d = target ?? current;
     if (!d || busy) return;
-    void run(async () => {
-      await closeEntry(d.entry.id, 'discarded');
-      await rememberMerchant(d, true);
-      haptic('light');
-      advanceFrom(d.entry.id);
-      markResolved([d.entry.id], 'discarded');
-      flash({
-        message: fill(t('inbox.toastDiscarded'), { what: what(d) }),
-        undo: async () => { await rememberMerchant(d, false); await restore([d.entry.id], []); },
+    void (async () => {
+      // "Solo este movimiento" or "Descartar siempre"; only "siempre"
+      // remembers the merchant, after a second, red step (DIALOGOS.md 1c).
+      const name = d.concept.trim() || what(d);
+      const choice = await choose({
+        tone: 'q10',
+        title: fill(t('cf.discardTitle'), { what: name }),
+        body: t('cf.discardBody'),
+        confirmLabel: t('cf.discardOnlyThis'),
+        extraActions: [{ key: 'always', label: t('cf.discardAlways') }],
       });
-    });
+      if (!choice) return;
+      const always = choice === 'always';
+      if (always && !(await confirmAction({
+        tone: 'neg',
+        title: fill(t('cf.discardAlwaysTitle'), { what: name }),
+        body: t('cf.discardAlwaysBody'),
+        confirmLabel: t('cf.discardAlways'),
+      }))) return;
+      await run(async () => {
+        await closeEntry(d.entry.id, 'discarded');
+        if (always) await rememberMerchant(d, true);
+        haptic('light');
+        advanceFrom(d.entry.id);
+        markResolved([d.entry.id], 'discarded');
+        flash({
+          message: fill(t('inbox.toastDiscarded'), { what: what(d) }),
+          undo: async () => { if (always) await rememberMerchant(d, false); await restore([d.entry.id], []); },
+        });
+      });
+    })();
   };
 
   const complete = bulkable(items, main);

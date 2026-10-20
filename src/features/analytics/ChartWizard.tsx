@@ -10,6 +10,7 @@ import { fill } from '@/lib/dateLabels';
 import type { ChartSpec } from './chartSpec';
 import { BottomSheet, inputLabel, PreviewBox, primary, SpecFields, type Preview } from './ChartEditor';
 import { SeriesChart } from './SeriesChart';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
 
 type DataChoice = 'incomeExpense' | 'saving' | 'expense' | 'custom';
 
@@ -31,9 +32,17 @@ export function ChartWizard({ preview, onCreate, onClose }: {
   const shown = preview(spec);
   const pick = (d: DataChoice) => { setData(d); setSpec(PRESETS[d]); };
   const stepName = t(`wizard.step${step}` as TextKey);
+  // Past the first step, or with a name typed, closing loses work (DIALOGOS.md 1d).
+  const close = async () => {
+    if ((step > 1 || name.trim()) && !(await confirmAction({
+      variant: 'center', tone: 'neg', title: t('cf.leaveTitle'), body: t('cf.leaveChart'),
+      cancelLabel: t('cf.keepEditing'), confirmLabel: t('cf.leave'),
+    }))) return;
+    onClose();
+  };
 
   return (
-    <BottomSheet label={t('wizard.title')} title={t('wizard.title')} subtitle={`${fill(t('wizard.step'), { n: step })} · ${stepName}`} onClose={onClose}>
+    <BottomSheet label={t('wizard.title')} title={t('wizard.title')} subtitle={`${fill(t('wizard.step'), { n: step })} · ${stepName}`} onClose={() => void close()}>
       <PreviewBox>
         <SeriesChart compact spec={spec} buckets={shown.buckets} values={shown.values} />
       </PreviewBox>

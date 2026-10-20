@@ -12,6 +12,7 @@ import { DashedButton, SettingsGroup, rowStyle, useSettingsBack } from '@/featur
 import { PaymentMethodForm } from './PaymentMethodForm';
 import { todayISO } from '@/lib/todayISO';
 import { fill } from '@/lib/dateLabels';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { EMPTY } from '@/lib/empty';
 import type { TextKey } from '@/i18n/texts';
 
@@ -79,6 +80,10 @@ export function PaymentMethodsScreen() {
 
   async function handleDelete() {
     if (!editing) return;
+    if (!(await confirmAction({
+      tone: 'neg', title: fill(t('cf.deleteMethodTitle'), { name: editing.name }), body: t('cf.deleteMethodBody'),
+      confirmLabel: t('action.delete'),
+    }))) return;
     await localRepository.deletePaymentMethod(editing.id);
     if (settings && settings.defaultPaymentMethodId === editing.id) {
       await localRepository.saveSettings({ ...settings, defaultPaymentMethodId: null });

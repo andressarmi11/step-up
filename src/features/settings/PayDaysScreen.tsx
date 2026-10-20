@@ -10,6 +10,7 @@ import { fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
 import { ControlRow, SettingsGroup, card, noteStyle, useSettingsBack } from './ui';
 import { showToast } from '@/components/ui/Toast';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { payPreview } from './payPreview';
 
 /** Two pay days need at least a day between them: pago1 + 2 ≤ pago2. */
@@ -29,7 +30,21 @@ export function PayDaysScreen() {
   const twice = settings.payDays.length > 1;
   const pay1 = settings.payDays[0] ?? (twice ? 10 : 1);
   const pay2 = settings.payDays[1] ?? 25;
-  const save = (payDays: number[]) => void localRepository.saveSettings({ ...settings, payDays });
+  const daysText = (days: number[]) => (days.length > 1
+    ? fill(t('cf.daysTwo'), { a: days[0]!, b: days[1]! })
+    : fill(t('cf.daysOne'), { a: days[0] ?? 1 }));
+  // Every period hangs from these days: asked first (DIALOGOS.md 2i).
+  const save = async (payDays: number[]): Promise<boolean> => {
+    const ok = await confirmAction({
+      tone: 'q25',
+      title: t('cf.payDaysTitle'),
+      body: t('cf.payDaysBody'),
+      rows: [{ label: t('cf.now'), value: daysText(settings.payDays) }, { label: t('cf.new'), value: daysText(payDays) }],
+      confirmLabel: t('cf.payDaysChange'),
+    });
+    if (ok) await localRepository.saveSettings({ ...settings, payDays });
+    return ok;
+  };
 
   const [year, month] = todayISO().split('-').map(Number) as [number, number];
   const preview = payPreview(year, month, settings.payDays);
@@ -51,7 +66,7 @@ export function PayDaysScreen() {
           if ((v === 'two') === twice) return;
           // Monthly starts on day 1, the calendar month: inheriting the
           // first pay day would shift the month without being asked to.
-          save(v === 'two' ? [10, 25] : [1]);
+          void save(v === 'two' ? [10, 25] : [1]);
         }}
         options={[
           { value: 'two', label: t('settings.twiceAMonth') },
@@ -123,7 +138,7 @@ export function PayDaysScreen() {
 
 /** A day of the month, typed. Out of range it's moved to the closest valid day. */
 function DayField({ label, value, min, max, onChange }: {
-  label: string; value: number; min: number; max: number; onChange: (v: number) => void;
+  label: string; value: number; min: number; max: number; onChange: (v: number) => Promise<boolean>;
 }) {
   const t = useT();
   const [text, setText] = useState(String(value));
@@ -136,7 +151,8 @@ function DayField({ label, value, min, max, onChange }: {
     setText(String(next));
     // Moved because it collided with the other pay day: say why.
     if (next !== typed && typed >= 1 && typed <= 31) showToast(fill(t('set.payDayAdjusted'), { day: next }));
-    if (next !== value) onChange(next);
+    // Cancelled: the field goes back to the saved day.
+    if (next !== value) void onChange(next).then((ok) => { if (!ok) setText(String(value)); });
   }
   return (
     <input

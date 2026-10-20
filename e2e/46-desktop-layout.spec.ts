@@ -89,15 +89,15 @@ test('selecting in the table: a bar on top, and deleting asks with the list and 
   await expect(bar).toContainText('1 seleccionado');
   await expect(bar.getByRole('button', { name: 'Marcar pagado' })).toBeEnabled();
   await bar.getByRole('button', { name: 'Eliminar' }).click();
-  const confirm = page.getByRole('dialog');
+  const confirm = page.getByRole('alertdialog');
   await expect(confirm).toContainText('Mercado');
-  await expect(confirm).toContainText('Suman');
+  await expect(confirm).toContainText('Efecto en tu saldo disponible');
   await confirm.getByRole('button', { name: 'Cancelar' }).click();
   await expect(confirm).toBeHidden();
 
   // And confirming really deletes it.
   await bar.getByRole('button', { name: 'Eliminar' }).click();
-  await confirm.getByRole('button', { name: 'Sí, eliminar' }).click();
+  await confirm.getByRole('button', { name: 'Eliminar', exact: true }).click();
   await expect(confirm).toBeHidden();
   await expect(table.getByTestId('tx-table-row').filter({ hasText: 'Mercado' })).toHaveCount(0);
 });

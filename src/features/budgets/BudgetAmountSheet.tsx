@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { useDialogo } from '@/components/ui/useDialogo';
 import { Field, FieldGroup } from '@/components/ui/Field';
 import { MoreOptions } from '@/components/ui/MoreOptions';
@@ -34,6 +35,7 @@ export function BudgetAmountSheet({ category, viewed, currentAmount, onSave, onR
   const t = useT();
   const editing = currentAmount > 0;
   const [text, setText] = useState(editing ? groupTyped(String(Math.round(currentAmount))) : '');
+  const [startText] = useState(text);
   const [preset, setPreset] = useState<Preset>('this');
   const window12 = useMemo(() => rollingMonths({ year: viewed.year, month: viewed.month }, 12), [viewed.year, viewed.month]);
   const [selected, setSelected] = useState<Set<string>>(() => new Set([keyOf(viewed)]));
@@ -75,13 +77,22 @@ export function BudgetAmountSheet({ category, viewed, currentAmount, onSave, onR
     ['year', t('budgets.wholeYear')], ['pick', t('budgets.pick')],
   ];
 
-  const dialogRef = useDialogo(onCancel);
+  // A typed amount isn't lost by a stray tap outside (DIALOGOS.md 1d).
+  async function requestCancel() {
+    if (text !== startText && !(await confirmAction({
+      variant: 'center', tone: 'neg', title: t('cf.leaveTitle'), body: t('cf.leaveBudget'),
+      cancelLabel: t('cf.keepEditing'), confirmLabel: t('cf.leave'),
+    }))) return;
+    onCancel();
+  }
+
+  const dialogRef = useDialogo(() => void requestCancel());
   return (
     <div
       ref={dialogRef}
       role="dialog" aria-label={editing ? t('budgets.editTitle') : fill(t('budgets.dialogLabel'), { name: category.name })}
       style={{ position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)', display: 'flex', alignItems: 'flex-end', zIndex: 50 }}
-      onClick={onCancel}
+      onClick={() => void requestCancel()}
     >
       <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)', borderRadius: '28px 28px 0 0', padding: '10px 20px calc(var(--safe-bottom) + 20px)', maxHeight: '90vh', overflowY: 'auto' }}>
         <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 16px' }} />

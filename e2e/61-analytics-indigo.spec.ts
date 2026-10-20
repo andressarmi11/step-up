@@ -78,6 +78,11 @@ test('editing a chart (E1): live, saved, and back to the original', async ({ pag
   await expect(page.getByRole('button', { name: /^Semana del .*, ver detalle$/ })).toHaveCount(8);
   await page.getByRole('button', { name: 'Editar Ingresos vs. gastos' }).click();
   await page.getByRole('button', { name: 'Restablecer el original' }).click();
+  // Amber: it says what comes back (DIALOGOS.md 2f).
+  const reset = page.getByRole('alertdialog', { name: '¿Restablecer "Ingresos vs. gastos"?' });
+  await expect(reset).toContainText('Línea · Semana · 8');
+  await expect(reset).toContainText('Barras · Mes · 6');
+  await reset.getByRole('button', { name: 'Restablecer' }).click();
   await page.getByRole('button', { name: 'Listo' }).click();
   await expect(page.getByRole('button', { name: /, ver detalle$/ })).toHaveCount(6);
 });
@@ -110,6 +115,7 @@ test('Organizar: Galería adds a chart, the wizard (E3) makes one second, and it
 
   await page.getByRole('button', { name: 'Editar Mi día a día' }).click();
   await page.getByRole('button', { name: 'Eliminar gráfico' }).click();
+  await page.getByRole('alertdialog', { name: '¿Eliminar "Mi día a día"?' }).getByRole('button', { name: 'Eliminar gráfico' }).click();
   await expect(page.getByRole('heading', { name: /Mi día a día/ })).toHaveCount(0);
 
   // Organizar still counts only what the user hid.

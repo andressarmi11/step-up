@@ -4,6 +4,7 @@ import { TabBar } from '@/components/ui/TabBar';
 import { InstallBanner } from '@/components/ui/InstallBanner';
 import { InboxProvider } from '@/features/inbox/InboxProvider';
 import { ToastHost } from '@/components/ui/Toast';
+import { ConfirmHost } from '@/components/ui/ConfirmSheet';
 import { usePlanEndNotice } from '@/features/savings/usePlanEndNotice';
 import { SyncIndicator } from '@/components/ui/SyncIndicator';
 import { PullToRefresh } from '@/components/ui/PullToRefresh';
@@ -98,6 +99,7 @@ function AppShell() {
           <PullToRefresh />
           <SyncIndicator status={status} error={error} onReintentar={() => void sync(true)} />
           <ToastHost />
+          <ConfirmHost />
         </div>
       </InboxProvider>
     </OnboardingGate>

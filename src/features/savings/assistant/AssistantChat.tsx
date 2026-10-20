@@ -5,6 +5,7 @@ import type { SavingsIntensity } from '@/domain/types';
 import { useLanguage } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
 import { fill } from '@/lib/dateLabels';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { money, short } from '../text';
 import { intensityName, monthsText } from './answers';
 import type { AssistantState } from './useAssistant';
@@ -94,7 +95,9 @@ export function AssistantChat({ a, desktop, onUsePlan, creates = false, onViewBu
         {a.messages.map((m) => <MessageView key={m.id} m={m} a={a} onUsePlan={onUsePlan} creates={creates} onViewBudgets={onViewBudgets} />)}
         {a.busy && <Typing />}
         {a.messages.length > 0 && !a.busy && (
-          <button type="button" onClick={() => void a.clear()} style={{ alignSelf: 'center', border: 'none', background: 'none', color: 'var(--text-faint)', fontSize: 12, cursor: 'pointer', padding: 6 }}>
+          <button type="button" onClick={() => void confirmAction({
+            tone: 'neg', title: t('cf.clearChatTitle'), body: t('cf.clearChatBody'), confirmLabel: t('ai.clear'),
+          }).then((ok) => { if (ok) void a.clear(); })} style={{ alignSelf: 'center', border: 'none', background: 'none', color: 'var(--text-faint)', fontSize: 12, cursor: 'pointer', padding: 6 }}>
             {t('ai.clear')}
           </button>
         )}
@@ -216,6 +219,22 @@ function PlanOption({ c, goal, months, catName, creates, onUse }: {
   const name = intensityName(t, c.intensity);
   const v = c.verdict;
   const [note, color] = verdictText(t, c, goal, months);
+  // Creating one writes budgets: asked first with what it creates (DIALOGOS.md 2g).
+  async function use() {
+    if (creates && !(await confirmAction({
+      tone: 'q10',
+      title: t('cf.createPlanTitle'),
+      body: fill(t('cf.createPlanBody'), { name }),
+      rows: [
+        ...(goal ? [{ label: t('cf.goal'), value: money(goal) }] : []),
+        ...(months ? [{ label: t('cf.term'), value: monthsText(t, months) }] : []),
+        { label: t('cf.monthly'), value: money(c.total), tone: 'pos' as const },
+        ...(c.cuts > 0 ? [{ label: t('cf.cuts'), value: `− ${money(c.cuts)}`, tone: 'neg' as const }] : []),
+      ],
+      confirmLabel: t('ai.createPlan'),
+    }))) return;
+    onUse();
+  }
   const card: CSSProperties = {
     background: 'var(--surface)', borderRadius: 16, padding: 14,
     border: c.recommended ? '1.5px solid var(--positive)' : '1px solid var(--line)',
@@ -240,7 +259,7 @@ function PlanOption({ c, goal, months, catName, creates, onUse }: {
         </div>
       )}
       <div data-testid="ai-verdict" data-kind={v.kind} style={{ fontSize: 12.5, fontWeight: 600, marginTop: 8, color }}>{note}</div>
-      <button type="button" onClick={onUse} disabled={c.total <= 0} style={{
+      <button type="button" onClick={() => void use()} disabled={c.total <= 0} style={{
         marginTop: 10, width: '100%', height: 40, borderRadius: 12, border: 'none', fontWeight: 700, fontSize: 14, cursor: 'pointer',
         background: c.recommended ? 'var(--positive)' : 'var(--surface-sunken)', color: c.recommended ? 'var(--paper)' : 'var(--text)',
       }}>

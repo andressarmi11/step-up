@@ -95,6 +95,7 @@ test('deleting a card leaves its transactions without a method, it does not dele
   const editar = page.getByRole('dialog', { name: 'Editar método de pago' });
   await expect(editar.getByText(/quedará sin\s+método de pago/)).toBeVisible();
   await editar.getByRole('button', { name: 'Eliminar' }).click();
+  await page.getByRole('alertdialog', { name: '¿Eliminar Temporal?' }).getByRole('button', { name: 'Eliminar' }).click();
   await expect(editar).toBeHidden();
 
   await expect(page.getByText('Temporal')).toBeHidden();
