@@ -106,6 +106,7 @@ test('pay days: typed days keep two days apart and the preview follows', async (
   await second.blur();
   await confirm.getByRole('button', { name: 'Cambiar y recalcular' }).click();
   await expect(second).toHaveValue('26');
+  await expect(page.getByText('Quincena del 26')).toBeVisible();
   await page.goto('ajustes');
   await expect(page.getByRole('link', { name: 'Cómo te pagan 23 y 26' })).toBeVisible();
 });

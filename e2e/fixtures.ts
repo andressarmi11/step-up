@@ -35,6 +35,16 @@ export async function completeOnboarding(page: Page): Promise<void> {
   // "Tu nombre" input, so a test that starts on /ajustes found it visible
   // right after the setup closed and failed on a race.
   await expect(startButton).toBeHidden();
+  // The welcome tour follows the setup (64-guided-tour tests it). Marked
+  // done for every user key, so it doesn't show up later on Inicio either,
+  // and skipped if it's already on screen (phone, starting on Inicio).
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('stepup.onboardingTourDone:')) localStorage.setItem(key, 'true');
+    }
+  });
+  const skipTour = page.getByRole('region', { name: 'Recorrido de bienvenida' }).getByRole('button', { name: 'Omitir' });
+  if (await skipTour.isVisible().catch(() => false)) await skipTour.click();
 }
 
 /**

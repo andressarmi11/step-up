@@ -29,11 +29,13 @@ test('a deleted recurring transaction does not come back on reload', async ({ pa
   await page.getByRole('button', { name: 'Seleccionar' }).click();
   await page.getByRole('button', { name: /^Seleccionar Gimnasio Zombi$/ }).click();
   await page.getByRole('button', { name: 'Eliminar' }).click();
-  const confirmar = page.getByRole('dialog', { name: 'Confirmar eliminación' });
-  await confirmar.getByRole('button', { name: 'Sí, eliminar' }).click();
-  // The confirmation lists what it deletes, so wait for it to close first.
+  const confirmar = page.getByRole('alertdialog', { name: '¿Eliminar este movimiento?' });
+  await confirmar.getByRole('button', { name: 'Eliminar', exact: true }).click();
+  // The confirmation names what it deletes, so wait for it to close first.
   await expect(confirmar).toBeHidden();
-  await expect(page.getByText('Gimnasio Zombi')).toBeHidden();
+  // toHaveCount, not toBeHidden: the row and the Inicio entry go a moment
+  // after the sheet closes, and two matches would trip strict mode.
+  await expect(page.getByText('Gimnasio Zombi')).toHaveCount(0);
 
   // Reloading runs materializeRecurringRules() again: this is where it came back.
   await page.reload();

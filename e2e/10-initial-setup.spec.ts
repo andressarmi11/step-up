@@ -37,6 +37,8 @@ base('the initial setup asks for name, currency, pay periods and categories', as
 
   // It's in the app, greets by name and already uses the chosen currency.
   await expect(page.getByRole('heading', { name: 'Hola, Andrés' })).toBeVisible();
+  // The welcome tour comes right after (64-guided-tour covers it).
+  await page.getByRole('button', { name: 'Omitir' }).click();
   await page.getByRole('button', { name: 'Cargar datos de ejemplo' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Te queda en');
   // Dollars, written with a comma for thousands ("$593,000"), not pesos'
@@ -89,6 +91,7 @@ base('you can choose to be paid once a month', async ({ page }) => {
   await page.getByRole('button', { name: 'Siguiente' }).click();
   await page.getByRole('button', { name: 'Empezar' }).click();
   await expect(page.getByRole('heading', { name: 'Hola, Andrés' })).toBeVisible();
+  await page.getByRole('button', { name: 'Omitir' }).click();
 
   // Home shows ONE period, named after the month, not two pay periods.
   await page.getByRole('button', { name: 'Cargar datos de ejemplo' }).click();
@@ -122,6 +125,8 @@ base('you can switch to monthly later, from Settings', async ({ page }) => {
   await page.getByRole('link', { name: /^Cómo te pagan/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Cómo te pagan' })).toBeVisible();
   await page.getByRole('button', { name: 'Una vez al mes' }).click();
+  // Pay days reshape every period: asked first (DIALOGOS.md 2i).
+  await page.getByRole('alertdialog', { name: '¿Cambiar tus días de pago?' }).getByRole('button', { name: 'Cambiar y recalcular' }).click();
 
   await expect(page.getByText('Tu mes empieza el día')).toBeVisible();
   await expect(page.getByText('Segundo pago, día')).toBeHidden();

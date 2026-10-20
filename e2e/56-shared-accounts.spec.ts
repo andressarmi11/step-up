@@ -713,7 +713,7 @@ test('phone: simplified in one currency, a debt in dollars covers one in pesos',
   // Off: each currency apart again.
   await page.getByRole('tab', { name: 'Saldos' }).click();
   await page.getByRole('switch', { name: 'Todo en una moneda' }).click();
-  expect(g.settle_currency).toBeNull();
+  await expect.poll(() => g.settle_currency).toBeNull();
 });
 
 test('phone: an income someone received, and an expense the account itself paid', async ({ page, context }) => {

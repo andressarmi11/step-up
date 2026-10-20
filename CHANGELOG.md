@@ -8,7 +8,7 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [1.7.0] — 2026-10-20
+## [1.8.0] — 2026-10-20
 
 ### Added
 
@@ -33,6 +33,17 @@ when released, moves to its version with the date.
   only "siempre" remembers the merchant, after a second red step. Before, every
   discard remembered it.
 - The browser's own `window.confirm` boxes in Compartidas are gone.
+
+## [1.7.0] — 2026-10-20
+
+### Added
+
+- Welcome tour over Inicio (docs/TUTORIAL.md): four steps that highlight the
+  available balance, the +, "Movimientos por confirmar" and the tab bar,
+  then "Todo listo" with "Registrar mi primer movimiento". Shown once after
+  the initial setup (`onboardingTourDone` per user), "Omitir" on every
+  step, step 1 follows "Cómo te pagan". With an empty Inicio it shows a
+  balance and a strip marked "Ejemplo". Ajustes → "Ver el recorrido otra vez".
 
 ## [1.6.3] — 2026-10-20
 
