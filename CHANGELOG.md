@@ -8,6 +8,17 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-10-20
+
+### Changed
+
+- Shared accounts in Movimientos: only what you paid (or received) shows, for
+  its full amount and in its category, and each account gets one row per month
+  with what is left to settle ("Viaje te debe" or "Le debes a Viaje"). Tapping
+  that row opens the account. Each payment is its own row and lowers the month;
+  payments settle the oldest months first. No more per-expense "tu parte",
+  "prestado" or "X te debe: <gasto>" rows. Análisis counts what you paid in full.
+
 ## [1.4.1] — 2026-10-19
 
 ### Fixed

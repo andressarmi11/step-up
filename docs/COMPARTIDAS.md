@@ -55,16 +55,30 @@
    - Método: Transferencia, Efectivo o Nequi.
    - Nota contable según la dirección (ver abajo).
 
-## Cómo afecta las finanzas de cada miembro (lo más importante)
+## Cómo afecta las finanzas de cada miembro (lo más importante, desde 1.5.0)
 
-- **Gasto compartido** → a cada miembro incluido se le crea un `Transaction` de tipo gasto **por su parte** (no por el total), en la categoría elegida, con `sharedExpenseId` y `sharedGroupId` y la nota "Compartido · <cuenta> · tu parte de $total".
-  - Si **tú pagaste**: tu movimiento queda **pagado**. Lo que pagaste por otros **no es gasto tuyo**: se muestra como "Te deben" (por cobrar) en la cuenta y en Inicio.
-  - Si **pagó otro**: tu movimiento queda **pendiente** (cuenta en "Falta pagar") hasta que saldes con esa persona.
-- **Saldar**:
-  - **Tú pagas**: no crea un gasto nuevo, porque tu parte ya estaba. Marca como pagados tus movimientos pendientes con esa persona cuando el pago cubre todo.
-  - **Te pagan**: **no es ingreso**, es un reembolso. Sube lo disponible ("Te queda"), pero no aparece en Ingresos de Análisis.
-- **Editar o eliminar un gasto** recalcula o borra el movimiento de cada miembro. Cada usuario solo ve los movimientos de la cuenta compartida, nunca los demás.
-- **Moneda** (desde 1.27.0, migración 0029): el gasto se queda en la moneda en que se anotó, también su reparto (20 USD entre dos = 10 USD cada uno). Solo en los Movimientos de cada miembro se convierte a su moneda principal con la tasa del día, que queda fija, con la etiqueta "(equivale a 10 USD)". Los gastos de antes siguen en la moneda de la cuenta.
+`drafts` en `src/domain/shared/effect.ts`. Pedido de Root: en Movimientos solo
+lo que tú pagas, completo, y una fila por cuenta y mes con lo que queda por
+saldar; tocarla abre la cuenta. Plan: `/mnt/project-files/compartidas-mes/plan.md`.
+
+- **Lo que pagaste tú** (gasto, ingreso que recibiste, ahorro, retiro): una fila
+  por el **monto completo**, en su categoría, pagada (o pendiente si es de otro
+  día). Es la plata que salió o entró de tu bolsillo, y Análisis la cuenta entera.
+- **Lo que pagó otro**: no crea fila. Solo suma a lo que le debes a la cuenta.
+- **Fila del mes** (`monthTxId(cuenta, mes, moneda)`, `isSharedMonth`): por cada
+  cuenta, mes (mes de pago, `displayMonthOf`) y moneda, el neto de lo que te deben
+  menos lo que debes: "Viaje te debe" (ingreso) o "Le debes a Viaje" (gasto),
+  pendiente, `sharedKind: 'reimbursement'` (no cuenta en Análisis). En una misma
+  cuenta y mes no puedes deber y que te deban a la vez: se netea.
+- **Pagos** (saldar): cada pago tuyo o hacia ti es su propia fila pagada ("Le
+  pagaste a X" / "Reembolso · X") y baja la fila del mes. Los pagos saldan los
+  meses más viejos primero; meses con signo contrario se compensan entre sí
+  (`settle`). Cuando la fila del mes llega a cero, desaparece.
+- Con "Todo en una moneda" la fila del mes va en la moneda única. "Simplificar
+  deudas" no cambia tus filas: solo cambia a quién le pagas dentro de la cuenta.
+- **Editar o eliminar un gasto** recalcula o borra la fila completa y la del mes.
+- **Moneda** (desde 1.27.0, migración 0029): cada fila se convierte a tu moneda
+  principal con la tasa del día, que queda fija ("equivale a 10 USD").
 
 ## Tipos y el fondo de la cuenta (1.0.0, migración 0035)
 
@@ -78,9 +92,9 @@ propio de Compartidas vive en `src/features/shared/SplitSection.tsx`.
 - `paid_by` null = "La cuenta": el fondo común. Sin reparto, sin deudas, sin
   filas personales. Saldo del fondo (`fundBalances`) = ingresos − gastos −
   ahorros + retiros, por moneda; arriba en la cuenta.
-- Finanzas personales: ingreso recibido por otro = mi parte como ingreso
-  pendiente hasta que me la pase; ahorro = mi parte en Mis ahorros
-  (categoría Ahorro), retiro igual pero `savingsOut`.
+- Finanzas personales: ver arriba (lo que yo pagué o recibí completo; lo
+  demás solo en la fila del mes). Ahorro en Mis ahorros (categoría Ahorro),
+  retiro igual pero `savingsOut`.
 - Repetir: mensual en un día (las reglas semanales viejas siguen).
 - Campana: recordatorio solo de mi parte. Método/cuotas no aplican.
 - Servidor: `shared_add_movement` y `shared_edit_movement` (las viejas
@@ -95,17 +109,11 @@ propio de Compartidas vive en `src/features/shared/SplitSection.tsx`.
 - Centavos (desde 1.28.0): en monedas con centavos (USD, EUR, MXN…) los montos de la cuenta van en centavos (`src/domain/shared/money.ts`); COP, CLP y ARS en pesos enteros. 20 USD entre 3 = 6,67 / 6,67 / 6,66. El servidor solo suma, no cambia.
 - El reparto por porcentaje redondea al peso y pone el residuo en el primero. En partes iguales, el residuo se reparte de a una unidad, empezando por quien pagó (20 USD entre 3 = 7/7/6).
 
-## Simplificar deudas en las finanzas de cada uno (1.4.0)
+## Simplificar deudas y la lista (1.4.0)
 
-Con "Simplificar deudas" encendido (`simplifiedDrafts` en `src/domain/shared/effect.ts`):
-
-- Tu parte de cada gasto sigue siendo gasto tuyo, en su categoría, pagara quien pagara; lo que pagaste por otros sigue siendo "prestado".
-- Por cobrar: solo una fila pendiente por cada pago simplificado hacia ti ("Santiago te debe", `owedTxId`). Lo demás de lo que prestaste se compensó en la cuenta: reembolso pagado "Compensado: <gasto>" (no es ingreso). Ya no hay filas "X te debe: <gasto>" por gasto.
-- Por pagar: queda pendiente solo lo que de verdad pagas según los pagos simplificados, en tus partes más nuevas (una parte puede quedar mitad pagada y mitad pendiente); lo más viejo queda pagado.
-- Con "Todo en una moneda" se cuenta en la moneda única a las tasas fijas.
-- Al apagarlo, todo vuelve a como estaba: una fila que la cuenta borró regresa con su mismo id (se levanta su lápida local y en la nube, `materializeShared`), y un "pagado" que puso la cuenta sigue a la cuenta (se guarda el estado que dio la última vez, `accountStatuses`); un "pagado" que el usuario marcó a mano se queda.
 - Lista de Compartidas: totales y saldo de cada cuenta en tu moneda principal, contando solo los pagos simplificados. Dentro de la cuenta, cada monto en su moneda.
-- Pestaña Historial: qué deuda se pasó a quién y por qué (`passedDebts`: a quien le deben y debe, sus deudores le pagan directo a sus acreedores) y cada pago de deuda con su fecha.
+- Pestaña Historial: qué deuda se pasó a quién y por qué (`passedDebts`) y cada pago de deuda con su fecha.
+- Una fila que la cuenta borró y vuelve regresa con su mismo id (se levanta su lápida local y en la nube, `materializeShared`); un "pagado" que puso la cuenta sigue a la cuenta (`accountStatuses`); uno que el usuario marcó a mano se queda.
 
 ## Datos (Supabase + Dexie)
 

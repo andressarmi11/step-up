@@ -20,6 +20,7 @@ import { loadRates } from '@/lib/fxRates';
 import { translate } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
+import { displayMonthOf } from '@/domain/period/display';
 
 export const EMPTY_SNAPSHOT: SharedSnapshot = { groups: [], invites: [] };
 
@@ -74,22 +75,21 @@ export async function materializeShared(snapshot: SharedSnapshot, now = new Date
     nameOf: memberName,
     texts: {
       shareNote: (g, total) => fill(translate('shared.tx.shareNote'), { group: g, total }),
-      lentConcept: (c) => fill(translate('shared.tx.lentConcept'), { concept: c }),
-      lentNote: (g) => fill(translate('shared.tx.lentNote'), { group: g }),
       reimbursementConcept: (n) => fill(translate('shared.tx.reimbursementConcept'), { name: n }),
       reimbursementNote: (g) => fill(translate('shared.tx.reimbursementNote'), { group: g }),
-      dueConcept: (n, c) => fill(translate('shared.tx.dueConcept'), { name: n, concept: c }),
-      dueNote: (g) => fill(translate('shared.tx.dueNote'), { group: g }),
-      offsetConcept: (n, c) => fill(translate('shared.tx.offsetConcept'), { name: n, concept: c }),
-      offsetNote: (g) => fill(translate('shared.tx.offsetNote'), { group: g }),
-      owedConcept: (n) => fill(translate('shared.tx.owedConcept'), { name: n }),
-      owedNote: (g) => fill(translate('shared.tx.owedNote'), { group: g }),
-      nettedConcept: (c) => fill(translate('shared.tx.nettedConcept'), { concept: c }),
-      nettedNote: (g) => fill(translate('shared.tx.nettedNote'), { group: g }),
+      paidConcept: (n) => fill(translate('shared.tx.paidConcept'), { name: n }),
+      monthOwedConcept: (g) => fill(translate('shared.tx.monthOwedConcept'), { group: g }),
+      monthOweConcept: (g) => fill(translate('shared.tx.monthOweConcept'), { group: g }),
+      monthNote: (g) => fill(translate('shared.tx.monthNote'), { group: g }),
     },
     money: sharedMoney,
     now,
     today: todayISO(),
+    // The month as Inicio names it (pay-cycle months).
+    monthOf: (d) => {
+      const { y, m } = displayMonthOf(d, settings.payDays);
+      return `${y}-${String(m).padStart(2, '0')}`;
+    },
   };
   const { put, del } = reconcileShared(snapshot.groups, existing.filter((t) => t.sharedKind), ctx, readStatuses(last?.value));
   await db.meta.put({ id: STATUSES, value: JSON.stringify(Object.fromEntries(accountStatuses(snapshot.groups, ctx))) });
