@@ -114,6 +114,8 @@ export function isCovered(done: readonly Range[], range: Range): boolean {
 export async function materializeRecurringRules(requested: Range = defaultRange()): Promise<number> {
   const range = withinHorizon(requested);
   if (!range) return 0;
+  // The repeating shared movements reach the same month (sync/shared.ts).
+  void import('../sync/shared').then((m) => m.extendSharedHorizon(range.to)).catch(() => 0);
   const [allRules, paymentMethods] = await Promise.all([
     db.recurringRules.toArray(),
     db.paymentMethods.toArray(),

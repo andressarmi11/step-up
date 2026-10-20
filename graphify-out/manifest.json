@@ -570,9 +570,9 @@
     "semantic_hash": "138dbec77dc9207816dd051cebf11efc"
   },
   "package.json": {
-    "mtime": 1792507204.9136136,
-    "seen": 1792507228.3282907,
-    "ast_hash": "472850ac7a740f0eed72be4492ecff6e",
+    "mtime": 1792509279.2766004,
+    "seen": 1792509287.417537,
+    "ast_hash": "f15cb8123981ebcf215c84e42b01c0f2",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -858,9 +858,9 @@
     "semantic_hash": "cc2f5af4786ec47be93988f4a02f5cdc"
   },
   "src/data/local/materialize.ts": {
-    "mtime": 1792507125.5776172,
-    "seen": 1792507228.328371,
-    "ast_hash": "693e7f03ff150ccf238e47951a879f5a",
+    "mtime": 1792509072.2484806,
+    "seen": 1792509287.417615,
+    "ast_hash": "79a3f2d1714583af88c4240dc6025326",
     "semantic_hash": ""
   },
   "src/data/local/materializeHorizon.test.ts": {
@@ -1050,9 +1050,9 @@
     "semantic_hash": "9d8aadde70ff3798dab3e445486a856b"
   },
   "src/data/sync/shared.ts": {
-    "mtime": 1792507125.5776172,
-    "seen": 1792507228.328419,
-    "ast_hash": "037095dae343f316a332988f4dbab67b",
+    "mtime": 1792509072.2479997,
+    "seen": 1792509287.4176602,
+    "ast_hash": "139ac3fcc74813bdf915f78e56642cf5",
     "semantic_hash": ""
   },
   "src/data/sync/staleDevice.test.ts": {
@@ -1482,15 +1482,15 @@
     "semantic_hash": ""
   },
   "src/domain/shared/effect.test.ts": {
-    "mtime": 1792507201.448558,
-    "seen": 1792507228.3286302,
-    "ast_hash": "f173f78fdcec9b03143fb6a3f487aa20",
+    "mtime": 1792509121.4113126,
+    "seen": 1792509287.4177663,
+    "ast_hash": "355e5ff5c878b2892189728fcd3a1572",
     "semantic_hash": ""
   },
   "src/domain/shared/effect.ts": {
-    "mtime": 1792507176.4931731,
-    "seen": 1792507228.3286319,
-    "ast_hash": "f2ba083ab1bccade7258d5ee8778cbbc",
+    "mtime": 1792509044.6204565,
+    "seen": 1792509287.4177678,
+    "ast_hash": "88c915cbed314bd7d2905a62d50dc22a",
     "semantic_hash": ""
   },
   "src/domain/shared/fixtures.ts": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1792507210.7303355,
-    "seen": 1792507228.3289995,
-    "ast_hash": "e9d0346c57bedf3e7a8b42f2ad0a9d88",
+    "mtime": 1792509279.3086817,
+    "seen": 1792509287.418056,
+    "ast_hash": "67e545feba153cea8d197592efe7cea7",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -2706,9 +2706,9 @@
     "semantic_hash": ""
   },
   "docs/COMPARTIDAS.md": {
-    "mtime": 1792507210.7341402,
-    "seen": 1792507228.3290224,
-    "ast_hash": "65ac72abd1b7f95ad881ad8749952acf",
+    "mtime": 1792509279.3091016,
+    "seen": 1792509287.4180741,
+    "ast_hash": "84a6e752397a6d9aac76a9e17e417a89",
     "semantic_hash": ""
   },
   "docs/CONTEXT.md": {

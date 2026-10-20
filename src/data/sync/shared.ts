@@ -11,7 +11,9 @@ import { makeTombstone, deletedIdsOf, KNOWN_TOMBSTONES, tombstoneId } from './to
 import { deleteRemoteTombstones } from '../supabase/deletions';
 import { groupCurrencies } from '@/domain/shared/balance';
 import { sharedMoney } from '@/domain/shared/money';
-import { accountStatuses, reconcileShared, type EffectContext } from '@/domain/shared/effect';
+import { accountStatuses, reconcileShared, UPCOMING_DAYS, type EffectContext } from '@/domain/shared/effect';
+import { addDays, parseISO, toISO } from '@/domain/dates';
+import type { ISODate } from '@/domain/types';
 import type { Transaction } from '@/domain/types';
 import type { SharedGroup, SharedSnapshot } from '@/domain/shared/types';
 import type { Category } from '@/domain/types';
@@ -55,14 +57,48 @@ function readStatuses(raw: string | undefined): Map<string, Transaction['status'
   try { return new Map(Object.entries(JSON.parse(raw) as Record<string, Transaction['status']>)); } catch { return null; }
 }
 
+/**
+ * How far ahead the repeating shared movements show up: the furthest day
+ * a screen has asked for (extendSharedHorizon), at least UPCOMING_DAYS from
+ * today, at most two years (MAX_AHEAD_DAYS, like the user's own repeating
+ * ones). Kept on the device and only ever growing, so opening the app again
+ * doesn't delete the later months' rows and write them back on paging.
+ */
+const HORIZON = 'shared:horizon';
+const MAX_AHEAD_DAYS = 730;
+
+function horizonOf(stored: string | undefined, today: ISODate): ISODate {
+  const t = parseISO(today);
+  const min = toISO(addDays(t, UPCOMING_DAYS));
+  const max = toISO(addDays(t, MAX_AHEAD_DAYS));
+  const want = stored && stored > min ? stored : min;
+  return want < max ? want : max;
+}
+
+/**
+ * A screen shows the month ending on `until`: the repeating shared
+ * movements reach it too, written from the cached snapshot (no network).
+ */
+export async function extendSharedHorizon(until: ISODate): Promise<number> {
+  const stored = (await db.meta.get(HORIZON))?.value;
+  if (stored && stored >= until) return 0;
+  const today = todayISO();
+  if (horizonOf(stored, today) >= horizonOf(until, today)) return 0;
+  await db.meta.put({ id: HORIZON, value: until });
+  const cached = await db.shared.get('snapshot');
+  if (!cached?.available || cached.data.groups.every((g) => g.recurring.length === 0)) return 0;
+  return materializeShared(cached.data);
+}
+
 /** Writes the user's shared transactions to match the snapshot. Returns how many rows changed. */
 export async function materializeShared(snapshot: SharedSnapshot, now = new Date().toISOString()): Promise<number> {
-  const [settings, categories, existing, tombstones, last] = await Promise.all([
+  const [settings, categories, existing, tombstones, last, horizon] = await Promise.all([
     db.settings.get('singleton').then(withDefaults),
     db.categories.toArray(),
     db.transactions.toArray(),
     db.deletions.toArray(),
     db.meta.get(STATUSES),
+    db.meta.get(HORIZON),
   ]);
   const main = settings.currency;
   const foreign = snapshot.groups.some((g) => groupCurrencies(g).some((c) => c !== main));
@@ -85,6 +121,7 @@ export async function materializeShared(snapshot: SharedSnapshot, now = new Date
     money: sharedMoney,
     now,
     today: todayISO(),
+    until: horizonOf(horizon?.value, todayISO()),
     // The month as Inicio names it (pay-cycle months).
     monthOf: (d) => {
       const { y, m } = displayMonthOf(d, settings.payDays);
