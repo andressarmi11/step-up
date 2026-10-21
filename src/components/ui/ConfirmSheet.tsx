@@ -21,6 +21,8 @@ export interface ConfirmOptions {
   variant?: 'sheet' | 'center';
   tone?: ConfirmTone;
   icon?: ReactNode;
+  /** Colour of the icon circle when it differs from the action's (Descartar: blue action, amber "!"). */
+  iconTone?: ConfirmTone;
   title: string;
   body?: ReactNode;
   rows?: ConfirmRow[];
@@ -43,10 +45,11 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
   busy?: boolean;
 }) {
   const t = useT();
-  const { variant = 'sheet', tone = 'neg', icon, title, body, rows, confirmLabel, extraActions } = options;
+  const { variant = 'sheet', tone = 'neg', icon, iconTone = tone, title, body, rows, confirmLabel, extraActions } = options;
   const cancelLabel = options.cancelLabel ?? t('action.cancel');
   const center = variant === 'center';
   const stacked = !!extraActions?.length;
+  const flexOf = stacked ? 'none' : undefined;
   const ref = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
@@ -92,8 +95,8 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
   const pill = (h: number) => ({
     height: h, borderRadius: h / 2, fontSize: center ? 14 : 15, cursor: 'pointer', padding: '0 14px',
   });
-  const cancelStyle = { ...pill(center ? 46 : 50), flex: 1, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600 };
-  const actionStyle = { ...pill(center ? 46 : 50), flex: 1.3, border: 'none', background: TONE[tone], color: 'var(--on-accent)', fontWeight: 700 };
+  const cancelStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? 1, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600 };
+  const actionStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? 1.3, border: 'none', background: TONE[tone], color: 'var(--on-accent)', fontWeight: 700 };
 
   return (
     <div
@@ -123,7 +126,8 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
         {icon && (
           <div aria-hidden style={{
             width: 44, height: 44, borderRadius: 22, display: 'grid', placeItems: 'center', marginBottom: 14,
-            background: `color-mix(in srgb, ${TONE[tone]} 14%, var(--surface))`, color: TONE[tone],
+            background: `color-mix(in srgb, ${TONE[iconTone]} 14%, var(--surface))`, color: TONE[iconTone],
+            fontSize: 20, fontWeight: 700,
           }}>{icon}</div>
         )}
         <h2 id={titleId} style={{ margin: 0, fontSize: center ? 19 : 20, fontWeight: 700, letterSpacing: '-.02em' }}>{title}</h2>
@@ -148,7 +152,7 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
             {extraActions!.map((a) => (
               <button key={a.key} type="button" disabled={busy} onClick={() => onResult(a.key)} style={cancelStyle}>{a.label}</button>
             ))}
-            <button ref={cancelRef} type="button" onClick={() => onResult(null)} style={{ height: 44, border: 'none', background: 'none', color: 'var(--text-muted)', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>
+            <button ref={cancelRef} type="button" onClick={() => onResult(null)} style={{ flex: 'none', height: 44, border: 'none', background: 'none', color: 'var(--text-muted)', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>
               {cancelLabel}
             </button>
           </div>

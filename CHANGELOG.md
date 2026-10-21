@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.1.3] — 2026-10-21
+
+### Fixed
+- Confirmation dialogs with three options ("¿Descartar …?") had squashed buttons; they now keep the 50 px pills of the design, and the discard steps show the amber "!" icon.
+
 ## [1.1.2] — 2026-10-20
 
 ### Fixed

@@ -213,7 +213,7 @@ export function useInboxReview() {
       // remembers the merchant, after a second, red step (DIALOGOS.md 1c).
       const name = d.concept.trim() || what(d);
       const choice = await choose({
-        tone: 'q10',
+        tone: 'q10', icon: '!', iconTone: 'q25',
         title: fill(t('cf.discardTitle'), { what: name }),
         body: t('cf.discardBody'),
         confirmLabel: t('cf.discardOnlyThis'),
@@ -222,7 +222,7 @@ export function useInboxReview() {
       if (!choice) return;
       const always = choice === 'always';
       if (always && !(await confirmAction({
-        tone: 'neg',
+        tone: 'neg', icon: '!', iconTone: 'q25',
         title: fill(t('cf.discardAlwaysTitle'), { what: name }),
         body: t('cf.discardAlwaysBody'),
         confirmLabel: t('cf.discardAlways'),
