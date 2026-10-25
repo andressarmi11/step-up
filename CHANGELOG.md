@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.2.1] — 2026-10-25
+
+### Added
+- The test Android app can be downloaded at https://stepup-finance.com/descargas/step-up.apk (email providers block .apk attachments). The native builds leave that folder out.
+
 ## [1.2.0] — 2026-10-25
 
 ### Added
