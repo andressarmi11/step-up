@@ -1,0 +1,86 @@
+apply plugin: 'com.android.application'
+
+import groovy.json.JsonSlurper
+
+// The app's version comes from package.json, like the web build. versionCode
+// must only grow for Google Play: 1.2.3 -> 10203.
+def appVersion = new JsonSlurper().parse(file('../../package.json')).version
+def (vMajor, vMinor, vPatch) = appVersion.tokenize('.').collect { it.replaceAll(/\D.*/, '').toInteger() }
+
+android {
+    namespace = "com.stepupfinance.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.stepupfinance.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode vMajor * 10000 + vMinor * 100 + vPatch
+        versionName appVersion
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        // Test key, committed on purpose: every test APK is signed the same,
+        // so a new one installs over the old one and keeps the data, and the
+        // App Links in public/.well-known/assetlinks.json trust it. Never use
+        // it for Google Play (docs/APP_NATIVA.md).
+        dev {
+            storeFile file('../keystores/dev.keystore')
+            storePassword 'stepupdev'
+            keyAlias 'stepupdev'
+            keyPassword 'stepupdev'
+        }
+        // The real upload key, only when its secrets are present (CI or the Mac).
+        if (System.getenv('STEPUP_KEYSTORE')) {
+            release {
+                storeFile file(System.getenv('STEPUP_KEYSTORE'))
+                storePassword System.getenv('STEPUP_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('STEPUP_KEY_ALIAS')
+                keyPassword System.getenv('STEPUP_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.dev
+        }
+        release {
+            if (System.getenv('STEPUP_KEYSTORE')) signingConfig signingConfigs.release
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

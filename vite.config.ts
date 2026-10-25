@@ -102,6 +102,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
+      // The Android/iOS app (VITE_NATIVE=1) ships its files inside: a service
+      // worker would only keep old versions around after an app update.
+      disable: process.env.VITE_NATIVE === '1',
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-64.png'],
       manifest: {

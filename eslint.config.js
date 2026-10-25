@@ -5,7 +5,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 
 export default tseslint.config(
   // scripts/ corre en Node (console, process), no en el browser.
-  { ignores: ['dist', 'node_modules', 'scripts', 'preview-shots', 'supabase/functions/**/*.gen.js'] },
+  { ignores: ['dist', 'node_modules', 'scripts', 'android', 'ios', 'preview-shots', 'supabase/functions/**/*.gen.js'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

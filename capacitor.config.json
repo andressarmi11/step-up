@@ -1,0 +1,16 @@
+{
+  "appId": "com.stepupfinance.app",
+  "appName": "Step up",
+  "webDir": "dist",
+  "server": {
+    "hostname": "stepup-finance.com",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0B0D12"
+  },
+  "ios": {
+    "backgroundColor": "#0B0D12",
+    "contentInset": "never"
+  }
+}

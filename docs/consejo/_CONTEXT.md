@@ -11,7 +11,7 @@ App de finanzas personales para Colombia (COP), organizada por quincenas
 (periodos de pago desde el 10 y el 25, configurables). Responde en tres
 segundos cuánto queda en cada quincena y en el mes. Local-first: funciona sin
 cuenta; la sincronización con Supabase y las notificaciones son opcionales.
-PWA instalable en iPhone, con una app nativa Flutter en camino (`mobile/`).
+PWA instalable en iPhone, y app Android/iOS con Capacitor (`android/`, `ios/`, docs/APP_NATIVA.md).
 
 ## Stack
 React 18 + TypeScript estricto + Vite · Dexie (IndexedDB) · Supabase (Postgres,

@@ -1,96 +1,67 @@
-# Native app (Flutter) and iPhone emulator — status and decision
+# Android and iOS app (Capacitor)
 
-> **Update:** the port has started. Xcode is already installed and the
-> domain layer has been ported with its 75 tests in `mobile/`. See
-> [mobile/README.md](../mobile/README.md) for the status and how to run
-> it. What follows below is the original decision and it still
-> explains the reasoning behind the order of work.
+Step up is one web app. The Android and iOS apps are that same app wrapped
+with [Capacitor](https://capacitorjs.com): `android/` and `ios/` are the
+native projects, `capacitor.config.json` ties them together. The Flutter
+port that used to live in `mobile/` was dropped (2026-10-25).
 
-Request: *"create an app I can install directly on my phone [...]
-download an emulator to see it directly here [...] I think the best
-option is Flutter"*.
+## How it works
 
-Here's what was done, what wasn't, and why.
+- `npm run build:android` / `npm run build:ios` build the web app with
+  `VITE_NATIVE=1` and copy it into the native project. The files travel
+  inside the app: it opens without network and isn't a "website in a box"
+  (what Apple rejects under guideline 4.2).
+- Inside the app the page is served as `https://stepup-finance.com`
+  (`server.hostname`). Supabase, the Turnstile captcha, the email links and
+  the invite links all see the real domain, so nothing changes for them.
+- `VITE_NATIVE=1` turns off what only makes sense on the web: the service
+  worker, Web Push (native push comes later) and the desktop landing.
+- App Links: `public/.well-known/assetlinks.json` lets stepup-finance.com
+  links (invites `/u/<code>`, the sign-up and new-password emails) open the
+  Android app; `src/lib/native.ts` loads them inside it.
+- Version: `package.json` drives both. Android's `versionCode` is
+  `major*10000 + minor*100 + patch` (1.2.0 → 10200).
+- Icons and splash come from `assets/` (`npx @capacitor/assets generate`).
 
-## What was done
+## Test APK (today)
 
-**Installing on the iPhone: already works, without Flutter.** The
-project is a complete PWA (`vite-plugin-pwa`, manifest, service
-worker, icons, `apple-mobile-web-app-*`). On the iPhone: open the URL
-in Safari → **Share** → **Add to Home Screen**. It ends up as an app:
-its own icon, full screen with no Safari toolbar, works without
-internet (everything lives in IndexedDB), and the Shortcuts URLs
-(`docs/ATAJOS_IOS.md`) open it directly instead of the browser.
+The **Android** workflow builds it on every change to `main` (or by hand:
+Actions → Android → Run workflow). On the run's page, under *Artifacts*,
+`step-up-apk` is a zip with `step-up-<version>.apk`.
 
-**Seeing it on an iPhone from here:**
+Installing on the phone: download the zip on the phone, open the `.apk`
+inside, allow "Install unknown apps" for the browser/Files when Android
+asks, and install. A newer APK installs over the old one and keeps the data,
+because every test APK is signed with the same test key
+(`android/keystores/dev.keystore`, committed on purpose: it is ONLY for
+testing).
 
-```bash
-npm run preview:iphone            # ventana WebKit, iPhone 14 Pro, interactiva
-npm run preview:iphone -- --shots # solo capturas en preview-shots/
-```
+## What's left for Google Play
 
-It starts the dev server on its own if none is running, and shuts it
-down when the window closes. If you already have one on 5199, it
-reuses it.
+1. Google Play developer account (personal accounts must run a closed test
+   with 12 testers for 14 days before going public).
+2. Upload key: `keytool -genkeypair -keystore upload.jks -alias upload
+   -keyalg RSA -keysize 2048 -validity 10000`. Keep it OUT of the repo; save
+   it and its passwords as GitHub secrets.
+3. Release build: `android/app/build.gradle` already signs with it when
+   `STEPUP_KEYSTORE`, `STEPUP_KEYSTORE_PASSWORD`, `STEPUP_KEY_ALIAS` and
+   `STEPUP_KEY_PASSWORD` are set; the bundle is `./gradlew bundleRelease`
+   (an `.aab`). Add that job to the workflow once the secrets exist.
+4. Play App Signing: add the SHA-256 that Play Console shows (App signing
+   key) to `public/.well-known/assetlinks.json`, next to the test one.
+5. Store listing: icon 512, feature graphic 1024×500, screenshots, the
+   privacy policy URL (https://stepup-finance.com/legal/privacidad), the
+   Data safety form and in-app account deletion (already in Ajustes).
 
-WebKit is the same engine as iOS Safari, with the iPhone's viewport,
-user-agent, and safe-area. For a web app, seeing this is seeing the
-app.
+## What's left for the App Store
 
-**Seeing it on your real iPhone**, which is better than any emulator:
-`npm run dev -- --host` prints a network URL; open it from your phone
-while on the same WiFi.
-
-## What was NOT done, and why
-
-**The iOS emulator is blocked by something I can't do myself.** It
-requires the full Xcode (~17 GB) from the Mac App Store, with your
-Apple ID. On this Mac only the Command Line Tools are installed:
-
-```
-$ xcode-select -p
-/Library/Developer/CommandLineTools
-$ xcrun simctl list devices
-xcrun: error: unable to find utility "simctl", not a developer tool
-```
-
-Without Xcode there's no Simulator, with or without Flutter. And even
-if it were installed, a Simulator is a macOS app: it can't be embedded
-inside this terminal for you to interact with here.
-
-**The Flutter port wasn't started.** It's not laziness about the
-toolchain (`brew install --cask flutter` takes ~10 minutes): it's that
-the port rewrites the one thing in this project that's already
-proven. Today there are 123 unit tests and 20 E2E tests covering pay
-periods, card cycles, recurring items, budgets, concept inference, and
-Supabase sync. None of that carries over to Dart: it gets rewritten
-from scratch, with no tests, and the initial result is strictly worse
-than what's already running.
-
-Flutter is worth it when something the web on iOS can't provide is
-needed: home-screen widgets, Face ID, reliable local push
-notifications, reading SMS. Of that list, the only thing you asked
-for — **logging income without opening the app** — is already solved
-with Shortcuts, which can also read the bank's SMS, something a
-third-party app can't do on iOS.
-
-## If you still want the port
-
-It's your call and it doesn't need to be re-argued; just start knowing
-the size of it:
-
-```bash
-brew install --cask flutter
-# Xcode: install it yourself from the Mac App Store (~17 GB, asks for your Apple ID)
-sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-sudo xcodebuild -runFirstLaunch
-flutter doctor            # debe quedar todo en verde
-flutter create --org com.anfe --platforms=ios,android my_finance_app
-```
-
-Port order that preserves the value: first `lib/domain/` (dates, pay
-period, card, recurring items, totals) **with its tests ported one by
-one** — they're pure functions, they translate almost literally and
-they're the app's core. Only after that, the screens. The data layer
-(Dexie → `sqflite` or `drift`) and the Supabase sync are last and most
-expensive.
+1. Apple Developer Program (99 USD/year) and Xcode on the Mac:
+   `npm run build:ios`, then open `ios/App/App.xcodeproj`, set the Team and
+   archive.
+2. Universal Links: an `apple-app-site-association` file in
+   `public/.well-known/` and the Associated Domains capability
+   (`applinks:stepup-finance.com`).
+3. The captcha: iOS can't serve the app as `https://`, so Turnstile sees
+   `capacitor://stepup-finance.com`. Check sign-in on a real iPhone first;
+   if Turnstile refuses it, sign-in in the iOS app needs another route.
+4. Native push (APNs / FCM) to replace Web Push in both apps.

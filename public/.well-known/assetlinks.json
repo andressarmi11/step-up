@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.stepupfinance.app",
+      "sha256_cert_fingerprints": [
+        "67:6A:2F:D1:66:35:AE:A4:0A:22:58:7C:C8:AA:E2:63:A5:98:46:D9:AC:9D:AB:99:D0:59:0A:23:AB:C4:BB:77"
+      ]
+    }
+  }
+]
