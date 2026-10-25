@@ -1,7 +1,7 @@
 {
   "name": "step-up",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,8 +16,8 @@
     "preview:iphone": "node scripts/iphone-preview.mjs",
     "build:push-text": "node scripts/build-push-text.mjs",
     "shortcuts": "node scripts/build-shortcuts.mjs",
-    "build:android": "VITE_NATIVE=1 VITE_BASE=/ npm run build && cap sync android",
-    "build:ios": "VITE_NATIVE=1 VITE_BASE=/ npm run build && cap sync ios"
+    "build:android": "VITE_NATIVE=1 VITE_BASE=/ npm run build && rm -rf dist/descargas && cap sync android",
+    "build:ios": "VITE_NATIVE=1 VITE_BASE=/ npm run build && rm -rf dist/descargas && cap sync ios"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",

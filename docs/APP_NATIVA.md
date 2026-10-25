@@ -29,6 +29,9 @@ The **Android** workflow builds it on every change to `main` (or by hand:
 Actions → Android → Run workflow). On the run's page, under *Artifacts*,
 `step-up-apk` is a zip with `step-up-<version>.apk`.
 
+A copy also lives at https://stepup-finance.com/descargas/step-up.apk
+(`public/descargas/`, replaced by hand when a new test APK is worth sharing).
+
 Installing on the phone: download the zip on the phone, open the `.apk`
 inside, allow "Install unknown apps" for the browser/Files when Android
 asks, and install. A newer APK installs over the old one and keeps the data,
