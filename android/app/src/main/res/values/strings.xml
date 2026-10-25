@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Step up</string>
+    <string name="title_activity_main">Step up</string>
+    <string name="package_name">com.stepupfinance.app</string>
+    <string name="custom_url_scheme">com.stepupfinance.app</string>
+</resources>

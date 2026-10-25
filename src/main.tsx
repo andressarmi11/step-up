@@ -9,11 +9,14 @@ import { materializeRecurringRules } from './data/local/materialize';
 import './styles/index.css';
 import { applyNavBar } from './lib/navBar';
 import { rememberPendingJoin } from './features/shared/JoinScreen';
+import { IS_NATIVE, listenToAppLinks } from './lib/native';
 
 // The tab bar's transparency (BARRA.md), before React paints anything.
 applyNavBar();
 // An invite link opened before signing in: keep the code for after (JoinScreen).
 rememberPendingJoin();
+// In the Android/iOS app, stepup-finance.com links open inside it.
+void listenToAppLinks();
 
 void ensureSeedData().then(() => materializeRecurringRules());
 // The default window covers last month and ~3 ahead. When the
@@ -23,9 +26,9 @@ void ensureSeedData().then(() => materializeRecurringRules());
  * Desktop (≥ 1100 px) shows only the landing, on every route (docs/LANDING.md).
  * The desktop app stays in the code, just not shown for now; the e2e builds
  * set VITE_DESKTOP_LANDING=off to keep testing it. Its own chunk, so phones
- * never download it.
+ * never download it. Never in the installed app (a tablet gets the app).
  */
-const DESKTOP_LANDING = import.meta.env.VITE_DESKTOP_LANDING !== 'off';
+const DESKTOP_LANDING = import.meta.env.VITE_DESKTOP_LANDING !== 'off' && !IS_NATIVE;
 const Landing = lazy(() => import('./features/landing/Landing'));
 
 function Root() {

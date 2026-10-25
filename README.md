@@ -43,8 +43,7 @@ see the app working right away.
 | [docs/USER_MANUAL.md](docs/USER_MANUAL.md) | How to use each screen |
 | [docs/CUENTA.md](docs/CUENTA.md) | Account, cross-device sync, and Supabase setup |
 | [docs/ATAJOS_IOS.md](docs/ATAJOS_IOS.md) | Dictating expenses, and automating from bank SMS with Shortcuts |
-| [mobile/README.md](mobile/README.md) | Native Flutter app: port status and how to run it |
-| [docs/APP_NATIVA.md](docs/APP_NATIVA.md) | Why PWA-first, and the order of the Flutter port |
+| [docs/APP_NATIVA.md](docs/APP_NATIVA.md) | Android/iOS app (Capacitor): test APK, and what's left for Google Play and the App Store |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | From this code to your iPhone, step by step |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it's put together internally |
 | [docs/FINANCIAL_LOGIC.md](docs/FINANCIAL_LOGIC.md) | How every number is calculated |

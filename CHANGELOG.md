@@ -8,6 +8,15 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-10-25
+
+### Added
+- Android and iOS app with Capacitor (`android/`, `ios/`, docs/APP_NATIVA.md). The same web app, carried inside and served as https://stepup-finance.com, so sign-in, the captcha and the invite links work as on the web. The "Android" workflow builds a test APK on every change and leaves it as a download.
+- App Links: stepup-finance.com links (invites, the sign-up and new-password emails) open the Android app (`public/.well-known/assetlinks.json`).
+
+### Removed
+- The unfinished Flutter app in `mobile/`.
+
 ## [1.1.3] — 2026-10-21
 
 ### Fixed

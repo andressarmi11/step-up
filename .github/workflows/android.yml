@@ -1,0 +1,50 @@
+name: Android
+
+# Builds the test APK (docs/APP_NATIVA.md) and leaves it as a download on the
+# run's page (Artifacts → step-up-apk). Only when something the app is made
+# of changes, or by hand (Actions → Android → Run workflow).
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'public/**', 'android/**', 'capacitor.config.json', 'package.json', 'package-lock.json', 'vite.config.ts', 'index.html', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', 'capacitor.config.json', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      # The web build the app carries inside, then copied into android/.
+      - run: npm run build:android
+      - name: APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Name it with the version
+        run: |
+          v=$(node -p "require('./package.json').version")
+          mkdir -p out && cp android/app/build/outputs/apk/debug/app-debug.apk "out/step-up-$v.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: step-up-apk
+          path: out/*.apk
+          retention-days: 30
