@@ -1,4 +1,5 @@
-import { test, expect, type Page } from './fixtures';
+import type { Page } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // Savings pockets (docs/BOLSILLOS.md): the "Mis ahorros" sheet from Inicio and the row in the +.
 test.use({ viewport: { width: 390, height: 844 } });
