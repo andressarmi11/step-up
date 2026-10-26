@@ -1,4 +1,5 @@
-import type { Language } from '@/i18n/language';
+/** As in i18n/language; kept here because the e2e typecheck reads this file without the `@/` alias. */
+type Language = 'es' | 'en';
 
 /**
  * The legal documents, in both languages.
