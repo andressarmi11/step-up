@@ -32,6 +32,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
+import { isFcm, sendFcm } from '../_shared/fcm.ts';
 import {
   CLAIMABLE_STATUS, LIMITS, chunk, dueWindow, mapWithLimit, outOfTime, reminderPayload,
 } from './policy.ts';
@@ -99,6 +100,11 @@ Deno.serve(async (req) => {
     let delivered = 0;
     const errors: string[] = [];
     for (const sub of (subs ?? []) as SubscriptionRow[]) {
+      if (isFcm(sub.endpoint)) {
+        const result = await sendFcm(sub.endpoint, { title: 'Step up', body: '🔔 Prueba: los avisos ya te llegan.', tag: `reminder-test-${Date.now()}`, url: '/' });
+        if (result.ok) delivered += 1; else errors.push(result.error);
+        continue;
+      }
       try {
         await webpush.sendNotification(
           { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
@@ -190,7 +196,9 @@ Deno.serve(async (req) => {
     const toSend = reminders.filter((r) => !settledIds.has(r.id));
 
     const delivered = await mapWithLimit(toSend, LIMITS.pushConcurrency, async (reminder) => {
-      const subs = subsByUser.get(reminder.user_id) ?? [];
+      // The Android app (FCM rows) already rings its reminders itself
+      // (local notifications): sending them too would ring twice.
+      const subs = (subsByUser.get(reminder.user_id) ?? []).filter((s) => !isFcm(s.endpoint));
       const transaction = txById.get(`${reminder.user_id}:${reminder.transaction_id}`) ?? null;
       const currency = currencyByUser.get(reminder.user_id) ?? 'COP';
 

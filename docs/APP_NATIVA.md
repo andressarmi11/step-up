@@ -21,9 +21,15 @@ port that used to live in `mobile/` was dropped (2026-10-25).
   after every sync and at start the app schedules the next 60 still due.
   Inicio asks once (our sheet, then the system's prompt); Ajustes ›
   Notificaciones is the same switch as on the web. Server-made notices
-  (Atajos, end of a savings plan) need FCM: create a Firebase project, add
-  `android/app/google-services.json`, @capacitor/push-notifications, and
-  have send-reminders/ingest send to FCM tokens too.
+  (Atajos/SMS) reach Android by FCM (`src/lib/nativePush.ts`,
+  `supabase/functions/_shared/fcm.ts`): the token is saved in
+  push_subscriptions as `fcm:<token>` and ingest sends to it; send-reminders
+  skips those rows (the phone rings reminders locally). It turns on by
+  itself once `android/app/google-services.json` is committed (VITE_FCM in
+  vite.config.ts; without it registering would crash the app) and needs the
+  Supabase secret `FCM_SERVICE_ACCOUNT` (Firebase › Project settings ›
+  Service accounts › Generate new private key, the whole JSON). Firebase
+  project: package `com.stepupfinance.app`.
 - Location: permissions declared (AndroidManifest, Info.plist) and
   `src/lib/nativeLocation.ts` asks when a feature needs it.
 - App Links: `public/.well-known/assetlinks.json` lets stepup-finance.com
@@ -77,4 +83,4 @@ testing).
 3. The captcha: iOS can't serve the app as `https://`, so Turnstile sees
    `capacitor://stepup-finance.com`. Check sign-in on a real iPhone first;
    if Turnstile refuses it, sign-in in the iOS app needs another route.
-4. Native push (APNs / FCM) for the server-made notices in both apps.
+4. Native push (APNs) for the server-made notices on iOS (Android has FCM).

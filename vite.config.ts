@@ -1,4 +1,4 @@
-import { copyFileSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -96,6 +96,9 @@ export default defineConfig({
   base,
   define: {
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(version),
+    // Native push on Android (FCM) turns on by itself once the Firebase
+    // config is in the repo: without it, registering crashes the app.
+    'import.meta.env.VITE_FCM': JSON.stringify(existsSync('android/app/google-services.json') ? '1' : ''),
   },
   plugins: [
     contentSecurityPolicy(),

@@ -28,6 +28,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { ignoredMerchant, pushText, smsIsMovement } from './pushText.gen.js';
+import { isFcm, sendFcm } from '../_shared/fcm.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -125,7 +126,16 @@ async function notify(userId: string, entryId: string, texto: string, pending: n
     try {
       const language = sub.language === 'en' ? 'en' : 'es';
       const { title, body } = pushText(texto, { today, language, currency, pending });
-      const payload = JSON.stringify({ title, body, tag: `inbox-${entryId}`, url: `/?revisar=${entryId}` });
+      const message = { title, body, tag: `inbox-${entryId}`, url: `/?revisar=${entryId}` };
+      // The Android app (FCM) instead of a browser.
+      if (isFcm(sub.endpoint)) {
+        const result = await sendFcm(sub.endpoint, message);
+        if (result.ok) { sent++; return; }
+        errors.push(result.error);
+        if (result.gone) await admin.from('push_subscriptions').delete().eq('id', sub.id);
+        return;
+      }
+      const payload = JSON.stringify(message);
       await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
         payload,
