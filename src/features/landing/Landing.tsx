@@ -280,6 +280,7 @@ const TITLE_KEY: Record<LegalSlug, TextKey> = {
   terminos: 'legal.terms',
   cookies: 'legal.cookies',
   propiedad: 'legal.property',
+  'eliminar-cuenta': 'legal.deleteAccount',
 };
 
 /** /legal and /legal/<slug> on desktop: the same documents as the app, in the landing's look. */

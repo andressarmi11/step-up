@@ -55,7 +55,7 @@ async function fakeBackend(context: BrowserContext, opts: { configured: boolean;
     if (req.method() === 'GET' || req.method() === 'HEAD') {
       // A slow network: the gap the flash lived in.
       await new Promise((r) => setTimeout(r, opts.delayMs));
-      const rows = table === 'settings' && opts.configured ? [settingsRow] : [];
+      const rows = table === 'settings' && opts.configured ? [settingsRow] : table === 'consents' ? [{ id: 'c1' }] : [];
       return json(200, req.method() === 'HEAD' ? '' : rows, { 'content-range': `0-${Math.max(rows.length - 1, 0)}/${rows.length}` });
     }
     if (req.method() === 'POST') return route.fulfill({ status: 201, headers: cors, body: '' });

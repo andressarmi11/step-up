@@ -1,5 +1,6 @@
 import { test, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { verTodos } from './fixtures';
+import { UPDATED as CONSENT_VERSION } from '../src/features/legal/documents';
 
 /**
  * Two browsers, one account. Each context has its own IndexedDB and
@@ -25,7 +26,8 @@ const PK: Record<string, string[]> = {
 function makeBackend() {
   const tables = new Map<string, Row[]>();
   const t = (name: string) => {
-    if (!tables.has(name)) tables.set(name, []);
+    // Already accepted the current terms: ConsentGate stays out of the way.
+    if (!tables.has(name)) tables.set(name, name === 'consents' ? [{ id: 'c1', version: CONSENT_VERSION }] : []);
     return tables.get(name)!;
   };
   const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');

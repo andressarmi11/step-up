@@ -248,7 +248,7 @@ async function fakeBackend(context: BrowserContext, shared: FakeShared) {
       return json(r.status, r.body);
     }
     if (req.method() === 'GET' || req.method() === 'HEAD') {
-      const rows = path === 'settings' ? [settingsRow] : [];
+      const rows = path === 'settings' ? [settingsRow] : path === 'consents' ? [{ id: 'c1' }] : [];
       return json(200, req.method() === 'HEAD' ? '' : rows, { 'content-range': `0-${Math.max(rows.length - 1, 0)}/${rows.length}` });
     }
     if (req.method() === 'POST') {

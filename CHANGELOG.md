@@ -8,7 +8,7 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [1.6.0] — 2026-10-26
+## [1.7.0] — 2026-10-26
 
 ### Added
 - Análisis: optional "Dónde más gastas" card (fixed format, hidden by
@@ -16,6 +16,38 @@ when released, moves to its version with the date.
   their purchase count; branches go into their chain ("Exito Laureles"
   into "Exito" when both exist); Pago QR, Transferencia and Retiro are
   left out.
+
+## [1.6.1] — 2026-10-26
+
+### Fixed
+- Legal texts: the owner's domicile is Medellín, and contact is by email only.
+
+## [1.6.0] — 2026-10-26
+
+### Added
+- Step up is for people 18 or older: Crear cuenta asks to confirm it in a
+  second box, separate from the terms, and neither comes pre-ticked.
+- The acceptance is stored as proof (version, date, platform, app version)
+  in the new `consents` table (migration 0042): sign-up sends it and a
+  trigger writes it. Accounts without the current version accept the new
+  terms and the age once, on a screen before the app.
+- Legal › Eliminar tu cuenta: a public page (stepup-finance.com/legal/eliminar-cuenta)
+  explaining how to delete the account with or without the app, as Google
+  Play requires.
+- iOS privacy manifest (PrivacyInfo.xcprivacy) and the export compliance
+  key (HTTPS only).
+
+### Changed
+- Legal texts rewritten from the legal review: the owner is named, the
+  hosting is Cloudflare, Firebase (Android notices), the push services and
+  the Shortcuts inbox are listed, the rights procedure and deadlines from
+  Ley 1581 are spelled out, shared accounts and shortcuts get their own
+  terms, important changes are accepted again in the app, and "sin ánimo
+  de lucro" is gone.
+
+### Removed
+- Location: the plugin and the location permissions on Android and iOS,
+  which nothing used.
 
 ## [1.5.2] — 2026-10-26
 
