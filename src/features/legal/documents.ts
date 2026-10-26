@@ -67,8 +67,8 @@ const ES: Record<LegalSlug, LegalDocument> = {
       {
         h: 'Titular',
         p: [
-          `Step up es una aplicación de finanzas personales desarrollada y operada de forma independiente por ${OWNER}, persona natural, con domicilio en Colombia. No es un producto de una entidad financiera ni está vigilada por la Superintendencia Financiera de Colombia.`,
-          `Contacto: ${EMAIL}`,
+          `Step up es una aplicación de finanzas personales desarrollada y operada de forma independiente por ${OWNER}, persona natural, con domicilio en Medellín, Colombia. No es un producto de una entidad financiera ni está vigilada por la Superintendencia Financiera de Colombia.`,
+          `Contacto: ${EMAIL}. La atención es solo por correo electrónico.`,
         ],
       },
       {
@@ -118,7 +118,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
       {
         h: 'Responsable del tratamiento',
         p: [
-          `${OWNER}, persona natural, con domicilio en Colombia. Correo para cualquier asunto de datos personales: ${EMAIL}. Esta política cumple la Ley 1581 de 2012 y el Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015).`,
+          `${OWNER}, persona natural, con domicilio en Medellín, Colombia. Canal de atención, solo por correo electrónico, para cualquier asunto de datos personales: ${EMAIL}. Esta política cumple la Ley 1581 de 2012 y el Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015).`,
         ],
       },
       {
@@ -422,8 +422,8 @@ const EN: Record<LegalSlug, LegalDocument> = {
       {
         h: 'Owner',
         p: [
-          `Step up is a personal finance app developed and run independently by ${OWNER}, an individual domiciled in Colombia. It is not a product of a financial institution and is not supervised by Colombia's Financial Superintendence.`,
-          `Contact: ${EMAIL}`,
+          `Step up is a personal finance app developed and run independently by ${OWNER}, an individual domiciled in Medellín, Colombia. It is not a product of a financial institution and is not supervised by Colombia's Financial Superintendence.`,
+          `Contact: ${EMAIL}. Support is by email only.`,
         ],
       },
       {
@@ -473,7 +473,7 @@ const EN: Record<LegalSlug, LegalDocument> = {
       {
         h: 'Data controller',
         p: [
-          `${OWNER}, an individual domiciled in Colombia. Email for any personal data matter: ${EMAIL}. This policy follows Colombia's Law 1581 of 2012 and Decree 1377 of 2013 (compiled in Decree 1074 of 2015).`,
+          `${OWNER}, an individual domiciled in Medellín, Colombia. Contact channel, by email only, for any personal data matter: ${EMAIL}. This policy follows Colombia's Law 1581 of 2012 and Decree 1377 of 2013 (compiled in Decree 1074 of 2015).`,
         ],
       },
       {

@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1793043518.5470798,
-    "seen": 1793043568.7607977,
-    "ast_hash": "210ba98fc751d4f40738220693892239",
+    "mtime": 1793044067.0850914,
+    "seen": 1793044083.430196,
+    "ast_hash": "1e0c46d01091a29c59cb04678ebdb0d3",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -1698,9 +1698,9 @@
     "semantic_hash": ""
   },
   "src/features/legal/documents.ts": {
-    "mtime": 1793043272.863778,
-    "seen": 1793043568.7613575,
-    "ast_hash": "2c7057ff2ddcdf9121959732d165b5d7",
+    "mtime": 1793044066.8619318,
+    "seen": 1793044083.4307237,
+    "ast_hash": "108f7eae2aec279f9cc17365cf1ff8d8",
     "semantic_hash": ""
   },
   "src/features/notifications/NotificationsSection.tsx": {
@@ -2418,9 +2418,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1793043518.5456343,
-    "seen": 1793043568.7616892,
-    "ast_hash": "8551df5ede700994e02565d5191507ff",
+    "mtime": 1793044066.8631632,
+    "seen": 1793044083.4310138,
+    "ast_hash": "58ca96ff31ed565e48c1b7d5c9be8b96",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -3996,9 +3996,9 @@
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1793043518.569059,
-    "seen": 1793043568.761973,
-    "ast_hash": "8bfd531ad84434e954a768490f58a8bd",
+    "mtime": 1793044067.0930915,
+    "seen": 1793044083.4312384,
+    "ast_hash": "db31c8c8f50b3937050a6a7be32c67bf",
     "semantic_hash": ""
   }
 }
