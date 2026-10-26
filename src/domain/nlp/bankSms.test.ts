@@ -1,6 +1,47 @@
 import { describe, expect, it } from 'vitest';
-import { cleanMerchant, moneyAfterDollar } from './bankSms';
+import { cardPayment, cleanMerchant, moneyAfterDollar } from './bankSms';
+import { normalizeText } from './numbers';
 import { parseUtterance } from './parse';
+
+/** Audit 2026-10-26 (C1, C2, C5, C8): inbox messages, names and accounts changed. */
+describe('bank SMS, audit 2026-10-26', () => {
+  const at = (s: string, today: string) => parseUtterance(s, today);
+
+  it('dates the movement by the SMS ("el 16/10"), not by the day it is read', () => {
+    expect(at('Bancolombia: Compraste $19.400,00 en PTO PROD MIMO S EXIT con tu T.Deb *1111, el 16/10', '2026-10-19'))
+      .toMatchObject({ amount: 19_400, date: '2026-10-16', yaOcurrio: true });
+    expect(at('Bancolombia: Transferiste $46,000.00 por Boton Bancolombia a SUPERINTENDENCIA DE NOTARIADO desde producto *2222. 22/10', '2026-10-25'))
+      .toMatchObject({ date: '2026-10-22' });
+    // Arriving on 2 January, "el 31/12" is last year's.
+    expect(at('Bancolombia: Compraste $6.909,00 en UBER*RIDES con tu T.Deb *1111, el 31/12', '2027-01-02').date).toBe('2026-12-31');
+  });
+
+  it('an SMS cut at "el 28" that arrives on the 2nd happened last month, already paid', () => {
+    expect(at('Bancolombia: JUAN, transferiste $60,000.00 a la llave 3000000000 desde tu cuenta *2222 a PEDRO PEREZ el 28', '2026-11-02'))
+      .toMatchObject({ date: '2026-10-28', yaOcurrio: true });
+  });
+
+  it('a purchase in dollars keeps its currency and cents', () => {
+    expect(at('Bancolombia: Compraste USD29,00 en SENTRY con tu T.Cred *3333, el 17/10', '2026-10-17'))
+      .toMatchObject({ type: 'expense', amount: 29, currency: 'USD', concept: 'Sentry' });
+    expect(at('Bancolombia: Compraste USD12,99 en GITHUB, INC., el 15/10', '2026-10-15'))
+      .toMatchObject({ amount: 12.99, currency: 'USD' });
+    expect(moneyAfterDollar('12,99', true)).toBe(12.99);
+    expect(moneyAfterDollar('12,99')).toBe(12);
+  });
+
+  it('paying the credit card off is named as such', () => {
+    expect(cardPayment(normalizeText('Bancolombia: Pagaste $22,000 en la tarjeta de credito *3195 desde la cuenta *2222, el 14/10'))).toBe('Pago tarjeta *3195');
+    expect(cardPayment(normalizeText('Bancolombia: Pagaste $20,000.00 a TU COMPRA SAS desde tu producto 2222'))).toBeNull();
+  });
+
+  it('a transfer by key names the person; "TU COMPRA SAS" is a merchant', () => {
+    expect(at('Bancolombia: JUAN, transferiste $60,000.00 a la llave 3000000000 desde tu cuenta *2222 a PEDRO PEREZ GOMEZ el 11/10', '2026-10-11').concept)
+      .toBe('Pedro Perez Gomez');
+    expect(at('Bancolombia: Pagaste $20,000.00 a TU COMPRA SAS desde tu producto 2222 el 14/10/2026 10:46:16. ¿Dudas? Llamanos al 6045109095. Estamos cerca', '2026-10-14').concept)
+      .toBe('Tu Compra Sas');
+  });
+});
 
 const TODAY = '2026-09-30';
 const p = (s: string) => parseUtterance(s, TODAY);

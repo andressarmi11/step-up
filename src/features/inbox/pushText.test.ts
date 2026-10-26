@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pushText, smsIsMovement } from './pushText';
+import { ignoredMerchant, pushText, smsIsMovement } from './pushText';
 
 const base = { today: '2026-09-30', currency: 'COP', pending: 1 } as const;
 
@@ -68,6 +68,20 @@ describe('smsIsMovement (Root, 2026-10-19: only movements from the bank go on)',
     expect(smsIsMovement('Bancolombia: Ingresaste a la App Bancolombia el 19/10/2026 a las 08:12. Si no fuiste tu llama al 018000931987.')).toBe(false);
     expect(smsIsMovement('Bancolombia te presta hasta $20.000.000 con tasa preferencial. Solicitalo en la App.')).toBe(false);
     expect(smsIsMovement('Bancolombia: Compra aprobada en UBER con tu tarjeta.')).toBe(false);
+  });
+
+  it('audit 2026-10-26: dollars and a cut "recibiste una transferencia" go on, paying the card off does not', () => {
+    expect(smsIsMovement('Bancolombia: Compraste USD29,00 en SENTRY con tu T.Cred *3333, el 17/10')).toBe(true);
+    expect(smsIsMovement('Bancolombia: Juan, recibiste una transferencia')).toBe(true);
+    expect(smsIsMovement('Bancolombia: Pagaste $22,000 en la tarjeta de credito *3195 desde la cuenta *2222, el 14/10')).toBe(false);
+    expect(pushText('Bancolombia: Compraste USD29,00 en SENTRY con tu T.Cred *3333, el 17/10', { today: '2026-10-17', language: 'es', currency: 'COP', pending: 1 }).body)
+      .toMatch(/29.*Sentry/);
+  });
+
+  it('ignoredMerchant: a remembered merchant, never a generic name', () => {
+    expect(ignoredMerchant('Bancolombia: Compraste $6.909,00 en UBER*RIDES con tu T.Deb *1111, el 21/10', '2026-10-21', ['uber'])).toBe(true);
+    expect(ignoredMerchant('Bancolombia: Compraste $6.909,00 en UBER*RIDES con tu T.Deb *1111, el 21/10', '2026-10-21', [])).toBe(false);
+    expect(ignoredMerchant('Bancolombia: Transferiste $10,000 desde tu cuenta *2222 a la cuenta *4444 el 25/10', '2026-10-25', ['transferencia'])).toBe(false);
   });
 
   it('the bundle for ingest drops the same', async () => {
