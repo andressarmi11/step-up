@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "565645260966",
+    "project_id": "step-up-f9683",
+    "storage_bucket": "step-up-f9683.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:565645260966:android:3accc4702bb7f9b90a1c67",
+        "android_client_info": {
+          "package_name": "com.stepupfinance.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCApE_8wNd67j-k4DivAX6fJ9HKy2WwD5s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

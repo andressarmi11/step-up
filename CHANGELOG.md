@@ -8,6 +8,10 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.5.1] — 2026-10-26
+
+- Android app: native push turned on (Firebase config added).
+
 ## [1.5.0] — 2026-10-26
 
 - Android app: native push (Firebase Cloud Messaging) for the movements that
