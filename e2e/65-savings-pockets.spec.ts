@@ -139,3 +139,47 @@ test('the + Ahorro picks the pocket and "Tu ahorro" follows it', async ({ page }
   await expect(row(page, 'Moto')).toContainText('$ 50.000');
   await expect(page.getByRole('dialog', { name: 'Mis ahorros' }).getByTestId('pockets-total')).toHaveText('$ 1.050.000');
 });
+
+test('a backup brings back pockets, "Sacar" and what you already had, as they were (audit D-1)', async ({ page }) => {
+  await startWithSavings(page);
+  let sheet = await openPockets(page);
+  await createPocket(page, 'Viaje');
+  await sheet.getByRole('button', { name: 'Ingresar', exact: true }).click();
+  await sheet.getByLabel('Valor', { exact: true }).fill('200000');
+  await sheet.getByRole('radiogroup', { name: 'Bolsillo' }).getByRole('radio', { name: 'Viaje' }).click();
+  await sheet.getByRole('button', { name: 'Ingresar $ 200.000' }).click();
+  await sheet.getByRole('button', { name: 'Sacar', exact: true }).click();
+  await sheet.getByRole('radiogroup', { name: 'Bolsillo' }).getByRole('radio', { name: 'Viaje' }).click();
+  await sheet.getByLabel('Valor', { exact: true }).fill('50000');
+  await sheet.getByRole('button', { name: 'Sacar $ 50.000' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Sacar $ 50.000' }).click();
+  await expect(sheet.getByTestId('pockets-total')).toHaveText('$ 1.150.000');
+
+  // Export the JSON and restore that same file.
+  await page.goto('ajustes/datos');
+  await page.evaluate(() => {
+    const original = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (obj: Blob | MediaSource) => {
+      (window as unknown as { __export?: Blob }).__export = obj as Blob;
+      return original(obj);
+    };
+  });
+  await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /^JSON/ }).click()]);
+  await page.evaluate(async () => {
+    const text = await (window as unknown as { __export: Blob }).__export.text();
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const files = new DataTransfer();
+    files.items.add(new File([text], 'backup.json', { type: 'application/json' }));
+    input.files = files.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await page.getByRole('dialog', { name: 'Confirmar importación' }).getByRole('button', { name: 'Sí, reemplazar mis datos' }).click();
+  await expect(page.getByRole('dialog', { name: 'Confirmar importación' })).toBeHidden();
+
+  await page.goto('');
+  sheet = await openPockets(page);
+  // Before the fix the Sacar came back as an Ingresar (+100.000) and the pocket and "ya tenía" were gone.
+  await expect(sheet.getByTestId('pockets-total')).toHaveText('$ 1.150.000');
+  await expect(row(page, 'Viaje')).toContainText('$ 150.000');
+  await expect(row(page, 'Sin asignar')).toContainText('$ 1.000.000');
+});

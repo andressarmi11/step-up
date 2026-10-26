@@ -80,3 +80,11 @@ test('a phone still gets the app, not the landing', async ({ page }) => {
   await expect(page.locator('#root')).not.toBeEmpty();
   await expect(page.locator('.lnd-page')).toHaveCount(0);
 });
+
+test('an invite link or a password-reset email opens the app, not the landing (audit D-4)', async ({ page }) => {
+  for (const url of ['u/ABC123', '#access_token=x&type=recovery']) {
+    await page.goto(url);
+    await expect(page.locator('#root')).not.toBeEmpty();
+    await expect(page.locator('.lnd-page')).toHaveCount(0);
+  }
+});

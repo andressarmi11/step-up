@@ -67,8 +67,11 @@ export async function saveRemoteTombstones(tombstones: Tombstone[]): Promise<voi
 export async function deleteRemoteTombstones(ids: string[]): Promise<void> {
   if (ids.length === 0) return;
   const supabase = await getSupabase();
-  const { error } = await supabase.from('deletions').delete().in('id', ids);
-  if (error) throw error;
+  // The id list travels in the URL: in slices, or a big restore outgrows it.
+  for (let i = 0; i < ids.length; i += 100) {
+    const { error } = await supabase.from('deletions').delete().in('id', ids.slice(i, i + 100));
+    if (error) throw error;
+  }
 }
 
 /** Actually deletes the rows that have a tombstone. */

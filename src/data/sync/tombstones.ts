@@ -9,6 +9,8 @@
  * Stored by (entity, id) and cleaned up once they've been applied on
  * both sides.
  */
+import { newest } from './newest';
+
 export type DeletableEntity = 'transactions' | 'categories' | 'paymentMethods' | 'recurringRules';
 
 export interface Tombstone {
@@ -48,4 +50,25 @@ export function mergeTombstones(a: Tombstone[], b: Tombstone[]): Tombstone[] {
     if (!prev || t.deletedAt < prev.deletedAt) byId.set(t.id, t);
   }
   return Array.from(byId.values());
+}
+
+/**
+ * Tombstones that a row written AFTER them overrides: restoring a backup
+ * (or an edit on another device) brings a deleted row back on purpose, and
+ * the old tombstone used to keep it out of every device for good (audit
+ * D-2). Last write wins, the same rule as for the rows themselves.
+ */
+export function overriddenTombstones(
+  tombstones: Tombstone[],
+  entity: DeletableEntity,
+  rows: Array<{ id: string; updatedAt: string }>,
+): Tombstone[] {
+  const byEntityId = new Map<string, Tombstone>();
+  for (const t of tombstones) if (t.entity === entity) byEntityId.set(t.entityId, t);
+  const out: Tombstone[] = [];
+  for (const r of rows) {
+    const t = byEntityId.get(r.id);
+    if (t && newest(r.updatedAt, t.deletedAt)) out.push(t);
+  }
+  return out;
 }

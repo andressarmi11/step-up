@@ -7,8 +7,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { formatMoney } from '@/domain/money/format';
 import { scaleOf, sharedMoney } from '@/domain/shared/money';
-import { canLeave, fundBalances, myBalances, timeline } from '@/domain/shared/balance';
-import { canLeaveSimplified, missingRates, oneCurrency, passedDebts, simplifiedTransfers } from '@/domain/shared/simplify';
+import { fundBalances, myBalances, timeline } from '@/domain/shared/balance';
+import { canLeaveGroup, missingRates, oneCurrency, passedDebts, simplifiedTransfers } from '@/domain/shared/simplify';
 import { groupCurrencies } from '@/domain/shared/balance';
 import { kindSign, type SharedExpense, type SharedGroup } from '@/domain/shared/types';
 import { deleteExpense, leaveGroup, setSettleCurrency, setSimplifyDebts, stopRecurring } from '@/data/supabase/shared';
@@ -614,7 +614,7 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
     || r.template.splits.some((x) => x.memberId === group.meId));
   const leave = async () => {
     // Simplified, my net at zero is enough (migration 0032); else every pair at zero.
-    if (!(group.simplifyDebts ? canLeaveSimplified(group) : canLeave(group))) {
+    if (!canLeaveGroup(group)) {
       showToast(t('shared.settleFirst'));
       return;
     }

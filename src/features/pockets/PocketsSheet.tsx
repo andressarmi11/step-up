@@ -11,7 +11,7 @@ import { currencySymbol, formatMoney, groupTyped, parseMoney } from '@/domain/mo
 import { savingsChange, savingsTotal } from '@/domain/savings/total';
 import { SAVINGS_CATEGORY_ID, type Transaction } from '@/domain/types';
 import { useT } from '@/i18n/language';
-import { fill } from '@/lib/dateLabels';
+import { dateLabel, fill } from '@/lib/dateLabels';
 import { EMPTY } from '@/lib/empty';
 import { haptic } from '@/lib/haptic';
 import { nowISO, todayISO } from '@/lib/todayISO';
@@ -32,7 +32,9 @@ export function usePocketEntries(): { entries: PocketEntry[]; balances: PocketBa
   const rows = useLiveQuery(() => db.transactions.where('categoryId').equals(SAVINGS_CATEGORY_ID).toArray(), []) ?? EMPTY;
   const pockets = usePockets();
   const moves = useMoves();
-  const total = savingsTotal(rows, settings.savingsOpening ?? 0, today);
+  // "Lo que ya tenías" counts from the day it was entered, as on Inicio.
+  const since = settings.savingsOpeningSince;
+  const total = savingsTotal(rows, !since || since <= today ? settings.savingsOpening ?? 0 : 0, today);
   const balances = pocketBalances(pockets, rows, moves, total, today);
   const entries: PocketEntry[] = [
     ...pockets.map((p) => ({ id: p.id, name: p.name, color: pocketColor(p.color), balance: balanceOf(balances, p.id), pocket: p })),
@@ -90,7 +92,12 @@ export function PocketChips({ entries, value, onChange, label }: {
  * create / edit, all inside this one sheet. Sacar only lowers Mis ahorros
  * (Root's rule, Índigo); Mover changes neither the total nor the available.
  */
-export function PocketsSheet({ onClose }: { onClose: () => void }) {
+/**
+ * `planned`: what Inicio's card shows when the shown month still has savings
+ * to come (it counts up to the month's end, this sheet up to today). Said
+ * here too, or tapping the card opened a different number (audit D-6).
+ */
+export function PocketsSheet({ onClose, planned }: { onClose: () => void; planned?: { amount: number; until: string } }) {
   const t = useT();
   const today = todayISO();
   const rows = useLiveQuery(() => db.transactions.where('categoryId').equals(SAVINGS_CATEGORY_ID).toArray(), []) ?? EMPTY;
@@ -122,7 +129,7 @@ export function PocketsSheet({ onClose }: { onClose: () => void }) {
         <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 14px' }} />
         {view.v === 'list' && (
           <ListView
-            entries={entries} total={total} change={change} onClose={onClose}
+            entries={entries} total={total} change={change} onClose={onClose} planned={planned && planned.amount !== total ? planned : undefined}
             onMode={(mode) => setView({ v: 'form', mode })}
             onEdit={(pocket) => setView({ v: 'edit', pocket })}
           />
@@ -134,8 +141,8 @@ export function PocketsSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-function ListView({ entries, total, change, onClose, onMode, onEdit }: {
-  entries: PocketEntry[]; total: number; change: number; onClose: () => void;
+function ListView({ entries, total, change, planned, onClose, onMode, onEdit }: {
+  entries: PocketEntry[]; total: number; change: number; planned?: { amount: number; until: string }; onClose: () => void;
   onMode: (m: Mode) => void; onEdit: (p: SavingsPocket | null) => void;
 }) {
   const t = useT();
@@ -153,6 +160,11 @@ function ListView({ entries, total, change, onClose, onMode, onEdit }: {
       <div className="figures" style={{ fontSize: 13, fontWeight: 600, color: change >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
         {fill(t('home.savedThisMonth'), { amount: `${change >= 0 ? '+' : '−'} ${formatMoney(Math.abs(change))}` })}
       </div>
+      {planned && (
+        <div className="figures" data-testid="pockets-planned" style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+          {fill(t('pk.plannedBy'), { date: dateLabel(planned.until, t), amount: formatMoney(planned.amount) })}
+        </div>
+      )}
       <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: 8, margin: '16px 0' }}>
         <button type="button" onClick={() => onMode('in')} style={{ ...pill, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)' }}>{t('move.setAside')}</button>
         <button type="button" onClick={() => onMode('out')} style={pill}>{t('move.takeOut')}</button>
@@ -172,14 +184,17 @@ function ListView({ entries, total, change, onClose, onMode, onEdit }: {
               <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span aria-hidden style={{ width: 10, height: 10, borderRadius: 5, background: e.color, flex: 'none' }} />
                 <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.name}</span>
-                <span className="figures" style={{ fontSize: 15, fontWeight: 700 }}>{formatMoney(e.balance)}</span>
+                {/* A pocket can fall below 0 when a saving it held is deleted later (audit D-7): said, not hidden. */}
+                <span className="figures" style={{ fontSize: 15, fontWeight: 700, color: e.balance < 0 ? 'var(--danger-text)' : undefined }}>{formatMoney(e.balance)}</span>
               </span>
               {pocket?.goal ? (
                 <span aria-hidden style={{ display: 'block', height: 5, borderRadius: 3, background: 'var(--surface-sunken)', margin: '8px 0 0 20px', overflow: 'hidden' }}>
                   <span style={{ display: 'block', width: `${pct}%`, height: '100%', background: e.color }} />
                 </span>
               ) : null}
-              <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', margin: '5px 0 0 20px' }}>{meta}</span>
+              <span style={{ display: 'block', fontSize: 12, color: e.balance < 0 ? 'var(--danger-text)' : 'var(--text-muted)', margin: '5px 0 0 20px' }}>
+                {e.balance < 0 ? t('pk.negative') : meta}
+              </span>
             </>
           );
           return pocket ? (
