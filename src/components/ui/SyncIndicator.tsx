@@ -1,6 +1,7 @@
 import { IconAlertTriangle, IconCloudUpload } from '@tabler/icons-react';
 import type { SyncStatus } from '@/data/sync/useCloudSync';
 import { translate } from '@/i18n/language';
+import { syncErrorText } from './syncErrorText';
 
 /**
  * Only shows up when there's something to say: syncing or a failure. Green
@@ -42,7 +43,7 @@ export function SyncIndicator({ status, error, onReintentar }: {
         ? <IconAlertTriangle size={16} stroke={1.9} aria-hidden />
         : <IconCloudUpload size={16} stroke={1.9} aria-hidden />}
       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {isError ? (error || translate('sync.couldNotSync')) : translate('cloud.syncing')}
+        {isError ? syncErrorText(error) : translate('cloud.syncing')}
       </span>
       {isError && (
         <button

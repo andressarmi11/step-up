@@ -25,6 +25,12 @@ describe('a device that has not synced in months', () => {
     expect(goneWhileAway(local, new Set(['still-in-cloud']), lastSync))
       .toEqual(['synced-then-deleted-elsewhere', 'generated-occurrence']);
   });
+
+  it('works the same for categories, cards and rules (audit D-11)', () => {
+    const lastSync = '2026-03-01T00:00:00Z';
+    const local = [{ id: 'cat-gone', updatedAt: '2026-02-01T00:00:00Z' }, { id: 'cat-new-here', updatedAt: '2026-09-01T00:00:00Z' }];
+    expect(goneWhileAway(local, new Set(), lastSync)).toEqual(['cat-gone']);
+  });
 });
 
 describe('where the next pull starts', () => {

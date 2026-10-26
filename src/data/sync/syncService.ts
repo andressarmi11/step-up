@@ -262,7 +262,7 @@ export function isStale(cursor: string | null, now = Date.now()): boolean {
  * device's last sync, which means the cloud had it once. Newer ones were
  * made here while offline and still have to go up.
  */
-export function goneWhileAway(local: Transaction[], remoteIds: Set<string>, lastCursor: string): string[] {
+export function goneWhileAway(local: Array<{ id: string; updatedAt: string }>, remoteIds: Set<string>, lastCursor: string): string[] {
   return local.filter((t) => !remoteIds.has(t.id) && !newer(t.updatedAt, lastCursor)).map((t) => t.id);
 }
 
@@ -313,6 +313,21 @@ export async function pullCloudToLocal(): Promise<SyncResult & { remote: RemoteS
   const deletedCat = deletedIdsOf(live, 'categories');
   const deletedPm = deletedIdsOf(live, 'paymentMethods');
   const deletedRr = deletedIdsOf(live, 'recurringRules');
+
+  // A stale device: the same as for movements below, for categories, cards
+  // and rules deleted elsewhere whose tombstones the server already forgot.
+  // Without it push saw them as new and brought them back (audit D-11).
+  if (stale && txCursor) {
+    const [localCat, localPm, localRr] = await Promise.all([
+      db.categories.toArray(), db.paymentMethods.toArray(), db.recurringRules.toArray(),
+    ]);
+    const ids = (rows: Array<{ id: string }>) => new Set(rows.map((r) => r.id));
+    await Promise.all([
+      db.categories.bulkDelete(goneWhileAway(localCat, ids(categories), txCursor)),
+      db.paymentMethods.bulkDelete(goneWhileAway(localPm, ids(methods), txCursor)),
+      db.recurringRules.bulkDelete(goneWhileAway(localRr, ids(rules), txCursor)),
+    ]);
+  }
 
   // Keeps the newest from each side, same as with transactions.
   //
