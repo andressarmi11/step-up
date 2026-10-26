@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { localRepository } from '@/data/local/localRepository';
 import { setMoneyLocale } from '@/domain/money/format';
+import { registerExtraCurrencies } from '@/lib/currencies';
 
 /**
  * Connects the currency chosen in settings with formatMoney().
@@ -12,6 +13,9 @@ import { setMoneyLocale } from '@/domain/money/format';
  */
 export function useMoneyFormat() {
   const settings = useLiveQuery(() => localRepository.getSettings(), []);
-  if (settings) setMoneyLocale(settings.locale, settings.currency);
+  if (settings) {
+    registerExtraCurrencies(settings.extraCurrencies);
+    setMoneyLocale(settings.locale, settings.currency);
+  }
   return settings;
 }

@@ -44,6 +44,8 @@ const SettingsBase = z.object({
   reminderDefaultDaysBefore: z.number().int().min(0),
   theme: z.enum(['system', 'light', 'dark']),
   quickCurrencies: z.array(z.string().regex(/^[A-Z]{3}$/)).max(3).optional(),
+  // Migration 0043: currencies added from the catalog.
+  extraCurrencies: z.array(z.string().regex(/^[A-Z]{3}$/)).max(60).optional(),
   // Migration 0015: the general reminder. Optional: absent = derived from
   // reminderDefaultDaysBefore, which is what every older backup means.
   reminder: ReminderRuleSchema.optional(),
@@ -108,6 +110,8 @@ export const PaymentMethodSchema = z.object({
   paymentDay: z.number().int().min(1).max(31).optional(),
   // Optional: backups made before the credit limit field existed still import.
   creditLimit: z.number().int().min(0).optional(),
+  // Migration 0043: the card network. Optional: older backups have none.
+  network: z.enum(['visa', 'mc', 'amex']).nullable().optional(),
 });
 
 export const TransactionSchema = z.object({

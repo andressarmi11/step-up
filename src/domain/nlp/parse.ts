@@ -90,7 +90,14 @@ const CURRENCY_KEYWORDS: Array<{ code: string; keywords: string[] }> = [
   { code: 'USD', keywords: ['dolares americanos', 'dolares', 'dolar', 'usd', 'dls'] },
   { code: 'EUR', keywords: ['euros', 'euro', 'eur'] },
   { code: 'MXN', keywords: ['pesos mexicanos', 'mxn'] },
+  { code: 'BRL', keywords: ['reales brasilenos', 'reales', 'brl'] },
 ];
+
+/** A currency added in Ajustes → Moneda, so "20 yenes" is understood too (lib/currencies.ts). */
+export function addCurrencyKeywords(code: string, keywords: string[]): void {
+  if (CURRENCY_KEYWORDS.some((c) => c.code === code)) return;
+  CURRENCY_KEYWORDS.push({ code, keywords: [...keywords].sort((a, b) => b.length - a.length) });
+}
 
 /** Words that are noise in the concept once everything else has been stripped out. */
 const FILL = new Set([

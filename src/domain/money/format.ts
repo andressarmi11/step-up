@@ -36,7 +36,13 @@ const FORMATS: Record<string, CurrencyFormat> = {
   PEN: { simbolo: 'S/', miles: ',' },
   USD: { simbolo: '$', miles: ',', espacio: false },
   EUR: { simbolo: '€', miles: '.', sufijo: true },
+  BRL: { simbolo: 'R$', miles: '.' },
 };
+
+/** A currency added from the catalog (lib/currencyCatalog.ts): its symbol, dot thousands. */
+export function registerCurrencyFormat(code: string, simbolo: string): void {
+  if (!FORMATS[code]) FORMATS[code] = { simbolo, miles: '.' };
+}
 
 let current = { locale: 'es-CO', currency: 'COP' };
 
@@ -90,6 +96,11 @@ export function formatMoneyCents(amount: number, currency = current.currency): s
 export function groupTyped(input: string, currency = current.currency): string {
   const digits = input.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12);
   return digits ? group(Number(digits), formatFor(currency).miles) : '';
+}
+
+/** The symbol the app writes for `code` ('$', '€', 'R$'...). */
+export function symbolOf(code: string): string {
+  return formatFor(code).simbolo;
 }
 
 /** Just the active currency's symbol ('$', '€'...), for axes and short labels. */

@@ -251,7 +251,7 @@ test('new payment method: card steppers, the amber cycle line and "use as defaul
   await sheet.getByRole('button', { name: 'Guardar' }).click();
   await expect(sheet).toBeHidden();
 
-  const row = page.getByRole('button', { name: /Visa E2E/ });
+  const row = page.getByRole('group', { name: 'Visa E2E' });
   await expect(row.getByText('Por defecto')).toBeVisible();
   await expect(row.getByText(/Crédito · corte 10, paga el 3/)).toBeVisible();
   await expect(page.getByText('Por defecto')).toHaveCount(1);
