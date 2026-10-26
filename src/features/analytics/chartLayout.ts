@@ -21,7 +21,8 @@ export type BuiltinChartId =
   | 'income-vs-expenses'
   | 'spend-trend'
   | 'daily-spend'
-  | 'savings-accumulated';
+  | 'savings-accumulated'
+  | 'top-merchants';
 export type ChartId = BuiltinChartId | `custom-${string}`;
 
 export interface Chart {
@@ -43,8 +44,9 @@ export const DEFAULT_ORDER: BuiltinChartId[] = [
   'spend-trend',
   'daily-spend',
   'savings-accumulated',
+  'top-merchants',
 ];
-export const OPTIONAL_CHARTS: BuiltinChartId[] = ['spend-trend', 'daily-spend', 'savings-accumulated'];
+export const OPTIONAL_CHARTS: BuiltinChartId[] = ['spend-trend', 'daily-spend', 'savings-accumulated', 'top-merchants'];
 
 /** The cards drawn from the money series (with a pencil); the rest have a fixed format. */
 export const SERIES_CHARTS: BuiltinChartId[] = ['income-vs-expenses', 'spend-trend', 'daily-spend', 'savings-accumulated'];

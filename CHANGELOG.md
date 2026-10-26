@@ -8,6 +8,15 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-10-26
+
+### Added
+- Análisis: optional "Dónde más gastas" card (fixed format, hidden by
+  default, added from Organizar). Shows the period's top 5 merchants with
+  their purchase count; branches go into their chain ("Exito Laureles"
+  into "Exito" when both exist); Pago QR, Transferencia and Retiro are
+  left out.
+
 ## [1.5.2] — 2026-10-26
 
 ### Fixed

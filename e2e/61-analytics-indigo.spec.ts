@@ -142,3 +142,19 @@ test('Organizar: a chart is dragged by its handle', async ({ page }) => {
   await sheet.getByRole('button', { name: 'Cerrar' }).click();
   expect((await cardTitles(page))[0]).toBe('Fijos vs. variables');
 });
+
+test('"Dónde más gastas" starts hidden, comes from the Galería, and has no pencil', async ({ page }) => {
+  await sample(page);
+  await expect(page.getByRole('heading', { name: /Dónde más gastas/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Organizar gráficos' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Organizar gráficos' });
+  await sheet.getByRole('group', { name: 'Vista' }).getByRole('button', { name: 'Galería' }).click();
+  await sheet.getByRole('button', { name: 'Agregar Dónde más gastas' }).click();
+  await sheet.getByRole('group', { name: 'Vista' }).getByRole('button', { name: 'Compacta' }).click();
+  await expect(sheet.getByTestId('organize-row').filter({ hasText: 'Dónde más gastas' })).toContainText('Formato fijo');
+  await sheet.getByRole('button', { name: 'Cerrar' }).click();
+
+  const card = page.locator('section').filter({ has: page.getByRole('heading', { name: /Dónde más gastas/ }) });
+  await expect(card).toContainText(/\d+ compras?/);
+  await expect(page.getByRole('button', { name: 'Editar Dónde más gastas' })).toHaveCount(0);
+});

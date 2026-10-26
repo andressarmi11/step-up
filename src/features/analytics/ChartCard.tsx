@@ -110,6 +110,36 @@ export function CategoryRow({ row: r, first, total, onOpen }: {
   );
 }
 
+/** One merchant in "Dónde más gastas": its initial, purchases and share. Not a button: nothing opens. */
+export function MerchantRow({ name, count, amount, total, first }: {
+  name: string; count: number; amount: number; total: number; first: boolean;
+}) {
+  const t = useT();
+  const pct = total > 0 ? Math.round((amount / total) * 100) : 0;
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: first ? 'none' : '1px solid var(--line)' }}>
+      <span aria-hidden style={{
+        width: 34, height: 34, borderRadius: 10, flex: 'none', display: 'grid', placeItems: 'center',
+        background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 14,
+      }}>{name.charAt(0).toUpperCase()}</span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 15 }}>
+          <span style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+          <span className="figures" style={{ fontWeight: 700, flex: 'none' }}>{formatMoney(amount)}</span>
+        </span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
+          <span style={{ flex: 1, height: 5, borderRadius: 3, background: 'var(--line)', overflow: 'hidden' }}>
+            <span style={{ display: 'block', width: `${pct}%`, height: '100%', borderRadius: 3, background: 'var(--q10)' }} />
+          </span>
+          <span style={{ flex: 'none', fontSize: 12, color: 'var(--text-muted)' }}>
+            {fill(t(count === 1 ? 'analytics.purchase' : 'analytics.purchases'), { n: count })}
+          </span>
+        </span>
+      </span>
+    </div>
+  );
+}
+
 /** The categories' stacked bar, 3px apart (10px). */
 export function CategoryBar({ rows, total }: { rows: CategoryRowData[]; total: number }) {
   return (

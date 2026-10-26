@@ -41,7 +41,8 @@ import { showToast } from '@/components/ui/Toast';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { IconTrash } from '@tabler/icons-react';
 import type { TextKey } from '@/i18n/texts';
-import { CategoryBar, CategoryRow, ChartCard } from './ChartCard';
+import { CategoryBar, CategoryRow, ChartCard, MerchantRow } from './ChartCard';
+import { spendByMerchant } from './byMerchant';
 import { AnalyticsDesktopLayout } from './AnalyticsDesktopLayout';
 import {
   addCustom, isCustom, removeCustom, saveChartLayout, readChartLayout, readCollapsed, saveCollapsed, SERIES_CHARTS,
@@ -208,6 +209,7 @@ export function AnalyticsScreen() {
 
   const fixedVsVariable = useMemo(() => calculateFixedVsVariable(spendTransactions), [spendTransactions]);
   const byMethod = useMemo(() => spendByMethod(spendTransactions, paymentMethods), [spendTransactions, paymentMethods]);
+  const byMerchant = useMemo(() => spendByMerchant(spendTransactions), [spendTransactions]);
 
   // The drawn charts end on today while the range holds it, else on its last day.
   const chartEnd = isCurrent ? today : rangeTo;
@@ -320,6 +322,16 @@ export function AnalyticsScreen() {
       title: t('analytics.byMethod'),
       summary: methodTotal > 0 ? fill(t('analytics.methodShare'), { pct: pctOf(topMethod.value, methodTotal), method: topMethod.label.toLowerCase() }) : '',
       content: <SplitBar total={methodTotal} parts={methods} />,
+    },
+    // Optional, fixed format (no pencil): starts hidden, added from Organizar.
+    'top-merchants': {
+      title: t('analytics.topMerchants'),
+      summary: byMerchant[0]?.name ?? '',
+      content: byMerchant.length > 0 ? (<>
+        {byMerchant.slice(0, 5).map((m, i) => (
+          <MerchantRow key={m.name} name={m.name} count={m.count} amount={m.amount} total={byMerchant[0]!.amount} first={i === 0} />
+        ))}
+      </>) : <p style={emptyNote}>{t('analytics.noMerchants')}</p>,
     },
   };
   // The drawn ones: the factory four and the user's own, each with its pencil.

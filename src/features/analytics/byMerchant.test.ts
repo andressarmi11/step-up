@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import type { Transaction } from '@/domain/types';
+import { spendByMerchant } from './byMerchant';
+
+const tx = (concept: string, amount: number, extra: Partial<Transaction> = {}) =>
+  ({ id: concept + amount, type: 'expense', concept, amount, date: '2026-10-10', categoryId: null, paymentMethodId: null, status: 'paid', ...extra }) as Transaction;
+
+describe('spendByMerchant', () => {
+  it('groups by merchant, ignoring case and accents, biggest first', () => {
+    expect(spendByMerchant([tx('Rappi', 10), tx('Uber', 30), tx('rappi', 5), tx('Éxito', 1), tx('Exito', 1)])).toEqual([
+      { name: 'Uber', amount: 30, count: 1 },
+      { name: 'Rappi', amount: 15, count: 2 },
+      { name: 'Éxito', amount: 2, count: 2 },
+    ]);
+  });
+
+  it('puts a branch into its chain, word by word', () => {
+    const out = spendByMerchant([tx('Exito Laureles', 40), tx('Exito', 10), tx('Exitosa', 5)]);
+    expect(out).toEqual([{ name: 'Exito', amount: 50, count: 2 }, { name: 'Exitosa', amount: 5, count: 1 }]);
+  });
+
+  it('leaves out income, cancelled, empty and generic concepts', () => {
+    expect(spendByMerchant([
+      tx('Nómina', 100, { type: 'income' }), tx('Rappi', 9, { status: 'cancelled' }),
+      tx('', 5), tx('Pago QR', 5), tx('Transferencia', 5), tx('Retiro', 5),
+    ])).toEqual([]);
+  });
+});
