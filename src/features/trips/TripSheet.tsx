@@ -12,7 +12,7 @@ import { deleteTrip, saveTrip } from '@/data/local/trips';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
 import { PocketChips, usePocketEntries } from '@/features/pockets/PocketsSheet';
 import { useT } from '@/i18n/language';
-import { fill } from '@/lib/dateLabels';
+import { dateLabel, fill } from '@/lib/dateLabels';
 import { haptic } from '@/lib/haptic';
 import { todayISO } from '@/lib/todayISO';
 import type { Trip } from './types';
@@ -26,6 +26,7 @@ export function TripSheet({ trip, onClose, onDeleted }: { trip: Trip | null; onC
   const [from, setFrom] = useState(trip?.startDate ?? today);
   const [to, setTo] = useState(trip?.endDate ?? today);
   const [budget, setBudget] = useState(trip?.budget ? String(trip.budget) : '');
+  const [showBudget, setShowBudget] = useState(Boolean(trip?.budget));
   const [source, setSource] = useState<'balance' | 'pocket'>(trip?.fund ? 'pocket' : 'balance');
   const firstWithMoney = entries.find((e) => e.balance > 0)?.id ?? null;
   const [pocketId, setPocketId] = useState<string | null>(trip?.fund ? trip.fund.pocketId : firstWithMoney);
@@ -78,20 +79,27 @@ export function TripSheet({ trip, onClose, onDeleted }: { trip: Trip | null; onC
       </Field>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', columnGap: 10 }}>
         <Field label={t('trips.from')}>
-          <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); if (to < e.target.value) setTo(e.target.value); }} aria-label={t('trips.from')} className="trip-date" style={input} />
+          <DateInput value={from} onChange={(v) => { setFrom(v); if (to < v) setTo(v); }} label={t('trips.from')} />
         </Field>
         <Field label={t('trips.to')}>
-          <input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} aria-label={t('trips.to')} className="trip-date" style={input} />
+          <DateInput value={to} min={from} onChange={setTo} label={t('trips.to')} />
         </Field>
       </div>
       {badDates && <p style={{ margin: '-6px 0 10px', fontSize: 12, color: 'var(--danger-text)' }}>{t('trips.badDates')}</p>}
-      <Field label={t('trips.budget')}>
-        <input
-          value={groupTyped(budget)}
-          onChange={(e) => setBudget(e.target.value.replace(/\D/g, '').slice(0, 12))}
-          placeholder="2.000.000" inputMode="numeric" aria-label={t('trips.budget')} className="figures" style={input}
-        />
-      </Field>
+      {showBudget ? (
+        <Field label={t('trips.budget')}>
+          <input
+            value={groupTyped(budget)}
+            onChange={(e) => setBudget(e.target.value.replace(/\D/g, '').slice(0, 12))}
+            placeholder="2.000.000" inputMode="numeric" aria-label={t('trips.budget')} className="figures" style={input}
+            autoFocus={!trip?.budget}
+          />
+        </Field>
+      ) : (
+        <button type="button" onClick={() => setShowBudget(true)} style={{ background: 'none', border: 'none', padding: '2px 0', margin: '0 0 14px', color: 'var(--q10)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+          {t('trips.addBudget')}
+        </button>
+      )}
 
       <Field label={t('trips.source')}>
         <Segmented
@@ -157,6 +165,26 @@ export function TripSheet({ trip, onClose, onDeleted }: { trip: Trip | null; onC
         </button>
       )}
     </TripSheetFrame>
+  );
+}
+
+/**
+ * iOS draws <input type="date"> with its own height and pins the text to the
+ * top. So the box shows our own label, vertically centred like every other
+ * field, and an invisible native input on top opens the device's picker.
+ */
+function DateInput({ value, min, onChange, label }: { value: string; min?: string; onChange: (v: string) => void; label: string }) {
+  const t = useT();
+  return (
+    <div style={{ ...input, position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <span className="figures" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{`${dateLabel(value, t)} ${value.slice(0, 4)}`}</span>
+      <input
+        type="date" value={value} min={min} aria-label={label} className="trip-date"
+        onChange={(e) => { if (e.target.value) onChange(e.target.value); }}
+        onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* not supported */ } }}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', border: 'none', padding: 0, margin: 0, fontSize: 16 }}
+      />
+    </div>
   );
 }
 

@@ -75,3 +75,18 @@ for (const width of [320, 390, 768, 1024]) {
     expect(overflow).toBe(false);
   });
 }
+
+// Root: the budget is optional, so it hides behind "+ Agregar presupuesto"; dates read centred like the other fields.
+test('the trip budget hides until asked for and dates show a readable label', async ({ page }) => {
+  await page.goto('viajes');
+  await page.getByRole('button', { name: '+ Nuevo viaje' }).first().click();
+  const trip = page.getByRole('dialog', { name: 'Nuevo viaje' });
+  await expect(trip.getByLabel('Presupuesto del viaje (opcional)')).toHaveCount(0);
+  await trip.getByRole('button', { name: '+ Agregar presupuesto' }).click();
+  await expect(trip.getByLabel('Presupuesto del viaje (opcional)')).toBeVisible();
+  const name = (await trip.getByLabel('Nombre').boundingBox())!;
+  const from = (await trip.getByLabel('Desde', { exact: true }).boundingBox())!;
+  expect(Math.abs(from.height - name.height)).toBeLessThanOrEqual(2);
+  await trip.getByLabel('Desde', { exact: true }).fill('2026-03-14');
+  await expect(trip).toContainText('14 Mar 2026');
+});
