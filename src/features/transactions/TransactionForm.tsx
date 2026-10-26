@@ -34,6 +34,7 @@ import { IconX } from '@tabler/icons-react';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { Link } from 'react-router-dom';
 import { Segmented } from '@/components/ui/Segmented';
+import { useTrips } from '@/data/local/trips';
 
 function shortDate(iso: string): string {
   return shortDay(iso);
@@ -194,6 +195,9 @@ export function TransactionForm({
   // Installment plan. 1 = no plan, which is the normal case.
   const [installments, setCuotas] = useState(existing?.installmentCount ?? 1);
   const [installmentAmountText, setValorCuotaTexto] = useState('');
+  // A trip only tags (VIAJES.md, rule 6); out of it, nothing pays it anymore.
+  const trips = useTrips();
+  const [tripId, setTripId] = useState<string | null>(existing?.tripId ?? null);
 
   const previousCredit = useRef<boolean | null>(null);
   useEffect(() => {
@@ -324,6 +328,11 @@ export function TransactionForm({
       // From a shared account (COMPARTIDAS.md): the account decides what,
       // how much and when; here only the category, method, paid and reminder.
       ...(existing?.sharedKind ? sharedLocked(existing) : {}),
+      ...(existing?.pocketId !== undefined ? { pocketId: existing.pocketId } : {}),
+      ...(tripId || existing?.tripId ? { tripId } : {}),
+      ...(existing?.fundedAmount != null
+        ? tripId && tripId === existing.tripId && value.type === 'expense' ? { fundedAmount: existing.fundedAmount } : { fundedAmount: null, pocketId: null }
+        : {}),
     };
     const tx = keepScheduledPeriod(existing, edited, payDaysOf(settings));
     haptic('medium');
@@ -548,6 +557,20 @@ export function TransactionForm({
                   : t('transactions.installmentInterestHint')}
               </p>
             </>
+          )}
+        </>
+      )}
+
+      {value.type === 'expense' && !existing?.sharedKind && (trips.length > 0 || tripId) && (
+        <>
+          <Field label={t('trips.trip')} htmlFor="tx-trip">
+            <select id="tx-trip" value={tripId ?? ''} onChange={(e) => setTripId(e.target.value || null)} style={inputStyle}>
+              <option value="">{t('trips.none')}</option>
+              {trips.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            </select>
+          </Field>
+          {tripId !== (existing?.tripId ?? null) && (
+            <p style={{ margin: '-8px 0 14px', fontSize: 'var(--text-sm)', color: 'var(--text-faint)' }}>{t('trips.tagOnly')}</p>
           )}
         </>
       )}

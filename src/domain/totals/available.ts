@@ -8,7 +8,7 @@
  * still to come in, what went out, what's still to go out. None of the four
  * can be negative, and the net is shown labelled, not as "available".
  */
-import type { Transaction } from '../types';
+import { balanceAmount, type Transaction } from '../types';
 
 export interface MonthFlow {
   /** Income already received (status 'paid'). */
@@ -38,8 +38,9 @@ export function calculateMonthFlow(transactions: Transaction[]): MonthFlow {
       if (isPaid) received += tx.amount;
       else toReceive += tx.amount;
     } else {
-      if (isPaid) paid += tx.amount;
-      else toPay += tx.amount;
+      // What a savings pocket paid isn't the month's money (VIAJES.md).
+      if (isPaid) paid += balanceAmount(tx);
+      else toPay += balanceAmount(tx);
     }
   }
 

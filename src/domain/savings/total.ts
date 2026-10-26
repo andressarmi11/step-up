@@ -8,13 +8,19 @@
  *    and never comes back to "Te queda".
  *  - A future date never counts until it arrives; cancelled never counts.
  */
-import { SAVINGS_CATEGORY_ID, type ISODate, type Transaction } from '../types';
+import { fundedPart, SAVINGS_CATEGORY_ID, type ISODate, type Transaction } from '../types';
 
-type Row = Pick<Transaction, 'type' | 'amount' | 'date' | 'status' | 'categoryId' | 'savingsOut'>;
+type Row = Pick<Transaction, 'type' | 'amount' | 'date' | 'status' | 'categoryId' | 'savingsOut' | 'fundedAmount'>;
 
-/** + for "Ingresar", − for "Sacar", 0 for anything else. */
+/** The rows that move Mis ahorros: Ahorro ones, and expenses a pocket paid (VIAJES.md). */
+export function isSavingsRow(t: Pick<Transaction, 'categoryId' | 'fundedAmount'>): boolean {
+  return t.categoryId === SAVINGS_CATEGORY_ID || !!t.fundedAmount;
+}
+
+/** + for "Ingresar", − for "Sacar" and for what a pocket paid of an expense, 0 for anything else. */
 export function savingsDelta(t: Row): number {
-  if (t.status === 'cancelled' || t.categoryId !== SAVINGS_CATEGORY_ID || t.type !== 'expense') return 0;
+  if (t.status === 'cancelled' || t.type !== 'expense') return 0;
+  if (t.categoryId !== SAVINGS_CATEGORY_ID) return t.fundedAmount ? -fundedPart(t) : 0;
   return t.savingsOut ? -t.amount : t.amount;
 }
 

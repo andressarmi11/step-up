@@ -1,4 +1,4 @@
-/** Syncing savings pockets and moves: last write wins by id, both ways (like savingsPlans.ts). */
+/** Syncing savings pockets, moves and trips (VIAJES.md): last write wins by id, both ways (like savingsPlans.ts). */
 import type { EntityTable } from 'dexie';
 import { db } from '../db';
 import { getSupabase } from '../supabase/client';
@@ -8,7 +8,7 @@ import { newest as newer } from './newest';
 async function syncTable<T extends { id: string; updatedAt: string }>(name: PocketTable, table: EntityTable<T, 'id'>): Promise<{ pulled: number; pushed: number }> {
   const remote = (await listRemote(name)) as T[] | null;
   if (remote === null) {
-    console.warn(`Sync: falta la tabla ${name} (migración 0037); los bolsillos quedan solo en este dispositivo.`);
+    console.warn(`Sync: falta la tabla ${name}; lo suyo queda solo en este dispositivo.`);
     return { pulled: 0, pushed: 0 };
   }
   const local = await table.toArray();
@@ -28,5 +28,6 @@ async function syncTable<T extends { id: string; updatedAt: string }>(name: Pock
 export async function syncPockets(): Promise<{ pulled: number; pushed: number }> {
   const a = await syncTable('savings_pockets', db.savingsPockets);
   const b = await syncTable('savings_moves', db.savingsMoves);
-  return { pulled: a.pulled + b.pulled, pushed: a.pushed + b.pushed };
+  const c = await syncTable('trips', db.trips);
+  return { pulled: a.pulled + b.pulled + c.pulled, pushed: a.pushed + b.pushed + c.pushed };
 }

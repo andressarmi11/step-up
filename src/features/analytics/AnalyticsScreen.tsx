@@ -13,6 +13,7 @@ import { useDialogo } from '@/components/ui/useDialogo';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMatch, useNavigate } from 'react-router-dom';
 import { useBreakpoint } from '@/app/useBreakpoint';
+import { isSavingsRow } from '@/domain/savings/total';
 import { HelpMeSaveScreen } from '@/features/savings/HelpMeSaveScreen';
 import { PlanCard } from '@/features/savings/PlanCard';
 import { AssistantBubble } from '@/features/savings/assistant/AssistantBubble';
@@ -26,7 +27,7 @@ import { calculateSpendByCategory } from '@/domain/totals/byCategory';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { budgetMonthsOf, filterByRange, rangeBounds, shiftAnchor, containsToday, type Range } from './periodAggregate';
 import type { Transaction, Category } from '@/domain/types';
-import { countsInAnalytics, SAVINGS_CATEGORY_ID } from '@/domain/types';
+import { countsInAnalytics, fundedPart, SAVINGS_CATEGORY_ID } from '@/domain/types';
 import { todayISO } from '@/lib/todayISO';
 import { BudgetColumns, budgetColumnTransactions, budgetColumns, summarizeColumns, type BudgetColumn } from './BudgetColumns';
 import { BudgetStats, budgetHeader } from '@/features/budgets/BudgetStats';
@@ -81,7 +82,7 @@ export function AnalyticsScreen() {
   // Shared accounts' "lent" and "reimbursement" rows aren't spending or income.
   const transactions = useLiveQuery(() => db.transactions.filter(countsInAnalytics).toArray(), []) ?? EMPTY;
   // Every Ahorro row, "Sacar" included, for Ahorro acumulado.
-  const savingsRows = useLiveQuery(() => db.transactions.filter((t) => t.categoryId === SAVINGS_CATEGORY_ID).toArray(), []) ?? EMPTY;
+  const savingsRows = useLiveQuery(() => db.transactions.filter(isSavingsRow).toArray(), []) ?? EMPTY;
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const paymentMethods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   // Needed for 'quincena': it's the only range that isn't a calendar one.
@@ -196,6 +197,10 @@ export function AnalyticsScreen() {
   const savedInRange = rangedTransactions
     .filter((t) => t.categoryId === SAVINGS_CATEGORY_ID && t.type === 'expense' && t.status !== 'cancelled')
     .reduce((a, t) => a + t.amount, 0);
+  // Trip expenses a pocket paid (VIAJES.md): spending, but not the period's money.
+  const fundedInRange = rangedTransactions
+    .filter((t) => t.type === 'expense' && t.status !== 'cancelled')
+    .reduce((a, t) => a + fundedPart(t), 0);
 
   // Spend by category (top N + "Others")
   const spendByCategory = useMemo(() => calculateSpendByCategory(spendTransactions), [spendTransactions]);
@@ -235,7 +240,7 @@ export function AnalyticsScreen() {
   const fixedVariableTotal = fixedVsVariable.fixed + fixedVsVariable.variable;
   const methodTotal = byMethod.debit + byMethod.credit + byMethod.cash;
   // What was set aside left the period's money too; it just isn't spending.
-  const balance = incomeTotal - spendTotal - savedInRange;
+  const balance = incomeTotal - spendTotal - savedInRange + fundedInRange;
   const pctOf = (part: number, total: number) => (total > 0 ? Math.round((part / total) * 100) : 0);
 
   // Every category + "Others", for the bar and the list.
@@ -547,6 +552,7 @@ export function AnalyticsScreen() {
           income={incomeTotal}
           spend={spendTotal}
           saved={savedInRange}
+          funded={fundedInRange}
           balance={balance}
         />
 
@@ -588,8 +594,8 @@ export function AnalyticsScreen() {
  * aside is said apart: it left the money but isn't spending. The Saldo a
  * favor never counts as income here.
  */
-function BalanceCard({ heading, days, income, spend, saved, balance }: {
-  heading: string; days: string; income: number; spend: number; saved: number; balance: number;
+function BalanceCard({ heading, days, income, spend, saved, funded, balance }: {
+  heading: string; days: string; income: number; spend: number; saved: number; funded: number; balance: number;
 }) {
   const t = useT();
   const top = Math.max(income, spend, 1);
@@ -622,6 +628,11 @@ function BalanceCard({ heading, days, income, spend, saved, balance }: {
       {saved > 0 && (
         <p className="figures" style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
           {fill(t('analytics.savingApart'), { amount: formatMoney(saved) })}
+        </p>
+      )}
+      {funded > 0 && (
+        <p data-testid="analytics-funded" className="figures" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+          {t('analytics.paidWithSavings')}: {formatMoney(funded)}
         </p>
       )}
     </section>

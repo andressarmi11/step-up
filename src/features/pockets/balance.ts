@@ -8,7 +8,7 @@ import { savingsDelta } from '@/domain/savings/total';
 import type { ISODate, Transaction } from '@/domain/types';
 import type { SavingsMove, SavingsPocket } from './types';
 
-type Row = Pick<Transaction, 'type' | 'amount' | 'date' | 'status' | 'categoryId' | 'savingsOut' | 'pocketId'>;
+type Row = Pick<Transaction, 'type' | 'amount' | 'date' | 'status' | 'categoryId' | 'savingsOut' | 'pocketId' | 'fundedAmount'>;
 
 export interface PocketBalances {
   /** Live pockets only, by id. */

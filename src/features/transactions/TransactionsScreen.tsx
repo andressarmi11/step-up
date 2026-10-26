@@ -10,7 +10,7 @@ import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { MonthNav, monthName, widestMonthLabel } from '@/components/ui/MonthNav';
 import { Segmented } from '@/components/ui/Segmented';
-import { IconChevronDown, IconSearch, IconTrash } from '@tabler/icons-react';
+import { IconChevronDown, IconLuggage, IconSearch, IconTrash } from '@tabler/icons-react';
 import { fill } from '@/lib/dateLabels';
 import { CalendarView } from '@/features/calendar/CalendarView';
 import { db } from '@/data/db';
@@ -677,9 +677,11 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
 
       {calendarView ? <div style={{ marginTop: 18 }}><CalendarView year={shown.y} month={shown.m} /></div> : (<>
       {transactions.length > 0 && (
+        <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
         <label
           style={{
-            display: 'flex', alignItems: 'center', gap: 8, height: 42, padding: '0 14px', marginTop: 14,
+            flex: 1, minWidth: 0,
+            display: 'flex', alignItems: 'center', gap: 8, height: 42, padding: '0 14px',
             borderRadius: 12, border: '1px solid var(--line)', background: 'var(--surface)', color: 'var(--text-faint)',
           }}
         >
@@ -696,6 +698,20 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
             }}
           />
         </label>
+        {/* Viajes (VIAJES.md): beside the search, as in the design. */}
+        <button
+          type="button"
+          onClick={() => navigate('/viajes')}
+          style={{
+            flex: 'none', display: 'flex', alignItems: 'center', gap: 6, height: 42, padding: '0 14px', borderRadius: 12, cursor: 'pointer',
+            border: '1px solid color-mix(in srgb, var(--q10) 40%, var(--line))', background: 'color-mix(in srgb, var(--q10) 9%, var(--surface))',
+            color: 'var(--q10-text)', fontWeight: 600, fontSize: 14,
+          }}
+        >
+          <IconLuggage size={17} stroke={2} aria-hidden />
+          {t('trips.title')}
+        </button>
+        </div>
       )}
 
       {transactions.length > 0 && (

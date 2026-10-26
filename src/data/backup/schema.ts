@@ -143,6 +143,8 @@ export const TransactionSchema = z.object({
   // up twice the amount and saldo disponible goes down (audit D-1).
   savingsOut: z.boolean().optional(),
   pocketId: z.string().min(1).nullable().optional(),
+  tripId: z.string().min(1).nullable().optional(),
+  fundedAmount: z.number().int().nonnegative().nullable().optional(),
   source: z.enum(['sms', 'atajo', 'dictation']).optional(),
   sourceLabel: z.string().optional(),
   createdAt: z.string(),

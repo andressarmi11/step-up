@@ -8,6 +8,28 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.8.0] — 2026-10-26
+
+### Added
+- Viajes (docs/VIAJES.md): a "Viajes" button in Movimientos opens the list
+  of trips (En curso, Próximos, Pasados); a card on Inicio while one is on;
+  each trip has a summary (spent, budget, from savings vs from the month,
+  by category) and "Añadir gastos de antes", which only tags.
+- A trip is paid from Mi disponible or from a savings pocket (all of it or
+  an amount). Each expense takes from the pocket when it's recorded and
+  doesn't lower the month's disponible; when the pocket runs out the rest
+  comes from the disponible, with a notice.
+- In the + during a trip: "Viaje" (on by default, can be turned off) and
+  "Se paga con" (the pocket or Mi disponible).
+- SMS and dictation during a trip go to the trip by default, with
+  "De mi mes" to keep them out of it (a subscription, say).
+- Editing an expense: put it in a trip or take it out (tag only; out of a
+  trip, the pocket no longer pays it).
+- Análisis: "Pagado con ahorros" under the balance when a pocket paid
+  part of the period's spending.
+- Migration 0043: `trips` table, `transactions.trip_id` and
+  `transactions.funded_amount`.
+
 ## [1.7.0] — 2026-10-26
 
 ### Added

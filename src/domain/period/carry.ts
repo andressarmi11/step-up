@@ -9,7 +9,7 @@
  * the app after months away doesn't fill the history with carries.
  */
 import { addDays, parseISO, toISO } from '../dates';
-import { CARRY_PREFIX, carriedFrom, type ISODate, type PeriodKey, type Transaction } from '../types';
+import { balanceAmount, CARRY_PREFIX, carriedFrom, type ISODate, type PeriodKey, type Transaction } from '../types';
 import { calculatePeriodBalance } from './balance';
 import { calculatePeriod, rangeFromKey, type PayDays } from './period';
 import { withResolvedPeriods, type ResolvedPeriods } from './resolve';
@@ -136,7 +136,7 @@ function spentAfterEarlyPay(resolved: Array<Transaction & ResolvedPeriods>, from
   let spent = 0;
   for (const t of resolved) {
     if (t.type === 'expense' && t.status !== 'cancelled' && !t.savingsOut && carriedFrom(t) === null
-      && t.chargePeriodKey === from && t.date >= arrived) spent += t.amount;
+      && t.chargePeriodKey === from && t.date >= arrived) spent += balanceAmount(t);
   }
   return spent;
 }

@@ -27,6 +27,7 @@ import { LegalDocScreen, LegalIndexScreen, LegalPanelScreen } from '@/features/l
 import { useBreakpoint } from './useBreakpoint';
 import { SharedScreen } from '@/features/shared/SharedScreen';
 import { JoinScreen } from '@/features/shared/JoinScreen';
+import { TripsScreen } from '@/features/trips/TripsScreen';
 
 // Recharts is heavy (~500kb) and only this screen needs it: it's split off
 // into its own chunk so it doesn't bloat the app's initial load.
@@ -100,6 +101,9 @@ export const router = createBrowserRouter(
         },
         { path: 'tarjeta', element: <CreditCardScreen /> },
         { path: 'revisar', element: <ReviewScreen /> },
+        // Viajes (VIAJES.md): the list, and one trip.
+        { path: 'viajes', element: <TripsScreen /> },
+        { path: 'viajes/:id', element: <TripsScreen /> },
         // Cuentas compartidas (COMPARTIDAS.md): one route so the screen stays
         // mounted while you move inside it; SharedScreen reads the rest.
         { path: 'compartidas/*', element: <ErrorBoundary><SharedScreen /></ErrorBoundary> },

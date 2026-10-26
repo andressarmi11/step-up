@@ -28,10 +28,13 @@ import { inferFromConcept, normalize } from '@/domain/inference/conceptInference
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
 import { interpretText } from '@/domain/nlp/interpret';
 import { categoryColor } from '@/domain/seed/categoryColor';
-import { savingsTotal } from '@/domain/savings/total';
+import { isSavingsRow, savingsTotal } from '@/domain/savings/total';
 import { SAVINGS_CATEGORY_ID, type Category, type RecurringRule, type Transaction } from '@/domain/types';
 import { FxLine, type Prefill } from '@/features/transactions/TransactionForm';
 import { PocketChips, usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { putInTrip, useTrips } from '@/data/local/trips';
+import { fundLeft, tripOn, type PayWith } from '@/features/trips/funding';
+import { TripRows } from '@/features/trips/TripRows';
 import { showToast } from '@/components/ui/Toast';
 import { listen, type Recognizer } from '@/lib/speech';
 import { maybeScheduleReminder } from '@/features/notifications/scheduleReminder';
@@ -96,7 +99,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const methods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   const conceptIndex = useLiveQuery(() => db.conceptIndex.toArray(), []) ?? EMPTY;
-  const savingsRows = useLiveQuery(() => db.transactions.where('categoryId').equals(SAVINGS_CATEGORY_ID).toArray(), []) ?? EMPTY;
+  const savingsRows = useLiveQuery(() => db.transactions.filter(isSavingsRow).toArray(), []) ?? EMPTY;
 
   const mainCurrency = settings.currency;
   const defaultMethodId = settings.defaultPaymentMethodId ?? methods.find((m) => m.isDefault)?.id ?? null;
@@ -206,6 +209,16 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     ? t(repeat ? 'move.titleSavingRec' : 'move.titleSaving')
     : income ? t(repeat ? 'move.titleIncomeRec' : 'form.newIncome') : t(repeat ? 'move.titleExpenseRec' : 'form.newExpense');
   const money = (n: number) => formatMoney(n, mainCurrency);
+
+  // Viajes (VIAJES.md): a new expense dated inside a trip goes in it; its pocket pays unless "Mi disponible".
+  const trips = useTrips();
+  const tripHere = !income && !saving && !group && !repeat ? tripOn(trips, date) : null;
+  const [tripOff, setTripOff] = useState(false);
+  const [payWith, setPayWith] = useState<PayWith>('pocket');
+  const trip = tripHere && !tripOff ? tripHere : null;
+  const tripRows = useLiveQuery(() => (tripHere ? db.transactions.filter((x) => x.tripId === tripHere.id).toArray() : []), [tripHere?.id]) ?? EMPTY;
+  const tripPocket = tripHere?.fund ? pocketEntries.find((e) => e.id === tripHere.fund!.pocketId) : undefined;
+  const tripLeft = tripHere?.fund ? fundLeft(tripHere, tripRows, tripPocket?.balance ?? 0) : 0;
   const saveLabel = editing ? t('shared.saveChanges') : asOpening ? t('move.openingSave') : repeat
     ? t('move.saveRecurring')
     : saving
@@ -340,10 +353,16 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
       createdAt: now, updatedAt: now,
     };
     if (isCredit && installments > 1) {
-      await createInstallmentPlan(tx, installments, methodRow, parseMoney(installmentText) ?? undefined);
+      // Instalments are only tagged: a pocket paying months ahead isn't how a trip is paid.
+      await createInstallmentPlan(trip ? { ...tx, tripId: trip.id } : tx, installments, methodRow, parseMoney(installmentText) ?? undefined);
     } else {
-      await localRepository.saveTransaction(tx);
-      void maybeScheduleReminder(tx, settings).catch((e: unknown) => console.error(e));
+      const stored = trip ? await putInTrip(tx, trip, payWith) : tx;
+      await localRepository.saveTransaction(stored);
+      void maybeScheduleReminder(stored, settings).catch((e: unknown) => console.error(e));
+      // The pocket ran out with this one: what follows comes from Te queda.
+      if (trip?.fund && payWith === 'pocket' && (stored.fundedAmount ?? 0) < tx.amount && tripLeft > 0) {
+        showToast(fill(t('trips.ranOut'), { name: trip.name }));
+      }
     }
     onClose();
   }
@@ -640,6 +659,19 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                 renderChip={(c) => (
                   <><span style={{ display: 'flex', color: categoryColor(c) }}><CategoryIcon icon={c.icon} size={15} /></span>{c.name}</>
                 )}
+              />
+            )}
+
+            {tripHere && (
+              <TripRows
+                trip={tripHere}
+                on={!tripOff}
+                onToggle={() => setTripOff((v) => !v)}
+                payWith={payWith}
+                onPayWith={setPayWith}
+                pocketName={tripPocket?.name ?? t('pk.unassigned')}
+                left={tripLeft}
+                amount={amount ?? 0}
               />
             )}
 

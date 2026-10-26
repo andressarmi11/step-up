@@ -1,5 +1,5 @@
 import { useT } from '@/i18n/language';
-import { IconBell, IconBolt, IconCheck } from '@tabler/icons-react';
+import { IconBell, IconBolt, IconCheck, IconLuggage } from '@tabler/icons-react';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import type { Category, PaymentMethod, Transaction } from '@/domain/types';
@@ -39,6 +39,16 @@ export function SharedMark() {
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2 M16 3.13a4 4 0 0 1 0 7.75 M21 21v-2a4 4 0 0 0 -3 -3.85" />
       </svg>
+    </span>
+  );
+}
+
+/** It belongs to a trip (VIAJES.md). */
+export function TripMark() {
+  const t = useT();
+  return (
+    <span role="img" aria-label={t('trips.mark')} title={t('trips.mark')} style={{ display: 'inline-flex', flex: 'none', color: 'var(--q10-text)' }}>
+      <IconLuggage size={14} stroke={2.2} aria-hidden />
     </span>
   );
 }
@@ -156,6 +166,7 @@ export function TransactionRow({
               </span>
               {tx.source && <ArrivedAloneMark />}
               {tx.sharedKind && <SharedMark />}
+              {tx.tripId && <TripMark />}
               {hasReminder && <ReminderMark />}
             </span>
             <span
@@ -303,6 +314,7 @@ export function TransactionTableRow({
             </span>
             {tx.source && <ArrivedAloneMark />}
             {tx.sharedKind && <SharedMark />}
+              {tx.tripId && <TripMark />}
             {hasReminder && <ReminderMark />}
           </span>
           <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

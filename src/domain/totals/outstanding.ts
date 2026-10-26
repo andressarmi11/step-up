@@ -15,7 +15,7 @@
  * what matters about a card purchase is when the money leaves, not what
  * state the row was left in.
  */
-import type { Transaction } from '../types';
+import { balanceAmount, type Transaction } from '../types';
 
 export interface Outstanding {
   /** Pending, NOT on a card. */
@@ -50,6 +50,6 @@ export function calculateOutstanding(transactions: Transaction[]): Outstanding {
     scheduled,
     onCard,
     count: all.length,
-    amount: all.reduce((a, t) => a + t.amount, 0),
+    amount: all.reduce((a, t) => a + balanceAmount(t), 0),
   };
 }

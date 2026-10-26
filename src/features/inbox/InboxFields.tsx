@@ -1,6 +1,7 @@
 import { IconBolt, IconCheck, IconMessage, IconMicrophone, type IconProps } from '@tabler/icons-react';
 import type { ComponentType, CSSProperties, PointerEvent as ReactPointerEvent, Ref, TouchEvent as ReactTouchEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { Segmented } from '@/components/ui/Segmented';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { CurrencyChips } from '@/components/ui/CurrencyChips';
 import { MethodPicker } from '@/components/ui/MethodPicker';
@@ -14,6 +15,9 @@ import { useT } from '@/i18n/language';
 import { CURRENCIES, formatRate, quickCurrencyList } from '@/lib/currencies';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { shortDay } from '@/lib/formatShortDate';
+import { useTrips } from '@/data/local/trips';
+import { tripOn } from '@/features/trips/funding';
+import { SAVINGS_CATEGORY_ID } from '@/domain/types';
 import { ago, queueTone, type Draft } from './review';
 import type { InboxReview } from './useInboxReview';
 
@@ -156,6 +160,8 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
   const toggle = (p: Exclude<Picker, null>) => setPicker((cur) => (cur === p ? null : p));
   const hint = hintFor(d, { cat, today, payDays: review.payDays, t });
   const onPatch = review.patch;
+  const trips = useTrips();
+  const trip = d.type === 'expense' && d.categoryId !== SAVINGS_CATEGORY_ID ? tripOn(trips, d.date) : null;
 
   const chip: CSSProperties = {
     height: 32, padding: '0 11px', borderRadius: 16, border: '1px solid var(--line-strong)',
@@ -333,6 +339,20 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
             quick={quickCurrencyList(mainCurrency, review.quickCurrencies)}
             onChange={(code) => { onPatch({ currency: code }); setPicker(null); }}
             align="start"
+          />
+        </div>
+      )}
+
+      {trip && (
+        <div data-testid="inbox-trip" style={{ marginTop: 12 }}>
+          <Segmented
+            label={t('trips.trip')}
+            value={d.inTrip ? 'trip' : 'month'}
+            onChange={(v) => onPatch({ inTrip: v === 'trip' })}
+            options={[
+              { value: 'trip', label: fill(t('trips.inboxTrip'), { name: trip.name }) },
+              { value: 'month', label: t('trips.inboxMonth') },
+            ]}
           />
         </div>
       )}

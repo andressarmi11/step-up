@@ -196,6 +196,9 @@ export interface TransactionRow {
   savings_out?: boolean | null;
   /** Migration 0037. Only sent once a row has a pocket (or had one). */
   pocket_id?: string | null;
+  /** Migration 0043. Only sent once a row has a trip or a pocket paid it (or had). */
+  trip_id?: string | null;
+  funded_amount?: number | null;
   created_at: string; updated_at: string;
 }
 const SOURCES: readonly string[] = ['sms', 'atajo', 'dictation'];
@@ -229,6 +232,8 @@ export function transactionFromRow(row: TransactionRow): Transaction {
     ...(row.shared_settlement_id ? { sharedSettlementId: row.shared_settlement_id } : {}),
     ...(row.savings_out ? { savingsOut: true } : {}),
     ...(row.pocket_id ? { pocketId: row.pocket_id } : {}),
+    ...(row.trip_id ? { tripId: row.trip_id } : {}),
+    ...(row.funded_amount ? { fundedAmount: row.funded_amount } : {}),
     createdAt: row.created_at, updatedAt: row.updated_at,
   };
 }
@@ -256,6 +261,8 @@ export function transactionToRow(userId: string, t: Transaction): TransactionRow
     } : {}),
     ...(t.savingsOut ? { savings_out: true } : {}),
     ...(t.pocketId !== undefined ? { pocket_id: t.pocketId } : {}),
+    ...(t.tripId !== undefined ? { trip_id: t.tripId } : {}),
+    ...(t.fundedAmount !== undefined ? { funded_amount: t.fundedAmount } : {}),
     created_at: t.createdAt, updated_at: t.updatedAt,
   };
 }

@@ -8,7 +8,7 @@ import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { addMove, deletePocket, savePocket, useMoves, usePockets } from '@/data/local/pockets';
 import { currencySymbol, formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
-import { savingsChange, savingsTotal } from '@/domain/savings/total';
+import { isSavingsRow, savingsChange, savingsTotal } from '@/domain/savings/total';
 import { SAVINGS_CATEGORY_ID, type Transaction } from '@/domain/types';
 import { useT } from '@/i18n/language';
 import { dateLabel, fill } from '@/lib/dateLabels';
@@ -29,7 +29,7 @@ export function usePocketEntries(): { entries: PocketEntry[]; balances: PocketBa
   const t = useT();
   const today = todayISO();
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
-  const rows = useLiveQuery(() => db.transactions.where('categoryId').equals(SAVINGS_CATEGORY_ID).toArray(), []) ?? EMPTY;
+  const rows = useLiveQuery(() => db.transactions.filter(isSavingsRow).toArray(), []) ?? EMPTY;
   const pockets = usePockets();
   const moves = useMoves();
   // "Lo que ya tenías" counts from the day it was entered, as on Inicio.
@@ -100,7 +100,7 @@ export function PocketChips({ entries, value, onChange, label }: {
 export function PocketsSheet({ onClose, planned }: { onClose: () => void; planned?: { amount: number; until: string } }) {
   const t = useT();
   const today = todayISO();
-  const rows = useLiveQuery(() => db.transactions.where('categoryId').equals(SAVINGS_CATEGORY_ID).toArray(), []) ?? EMPTY;
+  const rows = useLiveQuery(() => db.transactions.filter(isSavingsRow).toArray(), []) ?? EMPTY;
   const { entries, total } = usePocketEntries();
   const [view, setView] = useState<View>({ v: 'list' });
   const monthStart = `${today.slice(0, 8)}01`;
