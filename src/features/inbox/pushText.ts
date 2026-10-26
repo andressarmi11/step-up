@@ -8,7 +8,8 @@
  * Hence no React and nothing that needs the browser here.
  */
 import { formatMoney } from '@/domain/money/format';
-import { cutAtMovementVerb, parseBankSms } from '@/domain/nlp/bankSms';
+import { cardPayment, cutAtMovementVerb, parseBankSms } from '@/domain/nlp/bankSms';
+import { canRemember, merchantKey } from '@/domain/nlp/merchant';
 import { normalizeText } from '@/domain/nlp/numbers';
 import { parseUtterance } from '@/domain/nlp/parse';
 import { TEXTS, type TextKey } from '@/i18n/texts';
@@ -28,7 +29,21 @@ export type PushLanguage = 'es' | 'en';
  */
 export function smsIsMovement(text: string): boolean {
   const normalized = normalizeText(text);
+  // Paying the card off moves money between your own products: its
+  // purchases already came in one by one (audit C5, 2026-10-26).
+  if (cardPayment(normalized)) return false;
   return parseBankSms(normalized) !== null || cutAtMovementVerb(normalized);
+}
+
+/**
+ * Did the person "Descartar siempre" whoever this text comes from? Then
+ * ingest neither notifies nor counts it (audit C10): the app would only
+ * discard it on opening. Same key as the inbox (domain/nlp/merchant.ts).
+ */
+export function ignoredMerchant(text: string, today: string, ignored: readonly string[]): boolean {
+  if (ignored.length === 0) return false;
+  const { concept } = parseUtterance(text, today);
+  return canRemember(concept) && ignored.includes(merchantKey(concept));
 }
 
 function fill(template: string, vars: Record<string, string | number>): string {

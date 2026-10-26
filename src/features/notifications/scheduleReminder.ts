@@ -18,7 +18,7 @@
  * comes from the transaction, two devices generate the SAME id for the same
  * reminder: there's no way to duplicate it when syncing.
  */
-import { generalReminderRule, planReminder, reminderInstant } from '@/domain/reminders/schedule';
+import { generalReminderRule, planReminder, reminderInstant, remindable } from '@/domain/reminders/schedule';
 import type { Settings, Transaction } from '@/domain/types';
 import { isSupabaseConfigured } from '@/data/supabase/client';
 import { db } from '@/data/db';
@@ -32,7 +32,7 @@ export async function maybeScheduleReminder(tx: Transaction, settings: Settings)
 
   // When: the transaction's own rule, 'none', or the general one (§9f). With
   // the default setting this is exactly the old "N days before at 9:00".
-  const remindAt = reminderInstant(tx, generalReminderRule(settings));
+  const remindAt = remindable(tx) ? reminderInstant(tx, generalReminderRule(settings)) : null;
   // What to write, if anything: planReminder never re-arms one already sent
   // for the same instant, and dismisses a pending one when it's now 'none'.
   const next = planReminder(tx.id, await db.reminders.get(tx.id), remindAt);

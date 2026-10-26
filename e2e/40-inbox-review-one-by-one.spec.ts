@@ -179,3 +179,29 @@ test('Por revisar: pick a category and record from the list, discard the other, 
   await expect(page.getByTestId('arrived-strip')).toBeHidden();
   await context.close();
 });
+
+test('an SMS reviewed days later keeps its own date; a plain "Transferencia" offers no "Descartar siempre" (audit 2026-10-26)', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 390, height: 844 } });
+  const arrived = new Date(Date.now() - 3 * 86_400_000);
+  const day = `${String(arrived.getDate()).padStart(2, '0')}/${String(arrived.getMonth() + 1).padStart(2, '0')}`;
+  const iso = `${arrived.getFullYear()}-${String(arrived.getMonth() + 1).padStart(2, '0')}-${String(arrived.getDate()).padStart(2, '0')}`;
+  const { patches } = await fakeBackend(context, [
+    { id: 'e-rappi', texto: `Bancolombia: Compraste $44.000,00 en Rappi con tu T.Deb *1111, el ${day}`, origen: 'sms', created_at: arrived.toISOString(), status: 'pending' },
+    { id: 'e-transfer', texto: `Bancolombia: Transferiste $10,000 desde tu cuenta *2222 a la cuenta *4444 el ${day}`, origen: 'sms', created_at: arrived.toISOString(), status: 'pending' },
+  ]);
+  const page = await context.newPage();
+  await signIn(page);
+
+  await page.getByTestId('arrived-strip').click();
+  const card = page.getByRole('region', { name: 'Por revisar' });
+  await card.getByTestId('review-row').filter({ hasText: 'Rappi' }).getByRole('button', { name: 'Anotar', exact: true }).click();
+  await expect.poll(() => patches).toContainEqual({ id: 'e-rappi', status: 'done' });
+  await expect.poll(async () => (await saved(page) as Array<{ concept: string; date?: string; status?: string }>).find((t) => t.concept === 'Rappi'))
+    .toMatchObject({ date: iso, status: 'paid' });
+
+  await card.getByTestId('review-row').filter({ hasText: 'Transferencia' }).getByRole('button', { name: 'Descartar' }).click();
+  const ask = page.getByRole('alertdialog', { name: '¿Descartar Transferencia?' });
+  await expect(ask).toBeVisible();
+  await expect(ask.getByRole('button', { name: 'Descartar siempre' })).toHaveCount(0);
+  await context.close();
+});

@@ -95,6 +95,11 @@ describe('reminderPayload', () => {
   it('without the transaction, a generic line', () => {
     expect(reminderPayload(null).body).toBe('Tienes un pago próximo.');
   });
+  it('speaks the device language and the user currency (audit C11)', () => {
+    expect(reminderPayload({ concept: 'Gym', amount: 25 }, 'a', { language: 'en', currency: 'EUR' }).body).toBe('Reminder: Gym — €25');
+    expect(reminderPayload({ concept: 'Gym', amount: 500 }, 'a', { language: 'es', currency: 'MXN' }).body).toMatch(/^Recuerda: Gym — .*500$/);
+    expect(reminderPayload(null, 'a', { language: 'en' }).body).toBe('You have a payment coming up.');
+  });
   it('tags each reminder on its own, so iOS shows every one', () => {
     expect(reminderPayload(null, 'abc').tag).toBe('reminder-abc');
     expect(reminderPayload(null).tag).toBeUndefined();

@@ -181,6 +181,14 @@ export function toTransaction(d: Draft, ctx: {
 }
 
 /** "hace 3 min": how long ago it arrived. Returns the number and the unit. */
+/** The local day an entry reached the inbox (like todayISO); `today` if it can't be read. */
+export function arrivalDay(createdAt: string, today: string): string {
+  const at = new Date(createdAt);
+  if (Number.isNaN(at.getTime())) return today;
+  const day = `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
+  return day < today ? day : today;
+}
+
 export function ago(createdAt: string, now = Date.now()): { n: number; unit: 'now' | 'min' | 'h' | 'd' } {
   const minutes = Math.max(0, Math.floor((now - Date.parse(createdAt)) / 60_000));
   if (minutes < 1) return { n: 0, unit: 'now' };

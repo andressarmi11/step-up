@@ -22,6 +22,8 @@ export interface BankSms {
   type: TransactionType;
   amount: number;
   concept: string;
+  /** Only when the SMS names a foreign one ("Compraste USD12,00"); pesos otherwise. */
+  currency?: string;
 }
 
 const OUT = [
@@ -33,8 +35,11 @@ const IN = [
   'abono', 'abonamos', 'consignacion', 'recibio', 'deposito',
 ];
 
-/** "$300,000.00" / "$17.686,00" / "$4.860" / "$72,000" / "$ 1.200.000" → whole pesos. */
-export function moneyAfterDollar(raw: string): number | null {
+/**
+ * "$300,000.00" / "$17.686,00" / "$4.860" / "$72,000" / "$ 1.200.000" → whole pesos.
+ * With `cents` ("USD12,99"), the cents are kept: 12.99.
+ */
+export function moneyAfterDollar(raw: string, cents = false): number | null {
   const s = raw.replace(/\s/g, '');
   if (!/^\d[\d.,]{0,20}$/.test(s)) return null;
   const seps = [...s.matchAll(/[.,]/g)].map((m) => m.index!);
@@ -43,10 +48,14 @@ export function moneyAfterDollar(raw: string): number | null {
   const tail = s.slice(last + 1);
   // Two digits after the last separator = cents (",00" / ".00"): dropped.
   // Otherwise every separator is a thousands one.
-  const whole = tail.length === 2 || tail.length === 1 ? s.slice(0, last) : s;
-  const n = Number(whole.replace(/[.,]/g, ''));
+  const decimal = tail.length === 2 || tail.length === 1;
+  const whole = decimal ? s.slice(0, last) : s;
+  const n = Number(whole.replace(/[.,]/g, '')) + (cents && decimal ? Number(tail.padEnd(2, '0')) / 100 : 0);
   return Number.isFinite(n) ? n : null;
 }
+
+/** Foreign currencies a bank writes before the amount ("USD12,00", "US$ 5"). */
+const FOREIGN: Record<string, string> = { usd: 'USD', 'us$': 'USD', eur: 'EUR' };
 
 function firstIndex(text: string, words: string[]): { word: string; at: number } | null {
   let best: { word: string; at: number } | null = null;
@@ -78,7 +87,7 @@ function titleCase(s: string): string {
 }
 
 /** Words where the counterpart ends: the next clause of the template. */
-const STOP = String.raw`(?=\s+(?:con|en tu|desde|a la|a tu|por|el\s+\d|a las|si tienes|el dia|aut|autorizacion|ref|referencia|saldo|cupo|trans|hora)\b|[,;]|\.(?=\s|$)|$)`;
+const STOP = String.raw`(?=\s+(?:con|en tu|desde|a la|a tu|por|el\s+\d{1,2}|a las|si tienes|el dia|aut|autorizacion|ref|referencia|saldo|cupo|trans|hora)\b|[,;]|\.(?=\s|$)|$)`;
 
 function counterpart(text: string, after: number, kind: 'merchant' | 'from' | 'to'): string | null {
   const rest = text.slice(after, after + 240);
@@ -88,7 +97,9 @@ function counterpart(text: string, after: number, kind: 'merchant' | 'from' | 't
   if (!m) return null;
   const got = m[1]!.trim();
   // "tu cuenta", "la llave", numbers: not a counterpart.
-  if (/^(tu|su|la|el)\s|^\d/.test(got) || /^(cuenta|llave|corresponsal)$/.test(got)) return null;
+  // But "TU COMPRA SAS" is a merchant: only "tu" + a product of yours is not.
+  if (/^(tu|su|la|el)\s+(cuenta|tarjeta|producto|llave|t\.|bolsillo|nequi|daviplata)|^(la|el)\s|^\d/.test(got)
+    || /^(cuenta|llave|corresponsal)$/.test(got)) return null;
   return got;
 }
 
@@ -97,10 +108,12 @@ function counterpart(text: string, after: number, kind: 'merchant' | 'from' | 't
  * that says which way the money went): the generic reader handles it.
  */
 export function parseBankSms(text: string): BankSms | null {
-  // "$30,000.00", or "COP272.007,00" (credit card purchases).
-  const dollar = /(?:\$|\bcop)\s{0,2}(\d[\d.,]{0,20})/.exec(text);
+  // "$30,000.00", "COP272.007,00" (credit card purchases), or a foreign
+  // one: "USD12,00" (purchases abroad, on any card).
+  const dollar = /(us\$|\busd|\beur|\$|\bcop)\s{0,2}(\d[\d.,]{0,20})/.exec(text);
   if (!dollar) return null;
-  const amount = moneyAfterDollar(dollar[1]!);
+  const currency = FOREIGN[dollar[1]!];
+  const amount = moneyAfterDollar(dollar[2]!, currency !== undefined);
   if (amount == null || amount <= 0) return null;
 
   const outVerb = firstIndex(text, OUT);
@@ -112,10 +125,14 @@ export function parseBankSms(text: string): BankSms | null {
 
   let concept: string | null = null;
   if (type === 'expense') {
-    if (/codigo\s+qr|\bqr\b/.test(text) && verb.word === 'pagaste') concept = 'Pago QR';
+    const card = cardPayment(text);
+    if (card) concept = card;
+    else if (/codigo\s+qr|\bqr\b/.test(text) && verb.word === 'pagaste') concept = 'Pago QR';
     else if (verb.word === 'retiraste') concept = 'Retiro';
     else if (verb.word === 'enviaste' || verb.word === 'transferiste' || verb.word === 'realizaste una transferencia') {
-      const to = counterpart(text, from, 'to');
+      // "a la llave 318… desde tu cuenta *7145 a NOMBRE": the person comes last.
+      const to = counterpart(text, from, 'to')
+        ?? (/\sa la llave\s/.test(text) && text.indexOf(' desde ', from) > 0 ? counterpart(text, text.indexOf(' desde ', from) + 1, 'to') : null);
       concept = to ? cleanMerchant(to) : 'Transferencia';
     } else {
       const m = counterpart(text, dollar.index, 'merchant') ?? counterpart(text, from, 'merchant');
@@ -130,7 +147,17 @@ export function parseBankSms(text: string): BankSms | null {
     }
   }
 
-  return { type, amount, concept: concept ?? '' };
+  return { type, amount, concept: concept ?? '', ...(currency ? { currency } : {}) };
+}
+
+/**
+ * "Pagaste $22,000 en la tarjeta de credito *3195 desde la cuenta *4149":
+ * paying the card off is money moving between your own products, not a
+ * new expense (its purchases already came in one by one).
+ */
+export function cardPayment(text: string): string | null {
+  const m = /pagaste\s.{0,40}?\sen\s+(?:la\s+|tu\s+)?tarjeta(?:\s+de\s+credito)?\s+\*?(\d{3,4})/.exec(text);
+  return m ? `Pago tarjeta *${m[1]}` : null;
 }
 
 /**
@@ -141,5 +168,6 @@ export function parseBankSms(text: string): BankSms | null {
  */
 export function cutAtMovementVerb(text: string): boolean {
   if (text.includes('$')) return false;
-  return [...OUT, ...IN].some((w) => new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, '\\s+')}[\\s,:;.]{0,3}$`).test(text));
+  // Also "Andrés, recibiste una transferencia": cut right after the object.
+  return [...OUT, ...IN, 'recibiste una transferencia'].some((w) => new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, '\\s+')}[\\s,:;.]{0,3}$`).test(text));
 }

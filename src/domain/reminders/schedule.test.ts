@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  calculateReminderTime, effectiveReminderRule, generalReminderRule, parseHHMM, planAllReminders, planReminder, reminderInstant,
+  calculateReminderTime, effectiveReminderRule, generalReminderRule, parseHHMM, planAllReminders, planReminder, reminderInstant, remindable,
 } from './schedule';
 import type { Reminder, ReminderRule } from '../types';
 
@@ -243,6 +243,14 @@ describe('planAllReminders', () => {
 
   it('writes nothing when the stored one already matches', () => {
     expect(planAllReminders([tx()], new Map([['t1', rem()]]), rule, now)).toEqual([]);
+  });
+
+  it('no reminder for a shared account\'s "X te debe" row; a stored one is dismissed (audit C12)', () => {
+    const owed = { ...tx(), sharedKind: 'reimbursement' as const };
+    expect(planAllReminders([owed], new Map(), rule, now)).toEqual([]);
+    expect(planAllReminders([owed], new Map([['t1', rem()]]), rule, now))
+      .toEqual([{ ...rem(), status: 'dismissed', updatedAt: '' }]);
+    expect(remindable({ sharedKind: 'share' })).toBe(true);
   });
 
   it('dismisses a scheduled one once the movement is paid', () => {

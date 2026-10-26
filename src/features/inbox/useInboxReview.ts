@@ -4,7 +4,7 @@ import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { closeEntry, reopenEntry } from '@/data/supabase/inbox';
 import { interpretText } from '@/domain/nlp/interpret';
-import { normalize } from '@/domain/inference/conceptInference';
+import { canRemember, merchantKey } from '@/domain/nlp/merchant';
 import { formatMoney } from '@/domain/money/format';
 import { CURRENCIES } from '@/lib/currencies';
 import { useFxRate } from '@/lib/fxRates';
@@ -14,7 +14,7 @@ import { fill } from '@/lib/dateLabels';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { useT } from '@/i18n/language';
 import { choose, confirmAction } from '@/components/ui/ConfirmSheet';
-import { bulkable, buildDraft, moveIndex, toTransaction, type Draft, type Edits } from './review';
+import { arrivalDay, bulkable, buildDraft, moveIndex, toTransaction, type Draft, type Edits } from './review';
 import { useInbox } from './useInbox';
 
 export interface InboxToastState {
@@ -68,7 +68,9 @@ export function useInboxReview() {
     return [...pending]
       .filter((e) => !resolved.has(e.id))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .map((e) => buildDraft(e, interpretText(e.text, today, {
+      // Read against the day it ARRIVED, not today: "el 28" or "ayer" in a
+      // message reviewed days later is still that day (audit C1).
+      .map((e) => buildDraft(e, interpretText(e.text, arrivalDay(e.createdAt, today), {
         conceptIndex, categoryIds, methodRows: methods, defaultMethodId: settings.defaultPaymentMethodId ?? null,
       }), edits[e.id] ?? {}, { today, mainCurrency: main, knownCurrencies: known }));
   }, [enabled, pending, resolved, edits, cats, methods, conceptIndex, settings.defaultPaymentMethodId, today, main]);
@@ -78,7 +80,7 @@ export function useInboxReview() {
   const ignored = settings.ignoredMerchants;
   useEffect(() => {
     if (!ignored?.length) return;
-    const skip = items.filter((d) => ignored.includes(merchantOf(d)));
+    const skip = items.filter((d) => canRemember(d.concept) && ignored.includes(merchantOf(d)));
     if (skip.length === 0) return;
     setResolved((s) => new Set([...s, ...skip.map((d) => d.entry.id)]));
     void Promise.all(skip.map((d) => closeEntry(d.entry.id, 'discarded'))).catch(() => {});
@@ -217,7 +219,8 @@ export function useInboxReview() {
         title: fill(t('cf.discardTitle'), { what: name }),
         body: t('cf.discardBody'),
         confirmLabel: t('cf.discardOnlyThis'),
-        extraActions: [{ key: 'always', label: t('cf.discardAlways') }],
+        // Not for a generic name ("Transferencia"): it would discard them all.
+        extraActions: canRemember(d.concept) ? [{ key: 'always', label: t('cf.discardAlways') }] : [],
       });
       if (!choice) return;
       const always = choice === 'always';
@@ -295,5 +298,5 @@ export type InboxReview = ReturnType<typeof useInboxReview>;
 
 /** Who a draft comes from, as Por revisar remembers it: its concept, normalized. */
 export function merchantOf(d: Pick<Draft, 'concept'>): string {
-  return normalize(d.concept);
+  return merchantKey(d.concept);
 }

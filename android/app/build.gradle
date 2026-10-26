@@ -3,9 +3,13 @@ apply plugin: 'com.android.application'
 import groovy.json.JsonSlurper
 
 // The app's version comes from package.json, like the web build. versionCode
-// must only grow for Google Play: 1.2.3 -> 10203.
+// must only grow, or Android refuses the update ("App no instalada") and
+// Google Play rejects it. The semver number can go back (it was reset
+// 1.8.0 -> 1.1.0), so CI passes VERSION_CODE from its run number, always
+// above the 1.2.3 -> 10203 numbers of the first APKs. Local builds keep those.
 def appVersion = new JsonSlurper().parse(file('../../package.json')).version
 def (vMajor, vMinor, vPatch) = appVersion.tokenize('.').collect { it.replaceAll(/\D.*/, '').toInteger() }
+def ciVersionCode = System.getenv('VERSION_CODE')
 
 android {
     namespace = "com.stepupfinance.app"
@@ -14,7 +18,7 @@ android {
         applicationId "com.stepupfinance.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode vMajor * 10000 + vMinor * 100 + vPatch
+        versionCode ciVersionCode ? ciVersionCode.toInteger() : vMajor * 10000 + vMinor * 100 + vPatch
         versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

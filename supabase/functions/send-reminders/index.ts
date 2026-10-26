@@ -55,6 +55,7 @@ interface SubscriptionRow {
   endpoint: string;
   p256dh: string;
   auth: string;
+  language?: string | null;
 }
 interface TransactionRow {
   id: string;
@@ -156,10 +157,13 @@ Deno.serve(async (req) => {
     // Two queries per chunk instead of two per reminder.
     const userIds = [...new Set(reminders.map((r) => r.user_id))];
     const txIds = [...new Set(reminders.map((r) => r.transaction_id))];
-    const [{ data: allSubs }, { data: allTx }] = await Promise.all([
-      supabase.from('push_subscriptions').select('id, user_id, endpoint, p256dh, auth').in('user_id', userIds),
+    const [{ data: allSubs }, { data: allTx }, { data: allSettings }] = await Promise.all([
+      supabase.from('push_subscriptions').select('id, user_id, endpoint, p256dh, auth, language').in('user_id', userIds),
       supabase.from('transactions').select('id, user_id, concept, amount, status').in('id', txIds),
+      supabase.from('settings').select('user_id, currency').in('user_id', userIds),
     ]);
+    const currencyByUser = new Map(((allSettings ?? []) as Array<{ user_id: string; currency: string | null }>)
+      .map((s) => [s.user_id, s.currency]));
     const subsByUser = new Map<string, SubscriptionRow[]>();
     for (const sub of (allSubs ?? []) as Array<SubscriptionRow & { user_id: string }>) {
       subsByUser.set(sub.user_id, [...(subsByUser.get(sub.user_id) ?? []), sub]);
@@ -188,11 +192,12 @@ Deno.serve(async (req) => {
     const delivered = await mapWithLimit(toSend, LIMITS.pushConcurrency, async (reminder) => {
       const subs = subsByUser.get(reminder.user_id) ?? [];
       const transaction = txById.get(`${reminder.user_id}:${reminder.transaction_id}`) ?? null;
-      const payload = JSON.stringify(reminderPayload(transaction, reminder.id));
+      const currency = currencyByUser.get(reminder.user_id) ?? 'COP';
 
       let anySucceeded = false;
       for (const sub of subs) {
         try {
+          const payload = JSON.stringify(reminderPayload(transaction, reminder.id, { language: sub.language, currency }));
           // A push service that never answers used to hold the whole run —
           // billed by wall-clock time — until the platform killed it.
           await webpush.sendNotification(

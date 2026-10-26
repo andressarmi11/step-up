@@ -89,7 +89,8 @@ export function outOfTime(startedAt: number, now: number, budgetMs: number = LIM
 }
 
 /**
- * The push body. Same text as before v2; the amount in Colombian format.
+ * The push body, in the language of the device it goes to and in the
+ * user's own currency (audit C11: it was always Spanish and pesos).
  *
  * Each reminder carries its own tag: iOS treats untagged notifications as
  * one, so a new one silently replaced an older one still in Notification
@@ -98,12 +99,26 @@ export function outOfTime(startedAt: number, now: number, budgetMs: number = LIM
 export function reminderPayload(
   transaction: { concept: string; amount: number } | null,
   reminderId?: string,
+  opts: { language?: string | null; currency?: string | null } = {},
 ): { title: string; body: string; tag?: string } {
+  const en = opts.language === 'en';
   return {
     title: 'Step up',
     body: transaction
-      ? `Recuerda: ${transaction.concept} — $${Number(transaction.amount).toLocaleString('es-CO')}`
-      : 'Tienes un pago próximo.',
+      ? `${en ? 'Reminder' : 'Recuerda'}: ${transaction.concept} — ${money(Number(transaction.amount), opts.currency ?? 'COP', en)}`
+      : en ? 'You have a payment coming up.' : 'Tienes un pago próximo.',
     ...(reminderId ? { tag: `reminder-${reminderId}` } : {}),
   };
+}
+
+/** "$100.000" in pesos as before; "€25" or "US$12" for other currencies. */
+function money(amount: number, currency: string, en: boolean): string {
+  if (currency === 'COP' && !en) return `$${amount.toLocaleString('es-CO')}`;
+  try {
+    return new Intl.NumberFormat(en ? 'en-US' : 'es-CO', {
+      style: 'currency', currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0,
+    }).format(amount).replace(/\s/g, '');
+  } catch {
+    return `$${amount.toLocaleString('es-CO')}`;
+  }
 }
