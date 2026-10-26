@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.9.1] — 2026-10-26
+
+### Fixed
+- Viajes: in Nuevo viaje / Editar viaje, Desde and Hasta no longer overlap or run off the screen on iPhone; the dates sit side by side and stack on narrow screens, and the sheet never scrolls sideways. Trip cards, the summary and the movements list also wrap or trim long text on any width.
+
 ## [1.9.0] — 2026-10-26
 
 ### Added

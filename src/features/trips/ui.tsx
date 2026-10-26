@@ -22,7 +22,7 @@ export function TripSheetFrame({ label, onClose, children }: { label: string; on
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)', borderRadius: '28px 28px 0 0',
-          padding: '10px 20px calc(var(--safe-bottom) + 24px)', maxHeight: '90%', overflowY: 'auto',
+          padding: '10px 20px calc(var(--safe-bottom) + 24px)', maxHeight: '90%', overflowY: 'auto', overflowX: 'hidden', boxSizing: 'border-box',
           animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
         }}
       >
@@ -41,7 +41,7 @@ export function TripSheetFrame({ label, onClose, children }: { label: string; on
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div style={{ display: 'grid', gap: 6, marginBottom: 12 }}>
+    <div style={{ display: 'grid', gap: 6, marginBottom: 12, minWidth: 0 }}>
       <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{label}</span>
       {children}
     </div>

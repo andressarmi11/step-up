@@ -56,3 +56,22 @@ test('a trip paid by savings takes the expense from the pocket, not from the mon
   await expect(page.getByTestId('trip-card').filter({ hasText: 'Cartagena' })).toBeVisible();
   await expect(page.getByTestId('home-savings')).toContainText('$ 800.000');
 });
+
+// Root's iPhone report: Desde/Hasta overlapped and the sheet ran off the right edge. It fits any width.
+for (const width of [320, 390, 768, 1024]) {
+  test(`the new trip sheet fits a ${width}px screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('viajes');
+    await page.getByRole('button', { name: '+ Nuevo viaje' }).first().click();
+    const trip = page.getByRole('dialog', { name: 'Nuevo viaje' });
+    await trip.getByRole('group', { name: '¿De dónde sale la plata?' }).getByRole('button', { name: 'Un bolsillo' }).click();
+    const box = async (label: string) => (await trip.getByLabel(label, { exact: true }).boundingBox())!;
+    const from = await box('Desde');
+    const to = await box('Hasta');
+    // Side by side without touching, or stacked; never on top of each other.
+    expect(from.x + from.width <= to.x || from.y + from.height <= to.y).toBe(true);
+    expect(to.x + to.width).toBeLessThanOrEqual(width);
+    const overflow = await trip.evaluate((el) => Array.from(el.querySelectorAll('*')).some((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflowX === 'visible' && n.getBoundingClientRect().right > window.innerWidth));
+    expect(overflow).toBe(false);
+  });
+}

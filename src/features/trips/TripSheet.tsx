@@ -76,12 +76,12 @@ export function TripSheet({ trip, onClose, onDeleted }: { trip: Trip | null; onC
       <Field label={t('trips.name')}>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('trips.namePh')} aria-label={t('trips.name')} maxLength={40} style={input} />
       </Field>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', columnGap: 10 }}>
         <Field label={t('trips.from')}>
-          <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); if (to < e.target.value) setTo(e.target.value); }} aria-label={t('trips.from')} style={input} />
+          <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); if (to < e.target.value) setTo(e.target.value); }} aria-label={t('trips.from')} className="trip-date" style={input} />
         </Field>
         <Field label={t('trips.to')}>
-          <input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} aria-label={t('trips.to')} style={input} />
+          <input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} aria-label={t('trips.to')} className="trip-date" style={input} />
         </Field>
       </div>
       {badDates && <p style={{ margin: '-6px 0 10px', fontSize: 12, color: 'var(--danger-text)' }}>{t('trips.badDates')}</p>}
@@ -105,7 +105,7 @@ export function TripSheet({ trip, onClose, onDeleted }: { trip: Trip | null; onC
       {source === 'pocket' && (
         hasSavings || trip?.fund ? (
           <>
-            <div style={{ marginBottom: 12 }}>
+            <div style={{ marginBottom: 12, minWidth: 0 }}>
               <PocketChips
                 entries={entries.map((e) => ({ ...e, name: `${e.name} · ${formatMoney(e.balance)}` }))}
                 value={pocketId}
@@ -113,7 +113,7 @@ export function TripSheet({ trip, onClose, onDeleted }: { trip: Trip | null; onC
                 label={t('trips.sourcePocket')}
               />
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 8, marginBottom: 12 }}>
               <button type="button" aria-pressed={all} onClick={() => setAll(true)} style={{ ...pill, ...(all ? chosen : {}) }}>{t('trips.allPocket')}</button>
               <button type="button" aria-pressed={!all} onClick={() => setAll(false)} style={{ ...pill, ...(!all ? chosen : {}) }}>{t('trips.someAmount')}</button>
             </div>
