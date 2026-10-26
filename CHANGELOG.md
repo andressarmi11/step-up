@@ -8,6 +8,14 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.4.1] — 2026-10-26
+
+From the re-audit after 1.4.0 (/mnt/project-files/auditoria-flujos/reauditoria.md).
+
+### Fixed
+- Inbox: an income that matches a pending copy of a repeating income (amount within 5 %, date within 5 days), like the salary arriving on the business day before, marks that copy received with the SMS's date and amount instead of recording it again. It keeps counting in the period it was scheduled for; "Deshacer" puts the copy back to pending.
+- The ingest bundle (`pushText.gen.js`) is regenerated with the current texts; the council's 1.4.0 review describes the final pay-day design.
+
 ## [1.4.0] — 2026-10-26
 
 From the audit of every flow (docs/consejo/audits/2026-10-26/).

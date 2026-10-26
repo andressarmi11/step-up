@@ -1,4 +1,5 @@
 import { payDaysOf } from '@/domain/period/period';
+import { keepScheduledPeriod } from '@/domain/period/resolve';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/data/db';
@@ -7,6 +8,7 @@ import { closeEntry, reopenEntry } from '@/data/supabase/inbox';
 import { interpretText } from '@/domain/nlp/interpret';
 import { canRemember, merchantKey } from '@/domain/nlp/merchant';
 import { formatMoney } from '@/domain/money/format';
+import type { Transaction } from '@/domain/types';
 import { CURRENCIES } from '@/lib/currencies';
 import { useFxRate } from '@/lib/fxRates';
 import { haptic } from '@/lib/haptic';
@@ -15,7 +17,7 @@ import { fill } from '@/lib/dateLabels';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { useT } from '@/i18n/language';
 import { choose, confirmAction } from '@/components/ui/ConfirmSheet';
-import { arrivalDay, bulkable, buildDraft, moveIndex, toTransaction, type Draft, type Edits } from './review';
+import { arrivalDay, bulkable, buildDraft, moveIndex, receivedCopy, scheduledCopyOf, toTransaction, type Draft, type Edits } from './review';
 import { useInbox } from './useInbox';
 
 export interface InboxToastState {
@@ -58,6 +60,8 @@ export function useInboxReview() {
   const [open, setOpen] = useState(false);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Repeat copies an SMS marked received, as they were: "Deshacer" puts them back. */
+  const linked = useRef(new Map<string, Transaction>());
   const [toast, setToast] = useState<InboxToastState | null>(null);
   const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set());
   const toastTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -159,7 +163,13 @@ export function useInboxReview() {
   /** Puts entries back as they were: pending, nothing recorded, on screen. */
   async function restore(ids: string[], txIds: string[]) {
     await Promise.all(ids.map((id) => reopenEntry(id)));
-    for (const txId of txIds) await localRepository.deleteTransaction(txId);
+    for (const txId of txIds) {
+      // A repeat's copy marked received goes back to pending; anything new goes.
+      const before = linked.current.get(txId);
+      linked.current.delete(txId);
+      if (before) await localRepository.saveTransaction({ ...before, updatedAt: nowISO() });
+      else await localRepository.deleteTransaction(txId);
+    }
     setResolved((s) => new Set([...s].filter((id) => !ids.includes(id))));
     setDone((list) => list.filter((d) => !ids.includes(d.id)));
     setCurrentId(ids[0] ?? null);
@@ -170,7 +180,15 @@ export function useInboxReview() {
   async function record(d: Draft): Promise<string | null> {
     const tx = toTransaction(d, { id: crypto.randomUUID(), now: nowISO(), methods, mainCurrency: main, fxRate: d.currency === main ? 1 : fxRate });
     if (!tx) return null;
+    // The salary that arrived (early) is its repeat's pending copy: mark that
+    // one received instead of counting the pay twice (audit N1).
+    const copy = scheduledCopyOf(tx, await db.transactions.where('status').equals('pending').toArray(), main);
     await closeEntry(d.entry.id, 'done');
+    if (copy) {
+      linked.current.set(copy.id, copy);
+      await localRepository.saveTransaction(keepScheduledPeriod(copy, receivedCopy(copy, tx), schedule));
+      return copy.id;
+    }
     await localRepository.saveTransaction(tx);
     return tx.id;
   }
@@ -204,7 +222,7 @@ export function useInboxReview() {
       markResolved([d.entry.id], 'done');
       markFresh([txId]);
       flash({
-        message: fill(t(d.status === 'pending' ? 'inbox.toastScheduled' : 'inbox.toastRecorded'), { what: what(d) }),
+        message: fill(t(linked.current.has(txId) ? 'inbox.toastReceived' : d.status === 'pending' ? 'inbox.toastScheduled' : 'inbox.toastRecorded'), { what: what(d) }),
         undo: () => restore([d.entry.id], [txId]),
       });
     });

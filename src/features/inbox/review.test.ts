@@ -5,7 +5,9 @@ import { interpretText } from '@/domain/nlp/interpret';
 import type { InboxEntry } from '@/data/supabase/inbox';
 import { LanguageProvider } from '@/i18n/language';
 import { InboxSheet } from './InboxSheet';
-import { ago, arrivalDay, bankFromText, bulkable, buildDraft, moveIndex, queueTone, sourceOf, toTransaction, type Draft, type Edits } from './review';
+import { ago, arrivalDay, bankFromText, bulkable, buildDraft, moveIndex, queueTone, receivedCopy, scheduledCopyOf, sourceOf, toTransaction, type Draft, type Edits } from './review';
+import type { Transaction } from '@/domain/types';
+import { keepScheduledPeriod, resolveChargePeriod } from '@/domain/period/resolve';
 import type { InboxReview } from './useInboxReview';
 
 const TODAY = '2026-09-30';
@@ -182,5 +184,30 @@ describe('arrivalDay (audit C1: read an entry against the day it arrived)', () =
     expect(arrivalDay(created, '2026-10-26')).toBe('2026-10-24');
     expect(arrivalDay(created, '2026-10-20')).toBe('2026-10-20');
     expect(arrivalDay('not a date', '2026-10-26')).toBe('2026-10-26');
+  });
+});
+
+describe('the salary SMS is its repeat\'s pending copy (audit N1)', () => {
+  const base = { concept: 'Salario', categoryId: null, paymentMethodId: null, quincenaKey: null, createdAt: 'c', updatedAt: 'u' };
+  const copy: Transaction = { ...base, id: 'rule-1:2026-10-25', type: 'income', amount: 3_000_000, date: '2026-10-25', status: 'pending', recurringRuleId: 'rule-1', periodKey: '2026-10-25' };
+  const sms: Transaction = { ...base, id: 'new', type: 'income', amount: 2_980_000, date: '2026-10-23', status: 'paid', source: 'sms', updatedAt: 'now' };
+
+  it('finds the copy two days ahead with a close amount', () => {
+    expect(scheduledCopyOf(sms, [copy], 'COP')?.id).toBe(copy.id);
+  });
+
+  it('not an expense, a paid copy, a far date or a different amount', () => {
+    expect(scheduledCopyOf({ ...sms, type: 'expense' }, [copy], 'COP')).toBeNull();
+    expect(scheduledCopyOf(sms, [{ ...copy, status: 'paid' }], 'COP')).toBeNull();
+    expect(scheduledCopyOf(sms, [{ ...copy, date: '2026-10-30' }], 'COP')).toBeNull();
+    expect(scheduledCopyOf({ ...sms, amount: 2_000_000 }, [copy], 'COP')).toBeNull();
+    expect(scheduledCopyOf(sms, [{ ...copy, recurringRuleId: undefined }], 'COP')).toBeNull();
+  });
+
+  it('marked received, it keeps counting in the period of the 25th', () => {
+    const payDays = [10, 25];
+    const saved = keepScheduledPeriod(copy, receivedCopy(copy, sms), payDays);
+    expect(saved).toMatchObject({ id: copy.id, status: 'paid', date: '2026-10-23', amount: 2_980_000, source: 'sms' });
+    expect(resolveChargePeriod(saved, payDays)).toBe(resolveChargePeriod(copy, payDays));
   });
 });
