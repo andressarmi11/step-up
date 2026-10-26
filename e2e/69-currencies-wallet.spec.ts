@@ -134,6 +134,18 @@ test('a new method with Visa shows the logo and opens; network and color change 
   await sheet.getByRole('button', { name: 'Efectivo', exact: true }).click();
   await expect(sheet.getByText('Red de la tarjeta · opcional')).toHaveCount(0);
   await expect(sheet.getByRole('button', { name: 'Visa', exact: true })).toHaveCount(0);
+  // Cash is always the bill: no color picker in its editor.
+  await expect(sheet.getByRole('radiogroup', { name: 'Color de la tarjeta' })).toHaveCount(0);
+  await expect(sheet.getByText('El efectivo siempre se ve como billete, por eso no tiene color.')).toBeVisible();
+});
+
+test('the cash card is a green bill without a sub-line', async ({ page }) => {
+  await page.goto('ajustes/metodos');
+  const cash = page.getByRole('group', { name: 'Efectivo', exact: true });
+  await cash.getByRole('button', { name: /Efectivo/ }).first().click();
+  await expect(cash).toHaveCSS('background-image', /rgb\(11, 61, 38\)/);
+  await expect(cash.getByText(/sin fechas/i)).toHaveCount(0);
+  await expect(cash.locator('pattern')).toHaveCount(1);
 });
 
 test('the profile name is on every card, in capitals', async ({ page }) => {
