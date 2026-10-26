@@ -143,9 +143,10 @@ export const supabaseRepository: Repository = {
 
   async listCategories() {
     const supabase = await getSupabase();
-    const { data, error } = await supabase.from('categories').select('*').order('sort_order');
-    if (error) throw error;
-    return (data as CategoryRow[]).map(categoryFromRow);
+    // Paged like the rest (audit D-10); id breaks ties so pages never overlap.
+    const rows = await selectAll<CategoryRow>((from, to) =>
+      supabase.from('categories').select('*').order('sort_order').order('id').range(from, to));
+    return rows.map(categoryFromRow);
   },
   async saveCategory(category) {
     const [supabase, userId] = await Promise.all([getSupabase(), currentUserId()]);
@@ -160,9 +161,9 @@ export const supabaseRepository: Repository = {
 
   async listPaymentMethods() {
     const supabase = await getSupabase();
-    const { data, error } = await supabase.from('payment_methods').select('*');
-    if (error) throw error;
-    return (data as PaymentMethodRow[]).map(paymentMethodFromRow);
+    const rows = await selectAll<PaymentMethodRow>((from, to) =>
+      supabase.from('payment_methods').select('*').order('id').range(from, to));
+    return rows.map(paymentMethodFromRow);
   },
   async savePaymentMethod(method) {
     const [supabase, userId] = await Promise.all([getSupabase(), currentUserId()]);
@@ -197,9 +198,9 @@ export const supabaseRepository: Repository = {
 
   async listRecurringRules() {
     const supabase = await getSupabase();
-    const { data, error } = await supabase.from('recurring_rules').select('*');
-    if (error) throw error;
-    return (data as RecurringRuleRow[]).map(recurringRuleFromRow);
+    const rows = await selectAll<RecurringRuleRow>((from, to) =>
+      supabase.from('recurring_rules').select('*').order('id').range(from, to));
+    return rows.map(recurringRuleFromRow);
   },
   async saveRecurringRule(rule) {
     const [supabase, userId] = await Promise.all([getSupabase(), currentUserId()]);

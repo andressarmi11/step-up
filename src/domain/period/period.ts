@@ -27,6 +27,7 @@
  * nothing old stops being readable.
  */
 import { addDays, clampDay, parseISO, shiftMonth, toISO } from '../dates';
+import { shiftToBusinessDay, type PayDayShift } from '../holidays';
 import type { ISODate, PeriodKey } from '../types';
 
 /** The days of the month money comes in. One = monthly, two = biweekly. */
@@ -62,51 +63,83 @@ export function makePeriodKey(y: number, m: number, n: number): PeriodKey {
   return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-Q${n}`;
 }
 
-export function calculatePeriod(date: ISODate, payDays: PayDays = DEFAULT_PAY_DAYS): Period {
+/**
+ * A pay day that falls on a weekend or a holiday (Root, 2026-10-26): the
+ * setting travels INSIDE the pay-days list as a trailing marker (−1 = paid
+ * the business day before, −2 = the one after), added by payDaysOf(settings).
+ * So the hundred places that pass `payDays` along carry it without changing,
+ * and normalizePayDays, which keeps only 1..31, drops it.
+ *
+ * The periods themselves never move (Root): spending on the 23rd and 24th
+ * still belongs to the period of the 10th even when the pay of the 25th
+ * already arrived. Only that pay counts where it belongs (earlyPayPeriod).
+ */
+export const SHIFT_BEFORE = -1;
+export const SHIFT_AFTER = -2;
+
+export function shiftOf(payDays: PayDays): PayDayShift {
+  if (payDays.includes(SHIFT_BEFORE)) return 'before';
+  if (payDays.includes(SHIFT_AFTER)) return 'after';
+  return 'same';
+}
+
+/** The days plus the marker for `shift`. */
+export function withShift(payDays: PayDays, shift: PayDayShift | undefined): PayDays {
   const days = normalizePayDays(payDays);
-  const { y, m, d } = parseISO(date);
+  if (shift === 'before') return [...days, SHIFT_BEFORE];
+  if (shift === 'after') return [...days, SHIFT_AFTER];
+  return days;
+}
 
-  // clampDay for short months: a pay day of 31 is the 28th in February.
-  const anchors = days.map((day) => clampDay(y, m, day));
+interface Anchor { key: PeriodKey; start: ISODate; index: number }
 
-  // Before the month's first pay day: we're still in LAST month's final
-  // period, the one that crossed the month boundary.
-  if (d < anchors[0]!) {
-    const prev = shiftMonth(y, m, -1);
-    const lastOfPrev = clampDay(prev.y, prev.m, days[days.length - 1]!);
-    return {
-      key: makePeriodKey(prev.y, prev.m, days.length),
-      start: toISO({ ...prev, d: lastOfPrev }),
-      end: toISO(addDays({ y, m, d: anchors[0]! }, -1)),
-      index: days.length,
-    };
+/**
+ * Where each of the month's periods starts: its pay day (clamped to short
+ * months), never moved by the weekend/holiday rule. Always strictly increasing,
+ * also across months: two pay days that land on the same date (29 and 30 in
+ * February, or a holiday between them) push the later one to the next day
+ * instead of leaving a period with no days (audit A4).
+ */
+function anchorsAround(y: number, m: number, payDays: PayDays): Anchor[] {
+  const days = normalizePayDays(payDays);
+  const out: Anchor[] = [];
+  for (let delta = -2; delta <= 2; delta++) {
+    const ym = shiftMonth(y, m, delta);
+    days.forEach((day, i) => {
+      let start = toISO({ ...ym, d: clampDay(ym.y, ym.m, day) });
+      const prev = out[out.length - 1];
+      if (prev && start <= prev.start) start = toISO(addDays(parseISO(prev.start), 1));
+      out.push({ key: makePeriodKey(ym.y, ym.m, i + 1), start, index: i + 1 });
+    });
   }
+  return out;
+}
 
-  // The last pay day that has already passed.
+/**
+ * The period a pay that arrived early belongs to, or null. Paid on the 25th
+ * with "Día hábil antes" and the 25th a Sunday, the salary arrives on Friday
+ * the 23rd: it is still the pay of the 25th, so it counts there, not in the
+ * period of the 10th that is still running.
+ */
+export function earlyPayPeriod(date: ISODate, payDays: PayDays): PeriodKey | null {
+  if (shiftOf(payDays) !== 'before') return null;
+  const next = toISO(addDays(parseISO(calculatePeriod(date, payDays).end), 1));
+  return shiftToBusinessDay(next, 'before') <= date ? calculatePeriod(next, payDays).key : null;
+}
+
+function periodAt(anchors: Anchor[], i: number): Period {
+  const a = anchors[i]!;
+  return { key: a.key, start: a.start, end: toISO(addDays(parseISO(anchors[i + 1]!.start), -1)), index: a.index };
+}
+
+export function calculatePeriod(date: ISODate, payDays: PayDays = DEFAULT_PAY_DAYS): Period {
+  const { y, m } = parseISO(date);
+  const anchors = anchorsAround(y, m, payDays);
+  // The last period that has already started. The window spans two months
+  // either side, so there's always one before and one after `date`.
   let i = 0;
-  for (let k = 0; k < anchors.length; k++) {
-    if (d >= anchors[k]!) i = k;
-  }
-
-  // The month's last period crosses into the next one; the rest end where
-  // the following one starts.
-  if (i === days.length - 1) {
-    const next = shiftMonth(y, m, 1);
-    const firstOfNext = clampDay(next.y, next.m, days[0]!);
-    return {
-      key: makePeriodKey(y, m, days.length),
-      start: toISO({ y, m, d: anchors[i]! }),
-      end: toISO(addDays({ ...next, d: firstOfNext }, -1)),
-      index: days.length,
-    };
-  }
-
-  return {
-    key: makePeriodKey(y, m, i + 1),
-    start: toISO({ y, m, d: anchors[i]! }),
-    end: toISO(addDays({ y, m, d: anchors[i + 1]! }, -1)),
-    index: i + 1,
-  };
+  for (let k = 0; k < anchors.length - 1; k++) if (anchors[k]!.start <= date) i = k;
+  return periodAt(anchors, i);
 }
 
 /** The keys of a month's periods, in order. */
@@ -140,8 +173,24 @@ export function rangeFromKey(key: PeriodKey, payDays: PayDays = DEFAULT_PAY_DAYS
   if (!match) throw new Error(`Invalid period key: "${key}"`);
   const y = Number(match[1]);
   const m = Number(match[2]);
-  const days = normalizePayDays(payDays);
-  const n = Math.min(Number(match[3]), days.length);
-  const anchor = toISO({ y, m, d: clampDay(y, m, days[n - 1]!) });
-  return calculatePeriod(anchor, days);
+  const n = Math.min(Number(match[3]), normalizePayDays(payDays).length);
+  const anchors = anchorsAround(y, m, payDays);
+  return periodAt(anchors, anchors.findIndex((a) => a.key === makePeriodKey(y, m, n)));
+}
+
+const scheduleCache = new Map<string, PayDays>();
+
+/**
+ * The pay days every calculation should get: the configured days plus the
+ * weekend/holiday rule. The same array for the same settings, so React memos
+ * keyed on it don't recompute on every render.
+ */
+export function payDaysOf(settings: { payDays: PayDays; payDayShift?: PayDayShift }): PayDays {
+  const key = `${settings.payDays.join(',')}|${settings.payDayShift ?? 'same'}`;
+  let hit = scheduleCache.get(key);
+  if (!hit) {
+    hit = withShift(settings.payDays, settings.payDayShift);
+    scheduleCache.set(key, hit);
+  }
+  return hit;
 }

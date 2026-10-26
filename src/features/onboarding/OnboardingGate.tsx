@@ -51,7 +51,11 @@ export function OnboardingGate({ waiting, children }: { waiting: boolean; childr
    */
   const needsSetup = !!currentPlan && currentPlan.onboardedAt === null;
   const [alreadyShown, setYaSeMostro] = useState(false);
-  if (needsSetup && !alreadyShown) setYaSeMostro(true);
+  // Only once it really is on screen, i.e. after the first pull. Latching it
+  // while still `waiting` (this device's empty settings, before the account
+  // came down) let the setup through at once: every configured account saw
+  // it flash on sign in until its data arrived.
+  if (needsSetup && !waiting && !alreadyShown) setYaSeMostro(true);
 
   if (!currentPlan) return <Loading />;
   if (waiting && !alreadyShown) return <Loading />;

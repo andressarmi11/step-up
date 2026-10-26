@@ -1,3 +1,4 @@
+import { payDaysOf } from '@/domain/period/period';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type AssistantMessage } from '@/data/db';
@@ -27,6 +28,8 @@ export function useChatContext(lockedNow?: readonly string[]): ChatContext | nul
   const today = todayISO();
   const active = useActivePlan();
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  // Pay days plus the weekend/holiday rule: what every period calculation takes.
+  const schedule = payDaysOf(settings);
   const transactions = useLiveQuery(() => db.transactions.toArray(), []);
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const rules = useLiveQuery(() => db.recurringRules.toArray(), []) ?? EMPTY;
@@ -36,9 +39,9 @@ export function useChatContext(lockedNow?: readonly string[]): ChatContext | nul
     if (!transactions || active === undefined) return null;
     return buildChatContext({
       today, transactions, analyticsTransactions: transactions.filter(countsInAnalytics), categories,
-      recurringRules: rules, budgets, currency: settings.currency, payDays: settings.payDays, locked,
+      recurringRules: rules, budgets, currency: settings.currency, payDays: schedule, locked,
     });
-  }, [today, transactions, active, categories, rules, budgets, settings.currency, settings.payDays, locked]);
+  }, [today, transactions, active, categories, rules, budgets, settings.currency, schedule, locked]);
 }
 
 /** Whether the user left Step up AI on (Ajustes → Tus datos). Undefined while it loads. */

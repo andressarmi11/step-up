@@ -16,7 +16,7 @@ import { addDays, clampDay, parseISO, shiftMonth, toISO } from '../dates';
 import type { ISODate, PaymentMethodType, TransactionType } from '../types';
 import { guessCategory } from './categories';
 import { findAmount, normalizeText } from './numbers';
-import { parseBankSms } from './bankSms';
+import { cutAtMovementVerb, parseBankSms } from './bankSms';
 
 export interface Parsed {
   type: TransactionType;
@@ -151,7 +151,11 @@ function findDate(text: string, today: ISODate, future: boolean, past: boolean):
   if (day) {
     const d = Number(day[2]);
     if (d >= 1 && d <= 31) {
-      const ym = future && d < h.d ? shiftMonth(h.y, h.m, 1) : { y: h.y, m: h.m };
+      // And with a past verb a day still ahead means last month: a bank SMS
+      // cut at "el 28" that arrived on the 2nd happened on the 28th before.
+      const ym = future && d < h.d ? shiftMonth(h.y, h.m, 1)
+        : past && !future && d > h.d ? shiftMonth(h.y, h.m, -1)
+        : { y: h.y, m: h.m };
       return { date: toISO({ ...ym, d: clampDay(ym.y, ym.m, d) }), text: day[0].trim() };
     }
   }
@@ -164,6 +168,20 @@ function findDate(text: string, today: ISODate, future: boolean, past: boolean):
     const m = Number(mm);
     if (m >= 1 && m <= 12) {
       return { date: toISO({ y, m, d: clampDay(y, m, Number(dd)) }), text: explicit[0] };
+    }
+  }
+
+  // SMS date without a year: "el 16/10", "producto *4149. 22/10". The most
+  // recent one: "el 31/12" arriving on 2 January is last year's.
+  const short = /(^|\s)(?:el\s+)?(\d{1,2})\/(\d{1,2})(?=[\s.,;]|$)/.exec(text);
+  if (short) {
+    const d = Number(short[2]);
+    const m = Number(short[3]);
+    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      const at = (y: number) => toISO({ y, m, d: clampDay(y, m, d) });
+      let date = at(h.y);
+      if (!future && date > today) date = at(h.y - 1);
+      return { date, text: short[0].trim() };
     }
   }
 
@@ -239,7 +257,12 @@ export function parseUtterance(originalText: string, today: ISODate): Parsed {
   let type: TransactionType = 'expense';
   if (income && (!expense || text.indexOf(income) < text.indexOf(expense))) type = 'income';
 
-  const date = findDate(text, today, futureVerb !== null, futureVerb === null && (income !== null || expense !== null));
+  // A bank SMS is read by its template (bankSms.ts): the "$" amount, the
+  // verb for the direction, the merchant or person it names. It always
+  // reports something that already happened, which also dates "el 28".
+  const bank = parseBankSms(text);
+  const past = futureVerb === null && (income !== null || expense !== null || bank !== null || cutAtMovementVerb(text));
+  const date = findDate(text, today, futureVerb !== null, past);
   // The date text goes BEFORE the amount search: "el 15" must never be read
   // as the amount, nor steal digits from "200 mil".
   const rest = date.text ? text.replace(date.text, ' ') : text;
@@ -267,10 +290,8 @@ export function parseUtterance(originalText: string, today: ISODate): Parsed {
     }
   }
 
-  // A bank SMS is read by its template (bankSms.ts): the "$" amount, the
-  // verb for the direction, the merchant or person it names.
-  const bank = parseBankSms(text);
   if (bank) type = bank.type;
+  if (bank?.currency) currency = bank.currency;
 
   const concept = bank?.concept || bankConcept(text) || extractConcept(rest, [
     amount ? normalizeText(amount.text) : null,

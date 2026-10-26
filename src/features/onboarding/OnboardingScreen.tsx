@@ -1,3 +1,5 @@
+import { PayShiftPicker } from '@/features/settings/PayShiftPicker';
+import type { PayDayShift } from '@/domain/holidays';
 import { useState } from 'react';
 import { localRepository } from '@/data/local/localRepository';
 import { db } from '@/data/db';
@@ -32,6 +34,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
   // The LENGTH of this list is the mode: one = you get paid once a month, two =
   // biweekly. There's no separate field that could contradict it.
   const [payDays, setDias] = useState<number[]>(settings.payDays);
+  const [payDayShift, setPayDayShift] = useState<PayDayShift>(settings.payDayShift ?? 'same');
   const [chosen, setElegidas] = useState<Set<string>>(() => new Set(DEFAULT_CATEGORIES.map((c) => c.id)));
   const [saving, setGuardando] = useState(false);
 
@@ -54,6 +57,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
         currency: chosenCurrency.code,
         locale: chosenCurrency.locale,
         payDays: payDays,
+        payDayShift,
         onboardedAt: new Date().toISOString(),
       });
       // Categories are already seeded: the ones not chosen get removed.
@@ -184,6 +188,9 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
                   </p>
                 </>
               )}
+              <div style={{ marginTop: 20 }}>
+                <PayShiftPicker value={payDayShift} onChange={setPayDayShift} />
+              </div>
             </Question>
           )}
 

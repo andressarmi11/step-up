@@ -52,7 +52,9 @@ export function calculatePeriodBalance(
   for (const tx of transactionsWithKey) {
     // Its Saldo a favor went on to the next period: the money moves, it
     // doesn't count twice (Índigo §2).
-    if (tx.status !== 'cancelled' && carriedFrom(tx) === key) carriedOut += tx.amount;
+    // A carry that is an expense is the reverse: spending past 0 after the
+    // next pay arrived early went on to that pay (carry.ts), so it leaves.
+    if (tx.status !== 'cancelled' && carriedFrom(tx) === key) carriedOut += tx.type === 'income' ? tx.amount : -tx.amount;
     // Cancelled never counted; taking money out of savings never touches
     // the period's money (Índigo, Root 2026-10-15).
     if (tx.status === 'cancelled' || tx.savingsOut) continue;

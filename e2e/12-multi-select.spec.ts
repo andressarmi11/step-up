@@ -80,6 +80,10 @@ test('with nothing selected, the actions are disabled', async ({ page }) => {
 });
 
 test('the 10th pay period reads before the 25th', async ({ page }) => {
+  // In the period of the 10th: from the 25th to the 9th the running period
+  // of the 25th is listed first ("Ahora"), so the order depended on the day
+  // the suite ran.
+  await page.clock.setFixedTime(new Date('2026-10-15T12:00:00'));
   await conDatos(page);
   const titles = await page.getByText(/^Quincena del \d+$/).allInnerTexts();
   expect(titles.length).toBeGreaterThan(0);

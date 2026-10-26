@@ -12,7 +12,7 @@
  * Amounts are integers in the currency's smallest unit (shared/money.ts),
  * so cents and whole pesos come out exact. Currencies never mix.
  */
-import { groupCurrencies, groupNets, pairBalance, totals } from './balance';
+import { canLeave, groupCurrencies, groupNets, pairBalance, totals } from './balance';
 import { scaleOf } from './money';
 import { kindSign, type SharedGroup } from './types';
 
@@ -169,6 +169,15 @@ export function canLeaveSimplified(group: SharedGroup): boolean {
       && missingRates(group).every((c) => (memberNets(group, c).get(group.meId) ?? 0) === 0);
   }
   return groupCurrencies(group).every((c) => (memberNets(group, c).get(group.meId) ?? 0) === 0);
+}
+
+/**
+ * Whether I'm settled enough to leave this account (shared_leave's rule):
+ * my net in a simplified one, every pair otherwise. Deleting the account
+ * asks the same of every account (audit D-8).
+ */
+export function canLeaveGroup(group: SharedGroup): boolean {
+  return group.simplifyDebts ? canLeaveSimplified(group) : canLeave(group);
 }
 
 /**

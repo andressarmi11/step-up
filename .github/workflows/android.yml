@@ -38,7 +38,8 @@ jobs:
       - run: npm run build:android
       - name: APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        # Always growing, whatever happens to the semver number (build.gradle).
+        run: VERSION_CODE=$((100000 + GITHUB_RUN_NUMBER)) ./gradlew assembleDebug --no-daemon
       - name: Name it with the version
         run: |
           v=$(node -p "require('./package.json').version")

@@ -1,3 +1,4 @@
+import { payDaysOf } from '@/domain/period/period';
 import { useT } from '@/i18n/language';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { Segmented } from '@/components/ui/Segmented';
@@ -84,10 +85,12 @@ export function AnalyticsScreen() {
   const paymentMethods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   // Needed for 'quincena': it's the only range that isn't a calendar one.
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  // Pay days plus the weekend/holiday rule: what every period calculation takes.
+  const schedule = payDaysOf(settings);
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
   // Paid once a month, a "quincena" would be the whole month again: the
   // option goes, and a choice of it made before falls back to the month.
-  const monthly = isMonthly(settings.payDays);
+  const monthly = isMonthly(schedule);
   const range: Range = monthly && chosenRange === 'quincena' ? 'mes' : chosenRange;
 
 
@@ -99,8 +102,8 @@ export function AnalyticsScreen() {
   // one tap away. Switching Month → Quarter keeps it: the quarter shown is
   // the one containing the month you were on.
   const [anchor, setAnchor] = useState(today);
-  const isCurrent = containsToday(range, anchor, today, settings.payDays);
-  const { from: rangeFrom, to: rangeTo } = rangeBounds(range, anchor, settings.payDays);
+  const isCurrent = containsToday(range, anchor, today, schedule);
+  const { from: rangeFrom, to: rangeTo } = rangeBounds(range, anchor, schedule);
   // Budgets are monthly, by the month's NAME, the one on screen: paid on
   // the 10th, 10 Sep → 9 Oct is "Septiembre", and so are its budgets; paid
   // on the 30th, 30 Sep → 29 Oct is "Octubre". ONE value feeds both the
@@ -109,13 +112,13 @@ export function AnalyticsScreen() {
   // month while on today's range, so on 7 October "Septiembre" showed
   // October's budgets, and the quarter holding September looked emptier
   // than the month.
-  const pagedYM = displayMonthOf(rangeFrom, settings.payDays);
+  const pagedYM = displayMonthOf(rangeFrom, schedule);
   const budgetMonth = `${pagedYM.y}-${String(pagedYM.m).padStart(2, '0')}`;
   // A quarter or a year adds up the budgets of each of its months (by the
   // names on screen, like the month); each one is measured in its own month.
   // A pay period has none: budgets are monthly, and half of one would be a
   // made-up number.
-  const budgetMonths = budgetMonthsOf(range, anchor, budgetMonth, settings.payDays);
+  const budgetMonths = budgetMonthsOf(range, anchor, budgetMonth, schedule);
   const budgetMonthsKey = budgetMonths.join(',');
   const showBudgets = budgetMonths.length > 0;
   const budgets = useLiveQuery(
@@ -125,8 +128,8 @@ export function AnalyticsScreen() {
     [budgetMonthsKey],
   ) ?? EMPTY;
   const rangedTransactions = useMemo(
-    () => filterByRange(transactions, range, anchor, settings.payDays),
-    [transactions, range, anchor, settings.payDays],
+    () => filterByRange(transactions, range, anchor, schedule),
+    [transactions, range, anchor, schedule],
   );
   // Not memoised: it reads the active language's month names, and a memo
   // keyed on the dates alone kept the old language after switching.
@@ -209,7 +212,7 @@ export function AnalyticsScreen() {
   // The drawn charts end on today while the range holds it, else on its last day.
   const chartEnd = isCurrent ? today : rangeTo;
   const preview = (spec: ChartSpec) => chartSeries(
-    spec, chartEnd, today, transactions, savingsRows, settings.savingsOpening ?? 0, settings.payDays,
+    spec, chartEnd, today, transactions, savingsRows, settings.savingsOpening ?? 0, schedule,
   );
 
   if (planRoute && desktop) {
@@ -248,7 +251,7 @@ export function AnalyticsScreen() {
     ...(spendOtherAmount > 0 ? [{ id: '__other__', name: t('analytics.others'), icon: 'other', color: 'var(--text-faint)', amount: spendOtherAmount }] : []),
   ];
 
-  const budgetCols = budgetColumns(categories, budgets, transactions, settings.payDays);
+  const budgetCols = budgetColumns(categories, budgets, transactions, schedule);
   const budgetSummary = summarizeColumns(budgetCols);
   const budgetsEmpty = range === 'mes' ? undefined : t('analytics.noBudgetsRange');
 
@@ -287,7 +290,7 @@ export function AnalyticsScreen() {
           categories={categories}
           budgets={budgets}
           transactions={transactions}
-          payDays={settings.payDays}
+          payDays={schedule}
           emptyText={budgetsEmpty}
           bleed={16}
           onOpen={setBudgetDetailId}
@@ -338,12 +341,12 @@ export function AnalyticsScreen() {
 
   const navProps = {
     busy,
-    label: shortRangeLabel(range, anchor, settings.payDays),
+    label: shortRangeLabel(range, anchor, schedule),
     widthSample: widestShortRangeLabel(range),
     unit: 'period' as const,
     todayIsAhead: !isCurrent && anchor < today,
-    onPrev: () => startTransition(() => setAnchor((a) => shiftAnchor(range, a, -1, settings.payDays))),
-    onNext: () => startTransition(() => setAnchor((a) => shiftAnchor(range, a, 1, settings.payDays))),
+    onPrev: () => startTransition(() => setAnchor((a) => shiftAnchor(range, a, -1, schedule))),
+    onNext: () => startTransition(() => setAnchor((a) => shiftAnchor(range, a, 1, schedule))),
     onToday: isCurrent ? undefined : () => startTransition(() => setAnchor(today)),
   };
   const rangeOptions = (monthly ? (['mes', 'trimestre', 'año'] as const) : (['quincena', 'mes', 'trimestre', 'año'] as const)).map((r) => {
@@ -426,7 +429,7 @@ export function AnalyticsScreen() {
       categoryId={budgetDetail.category.id}
       category={budgetDetail.category}
       budget={budgetDetail}
-      transactions={budgetColumnTransactions(budgetDetail.category.id, budgets, transactions, settings.payDays)}
+      transactions={budgetColumnTransactions(budgetDetail.category.id, budgets, transactions, schedule)}
       totalSpend={spendTotal}
       onClose={() => setBudgetDetailId(null)}
     />
@@ -453,8 +456,8 @@ export function AnalyticsScreen() {
         chartsRef={chartsRef}
         busy={busy}
         balance={{
-          heading: fill(t('analytics.balanceOf'), { period: heroRangeLabel(range, anchor, settings.payDays) }),
-          days: rangeDays(range, anchor, settings.payDays),
+          heading: fill(t('analytics.balanceOf'), { period: heroRangeLabel(range, anchor, schedule) }),
+          days: rangeDays(range, anchor, schedule),
           income: incomeTotal, spend: spendTotal, saved: savedInRange, balance,
         }}
         plan={<PlanCard range={range} from={rangeFrom} to={rangeTo} desktop />}
@@ -463,7 +466,7 @@ export function AnalyticsScreen() {
           summary: budgetSummary,
           exceeded: budgetCols.filter((c) => c.kind !== 'goal' && c.pct > 100).length,
           onEdit: budgetCols.length > 0 ? () => navigate('/ajustes/presupuestos') : null,
-          columns: <BudgetColumns wide categories={categories} budgets={budgets} transactions={transactions} payDays={settings.payDays} emptyText={budgetsEmpty} onOpen={setBudgetDetailId} />,
+          columns: <BudgetColumns wide categories={categories} budgets={budgets} transactions={transactions} payDays={schedule} emptyText={budgetsEmpty} onOpen={setBudgetDetailId} />,
         } : null}
         categories={shown('spend-by-category') ? {
           ...card('spend-by-category'),
@@ -527,8 +530,8 @@ export function AnalyticsScreen() {
         }}
       >
         <BalanceCard
-          heading={fill(t('analytics.balanceOf'), { period: heroRangeLabel(range, anchor, settings.payDays) })}
-          days={rangeDays(range, anchor, settings.payDays)}
+          heading={fill(t('analytics.balanceOf'), { period: heroRangeLabel(range, anchor, schedule) })}
+          days={rangeDays(range, anchor, schedule)}
           income={incomeTotal}
           spend={spendTotal}
           saved={savedInRange}

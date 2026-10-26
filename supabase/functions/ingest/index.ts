@@ -27,7 +27,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
-import { pushText, smsIsMovement } from './pushText.gen.js';
+import { ignoredMerchant, pushText, smsIsMovement } from './pushText.gen.js';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -46,6 +46,9 @@ const MAX_PER_MINUTE = 20;
 const MAX_PENDING = 300;
 // 2.000 characters of text plus the token and JSON punctuation, with room.
 const MAX_BODY_BYTES = 16 * 1024;
+// The same text again this soon is the same SMS sent twice (the automation
+// ran twice), not a second purchase: two equal Uber rides are further apart.
+const DUPLICATE_WINDOW_MS = 10 * 60_000;
 
 async function sha256Hex(texto: string): Promise<string> {
   const datos = new TextEncoder().encode(texto);
@@ -205,6 +208,25 @@ Deno.serve(async (req) => {
   // here: no inbox row, no notification. 200 so the Shortcut stays quiet.
   if (origen === 'sms' && !smsIsMovement(texto)) {
     console.log('ingest sms ignored');
+    return responder(200, { ok: true, ignored: true });
+  }
+
+  // Same text from the same user a moment ago: already in the inbox (audit C4).
+  const { count: twin } = await admin.from('inbox').select('id', { count: 'exact', head: true })
+    .eq('user_id', fila.user_id).eq('texto', texto)
+    .gte('created_at', new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString());
+  if ((twin ?? 0) > 0) {
+    console.log('ingest duplicate ignored');
+    return responder(200, { ok: true, duplicate: true });
+  }
+
+  // From a merchant the person chose "Descartar siempre" for: the app would
+  // discard it on opening, so it goes in already discarded and never rings (C10).
+  const { data: prefs } = await admin.from('settings').select('ignored_merchants').eq('user_id', fila.user_id).maybeSingle();
+  const ignored = Array.isArray(prefs?.ignored_merchants) ? (prefs.ignored_merchants as string[]) : [];
+  if (ignoredMerchant(texto, todayBogota(), ignored)) {
+    await admin.from('inbox').insert({ user_id: fila.user_id, texto, origen, status: 'discarded' });
+    console.log('ingest ignored merchant');
     return responder(200, { ok: true, ignored: true });
   }
 

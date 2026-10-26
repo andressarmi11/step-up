@@ -19,6 +19,7 @@
  * written again — the shared row would be lost for good.
  */
 import type { Budget, Reminder, SavingsPlan, Transaction } from '@/domain/types';
+import type { SavingsMove, SavingsPocket } from '@/features/pockets/types';
 import { budgetKey } from '../sync/budgets';
 import { makeTombstone, tombstoneId, type DeletableEntity, type Tombstone } from '../sync/tombstones';
 import type { Backup } from './schema';
@@ -32,6 +33,8 @@ export interface ExistingRows {
   budgets: Budget[];
   reminders: Reminder[];
   savingsPlans: SavingsPlan[];
+  savingsPockets?: SavingsPocket[];
+  savingsMoves?: SavingsMove[];
 }
 
 export interface CloudReplacePlan {
@@ -43,6 +46,44 @@ export interface CloudReplacePlan {
   reminders: Reminder[];
   /** Savings plans only the cloud has, marked deleted (local ones already are). */
   savingsPlans: SavingsPlan[];
+  /** Same for pockets and the moves between them. */
+  savingsPockets: SavingsPocket[];
+  savingsMoves: SavingsMove[];
+}
+
+type SoftRow = { id: string; updatedAt: string; deletedAt?: string };
+
+/**
+ * Rows of a table that keeps its deletions as deletedAt (plans, pockets,
+ * moves) that exist somewhere but not in the backup: marked deleted now, so
+ * the deletion syncs instead of the row coming back.
+ */
+export function endMissing<T extends SoftRow>(keep: readonly SoftRow[], sources: ReadonlyArray<readonly T[]>, now: string): T[] {
+  const kept = new Set(keep.map((r) => r.id));
+  const out = new Map<string, T>();
+  for (const rows of sources) {
+    for (const r of rows) {
+      if (r.deletedAt || kept.has(r.id) || out.has(r.id)) continue;
+      out.set(r.id, { ...r, deletedAt: now, updatedAt: now });
+    }
+  }
+  return [...out.values()];
+}
+
+/**
+ * Tombstones of rows the backup brings back (deleted after the backup was
+ * made). Left in place they kept the restored row from ever syncing, and a
+ * restored category made its movements fail the cloud's foreign key on every
+ * push (audit D-2). Shared movements are sync's business.
+ */
+export function tombstonesToLift(backup: Backup, existing: Tombstone[]): string[] {
+  const wanted = new Set<string>([
+    ...backup.categories.map((r) => tombstoneId('categories', r.id)),
+    ...backup.paymentMethods.map((r) => tombstoneId('paymentMethods', r.id)),
+    ...backup.recurringRules.map((r) => tombstoneId('recurringRules', r.id)),
+    ...backup.transactions.filter((t) => !t.sharedKind).map((r) => tombstoneId('transactions', r.id)),
+  ]);
+  return existing.filter((t) => wanted.has(t.id)).map((t) => t.id);
 }
 
 /** The backup with every row stamped now, so it beats the cloud's copies. Shared movements keep theirs. */
@@ -57,6 +98,9 @@ export function stampBackup(backup: Backup, now: string): Backup {
     recurringRules: stamp(backup.recurringRules),
     budgets: stamp(backup.budgets),
     reminders: stamp(backup.reminders),
+    savingsPlans: stamp(backup.savingsPlans),
+    savingsPockets: stamp(backup.savingsPockets),
+    savingsMoves: stamp(backup.savingsMoves),
   };
 }
 
@@ -114,21 +158,15 @@ export function planCloudReplace(
     }
   }
 
-  // Savings plans: the local ones are ended by importBackup itself; one
-  // only the cloud has would be pulled back in.
-  const plans = new Map<string, SavingsPlan>();
-  for (const s of sources) {
-    for (const p of s.savingsPlans) {
-      if (p.deletedAt || plans.has(p.id)) continue;
-      plans.set(p.id, { ...p, deletedAt: now, updatedAt: now });
-    }
-  }
-
+  // Savings plans, pockets and moves the backup doesn't bring: one only the
+  // cloud has would be pulled back in.
   return {
     tombstones: [...tombstones.values()],
     budgets: [...zeroed.values()],
     reminders: [...dismissed.values()],
-    savingsPlans: [...plans.values()],
+    savingsPlans: endMissing(backup.savingsPlans ?? [], sources.map((s) => s.savingsPlans), now),
+    savingsPockets: endMissing(backup.savingsPockets ?? [], sources.map((s) => s.savingsPockets ?? []), now),
+    savingsMoves: endMissing(backup.savingsMoves ?? [], sources.map((s) => s.savingsMoves ?? []), now),
   };
 }
 
@@ -138,12 +176,13 @@ export function planCloudReplace(
  * sync) still get their tombstones.
  */
 export async function fetchCloudRows(): Promise<ExistingRows> {
-  const [{ supabaseRepository, listTransactionIdsAndKinds }, { listRemoteBudgets }, { listRemoteSavingsPlans }] =
+  const [{ supabaseRepository, listTransactionIdsAndKinds }, { listRemoteBudgets }, { listRemoteSavingsPlans }, { listRemote }] =
     await Promise.all([
       import('../supabase/supabaseRepository'), import('../supabase/budgets'), import('../supabase/savingsPlans'),
+      import('../supabase/pockets'),
     ]);
   const safe = <T>(p: () => Promise<T>, fallback: T): Promise<T> => p().catch(() => fallback);
-  const [categories, paymentMethods, recurringRules, transactions, budgets, reminders, savingsPlans] = await Promise.all([
+  const [categories, paymentMethods, recurringRules, transactions, budgets, reminders, savingsPlans, savingsPockets, savingsMoves] = await Promise.all([
     safe(() => supabaseRepository.listCategories(), []),
     safe(() => supabaseRepository.listPaymentMethods(), []),
     safe(() => supabaseRepository.listRecurringRules(), []),
@@ -151,6 +190,8 @@ export async function fetchCloudRows(): Promise<ExistingRows> {
     safe(() => listRemoteBudgets(), []),
     safe(() => supabaseRepository.listReminders(), []),
     safe(async () => (await listRemoteSavingsPlans()) ?? [], [] as SavingsPlan[]),
+    safe(async () => ((await listRemote('savings_pockets')) ?? []) as SavingsPocket[], [] as SavingsPocket[]),
+    safe(async () => ((await listRemote('savings_moves')) ?? []) as SavingsMove[], [] as SavingsMove[]),
   ]);
-  return { categories, paymentMethods, recurringRules, transactions, budgets, reminders, savingsPlans };
+  return { categories, paymentMethods, recurringRules, transactions, budgets, reminders, savingsPlans, savingsPockets, savingsMoves };
 }

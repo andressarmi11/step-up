@@ -146,8 +146,16 @@ export function planReminder(
  * one whose new instant has passed (the rule changed) is dismissed, so it
  * doesn't fire at the old time.
  */
+/**
+ * A shared account's "X te debe" / "Le debes a X" rows are a balance, not a
+ * payment with a day: no reminder for them (audit C12, 2026-10-26).
+ */
+export function remindable(tx: Pick<Transaction, 'sharedKind'>): boolean {
+  return tx.sharedKind !== 'reimbursement' && tx.sharedKind !== 'lent';
+}
+
 export function planAllReminders(
-  txs: ReadonlyArray<Pick<Transaction, 'id' | 'date' | 'time' | 'reminder' | 'status'>>,
+  txs: ReadonlyArray<Pick<Transaction, 'id' | 'date' | 'time' | 'reminder' | 'status' | 'sharedKind'>>,
   existing: ReadonlyMap<string, Reminder>,
   general: ReminderRule,
   now: number,
@@ -155,7 +163,7 @@ export function planAllReminders(
   const out: Reminder[] = [];
   for (const tx of txs) {
     const current = existing.get(tx.id);
-    const settled = tx.status === 'paid' || tx.status === 'cancelled';
+    const settled = tx.status === 'paid' || tx.status === 'cancelled' || !remindable(tx);
     const remindAt = settled ? null : reminderInstant(tx, general);
     const passed = remindAt !== null && Date.parse(remindAt) <= now;
     if (passed && current?.remindAt === remindAt) continue;

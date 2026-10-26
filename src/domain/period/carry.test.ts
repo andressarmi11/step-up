@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { calculateMonthBalance, calculatePeriodBalance } from './balance';
-import { carryToCreate, previousPeriodKey } from './carry';
+import { carryToCreate, planCarries, previousPeriodKey } from './carry';
 import { withResolvedPeriods } from './resolve';
+import { withShift } from './period';
 import type { Transaction } from '../types';
 
 const tx = (id: string, type: Transaction['type'], amount: number, date: string): Transaction => ({
@@ -36,5 +37,99 @@ describe('Saldo a favor', () => {
     expect(calculatePeriodBalance(resolved, '2026-09-Q2').remainder).toBe(0);
     expect(calculatePeriodBalance(resolved, '2026-10-Q1').remainder).toBe(600_000);
     expect(calculateMonthBalance(resolved, 2026, 10, [10, 25]).leftover).toBe(600_000);
+  });
+});
+
+describe('Saldo a favor stays derived (audit A1, A2)', () => {
+  const P = [10, 25];
+  const base = [tx('pay', 'income', 1000, '2026-10-10'), tx('rent', 'expense', 700, '2026-10-15')];
+
+  it('creates the one for the period that just closed, like before', () => {
+    expect(planCarries(base, '2026-10-25', P, new Set())).toEqual([
+      { id: 'carry:2026-10-Q1', from: '2026-10-Q1', date: '2026-10-25', amount: 300 },
+    ]);
+  });
+
+  it('a late SMS dated in the closed period lowers it, instead of counting twice', () => {
+    const rows = [...base, tx('carry:2026-10-Q1', 'income', 300, '2026-10-25'), tx('late', 'expense', 100, '2026-10-24')];
+    expect(planCarries(rows, '2026-10-26', P, new Set())).toEqual([
+      { id: 'carry:2026-10-Q1', from: '2026-10-Q1', date: '2026-10-25', amount: 200 },
+    ]);
+  });
+
+  it('drops to 0 when the period ends up short, and comes back if it recovers', () => {
+    const short = [...base, tx('carry:2026-10-Q1', 'income', 300, '2026-10-25'), tx('late', 'expense', 500, '2026-10-24')];
+    expect(planCarries(short, '2026-10-26', P, new Set())[0]?.amount).toBe(0);
+    const zero = [...base, tx('carry:2026-10-Q1', 'income', 0, '2026-10-25')];
+    expect(planCarries(zero, '2026-10-26', P, new Set())[0]?.amount).toBe(300);
+  });
+
+  it('nothing to write when it already matches', () => {
+    const rows = [...base, tx('carry:2026-10-Q1', 'income', 300, '2026-10-25')];
+    expect(planCarries(rows, '2026-10-26', P, new Set())).toEqual([]);
+  });
+
+  it('a deleted or cancelled carry is the person\'s decision', () => {
+    expect(planCarries(base, '2026-10-26', P, new Set(['carry:2026-10-Q1']))).toEqual([]);
+    const cancelled = [...base, { ...tx('carry:2026-10-Q1', 'income', 300, '2026-10-25'), status: 'cancelled' as const }];
+    expect(planCarries(cancelled, '2026-10-26', P, new Set())).toEqual([]);
+  });
+
+  it('a period nobody opened the app in still passes it on, chained from the last carry', () => {
+    // Carry into Oct Q1 exists; the app is opened again only on 12 November.
+    const rows = [
+      tx('pay-sep', 'income', 500, '2026-09-25'),
+      tx('carry:2026-09-Q2', 'income', 500, '2026-10-10'),
+      ...base,
+      tx('pay-q2', 'income', 200, '2026-10-25'),
+    ];
+    expect(planCarries(rows, '2026-11-12', P, new Set())).toEqual([
+      { id: 'carry:2026-10-Q1', from: '2026-10-Q1', date: '2026-10-25', amount: 800 },
+      { id: 'carry:2026-10-Q2', from: '2026-10-Q2', date: '2026-11-10', amount: 1000 },
+    ]);
+  });
+
+  it('never invents carries older than the period that just closed when there are none', () => {
+    const rows = [tx('pay-sep', 'income', 500, '2026-09-25'), ...base];
+    expect(planCarries(rows, '2026-11-12', P, new Set()).map((w) => w.id)).toEqual([]);
+  });
+
+  it('monthly pay works the same', () => {
+    const month = [tx('pay', 'income', 2_000_000, '2026-10-01'), tx('rent', 'expense', 1_400_000, '2026-10-05')];
+    expect(planCarries(month, '2026-11-02', [1], new Set())).toEqual([
+      { id: 'carry:2026-10-Q1', from: '2026-10-Q1', date: '2026-11-01', amount: 600_000 },
+    ]);
+  });
+
+  describe('pay arrived early (Root, 2026-10-26)', () => {
+    const before = withShift([10, 25], 'before');
+    const salary = { ...tx('pay-25', 'income', 4_000_000, '2026-10-23'), recurringRuleId: 'salario' };
+    const q1 = [tx('pay-10', 'income', 1_000_000, '2026-10-10'), tx('rent', 'expense', 900_000, '2026-10-12')];
+
+    it('money left: the 23rd and 24th spend it, the rest is Saldo a favor', () => {
+      const rows = [...q1, salary, tx('food', 'expense', 60_000, '2026-10-23')];
+      expect(planCarries(rows, '2026-10-26', before, new Set())).toEqual([
+        { id: 'carry:2026-10-Q1', from: '2026-10-Q1', date: '2026-10-25', amount: 40_000 },
+      ]);
+    });
+
+    it('past 0: the period closes at 0 and the excess comes off the early pay', () => {
+      const rows = [...q1, salary, tx('food', 'expense', 300_000, '2026-10-23')];
+      const writes = planCarries(rows, '2026-10-26', before, new Set());
+      expect(writes).toEqual([{ id: 'carry:2026-10-Q1', from: '2026-10-Q1', date: '2026-10-25', amount: 200_000, type: 'expense' }]);
+      const all = withResolvedPeriods([...rows, { ...tx('carry:2026-10-Q1', 'expense', 200_000, '2026-10-25') }], before);
+      expect(calculatePeriodBalance(all, '2026-10-Q1').remainder).toBe(0);
+      expect(calculatePeriodBalance(all, '2026-10-Q2').remainder).toBe(3_800_000);
+    });
+
+    it('only what was spent after the pay arrived moves; earlier overspending stays', () => {
+      const rows = [...q1, salary, tx('big', 'expense', 500_000, '2026-10-20'), tx('food', 'expense', 50_000, '2026-10-24')];
+      expect(planCarries(rows, '2026-10-26', before, new Set())[0]).toMatchObject({ amount: 50_000, type: 'expense' });
+    });
+
+    it('without an early pay a short period carries nothing, as always', () => {
+      const rows = [...q1, tx('food', 'expense', 300_000, '2026-10-23')];
+      expect(planCarries(rows, '2026-10-26', [10, 25], new Set())).toEqual([]);
+    });
   });
 });

@@ -75,11 +75,12 @@ export function groupByPeriod(
    */
   paraBalance: Transaction[] = transactions,
 ): PeriodGroup[] {
+  // The schedule (with its weekend/holiday rule) for the dates; the plain days for the names.
   const payments = normalizePayDays(payDays);
-  const resolved = withResolvedPeriods(transactions, payments);
+  const resolved = withResolvedPeriods(transactions, payDays);
   const resolvedForBalance = paraBalance === transactions
     ? resolved
-    : withResolvedPeriods(paraBalance, payments);
+    : withResolvedPeriods(paraBalance, payDays);
 
   const byKey = new Map<PeriodKey, Transaction[]>();
   for (const tx of resolved) {
@@ -90,7 +91,7 @@ export function groupByPeriod(
 
   const groups: PeriodGroup[] = [];
   for (const key of byKey.keys()) {
-    const range = rangeFromKey(key, payments);
+    const range = rangeFromKey(key, payDays);
     const i = range.index;
     const txs = (byKey.get(key) ?? []).slice().sort((x, y) => compareISO(y.date, x.date));
     groups.push({

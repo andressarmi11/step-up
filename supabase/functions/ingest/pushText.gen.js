@@ -53,17 +53,19 @@ var IN = [
   "recibio",
   "deposito"
 ];
-function moneyAfterDollar(raw) {
+function moneyAfterDollar(raw, cents = false) {
   const s = raw.replace(/\s/g, "");
   if (!/^\d[\d.,]{0,20}$/.test(s)) return null;
   const seps = [...s.matchAll(/[.,]/g)].map((m) => m.index);
   if (seps.length === 0) return Number(s);
   const last = seps[seps.length - 1];
   const tail = s.slice(last + 1);
-  const whole = tail.length === 2 || tail.length === 1 ? s.slice(0, last) : s;
-  const n = Number(whole.replace(/[.,]/g, ""));
+  const decimal = tail.length === 2 || tail.length === 1;
+  const whole = decimal ? s.slice(0, last) : s;
+  const n = Number(whole.replace(/[.,]/g, "")) + (cents && decimal ? Number(tail.padEnd(2, "0")) / 100 : 0);
   return Number.isFinite(n) ? n : null;
 }
+var FOREIGN = { usd: "USD", "us$": "USD", eur: "EUR" };
 function firstIndex(text, words) {
   let best = null;
   for (const w of words) {
@@ -86,7 +88,7 @@ function cleanMerchant(raw) {
 function titleCase(s) {
   return s.split(" ").filter(Boolean).map((w) => w.length <= 2 && /^(de|la|el|y|en|del)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 }
-var STOP = String.raw`(?=\s+(?:con|en tu|desde|a la|a tu|por|el\s+\d|a las|si tienes|el dia|aut|autorizacion|ref|referencia|saldo|cupo|trans|hora)\b|[,;]|\.(?=\s|$)|$)`;
+var STOP = String.raw`(?=\s+(?:con|en tu|desde|a la|a tu|por|el\s+\d{1,2}|a las|si tienes|el dia|aut|autorizacion|ref|referencia|saldo|cupo|trans|hora)\b|[,;]|\.(?=\s|$)|$)`;
 function counterpart(text, after, kind) {
   const rest = text.slice(after, after + 240);
   const lead = kind === "merchant" ? String.raw`\s(?:en|a)\s` : kind === "from" ? String.raw`\s(?:de|desde)\s` : String.raw`\s(?:a)\s`;
@@ -94,13 +96,14 @@ function counterpart(text, after, kind) {
   const m = re.exec(rest);
   if (!m) return null;
   const got = m[1].trim();
-  if (/^(tu|su|la|el)\s|^\d/.test(got) || /^(cuenta|llave|corresponsal)$/.test(got)) return null;
+  if (/^(tu|su|la|el)\s+(cuenta|tarjeta|producto|llave|t\.|bolsillo|nequi|daviplata)|^(la|el)\s|^\d/.test(got) || /^(cuenta|llave|corresponsal)$/.test(got)) return null;
   return got;
 }
 function parseBankSms(text) {
-  const dollar = /(?:\$|\bcop)\s{0,2}(\d[\d.,]{0,20})/.exec(text);
+  const dollar = /(us\$|\busd|\beur|\$|\bcop)\s{0,2}(\d[\d.,]{0,20})/.exec(text);
   if (!dollar) return null;
-  const amount = moneyAfterDollar(dollar[1]);
+  const currency = FOREIGN[dollar[1]];
+  const amount = moneyAfterDollar(dollar[2], currency !== void 0);
   if (amount == null || amount <= 0) return null;
   const outVerb = firstIndex(text, OUT);
   const inVerb = firstIndex(text, IN);
@@ -110,10 +113,12 @@ function parseBankSms(text) {
   const from = verb.at + verb.word.length;
   let concept = null;
   if (type === "expense") {
-    if (/codigo\s+qr|\bqr\b/.test(text) && verb.word === "pagaste") concept = "Pago QR";
+    const card = cardPayment(text);
+    if (card) concept = card;
+    else if (/codigo\s+qr|\bqr\b/.test(text) && verb.word === "pagaste") concept = "Pago QR";
     else if (verb.word === "retiraste") concept = "Retiro";
     else if (verb.word === "enviaste" || verb.word === "transferiste" || verb.word === "realizaste una transferencia") {
-      const to = counterpart(text, from, "to");
+      const to = counterpart(text, from, "to") ?? (/\sa la llave\s/.test(text) && text.indexOf(" desde ", from) > 0 ? counterpart(text, text.indexOf(" desde ", from) + 1, "to") : null);
       concept = to ? cleanMerchant(to) : "Transferencia";
     } else {
       const m = counterpart(text, dollar.index, "merchant") ?? counterpart(text, from, "merchant");
@@ -127,11 +132,30 @@ function parseBankSms(text) {
       concept = who ? cleanMerchant(who) : null;
     }
   }
-  return { type, amount, concept: concept ?? "" };
+  return { type, amount, concept: concept ?? "", ...currency ? { currency } : {} };
+}
+function cardPayment(text) {
+  const m = /pagaste\s.{0,40}?\sen\s+(?:la\s+|tu\s+)?tarjeta(?:\s+de\s+credito)?\s+\*?(\d{3,4})/.exec(text);
+  return m ? `Pago tarjeta *${m[1]}` : null;
 }
 function cutAtMovementVerb(text) {
   if (text.includes("$")) return false;
-  return [...OUT, ...IN].some((w) => new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, "\\s+")}[\\s,:;.]{0,3}$`).test(text));
+  return [...OUT, ...IN, "recibiste una transferencia"].some((w) => new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, "\\s+")}[\\s,:;.]{0,3}$`).test(text));
+}
+
+// src/domain/inference/conceptInference.ts
+function normalize(text) {
+  return text.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ");
+}
+
+// src/domain/nlp/merchant.ts
+function merchantKey(concept) {
+  return normalize(concept);
+}
+var GENERIC = /* @__PURE__ */ new Set(["transferencia", "transferencia recibida", "retiro", "pago qr", "consignacion", "ingreso"]);
+function canRemember(concept) {
+  const key = merchantKey(concept);
+  return key !== "" && !GENERIC.has(key) && !key.startsWith("pago tarjeta");
 }
 
 // src/domain/nlp/numbers.ts
@@ -623,7 +647,7 @@ function findDate(text, today, future, past) {
   if (day) {
     const d = Number(day[2]);
     if (d >= 1 && d <= 31) {
-      const ym = future && d < h.d ? shiftMonth(h.y, h.m, 1) : { y: h.y, m: h.m };
+      const ym = future && d < h.d ? shiftMonth(h.y, h.m, 1) : past && !future && d > h.d ? shiftMonth(h.y, h.m, -1) : { y: h.y, m: h.m };
       return { date: toISO({ ...ym, d: clampDay(ym.y, ym.m, d) }), text: day[0].trim() };
     }
   }
@@ -634,6 +658,17 @@ function findDate(text, today, future, past) {
     const m = Number(mm);
     if (m >= 1 && m <= 12) {
       return { date: toISO({ y, m, d: clampDay(y, m, Number(dd)) }), text: explicit[0] };
+    }
+  }
+  const short = /(^|\s)(?:el\s+)?(\d{1,2})\/(\d{1,2})(?=[\s.,;]|$)/.exec(text);
+  if (short) {
+    const d = Number(short[2]);
+    const m = Number(short[3]);
+    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      const at = (y) => toISO({ y, m, d: clampDay(y, m, d) });
+      let date = at(h.y);
+      if (!future && date > today) date = at(h.y - 1);
+      return { date, text: short[0].trim() };
     }
   }
   return { date: today, text: null };
@@ -669,7 +704,9 @@ function parseUtterance(originalText, today) {
   const expense = contains(text, [...EXPENSE_VERBS, ...FUTURE_EXPENSE_VERBS]);
   let type = "expense";
   if (income && (!expense || text.indexOf(income) < text.indexOf(expense))) type = "income";
-  const date = findDate(text, today, futureVerb !== null, futureVerb === null && (income !== null || expense !== null));
+  const bank = parseBankSms(text);
+  const past = futureVerb === null && (income !== null || expense !== null || bank !== null || cutAtMovementVerb(text));
+  const date = findDate(text, today, futureVerb !== null, past);
   const rest = date.text ? text.replace(date.text, " ") : text;
   const amount = findAmount(rest);
   let method = null;
@@ -692,8 +729,8 @@ function parseUtterance(originalText, today) {
       break;
     }
   }
-  const bank = parseBankSms(text);
   if (bank) type = bank.type;
+  if (bank?.currency) currency = bank.currency;
   const concept = bank?.concept || bankConcept(text) || extractConcept(rest, [
     amount ? normalizeText(amount.text) : null,
     methodText,
@@ -1184,6 +1221,11 @@ var TEXTS = {
     "push.noActiveSession": "Sin sesi\xF3n activa.",
     "push.unexpectedSubscription": "La suscripci\xF3n push no trajo los datos esperados.",
     "push.couldNotTurnOn": "No se pudieron activar las notificaciones.",
+    "push.reminderBody": "Recuerda: {concept} \u2014 {amount}",
+    "native.askNotifyTitle": "\xBFTe avisamos antes de cada pago?",
+    "native.askNotifyBody": "Step up te recuerda tus pagos pendientes un d\xEDa antes, en este tel\xE9fono. Puedes cambiarlo cuando quieras en Ajustes \u203A Notificaciones.",
+    "native.askNotifyYes": "Activar recordatorios",
+    "native.askNotifyLater": "Ahora no",
     "push.couldNotTurnOff": "No se pudo desactivar.",
     "auth.savePassword": "Guardar contrase\xF1a",
     "auth.accountCreated": "Cuenta creada. Confirma el correo que te enviamos y vuelve a entrar.",
@@ -1442,6 +1484,8 @@ var TEXTS = {
     "set.delExportFirst": "Exportar mis datos antes",
     "set.delConfirmPw": "Escribe tu contrase\xF1a para confirmar",
     "set.delButton": "Eliminar mi cuenta",
+    "set.delUnsettled": "Antes de eliminar tu cuenta, salda tus cuentas compartidas.",
+    "set.delSettleWith": "Primero salda en {group} \u203A",
     "set.delNeedsAccount": "Sin cuenta no hay nada en la nube que borrar. Para borrar lo de este tel\xE9fono, limpia los datos del sitio en tu navegador.",
     "set.currencyIntro": "En tu moneda principal se guardan y suman todos los montos.",
     "set.mainCurrency": "Principal",
@@ -1455,6 +1499,11 @@ var TEXTS = {
     "set.rangeSameMonth": "Del {from} al {to}",
     "set.rangeNextMonth": "Del {from} al {to} del mes siguiente",
     "set.payCrossNote": "El \xFAltimo periodo del mes cruza al siguiente: el arriendo del 1 cuenta en el mes anterior, porque se paga con esa plata.",
+    "set.shiftQuestion": "Si tu d\xEDa de pago cae en fin de semana o festivo, \xBFcu\xE1ndo te pagan?",
+    "set.shiftSame": "Ese d\xEDa",
+    "set.shiftBefore": "D\xEDa h\xE1bil antes",
+    "set.shiftAfter": "D\xEDa h\xE1bil despu\xE9s",
+    "set.shiftHelp": "Con los festivos de Colombia. Tu periodo empieza el d\xEDa en que de verdad te llega la plata, tambi\xE9n si te pagan una vez al mes.",
     "set.remindersIntro": "El aviso general para tus pagos pendientes. Cada movimiento puede tener el suyo.",
     "set.notifyThisDevice": "Avisarme en este dispositivo",
     "set.notifyIntro": "Un solo interruptor para que este dispositivo pueda avisarte de todo lo que env\xEDa la app.",
@@ -1756,7 +1805,7 @@ var TEXTS = {
     "save.basedOnN": "Basado en tus \xFAltimos {n} meses. Nada se aplica hasta que lo confirmes.",
     "save.basedOn1": "Basado en tu \xFAltimo mes. Nada se aplica hasta que lo confirmes.",
     "save.heroMonthly": "Puedes ahorrar",
-    "save.heroGoal": "Para {goal} puedes apartar",
+    "save.heroGoal": "Para {goal} puedes ingresar a tus ahorros",
     "save.yourGoal": "tu meta",
     "save.heroSubMonthly": "m\xE1s al mes, adem\xE1s de los {saved} que ya apartas",
     "save.heroSubMonthlyNone": "m\xE1s al mes",
@@ -1909,8 +1958,8 @@ var TEXTS = {
     "save.whyTop": "Lo m\xE1s alto: {list}. Un tope ayuda a frenar las compras de impulso.",
     "save.whyThisMonth": "Este mes ya llevas {spent} y tu promedio es {avg} al mes. Volver a tu ritmo de siempre ya es ahorro.",
     "save.basedOnPartial": "Basado en lo que llevas de este mes: es preliminar hasta que completes un mes. Nada se aplica hasta que lo confirmes.",
-    "save.asideHint": "En promedio te sobran {surplus} al mes. Apartar {aside} apenas cobras suma al ahorro sin recortar nada.",
-    "save.asideIncluded": "Incluye apartar {aside} apenas cobras, de los {surplus} que te sobran en promedio al mes.",
+    "save.asideHint": "En promedio te sobran {surplus} al mes. Ingresar {aside} a tus ahorros apenas cobras suma sin recortar nada.",
+    "save.asideIncluded": "Incluye ingresar {aside} a tus ahorros apenas cobras, de los {surplus} que te sobran en promedio al mes.",
     // Shared accounts (COMPARTIDAS.md)
     "shared.title": "Cuentas compartidas",
     "shared.nav": "Compartidas",
@@ -2032,7 +2081,18 @@ var TEXTS = {
     "shared.pay.missing": "{name} todav\xEDa no ha agregado sus datos de pago.",
     "shared.pay.add": "+ Agregar tus datos de pago",
     "shared.pay.privacy": "As\xED los dem\xE1s saben a d\xF3nde transferirte. Solo los ven los miembros de tus cuentas compartidas.",
-    "shared.pay.edit": "Editar datos de pago",
+    "shared.pay.edit": "Editar",
+    "shared.pay.addAnother": "+ Agregar otra cuenta",
+    "shared.pay.scope": "D\xF3nde est\xE1 la cuenta",
+    "shared.pay.scope.national": "Nacional",
+    "shared.pay.scope.international": "Internacional",
+    "shared.pay.type.intl": "Cuenta bancaria",
+    "shared.pay.type.paypal": "PayPal",
+    "shared.pay.type.wise": "Wise",
+    "shared.pay.intlBankPlaceholder": "Ej. Chase, Revolut",
+    "shared.pay.iban": "IBAN o n\xFAmero de cuenta",
+    "shared.pay.email": "Correo o usuario",
+    "shared.pay.swift": "SWIFT / BIC",
     "shared.pay.bank": "Banco",
     "shared.pay.bankPlaceholder": "Ej. Bancolombia, Nequi",
     "shared.pay.type": "Tipo de cuenta",
@@ -2121,6 +2181,16 @@ var TEXTS = {
     "shared.openAccount": "Abrir la cuenta",
     "shared.fromLeftAccount": "Viene de una cuenta compartida de la que ya saliste. Puedes eliminarlo: el historial de la cuenta no cambia.",
     "shared.expenseKept": "Alguien de este gasto ya sali\xF3 de la cuenta: se queda en el historial.",
+    "shared.onlyCreatorDeletes": "Solo {name} puede eliminarlo.",
+    "shared.whoWroteIt": "quien lo anot\xF3",
+    "shared.simplifyLocked": "Ya hay pagos hechos con las deudas simplificadas: apagarlo dejar\xEDa deudas cruzadas que nadie podr\xEDa saldar.",
+    "shared.oneCurrencyLocked": "Ya hay pagos en {currency} con todo en una moneda: no se puede cambiar ni apagar.",
+    "shared.leaveRepeats": "Lo que se repite y pagas t\xFA deja de anotarse; en lo dem\xE1s sales del reparto (en partes iguales se divide entre los que quedan; si no, tu parte pasa a quien paga).",
+    "shared.editRepeatTitle": "\xBFCambiar tambi\xE9n las pr\xF3ximas veces?",
+    "shared.editRepeatBody": '"{concept}" se repite. Puedes cambiar solo esta vez o tambi\xE9n las que vienen.',
+    "shared.editRepeatAll": "Esta y las siguientes",
+    "shared.editRepeatOne": "Solo esta",
+    "shared.err.simplified_payments": "Ya hay pagos hechos con las deudas simplificadas: no se puede apagar.",
     "shared.badge": "Compartido",
     "shared.join.title": "Unirte a una cuenta compartida",
     "shared.join.sub": "{people} \xB7 solo ver\xE1s los gastos de esta cuenta y tu parte, nunca sus otros movimientos.",
@@ -2133,6 +2203,10 @@ var TEXTS = {
     "shared.tx.lentNote": "Compartido \xB7 {group} \xB7 lo que pagaste por los dem\xE1s (te lo deben)",
     "shared.tx.reimbursementConcept": "Reembolso \xB7 {name}",
     "shared.tx.reimbursementNote": "Compartido \xB7 {group} \xB7 no es ingreso",
+    "shared.tx.paidConcept": "Le pagaste a {name}",
+    "shared.tx.monthOwedConcept": "{group} te debe",
+    "shared.tx.monthOweConcept": "Le debes a {group}",
+    "shared.tx.monthNote": "Compartido \xB7 {group} \xB7 lo que queda por saldar este mes. T\xF3calo para ver la cuenta",
     "shared.tx.dueConcept": "{name} te debe: {concept}",
     "shared.tx.dueNote": "Compartido \xB7 {group} \xB7 por cobrar, no es ingreso",
     "shared.tx.offsetConcept": "Compensado con {name}: {concept}",
@@ -2152,7 +2226,7 @@ var TEXTS = {
     "shared.err.over_balance": "El pago es mayor que lo que se debe.",
     "shared.err.unsettled": "Salda tus cuentas antes de salir",
     "shared.err.member_left": "Alguien de este gasto ya sali\xF3 de la cuenta: se queda en el historial.",
-    "shared.err.not_creator": "Solo quien anot\xF3 este gasto puede editarlo.",
+    "shared.err.not_creator": "Solo quien anot\xF3 este gasto puede editarlo o eliminarlo.",
     "shared.err.bad_code": "Este enlace de invitaci\xF3n no es v\xE1lido o ya no existe.",
     "shared.err.no_invite": "Esa invitaci\xF3n ya no existe.",
     "shared.err.too_many": "Llegaste al m\xE1ximo de personas o cuentas.",
@@ -2188,7 +2262,7 @@ var TEXTS = {
     "ai.hello": "Hola{name}. \xBFQu\xE9 quieres saber de tus finanzas?",
     "ai.thanks": "Con gusto. Cuando quieras armamos una meta o revisamos d\xF3nde recortar.",
     "ai.offTopic": "Solo puedo ayudarte con tus finanzas en Step up: gastos, presupuestos, ahorro y metas. Prueba con una de las preguntas de abajo.",
-    "ai.investments": "Solo te ayudo con tus gastos y tu ahorro; de inversiones no te puedo aconsejar. Si quieres, vemos cu\xE1nto puedes apartar cada mes.",
+    "ai.investments": "Solo te ayudo con tus gastos y tu ahorro; de inversiones no te puedo aconsejar. Si quieres, vemos cu\xE1nto puedes ingresar a tus ahorros cada mes.",
     "ai.left": "En {month} recibiste {received}, ya pagaste {paid} y te faltan {toPay} por pagar. Te queda {left}.",
     "ai.leftToReceive": " A\xFAn esperas {amount} por recibir.",
     "ai.biggest": "Lo m\xE1s grande de {month}: {list}.",
@@ -2269,10 +2343,10 @@ var TEXTS = {
     "ai.thisMonthHot": " Lo primero que conviene frenar: {list}.",
     "ai.thisMonthNo": "Este mes no alcanza: despu\xE9s de lo que falta pagar te quedan {left} y quieres {goal}. Si apartas eso ahora y luego {monthly} al mes, llegas en {months}.",
     "ai.thisMonthNoPlan": "Este mes no alcanza: despu\xE9s de lo que falta pagar te quedan {left} y quieres {goal}.",
-    "ai.asideToo": " Adem\xE1s, en promedio te sobra plata: apartar {aside} apenas cobras es lo m\xE1s f\xE1cil.",
-    "ai.asideOnly": "Tus gastos ya est\xE1n ajustados, pero en promedio te sobra plata: apartar {aside} apenas cobras es lo m\xE1s f\xE1cil.",
+    "ai.asideToo": " Adem\xE1s, en promedio te sobra plata: ingresar {aside} a tus ahorros apenas cobras es lo m\xE1s f\xE1cil.",
+    "ai.asideOnly": "Tus gastos ya est\xE1n ajustados, pero en promedio te sobra plata: ingresar {aside} a tus ahorros apenas cobras es lo m\xE1s f\xE1cil.",
     "ai.planWithout": " No toqu\xE9 {list}.",
-    "ai.planAsideEnough": " Te alcanza con apartarlo apenas cobras: en promedio te sobra para eso ({intensity} sugiere apartar {aside}). Los recortes ser\xEDan extra.",
+    "ai.planAsideEnough": " Te alcanza con ingresarlo a tus ahorros apenas cobras: en promedio te sobra para eso ({intensity} sugiere ingresar {aside}). Los recortes ser\xEDan extra.",
     "ai.planMonthlyReaches": "S\xED se puede ahorrar {need} al mes.",
     "ai.planMonthlyTotal": " En {months} juntas {total}.",
     "ai.planMonthlyShort": 'Con tus datos, {need} al mes no alcanza: lo m\xE1ximo realista es {max} al mes, entre recortes y lo que te sobra. Para llegar tendr\xEDas que recortar m\xE1s de lo razonable o soltar alguna categor\xEDa de "No tocar".',
@@ -2283,7 +2357,7 @@ var TEXTS = {
     "ai.planHow": " Con {intensity}: recortas {cuts} y apartas {aside} de lo que te sobra apenas cobras.",
     "ai.planHowAside": " Con {intensity}: apartas {aside} de lo que te sobra apenas cobras.",
     "ai.planHowCuts": " Con {intensity} recortas {cuts} al mes.",
-    "ai.cardAside": "Apartar {aside} al cobrar",
+    "ai.cardAside": "Ingresar {aside} al cobrar",
     "ai.tip.alimentacion.1": "Fija un m\xE1ximo de 2 noches de domicilio por semana.",
     "ai.tip.alimentacion.2": "Haz el mercado grande una vez por quincena con lista: evita las compras de impulso.",
     "ai.tip.alimentacion.3": "Deja listos los almuerzos de la semana el domingo.",
@@ -2328,9 +2402,52 @@ var TEXTS = {
     "move.type": "Tipo de movimiento",
     "move.typeSaving": "Ahorro",
     "move.direction": "Ahorrar o sacar",
-    "move.setAside": "Ahorrar",
+    "move.setAside": "Ingresar",
     "move.takeOut": "Sacar",
     "move.yourSavings": "Tu ahorro",
+    // Savings pockets (BOLSILLOS.md)
+    "pk.list": "Bolsillos",
+    "pk.split": "Reparto de tus ahorros",
+    "pk.unassigned": "Sin asignar",
+    "pk.unassignedHint": "Ahorro sin un prop\xF3sito a\xFAn",
+    "pk.goalLine": "Meta {goal} \xB7 llevas {pct} %",
+    "pk.noGoal": "Sin meta",
+    "pk.new": "+ Nuevo bolsillo",
+    "pk.move": "Mover",
+    "pk.titleIn": "Ingresar a ahorros",
+    "pk.titleOut": "Sacar de ahorros",
+    "pk.titleMove": "Mover entre bolsillos",
+    "pk.pocket": "Bolsillo",
+    "pk.from": "De",
+    "pk.to": "A",
+    "pk.noteIn": "Baja tu saldo disponible y sube Mis ahorros.",
+    "pk.noteOut": "Baja Mis ahorros; no vuelve a tu saldo disponible.",
+    "pk.noteMove": "No cambia el total de tus ahorros ni tu saldo disponible.",
+    "pk.notEnough": "No puedes sacar m\xE1s de lo que hay en {pocket} ({amount}).",
+    "pk.saveIn": "Ingresar {amount}",
+    "pk.saveMove": "Mover {amount}",
+    "pk.toastIn": "Ingresaste {amount} en {pocket}",
+    "pk.toastOut": "Sacaste {amount} de {pocket}",
+    "pk.toastMove": "Moviste {amount} a {pocket}",
+    "pk.newTitle": "Nuevo bolsillo",
+    "pk.editTitle": "Editar bolsillo",
+    "pk.name": "Nombre",
+    "pk.namePh": "Ej. Viaje a Jap\xF3n",
+    "pk.goal": "Meta (opcional)",
+    "pk.color": "Color",
+    "pk.colorN": "Color {n}",
+    "pk.create": "Crear bolsillo",
+    "pk.delete": "Eliminar bolsillo",
+    "pk.created": "Bolsillo creado",
+    "pk.updated": "Bolsillo actualizado",
+    "pk.deleted": "Bolsillo eliminado",
+    "pk.deleteTitle": "\xBFEliminar {name}?",
+    "pk.deleteBody": "Su saldo pasa a Sin asignar. El total de tus ahorros no cambia.",
+    "pk.toUnassigned": "Pasa a Sin asignar",
+    "pk.inPocket": "Ingresar en el bolsillo",
+    "pk.outPocket": "Sacar del bolsillo",
+    "pk.plannedBy": "Con lo planeado hasta el {date}: {amount}",
+    "pk.negative": "En negativo: se borr\xF3 o baj\xF3 un ahorro que ten\xEDa. Mueve plata aqu\xED para cuadrarlo.",
     "move.repeats": "Se repite cada mes",
     "move.everyMonthDay": "Cada mes, el d\xEDa",
     "move.monthly": "Cada mes",
@@ -2361,8 +2478,28 @@ var TEXTS = {
     "home.carryConcept": "Saldo a favor",
     "home.carryNoteFortnight": "De la {period}",
     "home.carryNoteMonth": "De {period}",
-    "home.arrivedOne": "1 movimiento lleg\xF3 solo",
-    "home.arrivedMany": "{n} movimientos llegaron solos",
+    "home.arrivedOne": "Tienes 1 movimiento por confirmar",
+    "home.arrivedMany": "Tienes {n} movimientos por confirmar",
+    "home.arrivedCta": "Confirmar",
+    "home.example": "Ejemplo",
+    "tour.label": "Recorrido de bienvenida",
+    "tour.counter": "{n} de 4",
+    "tour.skip": "Omitir",
+    "tour.next": "Siguiente",
+    "tour.s1.title": "Tu saldo disponible",
+    "tour.s1.bodyTwice": "Es lo que puedes gastar hasta tu pr\xF3ximo pago. Se calcula con tus d\xEDas de pago: la quincena activa va del {a} al {b}.",
+    "tour.s1.bodyOnce": "Es lo que puedes gastar hasta tu pr\xF3ximo pago. Se calcula con tu d\xEDa de pago: el mes activo va del {a} al {b}.",
+    "tour.s2.title": "Anota un movimiento",
+    "tour.s2.body": "El bot\xF3n + abre un movimiento nuevo: gasto, ingreso o ahorro. Puedes dictarlo con el micr\xF3fono y ponerle un recordatorio con la campana.",
+    "tour.s3.title": "Movimientos por confirmar",
+    "tour.s3.body": "Los que vienen de tus automatizaciones esperan tu confirmaci\xF3n. Los anotas con su categor\xEDa o los descartas.",
+    "tour.s4.title": "An\xE1lisis y Step up AI",
+    "tour.s4.body": "En An\xE1lisis ves presupuestos y gr\xE1ficos. Dentro, Step up AI te arma un plan de ahorro con tus datos.",
+    "tour.doneTitle": "Todo listo",
+    "tour.doneBody": "Registra tu primer movimiento y ver\xE1s c\xF3mo cambia tu saldo disponible. Puedes repetir este recorrido en Ajustes.",
+    "tour.firstMovement": "Registrar mi primer movimiento",
+    "tour.goHome": "Ir a Inicio",
+    "set.replayTour": "Ver el recorrido otra vez",
     "home.mySavings": "Mis ahorros",
     "home.savedThisMonth": "{amount} este mes",
     "home.addsToSavings": "Se suma a tu ahorro",
@@ -2370,7 +2507,7 @@ var TEXTS = {
     "review.tabPending": "Pendientes \xB7 {n}",
     "review.tabDone": "Anotados",
     "review.allClear": "Todo al d\xEDa",
-    "review.footNote": "Toca la categor\xEDa para cambiarla. Al descartar, Step up recuerda el comercio y no te vuelve a preguntar.",
+    "review.footNote": 'Toca la categor\xEDa para cambiarla. Con "Descartar siempre", Step up recuerda el comercio y no te vuelve a preguntar.',
     "review.nothingDone": "A\xFAn no has anotado nada que llegara solo.",
     "review.complete": "Completar",
     "review.views": "Ver pendientes o anotados",
@@ -2631,7 +2768,86 @@ var TEXTS = {
     "landing.p.byCategory": "Gastos por categor\xEDa",
     "landing.p.rent": "Arriendo",
     "landing.p.groceries": "Mercado",
-    "landing.p.transport": "Transporte"
+    "landing.p.transport": "Transporte",
+    // Confirmations for critical actions (docs/DIALOGOS.md).
+    "cf.deleteTxTitle": "\xBFEliminar este movimiento?",
+    "cf.deleteTxBody": "{concept} \xB7 {amount}. Se recalcula tu saldo disponible. No se puede deshacer.",
+    "cf.deletePlanBody": "{concept} \xB7 {amount}. Se borran las {n} cuotas de esta compra y se recalcula tu saldo disponible. No se puede deshacer.",
+    "cf.deleteManyTitle": "\xBFEliminar {n} movimientos?",
+    "cf.deleteManyBody": "Se recalcula tu saldo disponible. No se puede deshacer.",
+    "cf.rowExpenses": "Gastos ({n})",
+    "cf.rowIncomes": "Ingresos ({n})",
+    "cf.rowEffect": "Efecto en tu saldo disponible",
+    "cf.deleteN": "Eliminar {n}",
+    "cf.andMore": "y {n} m\xE1s",
+    "cf.paidOne": "Marcado como pagado",
+    "cf.receivedOne": "Marcado como recibido",
+    "cf.pendingOne": "Marcado como pendiente",
+    "cf.paidMany": "{n} marcados como pagados",
+    "cf.markPaidTitle": "\xBFMarcar como pagado?",
+    "cf.markSavingBody": "{concept} \xB7 {amount}. Al marcarlo, esta cuota pasa a Mis ahorros.",
+    "cf.toSavings": "Va a Mis ahorros",
+    "cf.availableBalance": "Saldo disponible",
+    "cf.markPaid": "Marcar pagado",
+    "cf.takeOutTitle": "\xBFSacar {amount} de tus ahorros?",
+    "cf.takeOutBody": "Baja lo que tienes en Mis ahorros. Tu saldo disponible no cambia.",
+    "cf.yourSavings": "Tu ahorro",
+    "cf.leaveTitle": "\xBFSalir sin guardar?",
+    "cf.leaveBody": "Perder\xE1s lo que estabas escribiendo.",
+    "cf.leaveExpense": "Perder\xE1s el gasto de {amount} que estabas escribiendo.",
+    "cf.leaveIncome": "Perder\xE1s el ingreso de {amount} que estabas escribiendo.",
+    "cf.leaveSaving": "Perder\xE1s el ahorro de {amount} que estabas escribiendo.",
+    "cf.leaveBudget": "Perder\xE1s el monto que estabas escribiendo para este presupuesto.",
+    "cf.leaveChart": "Perder\xE1s el gr\xE1fico que estabas creando.",
+    "cf.keepEditing": "Seguir editando",
+    "cf.leave": "Salir",
+    "cf.discardTitle": "\xBFDescartar {what}?",
+    "cf.discardBody": "No se tiene en cuenta este movimiento.",
+    "cf.discardOnlyThis": "Solo este movimiento",
+    "cf.discardAlways": "Descartar siempre",
+    "cf.discardAlwaysTitle": "\xBFDescartar {what} siempre?",
+    "cf.discardAlwaysBody": "No se anota este gasto y la app no volver\xE1 a preguntar por este comercio.",
+    "cf.stopRepeat": "Dejar de repetir",
+    "cf.leaveGroupTitle": "\xBFSalir de {group}?",
+    "cf.pendingBalance": "Saldo pendiente",
+    "cf.youAreSettled": "Est\xE1s al d\xEDa",
+    "cf.settlePayTitle": "\xBFRegistrar que le pagaste {amount} a {name}?",
+    "cf.settleReceiveTitle": "\xBFRegistrar que {name} te pag\xF3 {amount}?",
+    "cf.youOwe": "Le debes a {name}",
+    "cf.owesYou": "{name} te debe",
+    "cf.settleNow": "Este pago",
+    "cf.remainingBalance": "Saldo que queda",
+    "cf.deleteChartTitle": '\xBFEliminar "{name}"?',
+    "cf.deleteChartBody": "Se quita de An\xE1lisis y de Organizar. Tus movimientos no se modifican.",
+    "cf.resetChartTitle": '\xBFRestablecer "{name}"?',
+    "cf.resetChartBody": "Vuelve a su tipo, series y periodo originales. Pierdes los cambios que hiciste.",
+    "cf.now": "Ahora",
+    "cf.original": "Original",
+    "cf.new": "Nuevo",
+    "cf.reset": "Restablecer",
+    "cf.goalProgressLost": "Se pierde el avance de esta meta en el mes. Tus movimientos no se borran y los dem\xE1s meses no cambian.",
+    "cf.spentSoFar": "Gastado de tu tope",
+    "cf.savedSoFar": "Avance de la meta",
+    "cf.createPlanTitle": "\xBFCrear este plan?",
+    "cf.createPlanBody": "Plan {name}. Se crean presupuestos de ahorro con estos valores.",
+    "cf.goal": "Meta",
+    "cf.term": "Plazo",
+    "cf.monthly": "Aporte mensual",
+    "cf.cuts": "Recortes sugeridos",
+    "cf.currencyTitle": "\xBFCambiar la moneda a {code}?",
+    "cf.currencyBody": "Tus montos se muestran en la moneda nueva. Los movimientos que ya guardaste no se convierten.",
+    "cf.currencyNow": "Moneda actual",
+    "cf.currencyNew": "Nueva moneda",
+    "cf.currencyChange": "Cambiar a {code}",
+    "cf.payDaysTitle": "\xBFCambiar tus d\xEDas de pago?",
+    "cf.payDaysBody": "Se recalculan tus periodos de pago y tu saldo disponible con los d\xEDas nuevos.",
+    "cf.payDaysChange": "Cambiar y recalcular",
+    "cf.daysTwo": "D\xEDas {a} y {b}",
+    "cf.daysOne": "D\xEDa {a}",
+    "cf.clearChatTitle": "\xBFBorrar la conversaci\xF3n?",
+    "cf.clearChatBody": "Se borran los mensajes de este tel\xE9fono. Tus planes y presupuestos se quedan.",
+    "cf.deleteMethodTitle": "\xBFEliminar {name}?",
+    "cf.deleteMethodBody": "Tus movimientos no se borran; quedan sin m\xE9todo de pago. No se puede deshacer."
   },
   en: {
     "nav.home": "Home",
@@ -3067,6 +3283,11 @@ var TEXTS = {
     "push.noActiveSession": "No active session.",
     "push.unexpectedSubscription": "The push subscription did not return the expected data.",
     "push.couldNotTurnOn": "Could not turn notifications on.",
+    "push.reminderBody": "Reminder: {concept} \u2014 {amount}",
+    "native.askNotifyTitle": "Want a heads-up before each payment?",
+    "native.askNotifyBody": "Step up reminds you of pending payments a day before, on this phone. You can change it anytime in Settings \u203A Notifications.",
+    "native.askNotifyYes": "Turn on reminders",
+    "native.askNotifyLater": "Not now",
     "push.couldNotTurnOff": "Could not turn them off.",
     "auth.savePassword": "Save password",
     "auth.accountCreated": "Account created. Confirm the email we sent you and sign in again.",
@@ -3325,6 +3546,8 @@ var TEXTS = {
     "set.delExportFirst": "Export my data first",
     "set.delConfirmPw": "Type your password to confirm",
     "set.delButton": "Delete my account",
+    "set.delUnsettled": "Before deleting your account, settle up in your shared accounts.",
+    "set.delSettleWith": "Settle up in {group} first \u203A",
     "set.delNeedsAccount": "Without an account there\u2019s nothing in the cloud to delete. To erase this phone\u2019s data, clear the site\u2019s data in your browser.",
     "set.currencyIntro": "All amounts are stored and added up in your main currency.",
     "set.mainCurrency": "Main",
@@ -3338,6 +3561,11 @@ var TEXTS = {
     "set.rangeSameMonth": "Days {from}\u2013{to}",
     "set.rangeNextMonth": "Day {from} to day {to} of next month",
     "set.payCrossNote": "The month\u2019s last period runs into the next one: rent on the 1st counts in the month before, because it is paid with that money.",
+    "set.shiftQuestion": "If your pay day falls on a weekend or holiday, when do you get paid?",
+    "set.shiftSame": "That day",
+    "set.shiftBefore": "Business day before",
+    "set.shiftAfter": "Business day after",
+    "set.shiftHelp": "With Colombia\u2019s public holidays. Your period starts the day the money really arrives, also if you\u2019re paid once a month.",
     "set.remindersIntro": "The default alert for pending payments. Each transaction can have its own.",
     "set.notifyThisDevice": "Notify me on this device",
     "set.notifyIntro": "One switch so this device can alert you about everything the app sends.",
@@ -3639,7 +3867,7 @@ var TEXTS = {
     "save.basedOnN": "Based on your last {n} months. Nothing applies until you confirm.",
     "save.basedOn1": "Based on your last month. Nothing applies until you confirm.",
     "save.heroMonthly": "You can save",
-    "save.heroGoal": "For {goal} you can set aside",
+    "save.heroGoal": "For {goal} you can put into savings",
     "save.yourGoal": "your goal",
     "save.heroSubMonthly": "more a month, on top of the {saved} you already save",
     "save.heroSubMonthlyNone": "more a month",
@@ -3915,7 +4143,18 @@ var TEXTS = {
     "shared.pay.missing": "{name} hasn\u2019t added their payment details yet.",
     "shared.pay.add": "+ Add your payment details",
     "shared.pay.privacy": "So the others know where to send you money. Only members of your shared accounts see them.",
-    "shared.pay.edit": "Edit payment details",
+    "shared.pay.edit": "Edit",
+    "shared.pay.addAnother": "+ Add another account",
+    "shared.pay.scope": "Where the account is",
+    "shared.pay.scope.national": "National",
+    "shared.pay.scope.international": "International",
+    "shared.pay.type.intl": "Bank account",
+    "shared.pay.type.paypal": "PayPal",
+    "shared.pay.type.wise": "Wise",
+    "shared.pay.intlBankPlaceholder": "E.g. Chase, Revolut",
+    "shared.pay.iban": "IBAN or account number",
+    "shared.pay.email": "E-mail or username",
+    "shared.pay.swift": "SWIFT / BIC",
     "shared.pay.bank": "Bank",
     "shared.pay.bankPlaceholder": "E.g. Bancolombia, Nequi",
     "shared.pay.type": "Account type",
@@ -4004,6 +4243,16 @@ var TEXTS = {
     "shared.openAccount": "Open the account",
     "shared.fromLeftAccount": "It comes from a shared account you've left. You can delete it: the account's history doesn't change.",
     "shared.expenseKept": "Someone in this expense has left the account: it stays in the history.",
+    "shared.onlyCreatorDeletes": "Only {name} can delete it.",
+    "shared.whoWroteIt": "whoever wrote it down",
+    "shared.simplifyLocked": "Payments were already made with the debts simplified: turning it off would leave crossed debts nobody could settle.",
+    "shared.oneCurrencyLocked": "Payments were already made in {currency} with everything in one currency: it can't be changed or turned off.",
+    "shared.leaveRepeats": "What repeats and you pay stops being written down; in the rest you leave the split (equal parts are split among the others; otherwise your part goes to whoever pays).",
+    "shared.editRepeatTitle": "Change the next times too?",
+    "shared.editRepeatBody": '"{concept}" repeats. You can change only this time or the coming ones too.',
+    "shared.editRepeatAll": "This and the next ones",
+    "shared.editRepeatOne": "Only this one",
+    "shared.err.simplified_payments": "Payments were already made with the debts simplified: it can't be turned off.",
     "shared.badge": "Shared",
     "shared.join.title": "Join a shared account",
     "shared.join.sub": "{people} \xB7 you only see this account's expenses and your share, never their other transactions.",
@@ -4016,6 +4265,10 @@ var TEXTS = {
     "shared.tx.lentNote": "Shared \xB7 {group} \xB7 what you paid for the others (you are owed it)",
     "shared.tx.reimbursementConcept": "Paid back \xB7 {name}",
     "shared.tx.reimbursementNote": "Shared \xB7 {group} \xB7 not income",
+    "shared.tx.paidConcept": "You paid {name}",
+    "shared.tx.monthOwedConcept": "{group} owes you",
+    "shared.tx.monthOweConcept": "You owe {group}",
+    "shared.tx.monthNote": "Shared \xB7 {group} \xB7 what is left to settle this month. Tap it to see the account",
     "shared.tx.dueConcept": "{name} owes you: {concept}",
     "shared.tx.dueNote": "Shared \xB7 {group} \xB7 to collect, not income",
     "shared.tx.offsetConcept": "Offset with {name}: {concept}",
@@ -4035,7 +4288,7 @@ var TEXTS = {
     "shared.err.over_balance": "The payment is more than what is owed.",
     "shared.err.unsettled": "Settle up before leaving",
     "shared.err.member_left": "Someone in this expense has left the account: it stays in the history.",
-    "shared.err.not_creator": "Only whoever added this expense can edit it.",
+    "shared.err.not_creator": "Only whoever added this expense can edit or delete it.",
     "shared.err.bad_code": "This invite link isn't valid or no longer exists.",
     "shared.err.no_invite": "That invite no longer exists.",
     "shared.err.too_many": "You reached the most people or accounts allowed.",
@@ -4071,7 +4324,7 @@ var TEXTS = {
     "ai.hello": "Hi{name}. What would you like to know about your finances?",
     "ai.thanks": "You're welcome. Whenever you want, we can build a goal or look at where to cut.",
     "ai.offTopic": "I can only help with your finances in Step up: spending, budgets, savings and goals. Try one of the questions below.",
-    "ai.investments": "I only help with your spending and saving; I can't advise on investments. If you like, we can see how much you can set aside each month.",
+    "ai.investments": "I only help with your spending and saving; I can't advise on investments. If you like, we can see how much you can put into savings each month.",
     "ai.left": "In {month} you received {received}, already paid {paid} and still have {toPay} to pay. You have {left} left.",
     "ai.leftToReceive": " You are still waiting on {amount}.",
     "ai.biggest": "Biggest items in {month}: {list}.",
@@ -4193,7 +4446,7 @@ var TEXTS = {
     "ai.ask.salud": "How can I lower health costs without neglecting myself?",
     "ai.tip.viajes.1": "Buy tickets early and with flexible dates.",
     "ai.tip.viajes.2": "Set a budget per trip before booking.",
-    "ai.tip.viajes.3": "Set aside a little every month for the next trip instead of paying it all at once.",
+    "ai.tip.viajes.3": "Put a little into savings every month for the next trip instead of paying it all at once.",
     "ai.ask.viajes": "How can I travel for less?",
     "ai.tip.other.1": "Check the month's three biggest expenses and ask yourself if they repeat.",
     "ai.tip.other.2": "Give this category a monthly limit in Budgets.",
@@ -4211,9 +4464,52 @@ var TEXTS = {
     "move.type": "Transaction type",
     "move.typeSaving": "Savings",
     "move.direction": "Save or withdraw",
-    "move.setAside": "Save",
+    "move.setAside": "Deposit",
     "move.takeOut": "Withdraw",
     "move.yourSavings": "Your savings",
+    // Savings pockets (BOLSILLOS.md)
+    "pk.list": "Pockets",
+    "pk.split": "How your savings are split",
+    "pk.unassigned": "Unassigned",
+    "pk.unassignedHint": "Savings without a purpose yet",
+    "pk.goalLine": "Goal {goal} \xB7 {pct}% there",
+    "pk.noGoal": "No goal",
+    "pk.new": "+ New pocket",
+    "pk.move": "Move",
+    "pk.titleIn": "Add to savings",
+    "pk.titleOut": "Take out of savings",
+    "pk.titleMove": "Move between pockets",
+    "pk.pocket": "Pocket",
+    "pk.from": "From",
+    "pk.to": "To",
+    "pk.noteIn": "Lowers your available balance and raises My savings.",
+    "pk.noteOut": "Lowers My savings; it doesn't come back to your available balance.",
+    "pk.noteMove": "Doesn't change your savings total or your available balance.",
+    "pk.notEnough": "You can't take out more than {pocket} holds ({amount}).",
+    "pk.saveIn": "Add {amount}",
+    "pk.saveMove": "Move {amount}",
+    "pk.toastIn": "You added {amount} to {pocket}",
+    "pk.toastOut": "You took {amount} out of {pocket}",
+    "pk.toastMove": "You moved {amount} to {pocket}",
+    "pk.newTitle": "New pocket",
+    "pk.editTitle": "Edit pocket",
+    "pk.name": "Name",
+    "pk.namePh": "E.g. Trip to Japan",
+    "pk.goal": "Goal (optional)",
+    "pk.color": "Colour",
+    "pk.colorN": "Colour {n}",
+    "pk.create": "Create pocket",
+    "pk.delete": "Delete pocket",
+    "pk.created": "Pocket created",
+    "pk.updated": "Pocket updated",
+    "pk.deleted": "Pocket deleted",
+    "pk.deleteTitle": "Delete {name}?",
+    "pk.deleteBody": "Its balance moves to Unassigned. Your savings total doesn't change.",
+    "pk.toUnassigned": "Moves to Unassigned",
+    "pk.inPocket": "Add to the pocket",
+    "pk.outPocket": "Take out of the pocket",
+    "pk.plannedBy": "With what is planned until {date}: {amount}",
+    "pk.negative": "Below zero: a saving it held was deleted or lowered. Move money here to even it out.",
     "move.repeats": "Repeats monthly",
     "move.everyMonthDay": "Every month, on day",
     "move.monthly": "Monthly",
@@ -4244,8 +4540,28 @@ var TEXTS = {
     "home.carryConcept": "Balance carried over",
     "home.carryNoteFortnight": "From {period}",
     "home.carryNoteMonth": "From {period}",
-    "home.arrivedOne": "1 transaction arrived on its own",
-    "home.arrivedMany": "{n} transactions arrived on their own",
+    "home.arrivedOne": "You have 1 transaction to confirm",
+    "home.arrivedMany": "You have {n} transactions to confirm",
+    "home.arrivedCta": "Confirm",
+    "home.example": "Example",
+    "tour.label": "Welcome tour",
+    "tour.counter": "{n} of 4",
+    "tour.skip": "Skip",
+    "tour.next": "Next",
+    "tour.s1.title": "Your available balance",
+    "tour.s1.bodyTwice": "It is what you can spend until your next payday. It follows your paydays: the current pay period runs from the {a} to the {b}.",
+    "tour.s1.bodyOnce": "It is what you can spend until your next payday. It follows your payday: the current month runs from {a} to {b}.",
+    "tour.s2.title": "Add a transaction",
+    "tour.s2.body": "The + button opens a new transaction: expense, income or saving. You can dictate it with the microphone and set a reminder with the bell.",
+    "tour.s3.title": "Transactions to confirm",
+    "tour.s3.body": "The ones from your automations wait for you to confirm them. Save them with their category or discard them.",
+    "tour.s4.title": "Analytics and Step up AI",
+    "tour.s4.body": "In Analytics you see budgets and charts. Inside, Step up AI builds a savings plan with your data.",
+    "tour.doneTitle": "All set",
+    "tour.doneBody": "Add your first transaction and watch your available balance change. You can replay this tour in Settings.",
+    "tour.firstMovement": "Add my first transaction",
+    "tour.goHome": "Go to Home",
+    "set.replayTour": "Replay the tour",
     "home.mySavings": "My savings",
     "home.savedThisMonth": "{amount} this month",
     "home.addsToSavings": "Adds to your savings",
@@ -4253,7 +4569,7 @@ var TEXTS = {
     "review.tabPending": "Pending \xB7 {n}",
     "review.tabDone": "Recorded",
     "review.allClear": "All caught up",
-    "review.footNote": "Tap the category to change it. When you discard, Step up remembers the merchant and won't ask again.",
+    "review.footNote": `Tap the category to change it. With "Always discard", Step up remembers the merchant and won't ask again.`,
     "review.nothingDone": "Nothing that arrived on its own has been recorded yet.",
     "review.complete": "Complete",
     "review.views": "Show pending or recorded",
@@ -4514,14 +4830,99 @@ var TEXTS = {
     "landing.p.byCategory": "Spending by category",
     "landing.p.rent": "Rent",
     "landing.p.groceries": "Groceries",
-    "landing.p.transport": "Transport"
+    "landing.p.transport": "Transport",
+    // Confirmations for critical actions (docs/DIALOGOS.md).
+    "cf.deleteTxTitle": "Delete this transaction?",
+    "cf.deleteTxBody": "{concept} \xB7 {amount}. Your available balance is recalculated. This cannot be undone.",
+    "cf.deletePlanBody": "{concept} \xB7 {amount}. All {n} installments of this purchase are deleted and your available balance is recalculated. This cannot be undone.",
+    "cf.deleteManyTitle": "Delete {n} transactions?",
+    "cf.deleteManyBody": "Your available balance is recalculated. This cannot be undone.",
+    "cf.rowExpenses": "Expenses ({n})",
+    "cf.rowIncomes": "Income ({n})",
+    "cf.rowEffect": "Effect on your available balance",
+    "cf.deleteN": "Delete {n}",
+    "cf.andMore": "and {n} more",
+    "cf.paidOne": "Marked as paid",
+    "cf.receivedOne": "Marked as received",
+    "cf.pendingOne": "Marked as pending",
+    "cf.paidMany": "{n} marked as paid",
+    "cf.markPaidTitle": "Mark as paid?",
+    "cf.markSavingBody": "{concept} \xB7 {amount}. Once marked, this installment goes to My savings.",
+    "cf.toSavings": "Goes to My savings",
+    "cf.availableBalance": "Available balance",
+    "cf.markPaid": "Mark paid",
+    "cf.takeOutTitle": "Take {amount} out of your savings?",
+    "cf.takeOutBody": "It lowers what you have in My savings. Your available balance doesn't change.",
+    "cf.yourSavings": "Your savings",
+    "cf.leaveTitle": "Leave without saving?",
+    "cf.leaveBody": "You'll lose what you were typing.",
+    "cf.leaveExpense": "You'll lose the {amount} expense you were typing.",
+    "cf.leaveIncome": "You'll lose the {amount} income you were typing.",
+    "cf.leaveSaving": "You'll lose the {amount} saving you were typing.",
+    "cf.leaveBudget": "You'll lose the amount you were typing for this budget.",
+    "cf.leaveChart": "You'll lose the chart you were creating.",
+    "cf.keepEditing": "Keep editing",
+    "cf.leave": "Leave",
+    "cf.discardTitle": "Discard {what}?",
+    "cf.discardBody": "This transaction isn't counted.",
+    "cf.discardOnlyThis": "Just this one",
+    "cf.discardAlways": "Always discard",
+    "cf.discardAlwaysTitle": "Always discard {what}?",
+    "cf.discardAlwaysBody": "This expense isn't recorded and the app won't ask about this merchant again.",
+    "cf.stopRepeat": "Stop repeating",
+    "cf.leaveGroupTitle": "Leave {group}?",
+    "cf.pendingBalance": "Pending balance",
+    "cf.youAreSettled": "You're settled up",
+    "cf.settlePayTitle": "Record that you paid {name} {amount}?",
+    "cf.settleReceiveTitle": "Record that {name} paid you {amount}?",
+    "cf.youOwe": "You owe {name}",
+    "cf.owesYou": "{name} owes you",
+    "cf.settleNow": "This payment",
+    "cf.remainingBalance": "Balance left",
+    "cf.deleteChartTitle": 'Delete "{name}"?',
+    "cf.deleteChartBody": "It's removed from Insights and Organize. Your transactions don't change.",
+    "cf.resetChartTitle": 'Reset "{name}"?',
+    "cf.resetChartBody": "It goes back to its original type, series and period. You lose the changes you made.",
+    "cf.now": "Now",
+    "cf.original": "Original",
+    "cf.new": "New",
+    "cf.reset": "Reset",
+    "cf.goalProgressLost": "This goal's progress for the month is lost. Your transactions stay and other months don't change.",
+    "cf.spentSoFar": "Spent of your limit",
+    "cf.savedSoFar": "Goal progress",
+    "cf.createPlanTitle": "Create this plan?",
+    "cf.createPlanBody": "{name} plan. Savings budgets are created with these values.",
+    "cf.goal": "Goal",
+    "cf.term": "Term",
+    "cf.monthly": "Monthly contribution",
+    "cf.cuts": "Suggested cuts",
+    "cf.currencyTitle": "Change the currency to {code}?",
+    "cf.currencyBody": "Your amounts are shown in the new currency. Transactions you already saved aren't converted.",
+    "cf.currencyNow": "Current currency",
+    "cf.currencyNew": "New currency",
+    "cf.currencyChange": "Change to {code}",
+    "cf.payDaysTitle": "Change your pay days?",
+    "cf.payDaysBody": "Your pay periods and available balance are recalculated with the new days.",
+    "cf.payDaysChange": "Change and recalculate",
+    "cf.daysTwo": "Days {a} and {b}",
+    "cf.daysOne": "Day {a}",
+    "cf.clearChatTitle": "Clear the conversation?",
+    "cf.clearChatBody": "The messages on this phone are deleted. Your plans and budgets stay.",
+    "cf.deleteMethodTitle": "Delete {name}?",
+    "cf.deleteMethodBody": "Your transactions stay; they're left without a payment method. This cannot be undone."
   }
 };
 
 // src/features/inbox/pushText.ts
 function smsIsMovement(text) {
   const normalized = normalizeText(text);
+  if (cardPayment(normalized)) return false;
   return parseBankSms(normalized) !== null || cutAtMovementVerb(normalized);
+}
+function ignoredMerchant(text, today, ignored) {
+  if (ignored.length === 0) return false;
+  const { concept } = parseUtterance(text, today);
+  return canRemember(concept) && ignored.includes(merchantKey(concept));
 }
 function fill(template, vars) {
   return Object.entries(vars).reduce((s, [k, v]) => s.split(`{${k}}`).join(String(v)), template);
@@ -4544,6 +4945,7 @@ function pushText(text, opts) {
 ${tap}` };
 }
 export {
+  ignoredMerchant,
   pushText,
   smsIsMovement
 };

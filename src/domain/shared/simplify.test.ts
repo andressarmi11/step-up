@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pairBalance } from './balance';
 import { expense, group, member, payment } from './fixtures';
-import { canLeaveSimplified, convertedNets, memberNets, missingRates, myNets, oneCurrency, passedDebts, sharedTotals, simplifiedPair, simplifiedTransfers, simplify, type Transfer } from './simplify';
+import { canLeaveGroup, canLeaveSimplified, convertedNets, memberNets, missingRates, myNets, oneCurrency, passedDebts, sharedTotals, simplifiedPair, simplifiedTransfers, simplify, type Transfer } from './simplify';
 import type { SharedGroup } from './types';
 
 /** What each member ends up with once the payments are made: every net back to zero. */
@@ -117,6 +117,9 @@ describe('simplify debts', () => {
     // b is at zero in net, though pairwise a still owes b.
     expect(canLeaveSimplified({ ...g, meId: 'b' })).toBe(true);
     expect(pairBalance(g, 'b', 'a', 'COP')).toBe(30_000);
+    // canLeaveGroup (leaving, and deleting the account, audit D-8) picks the rule by the account's mode.
+    expect(canLeaveGroup({ ...g, meId: 'b', simplifyDebts: true })).toBe(true);
+    expect(canLeaveGroup({ ...g, meId: 'b', simplifyDebts: false })).toBe(false);
   });
 
   it('nothing to pay when everyone is even', () => {

@@ -7,8 +7,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { formatMoney } from '@/domain/money/format';
 import { scaleOf, sharedMoney } from '@/domain/shared/money';
-import { canLeave, fundBalances, myBalances, timeline } from '@/domain/shared/balance';
-import { canLeaveSimplified, missingRates, oneCurrency, passedDebts, simplifiedTransfers } from '@/domain/shared/simplify';
+import { fundBalances, myBalances, timeline } from '@/domain/shared/balance';
+import { canLeaveGroup, missingRates, oneCurrency, passedDebts, simplifiedTransfers } from '@/domain/shared/simplify';
 import { groupCurrencies } from '@/domain/shared/balance';
 import { kindSign, type SharedExpense, type SharedGroup } from '@/domain/shared/types';
 import { deleteExpense, leaveGroup, setSettleCurrency, setSimplifyDebts, stopRecurring } from '@/data/supabase/shared';
@@ -207,7 +207,12 @@ function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense;
         {e.mine && !kept && <TextButton onClick={() => nav.go(`/compartidas/${group.id}/gasto/${e.id}`)}>{t('shared.editExpense')}</TextButton>}
         {kept
           ? <span data-testid="shared-expense-kept" style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('shared.expenseKept')}</span>
-          : <TextButton tone="danger" onClick={() => { if (!busy) void remove(); }}>{t('shared.deleteExpense')}</TextButton>}
+          // Only whoever wrote it down deletes it too (migration 0039); before it was saved, anyone.
+          : e.mine || !e.createdBy
+            ? <TextButton tone="danger" onClick={() => { if (!busy) void remove(); }}>{t('shared.deleteExpense')}</TextButton>
+            : <span data-testid="shared-expense-not-mine" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+              {fill(t('shared.onlyCreatorDeletes'), { name: group.members.find((m) => m.userId === e.createdBy)?.displayName || t('shared.whoWroteIt') })}
+            </span>}
       </div>
     </div>
   );
@@ -490,8 +495,10 @@ function SimplifySwitch({ group, desk = false }: { group: SharedGroup; desk?: bo
   const t = useT();
   const { busy, run } = useSharedAction();
   const on = group.simplifyDebts === true;
+  // A payment that only holds with the debts simplified: off would leave crossed debts (migration 0039).
+  const locked = on && group.settlements.some((s) => s.simplified);
   const toggle = () => {
-    if (busy) return;
+    if (busy || locked) return;
     void run(() => setSimplifyDebts(group.id, !on)).then((r) => {
       if (r !== null) showToast(t(on ? 'shared.simplifiedOff' : 'shared.simplifiedOn'));
     });
@@ -502,7 +509,7 @@ function SimplifySwitch({ group, desk = false }: { group: SharedGroup; desk?: bo
         type="button"
         role="switch"
         aria-checked={on}
-        disabled={busy}
+        disabled={busy || locked}
         onClick={toggle}
         style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 32, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: desk ? 14 : 15, fontWeight: 600, fontFamily: 'inherit', textAlign: 'left' }}
       >
@@ -512,7 +519,7 @@ function SimplifySwitch({ group, desk = false }: { group: SharedGroup; desk?: bo
         </span>
       </button>
       <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
-        {t(on ? 'shared.simplifyOnHint' : 'shared.simplifyOffHint')}
+        {t(locked ? 'shared.simplifyLocked' : on ? 'shared.simplifyOnHint' : 'shared.simplifyOffHint')}
       </p>
       {on && <OneCurrencySwitch group={group} desk={desk} />}
     </div>
@@ -530,8 +537,10 @@ function OneCurrencySwitch({ group, desk }: { group: SharedGroup; desk: boolean 
   const one = oneCurrency(group);
   const on = one !== null;
   const choices = groupCurrencies(group);
+  // Payments made in the single currency: changing or turning it off would leave crossed debts (migration 0039).
+  const locked = on && group.settlements.some((s) => s.simplified && s.currency === one);
   const pick = (currency: string | null) => {
-    if (busy) return;
+    if (busy || locked) return;
     void run(() => setSettleCurrency(group.id, currency)).then((r) => {
       if (r !== null) showToast(currency ? fill(t('shared.oneCurrencyOn'), { currency }) : t('shared.oneCurrencyOff'));
     });
@@ -552,7 +561,7 @@ function OneCurrencySwitch({ group, desk }: { group: SharedGroup; desk: boolean 
         type="button"
         role="switch"
         aria-checked={on}
-        disabled={busy}
+        disabled={busy || locked}
         onClick={() => pick(on ? null : group.currency)}
         style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 32, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: desk ? 14 : 15, fontWeight: 600, fontFamily: 'inherit', textAlign: 'left' }}
       >
@@ -568,7 +577,7 @@ function OneCurrencySwitch({ group, desk }: { group: SharedGroup; desk: boolean 
               key={c}
               type="button"
               aria-pressed={c === one}
-              disabled={busy}
+              disabled={busy || locked}
               onClick={() => { if (c !== one) pick(c); }}
               style={{ minHeight: 32, padding: '0 14px', borderRadius: 16, border: `1px solid ${c === one ? 'var(--q10)' : 'var(--line-strong)'}`, background: c === one ? 'color-mix(in srgb, var(--q10) 16%, transparent)' : 'none', color: 'var(--text)', fontWeight: 600, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}
             >
@@ -579,7 +588,7 @@ function OneCurrencySwitch({ group, desk }: { group: SharedGroup; desk: boolean 
       )}
       <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
         {on
-          ? [fill(t('shared.oneCurrencyOnHint'), { currency: one! }), rates.length
+          ? [locked ? fill(t('shared.oneCurrencyLocked'), { currency: one! }) : '', fill(t('shared.oneCurrencyOnHint'), { currency: one! }), rates.length
             ? fill(t('shared.oneCurrencyRates'), { rates: rates.join(' · '), date: group.settleSince ? dateLabel(group.settleSince, t) : '' })
             : ''].filter(Boolean).join(' ')
           : t('shared.oneCurrencyOffHint')}
@@ -600,15 +609,18 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
   const t = useT();
   const desk = size === 'desktop';
   const { busy, run } = useSharedAction();
+  // Repeating movements I pay or take part in: leaving stops or re-splits them (migration 0039).
+  const repeats = group.recurring.some((r) => !r.template || r.template.paidBy === group.meId
+    || r.template.splits.some((x) => x.memberId === group.meId));
   const leave = async () => {
     // Simplified, my net at zero is enough (migration 0032); else every pair at zero.
-    if (!(group.simplifyDebts ? canLeaveSimplified(group) : canLeave(group))) {
+    if (!canLeaveGroup(group)) {
       showToast(t('shared.settleFirst'));
       return;
     }
     if (!(await confirmAction({
       tone: 'neg', title: fill(t('cf.leaveGroupTitle'), { group: group.name }),
-      body: fill(t('shared.leaveConfirm'), { group: group.name }),
+      body: [fill(t('shared.leaveConfirm'), { group: group.name }), repeats ? t('shared.leaveRepeats') : ''].filter(Boolean).join(' '),
       rows: [{ label: t('cf.pendingBalance'), value: t('cf.youAreSettled'), tone: 'pos' }],
       confirmLabel: t('shared.leaveShort'),
     }))) return;

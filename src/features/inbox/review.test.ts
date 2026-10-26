@@ -5,7 +5,7 @@ import { interpretText } from '@/domain/nlp/interpret';
 import type { InboxEntry } from '@/data/supabase/inbox';
 import { LanguageProvider } from '@/i18n/language';
 import { InboxSheet } from './InboxSheet';
-import { ago, bankFromText, bulkable, buildDraft, moveIndex, queueTone, sourceOf, toTransaction, type Draft, type Edits } from './review';
+import { ago, arrivalDay, bankFromText, bulkable, buildDraft, moveIndex, queueTone, sourceOf, toTransaction, type Draft, type Edits } from './review';
 import type { InboxReview } from './useInboxReview';
 
 const TODAY = '2026-09-30';
@@ -173,5 +173,14 @@ describe('InboxSheet', () => {
     const html = render({}, LUNCH);
     expect(html).toContain('1 de 4');
     expect(html).toMatch(/SMS · Bancolombia · /);
+  });
+});
+
+describe('arrivalDay (audit C1: read an entry against the day it arrived)', () => {
+  it('is the local day of created_at, never after today', () => {
+    const created = new Date(2026, 9, 24, 21, 30).toISOString();
+    expect(arrivalDay(created, '2026-10-26')).toBe('2026-10-24');
+    expect(arrivalDay(created, '2026-10-20')).toBe('2026-10-20');
+    expect(arrivalDay('not a date', '2026-10-26')).toBe('2026-10-26');
   });
 });

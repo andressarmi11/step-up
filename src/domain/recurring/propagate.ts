@@ -10,7 +10,7 @@
  */
 import { calculateCreditCardCycle } from '../credit-card/cycle';
 import { parseISO } from '../dates';
-import type { ISODate, PaymentMethod, RecurringRule, Transaction } from '../types';
+import type { ForeignAmount, ISODate, PaymentMethod, RecurringRule, Transaction } from '../types';
 import { expandRecurringRule } from './expansion';
 
 /** Same value as data/local/materialize GENERATED_AT (domain can't import data). */
@@ -48,6 +48,20 @@ export function isUntouched(tx: Transaction, rule: RecurringRule | undefined): b
     .some((o) => o.periodKey === tx.periodKey);
   return produced && tx.amount === rule.amount && tx.concept === rule.name
     && tx.categoryId === rule.categoryId && tx.paymentMethodId === rule.paymentMethodId;
+}
+
+/**
+ * A copy's foreign amount, from its rule (audit D-5: copies of a USD 20 rule
+ * showed only pesos). Keys always present, undefined when the rule has none,
+ * so a patch also clears them.
+ */
+export function foreignOf(rule: ForeignAmount): { currency: string | undefined; originalAmount: number | undefined; fxRate: number | undefined } {
+  const foreign = !!rule.currency && rule.originalAmount != null && !!rule.fxRate;
+  return {
+    currency: foreign ? rule.currency : undefined,
+    originalAmount: foreign ? rule.originalAmount : undefined,
+    fxRate: foreign ? rule.fxRate : undefined,
+  };
 }
 
 export function planPropagation(
@@ -89,7 +103,11 @@ export function planPropagation(
     }
 
     const patch: Partial<Transaction> = {};
-    if (tx.amount === oldRule.amount && next.amount !== tx.amount) patch.amount = next.amount;
+    if (tx.amount === oldRule.amount && next.amount !== tx.amount) {
+      patch.amount = next.amount;
+      // Its foreign amount goes with it (or away, if the rule is in pesos now).
+      Object.assign(patch, foreignOf(next));
+    }
     if (tx.concept === oldRule.name && next.name !== tx.concept) patch.concept = next.name;
     // The category belongs to the series: every pending copy follows it (see
     // categoryDrift). A null rule category never wipes one set by hand.
@@ -157,6 +175,20 @@ export function removableOnRuleDelete(
 }
 
 /**
+ * Whether a pending copy still takes its rule's category and day: one never
+ * edited, or written before the rule's last save. A copy edited by hand after
+ * that (moved to the 8th, or to another category, only this month) keeps the
+ * edit; it used to snap back the next time the app opened (audit D-3).
+ */
+export function followsRule(t: Pick<Transaction, 'updatedAt'>, rule: Pick<RecurringRule, 'updatedAt'>): boolean {
+  if (t.updatedAt === NEVER_EDITED) return true;
+  const edited = Date.parse(t.updatedAt);
+  const saved = Date.parse(rule.updatedAt);
+  // A rule never saved (no date) has nothing to compare against: it leads.
+  return Number.isNaN(edited) || Number.isNaN(saved) || edited <= saved;
+}
+
+/**
  * Pending occurrences, from `from` on, whose category is not their rule's.
  *
  * Users start with everything in "Otros" and split it into categories later
@@ -176,7 +208,7 @@ export function categoryDrift(
   const out: Array<{ id: string; categoryId: string }> = [];
   for (const t of occurrences) {
     const rule = t.recurringRuleId ? byId.get(t.recurringRuleId) : undefined;
-    if (rule && t.status === 'pending' && t.date >= from && t.categoryId !== rule.categoryId) {
+    if (rule && t.status === 'pending' && t.date >= from && t.categoryId !== rule.categoryId && followsRule(t, rule)) {
       out.push({ id: t.id, categoryId: rule.categoryId! });
     }
   }
@@ -208,7 +240,7 @@ export function dateDrift(
       .map((o) => [o.periodKey, o.date]));
     for (const t of mine) {
       const date = dateByKey.get(t.periodKey!);
-      if (date && date !== t.date) out.push({ id: t.id, date, dateDeltaDays: daysBetween(t.date, date) });
+      if (date && date !== t.date && followsRule(t, rule)) out.push({ id: t.id, date, dateDeltaDays: daysBetween(t.date, date) });
     }
   }
   return out;

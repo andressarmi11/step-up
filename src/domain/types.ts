@@ -68,6 +68,8 @@ export interface Settings {
    * what ruled out monthly mode. See domain/period/period.ts.
    */
   payDays: number[];
+  /** A pay day on a weekend or holiday moves to the business day before or after it (absent = it doesn't move). */
+  payDayShift?: 'same' | 'before' | 'after';
   defaultPaymentMethodId: Id | null;
   reminderDefaultDaysBefore: number;
   /**
@@ -192,6 +194,11 @@ export function countsInAnalytics(t: Pick<Transaction, 'id' | 'sharedKind' | 'sa
 export const CARRY_PREFIX = 'carry:';
 export function carriedFrom(t: Pick<Transaction, 'id'>): PeriodKey | null {
   return t.id.startsWith(CARRY_PREFIX) ? t.id.slice(CARRY_PREFIX.length) : null;
+}
+
+/** A carry whose period ended up with nothing left: kept (so it can come back), never listed. */
+export function isEmptyCarry(t: Pick<Transaction, 'id' | 'amount'>): boolean {
+  return t.amount === 0 && carriedFrom(t) !== null;
 }
 
 /** The fixed Ahorro category (Índigo §3): always there, never edited. */

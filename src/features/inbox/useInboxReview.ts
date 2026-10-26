@@ -1,10 +1,11 @@
+import { payDaysOf } from '@/domain/period/period';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { closeEntry, reopenEntry } from '@/data/supabase/inbox';
 import { interpretText } from '@/domain/nlp/interpret';
-import { normalize } from '@/domain/inference/conceptInference';
+import { canRemember, merchantKey } from '@/domain/nlp/merchant';
 import { formatMoney } from '@/domain/money/format';
 import { CURRENCIES } from '@/lib/currencies';
 import { useFxRate } from '@/lib/fxRates';
@@ -14,7 +15,7 @@ import { fill } from '@/lib/dateLabels';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { useT } from '@/i18n/language';
 import { choose, confirmAction } from '@/components/ui/ConfirmSheet';
-import { bulkable, buildDraft, moveIndex, toTransaction, type Draft, type Edits } from './review';
+import { arrivalDay, bulkable, buildDraft, moveIndex, toTransaction, type Draft, type Edits } from './review';
 import { useInbox } from './useInbox';
 
 export interface InboxToastState {
@@ -44,6 +45,8 @@ export function useInboxReview() {
   const { enabled, loaded, pending, reload } = useInbox();
 
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  // Pay days plus the weekend/holiday rule: what every period calculation takes.
+  const schedule = payDaysOf(settings);
   const cats = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const methods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   const conceptIndex = useLiveQuery(() => db.conceptIndex.toArray(), []) ?? EMPTY;
@@ -68,7 +71,9 @@ export function useInboxReview() {
     return [...pending]
       .filter((e) => !resolved.has(e.id))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .map((e) => buildDraft(e, interpretText(e.text, today, {
+      // Read against the day it ARRIVED, not today: "el 28" or "ayer" in a
+      // message reviewed days later is still that day (audit C1).
+      .map((e) => buildDraft(e, interpretText(e.text, arrivalDay(e.createdAt, today), {
         conceptIndex, categoryIds, methodRows: methods, defaultMethodId: settings.defaultPaymentMethodId ?? null,
       }), edits[e.id] ?? {}, { today, mainCurrency: main, knownCurrencies: known }));
   }, [enabled, pending, resolved, edits, cats, methods, conceptIndex, settings.defaultPaymentMethodId, today, main]);
@@ -78,7 +83,7 @@ export function useInboxReview() {
   const ignored = settings.ignoredMerchants;
   useEffect(() => {
     if (!ignored?.length) return;
-    const skip = items.filter((d) => ignored.includes(merchantOf(d)));
+    const skip = items.filter((d) => canRemember(d.concept) && ignored.includes(merchantOf(d)));
     if (skip.length === 0) return;
     setResolved((s) => new Set([...s, ...skip.map((d) => d.entry.id)]));
     void Promise.all(skip.map((d) => closeEntry(d.entry.id, 'discarded'))).catch(() => {});
@@ -217,7 +222,8 @@ export function useInboxReview() {
         title: fill(t('cf.discardTitle'), { what: name }),
         body: t('cf.discardBody'),
         confirmLabel: t('cf.discardOnlyThis'),
-        extraActions: [{ key: 'always', label: t('cf.discardAlways') }],
+        // Not for a generic name ("Transferencia"): it would discard them all.
+        extraActions: canRemember(d.concept) ? [{ key: 'always', label: t('cf.discardAlways') }] : [],
       });
       if (!choice) return;
       const always = choice === 'always';
@@ -285,7 +291,7 @@ export function useInboxReview() {
     enabled, loaded, open, items, idx, current,
     doneCount: done.length, recorded, discarded: done.length - recorded,
     bulkCount: complete.length, busy, canAccept, fx, toast, fresh,
-    mainCurrency: main, quickCurrencies: settings.quickCurrencies, payDays: settings.payDays,
+    mainCurrency: main, quickCurrencies: settings.quickCurrencies, payDays: schedule,
     categories: cats, methods, today,
     openAt, close, move, goTo, patch, accept, canAcceptItem, discard, acceptAll, undo,
   };
@@ -295,5 +301,5 @@ export type InboxReview = ReturnType<typeof useInboxReview>;
 
 /** Who a draft comes from, as Por revisar remembers it: its concept, normalized. */
 export function merchantOf(d: Pick<Draft, 'concept'>): string {
-  return normalize(d.concept);
+  return merchantKey(d.concept);
 }

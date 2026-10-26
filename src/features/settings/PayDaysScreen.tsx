@@ -1,3 +1,4 @@
+import { payDaysOf } from '@/domain/period/period';
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Screen } from '@/components/ui/Screen';
@@ -12,6 +13,7 @@ import { ControlRow, SettingsGroup, card, noteStyle, useSettingsBack } from './u
 import { showToast } from '@/components/ui/Toast';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { payPreview } from './payPreview';
+import { PayShiftPicker } from './PayShiftPicker';
 
 /** Two pay days need at least a day between them: pago1 + 2 ≤ pago2. */
 const MIN_GAP = 2;
@@ -47,7 +49,7 @@ export function PayDaysScreen() {
   };
 
   const [year, month] = todayISO().split('-').map(Number) as [number, number];
-  const preview = payPreview(year, month, settings.payDays);
+  const preview = payPreview(year, month, payDaysOf(settings));
   const colorOf = (index: number) => (twice && index === 2 ? 'var(--q25)' : 'var(--q10)');
   const monthLabel = monthName(month);
 
@@ -93,6 +95,13 @@ export function PayDaysScreen() {
         )}
       </SettingsGroup>
 
+      <div style={{ margin: '18px 6px 0' }}>
+        <PayShiftPicker
+          value={settings.payDayShift ?? 'same'}
+          onChange={(payDayShift) => void localRepository.saveSettings({ ...settings, payDayShift })}
+        />
+      </div>
+
       <div style={{ margin: '24px 6px 10px' }}>
         <h2 style={{ margin: 0, fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-faint)' }}>
           {fill(t('set.previewOf'), { month: monthLabel })}
@@ -118,7 +127,7 @@ export function PayDaysScreen() {
           {preview.periods.map((p) => (
             <li key={p.index} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: colorOf(p.index), flex: 'none' }} />
-              <span style={{ flex: 1, fontWeight: 600, fontSize: 15, whiteSpace: 'nowrap' }}>{periodLabel(p.startDay)}</span>
+              <span style={{ flex: 1, fontWeight: 600, fontSize: 15, whiteSpace: 'nowrap' }}>{periodLabel(settings.payDays[p.index - 1] ?? p.startDay)}</span>
               <span style={{ fontSize: 'var(--text-sm)', color: 'var(--text-muted)', textAlign: 'right' }}>
                 {fill(t(p.endsNextMonth ? 'set.rangeNextMonth' : 'set.rangeSameMonth'), { from: p.startDay, to: p.endDay })}
               </span>

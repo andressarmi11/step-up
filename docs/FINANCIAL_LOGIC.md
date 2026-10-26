@@ -133,10 +133,42 @@ apart: Gastos excludes it and the balance is income − spending − saved.
 
 When a pay period closes with money left, that amount becomes an income
 on the first day of the next period, with the id `carry:<periodKey>` so
-every device creates the same row once. Only a positive remainder carries
-(a period that ended short carries no debt), and only the period that
-just closed is looked at, so opening the app after months away doesn't
-fill the history.
+every device writes the same row. Only a positive remainder carries (a
+period that ended short carries no debt).
+
+Since 1.4.0 a carry is derived, not written once (`planCarries`): every
+run recomputes it from its period and rewrites it when it changed, so an
+SMS confirmed late with a date in the closed period lowers it instead of
+counting that money twice (0 when the period ends short; lists hide those).
+The chain starts at the oldest carry still present among the last 6 closed
+periods, or at the period that just closed when there's none, so a period
+nobody opened the app in still passes its leftover on, but nothing older
+is ever invented. A deleted or cancelled carry is left alone.
+
+## Pay day on a business day (`domain/holidays.ts`)
+
+`Settings.payDayShift` ('same' | 'before' | 'after') says when the pay
+arrives if the pay day falls on a weekend or a Colombian public holiday:
+that day, the business day before or the one after, for biweekly and
+monthly pay alike. The periods themselves never move (Root, 2026-10-26):
+spending on the 23rd and 24th stays in the period of the 10th even when the
+pay of the 25th already arrived. Only a scheduled income (a recurring rule's
+copy, like the salary) dated between the business day before and its pay
+day counts in the period it pays (`earlyPayPeriod`, used by `resolve.ts`);
+a hand-set `quincenaKey` still wins. With 'after' nothing needs moving: the
+pay lands inside its own period. A repeat's copy moved to another day in the
+form keeps its scheduled period (`keepScheduledPeriod` pins `quincenaKey`).
+
+When the pay came early and the closing period goes past 0 on the days after
+it arrived, the period closes at 0 and the excess (at most what was spent
+from the arrival on) passes to the next period as an expense carry,
+"Gastado antes del día de pago" (`carry:<period>` with type 'expense'),
+instead of a Saldo a favor. Money left over carries as usual. Holidays are computed (fixed dates, Ley
+Emiliani Mondays, Easter-based ones). The rule travels inside the pay-days
+list as a trailing marker (−1 before, −2 after) added by
+`payDaysOf(settings)`; `normalizePayDays` drops it.
+Period starts are strictly increasing: two pay days landing on the same date
+(29 and 30 in February) push the later one a day.
 
 ## Series for charts (`domain/analytics/series.ts`)
 

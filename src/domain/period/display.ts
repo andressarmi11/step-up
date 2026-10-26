@@ -48,8 +48,8 @@ export function displayMonthOf(date: ISODate, payDays: PayDays = DEFAULT_PAY_DAY
 export function periodMonthSpan(periodMonth: YM, payDays: PayDays = DEFAULT_PAY_DAYS): { start: ISODate; end: ISODate } {
   const days = normalizePayDays(payDays);
   return {
-    start: rangeFromKey(makePeriodKey(periodMonth.y, periodMonth.m, 1), days).start,
-    end: rangeFromKey(makePeriodKey(periodMonth.y, periodMonth.m, days.length), days).end,
+    start: rangeFromKey(makePeriodKey(periodMonth.y, periodMonth.m, 1), payDays).start,
+    end: rangeFromKey(makePeriodKey(periodMonth.y, periodMonth.m, days.length), payDays).end,
   };
 }
 

@@ -1,3 +1,4 @@
+import { payDaysOf } from '@/domain/period/period';
 import { useLanguage } from '@/i18n/language';
 import { useEffect, useMemo, useState } from 'react';
 import { useConfirm } from '@/components/ui/ConfirmSheet';
@@ -27,7 +28,7 @@ import { withResolvedPeriods } from '@/domain/period/resolve';
 import { shiftMonth } from '@/domain/dates';
 import { todayISO } from '@/lib/todayISO';
 import { interpretText } from '@/domain/nlp/interpret';
-import type { Transaction } from '@/domain/types';
+import { isEmptyCarry, type Transaction } from '@/domain/types';
 import { groupByPeriod } from './groupByPeriod';
 import { applyFilters, type StatusFilter, type TypeFilter } from './filters';
 import { canDeleteHere, useActiveSharedGroups } from './sharedDeletable';
@@ -78,10 +79,12 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
 
   const today = todayISO();
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  // Pay days plus the weekend/holiday rule: what every period calculation takes.
+  const schedule = payDaysOf(settings);
   const reminderIds = useReminderIds();
   // The month of today's PERIOD, not the calendar's (periodMonthOf): on the
   // 1st–9th, paid on the 10th/25th, today still sits in last month's view.
-  const { y: todayYear, m: todayMonth } = periodMonthOf(today, settings.payDays);
+  const { y: todayYear, m: todayMonth } = periodMonthOf(today, schedule);
   // null = follow "today" (settings load after the first render).
   const [ownCursor, setOwnCursor] = useState<{ y: number; m: number } | null>(null);
   const setCursor = (next: { y: number; m: number } | ((c: { y: number; m: number }) => { y: number; m: number })) =>
@@ -93,7 +96,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   const isCurrentMonth = cursor.y === todayYear && cursor.m === todayMonth;
   // What the month is CALLED (see domain/period/display.ts): paid on the
   // 30th, the periods of September are "Octubre".
-  const shown = displayMonth(cursor, settings.payDays);
+  const shown = displayMonth(cursor, schedule);
 
   // See DashboardScreen: the month being viewed needs its recurring
   // instances created, even if it's two years out.
@@ -101,7 +104,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
 
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const paymentMethods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? EMPTY;
+  const transactions = useLiveQuery(() => db.transactions.filter((t) => !isEmptyCarry(t)).toArray(), []) ?? EMPTY;
   // What the app has learned: the Shortcut deep link has to use it too.
   //
   // WITHOUT `?? VACIO` on purpose, unlike the ones above. useLiveQuery
@@ -199,25 +202,25 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       ? transactions.filter((t) => t.concept.toLowerCase().includes(query.trim().toLowerCase()))
       // As many keys as the month has periods. Asking for Q1 and Q2 by
       // hand left out transactions as soon as the periods weren't exactly two.
-      : withResolvedPeriods(transactions, settings.payDays)
-          .filter((t) => periodsOfMonth(cursor.y, cursor.m, settings.payDays).includes(t.recordPeriodKey));
+      : withResolvedPeriods(transactions, schedule)
+          .filter((t) => periodsOfMonth(cursor.y, cursor.m, schedule).includes(t.recordPeriodKey));
     const filtered = applyFilters(inWindow, typeFilter, statusFilter);
     return cardOnly
       ? filtered.filter((t) => t.paymentMethodId != null && methodById.get(t.paymentMethodId)?.type === 'credit')
       : filtered;
-  }, [transactions, query, searching, cursor, settings.payDays, typeFilter, statusFilter, cardOnly, methodById]);
+  }, [transactions, query, searching, cursor, schedule, typeFilter, statusFilter, cardOnly, methodById]);
 
   // The period running today, on top. In order, October 4th opened on
   // September's view with the 10th's pay period first, long finished, and
   // the one actually running (25 Sep – 9 Oct) below it. The rest stay in
   // order underneath.
-  const nowKey = calculatePeriod(today, settings.payDays).key;
+  const nowKey = calculatePeriod(today, schedule).key;
   const groups = useMemo(() => {
-    const all = groupByPeriod(visibleRows, settings.payDays, transactions);
+    const all = groupByPeriod(visibleRows, schedule, transactions);
     if (searching) return all;
     const current = all.filter((g) => g.key === nowKey);
     return [...current, ...all.filter((g) => g.key !== nowKey)];
-  }, [visibleRows, settings.payDays, transactions, searching, nowKey]);
+  }, [visibleRows, schedule, transactions, searching, nowKey]);
   const nowDaysLeft = (end: string) => daysLeftText(t, daysLeft(today, end));
 
   const monthTotal = useMemo(() => {

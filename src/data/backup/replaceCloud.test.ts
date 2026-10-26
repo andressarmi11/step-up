@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planCloudReplace, stampBackup, type ExistingRows } from './replaceCloud';
+import { endMissing, planCloudReplace, stampBackup, tombstonesToLift, type ExistingRows } from './replaceCloud';
 import { makeTombstone } from '../sync/tombstones';
 import type { Backup } from './schema';
 import type { Budget, Reminder, SavingsPlan } from '@/domain/types';
@@ -33,6 +33,7 @@ function backup(over: Partial<Backup> = {}): Backup {
     recurringRules: [rule('rr-keep')],
     budgets: [budget('b-keep', 'cat-keep')],
     reminders: [reminder('tx-keep')],
+    savingsPlans: [], savingsPockets: [], savingsMoves: [],
     ...over,
   };
 }
@@ -108,7 +109,9 @@ describe('planCloudReplace', () => {
       categories: [category('cat-keep')], paymentMethods: [method('pm-keep')], recurringRules: [rule('rr-keep')],
       transactions: [tx('tx-keep')], budgets: [budget('b-keep', 'cat-keep')], reminders: [reminder('tx-keep')],
     });
-    expect(planCloudReplace(backup(), [same], [], NOW)).toEqual({ tombstones: [], budgets: [], reminders: [], savingsPlans: [] });
+    expect(planCloudReplace(backup(), [same], [], NOW)).toEqual({
+      tombstones: [], budgets: [], reminders: [], savingsPlans: [], savingsPockets: [], savingsMoves: [],
+    });
   });
 });
 
@@ -130,5 +133,41 @@ describe('stampBackup', () => {
     const b = backup();
     stampBackup(b, NOW);
     expect(b.categories[0]!.updatedAt).toBe(OLD);
+  });
+});
+
+describe('restoring what was deleted after the backup (audit D-2)', () => {
+  it('lifts the tombstones of the rows the backup brings back, never a shared movement', () => {
+    const tombs = [
+      makeTombstone('categories', 'cat-keep', OLD), makeTombstone('transactions', 'tx-keep', OLD),
+      makeTombstone('transactions', 'tx-shared', OLD), makeTombstone('categories', 'cat-gone', OLD),
+    ];
+    const b = backup({ transactions: [tx('tx-keep'), tx('tx-shared', { sharedKind: 'share' })] });
+    expect(tombstonesToLift(b, tombs).sort()).toEqual(['categories:cat-keep', 'transactions:tx-keep']);
+  });
+});
+
+describe('pockets and moves (audit D-1)', () => {
+  const pocket = (id: string, deletedAt?: string) => ({ id, name: id, color: 'q10' as const, createdAt: OLD, updatedAt: OLD, ...(deletedAt ? { deletedAt } : {}) });
+
+  it('ends the pockets and moves the backup does not bring, wherever they are', () => {
+    const move = { id: 'mv-cloud', fromPocketId: null, toPocketId: 'p-cloud', amount: 5, date: '2026-01-01', updatedAt: OLD };
+    const out = planCloudReplace(
+      backup({ savingsPockets: [pocket('p-keep')] }),
+      [existing({ savingsPockets: [pocket('p-keep'), pocket('p-cloud'), pocket('p-old', OLD)], savingsMoves: [move] })],
+      [], NOW,
+    );
+    expect(out.savingsPockets).toEqual([{ ...pocket('p-cloud'), deletedAt: NOW, updatedAt: NOW }]);
+    expect(out.savingsMoves).toEqual([{ ...move, deletedAt: NOW, updatedAt: NOW }]);
+  });
+
+  it('keeps a savings plan the backup brings', () => {
+    const plan = { id: 'plan-1', updatedAt: OLD } as SavingsPlan;
+    const out = planCloudReplace(backup({ savingsPlans: [plan] as Backup['savingsPlans'] }), [existing({ savingsPlans: [plan] })], [], NOW);
+    expect(out.savingsPlans).toEqual([]);
+  });
+
+  it('endMissing ignores rows seen twice and the ones already deleted', () => {
+    expect(endMissing([], [[pocket('a'), pocket('b', OLD)], [pocket('a')]], NOW)).toEqual([{ ...pocket('a'), deletedAt: NOW, updatedAt: NOW }]);
   });
 });

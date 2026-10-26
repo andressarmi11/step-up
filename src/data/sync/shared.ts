@@ -1,3 +1,4 @@
+import { payDaysOf } from '@/domain/period/period';
 /**
  * Brings the shared accounts down and writes this user's own transactions
  * from them (COMPARTIDAS.md). Runs inside every sync cycle, between the pull
@@ -124,7 +125,7 @@ export async function materializeShared(snapshot: SharedSnapshot, now = new Date
     until: horizonOf(horizon?.value, todayISO()),
     // The month as Inicio names it (pay-cycle months).
     monthOf: (d) => {
-      const { y, m } = displayMonthOf(d, settings.payDays);
+      const { y, m } = displayMonthOf(d, payDaysOf(settings));
       return `${y}-${String(m).padStart(2, '0')}`;
     },
   };

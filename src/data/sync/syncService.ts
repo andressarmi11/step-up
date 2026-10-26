@@ -37,12 +37,11 @@ import {
   categoryToRow, paymentMethodToRow, recurringRuleToRow, reminderToRow, transactionToRow,
 } from '../supabase/mappers';
 import {
-  applyRemoteDeletions, listRemoteTombstoneIds, listRemoteTombstonesSince, saveRemoteTombstones,
+  applyRemoteDeletions, deleteRemoteTombstones, listRemoteTombstoneIds, listRemoteTombstonesSince, saveRemoteTombstones,
 } from '../supabase/deletions';
 import { listRemoteBudgets, saveRemoteBudgets } from '../supabase/budgets';
-import { deletedIdsOf, KNOWN_TOMBSTONES, makeTombstone, mergeTombstones, type Tombstone } from './tombstones';
+import { deletedIdsOf, KNOWN_TOMBSTONES, makeTombstone, mergeTombstones, overriddenTombstones, type Tombstone } from './tombstones';
 import { reconcileBudgets } from './budgets';
-import { IS_NATIVE } from '@/lib/native';
 import { reconcileReminders, remindersToUpload } from './reminders';
 import { newest as newer } from './newest';
 import { reconcileOccurrences } from './duplicateOccurrences';
@@ -215,6 +214,21 @@ export function mergeVersions(into: Map<string, string>, seen: Iterable<[string,
   return into;
 }
 
+/**
+ * Drops tombstones on this device and from its record of what the cloud has,
+ * so deleting the row again uploads a fresh one. Shared by the pull and a
+ * backup restore.
+ */
+export async function liftTombstones(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  await db.deletions.bulkDelete(ids);
+  const known = await readKnownTombstones();
+  if (known) {
+    for (const id of ids) known.delete(id);
+    await writeKnownTombstones(known);
+  }
+}
+
 async function readCursor(key: string): Promise<string | null> {
   return (await db.meta.get(key))?.value ?? null;
 }
@@ -247,7 +261,7 @@ export function isStale(cursor: string | null, now = Date.now()): boolean {
  * device's last sync, which means the cloud had it once. Newer ones were
  * made here while offline and still have to go up.
  */
-export function goneWhileAway(local: Transaction[], remoteIds: Set<string>, lastCursor: string): string[] {
+export function goneWhileAway(local: Array<{ id: string; updatedAt: string }>, remoteIds: Set<string>, lastCursor: string): string[] {
   return local.filter((t) => !remoteIds.has(t.id) && !newer(t.updatedAt, lastCursor)).map((t) => t.id);
 }
 
@@ -276,11 +290,43 @@ export async function pullCloudToLocal(): Promise<SyncResult & { remote: RemoteS
     supabaseRepository.listReminders(),
   ]);
 
+  // A row written after its tombstone (a restored backup, audit D-2) is
+  // wanted again: its tombstone goes, here, so it comes in and is never
+  // filtered out of this device's push.
+  const overridden = [
+    ...overriddenTombstones(all, 'transactions', remoteTx),
+    ...overriddenTombstones(all, 'categories', categories),
+    ...overriddenTombstones(all, 'paymentMethods', methods),
+    ...overriddenTombstones(all, 'recurringRules', rules),
+  ];
+  if (overridden.length > 0) {
+    const ids = overridden.map((t) => t.id);
+    await liftTombstones(ids);
+    // Best effort: a cloud copy left behind is overridden again on the next full pull.
+    await deleteRemoteTombstones(ids).catch((e) => console.warn('Sync: could not lift tombstones', e));
+  }
+  const live = overridden.length > 0 ? all.filter((t) => !overridden.includes(t)) : all;
+
   // Nothing that's been deleted comes back in, no matter where it's from.
-  const deletedTx = deletedIdsOf(all, 'transactions');
-  const deletedCat = deletedIdsOf(all, 'categories');
-  const deletedPm = deletedIdsOf(all, 'paymentMethods');
-  const deletedRr = deletedIdsOf(all, 'recurringRules');
+  const deletedTx = deletedIdsOf(live, 'transactions');
+  const deletedCat = deletedIdsOf(live, 'categories');
+  const deletedPm = deletedIdsOf(live, 'paymentMethods');
+  const deletedRr = deletedIdsOf(live, 'recurringRules');
+
+  // A stale device: the same as for movements below, for categories, cards
+  // and rules deleted elsewhere whose tombstones the server already forgot.
+  // Without it push saw them as new and brought them back (audit D-11).
+  if (stale && txCursor) {
+    const [localCat, localPm, localRr] = await Promise.all([
+      db.categories.toArray(), db.paymentMethods.toArray(), db.recurringRules.toArray(),
+    ]);
+    const ids = (rows: Array<{ id: string }>) => new Set(rows.map((r) => r.id));
+    await Promise.all([
+      db.categories.bulkDelete(goneWhileAway(localCat, ids(categories), txCursor)),
+      db.paymentMethods.bulkDelete(goneWhileAway(localPm, ids(methods), txCursor)),
+      db.recurringRules.bulkDelete(goneWhileAway(localRr, ids(rules), txCursor)),
+    ]);
+  }
 
   // Keeps the newest from each side, same as with transactions.
   //
@@ -503,8 +549,8 @@ export async function syncBidirectional(): Promise<SyncResult> {
   // After budgets: a plan's budgets travel with the budgets' own sync.
   const plans = await syncSavingsPlans();
   const pockets = await syncPockets();
-  // The Android/iOS app fires reminders itself: line them up with what synced.
-  if (IS_NATIVE) void import('@/lib/nativeNotifications').then((n) => n.scheduleLocalReminders()).catch(() => {});
+  // The Android/iOS app lines its reminders up by itself on every local
+  // change, what this sync wrote included (nativeNotifications.watchLocalReminders).
   return {
     pushed: push.pushed + plans.pushed + pockets.pushed,
     pulled: pull.pulled + plans.pulled + pockets.pulled + shared.changed,

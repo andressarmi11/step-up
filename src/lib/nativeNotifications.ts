@@ -5,7 +5,9 @@
  * notices (Atajos, end of a savings plan) need native push (FCM), not yet.
  */
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { liveQuery } from 'dexie';
 import { db } from '@/data/db';
+import { formatMoney } from '@/domain/money/format';
 import { translate } from '@/i18n/language';
 
 export type NativePermission = 'granted' | 'denied' | 'default';
@@ -79,12 +81,29 @@ export async function scheduleLocalReminders(now = Date.now()): Promise<number> 
         title: 'Step up',
         body: translate('push.reminderBody')
           .replace('{concept}', tx.concept)
-          .replace('{amount}', `$${Number(tx.amount).toLocaleString('es-CO')}`),
+          .replace('{amount}', formatMoney(Number(tx.amount))),
         schedule: { at: new Date(r.remindAt), allowWhileIdle: true },
       })),
     });
   }
   return due.length;
+}
+
+/**
+ * Lines them up again whenever movements or reminders change on this
+ * phone (debounced), not only after a sync: offline, a pending expense
+ * jotted down got no notification and one marked paid still rang (audit C13).
+ */
+export function watchLocalReminders(delayMs = 1500): void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  liveQuery(() => Promise.all([db.transactions.toArray(), db.reminders.toArray()]))
+    .subscribe({
+      next: () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => { void scheduleLocalReminders().catch(() => {}); }, delayMs);
+      },
+      error: () => {},
+    });
 }
 
 /** "Enviar una de prueba" in Ajustes: one now, nothing on the server. */

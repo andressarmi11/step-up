@@ -1,3 +1,4 @@
+import { payDaysOf } from '@/domain/period/period';
 import { useT } from '@/i18n/language';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -42,11 +43,13 @@ export function BudgetsScreen() {
   const activePlan = useActivePlan();
   const today = todayISO();
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  // Pay days plus the weekend/holiday rule: what every period calculation takes.
+  const schedule = payDaysOf(settings);
   // Budgets are per category AND month, so the screen browses months. The
   // month is the pay-cycle one, by the name Inicio and Análisis give it:
   // paid on the 10th, on 7 October it's still "Septiembre" (10 Sep – 9 Oct),
   // and spending counts where Análisis counts it.
-  const { y: nowYear, m: nowMonth } = displayMonthOf(today, settings.payDays);
+  const { y: nowYear, m: nowMonth } = displayMonthOf(today, schedule);
   // null = follow "today" (settings load after the first render).
   const [chosen, setChosen] = useState<YearMonth | null>(null);
   const { year, month } = chosen ?? { year: nowYear, month: nowMonth };
@@ -61,8 +64,8 @@ export function BudgetsScreen() {
 
   const monthPrefix = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}`;
   const monthTransactions = useMemo(
-    () => transactions.filter((t) => budgetMonthOf(t, settings.payDays) === monthPrefix),
-    [transactions, monthPrefix, settings.payDays],
+    () => transactions.filter((t) => budgetMonthOf(t, schedule) === monthPrefix),
+    [transactions, monthPrefix, schedule],
   );
 
   const spendByCategory = useMemo(() => {
@@ -101,7 +104,7 @@ export function BudgetsScreen() {
   }
 
   const budgeted = expenseCategories.filter((c) => budgetByCategory.has(c.id));
-  const summary = summarizeColumns(budgetColumns(categories, budgets, transactions, settings.payDays));
+  const summary = summarizeColumns(budgetColumns(categories, budgets, transactions, schedule));
 
   return (
     <Screen
@@ -147,7 +150,7 @@ export function BudgetsScreen() {
             <span style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'right' }}>{budgetSubtitle(t, summary)}</span>
           </div>
           <div style={{ marginTop: 12 }}><BudgetStats summary={summary} /></div>
-          <BudgetColumns categories={categories} budgets={budgets} transactions={transactions} payDays={settings.payDays} />
+          <BudgetColumns categories={categories} budgets={budgets} transactions={transactions} payDays={schedule} />
         </div>
       )}
 

@@ -29,9 +29,20 @@ interface Expense {
   category_name?: string | null; original_currency?: string | null; original_amount?: number | null; fx_rate?: number | null;
   recurring_id?: string | null;
   mine?: boolean;
+  /** Migration 0039: whoever wrote it down, the only one who deletes it. */
+  created_by?: string | null;
 }
-interface Recurring { id: string; concept: string; frequency: string; start_date: string; next_date: string }
-interface Settlement { id: string; from: string; to: string; amount: number; currency: string; method: string; date: string; created_at: string }
+interface Recurring {
+  id: string; concept: string; frequency: string; start_date: string; next_date: string;
+  /** Migration 0039: what the next ones will be written with, and whether I created it. */
+  amount?: number; currency?: string; paid_by?: string | null; split_mode?: string; kind?: string;
+  category_key?: string; category_name?: string | null; splits?: Expense['splits']; mine?: boolean;
+}
+interface Settlement {
+  id: string; from: string; to: string; amount: number; currency: string; method: string; date: string; created_at: string;
+  /** Migration 0039: only valid with the debts simplified. */
+  simplified?: boolean;
+}
 interface Group {
   id: string; name: string; type: string; currency: string; invite_code: string; created_at: string;
   members: Member[]; expenses: Expense[]; settlements: Settlement[]; recurring: Recurring[];
@@ -94,10 +105,14 @@ class FakeShared {
           kind: (a.p_kind as string) ?? 'expense',
           category_name: (a.p_category_name as string) ?? null, original_currency: (a.p_original_currency as string) ?? null,
           original_amount: (a.p_original_amount as number) ?? null, fx_rate: (a.p_fx_rate as number) ?? null, recurring_id: null,
-          mine: true,
+          mine: true, created_by: USER_ID,
         };
         if (a.p_repeat && a.p_repeat !== 'none') {
-          const r: Recurring = { id: this.id('r'), concept: e.concept, frequency: String(a.p_repeat), start_date: e.date, next_date: '2099-01-01' };
+          const r: Recurring = {
+            id: this.id('r'), concept: e.concept, frequency: String(a.p_repeat), start_date: e.date, next_date: '2099-01-01',
+            amount: e.amount, currency: e.currency, paid_by: e.paid_by, split_mode: e.split_mode, kind: e.kind,
+            category_key: e.category_key, category_name: e.category_name, splits, mine: true,
+          };
           g.recurring.push(r);
           e.recurring_id = r.id;
         }
@@ -118,9 +133,24 @@ class FakeShared {
         });
         return { status: 200, body: e.id };
       }
+      // Migration 0039: from now on, only whoever created it.
+      case 'shared_edit_recurring': {
+        const r = this.groups.flatMap((g) => g.recurring).find((x) => x.id === a.p_recurring)!;
+        if (!r.mine) return { status: 400, body: { code: '42501', message: 'shared:not_creator' } };
+        Object.assign(r, {
+          concept: String(a.p_concept), category_key: String(a.p_category_key), amount: Number(a.p_amount), currency: String(a.p_currency),
+          paid_by: (a.p_paid_by as string | null) ?? null, split_mode: String(a.p_split_mode), kind: String(a.p_kind ?? 'expense'),
+          splits: a.p_paid_by == null ? [] : a.p_splits as Expense['splits'],
+        });
+        return { status: 200, body: r.id };
+      }
       case 'shared_set_settle_currency': {
         const g = group(a.p_group);
         const cur = (a.p_currency as string | null) ?? null;
+        // Migration 0039: payments made in the single currency hold it in place.
+        if (g.settle_currency && cur !== g.settle_currency && g.settlements.some((x) => x.simplified && x.currency === g.settle_currency)) {
+          return { status: 400, body: { code: '22023', message: 'shared:simplified_payments' } };
+        }
         // Today's rate, as fx_rates would give it: 1 USD = 4.000 COP.
         Object.assign(g, cur
           ? { simplify_debts: true, settle_currency: cur, settle_rates: cur === 'COP' ? { USD: 4000 } : { COP: 0.00025 }, settle_since: now.slice(0, 10) }
@@ -128,6 +158,9 @@ class FakeShared {
         return { status: 204, body: null };
       }
       case 'shared_set_simplify': {
+        if (a.p_on !== true && group(a.p_group).settlements.some((x) => x.simplified)) {
+          return { status: 400, body: { code: '22023', message: 'shared:simplified_payments' } };
+        }
         group(a.p_group).simplify_debts = a.p_on === true;
         return { status: 204, body: null };
       }
@@ -141,6 +174,8 @@ class FakeShared {
         const s: Settlement = {
           id: this.id('s'), from: String(a.p_from), to: String(a.p_to), amount: Number(a.p_amount), currency: (a.p_currency as string) ?? g.currency,
           method: String(a.p_method), date: String(a.p_date), created_at: now,
+          // The fake doesn't add up balances: with the account simplified, every payment counts as one that needs it.
+          simplified: g.simplify_debts === true,
         };
         g.settlements.push(s);
         return { status: 200, body: s.id };
@@ -157,7 +192,11 @@ class FakeShared {
         return { status: 200, body: g.id };
       }
       case 'shared_leave': {
-        this.me(group(a.p_group)).status = 'left';
+        const g = group(a.p_group);
+        const me = this.me(g);
+        me.status = 'left';
+        // Migration 0039: what I paid stops repeating.
+        g.recurring = g.recurring.filter((r) => r.paid_by !== me.id);
         return { status: 204, body: null };
       }
       default: return { status: 404, body: { code: 'PGRST202', message: `Could not find the function ${fn}` } };
@@ -599,14 +638,16 @@ test('phone: edit my own expense, then simplify debts and back', async ({ page, 
     },
     {
       id: 'e-taxi', concept: 'Taxi', category_key: 'transporte', amount: 40_000, currency: 'COP', paid_by: vale,
-      split_mode: 'exact', date, created_at, mine: false, splits: [{ member_id: leo, amount: 40_000 }],
+      split_mode: 'exact', date, created_at, mine: false, created_by: 'user-Vale', splits: [{ member_id: leo, amount: 40_000 }],
     },
   );
 
-  // Someone else's expense: no Editar.
+  // Someone else's expense: no Editar, and only Vale deletes it (migration 0039).
   await page.goto(`compartidas/${g.id}`);
   await page.getByRole('button', { name: /Taxi/ }).click();
   await expect(page.getByRole('button', { name: 'Editar gasto' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Eliminar gasto' })).toHaveCount(0);
+  await expect(page.getByTestId('shared-expense-not-mine')).toHaveText('Solo Vale puede eliminarlo.');
 
   // Mine: the same form, filled in.
   await page.getByRole('button', { name: /Mercado/ }).click();
@@ -643,19 +684,28 @@ test('phone: edit my own expense, then simplify debts and back', async ({ page, 
   await page.getByRole('tab', { name: 'Historial' }).click();
   await expect(page.getByTestId('shared-history-passed')).toContainText('Leo le debía a Vale y Vale te debía a ti');
   await page.getByRole('tab', { name: 'Saldos' }).click();
+
+  // Off again before anyone pays: back to what each pair owes; the expenses never changed.
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await expect(rows).toHaveCount(2);
+  expect(g.expenses.map((e) => e.amount)).toEqual([120_000, 40_000]);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+  await expect(rows).toHaveCount(1);
+
   await rows.getByRole('button', { name: /Saldar/ }).click();
   await page.getByRole('button', { name: 'Registrar pago' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Registrar pago' }).click();
   await expect.poll(() => g.settlements.length).toBe(1);
   expect(g.settlements[0]).toMatchObject({ from: leo, to: me, amount: 80_000 });
 
-  // Off again: back to what each pair owes; the expenses never changed.
+  // Leo paid me what he owed Vale: turning it off now would leave crossed debts (migration 0039).
   await page.getByRole('tab', { name: 'Saldos' }).click();
   await expect(page.getByTestId('shared-balance-row')).toHaveCount(0);
-  await page.getByRole('switch', { name: 'Simplificar deudas' }).click();
-  await expect(page.getByRole('switch', { name: 'Simplificar deudas' })).toHaveAttribute('aria-checked', 'false');
-  await expect(page.getByTestId('shared-balance-row')).toHaveCount(2);
-  expect(g.expenses.map((e) => e.amount)).toEqual([120_000, 40_000]);
+  await expect(page.getByRole('switch', { name: 'Simplificar deudas' })).toBeDisabled();
+  await expect(page.getByText('Ya hay pagos hechos con las deudas simplificadas: apagarlo dejaría deudas cruzadas que nadie podría saldar.')).toBeVisible();
+  expect(g.simplify_debts).toBe(true);
 });
 
 test('phone: simplified in one currency, a debt in dollars covers one in pesos', async ({ page, context }) => {
@@ -704,16 +754,24 @@ test('phone: simplified in one currency, a debt in dollars covers one in pesos',
   await expect(rows).toHaveCount(2);
   await expect(rows.filter({ hasText: 'Santi → Emma' })).toContainText(/138\.576/);
   await expect(rows.filter({ hasText: /Te debe/ })).toContainText(/58\.712/);
+
+  // Off before anyone pays: each currency apart again; then on once more.
+  await one.click();
+  await expect.poll(() => g.settle_currency).toBeNull();
+  await page.getByRole('switch', { name: 'Todo en una moneda' }).click();
+  await expect.poll(() => g.settle_currency).toBe('COP');
+
   await rows.filter({ hasText: /Te debe/ }).getByRole('button', { name: /Saldar/ }).click();
   await page.getByRole('button', { name: 'Registrar pago' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Registrar pago' }).click();
   await expect.poll(() => g.settlements.length).toBe(1);
   expect(g.settlements[0]).toMatchObject({ from: santi, to: me, amount: 58_712, currency: 'COP' });
 
-  // Off: each currency apart again.
+  // Santi paid me in pesos what he owed in dollars: it stays in one currency (migration 0039).
   await page.getByRole('tab', { name: 'Saldos' }).click();
-  await page.getByRole('switch', { name: 'Todo en una moneda' }).click();
-  await expect.poll(() => g.settle_currency).toBeNull();
+  await expect(page.getByRole('switch', { name: 'Todo en una moneda' })).toBeDisabled();
+  await expect(page.getByTestId('shared-one-currency')).toContainText('Ya hay pagos en COP con todo en una moneda: no se puede cambiar ni apagar.');
+  expect(g.settle_currency).toBe('COP');
 });
 
 test('phone: an income someone received, and an expense the account itself paid', async ({ page, context }) => {
@@ -757,4 +815,69 @@ test('phone: an income someone received, and an expense the account itself paid'
   await expect(page.getByTestId('shared-expenses')).toContainText('De la cuenta');
   await expect(page.getByTestId('shared-fund')).toContainText('50.000');
   await expect(page.getByTestId('shared-hero')).toContainText('30.000');
+});
+
+test('phone: a repeating expense changed only this time, then from now on; leaving drops what was still to come', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  await signIn(page, false);
+  shared.call('shared_create_group', { p_name: 'Casa', p_type: 'hogar', p_currency: 'COP', p_display_name: 'Andrés' });
+  shared.join('ABCD2345', 'Vale');
+  const g = shared.groups[0]!;
+  const [me, vale] = g.members.map((m) => m.id) as [string, string];
+  const date = new Date().toISOString().slice(0, 10);
+  const created_at = new Date().toISOString();
+  const splits = [{ member_id: me, amount: 45_000 }, { member_id: vale, amount: 45_000 }];
+  g.recurring.push({
+    id: 'r-arriendo', concept: 'Arriendo', frequency: 'monthly', start_date: date, next_date: '2099-01-01',
+    amount: 90_000, currency: 'COP', paid_by: me, split_mode: 'equal', kind: 'expense', category_key: 'hogar', category_name: null,
+    splits, mine: true,
+  });
+  g.expenses.push({
+    id: 'e-arriendo', concept: 'Arriendo', category_key: 'hogar', amount: 90_000, currency: 'COP', paid_by: me,
+    split_mode: 'equal', date, created_at, mine: true, created_by: USER_ID, recurring_id: 'r-arriendo', splits,
+  });
+
+  const edit = async (value: string, answer: 'Solo esta' | 'Esta y las siguientes') => {
+    await page.goto(`compartidas/${g.id}`);
+    await page.getByRole('button', { name: /Arriendo/ }).click();
+    await page.getByRole('button', { name: 'Editar gasto' }).click();
+    await page.getByLabel('Valor').fill(value);
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    const ask = page.getByRole('alertdialog', { name: '¿Cambiar también las próximas veces?' });
+    await ask.getByRole('button', { name: answer }).click();
+    await expect(page).toHaveURL(new RegExp(`/compartidas/${g.id}$`));
+  };
+
+  // Only this time: the rule stays as it was.
+  await edit('100000', 'Solo esta');
+  await expect.poll(() => g.expenses[0]!.amount).toBe(100_000);
+  expect(g.recurring[0]!.amount).toBe(90_000);
+  expect(shared.calls).not.toContain('shared_edit_recurring');
+
+  // From now on: the rule changes too, and the coming months show the new amount.
+  await edit('120000', 'Esta y las siguientes');
+  await expect.poll(() => g.recurring[0]!.amount).toBe(120_000);
+  expect(g.recurring[0]!.splits!.map((x) => x.amount)).toEqual([60_000, 60_000]);
+  const coming = () => page.evaluate(async () => {
+    const open = indexedDB.open('myfinance_v1');
+    const dbh: IDBDatabase = await new Promise((ok, ko) => { open.onsuccess = () => ok(open.result); open.onerror = () => ko(open.error); });
+    const req = dbh.transaction('transactions').objectStore('transactions').getAll();
+    const all: Array<{ id: string; amount: number }> = await new Promise((ok) => { req.onsuccess = () => ok(req.result); });
+    return all.filter((t) => t.id.startsWith('shared:rec:') || t.id.startsWith('shared-month:')).map((t) => `${t.id.split(':')[0]}:${t.amount}`);
+  });
+  await expect.poll(async () => (await coming()).filter((x) => x.startsWith('shared:')).every((x) => x === 'shared:120000')).toBe(true);
+  expect((await coming()).length).toBeGreaterThan(0);
+
+  // Vale pays her part; I leave: what was still to come goes, what happened stays.
+  g.settlements.push({ id: 's-1', from: vale, to: me, amount: 60_000, currency: 'COP', method: 'cash', date, created_at });
+  await page.goto(`compartidas/${g.id}`);
+  await page.getByRole('tab', { name: 'Miembros' }).click();
+  await page.getByRole('button', { name: 'Salir de la cuenta' }).click();
+  const sure = page.getByRole('alertdialog', { name: '¿Salir de Casa?' });
+  await expect(sure).toContainText('Lo que se repite y pagas tú deja de anotarse');
+  await sure.getByRole('button', { name: 'Salir' }).click();
+  await expect(page.getByText('Saliste de Casa')).toBeVisible();
+  await expect.poll(coming).toEqual([]);
 });

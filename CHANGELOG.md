@@ -8,6 +8,26 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-10-26
+
+From the audit of every flow (docs/consejo/audits/2026-10-26/).
+
+### Added
+- Pay day on a business day: "Si tu día de pago cae en fin de semana o festivo, ¿cuándo te pagan?" (That day / Business day before / Business day after), in Ajustes › Cómo te pagan and in the initial setup. Colombia's public holidays are worked out on the device (fixed, Ley Emiliani, Easter-based). The periods, biweekly or monthly, don't move: spending on the 23rd and 24th stays in the period of the 10th. Only the salary (a repeat's income) that arrives early counts in the period it pays: paid on the 25th, Sunday 25 October 2026, the pay that comes on Friday the 23rd belongs to the period of the 25th; a repeat moved to another day keeps its period. If the period of the 10th is already at 0 and you keep spending on those days, it closes at 0 and the excess comes off the new pay (\"Gastado antes del día de pago\"). Without an answer nothing changes. Migration 0041.
+
+### Fixed
+- Signing in no longer flashes the initial setup ("¿Cómo quieres que te llamemos?") on accounts that already did it, on the web and in the app; new accounts still get it.
+- Saldo a favor is recalculated whenever its closed period changes (a late SMS, an edit, a shared repeat), instead of keeping the first amount and counting money twice; a period nobody opened the app in still passes its leftover on.
+- Pay days 29 and 30 (or 30 and 31) no longer leave an empty period in February.
+- Inbox: a movement takes the SMS's date ("el 16/10", or the day it arrived), not the day it's reviewed; dollar and euro purchases come in again with their currency; "Descartar siempre" is not offered on generic concepts (Transferencia, Retiro, Pago QR…); the same SMS twice within 10 minutes enters once; card payments and truncated "recibiste una transferencia" SMS are handled; better concepts for two bank templates; merchants you discard always no longer notify.
+- Reminders from the server go in the subscription's language and the account's currency; shared "X te debe" rows don't get reminders; the Android/iOS app reschedules its reminders on every local change. Android versionCode no longer goes down when the version is reset.
+- Compartidas: leaving an account removes its upcoming copies and month rows and re-splits or stops the repeats you took part in; editing a repeat asks "Solo esta / Esta y las siguientes"; only whoever wrote an expense down can delete it; simplified payments keep "Simplificar deudas" and the single currency from being turned off; the month row matches Saldos in a single currency; a payment whose expense was deleted no longer breaks syncing every shared account. Migration 0039.
+- Backups keep every field (Sacar, pockets, savings opening, ignored merchants, plans, pocket moves); restoring marks what the backup doesn't hold as deleted and lets restored rows sync again. Older backups still import.
+- Repeats: copies edited by hand keep their date and category; copies in another currency keep it. Pockets: negative pockets show in red with why; deleting a pocket unlinks its repeats.
+- Deleting the account is blocked until every shared debt is settled ("Primero salda en X"). Migration 0040.
+- On desktop, invite links and password links open the app instead of the landing.
+- Sync reads every page of pocket moves, an old device can't bring back deleted categories, methods or repeats, and sync errors read in plain words.
+
 ## [1.3.1] — 2026-10-26
 
 ### Fixed

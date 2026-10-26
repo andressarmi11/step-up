@@ -64,6 +64,8 @@ export interface SettingsRow {
   savings_opening_since?: string | null;
   /** Migration 0031: Por revisar's discarded merchants. */
   ignored_merchants?: string[] | null;
+  /** Migration 0041: a pay day on a weekend or holiday moves ('same' | 'before' | 'after'). */
+  pay_day_shift?: string | null;
   updated_at: string;
 }
 export function settingsFromRow(row: SettingsRow): Settings {
@@ -90,6 +92,8 @@ export function settingsFromRow(row: SettingsRow): Settings {
     ...(row.savings_opening != null ? { savingsOpening: Number(row.savings_opening) } : {}),
     ...(row.savings_opening_since ? { savingsOpeningSince: row.savings_opening_since.slice(0, 10) } : {}),
     ...(row.ignored_merchants?.length ? { ignoredMerchants: [...row.ignored_merchants] } : {}),
+    ...(row.pay_day_shift === 'before' || row.pay_day_shift === 'after' || row.pay_day_shift === 'same'
+      ? { payDayShift: row.pay_day_shift } : {}),
     updatedAt: row.updated_at,
   };
 }
@@ -117,6 +121,8 @@ export function settingsToRow(userId: string, s: Settings): SettingsRow {
     ...(s.savingsOpening !== undefined ? { savings_opening: s.savingsOpening } : {}),
     ...(s.savingsOpeningSince !== undefined ? { savings_opening_since: s.savingsOpeningSince } : {}),
     ...(s.ignoredMerchants !== undefined ? { ignored_merchants: [...s.ignoredMerchants] } : {}),
+    // Only once chosen, for the same reason as payInfo (migration 0041).
+    ...(s.payDayShift !== undefined ? { pay_day_shift: s.payDayShift } : {}),
     // Explicit: if it's not sent, Postgres's now() default overwrites the
     // date and the remote row always looks newer than the local one.
     updated_at: s.updatedAt || new Date().toISOString(),

@@ -4,6 +4,7 @@
  * A server without 0037 has no tables: sync skips them (they stay here).
  */
 import { getSupabase } from './client';
+import { selectAll } from './supabaseRepository';
 import type { SavingsMove, SavingsPocket } from '@/features/pockets/types';
 
 type Item = SavingsPocket | SavingsMove;
@@ -36,10 +37,16 @@ function missing(error: { code?: string; message?: string } | null, table: Pocke
 /** null = the server has no such table yet. */
 export async function listRemote(table: PocketTable): Promise<Item[] | null> {
   const supabase = await getSupabase();
-  const { data, error } = await supabase.from(table).select('*');
-  if (missing(error, table)) return null;
-  if (error) throw error;
-  return (data as Row[]).map(fromRow);
+  // Every row, not the first 1000 (audit D-10): a device that saw only part
+  // re-uploaded the rest on every cycle and never got the other device's.
+  let rows: Row[];
+  try {
+    rows = await selectAll<Row>((from, to) => supabase.from(table).select('*').order('id').range(from, to));
+  } catch (error) {
+    if (missing(error as { code?: string; message?: string }, table)) return null;
+    throw error;
+  }
+  return rows.map(fromRow);
 }
 
 export async function saveRemote(table: PocketTable, userId: string, items: Item[]): Promise<void> {

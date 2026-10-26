@@ -1,3 +1,4 @@
+import { payDaysOf } from '@/domain/period/period';
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/data/db';
@@ -45,6 +46,8 @@ export function usePlanDraft() {
   const today = todayISO();
   const active = useActivePlan();
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  // Pay days plus the weekend/holiday rule: what every period calculation takes.
+  const schedule = payDaysOf(settings);
   // Shared accounts' "lent" and "reimbursement" rows aren't spending or income.
   const transactions = useLiveQuery(() => db.transactions.filter(countsInAnalytics).toArray(), []);
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
@@ -95,8 +98,8 @@ export function usePlanDraft() {
 
   // Start dates are real days from today on: today, the next pay day, or
   // the first day of a coming pay-cycle month. Never a day already gone.
-  const nextPeriodStart = toISO(addDays(parseISO(calculatePeriod(today, settings.payDays).end), 1));
-  const later = cycleMonthStart(today, start === 'other' ? startOffset : 1, settings.payDays);
+  const nextPeriodStart = toISO(addDays(parseISO(calculatePeriod(today, schedule).end), 1));
+  const later = cycleMonthStart(today, start === 'other' ? startOffset : 1, schedule);
   const startDate = start === 'keep' && keptStart ? keptStart
     : start === 'period' ? nextPeriodStart
     : start === 'next' || start === 'other' ? later.start
@@ -125,7 +128,7 @@ export function usePlanDraft() {
 
   return {
     loading: transactions === undefined || active === undefined,
-    today, active: active ?? null, currency, payDays: settings.payDays, plan, perMonth, categoryById, draft,
+    today, active: active ?? null, currency, payDays: schedule, plan, perMonth, categoryById, draft,
     mode, setMode: (m: SavingsPlanMode) => setMode(m),
     intensity, setIntensity: (i: SavingsIntensity) => { setIntensityRaw(i); setTarget(null); setCuts({}); },
     locked, toggleLocked: (id: string) => {

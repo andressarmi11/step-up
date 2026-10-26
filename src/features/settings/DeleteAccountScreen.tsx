@@ -7,6 +7,9 @@ import { translateError } from '@/features/auth/authStyles';
 import { useTurnstile } from '@/features/auth/useTurnstile';
 import { ACCOUNT_DELETED_KEY } from '@/features/auth/signedOut';
 import { useT } from '@/i18n/language';
+import { canLeaveGroup } from '@/domain/shared/simplify';
+import { useSharedState } from '@/features/shared/useShared';
+import { fill } from '@/lib/dateLabels';
 import { PasswordField } from './ChangePasswordScreen';
 import { clearLocalDevice } from './clearLocalDevice';
 import { card, noteStyle } from './ui';
@@ -55,7 +58,11 @@ function DeleteAccountForm({ email }: { email: string }) {
   const captcha = useTurnstile(captchaBox);
   const captchaToken = captcha.token ?? undefined;
   const waitingForCaptcha = captcha.enabled && !captcha.token;
-  const canDelete = !busy && !waitingForCaptcha && password.length > 0;
+  // Same rule as leaving a shared account (audit D-8): with something unsettled
+  // the other person kept a debt nobody would pay. The server checks it too.
+  const { snapshot } = useSharedState();
+  const unsettled = snapshot.groups.filter((g) => !canLeaveGroup(g));
+  const canDelete = !busy && !waitingForCaptcha && password.length > 0 && unsettled.length === 0;
 
   async function remove(e: React.FormEvent) {
     e.preventDefault();
@@ -74,7 +81,8 @@ function DeleteAccountForm({ email }: { email: string }) {
       try { sessionStorage.setItem(ACCOUNT_DELETED_KEY, '1'); } catch { /* private mode */ }
       window.location.reload();
     } catch (e) {
-      setError(translateError(e));
+      // The server's own check (migration 0040), if this device's copy was stale.
+      setError(String((e as { message?: string })?.message ?? '').includes('shared:unsettled') ? t('set.delUnsettled') : translateError(e));
       setBusy(false);
       // A token works once, whatever happened.
       captcha.reset();
@@ -98,6 +106,17 @@ function DeleteAccountForm({ email }: { email: string }) {
       >
         {t('set.delExportFirst')}
       </Link>
+
+      {unsettled.length > 0 && (
+        <div role="alert" data-testid="delete-unsettled" style={{ ...card, padding: '14px 16px', marginTop: 14 }}>
+          <p style={{ margin: 0, fontSize: 'var(--text-base)', color: 'var(--danger-text)', fontWeight: 600 }}>{t('set.delUnsettled')}</p>
+          {unsettled.map((g) => (
+            <Link key={g.id} to={`/compartidas/${g.id}`} style={{ display: 'block', marginTop: 8, color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--text-base)' }}>
+              {fill(t('set.delSettleWith'), { group: g.name })}
+            </Link>
+          ))}
+        </div>
+      )}
 
       <form onSubmit={remove}>
         <PasswordField id="del-pw" label={t('set.delConfirmPw')} placeholder={t('set.pwCurrentPlaceholder')}
