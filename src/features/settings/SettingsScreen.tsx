@@ -1,3 +1,4 @@
+import { payDaysOf } from '@/domain/period/period';
 import { useState } from 'react';
 import { generalReminderRule } from '@/domain/reminders/schedule';
 import { Link, useNavigate } from 'react-router-dom';
@@ -59,7 +60,7 @@ export function SettingsScreen({ asNav = false }: {
   const { session } = useSession();
   const settings = useLiveQuery(() => localRepository.getSettings(), []);
   // This month's budgets, by the pay-cycle month's name like the Budgets screen.
-  const { y: year, m: month } = displayMonthOf(todayISO(), settings?.payDays);
+  const { y: year, m: month } = displayMonthOf(todayISO(), settings ? payDaysOf(settings) : undefined);
   const counts = useLiveQuery(async () => ({
     categories: (await db.categories.toArray()).filter((c) => !c.isArchived).length,
     methods: await db.paymentMethods.count(),

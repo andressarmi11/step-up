@@ -1,3 +1,4 @@
+import { payDaysOf } from '@/domain/period/period';
 import { useEffect } from 'react';
 import { liveQuery } from 'dexie';
 import { db } from '@/data/db';
@@ -45,7 +46,7 @@ export async function syncCarries(today = todayISO()): Promise<void> {
   const transactions = await db.transactions.toArray();
   if (transactions.length === 0) return;
   const deleted = new Set(deletedIdsOf(await db.deletions.toArray(), 'transactions'));
-  const writes = planCarries(transactions, today, settings.payDays, deleted);
+  const writes = planCarries(transactions, today, payDaysOf(settings), deleted);
   const byId = new Map(transactions.map((t) => [t.id, t]));
   for (const w of writes) {
     const now = nowISO();
@@ -54,7 +55,7 @@ export async function syncCarries(today = todayISO()): Promise<void> {
       ? { ...existing, amount: w.amount, date: w.date, updatedAt: now }
       : {
         id: w.id, type: 'income', concept: translate('home.carryConcept'), amount: w.amount, date: w.date,
-        notes: carryNote(w.from, settings.payDays),
+        notes: carryNote(w.from, payDaysOf(settings)),
         categoryId: null, paymentMethodId: null, status: 'paid', quincenaKey: null,
         createdAt: now, updatedAt: now,
       });

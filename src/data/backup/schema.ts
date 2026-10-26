@@ -38,6 +38,8 @@ const SettingsBase = z.object({
   locale: z.string().min(1),
   // List, not a tuple: one = you get paid once a month, two = biweekly.
   payDays: z.array(z.number().int().min(1).max(31)).min(1).max(4).default([10, 25]),
+  // 1.4.0: a pay day on a weekend or holiday moves. Absent = it doesn't.
+  payDayShift: z.enum(['same', 'before', 'after']).optional(),
   defaultPaymentMethodId: z.string().nullable(),
   reminderDefaultDaysBefore: z.number().int().min(0),
   theme: z.enum(['system', 'light', 'dark']),

@@ -1,3 +1,4 @@
+import { payDaysOf } from '@/domain/period/period';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/data/db';
@@ -44,6 +45,8 @@ export function useInboxReview() {
   const { enabled, loaded, pending, reload } = useInbox();
 
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  // Pay days plus the weekend/holiday rule: what every period calculation takes.
+  const schedule = payDaysOf(settings);
   const cats = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const methods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   const conceptIndex = useLiveQuery(() => db.conceptIndex.toArray(), []) ?? EMPTY;
@@ -285,7 +288,7 @@ export function useInboxReview() {
     enabled, loaded, open, items, idx, current,
     doneCount: done.length, recorded, discarded: done.length - recorded,
     bulkCount: complete.length, busy, canAccept, fx, toast, fresh,
-    mainCurrency: main, quickCurrencies: settings.quickCurrencies, payDays: settings.payDays,
+    mainCurrency: main, quickCurrencies: settings.quickCurrencies, payDays: schedule,
     categories: cats, methods, today,
     openAt, close, move, goTo, patch, accept, canAcceptItem, discard, acceptAll, undo,
   };

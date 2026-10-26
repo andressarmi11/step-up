@@ -1,3 +1,4 @@
+import { payDaysOf } from '@/domain/period/period';
 import { useLanguage, useT } from '@/i18n/language';
 import { periodLabel } from './periodName';
 import { fill } from '@/lib/dateLabels';
@@ -80,10 +81,12 @@ export function DashboardScreen() {
 
   const today = todayISO();
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  // Pay days plus the weekend/holiday rule: what every period calculation takes.
+  const schedule = payDaysOf(settings);
   const reminderIds = useReminderIds();
   // The month of today's PERIOD (periodMonthOf): paid on the 10th/25th,
   // October 1st–9th are still September's last period.
-  const { y: todayYear, m: todayMonth } = periodMonthOf(today, settings.payDays);
+  const { y: todayYear, m: todayMonth } = periodMonthOf(today, schedule);
 
   // Visible month. Starts on the current one; the arrows move it.
   // Everything below (flow, pay periods, upcoming) is recalculated for
@@ -96,7 +99,7 @@ export function DashboardScreen() {
   const isCurrentMonth = year === todayYear && month === todayMonth;
   // The month's NAME, which isn't always the key's: paid on the 30th, the
   // periods of September run 30 Sep → 29 Oct and are called "Octubre".
-  const { y: shownYear, m: shownMonth } = displayMonth(cursor, settings.payDays);
+  const { y: shownYear, m: shownMonth } = displayMonth(cursor, schedule);
 
   // Recurring transactions are only materialized ~3 months ahead. Looking
   // at a month outside that window means they have to be created, or the
@@ -118,7 +121,7 @@ export function DashboardScreen() {
     () => (desktop ? localRepository.listBudgets(shownYear, shownMonth) : Promise.resolve([])),
     [desktop, shownYear, shownMonth],
   ) ?? EMPTY;
-  const budgetSummary = summarizeColumns(budgetColumns(categories, budgets, transactions.filter(countsInAnalytics), settings.payDays));
+  const budgetSummary = summarizeColumns(budgetColumns(categories, budgets, transactions.filter(countsInAnalytics), schedule));
   const hasTransactions = transactions.length > 0;
   useEffect(() => {
     if (!desktop) return;
@@ -128,16 +131,16 @@ export function DashboardScreen() {
   }, [desktop]);
 
   const resolved = useMemo(
-    () => withResolvedPeriods(transactions, settings.payDays),
-    [transactions, settings.payDays],
+    () => withResolvedPeriods(transactions, schedule),
+    [transactions, schedule],
   );
 
   // As many keys as the month has periods: two if you're paid biweekly,
   // one if you're paid once a month. Asking for Q1 and Q2 by hand left
   // out transactions — and crashed — as soon as the periods weren't two.
   const monthKeys = useMemo(
-    () => periodsOfMonth(year, month, settings.payDays),
-    [year, month, settings.payDays],
+    () => periodsOfMonth(year, month, schedule),
+    [year, month, schedule],
   );
 
   // By the CHARGE period, not the entry one: these four numbers — flow,
@@ -153,8 +156,8 @@ export function DashboardScreen() {
   // and draws TWO periods even if you're paid once a month — the second
   // one, empty.
   const monthBalance = useMemo(
-    () => calculateMonthBalance(resolved, year, month, settings.payDays),
-    [resolved, year, month, settings.payDays],
+    () => calculateMonthBalance(resolved, year, month, schedule),
+    [resolved, year, month, schedule],
   );
   const flow = useMemo(() => calculateMonthFlow(monthTransactions), [monthTransactions]);
 
@@ -183,8 +186,8 @@ export function DashboardScreen() {
   // AUGUST 25th's — which is exactly the one that crosses the month
   // boundary, the case the domain already models and has tests for.
   const todayKey = useMemo(
-    () => calculatePeriod(today, settings.payDays).key,
-    [today, settings.payDays],
+    () => calculatePeriod(today, schedule).key,
+    [today, schedule],
   );
   const activePeriodIdx = monthKeys.indexOf(todayKey);
   // The period the context line talks about: today's, or the month's first
@@ -194,7 +197,7 @@ export function DashboardScreen() {
   // Its real days, and on the period running now, how many are left: on
   // October 4th, paid on the 10th/25th, "25 Sep – 9 Oct · faltan 5 días"
   // says plainly why the screen still shows September.
-  const lineRange = monthKeys[linePeriodIdx] ? rangeFromKey(monthKeys[linePeriodIdx], settings.payDays) : null;
+  const lineRange = monthKeys[linePeriodIdx] ? rangeFromKey(monthKeys[linePeriodIdx], schedule) : null;
   const lineColorVar = linePeriodIdx % 2 === 1 ? '--q25-text' : '--q10-text';
 
   // "septiembre" inside a Spanish sentence, "September" in English.
@@ -240,7 +243,7 @@ export function DashboardScreen() {
   // Mis ahorros: what was saved up to the end of the shown month and its
   // change in it, planned rows included, like "Falta pagar" does.
   const shownRange = monthKeys.length > 0
-    ? { from: rangeFromKey(monthKeys[0]!, settings.payDays).start, to: rangeFromKey(monthKeys[monthKeys.length - 1]!, settings.payDays).end }
+    ? { from: rangeFromKey(monthKeys[0]!, schedule).start, to: rangeFromKey(monthKeys[monthKeys.length - 1]!, schedule).end }
     : null;
   // Root, 2026-10-19: every month shows what was saved up to its end, this
   // one and the coming ones with what's planned in them. Before the first
@@ -265,7 +268,7 @@ export function DashboardScreen() {
   const carryTx = lineKey ? monthTransactions.find((tx) => carriedFrom(tx) !== null && tx.chargePeriodKey === lineKey && tx.status !== 'cancelled') : undefined;
   const carryAmount = carryTx?.amount ?? 0;
   const carryLine = carryTx?.notes
-    ?? (lineRange ? carryNote(previousPeriodKey(lineRange.start, settings.payDays), settings.payDays) : '');
+    ?? (lineRange ? carryNote(previousPeriodKey(lineRange.start, schedule), schedule) : '');
 
   const nav = (
     <MonthNav
@@ -307,7 +310,7 @@ export function DashboardScreen() {
   );
 
   const tour = !desktop && (<>
-    {tourOn && <GuidedTour payDays={settings.payDays} onClose={closeTour} />}
+    {tourOn && <GuidedTour payDays={schedule} onClose={closeTour} />}
     {firstOpen && <NewMovementSheet onClose={() => setFirstOpen(false)} />}
   </>);
 
@@ -374,7 +377,7 @@ export function DashboardScreen() {
     <p style={{ margin: desktop ? '12px 0 0' : '14px 0 0', display: 'flex', alignItems: 'center', justifyContent: desktop ? 'flex-start' : 'center', gap: 7, fontSize: 14 }}>
       <span aria-hidden style={{ width: 7, height: 7, borderRadius: 4, background: `var(${lineColorVar})` }} />
       <span style={{ color: `var(${lineColorVar})`, fontWeight: 600 }}>
-        {periodLabel(settings.payDays, linePeriodIdx, month)}
+        {periodLabel(schedule, linePeriodIdx, month)}
       </span>
       <span className="figures" style={{ color: 'var(--text-muted)' }}>
         · {fill(t('home.periodLeft'), { amount: formatMoney(linePeriod.remainder) })}
@@ -618,7 +621,7 @@ export function DashboardScreen() {
                 categories={categories}
                 budgets={budgets}
                 transactions={transactions}
-                payDays={settings.payDays}
+                payDays={schedule}
                 width={76}
                 bleed={18}
               />

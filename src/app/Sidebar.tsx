@@ -1,3 +1,4 @@
+import { payDaysOf } from '@/domain/period/period';
 import { useMemo } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -49,7 +50,7 @@ export function Sidebar({ status }: { status: SyncStatus }) {
 
   const period = useMemo(() => {
     const payDays = normalizePayDays(settings.payDays);
-    const p = calculatePeriod(today, payDays);
+    const p = calculatePeriod(today, payDaysOf(settings));
     const total = daysBetween(p.start, p.end) + 1;
     const day = daysBetween(p.start, today) + 1;
     return {
@@ -59,7 +60,7 @@ export function Sidebar({ status }: { status: SyncStatus }) {
       total,
       colorVar: p.index % 2 === 0 ? '--q25' : '--q10',
     };
-  }, [today, settings.payDays]);
+  }, [today, settings]);
 
   const cloud = isSupabaseConfigured() && !!session;
   const name = settings.displayName.trim();

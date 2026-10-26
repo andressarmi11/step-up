@@ -1,3 +1,4 @@
+import { normalizePayDays } from '@/domain/period/period';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
@@ -153,7 +154,7 @@ export function GuidedTour({ payDays, onClose }: {
 /** Step 1 follows "Cómo te pagan": the active fortnight or the active month. */
 function stepOneBody(t: (k: TextKey) => string, payDays: number[]): string {
   const { start, end } = calculatePeriod(todayISO(), payDays);
-  return payDays.length > 1
+  return normalizePayDays(payDays).length > 1
     ? fill(t('tour.s1.bodyTwice'), { a: Number(start.slice(8)), b: Number(end.slice(8)) })
     : fill(t('tour.s1.bodyOnce'), { a: shortDay(start), b: shortDay(end) });
 }

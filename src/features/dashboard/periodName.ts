@@ -10,7 +10,8 @@ import { fill } from '@/lib/dateLabels';
  * would be a lie, so it names the month instead — or when it starts from,
  * if their month isn't the calendar one.
  */
-export function periodLabel(payDays: number[], index: number, month: number): string {
+export function periodLabel(schedule: number[], index: number, month: number): string {
+  const payDays = normalizePayDays(schedule);
   if (payDays.length > 1) return `${payPeriodLabel()} ${payDays[index]}`;
   const day = payDays[0] ?? 1;
   if (day === 1) {
@@ -23,6 +24,6 @@ export function periodLabel(payDays: number[], index: number, month: number): st
 /** "De la Quincena del 25" / "De Septiembre": where a Saldo a favor came from. */
 export function carryNote(fromKey: string, payDays: number[]): string {
   const days = normalizePayDays(payDays);
-  const name = periodLabel(days, rangeFromKey(fromKey, days).index - 1, Number(fromKey.slice(5, 7)));
+  const name = periodLabel(days, rangeFromKey(fromKey, payDays).index - 1, Number(fromKey.slice(5, 7)));
   return fill(translate(days.length > 1 ? 'home.carryNoteFortnight' : 'home.carryNoteMonth'), { period: name });
 }
