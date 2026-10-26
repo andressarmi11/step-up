@@ -59,9 +59,11 @@ test('the credit limit shows the available amount and deducts from it', async ({
   await crearTarjeta(page, 'Visa Cupo', '15', '2', '2000000');
 
   await page.goto('ajustes/metodos');
-  // The card's row shows a usage bar: used on the left, the limit on the right.
-  await expect(page.getByText('Cupo $ 2.000.000')).toBeVisible();
-  await expect(page.getByText('Usado $ 0')).toBeVisible();
+  // The open card shows a usage bar: used on the left, the limit on the right.
+  const card = page.getByRole('group', { name: 'Visa Cupo' });
+  await card.getByRole('button', { name: /^Visa Cupo/ }).click();
+  await expect(card.getByText('Cupo $ 2.000.000')).toBeVisible();
+  await expect(card.getByText('Usado $ 0')).toBeVisible();
 
   await page.goto('movimientos?nuevo=1');
   const dialog = page.getByRole('dialog', { name: 'Agregar movimiento' });
@@ -74,7 +76,8 @@ test('the credit limit shows the available amount and deducts from it', async ({
   await expect(dialog).toBeHidden();
 
   await page.goto('ajustes/metodos');
-  await expect(page.getByText('Usado $ 300.000')).toBeVisible();
+  await card.getByRole('button', { name: /^Visa Cupo/ }).click();
+  await expect(card.getByText('Usado $ 300.000')).toBeVisible();
 });
 
 test('deleting a card leaves its transactions without a method, it does not delete them', async ({ page }) => {

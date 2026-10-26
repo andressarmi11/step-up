@@ -75,10 +75,11 @@ test('changing the main currency recalculates every row', async ({ page }) => {
   await expect(main(page).getByRole('button', { name: /Peso colombiano/ })).toContainText(/1 COP = \$ 0,000/);
 });
 
-test('wallet: each card opens, one at a time, starting on the default', async ({ page }) => {
+test('wallet: starts with every card closed; each card opens, one at a time', async ({ page }) => {
   await page.goto('ajustes/metodos');
   const card = (name: string) => page.getByRole('group', { name, exact: true });
-  await expect(card('Débito')).toHaveAttribute('data-open', 'true');
+  await expect(card('Débito')).toBeVisible();
+  await expect(page.locator('[data-open="true"]')).toHaveCount(0);
   for (const name of ['Tarjeta de crédito', 'Efectivo', 'Débito']) {
     await card(name).getByRole('button', { name: new RegExp(name) }).first().click();
     await expect(card(name)).toHaveAttribute('data-open', 'true');
@@ -90,7 +91,6 @@ test('wallet: each card opens, one at a time, starting on the default', async ({
   // Cash never offers a network; no card number, expiry or CVV anywhere.
   await card('Efectivo').getByRole('button', { name: /Efectivo/ }).first().click();
   await expect(card('Efectivo').getByText('+ Red')).toHaveCount(0);
-  await expect(card('Efectivo').getByRole('button', { name: /Cambiar la red/ })).toHaveCount(0);
   await expect(page.getByText(/CVV|vencimiento|número de tarjeta/i)).toHaveCount(0);
 });
 
@@ -104,25 +104,30 @@ test('"Usar por defecto" moves the tag and leaves only one default', async ({ pa
   await expect(page.getByRole('button', { name: 'Usar por defecto' })).toHaveCount(0);
 });
 
-test('a new method with Visa shows the logo and opens; the logo cycles; cash has no network', async ({ page }) => {
+test('a new method with Visa shows the logo and opens; network and color change only when editing; cash has no network', async ({ page }) => {
   await page.goto('ajustes/metodos');
   await page.getByRole('button', { name: '+ Nuevo método de pago' }).click();
   let sheet = page.getByRole('dialog', { name: 'Nuevo método' });
   await sheet.getByRole('button', { name: 'Débito', exact: true }).click();
   await sheet.getByRole('button', { name: 'Visa', exact: true }).click();
+  await sheet.getByRole('radio', { name: 'Dorado' }).click();
   await sheet.getByLabel('Nombre').fill('Cuenta Visa');
   await sheet.getByRole('button', { name: 'Guardar' }).click();
   await expect(sheet).toBeHidden();
   const card = page.getByRole('group', { name: 'Cuenta Visa' });
   await expect(card).toHaveAttribute('data-open', 'true');
-  await expect(card.getByRole('img', { name: 'Visa' })).toBeVisible();
-  const net = card.getByRole('button', { name: 'Cambiar la red de Cuenta Visa' });
-  await net.click();
+  await expect(card).toHaveCSS('background-image', /rgb\(74, 52, 8\)/);
+  // Tapping the logo opens the editor like the rest of the open card; it never cycles the network.
+  await card.getByRole('img', { name: 'Visa' }).click();
+  sheet = page.getByRole('dialog', { name: 'Editar método de pago' });
+  await expect(sheet.getByRole('radio', { name: 'Dorado' })).toHaveAttribute('aria-checked', 'true');
+  await sheet.getByRole('button', { name: 'Mastercard', exact: true }).click();
+  await sheet.getByRole('radio', { name: 'Vino' }).click();
+  await sheet.getByRole('button', { name: 'Guardar' }).click();
+  await expect(sheet).toBeHidden();
   await expect(card.getByRole('img', { name: 'Mastercard' })).toBeVisible();
-  await net.click();
-  await expect(card.getByRole('img', { name: 'American Express' })).toBeVisible();
-  await net.click();
-  await expect(card.getByText('+ Red')).toBeVisible();
+  await expect(card).toHaveCSS('background-image', /rgb\(140, 47, 82\)/);
+  await expect(card.getByText('+ Red')).toHaveCount(0);
 
   await page.getByRole('button', { name: '+ Nuevo método de pago' }).click();
   sheet = page.getByRole('dialog', { name: 'Nuevo método' });
@@ -142,4 +147,28 @@ test('the profile name is on every card, in capitals', async ({ page }) => {
   await expect(page.getByText('ANA GÓMEZ', { exact: true })).toHaveCount(3);
   await page.goto('ajustes');
   await expect(page.getByRole('link', { name: 'Métodos de pago 3' })).toBeVisible();
+});
+
+test('the credit card shows what has been used of it, with or without a limit', async ({ page }) => {
+  await page.goto('movimientos?nuevo=1');
+  const nuevo = page.getByRole('dialog', { name: 'Agregar movimiento' });
+  await nuevo.getByPlaceholder('¿En qué fue? ej. Almuerzo').fill('Compra con tarjeta');
+  await nuevo.getByLabel('Valor', { exact: true }).fill('90000');
+  await nuevo.getByRole('button', { name: 'Crédito', exact: true }).click();
+  await nuevo.getByRole('button', { name: 'Guardar' }).click();
+  await expect(nuevo).toBeHidden();
+
+  await page.goto('ajustes/metodos');
+  const credit = page.getByRole('group', { name: 'Tarjeta de crédito' });
+  await credit.getByRole('button', { name: /Tarjeta de crédito/ }).first().click();
+  await expect(credit.getByText('Usado $ 90.000')).toBeVisible();
+  await expect(credit.getByText('Sin cupo')).toBeVisible();
+
+  await credit.getByRole('button', { name: /Tarjeta de crédito/ }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Editar método de pago' });
+  await sheet.locator('#pm-cupo').fill('1000000');
+  await sheet.getByRole('button', { name: 'Guardar' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(credit.getByText('Usado $ 90.000')).toBeVisible();
+  await expect(credit.getByText('Cupo $ 1.000.000')).toBeVisible();
 });

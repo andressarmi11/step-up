@@ -9,7 +9,8 @@ import { calculateAvailableCredit } from '@/domain/credit-card/availableCredit';
 import type { PaymentMethod, Transaction } from '@/domain/types';
 import { DashedButton, useSettingsBack } from '@/features/settings/ui';
 import { showToast } from '@/components/ui/Toast';
-import { CardNetworkLogo, NETWORK_LABEL, nextNetwork } from './CardNetworkLogo';
+import { CardNetworkLogo } from './CardNetworkLogo';
+import { CARD_COLORS, defaultCardColor, type CardLook } from './cardLooks';
 import { PaymentMethodForm } from './PaymentMethodForm';
 import { todayISO } from '@/lib/todayISO';
 import { fill } from '@/lib/dateLabels';
@@ -21,23 +22,16 @@ const TYPE_LABEL: Record<PaymentMethod['type'], TextKey> = {
   debit: 'methods.debit', credit: 'methods.credit', cash: 'methods.cash', transfer: 'methods.transfer',
 };
 
-/** Card finish per type (MONEDAS-Y-METODOS.md §2): background and ink. Credit cards alternate graphite/gold and wine. */
-const DEBIT_LOOK = ['linear-gradient(135deg,#1B2A78 0%,#2F4FE0 60%,#5B7BFF 100%)', '#FFFFFF'] as const;
-const CASH_LOOK = ['linear-gradient(135deg,#0B3D26 0%,#1B7F4A 100%)', '#E9FFF2'] as const;
-const CREDIT_LOOKS = [
-  ['linear-gradient(135deg,#0E0F13 0%,#2A2D38 100%)', '#F1DFAE'],
-  ['linear-gradient(135deg,#3A1226 0%,#8C2F52 100%)', '#FFE6EE'],
-] as const;
-
 const CARD_HEIGHT = 216;
 /** How much of a closed card the next one covers: 56px of its top stays in sight. */
 const STACK_OVERLAP = -160;
 
 /**
  * Métodos de pago as a wallet (MONEDAS-Y-METODOS.md §2): stacked cards that
- * each show their top strip; tapping one opens it and pushes the next one
- * down (350 ms), only one open at a time, the default one first. Tapping
- * the open card edits it. Debit, credit, cash in that order, never re-sorted
+ * each show their top strip, all closed at first (the last one shows whole
+ * because nothing covers it); tapping one opens it and pushes the next one
+ * down (350 ms), only one open at a time. Tapping the open card edits it;
+ * network and color change only there. Debit, credit, cash in that order, never re-sorted
  * by which is open. No card number, expiry or CVV anywhere.
  */
 const TYPE_ORDER = ['debit', 'credit', 'cash', 'transfer'];
@@ -79,8 +73,8 @@ export function PaymentMethodsScreen() {
   const [openId, setOpenId] = useState<string | null>(null);
   const today = todayISO();
   const defaultId = settings?.defaultPaymentMethodId ?? methods.find((m) => m.isDefault)?.id ?? null;
-  // Starts on the default one; a deleted card falls back to it too.
-  const selected = sortedMethods.some((m) => m.id === openId) ? openId : defaultId ?? sortedMethods[0]?.id ?? null;
+  // Starts with every card closed; a deleted card closes too.
+  const selected = sortedMethods.some((m) => m.id === openId) ? openId : null;
   const holder = settings?.displayName.trim().toUpperCase() || t('methods.holderFallback').toUpperCase();
 
   const usageByMethod = useMemo(() => {
@@ -129,7 +123,7 @@ export function PaymentMethodsScreen() {
       {methods.length > 0 && (
         <div className="wallet-stack" style={{ display: 'flex', flexDirection: 'column', paddingTop: 6 }}>
           {sortedMethods.map((m, i) => {
-            const look = m.type === 'credit' ? CREDIT_LOOKS[creditCount++ % 2]! : m.type === 'cash' ? CASH_LOOK : DEBIT_LOOK;
+            const look = CARD_COLORS[m.color ?? defaultCardColor(m.type, m.type === 'credit' ? creditCount++ : 0)];
             const prevOpen = i > 0 && sortedMethods[i - 1]!.id === selected;
             return (
               <WalletCard
@@ -146,7 +140,6 @@ export function PaymentMethodsScreen() {
                 language={language}
                 onTap={() => (m.id === selected ? setEditing(m) : setOpenId(m.id))}
                 onUseDefault={() => void makeDefault(m)}
-                onNetwork={() => void localRepository.savePaymentMethod({ ...m, network: nextNetwork(m.network) })}
               />
             );
           })}
@@ -169,9 +162,9 @@ export function PaymentMethodsScreen() {
   );
 }
 
-function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, transactions, today, language, onTap, onUseDefault, onNetwork }: {
+function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, transactions, today, language, onTap, onUseDefault }: {
   method: PaymentMethod;
-  look: readonly [string, string];
+  look: CardLook;
   z: number;
   marginTop: number;
   open: boolean;
@@ -182,11 +175,13 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
   language: string;
   onTap: () => void;
   onUseDefault: () => void;
-  onNetwork: () => void;
 }) {
   const { t } = useLanguage();
   const [background, ink] = look;
-  const credit = m.type === 'credit' ? calculateAvailableCredit(m, transactions, today) : null;
+  // Unpaid purchases up to today, this month's and older ones still owed (availableCredit.ts).
+  const credit = m.type === 'credit'
+    ? calculateAvailableCredit({ ...m, creditLimit: m.creditLimit ?? 0 }, transactions, today)
+    : null;
   const usedPct = credit && credit.cupo > 0 ? Math.min(100, Math.max(0, (credit.used / credit.cupo) * 100)) : 0;
   const hasNetwork = m.type === 'debit' || m.type === 'credit';
   const sub = `${t(TYPE_LABEL[m.type])} · ${m.type === 'credit'
@@ -237,33 +232,18 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
         </div>
         {credit && (
           <>
-            <span aria-hidden style={{ display: 'block', height: 5, borderRadius: 3, background: 'rgba(255,255,255,.2)', overflow: 'hidden' }}>
+            {credit.cupo > 0 && <span aria-hidden style={{ display: 'block', height: 5, borderRadius: 3, background: 'rgba(255,255,255,.2)', overflow: 'hidden' }}>
               <span style={{ display: 'block', height: '100%', width: `${usedPct}%`, background: credit.available < 0 ? '#FF7A70' : ink, borderRadius: 3 }} />
-            </span>
+            </span>}
             <span className="figures" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 600 }}>
               <span>{fill(t('set.usedAmount'), { amount: formatMoney(credit.used) })}</span>
-              <span>{fill(t('set.limitAmount'), { amount: formatMoney(credit.cupo) })}</span>
+              <span>{credit.cupo > 0 ? fill(t('set.limitAmount'), { amount: formatMoney(credit.cupo) }) : t('methods.noLimit')}</span>
             </span>
           </>
         )}
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10, minHeight: 30 }}>
           <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '.16em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{holder}</span>
-          {hasNetwork && open && (
-            <button
-              type="button"
-              aria-label={fill(t('methods.changeNetwork'), { name: m.name })}
-              title={m.network ? NETWORK_LABEL[m.network] : undefined}
-              onClick={stop(onNetwork)}
-              style={{ all: 'unset', display: 'flex', alignItems: 'center', flex: 'none', cursor: 'pointer' }}
-            >
-              {m.network ? <CardNetworkLogo network={m.network} /> : (
-                <span style={{ height: 28, padding: '0 11px', borderRadius: 14, border: '1.5px dashed currentColor', display: 'flex', alignItems: 'center', fontWeight: 700, fontSize: 12 }}>
-                  {t('methods.addNetwork')}
-                </span>
-              )}
-            </button>
-          )}
-          {hasNetwork && !open && m.network && (
+          {hasNetwork && m.network && (
             <span style={{ display: 'flex', alignItems: 'center', flex: 'none' }}><CardNetworkLogo network={m.network} /></span>
           )}
         </div>

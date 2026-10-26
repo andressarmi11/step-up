@@ -2,11 +2,6 @@ import type { CardNetwork } from '@/domain/types';
 
 export const NETWORK_LABEL: Record<CardNetwork, string> = { visa: 'Visa', mc: 'Mastercard', amex: 'American Express' };
 
-/** Visa → Mastercard → Amex → none → Visa (tapping the logo on the open card). */
-export function nextNetwork(n: CardNetwork | null | undefined): CardNetwork | null {
-  return n === 'visa' ? 'mc' : n === 'mc' ? 'amex' : n === 'amex' ? null : 'visa';
-}
-
 /**
  * The network's mark at the card's bottom right. Drawn, not the brands'
  * artwork files: their official assets come with a licence/brand-centre

@@ -4,8 +4,9 @@ import { Segmented } from '@/components/ui/Segmented';
 import { groupTyped, parseMoney } from '@/domain/money/format';
 import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
 import { daysInMonth } from '@/domain/dates';
-import type { CardNetwork, PaymentMethod, PaymentMethodType } from '@/domain/types';
+import type { CardColor, CardNetwork, PaymentMethod, PaymentMethodType } from '@/domain/types';
 import { NETWORK_LABEL } from './CardNetworkLogo';
+import { CARD_COLORS, CARD_COLOR_KEYS } from './cardLooks';
 import type { TextKey } from '@/i18n/texts';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
@@ -44,6 +45,7 @@ export function PaymentMethodForm({
   const [cupo, setCupo] = useState(existing?.creditLimit ? groupTyped(String(existing.creditLimit)) : '');
   const [useAsDefault, setUseAsDefault] = useState(isDefault);
   const [network, setNetwork] = useState<CardNetwork | null>(existing?.network ?? null);
+  const [color, setColor] = useState<CardColor | null>(existing?.color ?? null);
   const [touched, setTouched] = useState(false);
 
   const isCredit = type === 'credit';
@@ -65,6 +67,8 @@ export function PaymentMethodForm({
       // Cash never has one (MONEDAS-Y-METODOS.md §2).
       // Left out until a network is ever chosen (mappers: migration 0043).
       ...(hasNetwork && network ? { network } : existing?.network !== undefined ? { network: null } : {}),
+      // None picked = the type's own look (cardLooks.ts).
+      ...(color ? { color } : existing?.color !== undefined ? { color: null } : {}),
       ...(isCredit
         ? { cutoffDay: cutoff, paymentDay: payment, ...(limit && limit > 0 ? { creditLimit: limit } : {}) }
         : {}),
@@ -101,6 +105,25 @@ export function PaymentMethodForm({
           />
         </>
       )}
+
+      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', margin: '14px 2px 6px' }}>{t('methods.color')}</div>
+      <div role="radiogroup" aria-label={t('methods.color')} style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+        {CARD_COLOR_KEYS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            role="radio"
+            aria-checked={color === c}
+            aria-label={t(`methods.colorName.${c}` as TextKey)}
+            // Tapping the chosen one again goes back to the type's color.
+            onClick={() => setColor(color === c ? null : c)}
+            style={{
+              width: 36, height: 36, borderRadius: 18, border: 'none', cursor: 'pointer', background: CARD_COLORS[c][0],
+              boxShadow: color === c ? '0 0 0 2px var(--surface), 0 0 0 4px var(--q25)' : 'inset 0 0 0 1px rgba(255,255,255,.18)',
+            }}
+          />
+        ))}
+      </div>
 
       <label htmlFor="pm-nombre" style={visuallyHidden}>{t('form.name')}</label>
       <input
