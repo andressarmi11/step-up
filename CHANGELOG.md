@@ -8,6 +8,12 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-10-26
+
+### Added
+- Android/iOS app: reminders arrive as notifications from the phone itself (local notifications), with no server or network. The app asks once on Inicio, after the welcome tour; Ajustes › Notificaciones turns them on or off and sends a test one. Notices made on the server (Atajos, end of a savings plan) still need native push (FCM), coming next.
+- Location permission declared on Android and iOS, with `src/lib/nativeLocation.ts` to ask for it, ready for "where this expense happened".
+
 ## [1.2.2] — 2026-10-26
 
 ### Security

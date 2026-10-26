@@ -55,6 +55,7 @@ import { ArrivedAloneMark, ReminderMark } from '@/features/transactions/Transact
 import { useReminderIds } from '@/features/notifications/useReminderIds';
 import { GuidedTour } from '@/features/tour/GuidedTour';
 import { isTourPending } from '@/features/tour/tourFlag';
+import { IS_NATIVE } from '@/lib/native';
 
 
 export function DashboardScreen() {
@@ -72,6 +73,10 @@ export function DashboardScreen() {
     setTourOn(false);
     if (addFirst) setFirstOpen(true);
   }, []);
+  // The Android/iOS app asks for notifications once, after the tour.
+  useEffect(() => {
+    if (IS_NATIVE && !tourOn) void import('@/lib/nativeNotifications').then((n) => n.askNotificationsOnce());
+  }, [tourOn]);
 
   const today = todayISO();
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;

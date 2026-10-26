@@ -19,6 +19,8 @@ rememberPendingJoin();
 void listenToAppLinks();
 
 void ensureSeedData().then(() => materializeRecurringRules());
+// The Android/iOS app: reminders already on this phone get their notifications.
+if (IS_NATIVE) void import('./lib/nativeNotifications').then((n) => n.scheduleLocalReminders()).catch(() => {});
 // The default window covers last month and ~3 ahead. When the
 // user navigates further, each screen requests its month (ensureMonthMaterialized).
 

@@ -15,7 +15,17 @@ port that used to live in `mobile/` was dropped (2026-10-25).
   (`server.hostname`). Supabase, the Turnstile captcha, the email links and
   the invite links all see the real domain, so nothing changes for them.
 - `VITE_NATIVE=1` turns off what only makes sense on the web: the service
-  worker, Web Push (native push comes later) and the desktop landing.
+  worker, Web Push and the desktop landing.
+- Notifications: the WebView has no Web Push. Reminders are local
+  notifications (`src/lib/nativeNotifications.ts`, @capacitor/local-notifications):
+  after every sync and at start the app schedules the next 60 still due.
+  Inicio asks once (our sheet, then the system's prompt); Ajustes ›
+  Notificaciones is the same switch as on the web. Server-made notices
+  (Atajos, end of a savings plan) need FCM: create a Firebase project, add
+  `android/app/google-services.json`, @capacitor/push-notifications, and
+  have send-reminders/ingest send to FCM tokens too.
+- Location: permissions declared (AndroidManifest, Info.plist) and
+  `src/lib/nativeLocation.ts` asks when a feature needs it.
 - App Links: `public/.well-known/assetlinks.json` lets stepup-finance.com
   links (invites `/u/<code>`, the sign-up and new-password emails) open the
   Android app; `src/lib/native.ts` loads them inside it.
@@ -67,4 +77,4 @@ testing).
 3. The captcha: iOS can't serve the app as `https://`, so Turnstile sees
    `capacitor://stepup-finance.com`. Check sign-in on a real iPhone first;
    if Turnstile refuses it, sign-in in the iOS app needs another route.
-4. Native push (APNs / FCM) to replace Web Push in both apps.
+4. Native push (APNs / FCM) for the server-made notices in both apps.
