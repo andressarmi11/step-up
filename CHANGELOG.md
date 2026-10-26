@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.6.1] — 2026-10-26
+
+### Fixed
+- Legal texts: the owner's domicile is Medellín, and contact is by email only.
+
 ## [1.6.0] — 2026-10-26
 
 ### Added
