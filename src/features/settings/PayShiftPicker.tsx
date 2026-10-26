@@ -14,7 +14,7 @@ export function PayShiftPicker({ value, onChange }: { value: PayDayShift; onChan
       <p style={{ margin: '0 0 8px', fontSize: 'var(--text-sm)', fontWeight: 600 }}>{t('set.shiftQuestion')}</p>
       <Segmented
         tall
-        label={t('set.shiftQuestion')}
+        label={t('set.shiftLabel')}
         value={value}
         onChange={onChange}
         options={[

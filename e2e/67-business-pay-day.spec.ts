@@ -38,7 +38,7 @@ test('a pay day on a Sunday starts the period on the Friday before', async ({ pa
   await expect(page.getByTestId('period-days')).toHaveText(/10 – 24 Oct/);
 
   await page.goto('ajustes/pagos');
-  const group = page.getByRole('group', { name: /Si tu día de pago cae en fin de semana o festivo/ });
+  const group = page.getByRole('group', { name: 'Si cae en fin de semana o festivo' });
   await expect(group.getByRole('button', { name: 'Ese día' })).toHaveAttribute('aria-pressed', 'true');
   await group.getByRole('button', { name: 'Día hábil antes' }).click();
   await expect(group.getByRole('button', { name: 'Día hábil antes' })).toHaveAttribute('aria-pressed', 'true');
@@ -51,7 +51,7 @@ test('a pay day on a Sunday starts the period on the Friday before', async ({ pa
 
   // Back to "Ese día": the 25th again.
   await page.goto('ajustes/pagos');
-  await page.getByRole('group', { name: /Si tu día de pago/ }).getByRole('button', { name: 'Ese día' }).click();
+  await page.getByRole('group', { name: 'Si cae en fin de semana o festivo' }).getByRole('button', { name: 'Ese día' }).click();
   await page.goto('');
   await expect(page.getByTestId('period-days')).toHaveText(/10 – 24 Oct/);
 });
