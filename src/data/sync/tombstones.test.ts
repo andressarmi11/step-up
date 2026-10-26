@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deletedIdsOf, makeTombstone, mergeTombstones, tombstoneId } from './tombstones';
+import { deletedIdsOf, makeTombstone, mergeTombstones, overriddenTombstones, tombstoneId } from './tombstones';
 
 describe('tombstoneId', () => {
   it('is stable and idempotent', () => {
@@ -35,5 +35,17 @@ describe('mergeTombstones', () => {
     const a = [makeTombstone('transactions', 't1', '2026-01-01')];
     const b = [makeTombstone('categories', 'c1', '2026-01-01')];
     expect(mergeTombstones(a, b)).toHaveLength(2);
+  });
+});
+
+describe('overriddenTombstones', () => {
+  const t1 = makeTombstone('categories', 'c1', '2026-05-01T00:00:00Z');
+  it('a row written after its deletion (a restored backup) overrides the tombstone', () => {
+    expect(overriddenTombstones([t1], 'categories', [{ id: 'c1', updatedAt: '2026-06-01T00:00:00Z' }])).toEqual([t1]);
+  });
+  it('an older copy, a generated one, or another entity does not', () => {
+    expect(overriddenTombstones([t1], 'categories', [{ id: 'c1', updatedAt: '2026-04-01T00:00:00Z' }])).toEqual([]);
+    expect(overriddenTombstones([t1], 'categories', [{ id: 'c1', updatedAt: '1970-01-01T00:00:00.000Z' }])).toEqual([]);
+    expect(overriddenTombstones([t1], 'transactions', [{ id: 'c1', updatedAt: '2026-06-01T00:00:00Z' }])).toEqual([]);
   });
 });

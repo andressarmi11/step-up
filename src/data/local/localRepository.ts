@@ -172,17 +172,23 @@ const baseRepository: Repository = {
   saveReminder: async (reminder) => { await db.reminders.put(seal(reminder)); },
 
   async exportAll() {
-    const [settings, categories, paymentMethods, transactions, recurringRules, budgets, reminders] =
+    const [settings, categories, paymentMethods, transactions, recurringRules, budgets, reminders, savingsPlans, savingsPockets, savingsMoves] =
       await Promise.all([
         db.settings.toArray(), db.categories.toArray(), db.paymentMethods.toArray(),
         db.transactions.toArray(), db.recurringRules.toArray(),
         db.budgets.filter((b) => b.amount > 0).toArray(), // 0 = deleted
         db.reminders.toArray(),
+        // Deleted ones stay out: a restore ends whatever it doesn't bring.
+        db.savingsPlans.filter((p) => !p.deletedAt).toArray(),
+        db.savingsPockets.filter((p) => !p.deletedAt).toArray(),
+        db.savingsMoves.filter((m) => !m.deletedAt).toArray(),
       ]);
     return {
-      schemaVersion: 1,
+      // 2: savings plans, pockets and their moves (version 1 backups still import).
+      schemaVersion: 2,
       exportedAt: new Date().toISOString(),
       settings, categories, paymentMethods, transactions, recurringRules, budgets, reminders,
+      savingsPlans, savingsPockets, savingsMoves,
     };
   },
 

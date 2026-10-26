@@ -15,7 +15,7 @@
 import { addDays, daysInMonth, parseISO, toISO } from '@/domain/dates';
 import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
 import { expandRecurringRule } from '@/domain/recurring/expansion';
-import { categoryDrift, dateDrift, staleCustomOccurrences } from '@/domain/recurring/propagate';
+import { categoryDrift, dateDrift, foreignOf, staleCustomOccurrences } from '@/domain/recurring/propagate';
 import type { ISODate, RecurringRule, Transaction } from '@/domain/types';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { db } from '../db';
@@ -233,6 +233,7 @@ export async function materializeRecurringRules(requested: Range = defaultRange(
         cycleCutoffDate: cycle?.cycleCutoff,
         cyclePaymentDate: cycle?.paymentDate,
         ...(rule.pocketId ? { pocketId: rule.pocketId } : {}),
+        ...(foreignOf(rule).currency ? foreignOf(rule) : {}),
         createdAt: now,
         updatedAt: GENERATED_AT,
       });

@@ -2,6 +2,9 @@ import { db } from '../db';
 import { localRepository } from '../local/localRepository';
 import { BackupSchema, type Backup } from './schema';
 import type { CloudReplacePlan } from './replaceCloud';
+import { KNOWN_TOMBSTONES } from '../sync/tombstones';
+import type { SavingsPlan } from '@/domain/types';
+import type { SavingsPocket } from '@/features/pockets/types';
 import { translate } from '@/i18n/language';
 
 /** BlobPart, not string: the xlsx is bytes, not text. */
@@ -144,33 +147,39 @@ export async function importBackup(backup: Backup, { replaceCloud = false }: { r
   const cloudReplace = replaceCloud ? await import('./replaceCloud') : null;
   // Network before the Dexie transaction: it can't await anything outside Dexie.
   const cloud = cloudReplace ? await cloudReplace.fetchCloudRows() : null;
+  const { endMissing, tombstonesToLift, stampBackup } = cloudReplace ?? await import('./replaceCloud');
+  let lifted: string[] = [];
   await db.transaction(
     'rw',
-    [db.settings, db.categories, db.paymentMethods, db.transactions, db.recurringRules, db.budgets, db.reminders, db.savingsPlans, db.deletions],
+    [
+      db.settings, db.categories, db.paymentMethods, db.transactions, db.recurringRules, db.budgets, db.reminders,
+      db.savingsPlans, db.savingsPockets, db.savingsMoves, db.deletions, db.meta,
+    ],
     async () => {
       const now = new Date().toISOString();
       let rows = backup;
       let plan: CloudReplacePlan | null = null;
+      const [savingsPlans, savingsPockets, savingsMoves, tombstones] = await Promise.all([
+        db.savingsPlans.toArray(), db.savingsPockets.toArray(), db.savingsMoves.toArray(), db.deletions.toArray(),
+      ]);
       if (cloudReplace) {
         // Read before clearing: what this device has is what the cloud had
         // as of its last sync, even when the cloud couldn't be read now.
-        const [categories, paymentMethods, recurringRules, transactions, budgets, reminders, savingsPlans, tombstones] =
+        const [categories, paymentMethods, recurringRules, transactions, budgets, reminders] =
           await Promise.all([
             db.categories.toArray(), db.paymentMethods.toArray(), db.recurringRules.toArray(),
-            db.transactions.toArray(), db.budgets.toArray(), db.reminders.toArray(), db.savingsPlans.toArray(),
-            db.deletions.toArray(),
+            db.transactions.toArray(), db.budgets.toArray(), db.reminders.toArray(),
           ]);
-        const local = { categories, paymentMethods, recurringRules, transactions, budgets, reminders, savingsPlans };
+        const local = { categories, paymentMethods, recurringRules, transactions, budgets, reminders, savingsPlans, savingsPockets, savingsMoves };
         // The cloud first: for a budget, its id is the one both sides agree on.
         plan = cloudReplace.planCloudReplace(backup, cloud ? [cloud, local] : [local], tombstones, now);
-        rows = cloudReplace.stampBackup(backup, now);
+        rows = stampBackup(backup, now);
       }
+      // What the backup brings back must not stay deleted (audit D-2).
+      lifted = tombstonesToLift(backup, tombstones);
       await Promise.all([
         db.settings.clear(), db.categories.clear(), db.paymentMethods.clear(),
         db.transactions.clear(), db.recurringRules.clear(), db.budgets.clear(), db.reminders.clear(),
-        // A savings plan points at budgets the backup replaces: it ends here
-        // (marked deleted, so the deletion syncs instead of the plan coming back).
-        db.savingsPlans.toCollection().modify((p) => { p.deletedAt ??= now; p.updatedAt = now; }),
       ]);
       await Promise.all([
         db.settings.bulkPut(rows.settings),
@@ -180,15 +189,37 @@ export async function importBackup(backup: Backup, { replaceCloud = false }: { r
         db.recurringRules.bulkPut(rows.recurringRules),
         db.budgets.bulkPut(rows.budgets),
         db.reminders.bulkPut(rows.reminders),
+        // Plans, pockets and moves keep their deletions as rows (so they
+        // sync): the backup's come in, every other one here ends. A version 1
+        // backup has none, so it ends them all, as restoring always did.
+        db.savingsPlans.bulkPut([...rows.savingsPlans, ...endMissing(rows.savingsPlans, [savingsPlans], now)] as SavingsPlan[]),
+        db.savingsPockets.bulkPut([...rows.savingsPockets, ...endMissing(rows.savingsPockets, [savingsPockets], now)] as SavingsPocket[]),
+        db.savingsMoves.bulkPut([...rows.savingsMoves, ...endMissing(rows.savingsMoves, [savingsMoves], now)]),
       ]);
+      if (lifted.length > 0) {
+        await db.deletions.bulkDelete(lifted);
+        const known = await db.meta.get(KNOWN_TOMBSTONES);
+        if (known) {
+          const gone = new Set(lifted);
+          await db.meta.put({ id: KNOWN_TOMBSTONES, value: JSON.stringify((JSON.parse(known.value) as string[]).filter((id) => !gone.has(id))) });
+        }
+      }
       if (plan) {
         await Promise.all([
           db.deletions.bulkPut(plan.tombstones),
           db.budgets.bulkPut(plan.budgets),
           db.reminders.bulkPut(plan.reminders),
           db.savingsPlans.bulkPut(plan.savingsPlans),
+          db.savingsPockets.bulkPut(plan.savingsPockets),
+          db.savingsMoves.bulkPut(plan.savingsMoves),
         ]);
       }
     },
   );
+  // The cloud's copies go too, or a full download brings them back. Best
+  // effort: the restored rows are newer, so sync overrides them anyway.
+  if (cloudReplace && lifted.length > 0) {
+    const { deleteRemoteTombstones } = await import('../supabase/deletions');
+    await deleteRemoteTombstones(lifted).catch((e) => console.warn('Restore: could not lift tombstones', e));
+  }
 }

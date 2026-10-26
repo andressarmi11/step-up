@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { categoryDrift, dateDrift, isUntouched, planPropagation, removableOnRuleDelete, staleCustomOccurrences } from './propagate';
+import { categoryDrift, dateDrift, foreignOf, isUntouched, planPropagation, removableOnRuleDelete, staleCustomOccurrences } from './propagate';
 import type { PaymentMethod, RecurringRule, Transaction } from '../types';
 
 const TODAY = '2026-09-10';
@@ -134,6 +134,24 @@ describe('categoryDrift', () => {
   });
 });
 
+describe('a copy edited by hand after the rule was saved keeps the edit (audit D-3)', () => {
+  const saved = { ...oldRule, updatedAt: '2026-09-01T00:00:00Z' };
+  it('its category', () => {
+    const txs = [
+      occ('2026-09', { categoryId: 'cat-b', updatedAt: '2026-09-05T00:00:00Z' }),
+      occ('2026-10', { categoryId: 'cat-otros', updatedAt: '2026-08-01T00:00:00Z' }),
+    ];
+    expect(categoryDrift([saved], txs, '2026-09-01')).toEqual([{ id: 'r1:2026-10', categoryId: 'cat-a' }]);
+  });
+  it('its date', () => {
+    const txs = [
+      occ('2026-09', { date: '2026-09-23', updatedAt: '2026-09-05T00:00:00Z' }),
+      occ('2026-10', { date: '2026-10-13' }),
+    ];
+    expect(dateDrift([saved], txs, '2026-09-01')).toEqual([{ id: 'r1:2026-10', date: '2026-10-20', dateDeltaDays: 7 }]);
+  });
+});
+
 describe('dateDrift', () => {
   it('moves pending copies left on an old day to the rule day, from the month on', () => {
     const rule = { ...oldRule, dayOfMonth: 22 };
@@ -149,5 +167,18 @@ describe('dateDrift', () => {
   });
   it('ignores rules switched off', () => {
     expect(dateDrift([{ ...oldRule, isActive: false }], [occ('2026-10', { date: '2026-10-13' })], '2026-09-01')).toEqual([]);
+  });
+});
+
+describe('foreign-currency rules (audit D-5)', () => {
+  const usd = { ...oldRule, amount: 80_000, currency: 'USD', originalAmount: 20, fxRate: 4000 };
+  it('foreignOf gives the rule foreign amount, or clears it', () => {
+    expect(foreignOf(usd)).toEqual({ currency: 'USD', originalAmount: 20, fxRate: 4000 });
+    expect(foreignOf(oldRule)).toEqual({ currency: undefined, originalAmount: undefined, fxRate: undefined });
+  });
+  it('a new amount carries its foreign amount to the copies', () => {
+    const next = { ...usd, amount: 100_000, originalAmount: 25 };
+    const [c] = planPropagation(usd, next, [occ('2026-10', { amount: 80_000, currency: 'USD', originalAmount: 20, fxRate: 4000 })], TODAY, noMethods);
+    expect(c!.patch).toMatchObject({ amount: 100_000, currency: 'USD', originalAmount: 25, fxRate: 4000 });
   });
 });

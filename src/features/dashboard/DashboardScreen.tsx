@@ -744,7 +744,12 @@ export function DashboardScreen() {
       {porPagarOpen && (
         <ToPaySheet toPay={toPay} onClose={() => setPorPagarOpen(false)} />
       )}
-      {savingOpen && <PocketsSheet onClose={() => setSavingOpen(false)} />}
+      {savingOpen && (
+        <PocketsSheet
+          onClose={() => setSavingOpen(false)}
+          planned={savingsAhead && shownRange ? { amount: saved, until: shownRange.to } : undefined}
+        />
+      )}
       {tour}
     </HomeFrame>
   );

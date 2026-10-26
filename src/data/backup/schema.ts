@@ -58,6 +58,11 @@ const SettingsBase = z.object({
     number: z.string().min(1).max(60),
     swift: z.string().max(11).optional(),
   })).max(5).optional(),
+  // "¿Ya lo tenías ahorrado?" and "Descartar siempre": a restore that drops
+  // them changes Mis ahorros and brings back merchants the user silenced.
+  savingsOpening: z.number().optional(),
+  savingsOpeningSince: isoDate.optional(),
+  ignoredMerchants: z.array(z.string()).optional(),
 });
 
 /**
@@ -132,6 +137,12 @@ export const TransactionSchema = z.object({
   sharedGroupId: z.string().min(1).optional(),
   sharedExpenseId: z.string().min(1).optional(),
   sharedSettlementId: z.string().min(1).optional(),
+  // Without savingsOut a "Sacar" restores as an "Ingresar": Mis ahorros goes
+  // up twice the amount and saldo disponible goes down (audit D-1).
+  savingsOut: z.boolean().optional(),
+  pocketId: z.string().min(1).nullable().optional(),
+  source: z.enum(['sms', 'atajo', 'dictation']).optional(),
+  sourceLabel: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -156,6 +167,7 @@ export const RecurringRuleSchema = z.object({
   endDate: isoDate.optional(),
   isActive: z.boolean(),
   ...foreignAmount,
+  pocketId: z.string().min(1).nullable().optional(),
   updatedAt: z.string().default(''),
 }).superRefine((r, ctx) => {
   // custom <=> exactly one pattern; any other frequency carries none.
@@ -190,6 +202,54 @@ export const ReminderSchema = z.object({
   sentAt: z.string().optional(),
 });
 
+const BudgetCopy = BudgetSchema.extend({ updatedAt: z.string() });
+
+/** "Ayúdame a ahorrar" (since schemaVersion 2). Older backups have none. */
+export const SavingsPlanSchema = z.object({
+  id: z.string().min(1),
+  mode: z.enum(['monthly', 'goal']),
+  intensity: z.enum(['gentle', 'balanced', 'intense']),
+  locked: z.array(z.string()),
+  unit: z.enum(['days', 'weeks', 'months', 'year']),
+  n: z.number(),
+  untilGoal: z.boolean(),
+  startDate: isoDate,
+  endDate: isoDate,
+  monthlyTarget: z.number(),
+  requestedMonthly: z.number().nullable(),
+  goalName: z.string().optional(),
+  goalAmount: z.number().optional(),
+  prevBudgets: z.array(BudgetCopy),
+  cuts: z.array(z.object({ categoryId: z.string(), avg: z.number(), cut: z.number(), limit: z.number() })),
+  goalCategoryId: z.string().nullable(),
+  goalMonthly: z.number(),
+  closedAt: z.string().optional(),
+  deletedAt: z.string().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+/** Savings pockets and the moves between them (BOLSILLOS.md, since schemaVersion 2). */
+export const SavingsPocketSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  goal: z.number().optional(),
+  color: z.string().min(1),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  deletedAt: z.string().optional(),
+});
+
+export const SavingsMoveSchema = z.object({
+  id: z.string().min(1),
+  fromPocketId: z.string().min(1).nullable(),
+  toPocketId: z.string().min(1).nullable(),
+  amount: z.number().min(0),
+  date: isoDate,
+  updatedAt: z.string(),
+  deletedAt: z.string().optional(),
+});
+
 export const BackupSchema = z.object({
   schemaVersion: z.number(),
   exportedAt: z.string(),
@@ -200,6 +260,11 @@ export const BackupSchema = z.object({
   recurringRules: z.array(RecurringRuleSchema),
   budgets: z.array(BudgetSchema),
   reminders: z.array(ReminderSchema),
+  // Absent in schemaVersion 1: restoring one of those leaves no plans or
+  // pockets, the same as the backup had.
+  savingsPlans: z.array(SavingsPlanSchema).default([]),
+  savingsPockets: z.array(SavingsPocketSchema).default([]),
+  savingsMoves: z.array(SavingsMoveSchema).default([]),
 });
 
 export type Backup = z.infer<typeof BackupSchema>;

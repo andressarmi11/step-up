@@ -10,6 +10,7 @@ import './styles/index.css';
 import { applyNavBar } from './lib/navBar';
 import { rememberPendingJoin } from './features/shared/JoinScreen';
 import { IS_NATIVE, listenToAppLinks } from './lib/native';
+import { isAppLink } from './features/landing/appLink';
 
 // The tab bar's transparency (BARRA.md), before React paints anything.
 applyNavBar();
@@ -33,9 +34,12 @@ if (IS_NATIVE) void import('./lib/nativeNotifications').then((n) => n.scheduleLo
 const DESKTOP_LANDING = import.meta.env.VITE_DESKTOP_LANDING !== 'off' && !IS_NATIVE;
 const Landing = lazy(() => import('./features/landing/Landing'));
 
+// An invite or an auth email opened on a computer still lands in the app (appLink.ts).
+const OPENED_FROM_APP_LINK = isAppLink(window.location.pathname, window.location.search + window.location.hash);
+
 function Root() {
   const desktop = useBreakpoint() === 'desktop';
-  if (DESKTOP_LANDING && desktop) return <Suspense fallback={null}><Landing /></Suspense>;
+  if (DESKTOP_LANDING && desktop && !OPENED_FROM_APP_LINK) return <Suspense fallback={null}><Landing /></Suspense>;
   return <RouterProvider router={router} />;
 }
 
