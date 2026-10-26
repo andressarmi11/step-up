@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { IconBell, IconBellOff, IconCalendar, IconMicrophone, IconPlayerStopFilled } from '@tabler/icons-react';
 import { useDialogo } from '@/components/ui/useDialogo';
-import { confirmAction } from '@/components/ui/ConfirmSheet';
+import { choose, confirmAction } from '@/components/ui/ConfirmSheet';
 import { useVisualViewport } from '@/app/useVisualViewport';
 import { ChipRow } from '@/components/ui/ChipRow';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
@@ -16,7 +16,7 @@ import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository'
 import { createInstallmentPlan } from '@/data/local/installmentPlans';
 import { materializeRecurringRules } from '@/data/local/materialize';
 import { isSupabaseConfigured } from '@/data/supabase/client';
-import { addExpense, editExpense } from '@/data/supabase/shared';
+import { addExpense, editExpense, editRecurring } from '@/data/supabase/shared';
 import { shareTxId } from '@/domain/shared/effect';
 import { cleanTyped, parseTyped, scaleOf, toUnits } from '@/domain/shared/money';
 import type { SharedExpense, SharedGroup, SharedKind } from '@/domain/shared/types';
@@ -249,8 +249,23 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
       amount: sharedAmount, paidBy: split.payer, mode: split.payer === null ? 'equal' as const : split.mode,
       splits: split.splits, kind: sharedKind,
     };
+    // One of a repeating movement I created: this one, or from now on (migration 0039).
+    const rule = editing?.recurringId ? g.recurring.find((r) => r.id === editing.recurringId && r.mine) : undefined;
+    let fromNowOn = false;
+    if (rule) {
+      const choice = await choose({
+        tone: 'q10', title: t('shared.editRepeatTitle'), body: fill(t('shared.editRepeatBody'), { concept: base.concept }),
+        confirmLabel: t('shared.editRepeatAll'), extraActions: [{ key: 'one', label: t('shared.editRepeatOne') }],
+      });
+      if (!choice) return;
+      fromNowOn = choice === 'confirm';
+    }
     const id = editing
-      ? await run(() => editExpense({ ...base, expenseId: editing.id, date, currency: cur }))
+      ? await run(async () => {
+        const done = await editExpense({ ...base, expenseId: editing.id, date, currency: cur });
+        if (rule && fromNowOn) await editRecurring({ ...base, recurringId: rule.id, currency: cur });
+        return done;
+      })
       : await run(() => addExpense({
         ...base, groupId: g.id,
         date: repeat ? dayThisMonth(today, day) : date,

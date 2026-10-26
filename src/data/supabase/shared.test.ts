@@ -97,6 +97,28 @@ describe('snapshotFromJson', () => {
     expect(g.expenses[1]).toMatchObject({ categoryName: null, original: null, recurringId: null });
     expect(g.recurring).toEqual([{ id: 'r1', concept: 'Netflix', frequency: 'monthly', startDate: '2026-10-08', nextDate: '2026-11-08' }]);
   });
+  it('reads what each rule will write next, who wrote each one and the simplified payments (0039)', () => {
+    const s = snapshotFromJson({
+      groups: [{
+        id: 'g1', currency: 'COP', me_id: 'm1', members: [],
+        expenses: [{ id: 'e1', concept: 'Pan', category_key: 'alimentacion', amount: 5000, currency: 'COP', paid_by: 'm1',
+          split_mode: 'equal', date: '2026-10-08', created_at: '', created_by: 'u-2', splits: [] }],
+        recurring: [{
+          id: 'r1', concept: 'Netflix', frequency: 'monthly', start_date: '2026-10-08', next_date: '2026-11-08',
+          category_key: 'otros', category_name: null, amount: 90000, currency: 'COP', paid_by: 'm1', split_mode: 'equal',
+          kind: 'expense', splits: [{ member_id: 'm1', amount: 45000 }, { member_id: 'm2', amount: 45000 }], mine: true,
+        }],
+        settlements: [{ id: 's1', from: 'm2', to: 'm1', amount: 100, currency: 'COP', method: 'cash', date: '2026-10-09', created_at: '', simplified: true }],
+      }],
+    });
+    const g = s.groups[0]!;
+    expect(g.expenses[0]!.createdBy).toBe('u-2');
+    expect(g.recurring[0]).toMatchObject({
+      mine: true,
+      template: { amount: 90000, paidBy: 'm1', splitMode: 'equal', splits: [{ memberId: 'm1', amount: 45000, pct: null }, { memberId: 'm2', amount: 45000, pct: null }] },
+    });
+    expect(g.settlements[0]!.simplified).toBe(true);
+  });
   it('an empty or odd answer is an empty snapshot, and unknown values fall back', () => {
     expect(snapshotFromJson(null)).toEqual({ groups: [], invites: [] });
     const s = snapshotFromJson({ groups: [{ id: 'g', type: 'castillo', members: 'x' }] });

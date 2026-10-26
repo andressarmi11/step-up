@@ -99,8 +99,10 @@ export const upcomingExpenseId = (ruleId: string, date: ISODate) => `rec:${ruleI
  * The coming times of each repeating movement, up to `until`: the
  * server only writes one on its day (shared_materialize), but my own
  * finances should see it coming, pending, like my own repeating ones.
- * Each is a copy of the last one written; on its day the real one takes
- * its place (reconcileShared carries over what I set on the copy).
+ * Each is drawn from the rule (migration 0039), so editing only the last
+ * one written doesn't change them; on an older server, from the last one.
+ * On its day the real one takes its place (reconcileShared carries over
+ * what I set on the copy).
  */
 export function upcoming(group: SharedGroup, today: ISODate, until = toISO(addDays(parseISO(today), UPCOMING_DAYS))): SharedExpense[] {
   const out: SharedExpense[] = [];
@@ -109,11 +111,12 @@ export function upcoming(group: SharedGroup, today: ISODate, until = toISO(addDa
     const last = own.reduce<SharedExpense | undefined>((a, e) => (!a || e.date > a.date ? e : a), undefined);
     if (!last) continue;
     const written = new Set(own.map((e) => e.date));
+    const base: SharedExpense = r.template ? { ...last, ...r.template, original: null } : last;
     for (let n = 1; n <= 1100; n++) {
       const date = ruleDate(r.startDate, r.frequency, n);
       if (date > until) break;
       if (date <= today || date < r.nextDate || written.has(date)) continue;
-      out.push({ ...last, id: upcomingExpenseId(r.id, date), date });
+      out.push({ ...base, id: upcomingExpenseId(r.id, date), date });
     }
   }
   return out;
@@ -150,6 +153,19 @@ export function drafts(
   const bucketOf = (c: string) => (one && !apart.has(c) ? one : c);
   const conv = (v: number, c: string) => (c === bucketOf(c) ? v
     : Math.round((v / scaleOf(c)) * group.settleRates![c]! * scaleOf(bucketOf(c))));
+  // What's real is converted as a running total per currency, so the rows
+  // add up to my net converted once, to the unit, like Saldos (convertedNets).
+  const running = new Map<string, { raw: number; done: number }>();
+  const convRunning = (v: number, c: string) => {
+    if (c === bucketOf(c)) return v;
+    const r = running.get(c) ?? { raw: 0, done: 0 };
+    r.raw += v;
+    const total = conv(r.raw, c);
+    const step = total - r.done;
+    r.done = total;
+    running.set(c, r);
+    return step;
+  };
 
   // Upcoming copies of repeating movements, so the coming months show too.
   const coming = group.recurring.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(today) ? upcoming(group, today, ctx.until) : [];
@@ -160,12 +176,13 @@ export function drafts(
   const ahead = new Map<string, Map<string, { value: number; last: ISODate }>>();
   const add = (e: SharedExpense, v: number) => {
     const b = bucketOf(e.currency);
-    const all = coming.includes(e) ? ahead : months;
+    const upcomingCopy = coming.includes(e);
+    const all = upcomingCopy ? ahead : months;
     const byMonth = all.get(b) ?? new Map<string, { value: number; last: ISODate }>();
     all.set(b, byMonth);
     const key = monthOf(e.date);
     const m = byMonth.get(key) ?? { value: 0, last: e.date };
-    m.value += conv(v, e.currency);
+    m.value += upcomingCopy ? conv(v, e.currency) : convRunning(v, e.currency);
     if (e.date > m.last) m.last = e.date;
     byMonth.set(key, m);
   };
@@ -202,12 +219,15 @@ export function drafts(
   // Payments: their own row, and what they settle per currency.
   const got = new Map<string, number>();
   const gave = new Map<string, number>();
+  const lastPay = new Map<string, ISODate>();
   for (const s of group.settlements) {
     if (s.to !== me && s.from !== me) continue;
     const toMe = s.to === me;
     const b = bucketOf(s.currency);
     const tally = toMe ? got : gave;
-    tally.set(b, (tally.get(b) ?? 0) + conv(s.amount, s.currency));
+    // What I got lowers what I'm owed; what I gave, what I owe.
+    tally.set(b, (tally.get(b) ?? 0) + (toMe ? -convRunning(-s.amount, s.currency) : convRunning(s.amount, s.currency)));
+    if (!lastPay.has(b) || s.date > lastPay.get(b)!) lastPay.set(b, s.date);
     out.push({
       id: reimbursementTxId(s.id), type: toMe ? 'income' : 'expense',
       concept: toMe ? ctx.texts.reimbursementConcept(ctx.nameOf(group, s.from)) : ctx.texts.paidConcept(ctx.nameOf(group, s.to)),
@@ -221,6 +241,9 @@ export function drafts(
     const list = [...(months.get(b) ?? new Map()).entries()]
       .sort(([x], [y]) => x.localeCompare(y))
       .map(([month, m]) => ({ month, ...m }));
+    // Only payments in it (their expense was deleted later): they land on their own month.
+    const paid = lastPay.get(b);
+    if (list.length === 0 && paid) list.push({ month: monthOf(paid), value: 0, last: paid });
     const left = new Map(settle(list.map((m) => m.value), got.get(b) ?? 0, gave.get(b) ?? 0)
       .map((v, i) => [list[i]!.month, { value: v, last: list[i]!.last }]));
     // Then what the upcoming copies will leave in their months (Root, 1.1.1):
@@ -274,6 +297,13 @@ export function settle(values: number[], got: number, gave: number): number[] {
   return v;
 }
 
+/** The user's local day of a timestamp ('2026-10-26T03:00:00Z' is still the 25th in Colombia). */
+function localDay(iso: string): ISODate {
+  const t = new Date(iso);
+  if (Number.isNaN(t.getTime())) return iso.slice(0, 10);
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+}
+
 /** The amount in the main currency, at the rate of its day: saved on the row once that day has come. */
 function money(d: Draft, existing: Transaction | undefined, ctx: EffectContext):
   Pick<Transaction, 'amount' | 'currency' | 'originalAmount' | 'fxRate'> | null {
@@ -285,7 +315,7 @@ function money(d: Draft, existing: Transaction | undefined, ctx: EffectContext):
   }
   // Until its day comes the rate follows the market (a card charges in dollars
   // on the day); from then on it stays fixed.
-  const fixed = !existing?.updatedAt || existing.updatedAt.slice(0, 10) >= d.date;
+  const fixed = !existing?.updatedAt || localDay(existing.updatedAt) >= d.date;
   if (existing && fixed && existing.currency === d.currency && existing.originalAmount === units && existing.fxRate) {
     return { amount: existing.amount, currency: existing.currency, originalAmount: existing.originalAmount, fxRate: existing.fxRate };
   }
@@ -307,7 +337,8 @@ function clean<T extends object>(o: T): T {
 /**
  * What to write and delete locally so this user's transactions match the
  * accounts in `groups` (only accounts this user is active in: leaving one
- * keeps its transactions as history).
+ * keeps what really happened as history, and drops its upcoming copies
+ * and month rows).
  *
  * What the user set on their own row is kept: category, method, time,
  * reminder, the period they moved it to, and a "paid" they marked by hand.
@@ -366,9 +397,18 @@ export function reconcileShared(
 
   const groupIds = new Set(groups.map((g) => g.id));
   const del = existing
-    .filter((t) => t.sharedGroupId && groupIds.has(t.sharedGroupId) && !wanted.has(t.id))
+    .filter((t) => t.sharedGroupId && (groupIds.has(t.sharedGroupId) ? !wanted.has(t.id) : projected(t)))
     .map((t) => t.id);
   return { put, del };
+}
+
+/**
+ * Of an account the user is no longer in (they left it): what was only
+ * ever going to happen, the upcoming copies of its repeating movements
+ * and the month's rows, goes. What really happened stays as history.
+ */
+function projected(t: Transaction): boolean {
+  return isSharedMonth(t) || (t.sharedExpenseId?.startsWith('rec:') ?? false);
 }
 
 /** The status the accounts give each of this user's rows, to pass back to reconcileShared next time. */

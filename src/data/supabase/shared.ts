@@ -12,11 +12,11 @@ import { getSupabase } from './client';
 /** Why a write was refused, as the screens explain it (texts `shared.err.*`). */
 export type SharedErrorCode =
   | 'unavailable' | 'offline' | 'not_member' | 'not_contact' | 'bad_split' | 'bad_payer' | 'bad_expense'
-  | 'bad_settlement' | 'over_balance' | 'unsettled' | 'member_left' | 'not_creator' | 'no_rate' | 'bad_code' | 'no_invite' | 'too_many' | 'bad_name' | 'unknown';
+  | 'bad_settlement' | 'over_balance' | 'unsettled' | 'member_left' | 'not_creator' | 'simplified_payments' | 'no_rate' | 'bad_code' | 'no_invite' | 'too_many' | 'bad_name' | 'unknown';
 
 const KNOWN: SharedErrorCode[] = [
   'not_member', 'not_contact', 'bad_split', 'bad_payer', 'bad_expense', 'bad_settlement', 'over_balance',
-  'unsettled', 'member_left', 'not_creator', 'no_rate', 'bad_code', 'no_invite', 'too_many', 'bad_name',
+  'unsettled', 'member_left', 'not_creator', 'simplified_payments', 'no_rate', 'bad_code', 'no_invite', 'too_many', 'bad_name',
 ];
 
 export class SharedError extends Error {
@@ -110,6 +110,7 @@ function expense(j: Json): SharedExpense {
     date: str(j.date).slice(0, 10), createdAt: str(j.created_at),
     splits: arr(j.splits).map((s) => ({ memberId: str(s.member_id), amount: num(s.amount), pct: s.pct == null ? null : num(s.pct) })),
     mine: j.mine === true,
+    createdBy: j.created_by ? str(j.created_by) : null,
   };
 }
 
@@ -118,6 +119,17 @@ function recurring(j: Json): SharedRecurring {
     id: str(j.id), concept: str(j.concept),
     frequency: (SHARED_FREQUENCIES.includes(str(j.frequency) as SharedFrequency) ? j.frequency : 'monthly') as SharedFrequency,
     startDate: str(j.start_date).slice(0, 10), nextDate: str(j.next_date).slice(0, 10),
+    // Migration 0039: what the next ones will be written with.
+    ...(num(j.amount) > 0 ? {
+      template: {
+        concept: str(j.concept), categoryKey: str(j.category_key), categoryName: j.category_name ? str(j.category_name) : null,
+        amount: num(j.amount), currency: str(j.currency), paidBy: j.paid_by ? str(j.paid_by) : null,
+        splitMode: (['equal', 'pct', 'exact'].includes(str(j.split_mode)) ? j.split_mode : 'exact') as SplitMode,
+        kind: (SHARED_KINDS.includes(str(j.kind) as SharedKind) ? j.kind : 'expense') as SharedKind,
+        splits: arr(j.splits).map((s) => ({ memberId: str(s.member_id), amount: num(s.amount), pct: s.pct == null ? null : num(s.pct) })),
+      },
+    } : {}),
+    ...(j.mine === true ? { mine: true } : {}),
   };
 }
 
@@ -126,6 +138,7 @@ function settlement(j: Json): SharedSettlement {
     id: str(j.id), from: str(j.from), to: str(j.to), amount: num(j.amount), currency: str(j.currency),
     method: (['transfer', 'cash', 'nequi'].includes(str(j.method)) ? j.method : 'transfer') as SettleMethod,
     date: str(j.date).slice(0, 10), createdAt: str(j.created_at),
+    simplified: j.simplified === true,
   };
 }
 
@@ -240,6 +253,20 @@ export function editExpense(input: {
     p_category_name: input.categoryName ?? null,
   };
   return rpc<string>('shared_edit_movement', { ...args, p_kind: input.kind ?? 'expense' });
+}
+
+/** Changes a repeating movement from now on (migration 0039): the ones already written stay as they are. */
+export function editRecurring(input: {
+  recurringId: string; concept: string; categoryKey: string; categoryName?: string; amount: number; paidBy: string | null;
+  mode: SplitMode; currency: string; kind?: SharedKind;
+  splits: Array<{ memberId: string; amount: number; pct?: number }>;
+}): Promise<string> {
+  return rpc<string>('shared_edit_recurring', {
+    p_recurring: input.recurringId, p_kind: input.kind ?? 'expense', p_concept: input.concept, p_category_key: input.categoryKey,
+    p_amount: input.amount, p_paid_by: input.paidBy, p_split_mode: input.mode,
+    p_splits: input.splits.map((s) => ({ member_id: s.memberId, amount: s.amount, ...(s.pct != null ? { pct: s.pct } : {}) })),
+    p_category_name: input.categoryName ?? null, p_currency: input.currency,
+  });
 }
 
 export async function setSimplifyDebts(groupId: string, on: boolean): Promise<true> {

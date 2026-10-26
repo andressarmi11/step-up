@@ -133,6 +133,8 @@ export interface SharedExpense {
   splits: SharedSplit[];
   /** This user wrote it down, so they can edit it (migration 0032). */
   mine?: boolean;
+  /** The user id of whoever wrote it down (migration 0039): only they delete it. */
+  createdBy?: string | null;
 }
 
 /** A shared expense that repeats (migration 0024). Only active ones come down. */
@@ -143,6 +145,14 @@ export interface SharedRecurring {
   startDate: ISODate;
   /** When the next one gets written. */
   nextDate: ISODate;
+  /**
+   * What the next ones will be written with (migration 0039): the coming
+   * times are drawn from it, not from the last one written, which may have
+   * been edited on its own. Missing on an older server.
+   */
+  template?: Pick<SharedExpense, 'concept' | 'categoryKey' | 'categoryName' | 'amount' | 'currency' | 'paidBy' | 'splitMode' | 'kind' | 'splits'>;
+  /** This user created it, so they can change it from now on (migration 0039). */
+  mine?: boolean;
 }
 
 export interface SharedSettlement {
@@ -155,6 +165,8 @@ export interface SharedSettlement {
   method: SettleMethod;
   date: ISODate;
   createdAt: string;
+  /** Only valid with the debts simplified (migration 0039): turning that off would leave crossed debts. */
+  simplified?: boolean;
 }
 
 export interface SharedGroup {
