@@ -8,6 +8,12 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.0.2] — 2026-10-26
+
+### Fixed
+- Viajes: Desde y Hasta se ven centrados y del mismo alto que los demás campos en iPhone, Android y escritorio (etiqueta propia sobre el selector nativo).
+- Viajes: el presupuesto opcional se esconde tras "+ Agregar presupuesto" (abierto al editar un viaje que ya lo tiene).
+
 ## [1.0.1] — 2026-10-26
 
 Version reset (Root): numbering continues from 1.0.1. Android's versionCode
