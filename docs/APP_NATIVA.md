@@ -30,8 +30,14 @@ port that used to live in `mobile/` was dropped (2026-10-25).
   Supabase secret `FCM_SERVICE_ACCOUNT` (Firebase › Project settings ›
   Service accounts › Generate new private key, the whole JSON). Firebase
   project: package `com.stepupfinance.app`.
-- Location: permissions declared (AndroidManifest, Info.plist) and
-  `src/lib/nativeLocation.ts` asks when a feature needs it.
+- No location: the plugin and its permissions were removed in 1.6.0
+  (stores reject permissions the app doesn't use). Adding a permission
+  means updating the legal texts, Data safety and the privacy labels.
+- Privacy: `ios/App/App/PrivacyInfo.xcprivacy` (Apple's privacy manifest)
+  and `ITSAppUsesNonExemptEncryption = false` in Info.plist (HTTPS only).
+  The store forms (Data safety, privacy labels, age 18+) and the legal
+  plan are in /mnt/project-files/legal/plan.md. Account deletion without
+  the app: https://stepup-finance.com/legal/eliminar-cuenta.
 - App Links: `public/.well-known/assetlinks.json` lets stepup-finance.com
   links (invites `/u/<code>`, the sign-up and new-password emails) open the
   Android app; `src/lib/native.ts` loads them inside it.

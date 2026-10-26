@@ -20,15 +20,16 @@ async function stubBackend(page: Page) {
   }));
   const recover: unknown[] = [];
   const signup: string[] = [];
+  const signupBodies: Array<{ data?: Record<string, unknown> }> = [];
   await page.route(`${HOST}/**`, async (route) => {
     const req = route.request();
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     if (new URL(req.url()).pathname.startsWith('/auth/v1/recover')) recover.push(req.postDataJSON());
-    if (req.method() === 'POST' && new URL(req.url()).pathname.startsWith('/auth/v1/signup')) signup.push(req.url());
+    if (req.method() === 'POST' && new URL(req.url()).pathname.startsWith('/auth/v1/signup')) { signup.push(req.url()); signupBodies.push(req.postDataJSON()); }
     return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '{}' });
   });
-  return { recover, signup };
+  return { recover, signup, signupBodies };
 }
 
 const password = (page: Page) => page.getByLabel('Contraseña', { exact: true });
@@ -71,13 +72,14 @@ test.describe('phone', () => {
     await expect(page.getByText('Tus datos viven en tu teléfono y se respaldan en tu cuenta.')).toBeVisible();
   });
 
-  test('creating an account waits for email, a long enough password and the terms', async ({ page }) => {
+  test('creating an account waits for email, a long enough password, the terms and the age', async ({ page }) => {
     await stubBackend(page);
     await page.goto('');
     await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
 
     const submit = page.getByRole('button', { name: 'Crear mi cuenta' });
     const terms = page.getByRole('checkbox', { name: /Acepto los Términos y la Política de privacidad/ });
+    const adult = page.getByRole('checkbox', { name: 'Confirmo que tengo 18 años o más' });
     const meter = page.getByRole('meter', { name: 'Fuerza de la contraseña' });
     // The captcha row turns ready on its own (the stub hands a token).
     await expect(page.getByText('Verificación de seguridad lista')).toBeVisible();
@@ -93,6 +95,10 @@ test.describe('phone', () => {
 
     await password(page).fill('abcdefgh');
     await expect(meter).toHaveAttribute('aria-valuetext', 'Débil');
+    // Both boxes, never pre-ticked: the terms alone aren't enough.
+    await expect(adult).not.toBeChecked();
+    await expect(submit).toBeDisabled();
+    await adult.check();
     await expect(submit).toBeEnabled();
 
     await password(page).fill('Abcdef1!');
@@ -118,9 +124,13 @@ test.describe('phone', () => {
     await page.getByLabel('Correo').fill('nueva@example.test');
     await password(page).fill('Abcdef1!');
     await page.getByRole('checkbox', { name: /Acepto los Términos y la Política de privacidad/ }).check();
+    await page.getByRole('checkbox', { name: 'Confirmo que tengo 18 años o más' }).check();
     await page.getByRole('button', { name: 'Crear mi cuenta' }).click();
 
     await expect.poll(() => backend.signup.length).toBe(1);
+    // The acceptance travels with the sign-up: a trigger stores it as proof (0042).
+    expect(backend.signupBodies[0]?.data).toMatchObject({ consent_adult: true, consent_platform: 'web' });
+    expect(backend.signupBodies[0]?.data?.consent_version).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     // Without it Supabase falls back to the page's origin (the Referer):
     // https://andressarmi11.github.io/, a 404.
     const redirect = new URL(backend.signup[0]!).searchParams.get('redirect_to');

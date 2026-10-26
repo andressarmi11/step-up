@@ -8,6 +8,7 @@ const DOC_KEY: Record<LegalSlug, Parameters<ReturnType<typeof useT>>[0]> = {
   terminos: 'legal.terms',
   cookies: 'legal.cookies',
   propiedad: 'legal.property',
+  'eliminar-cuenta': 'legal.deleteAccount',
 };
 
 /**
