@@ -15,7 +15,7 @@
  * For everything that isn't a card the two coincide, which is why the
  * distinction wasn't needed until now.
  */
-import { calculatePeriod, DEFAULT_PAY_DAYS, type PayDays } from './period';
+import { calculatePeriod, DEFAULT_PAY_DAYS, earlyPayPeriod, type PayDays } from './period';
 import type { PeriodKey, Transaction } from '../types';
 
 /**
@@ -28,7 +28,16 @@ import type { PeriodKey, Transaction } from '../types';
  * is, and always was, the period key.
  */
 export function resolveRecordPeriod(tx: Transaction, payDays: PayDays = DEFAULT_PAY_DAYS): PeriodKey {
-  return tx.quincenaKey ?? calculatePeriod(tx.date, payDays).key;
+  return tx.quincenaKey ?? earlyPay(tx, payDays) ?? calculatePeriod(tx.date, payDays).key;
+}
+
+/**
+ * A scheduled income (a recurring rule's copy, like the salary) that came
+ * on the business day before its pay day belongs to the period it pays
+ * (see earlyPayPeriod). Anything else stays on its own date.
+ */
+function earlyPay(tx: Transaction, payDays: PayDays): PeriodKey | null {
+  return tx.type === 'income' && tx.recurringRuleId ? earlyPayPeriod(tx.date, payDays) : null;
 }
 
 /**
@@ -48,7 +57,7 @@ export function resolveRecordPeriod(tx: Transaction, payDays: PayDays = DEFAULT_
  * odd case (an instalment plan, a purchase you agreed to pay separately).
  */
 export function resolveChargePeriod(tx: Transaction, payDays: PayDays = DEFAULT_PAY_DAYS): PeriodKey {
-  return tx.quincenaKey ?? calculatePeriod(tx.cyclePaymentDate ?? tx.date, payDays).key;
+  return tx.quincenaKey ?? earlyPay(tx, payDays) ?? calculatePeriod(tx.cyclePaymentDate ?? tx.date, payDays).key;
 }
 
 export interface ResolvedPeriods {
@@ -67,4 +76,17 @@ export function withResolvedPeriods<T extends Transaction>(
     recordPeriodKey: resolveRecordPeriod(tx, payDays),
     chargePeriodKey: resolveChargePeriod(tx, payDays),
   }));
+}
+
+/**
+ * A repeat's copy moved to another day keeps counting in the period it was
+ * scheduled for (Root, 2026-10-26): the rent of the 25th paid on the 23rd,
+ * or the salary of the 25th that arrived on the 23rd, still belong to the
+ * period of the 25th. The move pins it there with quincenaKey. A card
+ * purchase follows its statement instead, and a period chosen by hand wins.
+ */
+export function keepScheduledPeriod(prev: Transaction | null | undefined, next: Transaction, payDays: PayDays): Transaction {
+  if (!prev?.recurringRuleId || next.quincenaKey || next.cyclePaymentDate || prev.date === next.date) return next;
+  const was = resolveChargePeriod(prev, payDays);
+  return resolveChargePeriod(next, payDays) === was ? next : { ...next, quincenaKey: was };
 }

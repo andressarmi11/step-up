@@ -1,32 +1,48 @@
 import { describe, expect, it } from 'vitest';
-import { calculatePeriod, periodsOfMonth, rangeFromKey, withShift } from './period';
+import { calculatePeriod, earlyPayPeriod, periodsOfMonth, rangeFromKey, withShift } from './period';
+import { keepScheduledPeriod, resolveChargePeriod, resolveRecordPeriod } from './resolve';
+import type { Transaction } from '../types';
 
-describe('pay periods on the real pay day (weekends and holidays)', () => {
+describe('pay day on a weekend or holiday (Root, 2026-10-26)', () => {
   const before = withShift([10, 25], 'before');
 
-  it('paid on the 25th, a Sunday: the period starts on Friday the 23rd', () => {
-    expect(calculatePeriod('2026-10-23', before)).toEqual({ key: '2026-10-Q2', start: '2026-10-23', end: '2026-11-09', index: 2 });
-    expect(calculatePeriod('2026-10-22', before)).toEqual({ key: '2026-10-Q1', start: '2026-10-09', end: '2026-10-22', index: 1 });
+  it('the periods never move: the 23rd and 24th stay in the period of the 10th', () => {
+    expect(calculatePeriod('2026-10-23', before)).toEqual({ key: '2026-10-Q1', start: '2026-10-10', end: '2026-10-24', index: 1 });
+    expect(rangeFromKey('2026-10-Q2', before)).toEqual({ key: '2026-10-Q2', start: '2026-10-25', end: '2026-11-09', index: 2 });
+    expect(rangeFromKey('2026-10-Q2', withShift([10, 25], 'after')).start).toBe('2026-10-25');
+  });
+
+  it('paid on the 25th, a Sunday: a pay on Friday the 23rd or Saturday the 24th belongs to the 25th', () => {
+    expect(earlyPayPeriod('2026-10-23', before)).toBe('2026-10-Q2');
+    expect(earlyPayPeriod('2026-10-24', before)).toBe('2026-10-Q2');
+    expect(earlyPayPeriod('2026-10-22', before)).toBeNull();
+    expect(earlyPayPeriod('2026-10-23', [10, 25])).toBeNull();
+    expect(earlyPayPeriod('2026-10-23', withShift([10, 25], 'after'))).toBeNull();
   });
 
   it('Christmas on a Friday: the 25th is paid on the 24th', () => {
-    expect(rangeFromKey('2026-12-Q2', before).start).toBe('2026-12-24');
+    expect(earlyPayPeriod('2026-12-24', before)).toBe('2026-12-Q2');
+    expect(earlyPayPeriod('2026-12-23', before)).toBeNull();
   });
 
-  it('the day after', () => {
-    const after = withShift([10, 25], 'after');
-    expect(rangeFromKey('2026-10-Q2', after)).toEqual({ key: '2026-10-Q2', start: '2026-10-26', end: '2026-11-09', index: 2 });
-    // 10 Oct 2026 is a Saturday and Monday the 12th a holiday: Tuesday the 13th.
-    expect(rangeFromKey('2026-10-Q1', after).start).toBe('2026-10-13');
-  });
-
-  it('monthly pay too: paid on the 30th', () => {
+  it('monthly pay too: paid on the 30th, 30 May 2026 is a Saturday', () => {
     const monthly = withShift([30], 'before');
-    // 30 May 2026 is a Saturday: Friday the 29th.
-    expect(rangeFromKey('2026-05-Q1', monthly)).toEqual({ key: '2026-05-Q1', start: '2026-05-29', end: '2026-06-29', index: 1 });
-    // 31 Jan 2027 → the 1st of the month: 1 Jan is a holiday, back to 31 Dec.
-    expect(rangeFromKey('2027-01-Q1', withShift([1], 'before')).start).toBe('2026-12-31');
-    expect(calculatePeriod('2026-12-31', withShift([1], 'before')).key).toBe('2027-01-Q1');
+    expect(earlyPayPeriod('2026-05-29', monthly)).toBe('2026-05-Q1');
+    expect(calculatePeriod('2026-05-29', monthly).key).toBe('2026-04-Q1');
+    // 1 Jan is a holiday: the pay of the 1st arrives on 31 Dec.
+    expect(earlyPayPeriod('2026-12-31', withShift([1], 'before'))).toBe('2027-01-Q1');
+  });
+
+  it('only a scheduled income moves; spending and one-off income stay on their date', () => {
+    const tx = (over: Partial<Transaction>): Transaction => ({
+      id: 'x', type: 'income', concept: 'Salario', amount: 1, date: '2026-10-23', categoryId: null,
+      paymentMethodId: null, status: 'paid', quincenaKey: null, createdAt: '', updatedAt: '', ...over,
+    } as Transaction);
+    expect(resolveRecordPeriod(tx({ recurringRuleId: 'r' }), before)).toBe('2026-10-Q2');
+    expect(resolveChargePeriod(tx({ recurringRuleId: 'r' }), before)).toBe('2026-10-Q2');
+    expect(resolveChargePeriod(tx({}), before)).toBe('2026-10-Q1');
+    expect(resolveChargePeriod(tx({ type: 'expense', recurringRuleId: 'r' }), before)).toBe('2026-10-Q1');
+    expect(resolveChargePeriod(tx({ recurringRuleId: 'r', quincenaKey: '2026-10-Q1' }), before)).toBe('2026-10-Q1');
   });
 
   it('every day belongs to exactly one period, with no gaps, for a whole year', () => {
@@ -54,7 +70,14 @@ describe('pay periods on the real pay day (weekends and holidays)', () => {
     expect(q2).toEqual({ key: '2027-02-Q2', start: '2027-03-01', end: '2027-03-28', index: 2 });
   });
 
-  it('without the setting nothing changes', () => {
-    expect(rangeFromKey('2026-10-Q2', [10, 25])).toEqual({ key: '2026-10-Q2', start: '2026-10-25', end: '2026-11-09', index: 2 });
+  it('a repeat moved to another day keeps its scheduled period', () => {
+    const rent = {
+      id: 'r:2026-10', type: 'expense', concept: 'Arriendo', amount: 1, date: '2026-10-25', categoryId: null,
+      paymentMethodId: null, status: 'pending', quincenaKey: null, createdAt: '', updatedAt: '', recurringRuleId: 'r', periodKey: '2026-10',
+    } as Transaction;
+    expect(keepScheduledPeriod(rent, { ...rent, date: '2026-10-23', status: 'paid' }, [10, 25]).quincenaKey).toBe('2026-10-Q2');
+    expect(keepScheduledPeriod(rent, { ...rent, date: '2026-10-28' }, [10, 25]).quincenaKey).toBeNull();
+    const oneOff = { ...rent, recurringRuleId: undefined };
+    expect(keepScheduledPeriod(oneOff, { ...oneOff, date: '2026-10-23' }, [10, 25]).quincenaKey).toBeNull();
   });
 });

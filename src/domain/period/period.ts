@@ -64,11 +64,15 @@ export function makePeriodKey(y: number, m: number, n: number): PeriodKey {
 }
 
 /**
- * Moving a pay day that falls on a weekend or a holiday (Root, 2026-10-26):
- * the setting travels INSIDE the pay-days list as a trailing marker (−1 = the
- * business day before, −2 = the one after), added by payDaysOf(settings). So
- * the hundred places that pass `payDays` along carry it without changing,
+ * A pay day that falls on a weekend or a holiday (Root, 2026-10-26): the
+ * setting travels INSIDE the pay-days list as a trailing marker (−1 = paid
+ * the business day before, −2 = the one after), added by payDaysOf(settings).
+ * So the hundred places that pass `payDays` along carry it without changing,
  * and normalizePayDays, which keeps only 1..31, drops it.
+ *
+ * The periods themselves never move (Root): spending on the 23rd and 24th
+ * still belongs to the period of the 10th even when the pay of the 25th
+ * already arrived. Only that pay counts where it belongs (earlyPayPeriod).
  */
 export const SHIFT_BEFORE = -1;
 export const SHIFT_AFTER = -2;
@@ -91,25 +95,36 @@ interface Anchor { key: PeriodKey; start: ISODate; index: number }
 
 /**
  * Where each of the month's periods starts: its pay day (clamped to short
- * months), moved to a business day when asked. Always strictly increasing,
+ * months), never moved by the weekend/holiday rule. Always strictly increasing,
  * also across months: two pay days that land on the same date (29 and 30 in
  * February, or a holiday between them) push the later one to the next day
  * instead of leaving a period with no days (audit A4).
  */
 function anchorsAround(y: number, m: number, payDays: PayDays): Anchor[] {
   const days = normalizePayDays(payDays);
-  const shift = shiftOf(payDays);
   const out: Anchor[] = [];
   for (let delta = -2; delta <= 2; delta++) {
     const ym = shiftMonth(y, m, delta);
     days.forEach((day, i) => {
-      let start = shiftToBusinessDay(toISO({ ...ym, d: clampDay(ym.y, ym.m, day) }), shift);
+      let start = toISO({ ...ym, d: clampDay(ym.y, ym.m, day) });
       const prev = out[out.length - 1];
       if (prev && start <= prev.start) start = toISO(addDays(parseISO(prev.start), 1));
       out.push({ key: makePeriodKey(ym.y, ym.m, i + 1), start, index: i + 1 });
     });
   }
   return out;
+}
+
+/**
+ * The period a pay that arrived early belongs to, or null. Paid on the 25th
+ * with "Día hábil antes" and the 25th a Sunday, the salary arrives on Friday
+ * the 23rd: it is still the pay of the 25th, so it counts there, not in the
+ * period of the 10th that is still running.
+ */
+export function earlyPayPeriod(date: ISODate, payDays: PayDays): PeriodKey | null {
+  if (shiftOf(payDays) !== 'before') return null;
+  const next = toISO(addDays(parseISO(calculatePeriod(date, payDays).end), 1));
+  return shiftToBusinessDay(next, 'before') <= date ? calculatePeriod(next, payDays).key : null;
 }
 
 function periodAt(anchors: Anchor[], i: number): Period {

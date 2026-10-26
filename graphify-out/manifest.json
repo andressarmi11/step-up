@@ -1152,16 +1152,16 @@
     "semantic_hash": "76b5c8c6e82a05417273a884b5218833"
   },
   "src/domain/period/period.ts": {
-    "mtime": 1792986722.3560703,
-    "seen": 1792987139.5802932,
-    "ast_hash": "ccb87b80d37673d3cb21df9dac811f89",
+    "mtime": 1792988638.8455515,
+    "seen": 1792989035.7778172,
+    "ast_hash": "f6895b46edcc32de5a134776697c6415",
     "semantic_hash": ""
   },
   "src/domain/period/resolve.ts": {
-    "mtime": 1792970197.9288547,
-    "seen": 1792974466.8072608,
-    "ast_hash": "0bbb0e20670fc64ef4885a8d3860a3ba",
-    "semantic_hash": "0bbb0e20670fc64ef4885a8d3860a3ba"
+    "mtime": 1792988952.9338918,
+    "seen": 1792989035.7778187,
+    "ast_hash": "bcded2093e7068e4a0d5b8a5984dc7a2",
+    "semantic_hash": ""
   },
   "src/domain/recurring/expansion.test.ts": {
     "mtime": 1792970197.9288547,
@@ -2016,9 +2016,9 @@
     "semantic_hash": ""
   },
   "src/features/transactions/TransactionForm.tsx": {
-    "mtime": 1792970197.9452145,
-    "seen": 1792974466.8075707,
-    "ast_hash": "f4ced8b8a0f4b535ef060776ea86ff7b",
+    "mtime": 1792988870.4959517,
+    "seen": 1792989035.7781272,
+    "ast_hash": "be967fe3777b43b8ef618d41781d3f08",
     "semantic_hash": ""
   },
   "src/features/transactions/TransactionRow.tsx": {
@@ -2070,9 +2070,9 @@
     "semantic_hash": "f66059bc0122866439ed86e116c638ab"
   },
   "src/i18n/texts.ts": {
-    "mtime": 1792987394.3758602,
-    "seen": 1792987554.1590009,
-    "ast_hash": "7adae18ae07cd62fb3495fb99632b05f",
+    "mtime": 1792988670.612275,
+    "seen": 1792989035.7781417,
+    "ast_hash": "0c01059d4c64d6bc950406ae15b91b01",
     "semantic_hash": ""
   },
   "src/lib/currencies.test.ts": {
@@ -2418,9 +2418,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1792987097.1728344,
-    "seen": 1792987139.5808764,
-    "ast_hash": "6b02b3ad79437c92247723c2f8a1eac9",
+    "mtime": 1792988678.7039921,
+    "seen": 1792989035.7782514,
+    "ast_hash": "11739081f719e3c5dbd66f1245839406",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -2520,9 +2520,9 @@
     "semantic_hash": ""
   },
   "docs/FINANCIAL_LOGIC.md": {
-    "mtime": 1792987108.6557112,
-    "seen": 1792987139.5809271,
-    "ast_hash": "f89d42c50d2d31dabae21f64c5c83976",
+    "mtime": 1792988678.702696,
+    "seen": 1792989035.778286,
+    "ast_hash": "8c39dc14ddd2298b1460f7f933f8a8a5",
     "semantic_hash": ""
   },
   "docs/NOTIFICATIONS.md": {
@@ -3870,9 +3870,9 @@
     "semantic_hash": ""
   },
   "e2e/67-business-pay-day.spec.ts": {
-    "mtime": 1792987394.3771002,
-    "seen": 1792987554.1583772,
-    "ast_hash": "428d22d764f896f9bf627a26b87f5ed9",
+    "mtime": 1792988702.760395,
+    "seen": 1792989035.777513,
+    "ast_hash": "043364e0049a67cfd3284f88a59bdd73",
     "semantic_hash": ""
   },
   "src/components/ui/syncErrorText.test.ts": {
@@ -3912,9 +3912,9 @@
     "semantic_hash": ""
   },
   "src/domain/period/businessDay.test.ts": {
-    "mtime": 1792986370.4079907,
-    "seen": 1792987139.5802677,
-    "ast_hash": "33fff4cc6599f58bc8438f71b70b2d8a",
+    "mtime": 1792988877.400539,
+    "seen": 1792989035.7778027,
+    "ast_hash": "e0f876b0533abad4fba1da180cfef01b",
     "semantic_hash": ""
   },
   "src/features/landing/appLink.test.ts": {

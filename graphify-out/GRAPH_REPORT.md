@@ -1,35 +1,35 @@
 # Graph Report - step-up  (2026-10-26)
 
 ## Corpus Check
-- 559 files · ~709,984 words
+- 559 files · ~710,671 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 50 file(s) not represented in the graph (top: (none) 16, .xml 12, .properties 2)
 
 ## Summary
-- 3808 nodes · 12396 edges · 255 communities (171 shown, 84 thin omitted)
+- 3811 nodes · 12426 edges · 239 communities (160 shown, 79 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 343 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `993198bc`
+- Built from commit: `46d463ef`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - PhoneScreens.tsx
 - InstallShortcuts.tsx
-- nowISO
+- BudgetsScreen.tsx
 - schema.ts
 - with
 - domain/types.ts
 - SharedScreen.tsx
 - syncService.ts
-- InboxFields.tsx
-- context.ts
-- speech.ts
+- useT
+- language.tsx
+- formatMoney
 - build-shortcuts.mjs
 - e2e/fixtures.ts
-- sync/shared.ts
+- DataScreen.tsx
 - router.tsx
 - materializeRecurringRules
 - mappers.ts
@@ -39,30 +39,30 @@
 - 0022_shared_accounts.sql
 - plan.ts
 - GroupParts.tsx
-- useT
+- categoryColor
 - useInboxReview
 - replaceCloud.ts
 - pushText.gen.js
-- NewPasswordScreen.tsx
+- DashboardScreen.tsx
 - isSupabaseConfigured
 - ci.yml
 - HelpMeSaveScreen.tsx
 - interpret.ts
-- answers.test.ts
-- react
+- PaymentMethod
+- TransactionForm.tsx
 - getSupabase
 - Filters by type and status, and granularity in Analytics
 - context.ts
 - status.ts
-- local/savingsPlans.ts
+- supabase/pockets.ts
 - useLanguage
-- Step up — Rediseño v4 (oscuro, minimalista)
+- 48-english-everywhere.spec.ts
 - Tarjetas de crédito múltiples, con cupo y disponible
 - ReminderRuleEditor.tsx
 - ExampleInstrumentedTest.java
 - BrandPanel.tsx
 - nlp/parse.ts
-- NavBarSection.tsx
+- main.tsx
 - ConfirmSheet
 - describe.ts
 - AppDelegate
@@ -70,27 +70,27 @@
 - @playwright/test
 - Step up — Landing web (solo escritorio)
 - compilerOptions
-- progress.ts
+- Id
 - Forms.tsx
 - Visual & UX Overhaul (Mobile) — Design Spec
-- 50-help-me-save.spec.ts
-- owner.ts
+- Redesign v4, phase 6: Settings
+- Step up — Transparencia de la barra de navegación
 - Cost audit: C1, C2, C3
 - package.json
 - Contributing (the project's style guide)
 - period.ts
 - shared/balance.ts
 - public.shared_expenses
-- AssistantBubble.tsx
-- Export to Excel (.xlsx)
+- useLanguage
+- [1.12.3] — 2026-10-08
 - 0001_init.sql
-- xlsxRows.ts
+- exportImport.ts
 - public.shared_groups
 - effect.ts
 - 56-shared-accounts.spec.ts
-- fill
+- AnalyticsScreen.tsx
 - Redesign v4, phase 1: foundations
-- AssistantChat.tsx
+- [1.13.2] — 2026-10-08
 - scripts
 - Financial logic — how every number is calculated
 - vite.config.ts
@@ -99,46 +99,45 @@
 - 0009_incremental_sync_and_cleanup.sql
 - compilerOptions
 - 13-account-isolation.spec.ts
-- pushText.ts
+- [1.13.3] — 2026-10-08
 - dependencies
 - Redesign v4, phase 5: Análisis
 - OnboardingScreen.tsx
-- Tab bar transparency
+- [1.20.3] — 2026-10-13
 - Android and iOS app (Capacitor)
 - [0.3.0] — Phases 3 to 12: complete local-first MVP
-- Redesign v4: visual polish against the prototype
-- 44-logout-clear-local.spec.ts
+- [1.22.0] — 2026-10-13
+- @playwright/test
 - Step up: Bolsillos de ahorro (móvil)
-- 12-multi-select.spec.ts
+- [1.2.1] — 2026-10-25
 - pushText.ts
 - split.ts
 - Changelog
-- DashboardScreen.tsx
-- TabBar.tsx
+- PocketsSheet.tsx
+- NavBarSection.tsx
 - Step up — Asistente de ahorro con IA ("Step up AI") · móvil y escritorio
 - [1.0.0-beta.5] — 2026-10-15
 - switchLanguage
 - Compras diferidas a N cuotas
 - [1.11.0] — 2026-10-08
-- Inbox v2: what arrives on its own
+- [1.3.0] — 2026-10-26
 - @capacitor/geolocation
 - [1.17.9] — 2026-10-09
 - Parte B · Ayúdame a ahorrar
 - MainActivity.java
 - [1.3.0] — 2026-10-19
 - Automating with iOS Shortcuts
-- CloudSection.tsx
+- [1.6.1] — 2026-10-01
 - 28-cloud-sync-two-browsers.spec.ts
-- [1.23.3] — 2026-10-14
+- [1.6.2] — 2026-10-03
 - Deployment — from your computer to your iPhone
-- Inbox v2, part 2: web and moving between entries
+- [1.7.0] — 2026-10-20
 - User manual
-- kind.ts
+- [1.9.2] — 2026-10-04
 - Account and sync
 - iphone-preview.mjs
 - [1.27.2] — 2026-10-14
 - NewMovementSheet.tsx
-- plan.test.ts
 - [1.12.1] — 2026-10-08
 - Auditoría de costos — Step up
 - [1.18.0] — 2026-10-09
@@ -146,7 +145,7 @@
 - [1.18.1] — 2026-10-09
 - 0039_shared_leave_and_rules.sql
 - Project context
-- AppLayout.tsx
+- react
 - 0027_fair_reminders_and_shared_history.sql
 - [1.20.2] — 2026-10-12
 - Redesign v4, phase 3: Inicio and Movimientos
@@ -155,7 +154,6 @@
 - [0.4.0] — Phases 15 to 17: E2E, deployment and final documentation
 - [1.0.0-beta.8] — 2026-10-15
 - periodAggregate.ts
-- SignInScreen.tsx
 - 17-dictation.spec.ts
 - [1.13.0] — 2026-10-08
 - [1.3.0] — Scheduling by voice, flexible budgets and recurring items
@@ -166,7 +164,7 @@
 - Step Up — notes for Claude
 - Security policy
 - Redesign v4, phase 2: navigation
-- useVisualViewport.ts
+- RecurringRuleForm.tsx
 - [1.17.0] — 2026-10-09
 - [1.4.1] — 2026-10-01
 - [1.23.2] — 2026-10-13
@@ -174,17 +172,16 @@
 - Step up: Tutorial de bienvenida (móvil)
 - parseISO
 - Package.swift
-- NotificationsScreen.tsx
+- translate
 - [1.4.0] — 2026-10-26
 - [1.4.0] — 2026-10-19
 - Testing
-- [1.5.0] — 2026-10-01
 - CapApp-SPM/README.md
-- DeleteAccountScreen.tsx
+- SignInScreen.tsx
 - [1.2.0] — 2026-10-19
 - [1.26.0] — 2026-10-14
 - [1.23.1] — 2026-10-13
-- LegalScreen.tsx
+- Step up — Rediseño v4 (oscuro, minimalista)
 - [1.10.1] — 2026-10-07
 - 65-savings-pockets.spec.ts
 - [1.28.0] — 2026-10-14
@@ -192,36 +189,26 @@
 - [1.8.0] — 2026-10-04
 - [1.13.1] — 2026-10-08
 - 60-new-movement.spec.ts
-- 55-analytics-desktop.spec.ts
 - TODO
-- [1.15.1] — 2026-10-08
 - [1.16.1] — 2026-10-09
 - ErrorBoundary
 - [1.2.2] — 2026-10-26
 - [1.15.0] — 2026-10-08
-- [1.6.0] — 2026-10-20
 - [1.8.1] — 2026-10-04
-- PlanEnded
+- PlanCard.tsx
 - [1.9.1] — 2026-10-04
 - Redesign v4, phase 9: desktop and tablet
 - Skills del proyecto
-- Cost and security audit
-- Redesign v4, phase 4: the new-transaction sheet
 - public.fx_rates
-- [1.10.2] — 2026-10-07
 - [1.14.0] — 2026-10-08
 - [1.20.0] — 2026-10-12
 - [1.1.2] — 2026-10-20
 - [1.0.0] — 2026-10-19
-- [1.24.0] — 2026-10-14
-- [1.2.2] — 2026-10-19
 - [1.25.0] — 2026-10-14
 - Category
 - [1.6.0] — 2026-10-01
 - Activation guide (for whoever administers the project)
-- [1.2.3] — 2026-10-19
 - [1.3.1] — 2026-10-26
-- [1.6.1] — 2026-10-20
 - Step up
 - [1.0.0-beta.6] — 2026-10-15
 - [1.0.0-beta.1] — 2026-10-15
@@ -233,8 +220,6 @@
 - 18-card-charges-when-paid.spec.ts
 - [1.23.0] — 2026-10-13
 - [1.1.0] — 2026-10-20
-- [1.0.0-beta.3] — 2026-10-15
-- [1.9.0] — 2026-10-04
 - [1.12.0] — 2026-10-08
 - [1.27.0] — 2026-10-14
 - [1.27.1] — 2026-10-14
@@ -243,13 +228,13 @@
 ## God Nodes (most connected - your core abstractions)
 1. `useT()` - 225 edges
 2. `fill()` - 194 edges
-3. `Transaction` - 106 edges
+3. `Transaction` - 107 edges
 4. `react` - 104 edges
 5. `formatMoney()` - 104 edges
 6. `Changelog` - 99 edges
 7. `vitest` - 98 edges
 8. `DashboardScreen()` - 78 edges
-9. `parseISO()` - 73 edges
+9. `parseISO()` - 74 edges
 10. `useLanguage()` - 73 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -261,57 +246,57 @@
   docs/superpowers/specs/2026-09-17-visual-ux-overhaul-mobile-design.md → src/app/useTheme.ts
 - `Added` --references--> `ChipRow()`  [INFERRED]
   CHANGELOG.md → src/components/ui/ChipRow.tsx
-- `5. Nuevo gasto / ingreso (`TransactionForm.tsx`)` --references--> `MoreOptions()`  [INFERRED]
-  docs/rediseno/REDISENO.md → src/components/ui/MoreOptions.tsx
+- `1. Componente `ConfirmSheet`` --references--> `ConfirmSheet()`  [INFERRED]
+  docs/DIALOGOS.md → src/components/ui/ConfirmSheet.tsx
 
 ## Import Cycles
 - 4-file cycle: `src/data/local/localRepository.ts -> src/data/sync/useCloudSync.ts -> src/data/sync/syncService.ts -> src/data/sync/shared.ts -> src/data/local/localRepository.ts`
 
-## Communities (255 total, 84 thin omitted)
+## Communities (239 total, 79 thin omitted)
 
 ### Community 0 - "PhoneScreens.tsx"
 Cohesion: 0.12
 Nodes (30): AddToHome(), AppHome(), cell, cellLabel, cellValue, chip, field, grid4 (+22 more)
 
 ### Community 1 - "InstallShortcuts.tsx"
-Cohesion: 0.14
-Nodes (16): copyWhenReady(), field, fileUrl(), InstallShortcuts(), install(), pill, ROWS, RowState (+8 more)
+Cohesion: 0.11
+Nodes (27): createToken(), hashHex(), hasToken(), ingestUrl(), readSaved(), rememberToken(), savedToken(), userId() (+19 more)
 
-### Community 2 - "nowISO"
-Cohesion: 0.15
-Nodes (23): deleteBudgetForMonths(), existingFor(), listCategoryBudgets(), setBudgetForMonths(), setBudgetKind(), addMove(), deletePocket(), NONE (+15 more)
+### Community 2 - "BudgetsScreen.tsx"
+Cohesion: 0.11
+Nodes (38): [1.5.0] — 2026-10-01, Added, Tests, CategoryIcon(), widestMonthLabel(), deleteBudgetForMonths(), existingFor(), listCategoryBudgets() (+30 more)
 
 ### Community 3 - "schema.ts"
-Cohesion: 0.10
-Nodes (22): BudgetCopy, BudgetSchema, CategorySchema, foreignAmount, hhmm, isoDate, PaymentMethodSchema, RecurringRuleSchema (+14 more)
+Cohesion: 0.07
+Nodes (42): parseBackupFile(), Backup, BackupSchema, BudgetCopy, BudgetSchema, CategorySchema, foreignAmount, hhmm (+34 more)
 
 ### Community 4 - "with"
 Cohesion: 0.06
 Nodes (30): runs-on, steps, timeout-minutes, concurrency, cancel-in-progress, group, jobs, apk (+22 more)
 
 ### Community 5 - "domain/types.ts"
-Cohesion: 0.05
-Nodes (42): Range, calculateDebitVsCredit(), calculateFixedVsVariable(), DebitVsCredit, FixedVsVariable, monthlySeries(), AvailableCredit, calculateAvailableCredit() (+34 more)
+Cohesion: 0.06
+Nodes (44): Added, 11. Pendiente: lo que la app todavía NO tiene, 9b. Moneda y método por movimiento (nuevo), daysLeft(), periodsOfMonth(), BudgetLine, buildChatContext(), ChatContext (+36 more)
 
 ### Community 6 - "SharedScreen.tsx"
-Cohesion: 0.19
-Nodes (26): GroupHeader(), SharedHeaderButton(), Totals(), BottomCta(), DesktopShared(), editable(), EmptyPanel(), homeLine() (+18 more)
+Cohesion: 0.14
+Nodes (33): SharedCacheRow, SharedSnapshot, GroupHeader(), SharedHeaderButton(), Invites(), Totals(), BottomCta(), DesktopShared() (+25 more)
 
 ### Community 7 - "syncService.ts"
+Cohesion: 0.09
+Nodes (40): deleteWithTombstone(), currentUserId(), upsertMany(), budgetKey(), reconcileBudgets(), deterministicId(), OccurrencesPlan, par() (+32 more)
+
+### Community 8 - "useT"
 Cohesion: 0.08
-Nodes (44): Hallazgos, listRemoteBudgets(), paymentMethodToRow(), reminderToRow(), currentUserId(), listTransactionVersions(), listTransactionVersionsSince(), upsertMany() (+36 more)
+Nodes (51): Tareas, Notas de la implementación, arrowStyle, MiniCalendar(), FOCUSABLES, useDialogo(), onKeyDown(), visibleNodes() (+43 more)
 
-### Community 8 - "InboxFields.tsx"
+### Community 9 - "language.tsx"
+Cohesion: 0.14
+Nodes (25): TYPE_KEY, TYPE_ORDER, Arrow(), monthName(), MonthNav(), MONTHS_EN, MONTHS_ES, setMonthNames() (+17 more)
+
+### Community 10 - "formatMoney"
 Cohesion: 0.15
-Nodes (22): Notas de la implementación, Tareas, Versión web (escritorio, ≥1024 px) — prototipo 4a, AllDone(), capitalize(), CURRENCY_SYMBOL, groupDigits(), HINT_STYLE (+14 more)
-
-### Community 9 - "context.ts"
-Cohesion: 0.17
-Nodes (20): BudgetLine, buildChatContext(), ChatContext, PlanBase, plansFor(), INTENSITIES, planAt(), PlanCardData (+12 more)
-
-### Community 10 - "speech.ts"
-Cohesion: 0.18
-Nodes (7): Constructor, Recognizer, SpeechErrorEvent, SpeechEvent, SpeechResult, SpeechResultAlt, SpeechResultList
+Nodes (24): Added, BigAmount(), CurrencyFormat, currencySymbol(), current, formatCompact(), formatFor(), formatMoney() (+16 more)
 
 ### Community 11 - "build-shortcuts.mjs"
 Cohesion: 0.10
@@ -319,71 +304,71 @@ Nodes (18): watchSetup(), ANY_INPUT, attachment(), base, dictated, dictation, di
 
 ### Community 12 - "e2e/fixtures.ts"
 Cohesion: 0.10
-Nodes (4): createExpense(), completeOnboarding(), test, verTodos()
+Nodes (6): createExpense(), conDatos(), enterSelectionMode(), completeOnboarding(), test, verTodos()
 
-### Community 13 - "sync/shared.ts"
-Cohesion: 0.09
-Nodes (29): Arreglos de la auditoría 2026-10-26 (migración 0039), Checklist, Datos (Supabase + Dexie), Entradas, Escritorio (prototipo 6a), i18n (ES / EN), Logo nuevo: 10d "Área de crecimiento", Pantallas (+21 more)
+### Community 13 - "DataScreen.tsx"
+Cohesion: 0.11
+Nodes (23): deleteButtonStyle, errorStyle, fieldStyle, hintStyle, PaymentMethodForm(), handleSubmit(), TYPE_LABEL, visuallyHidden (+15 more)
 
 ### Community 14 - "router.tsx"
-Cohesion: 0.07
-Nodes (82): Changed, 9g. Escritorio y tablet (responsive), dexie-react-hooks, react-router-dom, @tabler/icons-react, MovimientosRoute(), useBreakpoint(), Screen() (+74 more)
+Cohesion: 0.09
+Nodes (56): Changed, react-router-dom, AnalyticsScreen, MovimientosRoute(), useBreakpoint(), Screen(), SettingsPanelContext, SR_ONLY (+48 more)
 
 ### Community 15 - "materializeRecurringRules"
-Cohesion: 0.13
-Nodes (29): Por qué esto NO necesita materialización, covered, ensureMonthMaterialized(), GENERATED_AT, isCovered(), materializeRecurringRules(), MAX_AHEAD_DAYS, occurrenceId() (+21 more)
+Cohesion: 0.09
+Nodes (41): Recurring items: rule vs. instance (`domain/recurring/expansion.ts`), Por qué esto NO necesita materialización, covered, ensureMonthMaterialized(), GENERATED_AT, isCovered(), materializeRecurringRules(), MAX_AHEAD_DAYS (+33 more)
 
 ### Community 16 - "mappers.ts"
-Cohesion: 0.11
-Nodes (38): currentUserId(), missingColumn(), saveRemoteBudgets(), budgetFromRow(), BudgetRow, budgetRowWithoutKind(), budgetToRow(), categoryFromRow() (+30 more)
+Cohesion: 0.10
+Nodes (41): fetchCloudRows(), currentUserId(), listRemoteBudgets(), missingColumn(), saveRemoteBudgets(), budgetFromRow(), BudgetRow, budgetRowWithoutKind() (+33 more)
 
 ### Community 17 - "supabase/shared.ts"
 Cohesion: 0.07
-Nodes (51): addExpense(), arr(), asType(), editExpense(), editRecurring(), expense(), fetchSharedSnapshot(), GROUP_TYPES (+43 more)
+Nodes (50): settingsFromRow(), settingsReminderFromJson(), addExpense(), answerInvite(), arr(), asType(), createGroup(), editExpense() (+42 more)
 
 ### Community 18 - "ChartEditor.tsx"
-Cohesion: 0.05
-Nodes (82): Cambios, Checklist, Implementación, Step up — Análisis en escritorio (reorganización), AnalyticsScreen, calculateSpendByCategory(), CategoryTotal, DesktopSideCard (+74 more)
+Cohesion: 0.06
+Nodes (67): Cambios, Checklist, Implementación, Step up — Análisis en escritorio (reorganización), DesktopSideCard, BottomSheet(), ChartEditor(), inputLabel (+59 more)
 
 ### Community 19 - "review.ts"
 Cohesion: 0.12
-Nodes (25): InboxEntry, BankSms, TransactionSource, TransactionType, InboxContextValue, ago(), arrivalDay(), bankFromText() (+17 more)
+Nodes (26): InboxEntry, BankSms, TransactionSource, TransactionType, InboxContextValue, ago(), arrivalDay(), bankFromText() (+18 more)
 
 ### Community 20 - "0022_shared_accounts.sql"
 Cohesion: 0.16
 Nodes (15): public.shared_add_expense(), public.shared_answer_invite(), public.shared_create_group(), public.shared_invite(), public.shared_is_member(), public.shared_join(), public.shared_leave(), public.shared_members (+7 more)
 
 ### Community 21 - "plan.ts"
-Cohesion: 0.19
-Nodes (20): allocate(), allOf(), CategoryStats, conceptTotals(), effortOf(), EMPTY, FIXED_IDS, FLEXIBLE_IDS (+12 more)
+Cohesion: 0.11
+Nodes (33): allocate(), allOf(), buildPlan(), CategoryStats, conceptTotals(), Ctx, effortOf(), EMPTY (+25 more)
 
 ### Community 22 - "GroupParts.tsx"
-Cohesion: 0.12
-Nodes (48): Tipos y el fondo de la cuenta (1.0.0, migración 0035), showToast(), answerInvite(), deleteExpense(), joinByCode(), setSettleCurrency(), setSimplifyDebts(), stopRecurring() (+40 more)
+Cohesion: 0.14
+Nodes (38): Tipos y el fondo de la cuenta (1.0.0, migración 0035), deleteExpense(), setSettleCurrency(), setSimplifyDebts(), stopRecurring(), memberName(), fundBalances(), sharedMoney() (+30 more)
 
-### Community 23 - "useT"
-Cohesion: 0.06
-Nodes (61): Tareas, 10. Checklist, 9d. Subpantallas de Ajustes (detalle), 9f. Cuenta, login y más, CategoryAvatar(), FROM_EMOJI, ICON_REGISTRY, IconName (+53 more)
+### Community 23 - "categoryColor"
+Cohesion: 0.12
+Nodes (24): 9d. Subpantallas de Ajustes (detalle), 9f. Cuenta, login y más, FROM_EMOJI, ICON_REGISTRY, IconName, resolveIcon(), SELECTABLE_ICONS, categoryColor() (+16 more)
 
 ### Community 24 - "useInboxReview"
-Cohesion: 0.15
-Nodes (12): Checklist, Idioma (ES / EN), Moverse entre movimientos sin decidir, Step up — Bandeja v2 · Parte 2: web + navegación entre movimientos, toTransaction(), merchantOf(), useInboxReview(), record() (+4 more)
+Cohesion: 0.10
+Nodes (23): Changed, Inbox v2, part 2: web and moving between entries, Tests, Checklist, Notas de la implementación, Qué cambia, Step up — Bandeja v2: movimientos que llegan solos, Checklist (+15 more)
 
 ### Community 25 - "replaceCloud.ts"
-Cohesion: 0.11
-Nodes (32): importBackup(), CloudReplacePlan, endMissing(), ExistingRows, planCloudReplace(), SoftRow, stampBackup(), backup() (+24 more)
+Cohesion: 0.17
+Nodes (22): importBackup(), CloudReplacePlan, endMissing(), ExistingRows, planCloudReplace(), SoftRow, stampBackup(), backup() (+14 more)
 
 ### Community 26 - "pushText.gen.js"
 Cohesion: 0.06
 Nodes (52): DATE_MONTH_NAME, admin, notify(), ORIGENES, PushReport, Subscription, todayBogota(), addDays() (+44 more)
 
-### Community 27 - "NewPasswordScreen.tsx"
-Cohesion: 0.18
-Nodes (16): AuthGate(), AuthGateInner(), buttonStyle, inputStyle, linkStyle, MIN_PASSWORD, NewPasswordScreen(), cancel() (+8 more)
+### Community 27 - "DashboardScreen.tsx"
+Cohesion: 0.23
+Nodes (17): 3. Inicio (`src/features/dashboard/DashboardScreen.tsx`), consumeSearchFocus(), onSearchFocusRequest(), SEARCH_INPUT_ID, chargeDate(), ArrivedStrip(), DashboardScreen(), toggleTxPaid() (+9 more)
 
 ### Community 28 - "isSupabaseConfigured"
-Cohesion: 0.10
-Nodes (29): 7. Ajustes (`src/features/settings/SettingsScreen.tsx`), @supabase/supabase-js, daysBetween(), navItems(), Sidebar(), anonKey, isSupabaseConfigured(), SESSION_STORAGE_KEY (+21 more)
+Cohesion: 0.08
+Nodes (35): @supabase/supabase-js, daysBetween(), navItems(), SHARED_ITEM, Sidebar(), Logo(), LogoColors, LogoVariant (+27 more)
 
 ### Community 29 - "ci.yml"
 Cohesion: 0.10
@@ -391,75 +376,75 @@ Nodes (20): runs-on, steps, timeout-minutes, concurrency, cancel-in-progress, gr
 
 ### Community 30 - "HelpMeSaveScreen.tsx"
 Cohesion: 0.10
-Nodes (42): deletePlan(), SavingsPlanUnit, AiIcon(), AssistantHeader(), AssistantState, Ask, AskEntry(), AssistantPanel() (+34 more)
+Nodes (39): SavingsPlanUnit, keyFact(), T, AssistantState, Ask, basedOn(), card, catOf() (+31 more)
 
 ### Community 31 - "interpret.ts"
-Cohesion: 0.16
-Nodes (19): ConceptIndexEntry, InferenceResult, inferFromConcept(), normalize(), fallback, idx, topRecents(), Interpretation (+11 more)
+Cohesion: 0.17
+Nodes (18): ConceptIndexEntry, InferenceResult, inferFromConcept(), normalize(), fallback, idx, topRecents(), Interpretation (+10 more)
 
-### Community 32 - "answers.test.ts"
-Cohesion: 0.19
-Nodes (12): ensureSavingsCategory(), ensureSeedData(), LEGACY_COLORS, migrateCategoryColors(), PlanMemory, DEFAULT_CATEGORIES, DEFAULT_PAYMENT_METHODS, ask() (+4 more)
+### Community 32 - "PaymentMethod"
+Cohesion: 0.17
+Nodes (11): AvailableCredit, calculateAvailableCredit(), UnpaidBalance, unpaidBalances(), usesCredit(), CardCycles, CreditCycleGroup, groupByCard() (+3 more)
 
-### Community 33 - "react"
-Cohesion: 0.08
-Nodes (42): dexie, SHARED_ITEM, widestMonthLabel(), AssistantMessage, AssistantRow, db, DB_NAME, createInstallmentPlan() (+34 more)
+### Community 33 - "TransactionForm.tsx"
+Cohesion: 0.06
+Nodes (44): 10. Checklist, 2. Navegación: 3 pestañas + botón `+`, `src/app/router.tsx`, @tabler/icons-react, PRESETS, ReminderChips(), same(), TxReminder (+36 more)
 
 ### Community 34 - "getSupabase"
-Cohesion: 0.14
-Nodes (26): fetchCloudRows(), getSupabase(), applyRemoteDeletions(), currentUserId(), deleteRemoteTombstones(), DeletionRow, listRemoteTombstoneIds(), listRemoteTombstonesSince() (+18 more)
+Cohesion: 0.19
+Nodes (18): Hallazgos, getSupabase(), applyRemoteDeletions(), currentUserId(), deleteRemoteTombstones(), DeletionRow, listRemoteTombstoneIds(), listRemoteTombstonesSince() (+10 more)
 
 ### Community 35 - "Filters by type and status, and granularity in Analytics"
-Cohesion: 0.14
-Nodes (13): A. The bug this spec inherits, B. Granularity, C. Type and status filters, Filters by type and status, and granularity in Analytics, Out of scope, "Pending" includes scheduled ones, The function already exists, What's wanted (+5 more)
+Cohesion: 0.22
+Nodes (8): A. The bug this spec inherits, B. Granularity, C. Type and status filters, Filters by type and status, and granularity in Analytics, Out of scope, "Pending" includes scheduled ones, The function already exists, What's wanted
 
 ### Community 36 - "context.ts"
-Cohesion: 0.20
-Nodes (17): capacityOf(), balancedCut(), byCategory(), hotLead(), intensityName(), joinList(), monthOf(), monthsText() (+9 more)
+Cohesion: 0.16
+Nodes (26): capacityOf(), planCards(), balancedCut(), byCategory(), hotLead(), intensityName(), joinList(), monthOf() (+18 more)
 
 ### Community 37 - "status.ts"
 Cohesion: 0.25
 Nodes (7): [0.2.0] — Phase 2: financial logic + tests, Added, Fixed, Verified in this environment, BudgetState, BudgetStatus, calculateBudgetStatus()
 
-### Community 38 - "local/savingsPlans.ts"
-Cohesion: 0.27
-Nodes (11): daysBetween(), draftOf(), getActivePlan(), isActivePlan(), PlanDraft, renewPlan(), savePlan(), useActivePlan() (+3 more)
+### Community 38 - "supabase/pockets.ts"
+Cohesion: 0.25
+Nodes (12): dexie@^4.0.10, dexie, fromRow(), Item, listRemote(), missing(), PocketTable, Row (+4 more)
 
 ### Community 39 - "useLanguage"
 Cohesion: 0.18
 Nodes (15): Arrow(), BASE, currentPath(), GROUP, Hero(), Landing(), LanguageSwitch(), LegalPage() (+7 more)
 
-### Community 40 - "Step up — Rediseño v4 (oscuro, minimalista)"
-Cohesion: 0.13
-Nodes (18): 0. Reglas generales, 11. Pendiente: lo que la app todavía NO tiene, 12. Plan de trabajo por fases, 1. Tokens (`src/styles/tokens.css`), 2. Navegación: 3 pestañas + botón `+`, 4. Movimientos (`src/features/transactions/TransactionsScreen.tsx`), 5. Nuevo gasto / ingreso (`TransactionForm.tsx`), 6. Análisis (`src/features/analytics/AnalyticsScreen.tsx`) (+10 more)
+### Community 40 - "48-english-everywhere.spec.ts"
+Cohesion: 0.24
+Nodes (10): enWords, esWords, ROUTES, SPANISH_ONLY, spanishIn(), sweep(), USER_DATA, userWords (+2 more)
 
 ### Community 41 - "Tarjetas de crédito múltiples, con cupo y disponible"
-Cohesion: 0.14
-Nodes (15): Phase 8 — Hybrid credit card, A. Modelo y migración, C. UI: gestión de tarjetas, Contexto de la secuencia, D-bis. El método por defecto tiene dos fuentes de verdad, D. Borrado seguro, E-bis. Saldos sin pagar, en el inicio, E. CreditCardScreen con varias tarjetas (+7 more)
+Cohesion: 0.11
+Nodes (19): Phase 8 — Hybrid credit card, A. Modelo y migración, B. El dominio del cupo, C. UI: gestión de tarjetas, Contexto de la secuencia, D-bis. El método por defecto tiene dos fuentes de verdad, D. Borrado seguro, E-bis. Saldos sin pagar, en el inicio (+11 more)
 
 ### Community 42 - "ReminderRuleEditor.tsx"
 Cohesion: 0.08
-Nodes (49): Added, Changed, Redesign v4, phase 7: reminders v2 (backend), Tests, Reminders (`domain/reminders/schedule.ts`), setMonthNames(), calculateReminderTime(), colombiaToUTC() (+41 more)
+Nodes (45): Added, Changed, Redesign v4, phase 7: reminders v2 (backend), Tests, Reminders (`domain/reminders/schedule.ts`), reconcileReminders(), calculateReminderTime(), colombiaToUTC() (+37 more)
 
 ### Community 44 - "BrandPanel.tsx"
-Cohesion: 0.13
-Nodes (20): 9h. Login con demo animada (escritorio), Logo(), LogoColors, LogoVariant, VARIANTS, BrandPanel(), DemoCard(), figure() (+12 more)
+Cohesion: 0.14
+Nodes (19): Added, Changed, Redesign v4, phase 8: sign-in, Tests, 9h. Login con demo animada (escritorio), BrandPanel(), DemoCard(), figure() (+11 more)
 
 ### Community 45 - "nlp/parse.ts"
 Cohesion: 0.09
-Nodes (30): guessCategory(), WORDS, digitsToNumber(), findAmount(), FoundAmount, HUNDREDS, normalizeText(), SCALES (+22 more)
+Nodes (31): p(), guessCategory(), WORDS, digitsToNumber(), findAmount(), FoundAmount, HUNDREDS, normalizeText() (+23 more)
 
-### Community 46 - "NavBarSection.tsx"
-Cohesion: 0.07
-Nodes (38): Checklist, Notas de la implementación, Qué cambia, Step up — Transparencia de la barra de navegación, Tareas, Textos (ES / EN), router, Breakpoint (+30 more)
+### Community 46 - "main.tsx"
+Cohesion: 0.12
+Nodes (16): router, Breakpoint, breakpointFor(), DESKTOP_MIN, QUERIES, snapshot(), subscribe(), TABLET_MIN (+8 more)
 
 ### Community 47 - "ConfirmSheet"
 Cohesion: 0.20
-Nodes (10): [1.8.0] — 2026-10-20, Added, Changed, 1. Componente `ConfirmSheet`, 2. Dónde va cada confirmación, 3. Implementación sugerida, 4. Prompt para Claude Code, Step up: Mensajes de confirmación (móvil) (+2 more)
+Nodes (9): [1.8.0] — 2026-10-20, Added, Changed, 1. Componente `ConfirmSheet`, 2. Dónde va cada confirmación, 3. Implementación sugerida, 4. Prompt para Claude Code, Step up: Mensajes de confirmación (móvil) (+1 more)
 
 ### Community 48 - "describe.ts"
-Cohesion: 0.17
-Nodes (13): Checklist, Notas de la implementación, Qué cambia, Step up — Bandeja v2: movimientos que llegan solos, closeEntry(), reopenEntry(), describeDate(), describeParsed() (+5 more)
+Cohesion: 0.31
+Nodes (7): describeDate(), describeParsed(), Description, SPANISH_MONTHS, CATS, METS, ctx()
 
 ### Community 49 - "AppDelegate"
 Cohesion: 0.09
@@ -470,8 +455,8 @@ Cohesion: 0.12
 Nodes (15): 0. Reglas transversales, 1. Barra inferior y botón +, 2.1 Por revisar (movimientos de automatizaciones), 2. Inicio, 3. Nuevo movimiento (una sola ventana), 4. Cuentas compartidas, 5.1 Editar un gráfico (E1), 5.2 Crear desde cero (E3) (+7 more)
 
 ### Community 51 - "@playwright/test"
-Cohesion: 0.10
-Nodes (14): enWords, SPANISH_ONLY, spanishIn(), USER_DATA, userWords, words(), three(), EMAIL (+6 more)
+Cohesion: 0.19
+Nodes (13): enWords, SPANISH_ONLY, spanishIn(), USER_DATA, userWords, words(), three(), Entry (+5 more)
 
 ### Community 52 - "Step up — Landing web (solo escritorio)"
 Cohesion: 0.18
@@ -481,21 +466,25 @@ Nodes (10): 1. Estructura (1280 px máx., padding 40 px), 2. Columna de texto, 3
 Cohesion: 0.10
 Nodes (19): compilerOptions, baseUrl, isolatedModules, jsx, lib, module, moduleResolution, noEmit (+11 more)
 
-### Community 54 - "progress.ts"
-Cohesion: 0.27
-Nodes (9): calMonths(), goalEndDate(), maxISO(), minISO(), planProgress(), round1000(), round3(), plan (+1 more)
+### Community 54 - "Id"
+Cohesion: 0.22
+Nodes (5): SharedInvite, SharedRecurring, SharedSplit, CategoryTotal, Id
 
 ### Community 55 - "Forms.tsx"
 Cohesion: 0.12
-Nodes (36): createGroup(), leaveGroup(), settle(), INTERNATIONAL_PAY_TYPES, payScope, SETTLE_METHODS, fieldBg(), FormShell() (+28 more)
+Nodes (41): showToast(), INTERNATIONAL_PAY_TYPES, payScope, SETTLE_METHODS, toggleReminder(), fieldBg(), FormShell(), InviteForm() (+33 more)
 
 ### Community 56 - "Visual & UX Overhaul (Mobile) — Design Spec"
 Cohesion: 0.07
 Nodes (28): Después de completar este plan, Fase 1 — Design Tokens v2 Implementation Plan, Global Constraints, Self-Review, Task 1: Reemplazar tokens.css con sistema iOS 18, Ajustes, Alcance del spec, Análisis (rediseño grande — pedido explícito del usuario) (+20 more)
 
-### Community 58 - "owner.ts"
-Cohesion: 0.48
-Nodes (5): clearLocalData(), ensureOwner(), localOwner(), RowMeta, shouldWipe()
+### Community 57 - "Redesign v4, phase 6: Settings"
+Cohesion: 0.33
+Nodes (6): Added, Changed, Integration (with phases 7 and 8), Redesign v4, phase 6: Settings, Removed, Tests
+
+### Community 58 - "Step up — Transparencia de la barra de navegación"
+Cohesion: 0.33
+Nodes (5): Checklist, Qué cambia, Step up — Transparencia de la barra de navegación, Tareas, Textos (ES / EN)
 
 ### Community 59 - "Cost audit: C1, C2, C3"
 Cohesion: 0.40
@@ -510,56 +499,48 @@ Cohesion: 0.25
 Nodes (7): Adding a new domain function, Before a commit, Branches, Commit messages, Contributing (the project's style guide), Folder structure, The non-negotiable rule: `domain/` doesn't know React exists
 
 ### Community 62 - "period.ts"
-Cohesion: 0.09
-Nodes (36): Pay day on a business day (`domain/holidays.ts`), PayDayShift, daysLeft(), displayMonth(), displayMonthOf(), nameOffset(), periodMonthOfDisplay(), periodMonthSpan() (+28 more)
+Cohesion: 0.11
+Nodes (30): Pay day on a business day (`domain/holidays.ts`), daysBetween(), draftOf(), getActivePlan(), isActivePlan(), PlanDraft, ymd(), displayMonth() (+22 more)
 
 ### Community 63 - "shared/balance.ts"
-Cohesion: 0.14
-Nodes (40): byDateThenCreated(), canLeave(), coveredDebts(), coveredIn(), groupCurrencies(), groupNet(), groupNets(), inCurrency() (+32 more)
+Cohesion: 0.13
+Nodes (41): byDateThenCreated(), canLeave(), coveredDebts(), coveredIn(), groupCurrencies(), groupNet(), groupNets(), inCurrency() (+33 more)
 
 ### Community 64 - "public.shared_expenses"
 Cohesion: 0.13
 Nodes (28): public.settings, public.shared_expenses, public.shared_pair(), public.shared_splits, shared_expenses_group_idx, public.shared_add_expense(), public.shared_materialize(), public.shared_recurring (+20 more)
 
-### Community 65 - "AssistantBubble.tsx"
-Cohesion: 0.27
-Nodes (11): AssistantBubble(), BubbleChat(), clamp(), DEFAULT_POS, Pos, readPos(), snap(), UsePlan (+3 more)
-
-### Community 66 - "Export to Excel (.xlsx)"
-Cohesion: 0.18
-Nodes (10): A. The library, C. The seven sheets, D. Where it's triggered, E. Tests, Export to Excel (.xlsx), Formatting rules, Lazy loading, mandatory, Out of scope (+2 more)
+### Community 65 - "useLanguage"
+Cohesion: 0.14
+Nodes (29): savePlan(), AssistantBubble(), BubbleChat(), clamp(), DEFAULT_POS, Pos, readPos(), snap() (+21 more)
 
 ### Community 67 - "0001_init.sql"
 Cohesion: 0.12
 Nodes (23): categories_user_idx, payment_methods_user_idx, public.budgets, public.categories, public.payment_methods, public.recurring_rules, public.reminders, public.transactions (+15 more)
 
-### Community 68 - "xlsxRows.ts"
+### Community 68 - "exportImport.ts"
 Cohesion: 0.10
-Nodes (33): B. `download()` has to accept binary, write-excel-file@^4.1.1, write-excel-file, BackupPreview, csvEscape(), download(), exportBackupJSON(), exportBackupXLSX() (+25 more)
+Nodes (20): A. The library, B. `download()` has to accept binary, C. The seven sheets, D. Where it's triggered, E. Tests, Export to Excel (.xlsx), Formatting rules, Lazy loading, mandatory (+12 more)
 
 ### Community 69 - "public.shared_groups"
 Cohesion: 0.14
 Nodes (21): public.shared_groups, public.shared_settle(), public.shared_settlements, shared_settlements_group_idx, public.shared_put_expense(), public.shared_leave(), public.shared_settle(), public.shared_add_expense() (+13 more)
 
 ### Community 70 - "effect.ts"
-Cohesion: 0.12
-Nodes (30): Cómo afecta las finanzas de cada miembro (lo más importante, desde 1.5.0), accountStatuses(), clean(), COMPARED, Draft, drafts(), EffectContext, isSharedMonth() (+22 more)
+Cohesion: 0.06
+Nodes (54): Arreglos de la auditoría 2026-10-26 (migración 0039), Checklist, Cómo afecta las finanzas de cada miembro (lo más importante, desde 1.5.0), Datos (Supabase + Dexie), Entradas, Escritorio (prototipo 6a), i18n (ES / EN), Logo nuevo: 10d "Área de crecimiento" (+46 more)
 
 ### Community 71 - "56-shared-accounts.spec.ts"
 Cohesion: 0.19
 Nodes (7): Expense, fakeBackend(), FakeShared, Group, Member, Recurring, Settlement
 
-### Community 72 - "fill"
-Cohesion: 0.07
-Nodes (76): Added, BigAmount(), confirmAction(), monthName(), budgetKind(), BudgetSummary, CurrencyFormat, currencySymbol() (+68 more)
+### Community 72 - "AnalyticsScreen.tsx"
+Cohesion: 0.13
+Nodes (31): EmptyState(), isMonthly(), calculateSpendByCategory(), countsInAnalytics(), AnalyticsDesktopLayout(), BalanceCard(), Bar(), BigSplit() (+23 more)
 
 ### Community 73 - "Redesign v4, phase 1: foundations"
 Cohesion: 0.50
 Nodes (4): Added, Changed, Fixed, Redesign v4, phase 1: foundations
-
-### Community 74 - "AssistantChat.tsx"
-Cohesion: 0.57
-Nodes (6): planCards(), AssistantChat(), Bubble(), CHIPS, MessageView(), Typing()
 
 ### Community 75 - "scripts"
 Cohesion: 0.13
@@ -567,19 +548,19 @@ Nodes (15): scripts, build, build:android, build:ios, build:push-text, dev, lint
 
 ### Community 76 - "Financial logic — how every number is calculated"
 Cohesion: 0.18
-Nodes (11): Available / Committed / Real free (`domain/totals/available.ts`), Budgets (`domain/budget/status.ts`), Credit card cycles (`domain/credit-card/cycle.ts`), Financial logic — how every number is calculated, Pay periods (`domain/quincena/quincena.ts`), Recurring items: rule vs. instance (`domain/recurring/expansion.ts`), Remainders and leftover (`domain/quincena/balance.ts`), Saldo a favor (`domain/period/carry.ts`) (+3 more)
+Nodes (10): Available / Committed / Real free (`domain/totals/available.ts`), Budgets (`domain/budget/status.ts`), Credit card cycles (`domain/credit-card/cycle.ts`), Financial logic — how every number is calculated, Pay periods (`domain/quincena/quincena.ts`), Remainders and leftover (`domain/quincena/balance.ts`), Saldo a favor (`domain/period/carry.ts`), Savings (`domain/savings/total.ts`) (+2 more)
 
 ### Community 77 - "vite.config.ts"
 Cohesion: 0.11
-Nodes (8): vite-plugin-pwa@^1.3.0, @vitejs/plugin-react@^4.3.4, vite-plugin-pwa, @vitejs/plugin-react, root, raiz, salidas, { version }
+Nodes (8): vite-plugin-pwa@^1.3.0, vite@^6.0.5, vite, vite-plugin-pwa, root, raiz, salidas, { version }
 
 ### Community 78 - "[1.4.0] — 2026-09-30"
-Cohesion: 0.29
-Nodes (7): [1.4.0] — 2026-09-30, Bank SMS amounts and the sign-up email link, Fixed, Fixed, Redesign v4, phase 10: language, Tests, Tests
+Cohesion: 0.09
+Nodes (23): [1.4.0] — 2026-09-30, Bank SMS amounts and the sign-up email link, Changed, Changed, Changed, Changed, Changed, Cost and security audit (+15 more)
 
 ### Community 79 - "fxRates.ts"
 Cohesion: 0.10
-Nodes (27): Auditoría de seguridad — Step up, Hallazgos, Plan de acción y diffs, Qué apliqué en esta auditoría, Resumen, S1 — Actualizar react-router (requiere confirmación: es un salto de versión mayor), S2 — Token del Atajo por cabecera (requiere confirmación: cambia cómo se arma el Atajo), S3 — Evitar el embebido en iframes (+19 more)
+Nodes (26): Auditoría de seguridad — Step up, Hallazgos, Plan de acción y diffs, Qué apliqué en esta auditoría, Resumen, S1 — Actualizar react-router (requiere confirmación: es un salto de versión mayor), S2 — Token del Atajo por cabecera (requiere confirmación: cambia cómo se arma el Atajo), S3 — Evitar el embebido en iframes (+18 more)
 
 ### Community 80 - "0009_incremental_sync_and_cleanup.sql"
 Cohesion: 0.23
@@ -593,25 +574,17 @@ Nodes (11): compilerOptions, lib, module, moduleResolution, noEmit, noUncheckedI
 Cohesion: 0.24
 Nodes (4): ModuloBorrado, ModuloDb, ModuloDueno, Tabla
 
-### Community 83 - "pushText.ts"
-Cohesion: 0.35
-Nodes (8): canRemember(), GENERIC, merchantKey(), fill(), ignoredMerchant(), PushLanguage, pushText(), base
-
 ### Community 84 - "dependencies"
-Cohesion: 0.10
-Nodes (21): dependencies, @capacitor/android@^8.5.3, @capacitor/app@^8.1.2, @capacitor/core@^8.5.3, @capacitor/ios@^8.5.3, @capacitor/local-notifications@^8.3.1, dexie@^4.0.10, dexie-react-hooks@^1.1.7 (+13 more)
+Cohesion: 0.09
+Nodes (22): dependencies, @capacitor/android@^8.5.3, @capacitor/app@^8.1.2, @capacitor/core@^8.5.3, @capacitor/ios@^8.5.3, @capacitor/local-notifications@^8.3.1, dexie-react-hooks@^1.1.7, react@^18.3.1 (+14 more)
 
 ### Community 85 - "Redesign v4, phase 5: Análisis"
 Cohesion: 0.50
 Nodes (4): Changed, Redesign v4, phase 5: Análisis, Removed, Tests
 
 ### Community 86 - "OnboardingScreen.tsx"
-Cohesion: 0.15
-Nodes (21): requestSync(), CURRENCIES, CurrencyOption, currencySample(), safeDisplayNames(), setMoneyLocale(), buttonStyle, DayInput() (+13 more)
-
-### Community 87 - "Tab bar transparency"
-Cohesion: 0.67
-Nodes (3): Changed, Tab bar transparency, Tests
+Cohesion: 0.11
+Nodes (27): ensureSavingsCategory(), ensureSeedData(), LEGACY_COLORS, migrateCategoryColors(), requestSync(), CURRENCIES, CurrencyOption, currencySample() (+19 more)
 
 ### Community 88 - "Android and iOS app (Capacitor)"
 Cohesion: 0.33
@@ -621,49 +594,45 @@ Nodes (5): Android and iOS app (Capacitor), How it works, Test APK (today), What
 Cohesion: 0.18
 Nodes (11): [0.3.0] — Phases 3 to 12: complete local-first MVP, Phase 10 — Budgets, Phase 11 — Analytics, Phase 12 — PWA + iPhone + data, Phase 3 — Transactions, Phase 4 — Dashboard, Phase 5 — Categories, Phase 6 — Income (+3 more)
 
-### Community 90 - "Redesign v4: visual polish against the prototype"
-Cohesion: 0.67
-Nodes (3): Changed, Redesign v4: visual polish against the prototype, Tests
+### Community 92 - "@playwright/test"
+Cohesion: 0.07
+Nodes (3): Calls, password(), @playwright/test
 
 ### Community 93 - "Step up: Bolsillos de ahorro (móvil)"
 Cohesion: 0.22
 Nodes (8): 1. Concepto, 2. Inicio, 3. Hoja "Mis ahorros" (inferior), 4. Botón + · Ahorro, 5. Datos, 6. Prompt para Claude Code, 7. Cómo quedó en la app (1.1.0), Step up: Bolsillos de ahorro (móvil)
 
 ### Community 95 - "pushText.ts"
-Cohesion: 0.22
-Nodes (14): cardPayment(), cleanMerchant(), counterpart(), cutAtMovementVerb(), firstIndex(), FOREIGN, IN, moneyAfterDollar() (+6 more)
+Cohesion: 0.15
+Nodes (21): cardPayment(), cleanMerchant(), counterpart(), cutAtMovementVerb(), firstIndex(), FOREIGN, IN, moneyAfterDollar() (+13 more)
 
 ### Community 96 - "split.ts"
 Cohesion: 0.24
 Nodes (16): bump(), checkSplit(), computeShares(), initExact(), initPct(), pctTotal(), SplitCheck, splitEqual() (+8 more)
 
 ### Community 97 - "Changelog"
-Cohesion: 0.04
-Nodes (45): [1.12.3] — 2026-10-08, [1.13.2] — 2026-10-08, [1.13.3] — 2026-10-08, [1.16.0] — 2026-10-08, [1.17.1] — 2026-10-09, [1.17.2] — 2026-10-09, [1.17.3] — 2026-10-09, [1.17.4] — 2026-10-09 (+37 more)
+Cohesion: 0.05
+Nodes (43): [1.0.0-beta.3] — 2026-10-15, [1.10.2] — 2026-10-07, [1.15.1] — 2026-10-08, [1.16.0] — 2026-10-08, [1.17.1] — 2026-10-09, [1.17.2] — 2026-10-09, [1.17.3] — 2026-10-09, [1.17.4] — 2026-10-09 (+35 more)
 
-### Community 98 - "DashboardScreen.tsx"
-Cohesion: 0.06
-Nodes (71): 3. Inicio (`src/features/dashboard/DashboardScreen.tsx`), consumeSearchFocus(), onSearchFocusRequest(), EmptyState(), Arrow(), MonthNav(), MONTHS_EN, MONTHS_ES (+63 more)
+### Community 98 - "PocketsSheet.tsx"
+Cohesion: 0.09
+Nodes (41): addMove(), deletePocket(), NONE, savePocket(), useMoves(), usePockets(), Row, savingsChange() (+33 more)
 
-### Community 99 - "TabBar.tsx"
-Cohesion: 0.38
-Nodes (9): Added, `src/components/ui/TabBar.tsx`, ActionRow(), AddButton(), QuickActions(), QuickActionSheet(), TabBar(), TABS (+1 more)
+### Community 99 - "NavBarSection.tsx"
+Cohesion: 0.22
+Nodes (21): Notas de la implementación, TABS, navBarNote(), NavBarSection(), PRESETS, useNavBarLabel(), applyNavBar(), applyPreset() (+13 more)
 
 ### Community 100 - "Step up — Asistente de ahorro con IA ("Step up AI") · móvil y escritorio"
 Cohesion: 0.18
 Nodes (10): 1. Comportamiento común, 2. Consejos por categoría en "Dónde recortar", 3. Móvil, 4. Escritorio (≥ 1100 px), 5. Cómo responde (sin modelo de IA, en el dispositivo), 6. Tests, 7. Checklist, Seguimiento de un plan (v1.20) (+2 more)
 
 ### Community 102 - "switchLanguage"
-Cohesion: 0.09
-Nodes (15): SCREENS, SPANISH_ONLY, SETTINGS_SPANISH, SPANISH_ONLY, enWords, esWords, ROUTES, SPANISH_ONLY (+7 more)
+Cohesion: 0.10
+Nodes (8): SCREENS, SPANISH_ONLY, SETTINGS_SPANISH, SPANISH_ONLY, openAnalytics(), seed(), switchLanguage(), seedThreeMonths()
 
 ### Community 103 - "Compras diferidas a N cuotas"
 Cohesion: 0.10
 Nodes (19): A. Modelo, B. El dominio del reparto, C. Creación, Casos borde, Ciclos, Compras diferidas a N cuotas, Contexto de la secuencia, D. Cupo (+11 more)
-
-### Community 107 - "Inbox v2: what arrives on its own"
-Cohesion: 0.50
-Nodes (4): Changed, Database, Inbox v2: what arrives on its own, Tests
 
 ### Community 108 - "@capacitor/geolocation"
 Cohesion: 0.50
@@ -681,10 +650,6 @@ Nodes (3): [1.3.0] — 2026-10-19, Added, Removed
 Cohesion: 0.15
 Nodes (13): Automating with iOS Shortcuts, Before that: get your key, Building the shared Shortcuts (maintainer), First things first: why a link isn't enough, If you also want the app to open, One-tap install, Shortcut 1 — Dictate an expense, Shortcut 2 — From the bank's SMS, without opening anything (+5 more)
 
-### Community 114 - "CloudSection.tsx"
-Cohesion: 0.44
-Nodes (7): 9e. Perfil, preferencias y datos (subpantallas), lastSynced(), markSynced(), syncBidirectional(), ago(), CloudSection(), syncNow()
-
 ### Community 115 - "28-cloud-sync-two-browsers.spec.ts"
 Cohesion: 0.17
 Nodes (13): addMovement(), Backend, cspViolations, leaveAndReturn(), makeBackend(), filterRows(), handle(), now() (+5 more)
@@ -693,17 +658,9 @@ Nodes (13): addMovement(), Backend, cspViolations, leaveAndReturn(), makeBackend
 Cohesion: 0.14
 Nodes (14): 0. What you need before starting, 1. Run the project on your computer, 2. Push the code to GitHub, 3. Enable GitHub Pages, 4.1 Create the project, 4.2 Apply the schema, 4.3 Enable email login, 4.4 Connect the app to your project (+6 more)
 
-### Community 119 - "Inbox v2, part 2: web and moving between entries"
-Cohesion: 0.67
-Nodes (3): Changed, Inbox v2, part 2: web and moving between entries, Tests
-
 ### Community 120 - "User manual"
 Cohesion: 0.17
 Nodes (12): Adding a transaction, Analytics, Budgets, Calendar, Credit card, Home (Dashboard), Installing on your iPhone, Recurring items (+4 more)
-
-### Community 121 - "kind.ts"
-Cohesion: 0.33
-Nodes (7): defaultBudgetKind(), isSavingsCategory(), KindTotals, summarizeBudgets(), BudgetKind, BudgetColumn, handleSaveBudget()
 
 ### Community 122 - "Account and sync"
 Cohesion: 0.20
@@ -714,12 +671,8 @@ Cohesion: 0.25
 Nodes (6): arrancarServidor(), errores, PAGES, PORT, responde(), SHOTS_ONLY
 
 ### Community 125 - "NewMovementSheet.tsx"
-Cohesion: 0.05
-Nodes (87): react, CategoryIcon(), ChipRow(), CurrencyChips(), CurrencyLine(), CurrencyWrap(), Field(), FieldGroup() (+79 more)
-
-### Community 126 - "plan.test.ts"
-Cohesion: 0.39
-Nodes (6): baseTxs(), CATEGORIES, input(), monthly(), rootTxs(), tx()
+Cohesion: 0.06
+Nodes (61): Added, `src/components/ui/TabBar.tsx`, CategoryAvatar(), ChipRow(), CurrencyChips(), CurrencyLine(), CurrencyWrap(), MethodPicker() (+53 more)
 
 ### Community 128 - "Auditoría de costos — Step up"
 Cohesion: 0.25
@@ -737,9 +690,9 @@ Nodes (5): public.shared_currency_count(), public.shared_delete_expense(), publi
 Cohesion: 0.29
 Nodes (6): Architecture (reminder), Decisions made, Non-negotiable business rules, Project context, Status, What it is
 
-### Community 134 - "AppLayout.tsx"
-Cohesion: 0.11
-Nodes (24): AppShell(), onKey(), isSearchShortcut(), requestSearchFocus(), SEARCH_INPUT_ID, useMoneyFormat(), ConfirmHost(), InstallBanner() (+16 more)
+### Community 134 - "react"
+Cohesion: 0.10
+Nodes (37): dexie-react-hooks, react, AppShell(), onKey(), isSearchShortcut(), requestSearchFocus(), useMoneyFormat(), ConfirmHost() (+29 more)
 
 ### Community 135 - "0027_fair_reminders_and_shared_history.sql"
 Cohesion: 0.40
@@ -762,12 +715,8 @@ Cohesion: 0.67
 Nodes (3): [1.0.0-beta.8] — 2026-10-15, Added, Changed
 
 ### Community 142 - "periodAggregate.ts"
-Cohesion: 0.17
-Nodes (21): D. Tests, MonthPoint, containsToday(), fillGaps(), filterByRange(), MONTH_ABBR, PeriodPoint, Range (+13 more)
-
-### Community 143 - "SignInScreen.tsx"
-Cohesion: 0.18
-Nodes (16): ACCOUNT_DELETED_KEY, forgetAccountDeleted(), forgetSignedOutEmail(), readAccountDeleted(), readSignedOutEmail(), SIGNED_OUT_EMAIL_KEY, appUrl(), bareInput (+8 more)
+Cohesion: 0.09
+Nodes (34): D. Tests, calculateDebitVsCredit(), calculateFixedVsVariable(), DebitVsCredit, FixedVsVariable, monthlySeries(), MonthPoint, food (+26 more)
 
 ### Community 145 - "[1.13.0] — 2026-10-08"
 Cohesion: 0.67
@@ -782,8 +731,8 @@ Cohesion: 0.67
 Nodes (3): [1.19.0] — 2026-10-12, Arreglado, Añadido
 
 ### Community 150 - "chat.test.ts"
-Cohesion: 0.24
-Nodes (15): input(), tx(), classify(), has(), Intent, planIntent(), categoriesIn(), CATEGORY_WORDS (+7 more)
+Cohesion: 0.20
+Nodes (17): input(), tx(), classify(), has(), Intent, planIntent(), PlanMemory, categoriesIn() (+9 more)
 
 ### Community 151 - "Step Up — notes for Claude"
 Cohesion: 0.22
@@ -797,9 +746,9 @@ Nodes (3): Reporting a vulnerability, Scope, Security policy
 Cohesion: 0.40
 Nodes (5): Added, Changed, Redesign v4, phase 2: navigation, Removed, Tests
 
-### Community 154 - "useVisualViewport.ts"
-Cohesion: 0.53
-Nodes (4): boxFor(), boxOf(), useVisualViewport(), ViewportBox
+### Community 154 - "RecurringRuleForm.tsx"
+Cohesion: 0.07
+Nodes (40): boxFor(), boxOf(), useVisualViewport(), ViewportBox, choose(), confirmAction(), ConfirmOptions, ConfirmRow (+32 more)
 
 ### Community 155 - "[1.17.0] — 2026-10-09"
 Cohesion: 0.50
@@ -822,12 +771,12 @@ Cohesion: 0.22
 Nodes (8): 1. Cuándo aparece, 2. Formato, 3. Pasos, 4. Pantalla final, 5. Fuera del recorrido, 6. Prompt para Claude Code, 7. Notas de la implementación (1.7.0), Step up: Tutorial de bienvenida (móvil)
 
 ### Community 160 - "parseISO"
-Cohesion: 0.14
-Nodes (41): relativeDate(), seedDemoTransactions(), defaultRange(), horizonOf(), calculateCreditCardCycle(), expandInstallments(), split(), addDays() (+33 more)
+Cohesion: 0.11
+Nodes (47): relativeDate(), seedDemoTransactions(), defaultRange(), renewPlan(), horizonOf(), calculateCreditCardCycle(), expandInstallments(), split() (+39 more)
 
-### Community 162 - "NotificationsScreen.tsx"
-Cohesion: 0.06
-Nodes (51): Props, State, LazyFallback(), choose(), ConfirmOptions, ConfirmRow, ConfirmTone, listeners (+43 more)
+### Community 162 - "translate"
+Cohesion: 0.09
+Nodes (35): LazyFallback(), ConfirmSheet(), InstallBanner(), syncErrorText(), SyncIndicator(), removePushSubscription(), savePushSubscription(), SIGNED_OUT_EMAIL_KEY (+27 more)
 
 ### Community 163 - "[1.4.0] — 2026-10-26"
 Cohesion: 0.67
@@ -841,13 +790,9 @@ Nodes (3): [1.4.0] — 2026-10-19, Added, Changed
 Cohesion: 0.33
 Nodes (5): CI, E2E tests (Playwright), Testing, Unit tests (Vitest), What's NOT covered (on purpose)
 
-### Community 166 - "[1.5.0] — 2026-10-01"
-Cohesion: 0.67
-Nodes (3): [1.5.0] — 2026-10-01, Added, Tests
-
-### Community 169 - "DeleteAccountScreen.tsx"
-Cohesion: 0.08
-Nodes (29): Added, Added, Changed, Changed, Integration (with phases 7 and 8), Redesign v4, phase 6: Settings, Redesign v4, phase 8: sign-in, Removed (+21 more)
+### Community 169 - "SignInScreen.tsx"
+Cohesion: 0.06
+Nodes (51): EMAIL, BAR, LABEL, PasswordStrength, TEXT, AuthGate(), AuthGateInner(), buttonStyle (+43 more)
 
 ### Community 171 - "[1.2.0] — 2026-10-19"
 Cohesion: 0.40
@@ -857,9 +802,9 @@ Nodes (5): [1.2.0] — 2026-10-19, Added, Added, Changed, Fixed
 Cohesion: 0.67
 Nodes (3): [1.26.0] — 2026-10-14, Added, Changed
 
-### Community 175 - "LegalScreen.tsx"
-Cohesion: 0.20
-Nodes (16): Block, documentsFor(), EN, ES, LegalDocument, LegalSlug, SLUGS, UPDATED (+8 more)
+### Community 175 - "Step up — Rediseño v4 (oscuro, minimalista)"
+Cohesion: 0.09
+Nodes (33): 0. Reglas generales, 12. Plan de trabajo por fases, 1. Tokens (`src/styles/tokens.css`), 4. Movimientos (`src/features/transactions/TransactionsScreen.tsx`), 5. Nuevo gasto / ingreso (`TransactionForm.tsx`), 6. Análisis (`src/features/analytics/AnalyticsScreen.tsx`), 7. Ajustes (`src/features/settings/SettingsScreen.tsx`), 8. Qué se esconde (+25 more)
 
 ### Community 181 - "[1.28.0] — 2026-10-14"
 Cohesion: 0.67
@@ -877,25 +822,21 @@ Nodes (3): [1.8.0] — 2026-10-04, Added, Fixed
 Cohesion: 0.40
 Nodes (4): Optional improvements for later (none block anything current), Technical notes for whoever picks this project up, The 17 phases of the original roadmap are complete, TODO
 
+### Community 196 - "ErrorBoundary"
+Cohesion: 0.32
+Nodes (4): ErrorBoundary, isStaleChunk(), Props, State
+
 ### Community 200 - "[1.15.0] — 2026-10-08"
 Cohesion: 0.67
 Nodes (3): [1.15.0] — 2026-10-08, Changed, Fixed
 
-### Community 203 - "PlanEnded"
-Cohesion: 0.50
-Nodes (4): DesktopEntry(), PlanEnded(), PlanEntry(), SparkleTile()
+### Community 203 - "PlanCard.tsx"
+Cohesion: 0.19
+Nodes (18): deletePlan(), endPlan(), takeBack(), useAssistantEnabled(), DeleteConfirm(), remove(), Sparkle(), ActivePlan() (+10 more)
 
 ### Community 206 - "Redesign v4, phase 9: desktop and tablet"
 Cohesion: 0.50
 Nodes (4): Also in this release, Not done (on purpose), Redesign v4, phase 9: desktop and tablet, Tests
-
-### Community 214 - "Cost and security audit"
-Cohesion: 0.67
-Nodes (3): Changed, Cost and security audit, Removed
-
-### Community 215 - "Redesign v4, phase 4: the new-transaction sheet"
-Cohesion: 0.67
-Nodes (3): Changed, Redesign v4, phase 4: the new-transaction sheet, Tests
 
 ### Community 222 - "[1.20.0] — 2026-10-12"
 Cohesion: 0.50
@@ -907,7 +848,7 @@ Nodes (5): [1.0.0] — 2026-10-19, Added, Changed, Docs, Fixed
 
 ### Community 228 - "Category"
 Cohesion: 0.08
-Nodes (17): Added, Architecture, Code-splitting, Data model, Layers, Notifications: why the trigger lives on the server, Security: why Auth isn't optional if you use Supabase, Why local-first (+9 more)
+Nodes (20): Architecture, Code-splitting, Data model, Layers, Notifications: why the trigger lives on the server, Security: why Auth isn't optional if you use Supabase, Why local-first, AssistantMessage (+12 more)
 
 ### Community 229 - "[1.6.0] — 2026-10-01"
 Cohesion: 0.67
@@ -934,8 +875,8 @@ Cohesion: 0.67
 Nodes (3): [1.0.0-beta.7] — 2026-10-15, Added, Changed
 
 ### Community 239 - "vitest"
-Cohesion: 0.10
-Nodes (24): vitest, calculateMonthBalance(), calculatePeriodBalance(), MonthBalance, PeriodBalance, CarryPlan, carryToCreate(), CarryWrite (+16 more)
+Cohesion: 0.09
+Nodes (35): vitest, PayDayShift, calculateMonthBalance(), calculatePeriodBalance(), MonthBalance, PeriodBalance, carryToCreate(), CarryWrite (+27 more)
 
 ### Community 241 - "[1.0.0-beta.2] — 2026-10-15"
 Cohesion: 0.67
@@ -956,22 +897,22 @@ Nodes (3): [1.1.0] — 2026-10-20, Added, Changed
 ## Knowledge Gaps
 - **1 isolated node(s):** `PackageDescription`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1170 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **84 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **79 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Changelog` connect `Changelog` to `[1.18.0] — 2026-10-09`, `[1.12.2] — 2026-10-08`, `[1.18.1] — 2026-10-09`, `[1.1.0] — 2026-10-20`, `[1.20.2] — 2026-10-12`, `[1.0.0-beta.3] — 2026-10-15`, `[1.10.0] — 2026-10-07`, `[1.21.0] — 2026-10-13`, `[0.4.0] — Phases 15 to 17: E2E, deployment and final documentation`, `[1.0.0-beta.8] — 2026-10-15`, `[1.13.0] — 2026-10-08`, `[1.3.0] — Scheduling by voice, flexible budgets and recurring items`, `README.md`, `[1.19.0] — 2026-10-12`, `[1.20.1] — 2026-10-12`, `[1.9.0] — 2026-10-04`, `[1.12.0] — 2026-10-08`, `[1.17.0] — 2026-10-09`, `[1.4.1] — 2026-10-01`, `[1.23.2] — 2026-10-13`, `[1.7.0] — 2026-10-03`, `[1.27.0] — 2026-10-14`, `[1.27.1] — 2026-10-14`, `[1.4.0] — 2026-10-19`, `status.ts`, `[1.4.0] — 2026-10-26`, `[1.5.0] — 2026-10-01`, `[1.7.1] — 2026-10-03`, `[1.2.0] — 2026-10-19`, `[1.26.0] — 2026-10-14`, `[1.23.1] — 2026-10-13`, `ConfirmSheet`, `[1.10.1] — 2026-10-07`, `[1.28.0] — 2026-10-14`, `[1.2.0] — 2026-10-25`, `[1.8.0] — 2026-10-04`, `[1.13.1] — 2026-10-08`, `[1.15.1] — 2026-10-08`, `[1.16.1] — 2026-10-09`, `[1.2.2] — 2026-10-26`, `[1.15.0] — 2026-10-08`, `[1.6.0] — 2026-10-20`, `[1.8.1] — 2026-10-04`, `[1.9.1] — 2026-10-04`, `[1.4.0] — 2026-09-30`, `[0.3.0] — Phases 3 to 12: complete local-first MVP`, `[1.10.2] — 2026-10-07`, `[1.14.0] — 2026-10-08`, `[1.20.0] — 2026-10-12`, `[1.1.2] — 2026-10-20`, `[1.0.0] — 2026-10-19`, `[1.24.0] — 2026-10-14`, `[1.2.2] — 2026-10-19`, `[1.25.0] — 2026-10-14`, `[1.0.0-beta.5] — 2026-10-15`, `[1.6.0] — 2026-10-01`, `[1.2.3] — 2026-10-19`, `[1.3.1] — 2026-10-26`, `[1.11.0] — 2026-10-08`, `[1.6.1] — 2026-10-20`, `[1.0.0-beta.6] — 2026-10-15`, `[1.0.0-beta.1] — 2026-10-15`, `[1.17.9] — 2026-10-09`, `[1.0.0-beta.7] — 2026-10-15`, `[1.6.2] — 2026-10-20`, `[1.3.0] — 2026-10-19`, `[1.0.0-beta.2] — 2026-10-15`, `[1.0.0-beta.4] — 2026-10-15`, `[1.23.3] — 2026-10-14`, `[1.23.0] — 2026-10-13`, `[1.27.2] — 2026-10-14`, `[1.12.1] — 2026-10-08`?**
-  _High betweenness centrality (0.079) - this node is a cross-community bridge._
+- **Why does `vitest` connect `vitest` to `BudgetsScreen.tsx`, `schema.ts`, `domain/types.ts`, `syncService.ts`, `formatMoney`, `periodAggregate.ts`, `materializeRecurringRules`, `mappers.ts`, `supabase/shared.ts`, `ChartEditor.tsx`, `review.ts`, `plan.ts`, `chat.test.ts`, `categoryColor`, `replaceCloud.ts`, `RecurringRuleForm.tsx`, `pushText.gen.js`, `isSupabaseConfigured`, `interpret.ts`, `PaymentMethod`, `parseISO`, `translate`, `status.ts`, `SignInScreen.tsx`, `ReminderRuleEditor.tsx`, `nlp/parse.ts`, `main.tsx`, `describe.ts`, `package.json`, `period.ts`, `shared/balance.ts`, `effect.ts`, `fxRates.ts`, `pushText.ts`, `split.ts`, `PocketsSheet.tsx`, `NavBarSection.tsx`?**
+  _High betweenness centrality (0.072) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `Transaction` (e.g. with `Added` and `Data model`) actually correct?**
   _`Transaction` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PackageDescription` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `PhoneScreens.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.12043010752688173 - nodes in this community are weakly interconnected._
-- **Why does `vitest` connect `vitest` to `nowISO`, `schema.ts`, `domain/types.ts`, `AppLayout.tsx`, `syncService.ts`, `sync/shared.ts`, `periodAggregate.ts`, `materializeRecurringRules`, `mappers.ts`, `supabase/shared.ts`, `ChartEditor.tsx`, `review.ts`, `chat.test.ts`, `useT`, `replaceCloud.ts`, `useVisualViewport.ts`, `NewPasswordScreen.tsx`, `isSupabaseConfigured`, `pushText.gen.js`, `interpret.ts`, `parseISO`, `answers.test.ts`, `NotificationsScreen.tsx`, `status.ts`, `DeleteAccountScreen.tsx`, `ReminderRuleEditor.tsx`, `nlp/parse.ts`, `NavBarSection.tsx`, `describe.ts`, `progress.ts`, `owner.ts`, `package.json`, `period.ts`, `shared/balance.ts`, `xlsxRows.ts`, `effect.ts`, `fill`, `fxRates.ts`, `pushText.ts`, `pushText.ts`, `split.ts`, `DashboardScreen.tsx`, `Category`, `kind.ts`, `NewMovementSheet.tsx`, `plan.test.ts`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
-- **Should `InstallShortcuts.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.1368421052631579 - nodes in this community are weakly interconnected._
-- **Why does `@playwright/test` connect `@playwright/test` to `switchLanguage`, `56-shared-accounts.spec.ts`, `DeleteAccountScreen.tsx`, `e2e/fixtures.ts`, `package.json`, `17-dictation.spec.ts`, `13-account-isolation.spec.ts`, `28-cloud-sync-two-browsers.spec.ts`, `65-savings-pockets.spec.ts`, `66-cloud-sync-no-setup-flash.spec.ts`, `18-card-charges-when-paid.spec.ts`, `50-help-me-save.spec.ts`, `20-installments.spec.ts`, `iphone-preview.mjs`, `44-logout-clear-local.spec.ts`, `55-analytics-desktop.spec.ts`?**
+- **Why does `Changelog` connect `Changelog` to `[1.18.0] — 2026-10-09`, `[1.12.2] — 2026-10-08`, `[1.18.1] — 2026-10-09`, `BudgetsScreen.tsx`, `[1.1.0] — 2026-10-20`, `[1.20.2] — 2026-10-12`, `[1.10.0] — 2026-10-07`, `[1.21.0] — 2026-10-13`, `[0.4.0] — Phases 15 to 17: E2E, deployment and final documentation`, `[1.0.0-beta.8] — 2026-10-15`, `[1.13.0] — 2026-10-08`, `[1.3.0] — Scheduling by voice, flexible budgets and recurring items`, `README.md`, `[1.19.0] — 2026-10-12`, `[1.20.1] — 2026-10-12`, `[1.12.0] — 2026-10-08`, `[1.17.0] — 2026-10-09`, `[1.4.1] — 2026-10-01`, `[1.23.2] — 2026-10-13`, `[1.7.0] — 2026-10-03`, `[1.27.0] — 2026-10-14`, `[1.27.1] — 2026-10-14`, `[1.4.0] — 2026-10-19`, `status.ts`, `[1.4.0] — 2026-10-26`, `[1.7.1] — 2026-10-03`, `[1.2.0] — 2026-10-19`, `[1.26.0] — 2026-10-14`, `[1.23.1] — 2026-10-13`, `ConfirmSheet`, `[1.10.1] — 2026-10-07`, `[1.28.0] — 2026-10-14`, `[1.2.0] — 2026-10-25`, `[1.8.0] — 2026-10-04`, `[1.13.1] — 2026-10-08`, `[1.16.1] — 2026-10-09`, `[1.12.3] — 2026-10-08`, `[1.2.2] — 2026-10-26`, `[1.15.0] — 2026-10-08`, `[1.13.2] — 2026-10-08`, `[1.8.1] — 2026-10-04`, `[1.9.1] — 2026-10-04`, `[1.4.0] — 2026-09-30`, `[1.13.3] — 2026-10-08`, `[1.20.3] — 2026-10-13`, `[0.3.0] — Phases 3 to 12: complete local-first MVP`, `[1.22.0] — 2026-10-13`, `[1.14.0] — 2026-10-08`, `[1.20.0] — 2026-10-12`, `[1.1.2] — 2026-10-20`, `[1.0.0] — 2026-10-19`, `[1.2.1] — 2026-10-25`, `[1.25.0] — 2026-10-14`, `[1.0.0-beta.5] — 2026-10-15`, `[1.6.0] — 2026-10-01`, `[1.3.1] — 2026-10-26`, `[1.11.0] — 2026-10-08`, `[1.0.0-beta.6] — 2026-10-15`, `[1.0.0-beta.1] — 2026-10-15`, `[1.17.9] — 2026-10-09`, `[1.0.0-beta.7] — 2026-10-15`, `[1.3.0] — 2026-10-26`, `[1.3.0] — 2026-10-19`, `[1.0.0-beta.2] — 2026-10-15`, `[1.0.0-beta.4] — 2026-10-15`, `[1.6.1] — 2026-10-01`, `[1.6.2] — 2026-10-03`, `[1.6.2] — 2026-10-20`, `[1.7.0] — 2026-10-20`, `[1.9.2] — 2026-10-04`, `[1.23.0] — 2026-10-13`, `[1.27.2] — 2026-10-14`, `[1.12.1] — 2026-10-08`?**
   _High betweenness centrality (0.071) - this node is a cross-community bridge._
+- **Should `InstallShortcuts.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.1051693404634581 - nodes in this community are weakly interconnected._
+- **Why does `@playwright/test` connect `@playwright/test` to `switchLanguage`, `56-shared-accounts.spec.ts`, `48-english-everywhere.spec.ts`, `e2e/fixtures.ts`, `17-dictation.spec.ts`, `13-account-isolation.spec.ts`, `@playwright/test`, `28-cloud-sync-two-browsers.spec.ts`, `65-savings-pockets.spec.ts`, `66-cloud-sync-no-setup-flash.spec.ts`, `18-card-charges-when-paid.spec.ts`, `iphone-preview.mjs`, `package.json`?**
+  _High betweenness centrality (0.067) - this node is a cross-community bridge._

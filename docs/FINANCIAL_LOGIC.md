@@ -147,13 +147,19 @@ is ever invented. A deleted or cancelled carry is left alone.
 
 ## Pay day on a business day (`domain/holidays.ts`)
 
-`Settings.payDayShift` ('same' | 'before' | 'after') moves a pay day that
-falls on a weekend or a Colombian public holiday to the business day before
-or after it, for biweekly and monthly pay alike: the period starts the day
-the money really arrives. Holidays are computed (fixed dates, Ley Emiliani
-Mondays, Easter-based ones). The rule travels inside the pay-days list as a
-trailing marker (−1 before, −2 after) added by `payDaysOf(settings)`, so
-every calculation that takes `payDays` gets it; `normalizePayDays` drops it.
+`Settings.payDayShift` ('same' | 'before' | 'after') says when the pay
+arrives if the pay day falls on a weekend or a Colombian public holiday:
+that day, the business day before or the one after, for biweekly and
+monthly pay alike. The periods themselves never move (Root, 2026-10-26):
+spending on the 23rd and 24th stays in the period of the 10th even when the
+pay of the 25th already arrived. Only a scheduled income (a recurring rule's
+copy, like the salary) dated between the business day before and its pay
+day counts in the period it pays (`earlyPayPeriod`, used by `resolve.ts`);
+a hand-set `quincenaKey` still wins. With 'after' nothing needs moving: the
+pay lands inside its own period. Holidays are computed (fixed dates, Ley
+Emiliani Mondays, Easter-based ones). The rule travels inside the pay-days
+list as a trailing marker (−1 before, −2 after) added by
+`payDaysOf(settings)`; `normalizePayDays` drops it.
 Period starts are strictly increasing: two pay days landing on the same date
 (29 and 30 in February) push the later one a day.
 

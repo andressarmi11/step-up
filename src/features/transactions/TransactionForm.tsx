@@ -15,6 +15,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDialogo } from '@/components/ui/useDialogo';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
+import { payDaysOf } from '@/domain/period/period';
+import { keepScheduledPeriod } from '@/domain/period/resolve';
+import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { expandInstallments } from '@/domain/credit-card/installments';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
 import type { Category, PaymentMethod, Transaction, TransactionType } from '@/domain/types';
@@ -153,6 +156,7 @@ export function TransactionForm({
   const debounceRef = useRef<number | null>(null);
 
   const conceptIndex = useLiveQuery(() => db.conceptIndex.toArray(), []) ?? EMPTY;
+  const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
   const recents = useMemo(() => topRecents(conceptIndex, 5), [conceptIndex]);
 
   // What was typed is in `value.currency`; what gets stored is always the
@@ -287,7 +291,7 @@ export function TransactionForm({
     const now = nowISO();
     const cycle = isCredit ? calculateCreditCardCycle(value.date, selectedMethod?.cutoffDay, selectedMethod?.paymentDay) : null;
 
-    const tx: Transaction = {
+    const edited: Transaction = {
       id: existing?.id ?? crypto.randomUUID(),
       type: value.type,
       concept: value.concept.trim(),
@@ -321,6 +325,7 @@ export function TransactionForm({
       // how much and when; here only the category, method, paid and reminder.
       ...(existing?.sharedKind ? sharedLocked(existing) : {}),
     };
+    const tx = keepScheduledPeriod(existing, edited, payDaysOf(settings));
     haptic('medium');
     // Editing a single installment does NOT re-split the plan: that's
     // what you do when you pay one. An installment plan is only built on create.

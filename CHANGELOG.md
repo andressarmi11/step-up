@@ -13,7 +13,7 @@ when released, moves to its version with the date.
 From the audit of every flow (docs/consejo/audits/2026-10-26/).
 
 ### Added
-- Pay day on a business day: "Si tu día de pago cae en fin de semana o festivo, ¿cuándo te pagan?" (That day / Business day before / Business day after), in Ajustes › Cómo te pagan and in the initial setup. Colombia's public holidays are worked out on the device (fixed, Ley Emiliani, Easter-based). The period, biweekly or monthly, starts the day the money really arrives: paid on the 25th, Sunday 25 October 2026 starts on Friday the 23rd. Without an answer nothing moves. Migration 0041.
+- Pay day on a business day: "Si tu día de pago cae en fin de semana o festivo, ¿cuándo te pagan?" (That day / Business day before / Business day after), in Ajustes › Cómo te pagan and in the initial setup. Colombia's public holidays are worked out on the device (fixed, Ley Emiliani, Easter-based). The periods, biweekly or monthly, don't move: spending on the 23rd and 24th stays in the period of the 10th. Only the salary (a repeat's income) that arrives early counts in the period it pays: paid on the 25th, Sunday 25 October 2026, the pay that comes on Friday the 23rd belongs to the period of the 25th. Without an answer nothing changes. Migration 0041.
 
 ### Fixed
 - Signing in no longer flashes the initial setup ("¿Cómo quieres que te llamemos?") on accounts that already did it, on the web and in the app; new accounts still get it.
