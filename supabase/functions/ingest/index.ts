@@ -79,9 +79,12 @@ interface PushReport {
 }
 
 /**
- * One notification per entry, saying what was understood. Same `tag` per
- * user, so a burst of four shows as one that says "4 por revisar" instead
- * of four banners. Tapping it opens the review on THIS entry.
+ * One notification per entry, saying what was understood ("4 por revisar"
+ * when more are waiting). Its own `tag` per entry: with one tag per user,
+ * iOS swapped a new one in silently over an older one still in
+ * Notification Center, with no banner or sound (2026-10-26). Urgency high
+ * so Apple doesn't hold it back in Low Power Mode; TTL 24 h so a phone
+ * offline for a while still gets it. Tapping it opens the review on THIS entry.
  *
  * Never throws: the entry is already in the inbox. But it says what went
  * wrong — it used to swallow every error, and a push that never arrived
@@ -119,11 +122,11 @@ async function notify(userId: string, entryId: string, texto: string, pending: n
     try {
       const language = sub.language === 'en' ? 'en' : 'es';
       const { title, body } = pushText(texto, { today, language, currency, pending });
-      const payload = JSON.stringify({ title, body, tag: `inbox-${userId}`, url: `/?revisar=${entryId}` });
+      const payload = JSON.stringify({ title, body, tag: `inbox-${entryId}`, url: `/?revisar=${entryId}` });
       await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
         payload,
-        { TTL: 3600, timeout: 10_000 },
+        { TTL: 24 * 60 * 60, urgency: 'high', timeout: 10_000 },
       );
       sent++;
     } catch (e) {

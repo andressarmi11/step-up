@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.3.1] — 2026-10-26
+
+### Fixed
+- iPhone notifications that reached the phone but never showed a banner: each inbox entry now has its own notification tag (one tag per user made iOS replace an older notification in silence), pushes go with high urgency, and inbox pushes live 24 h instead of 1 h.
+
 ## [1.3.0] — 2026-10-26
 
 ### Added

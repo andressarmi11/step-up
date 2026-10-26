@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
         await webpush.sendNotification(
           { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
           payload,
-          { timeout: LIMITS.pushTimeoutMs, TTL: 60 * 60 },
+          { timeout: LIMITS.pushTimeoutMs, TTL: 60 * 60, urgency: 'high' },
         );
         delivered += 1;
       } catch (err) {
@@ -198,7 +198,7 @@ Deno.serve(async (req) => {
           await webpush.sendNotification(
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
             payload,
-            { timeout: LIMITS.pushTimeoutMs, TTL: 24 * 60 * 60 },
+            { timeout: LIMITS.pushTimeoutMs, TTL: 24 * 60 * 60, urgency: 'high' },
           );
           anySucceeded = true;
         } catch (err) {

@@ -17,8 +17,7 @@ self.addEventListener('push', (event) => {
     // Where tapping it goes: the inbox sends '/?revisar=<id>' (BANDEJA.md).
     data: { url: data.url || '' },
   };
-  // One tag per user for what arrives on its own: a burst replaces the
-  // previous banner instead of stacking four ("4 por revisar").
+  // The server sends one tag per entry or reminder, so each one alerts.
   // iOS swaps a same-tag notification in silently (renotify does nothing
   // there), so the old one is closed first and the new one alerts.
   if (data.tag) {
