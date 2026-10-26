@@ -7,7 +7,6 @@
   "80": "0009_incremental_sync_and_cleanup.sql",
   "81": "compilerOptions",
   "82": "13-account-isolation.spec.ts",
-  "83": "48-english-everywhere.spec.ts",
   "91": "21-sync-duplicate-occurrences.spec.ts",
   "106": "push-sw.js",
   "113": "Automating with iOS Shortcuts",
