@@ -1,12 +1,14 @@
 import { IconCheck } from '@tabler/icons-react';
+import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Screen } from '@/components/ui/Screen';
 import { localRepository } from '@/data/local/localRepository';
-import { CURRENCIES as OPTIONS, currencySample, safeDisplayNames } from '@/domain/money/currencies';
-import { CURRENCIES as ORDER, DEFAULT_QUICK_CURRENCIES, flagOf } from '@/lib/currencies';
-
-// The prototype's order: the three everyone uses first (COP, USD, EUR).
-const CURRENCIES = ORDER.map((o) => OPTIONS.find((c) => c.code === o.code)).filter((c) => c !== undefined);
+import { currencyByCode, safeDisplayNames } from '@/domain/money/currencies';
+import { symbolOf } from '@/domain/money/format';
+import { CURRENCIES, DEFAULT_QUICK_CURRENCIES, flagOf, formatRate, registerExtraCurrencies } from '@/lib/currencies';
+import { countryOf, fallbackRate, normalizeSearch, searchCountries, type Country } from '@/lib/currencyCatalog';
+import { loadRates, type RateTable } from '@/lib/fxRates';
+import { showToast } from '@/components/ui/Toast';
 import { useLanguage } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
@@ -14,21 +16,64 @@ import { SettingsGroup, noteStyle, rowStyle, useSettingsBack } from './ui';
 
 const MAX_QUICK = 3;
 
+/** "800" / "0,25" / "0,00013": small rates keep enough digits to say something. */
+function rateText(v: number): string {
+  if (v >= 0.01) return formatRate(v);
+  return v.toPrecision(2).replace('.', ',');
+}
+
 /**
  * Moneda (redesign §9e). "Principal": the currency every amount is stored
  * and added up in (a picker, not two text fields: typing 'cop' and 'es_CO'
  * by hand broke the formatting of the whole app without saying why).
  * "Monedas rápidas": up to 3 chips the new-transaction sheet shows before
  * "Más" (settings.quickCurrencies).
+ *
+ * "+ Agregar moneda" (MONEDAS-Y-METODOS.md §1): a country search over
+ * lib/currencyCatalog.ts; what's added goes to settings.extraCurrencies.
+ * Every row says "1 XXX = $ 800" in the main currency, from today's rates
+ * (fxRates.ts, cached) or, without them, the catalog's rough fallback.
  */
 export function CurrencyScreen() {
   const { language, t } = useLanguage();
   const back = useSettingsBack();
   const settings = useLiveQuery(() => localRepository.getSettings(), []);
+  const main = settings?.currency ?? 'COP';
+  const [table, setTable] = useState<RateTable | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    let alive = true;
+    void loadRates(main).then((t) => { if (alive) setTable(t); });
+    return () => { alive = false; };
+  }, [main]);
   if (!settings) return null;
+  registerExtraCurrencies(settings.extraCurrencies);
 
   const quick = settings.quickCurrencies?.length ? settings.quickCurrencies : DEFAULT_QUICK_CURRENCIES;
   const names = language === 'en' ? safeDisplayNames() : null;
+  const nameOf = (code: string) => names?.of(code) ?? currencyByCode(code)?.label ?? countryOf(code)?.currencyName ?? code;
+  /** "1 BRL = $ 800", in the main currency. */
+  function equals(code: string): string {
+    const v = code === main ? 1 : table?.perUnit[code] ?? fallbackRate(code, main);
+    const value = v ? `${symbolOf(main)} ${rateText(v)}` : '—';
+    return fill(t('set.currencyEquals'), { code, value });
+  }
+  const results = searchCountries(query);
+  const hint = normalizeSearch(query).length < 2
+    ? fill(t('set.currencySearchHint'), { main })
+    : results.length === 0 ? t('set.currencyNoMatch') : fill(t('set.currencyValuesIn'), { main });
+
+  async function addCurrency(c: Country) {
+    if (CURRENCIES.some((x) => x.code === c.code)) {
+      showToast(fill(t('set.currencyAlready'), { code: c.code }));
+      return;
+    }
+    await localRepository.saveSettings({ ...settings!, extraCurrencies: [...(settings!.extraCurrencies ?? []), c.code] });
+    setQuery('');
+    setAdding(false);
+    showToast(fill(t('set.currencyAddedToast'), { name: nameOf(c.code) }));
+  }
 
   function toggleQuick(code: string) {
     const on = quick.includes(code);
@@ -40,7 +85,7 @@ export function CurrencyScreen() {
   }
 
   // Every amount is shown in it: asked first (DIALOGOS.md 2h).
-  async function pickMain(c: (typeof CURRENCIES)[number]) {
+  async function pickMain(c: { code: string }) {
     if (c.code === settings!.currency) return;
     if (!(await confirmAction({
       tone: 'q10',
@@ -49,7 +94,8 @@ export function CurrencyScreen() {
       rows: [{ label: t('cf.currencyNow'), value: settings!.currency }, { label: t('cf.currencyNew'), value: c.code }],
       confirmLabel: fill(t('cf.currencyChange'), { code: c.code }),
     }))) return;
-    await localRepository.saveSettings({ ...settings!, currency: c.code, locale: c.locale });
+    // An added currency has no locale of its own: dates and dictation keep the current one.
+    await localRepository.saveSettings({ ...settings!, currency: c.code, locale: currencyByCode(c.code)?.locale ?? settings!.locale });
   }
 
   return (
@@ -68,10 +114,10 @@ export function CurrencyScreen() {
               <span aria-hidden style={{ fontSize: 22, lineHeight: 1, flex: 'none' }}>{flagOf(c.code)}</span>
               <span style={{ flex: 1, padding: '8px 0' }}>
                 <span style={{ display: 'block', fontSize: 16 }}>
-                  {names?.of(c.code) ?? c.label}
+                  {nameOf(c.code)}
                 </span>
-                <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
-                  {c.code} · {currencySample(c)}
+                <span className="figures" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
+                  {c.code} · {equals(c.code)}
                 </span>
               </span>
               <IconCheck aria-hidden size={20} stroke={2.6} style={{ color: 'var(--q10)', opacity: active ? 1 : 0, flex: 'none' }} />
@@ -79,6 +125,48 @@ export function CurrencyScreen() {
           );
         })}
       </SettingsGroup>
+
+      <button type="button" aria-expanded={adding} onClick={() => { setAdding(!adding); setQuery(''); }} style={addButtonStyle}>
+        {adding ? t('set.addCurrencyCancel') : t('set.addCurrency')}
+      </button>
+      {adding && (
+        <div style={searchBoxStyle}>
+          <input
+            autoFocus
+            type="search"
+            aria-label={t('set.currencySearch')}
+            placeholder={t('set.currencySearch')}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            style={searchInputStyle}
+          />
+          {results.map((c) => {
+            const have = CURRENCIES.some((x) => x.code === c.code);
+            const country = language === 'en' ? c.en : c.es;
+            const other = language === 'en' ? c.es : c.en;
+            return (
+              <button key={`${c.code}-${c.en}`} type="button" onClick={() => void addCurrency(c)} style={resultStyle}>
+                <span aria-hidden style={{ fontSize: 22, lineHeight: 1, flex: 'none' }}>{c.flag}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: 'block', fontSize: 14, fontWeight: 600 }}>
+                    {country}{normalizeSearch(country) === normalizeSearch(other) ? '' : ` · ${other}`}
+                  </span>
+                  <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
+                    {nameOf(c.code)} · {c.code} · {c.symbol}
+                  </span>
+                </span>
+                <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2, flex: 'none' }}>
+                  <span className="figures" style={{ fontSize: 13, fontWeight: 600 }}>{equals(c.code)}</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: have ? 'var(--positive)' : 'var(--q10)' }}>
+                    {have ? t('set.currencyAdded') : t('set.currencyAdd')}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+          <span role="status" style={{ fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.45 }}>{hint}</span>
+        </div>
+      )}
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', margin: '22px 6px 8px' }}>
         <h2 style={{ margin: 0, fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-faint)' }}>{t('set.quickCurrencies')}</h2>
@@ -115,3 +203,20 @@ export function CurrencyScreen() {
     </Screen>
   );
 }
+
+const addButtonStyle: React.CSSProperties = {
+  marginTop: 10, width: '100%', height: 46, borderRadius: 14, border: '1px dashed var(--line-strong)',
+  background: 'transparent', color: 'var(--q10)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
+};
+const searchBoxStyle: React.CSSProperties = {
+  marginTop: 10, background: 'var(--paper)', border: '1px solid var(--line)', borderRadius: 16, padding: 12,
+  display: 'flex', flexDirection: 'column', gap: 8,
+};
+const searchInputStyle: React.CSSProperties = {
+  boxSizing: 'border-box', height: 44, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)',
+  color: 'var(--text)', fontSize: 16, padding: '0 12px', outline: 'none', minWidth: 0, width: '100%',
+};
+const resultStyle: React.CSSProperties = {
+  display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 12, border: 'none',
+  background: 'var(--surface)', cursor: 'pointer', textAlign: 'left', color: 'var(--text)',
+};

@@ -64,6 +64,8 @@ export interface SettingsRow {
   savings_opening_since?: string | null;
   /** Migration 0031: Por revisar's discarded merchants. */
   ignored_merchants?: string[] | null;
+  /** Migration 0043: currencies added from the catalog. */
+  extra_currencies?: string[] | null;
   /** Migration 0041: a pay day on a weekend or holiday moves ('same' | 'before' | 'after'). */
   pay_day_shift?: string | null;
   updated_at: string;
@@ -92,6 +94,7 @@ export function settingsFromRow(row: SettingsRow): Settings {
     ...(row.savings_opening != null ? { savingsOpening: Number(row.savings_opening) } : {}),
     ...(row.savings_opening_since ? { savingsOpeningSince: row.savings_opening_since.slice(0, 10) } : {}),
     ...(row.ignored_merchants?.length ? { ignoredMerchants: [...row.ignored_merchants] } : {}),
+    ...(row.extra_currencies?.length ? { extraCurrencies: [...row.extra_currencies] } : {}),
     ...(row.pay_day_shift === 'before' || row.pay_day_shift === 'after' || row.pay_day_shift === 'same'
       ? { payDayShift: row.pay_day_shift } : {}),
     updatedAt: row.updated_at,
@@ -121,6 +124,8 @@ export function settingsToRow(userId: string, s: Settings): SettingsRow {
     ...(s.savingsOpening !== undefined ? { savings_opening: s.savingsOpening } : {}),
     ...(s.savingsOpeningSince !== undefined ? { savings_opening_since: s.savingsOpeningSince } : {}),
     ...(s.ignoredMerchants !== undefined ? { ignored_merchants: [...s.ignoredMerchants] } : {}),
+    // Only once set, for the same reason as payInfo (migration 0043).
+    ...(s.extraCurrencies !== undefined ? { extra_currencies: [...s.extraCurrencies] } : {}),
     // Only once chosen, for the same reason as payInfo (migration 0041).
     ...(s.payDayShift !== undefined ? { pay_day_shift: s.payDayShift } : {}),
     // Explicit: if it's not sent, Postgres's now() default overwrites the
@@ -157,6 +162,8 @@ export function categoryToRow(userId: string, c: Category): CategoryRow {
 export interface PaymentMethodRow {
   id: string; user_id: string; type: string; name: string; is_default: boolean;
   cutoff_day: number | null; payment_day: number | null; credit_limit: number | null;
+  /** Migration 0043: 'visa' | 'mc' | 'amex' | null. */
+  network?: string | null;
   updated_at: string;
 }
 export function paymentMethodFromRow(row: PaymentMethodRow): PaymentMethod {
@@ -164,6 +171,7 @@ export function paymentMethodFromRow(row: PaymentMethodRow): PaymentMethod {
     id: row.id, type: row.type as PaymentMethod['type'], name: row.name, isDefault: row.is_default,
     cutoffDay: row.cutoff_day ?? undefined, paymentDay: row.payment_day ?? undefined,
     creditLimit: row.credit_limit ?? undefined,
+    ...(row.network === 'visa' || row.network === 'mc' || row.network === 'amex' ? { network: row.network } : {}),
     updatedAt: row.updated_at,
   };
 }
@@ -172,6 +180,8 @@ export function paymentMethodToRow(userId: string, m: PaymentMethod): PaymentMet
     id: m.id, user_id: userId, type: m.type, name: m.name, is_default: m.isDefault,
     cutoff_day: m.cutoffDay ?? null, payment_day: m.paymentDay ?? null,
     credit_limit: m.creditLimit ?? null,
+    // Only once set, like payInfo: a server without migration 0043 rejects the column.
+    ...(m.network !== undefined ? { network: m.type === 'debit' || m.type === 'credit' ? m.network : null } : {}),
     updated_at: m.updatedAt || new Date().toISOString(),
   };
 }
@@ -196,7 +206,7 @@ export interface TransactionRow {
   savings_out?: boolean | null;
   /** Migration 0037. Only sent once a row has a pocket (or had one). */
   pocket_id?: string | null;
-  /** Migration 0043. Only sent once a row has a trip or a pocket paid it (or had). */
+  /** Migration 0044. Only sent once a row has a trip or a pocket paid it (or had). */
   trip_id?: string | null;
   funded_amount?: number | null;
   created_at: string; updated_at: string;

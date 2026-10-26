@@ -1,4 +1,6 @@
-import { formatMoney } from '@/domain/money/format';
+import { formatMoney, registerCurrencyFormat } from '@/domain/money/format';
+import { addCurrencyKeywords } from '@/domain/nlp/parse';
+import { countryOf, normalizeSearch } from './currencyCatalog';
 
 /**
  * The currencies a single transaction can be entered in (redesign §9b). The
@@ -18,7 +20,28 @@ export const CURRENCIES: CurrencyInfo[] = [
   { code: 'ARS', flag: '🇦🇷' },
   { code: 'CLP', flag: '🇨🇱' },
   { code: 'PEN', flag: '🇵🇪' },
+  { code: 'BRL', flag: '🇧🇷' },
 ];
+
+/**
+ * The currencies the person added from the catalog (Settings.extraCurrencies),
+ * appended to the list above so the sheets, the recurring form and dictation
+ * offer them like the base ones. Module state, like setMoneyLocale: called
+ * on every Settings load (useMoneyFormat); adding twice does nothing.
+ */
+export function registerExtraCurrencies(codes: string[] | undefined): void {
+  for (const code of codes ?? []) {
+    if (CURRENCIES.some((c) => c.code === code)) continue;
+    const country = countryOf(code);
+    if (!country) continue;
+    CURRENCIES.push({ code, flag: country.flag });
+    registerCurrencyFormat(code, country.symbol);
+    const name = normalizeSearch(country.currencyName);
+    const first = name.split(' ')[0]!;
+    const plural = /[aeiou]$/.test(first) ? `${first}s` : `${first}es`;
+    addCurrencyKeywords(code, [name, plural, code.toLowerCase()]);
+  }
+}
 
 export const DEFAULT_QUICK_CURRENCIES = ['COP', 'USD', 'EUR'];
 

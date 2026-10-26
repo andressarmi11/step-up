@@ -1,4 +1,4 @@
-# Viajes (1.8.0)
+# Viajes (1.9.0)
 
 Trips tag expenses and, optionally, pay them from a savings pocket. Root's
 rules (2026-10-26):
@@ -30,7 +30,7 @@ rules (2026-10-26):
 - `src/domain/types.ts`: `fundedPart`, `balanceAmount`;
   `src/domain/savings/total.ts`: `isSavingsRow`, `savingsDelta`.
 - Sync: `trips` travels like `savings_pockets` (jsonb `data`).
-- Migration `supabase/migrations/0043_trips.sql`.
+- Migration `supabase/migrations/0044_trips.sql`.
 
 ## Pending
 

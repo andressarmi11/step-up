@@ -4,7 +4,8 @@ import { Segmented } from '@/components/ui/Segmented';
 import { groupTyped, parseMoney } from '@/domain/money/format';
 import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
 import { daysInMonth } from '@/domain/dates';
-import type { PaymentMethod, PaymentMethodType } from '@/domain/types';
+import type { CardNetwork, PaymentMethod, PaymentMethodType } from '@/domain/types';
+import { NETWORK_LABEL } from './CardNetworkLogo';
 import type { TextKey } from '@/i18n/texts';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
@@ -42,9 +43,11 @@ export function PaymentMethodForm({
   const [payment, setPayment] = useState(existing?.paymentDay ?? 2);
   const [cupo, setCupo] = useState(existing?.creditLimit ? groupTyped(String(existing.creditLimit)) : '');
   const [useAsDefault, setUseAsDefault] = useState(isDefault);
+  const [network, setNetwork] = useState<CardNetwork | null>(existing?.network ?? null);
   const [touched, setTouched] = useState(false);
 
   const isCredit = type === 'credit';
+  const hasNetwork = type === 'debit' || type === 'credit';
   const canSave = name.trim().length > 0;
   const types: PaymentMethodType[] = existing?.type === 'transfer' ? ['debit', 'credit', 'cash', 'transfer'] : ['debit', 'credit', 'cash'];
 
@@ -59,6 +62,9 @@ export function PaymentMethodForm({
       type,
       name: name.trim(),
       isDefault: existing?.isDefault ?? false,
+      // Cash never has one (MONEDAS-Y-METODOS.md §2).
+      // Left out until a network is ever chosen (mappers: migration 0043).
+      ...(hasNetwork && network ? { network } : existing?.network !== undefined ? { network: null } : {}),
       ...(isCredit
         ? { cutoffDay: cutoff, paymentDay: payment, ...(limit && limit > 0 ? { creditLimit: limit } : {}) }
         : {}),
@@ -81,6 +87,20 @@ export function PaymentMethodForm({
           options={types.map((ty) => ({ value: ty, label: t(TYPE_LABEL[ty]) }))}
         />
       </div>
+
+      {hasNetwork && (
+        <>
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', margin: '14px 2px 6px' }}>{t('methods.network')}</div>
+          <Segmented
+            inset
+            label={t('methods.network')}
+            value={network ?? ''}
+            // Tapping the chosen one again clears it.
+            onChange={(v) => setNetwork(v === network ? null : v as CardNetwork)}
+            options={(['visa', 'mc', 'amex'] as const).map((n) => ({ value: n, label: n === 'amex' ? 'Amex' : NETWORK_LABEL[n] }))}
+          />
+        </>
+      )}
 
       <label htmlFor="pm-nombre" style={visuallyHidden}>{t('form.name')}</label>
       <input
