@@ -112,6 +112,11 @@ export function planPropagation(
     // The category belongs to the series: every pending copy follows it (see
     // categoryDrift). A null rule category never wipes one set by hand.
     if (next.categoryId && next.categoryId !== tx.categoryId) patch.categoryId = next.categoryId;
+    // The pocket too: an Ahorro series fills the pocket its rule names.
+    const pocket = next.pocketId ?? null;
+    if (pocket !== (tx.pocketId ?? null) && (pocket || (tx.pocketId ?? null) === (oldRule.pocketId ?? null))) {
+      patch.pocketId = pocket;
+    }
     if (tx.paymentMethodId === oldRule.paymentMethodId && next.paymentMethodId !== tx.paymentMethodId) {
       patch.paymentMethodId = next.paymentMethodId;
     }
@@ -210,6 +215,28 @@ export function categoryDrift(
     const rule = t.recurringRuleId ? byId.get(t.recurringRuleId) : undefined;
     if (rule && t.status === 'pending' && t.date >= from && t.categoryId !== rule.categoryId && followsRule(t, rule)) {
       out.push({ id: t.id, categoryId: rule.categoryId! });
+    }
+  }
+  return out;
+}
+
+/**
+ * Pending occurrences, from `from` on, that are not in their rule's pocket.
+ * Same story as categoryDrift: a copy written while the rule had lost its
+ * pocket (an edit in Repetidos used to drop it) went to "Sin asignar". A rule
+ * without a pocket never clears one set by hand.
+ */
+export function pocketDrift(
+  rules: readonly RecurringRule[],
+  occurrences: readonly Transaction[],
+  from: ISODate,
+): Array<{ id: string; pocketId: string }> {
+  const byId = new Map(rules.filter((r) => r.isActive && r.pocketId).map((r) => [r.id, r]));
+  const out: Array<{ id: string; pocketId: string }> = [];
+  for (const t of occurrences) {
+    const rule = t.recurringRuleId ? byId.get(t.recurringRuleId) : undefined;
+    if (rule && t.status === 'pending' && t.date >= from && t.pocketId !== rule.pocketId && followsRule(t, rule)) {
+      out.push({ id: t.id, pocketId: rule.pocketId! });
     }
   }
   return out;

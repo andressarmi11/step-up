@@ -3,7 +3,8 @@ import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { useT } from '@/i18n/language';
 import { useEffect, useState } from 'react';
 import { useDialogo } from '@/components/ui/useDialogo';
-import type { Category, Frequency, PaymentMethod, RecurringRule, TransactionType } from '@/domain/types';
+import { SAVINGS_CATEGORY_ID, type Category, type Frequency, type PaymentMethod, type RecurringRule, type TransactionType } from '@/domain/types';
+import { PocketChips, usePocketEntries } from '@/features/pockets/PocketsSheet';
 import { parseMoney } from '@/domain/money/format';
 import { todayISO } from '@/lib/todayISO';
 import { Field, FieldGroup } from '@/components/ui/Field';
@@ -57,6 +58,10 @@ export function RecurringRuleForm({
     existing ? String(Math.round(foreign ? existing.originalAmount! : existing.amount)) : '',
   );
   const [categoryId, setCategoryId] = useState<string | null>(existing?.categoryId ?? null);
+  // An Ahorro rule's pocket: kept on edit, or every new copy fell in "Sin asignar".
+  const [pocketId, setPocketId] = useState<string | null>(existing?.pocketId ?? null);
+  const { entries: pocketEntries, pockets } = usePocketEntries();
+  const saving = categoryId === SAVINGS_CATEGORY_ID;
   const [paymentMethodId, setPaymentMethodId] = useState<string | null>(existing?.paymentMethodId ?? paymentMethods[0]?.id ?? null);
   // 'custom' is not a button in the simple row: it lives in `repeat` below.
   const [frequency, setFrequency] = useState<Frequency>(existing?.frequency === 'custom' ? 'monthly' : existing?.frequency ?? 'monthly');
@@ -104,6 +109,7 @@ export function RecurringRuleForm({
       startDate,
       endDate: hasEnd && endDate ? endDate : undefined,
       isActive,
+      pocketId: saving ? pocketId : null,
       // The real date gets stamped by the repository on save.
       updatedAt: existing?.updatedAt ?? '',
     };
@@ -270,6 +276,12 @@ export function RecurringRuleForm({
               );
             })}
           </div>
+
+          {saving && pockets.length > 0 && (
+            <div style={{ marginBottom: 12 }}>
+              <PocketChips entries={pocketEntries} value={pocketId} onChange={setPocketId} label={t('pk.inPocket')} />
+            </div>
+          )}
 
           <div style={{ marginBottom: 12 }}>
             <MethodPicker inset methods={paymentMethods} value={paymentMethodId} onChange={setPaymentMethodId} />

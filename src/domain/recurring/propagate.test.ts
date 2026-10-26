@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { categoryDrift, dateDrift, foreignOf, isUntouched, planPropagation, removableOnRuleDelete, staleCustomOccurrences } from './propagate';
+import { categoryDrift, dateDrift, foreignOf, isUntouched, planPropagation, pocketDrift, removableOnRuleDelete, staleCustomOccurrences } from './propagate';
 import type { PaymentMethod, RecurringRule, Transaction } from '../types';
 
 const TODAY = '2026-09-10';
@@ -110,6 +110,20 @@ describe('propagated rows still count as untouched', () => {
   });
   it('a row edited by hand never counts as untouched', () => {
     expect(isUntouched({ ...propagated('2026-10'), date: '2026-10-26' }, next)).toBe(false);
+  });
+});
+
+describe('an Ahorro rule keeps its pocket', () => {
+  it('pending copies follow the pocket picked on the rule', () => {
+    const c = plan({ pocketId: 'p1' }, [occ('2026-10'), occ('2026-11', { pocketId: 'p1' })]);
+    expect(c).toHaveLength(1);
+    expect(c[0]).toMatchObject({ id: 'r1:2026-10', patch: { pocketId: 'p1' } });
+  });
+  it('pocketDrift puts copies written without it back in the rule pocket', () => {
+    const rule = { ...oldRule, pocketId: 'p1' };
+    const txs = [occ('2026-08', { date: '2026-08-20' }), occ('2026-10'), occ('2026-11', { pocketId: 'p1' }), occ('2026-12', { status: 'paid' })];
+    expect(pocketDrift([rule], txs, '2026-09-01')).toEqual([{ id: 'r1:2026-10', pocketId: 'p1' }]);
+    expect(pocketDrift([oldRule], [occ('2026-10', { pocketId: 'p2' })], '2026-09-01')).toEqual([]);
   });
 });
 

@@ -8,6 +8,14 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.5.2] — 2026-10-26
+
+### Fixed
+- A repeating Ahorro keeps its pocket: editing it in Repetidos no longer
+  drops the pocket (new months used to land in "Sin asignar"). The repeat's
+  form now shows the pocket chips for Ahorro, pending copies follow the
+  rule's pocket, and copies written without it go back to it.
+
 ## [1.5.1] — 2026-10-26
 
 - Android app: native push turned on (Firebase config added).
