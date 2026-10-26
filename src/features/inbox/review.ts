@@ -21,6 +21,8 @@ export interface Edits {
   paymentMethodId?: Id | null;
   date?: ISODate;
   currency?: string;
+  /** An expense during a trip goes to it unless the user says it's from the month (VIAJES.md). */
+  inTrip?: boolean;
 }
 
 /**
@@ -53,6 +55,8 @@ export interface Draft {
   missing: 'amount' | 'concept' | null;
   complete: boolean;
   hint: HintKind;
+  /** Recorded into the ongoing trip, if there's one that day. */
+  inTrip: boolean;
 }
 
 /** The inbox stores 'dictado' (the Edge Function's word); the app says 'dictation'. */
@@ -133,6 +137,7 @@ export function buildDraft(entry: InboxEntry, read: Interpretation, edits: Edits
     missing,
     complete: missing === null,
     hint,
+    inTrip: edits.inTrip ?? true,
   };
 }
 

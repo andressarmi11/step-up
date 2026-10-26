@@ -46,3 +46,12 @@ describe('savingsPlannedTotal / savingsPlannedChange (a month still to come)', (
     expect(savingsPlannedChange(rows, '2026-12-10', '2026-12-24')).toBe(5000);
   });
 });
+
+describe('an expense a pocket paid (VIAJES.md)', () => {
+  it('lowers Mis ahorros by what the pocket paid, never more than the expense', () => {
+    const paid = { type: 'expense' as const, amount: 100, date: '2026-10-01', status: 'paid' as const, categoryId: 'cat-hogar', fundedAmount: 60 };
+    expect(savingsDelta(paid)).toBe(-60);
+    expect(savingsDelta({ ...paid, fundedAmount: 500 })).toBe(-100);
+    expect(savingsDelta({ ...paid, status: 'cancelled' })).toBe(0);
+  });
+});

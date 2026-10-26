@@ -17,7 +17,7 @@ const tx: Required<Transaction> = {
   installmentGroupId: 'g', installmentNumber: 1, installmentCount: 3, purchaseDate: '2026-10-01', quincenaKey: '2026-10-A',
   time: '08:30', reminder: RULE, source: 'sms', sourceLabel: 'Bancolombia', recurringRuleId: 'r1', periodKey: '2026-10',
   currency: 'USD', originalAmount: 1, fxRate: 4000, sharedKind: 'share', sharedGroupId: 'sg', sharedExpenseId: 'se',
-  sharedSettlementId: 'ss', savingsOut: true, pocketId: 'p1', createdAt: 'c', updatedAt: 'u',
+  sharedSettlementId: 'ss', savingsOut: true, pocketId: 'p1', tripId: 't1', fundedAmount: 5, createdAt: 'c', updatedAt: 'u',
 };
 
 const settings: Required<Settings> = {

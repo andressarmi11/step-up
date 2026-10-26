@@ -19,6 +19,9 @@ import { useT } from '@/i18n/language';
 import { choose, confirmAction } from '@/components/ui/ConfirmSheet';
 import { arrivalDay, bulkable, buildDraft, moveIndex, receivedCopy, scheduledCopyOf, toTransaction, type Draft, type Edits } from './review';
 import { useInbox } from './useInbox';
+import { putInTrip } from '@/data/local/trips';
+import { tripOn } from '@/features/trips/funding';
+import { SAVINGS_CATEGORY_ID } from '@/domain/types';
 
 export interface InboxToastState {
   message: string;
@@ -189,7 +192,11 @@ export function useInboxReview() {
       await localRepository.saveTransaction(keepScheduledPeriod(copy, receivedCopy(copy, tx), schedule));
       return copy.id;
     }
-    await localRepository.saveTransaction(tx);
+    // An SMS during a trip goes to it, paid as the trip says, unless the user
+    // said it's from the month (a subscription, say).
+    const trip = tx.type === 'expense' && d.inTrip && tx.categoryId !== SAVINGS_CATEGORY_ID
+      ? tripOn(await db.trips.toArray(), tx.date) : null;
+    await localRepository.saveTransaction(trip ? await putInTrip(tx, trip, 'pocket') : tx);
     return tx.id;
   }
 

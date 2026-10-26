@@ -221,6 +221,17 @@ export function affectsBalance(t: Pick<Transaction, 'savingsOut'>): boolean {
   return !t.savingsOut;
 }
 
+/** What a savings pocket paid of an expense (VIAJES.md); 0 for anything else. */
+export function fundedPart(t: Pick<Transaction, 'type' | 'amount' | 'categoryId' | 'fundedAmount'>): number {
+  if (t.type !== 'expense' || t.categoryId === SAVINGS_CATEGORY_ID || !t.fundedAmount) return 0;
+  return Math.max(0, Math.min(t.fundedAmount, t.amount));
+}
+
+/** What a transaction moves of its pay period ("Te queda"): the amount, less what a pocket paid. */
+export function balanceAmount(t: Pick<Transaction, 'type' | 'amount' | 'categoryId' | 'fundedAmount'>): number {
+  return t.amount - fundedPart(t);
+}
+
 export interface Transaction extends ForeignAmount {
   id: Id;
   type: TransactionType;
@@ -298,6 +309,15 @@ export interface Transaction extends ForeignAmount {
   savingsOut?: boolean;
   /** The savings pocket of an Ahorro row (BOLSILLOS.md, migration 0037); missing or null = "Sin asignar". */
   pocketId?: Id | null;
+
+  /** The trip this expense belongs to (VIAJES.md, migration 0044); missing or null = none. */
+  tripId?: Id | null;
+  /**
+   * The part of an expense a savings pocket paid (VIAJES.md): `pocketId` is
+   * that pocket (null = Sin asignar). It lowers Mis ahorros instead of "Te
+   * queda"; the whole amount still counts in Análisis.
+   */
+  fundedAmount?: number | null;
 
   createdAt: string;
   updatedAt: string;

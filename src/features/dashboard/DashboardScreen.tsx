@@ -43,6 +43,7 @@ import { QuickActions } from '@/components/ui/TabBar';
 import { SharedHeaderButton } from '@/features/shared/SharedHomeCard';
 import { NewMovementSheet } from '@/features/movement/NewMovementSheet';
 import { PocketBar, PocketsSheet, usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { CurrentTripCard } from '@/features/trips/TripsScreen';
 import { useInboxContext } from '@/features/inbox/InboxProvider';
 import { savingsChange, savingsDelta, savingsPlannedChange, savingsPlannedTotal, savingsTotal } from '@/domain/savings/total';
 import { previousPeriodKey } from '@/domain/period/carry';
@@ -664,6 +665,8 @@ export function DashboardScreen() {
       </section>
 
       <ArrivedStrip example={tourOn} />
+
+      <CurrentTripCard />
 
       {/* Mis ahorros and Saldo a favor (Índigo §2): always both. */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
