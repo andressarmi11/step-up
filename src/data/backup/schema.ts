@@ -112,6 +112,8 @@ export const PaymentMethodSchema = z.object({
   creditLimit: z.number().int().min(0).optional(),
   // Migration 0043: the card network. Optional: older backups have none.
   network: z.enum(['visa', 'mc', 'amex']).nullable().optional(),
+  // Migration 0045: the card color. Optional: older backups have none.
+  color: z.enum(['indigo', 'graphite', 'wine', 'green', 'blue', 'black', 'gold']).nullable().optional(),
 });
 
 export const TransactionSchema = z.object({

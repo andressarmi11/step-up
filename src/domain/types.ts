@@ -17,6 +17,8 @@ export type TransactionType = 'income' | 'expense';
 export type TransactionStatus = 'paid' | 'pending' | 'scheduled' | 'cancelled';
 export type PaymentMethodType = 'debit' | 'credit' | 'cash' | 'transfer';
 export type CardNetwork = 'visa' | 'mc' | 'amex';
+/** The card's finish in Métodos de pago (migration 0045). */
+export type CardColor = 'indigo' | 'graphite' | 'wine' | 'green' | 'blue' | 'black' | 'gold';
 export type Frequency = 'monthly' | 'biweekly' | 'weekly' | 'yearly' | 'custom';
 
 /** E.g.: '2026-09-Q1' (the 10th-of-the-month payday) | '2026-09-Q2' (the 25th) */
@@ -170,6 +172,8 @@ export interface PaymentMethod {
   creditLimit?: number;
   /** The card's network, debit and credit only (migration 0043). Missing/null = none. */
   network?: CardNetwork | null;
+  /** The card's color (migration 0045). Missing/null = the default for its type. */
+  color?: CardColor | null;
   /**
    * When this was last saved. Sync needs this: without it, pulling from
    * the cloud blindly overwrote local data and every edit undid itself

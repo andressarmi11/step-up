@@ -8,6 +8,26 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-10-26
+
+Version reset (Root): numbering continues from 1.0.1. Android's versionCode
+keeps growing from the CI run number, so the APK still installs over 1.9.x.
+
+### Added
+- Métodos de pago: each card can take its own color (Índigo, Grafito, Vino,
+  Verde, Azul, Negro, Dorado) in the card's editor; with none picked it keeps
+  its type's color. Synced (migration 0045) and in backups.
+
+### Changed
+- Métodos de pago opens with every card closed and stacked; tapping one opens it.
+- The card network (Visa, Mastercard, Amex) changes only in the card's
+  editor; tapping the logo no longer cycles it, and "+ Red" is gone.
+
+### Fixed
+- Credit cards show again what has been used of them ("Usado"): unpaid
+  purchases up to today, this month's and older ones still owed, with the
+  "Cupo" bar when a limit is set and "Sin cupo" when not.
+
 ## [1.9.1] — 2026-10-26
 
 ### Fixed

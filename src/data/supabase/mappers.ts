@@ -5,7 +5,7 @@
  */
 import { cleanInterval, cleanMonths } from '@/domain/recurring/expansion';
 import type {
-  Budget, Category, ForeignAmount, PaymentMethod, RecurringRule, Reminder, ReminderRule, Settings, Transaction,
+  Budget, CardColor, Category, ForeignAmount, PaymentMethod, RecurringRule, Reminder, ReminderRule, Settings, Transaction,
 } from '@/domain/types';
 import { clampIntensity } from '@/domain/seed/categoryColor';
 import { cleanPayAccounts, cleanPayInfo, type PayAccountType } from '@/domain/shared/types';
@@ -159,11 +159,15 @@ export function categoryToRow(userId: string, c: Category): CategoryRow {
   };
 }
 
+const CARD_COLOR_KEYS = ['indigo', 'graphite', 'wine', 'green', 'blue', 'black', 'gold'];
+
 export interface PaymentMethodRow {
   id: string; user_id: string; type: string; name: string; is_default: boolean;
   cutoff_day: number | null; payment_day: number | null; credit_limit: number | null;
   /** Migration 0043: 'visa' | 'mc' | 'amex' | null. */
   network?: string | null;
+  /** Migration 0045: the card color key or null. */
+  color?: string | null;
   updated_at: string;
 }
 export function paymentMethodFromRow(row: PaymentMethodRow): PaymentMethod {
@@ -172,6 +176,7 @@ export function paymentMethodFromRow(row: PaymentMethodRow): PaymentMethod {
     cutoffDay: row.cutoff_day ?? undefined, paymentDay: row.payment_day ?? undefined,
     creditLimit: row.credit_limit ?? undefined,
     ...(row.network === 'visa' || row.network === 'mc' || row.network === 'amex' ? { network: row.network } : {}),
+    ...(row.color && CARD_COLOR_KEYS.includes(row.color) ? { color: row.color as CardColor } : {}),
     updatedAt: row.updated_at,
   };
 }
@@ -182,6 +187,8 @@ export function paymentMethodToRow(userId: string, m: PaymentMethod): PaymentMet
     credit_limit: m.creditLimit ?? null,
     // Only once set, like payInfo: a server without migration 0043 rejects the column.
     ...(m.network !== undefined ? { network: m.type === 'debit' || m.type === 'credit' ? m.network : null } : {}),
+    // Same: only once a color was ever picked (migration 0045).
+    ...(m.color !== undefined ? { color: m.color } : {}),
     updated_at: m.updatedAt || new Date().toISOString(),
   };
 }
