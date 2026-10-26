@@ -22,7 +22,8 @@ function openLink(url: string) {
     if (sessionStorage.getItem(HANDLED_KEY) === url) return;
     sessionStorage.setItem(HANDLED_KEY, url);
   } catch { /* no storage: worst case it opens again */ }
-  const target = link.pathname + link.search + link.hash;
+  // One leading slash: '//evil.com' would be read as another host.
+  const target = '/' + link.pathname.replace(/^[/\\]+/, '') + link.search + link.hash;
   const samePage = link.pathname + link.search === window.location.pathname + window.location.search;
   window.location.assign(target);
   // Only the #hash changed: assign() doesn't reload, supabase-js wouldn't see it.

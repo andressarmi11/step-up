@@ -8,6 +8,18 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.2.2] — 2026-10-26
+
+### Security
+- Security audit (docs/consejo/audits/2026-10-25/seguridad.md).
+- Content-Security-Policy and HSTS on stepup-finance.com: only the app's own scripts and Turnstile run; data goes only to Supabase, the exchange-rate API and Turnstile.
+- Android app: no cloud backup or device transfer of the session and cached data (`allowBackup="false"`, data extraction rules).
+- A link that opens the Android/iOS app (`https://stepup-finance.com//other.site`) can no longer send the app to another site.
+- Tapping a notification only ever opens a page of the app.
+- Migration 0038: the signed-out role loses every permission on user tables, and nobody keeps TRUNCATE (it skips RLS). RLS already protected each row.
+- Dependencies updated within range (vite, zod, vitest and others: `npm audit fix`).
+- docs/NOTIFICATIONS.md: the example VAPID keys are placeholders now.
+
 ## [1.2.1] — 2026-10-25
 
 ### Added
