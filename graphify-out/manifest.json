@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1792970444.3368444,
-    "seen": 1792970546.8758378,
-    "ast_hash": "07cd6f18f56c6f846dc0614b46eb77cf",
+    "mtime": 1792973014.0018277,
+    "seen": 1792973043.3279963,
+    "ast_hash": "54e6c5658dc097808b5c2c19b4a0d701",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -858,9 +858,9 @@
     "semantic_hash": "55070aefe8df9f36609f397bd9d57f2f"
   },
   "src/data/sync/syncService.ts": {
-    "mtime": 1792970197.1356013,
-    "seen": 1792970546.875997,
-    "ast_hash": "bacfdd7d8adb136f8e8d7fc33354d1b3",
+    "mtime": 1792972906.7381392,
+    "seen": 1792973043.3281507,
+    "ast_hash": "ecf32c68f752e57be595627b5a00c2d4",
     "semantic_hash": ""
   },
   "src/data/sync/tombstones.test.ts": {
@@ -1584,9 +1584,9 @@
     "semantic_hash": "9ae5bbc265255df27f901ca939523c9d"
   },
   "src/features/dashboard/DashboardScreen.tsx": {
-    "mtime": 1792970197.1488402,
-    "seen": 1792970546.8762076,
-    "ast_hash": "119ebe9aaf9aa1af9580df342dfc2a10",
+    "mtime": 1792972928.3193004,
+    "seen": 1792973043.328414,
+    "ast_hash": "ef8083ce25ac86bf7b98c8b5f37a3bbe",
     "semantic_hash": ""
   },
   "src/features/dashboard/ToPaySheet.tsx": {
@@ -1740,10 +1740,10 @@
     "semantic_hash": "82e67a634adf3d0986f7562334c7db1f"
   },
   "src/features/notifications/usePushNotifications.ts": {
-    "mtime": 1792970197.1527202,
-    "seen": 1792970546.8762589,
-    "ast_hash": "9bddf51e65a9883cb11c62bf6abbc5fc",
-    "semantic_hash": "9bddf51e65a9883cb11c62bf6abbc5fc"
+    "mtime": 1792972951.903502,
+    "seen": 1792973043.328467,
+    "ast_hash": "b251a5636748838940ed19a0990caac1",
+    "semantic_hash": ""
   },
   "src/features/onboarding/OnboardingGate.tsx": {
     "mtime": 1792970197.1528401,
@@ -2070,9 +2070,9 @@
     "semantic_hash": "f66059bc0122866439ed86e116c638ab"
   },
   "src/i18n/texts.ts": {
-    "mtime": 1792970197.16084,
-    "seen": 1792970546.8763664,
-    "ast_hash": "93d0380f90b9612987de322aa7861675",
+    "mtime": 1792972882.4971933,
+    "seen": 1792973043.3285832,
+    "ast_hash": "e2d8725fc059549f2748e77125dcf964",
     "semantic_hash": ""
   },
   "src/lib/currencies.test.ts": {
@@ -2172,9 +2172,9 @@
     "semantic_hash": "faa01c98ec77bc0c61befa3d9fb32dd6"
   },
   "src/main.tsx": {
-    "mtime": 1792970434.7737854,
-    "seen": 1792970546.8764005,
-    "ast_hash": "8c2a3897881568f134c659e1d0bb8993",
+    "mtime": 1792972928.3349738,
+    "seen": 1792973043.3286145,
+    "ast_hash": "bd547f14324bf06c19ad4e6687353865",
     "semantic_hash": ""
   },
   "src/pwa/pushSw.test.ts": {
@@ -2418,9 +2418,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1792970525.8672829,
-    "seen": 1792970546.8765106,
-    "ast_hash": "23dd08e1aedc52d8572ece80f632984b",
+    "mtime": 1792973031.0747647,
+    "seen": 1792973043.328701,
+    "ast_hash": "6db4e9ff41268bd18f126aa407b23c68",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -2466,9 +2466,9 @@
     "semantic_hash": ""
   },
   "docs/APP_NATIVA.md": {
-    "mtime": 1792970525.872846,
-    "seen": 1792970546.8765256,
-    "ast_hash": "aaa9bd5b4fdef44587f92a5e3a73f817",
+    "mtime": 1792973031.0754442,
+    "seen": 1792973043.3287148,
+    "ast_hash": "b36c7669e033f917938319995327f8de",
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
@@ -2940,9 +2940,9 @@
     "semantic_hash": ""
   },
   "src/features/settings/NotificationsScreen.tsx": {
-    "mtime": 1792970197.1557715,
-    "seen": 1792970546.8763146,
-    "ast_hash": "872cd778c85e49d8080baac2c250a0db",
+    "mtime": 1792972906.7372477,
+    "seen": 1792973043.3285277,
+    "ast_hash": "3a247df8390ffd7cf946d67cfb96c971",
     "semantic_hash": ""
   },
   "supabase/migrations/0029_shared_currency_per_expense.sql": {
@@ -3258,9 +3258,9 @@
     "semantic_hash": ""
   },
   "e2e/65-savings-pockets.spec.ts": {
-    "mtime": 1792970197.02884,
-    "seen": 1792970546.875817,
-    "ast_hash": "f0fb9d121823a9aebe7a59c90d0745bc",
+    "mtime": 1792970620.8116992,
+    "seen": 1792973043.327974,
+    "ast_hash": "cf7f6466b8a17a84e0d5e15ec002bdde",
     "semantic_hash": ""
   },
   "src/data/local/pockets.ts": {
@@ -3336,9 +3336,9 @@
     "semantic_hash": ""
   },
   "android/app/capacitor.build.gradle": {
-    "mtime": 1792970473.228845,
-    "seen": 1792970546.875662,
-    "ast_hash": "80be4877bbd0fae6c7b53d99f1346192",
+    "mtime": 1792973031.7573473,
+    "seen": 1792973043.327814,
+    "ast_hash": "eaf6d5eacc46c23c0129064223e6834d",
     "semantic_hash": ""
   },
   "android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java": {
@@ -3366,9 +3366,9 @@
     "semantic_hash": ""
   },
   "android/capacitor.settings.gradle": {
-    "mtime": 1792970473.228845,
-    "seen": 1792970546.875672,
-    "ast_hash": "debe20d3a37085db80910111c2fbc5e9",
+    "mtime": 1792973031.7573473,
+    "seen": 1792973043.327829,
+    "ast_hash": "8d25a8fabe4a7f7325dbd6a62726af7c",
     "semantic_hash": ""
   },
   "android/gradlew": {
@@ -3390,9 +3390,9 @@
     "semantic_hash": ""
   },
   "capacitor.config.json": {
-    "mtime": 1792970365.9168432,
-    "seen": 1792970546.8756795,
-    "ast_hash": "50914a5e9df984a760bd1c1117330460",
+    "mtime": 1792973031.07347,
+    "seen": 1792973043.3278375,
+    "ast_hash": "d8e7d260e2ad83fcd8b777f320e566c5",
     "semantic_hash": ""
   },
   "ios/App/App/AppDelegate.swift": {
@@ -3426,9 +3426,9 @@
     "semantic_hash": ""
   },
   "ios/App/CapApp-SPM/Package.swift": {
-    "mtime": 1791382562.0,
-    "seen": 1792970546.8758328,
-    "ast_hash": "6c4376651c9b5432bb8247fcd5c47870",
+    "mtime": 1792973013.8218277,
+    "seen": 1792973043.327992,
+    "ast_hash": "e30d8f6f5de0429ae23ddec6686e5d6b",
     "semantic_hash": ""
   },
   "ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift": {
@@ -3843,6 +3843,18 @@
     "mtime": 1791382562.0,
     "seen": 1792970546.8766732,
     "ast_hash": "958532b95c3e7d4997327dc977b80600",
+    "semantic_hash": ""
+  },
+  "src/lib/nativeLocation.ts": {
+    "mtime": 1792972928.3405578,
+    "seen": 1792973043.3286004,
+    "ast_hash": "c9bd88abddc9d0bb544b35e19f3dedf5",
+    "semantic_hash": ""
+  },
+  "src/lib/nativeNotifications.ts": {
+    "mtime": 1792972915.865826,
+    "seen": 1792973043.328602,
+    "ast_hash": "9fcf7988aaa1c27433786abacb38cc90",
     "semantic_hash": ""
   }
 }

@@ -4,6 +4,7 @@ import { savePushSubscription, removePushSubscription } from '@/data/supabase/pu
 import { supportsPush } from '@/lib/platform';
 import { urlBase64ToUint8Array } from '@/lib/vapid';
 import { translate } from '@/i18n/language';
+import { IS_NATIVE } from '@/lib/native';
 
 const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
 
@@ -15,6 +16,14 @@ export function usePushNotifications() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    // The Android/iOS app: local notifications, the system's own permission.
+    if (IS_NATIVE) {
+      void import('@/lib/nativeNotifications').then(async (n) => {
+        const permission = await n.nativePermission();
+        setState(permission === 'granted' ? (n.remindersOn() ? 'granted' : 'default') : permission);
+      });
+      return;
+    }
     if (!isSupabaseConfigured() || !vapidPublicKey) { setState('unconfigured'); return; }
     if (!supportsPush()) { setState('unsupported'); return; }
     if (Notification.permission === 'denied') { setState('denied'); return; }
@@ -36,17 +45,22 @@ export function usePushNotifications() {
   }, []);
 
   async function subscribe() {
-    if (!vapidPublicKey) return;
+    if (!vapidPublicKey && !IS_NATIVE) return;
     setBusy(true);
     setError('');
     try {
+      if (IS_NATIVE) {
+        const n = await import('@/lib/nativeNotifications');
+        setState(await n.enableNativeNotifications());
+        return;
+      }
       const permission = await Notification.requestPermission();
       if (permission !== 'granted') { setState(permission === 'denied' ? 'denied' : 'default'); return; }
 
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidPublicKey) as BufferSource,
+        applicationServerKey: urlBase64ToUint8Array(vapidPublicKey!) as BufferSource,
       });
       await savePushSubscription(subscription);
       setState('granted');
@@ -61,6 +75,11 @@ export function usePushNotifications() {
     setBusy(true);
     setError('');
     try {
+      if (IS_NATIVE) {
+        await (await import('@/lib/nativeNotifications')).disableNativeNotifications();
+        setState('default');
+        return;
+      }
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.getSubscription();
       if (subscription) {

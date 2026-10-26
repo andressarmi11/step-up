@@ -4,6 +4,7 @@ import { NotificationsSection } from '@/features/notifications/NotificationsSect
 import { usePushNotifications } from '@/features/notifications/usePushNotifications';
 import { showToast } from '@/components/ui/Toast';
 import { useT } from '@/i18n/language';
+import { IS_NATIVE } from '@/lib/native';
 import type { TextKey } from '@/i18n/texts';
 import { RowChevron, SettingsGroup, useSettingsBack } from './ui';
 
@@ -28,6 +29,11 @@ export function NotificationsScreen() {
   // to the server.
   const sendTest = async () => {
     try {
+      if (IS_NATIVE) {
+        await (await import('@/lib/nativeNotifications')).sendNativeTest();
+        showToast(t('set.notifyTestSent'));
+        return;
+      }
       const reg = await navigator.serviceWorker.ready;
       await reg.showNotification(t('set.notifyTestTitle'), {
         body: t('set.notifyTestBody'), icon: `${import.meta.env.BASE_URL}icons/icon-192.png`, tag: `test-${Date.now()}`,

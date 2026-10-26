@@ -42,6 +42,7 @@ import {
 import { listRemoteBudgets, saveRemoteBudgets } from '../supabase/budgets';
 import { deletedIdsOf, KNOWN_TOMBSTONES, makeTombstone, mergeTombstones, type Tombstone } from './tombstones';
 import { reconcileBudgets } from './budgets';
+import { IS_NATIVE } from '@/lib/native';
 import { reconcileReminders, remindersToUpload } from './reminders';
 import { newest as newer } from './newest';
 import { reconcileOccurrences } from './duplicateOccurrences';
@@ -502,6 +503,8 @@ export async function syncBidirectional(): Promise<SyncResult> {
   // After budgets: a plan's budgets travel with the budgets' own sync.
   const plans = await syncSavingsPlans();
   const pockets = await syncPockets();
+  // The Android/iOS app fires reminders itself: line them up with what synced.
+  if (IS_NATIVE) void import('@/lib/nativeNotifications').then((n) => n.scheduleLocalReminders()).catch(() => {});
   return {
     pushed: push.pushed + plans.pushed + pockets.pushed,
     pulled: pull.pulled + plans.pulled + pockets.pulled + shared.changed,
