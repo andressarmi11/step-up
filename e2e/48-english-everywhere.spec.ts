@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect, switchLanguage } from './fixtures';
 import { TEXTS } from '../src/i18n/texts';
+import { documentsFor } from '../src/features/legal/documents';
 
 /**
  * Phase 10 (§11 item 12): English everywhere, phone and desktop, screens AND
@@ -34,7 +35,8 @@ function words(values: string[]): Set<string> {
 }
 
 const esWords = words(Object.values(TEXTS.es as Record<string, string>));
-const enWords = words(Object.values(TEXTS.en as Record<string, string>));
+// The English legal documents are English too ("cookies" lives there, not in TEXTS.en).
+const enWords = words([...Object.values(TEXTS.en as Record<string, string>), JSON.stringify(documentsFor('en'))]);
 const userWords = words(USER_DATA);
 const SPANISH_ONLY = [...esWords].filter((w) => !enWords.has(w) && !userWords.has(w));
 
