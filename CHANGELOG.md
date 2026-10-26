@@ -8,6 +8,12 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-10-26
+
+### Changed
+- Métodos de pago: la tarjeta de Efectivo se ve como billete (líneas finas onduladas, doble marco y un rosetón con la S como marca de agua), siempre en verde.
+- Efectivo ya no tiene selector de color en el editor (un color guardado antes se borra al guardar) y la tarjeta ya no muestra "Efectivo · sin fechas".
+
 ## [1.0.2] — 2026-10-26
 
 ### Fixed

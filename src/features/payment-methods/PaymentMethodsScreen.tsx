@@ -10,6 +10,7 @@ import type { PaymentMethod, Transaction } from '@/domain/types';
 import { DashedButton, useSettingsBack } from '@/features/settings/ui';
 import { showToast } from '@/components/ui/Toast';
 import { CardNetworkLogo } from './CardNetworkLogo';
+import { CashBillArt } from './CashBillArt';
 import { CARD_COLORS, defaultCardColor, type CardLook } from './cardLooks';
 import { PaymentMethodForm } from './PaymentMethodForm';
 import { todayISO } from '@/lib/todayISO';
@@ -123,7 +124,8 @@ export function PaymentMethodsScreen() {
       {methods.length > 0 && (
         <div className="wallet-stack" style={{ display: 'flex', flexDirection: 'column', paddingTop: 6 }}>
           {sortedMethods.map((m, i) => {
-            const look = CARD_COLORS[m.color ?? defaultCardColor(m.type, m.type === 'credit' ? creditCount++ : 0)];
+            // Cash always looks like a bill: its color can't be changed.
+            const look = CARD_COLORS[m.type === 'cash' ? 'green' : m.color ?? defaultCardColor(m.type, m.type === 'credit' ? creditCount++ : 0)];
             const prevOpen = i > 0 && sortedMethods[i - 1]!.id === selected;
             return (
               <WalletCard
@@ -184,11 +186,13 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
     : null;
   const usedPct = credit && credit.cupo > 0 ? Math.min(100, Math.max(0, (credit.used / credit.cupo) * 100)) : 0;
   const hasNetwork = m.type === 'debit' || m.type === 'credit';
-  const sub = `${t(TYPE_LABEL[m.type])} · ${m.type === 'credit'
+  const isCash = m.type === 'cash';
+  // Cash needs no sub-line: the bill says what it is.
+  const sub = isCash ? '' : `${t(TYPE_LABEL[m.type])} · ${m.type === 'credit'
     ? (m.cutoffDay && m.paymentDay
       ? fill(t('methods.cycleShort'), { cutoff: ordinalDay(m.cutoffDay, language), payment: ordinalDay(m.paymentDay, language) })
       : '')
-    : t(m.type === 'cash' ? 'methods.subCash' : m.type === 'transfer' ? 'methods.subTransfer' : 'methods.subDebit')}`;
+    : t(m.type === 'transfer' ? 'methods.subTransfer' : 'methods.subDebit')}`;
   const stop = (fn: () => void) => (e: React.MouseEvent) => { e.stopPropagation(); fn(); };
 
   return (
@@ -205,6 +209,7 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
       }}
     >
       <span aria-hidden style={{ position: 'absolute', inset: 0, background: 'radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.2),transparent 55%)', pointerEvents: 'none' }} />
+      {isCash && <CashBillArt ink={ink} />}
       <button
         type="button"
         aria-expanded={open}
@@ -220,10 +225,12 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
       </button>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 8, position: 'relative' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <span style={{ fontSize: 13, fontWeight: 600 }}>{sub}</span>
+          {sub && <span style={{ fontSize: 13, fontWeight: 600 }}>{sub}</span>}
           {open && !isDefault && (
             <button type="button" onClick={stop(onUseDefault)} style={{
-              height: 28, padding: '0 11px', borderRadius: 14, border: '1.5px solid currentColor', background: 'transparent',
+              height: 28, padding: '0 11px', borderRadius: 14, border: '1.5px solid currentColor', marginLeft: 'auto',
+              // Over the bill's rosette the button keeps a backing so it reads.
+              background: isCash ? 'rgba(11,61,38,.55)' : 'transparent',
               color: 'inherit', fontWeight: 700, fontSize: 12, cursor: 'pointer', flex: 'none',
             }}>
               {t('set.useAsDefault')}

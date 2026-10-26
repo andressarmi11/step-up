@@ -50,6 +50,7 @@ export function PaymentMethodForm({
 
   const isCredit = type === 'credit';
   const hasNetwork = type === 'debit' || type === 'credit';
+  const isCash = type === 'cash';
   const canSave = name.trim().length > 0;
   const types: PaymentMethodType[] = existing?.type === 'transfer' ? ['debit', 'credit', 'cash', 'transfer'] : ['debit', 'credit', 'cash'];
 
@@ -67,8 +68,8 @@ export function PaymentMethodForm({
       // Cash never has one (MONEDAS-Y-METODOS.md §2).
       // Left out until a network is ever chosen (mappers: migration 0043).
       ...(hasNetwork && network ? { network } : existing?.network !== undefined ? { network: null } : {}),
-      // None picked = the type's own look (cardLooks.ts).
-      ...(color ? { color } : existing?.color !== undefined ? { color: null } : {}),
+      // None picked = the type's own look (cardLooks.ts). Cash is always the bill, never a color.
+      ...(!isCash && color ? { color } : existing?.color !== undefined ? { color: null } : {}),
       ...(isCredit
         ? { cutoffDay: cutoff, paymentDay: payment, ...(limit && limit > 0 ? { creditLimit: limit } : {}) }
         : {}),
@@ -106,6 +107,7 @@ export function PaymentMethodForm({
         </>
       )}
 
+      {isCash ? <p style={hintStyle}>{t('methods.cashLook')}</p> : <>
       <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', margin: '14px 2px 6px' }}>{t('methods.color')}</div>
       <div role="radiogroup" aria-label={t('methods.color')} style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
         {CARD_COLOR_KEYS.map((c) => (
@@ -124,6 +126,7 @@ export function PaymentMethodForm({
           />
         ))}
       </div>
+      </>}
 
       <label htmlFor="pm-nombre" style={visuallyHidden}>{t('form.name')}</label>
       <input
