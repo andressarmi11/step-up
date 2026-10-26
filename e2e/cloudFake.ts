@@ -13,8 +13,9 @@ export const EMAIL = 'inbox-test@example.test';
 
 export interface Entry { id: string; texto: string; origen: string; created_at: string; status: string }
 
-export async function fakeBackend(context: BrowserContext, entries: Entry[]) {
+export async function fakeBackend(context: BrowserContext, entries: Entry[], opts: { consented?: boolean } = {}) {
   const patches: Array<{ id: string; status: string }> = [];
+  const consents: Array<Record<string, unknown>> = opts.consented === false ? [] : [{ id: 'c1' }];
   const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
   const exp = Math.floor(Date.now() / 1000) + 3600 * 24;
   const accessToken = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: USER_ID, role: 'authenticated', exp })}.sig`;
@@ -62,14 +63,18 @@ export async function fakeBackend(context: BrowserContext, entries: Entry[]) {
     if (req.method() === 'GET' || req.method() === 'HEAD') {
       const rows = table === 'settings' ? [settingsRow]
         : table === 'inbox' ? entries.filter((e) => e.status === 'pending')
+        : table === 'consents' ? consents
         : [];
       return json(200, req.method() === 'HEAD' ? '' : rows, { 'content-range': `0-${Math.max(rows.length - 1, 0)}/${rows.length}` });
     }
-    if (req.method() === 'POST') return route.fulfill({ status: 201, headers: cors, body: '' });
+    if (req.method() === 'POST') {
+      if (table === 'consents') consents.push(req.postDataJSON() as Record<string, unknown>);
+      return route.fulfill({ status: 201, headers: cors, body: '' });
+    }
     if (req.method() === 'DELETE') return route.fulfill({ status: 204, headers: cors, body: '' });
     return json(405, {});
   });
-  return { patches };
+  return { patches, consents };
 }
 
 export function inbox(): Entry[] {

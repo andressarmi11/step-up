@@ -4,16 +4,17 @@ import { useLanguage } from '@/i18n/language';
 import { useT } from '@/i18n/language';
 import { UPDATED, documentsFor, SLUGS, type LegalSlug } from './documents';
 
-const TITLE_KEY: Record<LegalSlug, 'legal.notice' | 'legal.privacy' | 'legal.terms' | 'legal.cookies' | 'legal.property'> = {
+const TITLE_KEY: Record<LegalSlug, 'legal.notice' | 'legal.privacy' | 'legal.terms' | 'legal.cookies' | 'legal.property' | 'legal.deleteAccount'> = {
   aviso: 'legal.notice',
   privacidad: 'legal.privacy',
   terminos: 'legal.terms',
   cookies: 'legal.cookies',
   propiedad: 'legal.property',
+  'eliminar-cuenta': 'legal.deleteAccount',
 };
 
 /**
- * The index: the five documents. `inApp` is Ajustes → Legal on a phone
+ * The index: the six documents. `inApp` is Ajustes → Legal on a phone
  * (prototype 1a: "‹ Ajustes" and the tab bar); without it, the public page
  * anyone can read before having an account.
  */
@@ -145,7 +146,7 @@ function LegalDocBody({ slug }: { slug: LegalSlug }) {
 }
 
 /**
- * Ajustes → Legal on desktop (§9g 2c): the five documents on the left and
+ * Ajustes → Legal on desktop (§9g 2c): the six documents on the left and
  * the chosen one on the right, inside the settings panel.
  */
 export function LegalPanelScreen() {

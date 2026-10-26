@@ -76,7 +76,7 @@ async function fakeBackend(context: BrowserContext): Promise<Calls> {
     }
     const table = url.pathname.replace('/rest/v1/', '');
     if (req.method() === 'GET' || req.method() === 'HEAD') {
-      const rows = table === 'settings' ? [settingsRow] : [];
+      const rows = table === 'settings' ? [settingsRow] : table === 'consents' ? [{ id: 'c1' }] : [];
       return json(200, req.method() === 'HEAD' ? '' : rows, { 'content-range': `0-${Math.max(rows.length - 1, 0)}/${rows.length}` });
     }
     if (req.method() === 'POST') return route.fulfill({ status: 201, headers: cors, body: '' });

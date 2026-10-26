@@ -4,6 +4,7 @@ import { useSession } from './useSession';
 import { SignInScreen } from './SignInScreen';
 import { NewPasswordScreen } from './NewPasswordScreen';
 import { useRecoveryMode } from './recovery';
+import { ConsentGate } from '@/features/legal/ConsentGate';
 
 /**
  * If Supabase isn't configured, it just lets things through (the app stays 100%
@@ -26,5 +27,5 @@ function AuthGateInner({ children }: { children: ReactNode }) {
 
   if (loading) return null;
   if (!session) return <SignInScreen />;
-  return <>{children}</>;
+  return <ConsentGate uid={session.user.id}>{children}</ConsentGate>;
 }
