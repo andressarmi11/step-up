@@ -16,6 +16,7 @@ export type Id = string;
 export type TransactionType = 'income' | 'expense';
 export type TransactionStatus = 'paid' | 'pending' | 'scheduled' | 'cancelled';
 export type PaymentMethodType = 'debit' | 'credit' | 'cash' | 'transfer';
+export type CardNetwork = 'visa' | 'mc' | 'amex';
 export type Frequency = 'monthly' | 'biweekly' | 'weekly' | 'yearly' | 'custom';
 
 /** E.g.: '2026-09-Q1' (the 10th-of-the-month payday) | '2026-09-Q2' (the 25th) */
@@ -84,6 +85,11 @@ export interface Settings {
    * Missing = ['COP', 'USD', 'EUR']. The rest live behind "Más".
    */
   quickCurrencies?: string[];
+  /**
+   * Currencies added from the catalog in Ajustes → Moneda ("+ Agregar
+   * moneda", migration 0043), on top of the base list. Missing = none.
+   */
+  extraCurrencies?: string[];
   /** ISO datetime of when onboarding finished. null = show it. */
   onboardedAt: string | null;
   /**
@@ -162,6 +168,8 @@ export interface PaymentMethod {
   paymentDay?: number; // 2
   /** Total limit in whole pesos. Only if type === 'credit'. */
   creditLimit?: number;
+  /** The card's network, debit and credit only (migration 0043). Missing/null = none. */
+  network?: CardNetwork | null;
   /**
    * When this was last saved. Sync needs this: without it, pulling from
    * the cloud blindly overwrote local data and every edit undid itself

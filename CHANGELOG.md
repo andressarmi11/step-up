@@ -8,6 +8,14 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.8.0] — 2026-10-26
+
+### Added
+- Ajustes → Moneda: real brasileño (BRL, R$) in the base list and "+ Agregar moneda", a country search (Spanish or English, accents and case ignored, also by currency name and code, up to 5 results) over a catalog of ~40 countries. Each result shows flag, country, currency, code, symbol and "1 XXX = {main} {value}"; one already on the list says "Agregada" and isn't duplicated. Added currencies (Settings.extraCurrencies, migration 0043) show in Principal and Monedas rápidas and work in expenses, income, recurring items and dictation.
+- Every currency row shows its value in the main currency, from today's cached rates (fx_rates / ExchangeRate-API) with the catalog's rough rate as fallback, and recalculates when the main currency changes.
+- Ajustes → Métodos de pago as a wallet: stacked cards showing their top strip; tapping one opens it (350 ms) and pushes the next down, one open at a time, the default one first; tapping the open card edits it. Débito indigo, Crédito graphite/gold (the second one wine), Efectivo green, with the Step up S and the profile name in capitals. "Usar por defecto" on the open card.
+- Optional card network (Visa, Mastercard, American Express) for debit and credit: chosen in "Nuevo método", logo at the card's bottom right, tapping it on the open card cycles the network ("+ Red" when none). PaymentMethod.network (migration 0043, existing methods stay null), included in backups. No card number, expiry or CVV is ever asked.
+
 ## [1.7.0] — 2026-10-26
 
 ### Added

@@ -91,7 +91,11 @@ test('deleting a card leaves its transactions without a method, it does not dele
   await expect(nuevo).toBeHidden();
 
   await page.goto('ajustes/metodos');
-  await page.getByRole('button', { name: /Temporal/ }).click();
+  // The wallet (MONEDAS-Y-METODOS.md §2): the first tap opens the card, a tap on the open card edits it.
+  const card = page.getByRole('group', { name: 'Temporal' });
+  await card.getByRole('button', { name: /^Temporal/ }).click();
+  await expect(card).toHaveAttribute('data-open', 'true');
+  await card.getByRole('button', { name: /^Temporal/ }).click();
   const editar = page.getByRole('dialog', { name: 'Editar método de pago' });
   await expect(editar.getByText(/quedará sin\s+método de pago/)).toBeVisible();
   await editar.getByRole('button', { name: 'Eliminar' }).click();
