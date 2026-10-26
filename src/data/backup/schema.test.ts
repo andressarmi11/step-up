@@ -24,7 +24,7 @@ const settings: Required<Settings> = {
   id: 'singleton', displayName: 'Root', currency: 'COP', locale: 'es-CO', payDays: [15, 30], defaultPaymentMethodId: null,
   reminderDefaultDaysBefore: 1, reminder: RULE, theme: 'dark', quickCurrencies: ['USD'], onboardedAt: 'o',
   payInfo: { bank: 'B', accountType: 'savings', number: '1' }, payAccounts: [{ bank: 'B', accountType: 'savings', number: '1' }],
-  savingsOpening: 500_000, savingsOpeningSince: '2026-01-01', ignoredMerchants: ['RAPPI'], updatedAt: 'u',
+  savingsOpening: 500_000, savingsOpeningSince: '2026-01-01', ignoredMerchants: ['RAPPI'], payDayShift: 'before', updatedAt: 'u',
 };
 
 const rule: Required<RecurringRule> = {

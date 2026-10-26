@@ -81,7 +81,7 @@ function DeleteAccountForm({ email }: { email: string }) {
       try { sessionStorage.setItem(ACCOUNT_DELETED_KEY, '1'); } catch { /* private mode */ }
       window.location.reload();
     } catch (e) {
-      // The server's own check (migration 0039), if this device's copy was stale.
+      // The server's own check (migration 0040), if this device's copy was stale.
       setError(String((e as { message?: string })?.message ?? '').includes('shared:unsettled') ? t('set.delUnsettled') : translateError(e));
       setBusy(false);
       // A token works once, whatever happened.

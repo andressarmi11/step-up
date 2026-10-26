@@ -133,10 +133,29 @@ apart: Gastos excludes it and the balance is income − spending − saved.
 
 When a pay period closes with money left, that amount becomes an income
 on the first day of the next period, with the id `carry:<periodKey>` so
-every device creates the same row once. Only a positive remainder carries
-(a period that ended short carries no debt), and only the period that
-just closed is looked at, so opening the app after months away doesn't
-fill the history.
+every device writes the same row. Only a positive remainder carries (a
+period that ended short carries no debt).
+
+Since 1.4.0 a carry is derived, not written once (`planCarries`): every
+run recomputes it from its period and rewrites it when it changed, so an
+SMS confirmed late with a date in the closed period lowers it instead of
+counting that money twice (0 when the period ends short; lists hide those).
+The chain starts at the oldest carry still present among the last 6 closed
+periods, or at the period that just closed when there's none, so a period
+nobody opened the app in still passes its leftover on, but nothing older
+is ever invented. A deleted or cancelled carry is left alone.
+
+## Pay day on a business day (`domain/holidays.ts`)
+
+`Settings.payDayShift` ('same' | 'before' | 'after') moves a pay day that
+falls on a weekend or a Colombian public holiday to the business day before
+or after it, for biweekly and monthly pay alike: the period starts the day
+the money really arrives. Holidays are computed (fixed dates, Ley Emiliani
+Mondays, Easter-based ones). The rule travels inside the pay-days list as a
+trailing marker (−1 before, −2 after) added by `payDaysOf(settings)`, so
+every calculation that takes `payDays` gets it; `normalizePayDays` drops it.
+Period starts are strictly increasing: two pay days landing on the same date
+(29 and 30 in February) push the later one a day.
 
 ## Series for charts (`domain/analytics/series.ts`)
 
