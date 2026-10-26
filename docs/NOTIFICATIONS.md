@@ -75,15 +75,15 @@ Edge Function
 npx web-push generate-vapid-keys
 ```
 
-This prints a pair of keys. Real example from one run (yours will be
-different — never reuse these):
+This prints a pair of keys (shown here as placeholders: never paste real
+ones in a file of the repo):
 
 ```
 Public Key:
-BOOCkd6EkVjwo4PeLJ8CFZK07yXnAlmOWi_dXkxo_ILzs4iMtAZvHWD7fmq8TqpvzStTdFXgnn4LbiYnCHi1boM
+<CLAVE_PUBLICA_VAPID>
 
 Private Key:
-xBfEDFU88HG21OOcHQwHuk4FFjFe305oGakMoAAQGvE
+<CLAVE_PRIVADA_VAPID>
 ```
 
 The **public** one goes in `.env.local` and in the GitHub Actions
@@ -102,8 +102,8 @@ supabase link --project-ref TU_PROJECT_REF   # lo ves en la URL del panel
 ### 3. Configure the Edge Function secrets
 
 ```bash
-supabase secrets set VAPID_PUBLIC_KEY=BOOCkd6EkVjwo4Pe...
-supabase secrets set VAPID_PRIVATE_KEY=xBfEDFU88HG21OOc...
+supabase secrets set VAPID_PUBLIC_KEY=<CLAVE_PUBLICA_VAPID>
+supabase secrets set VAPID_PRIVATE_KEY=<CLAVE_PRIVADA_VAPID>
 supabase secrets set VAPID_SUBJECT=mailto:tucorreo@dominio.com
 supabase secrets set CRON_SECRET=$(openssl rand -hex 32)
 ```
