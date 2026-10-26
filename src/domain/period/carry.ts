@@ -17,6 +17,11 @@ import { withResolvedPeriods, type ResolvedPeriods } from './resolve';
 export interface CarryPlan {
   /** `carry:<from>`: one per period on every device. */
   id: string;
+  /**
+   * 'income' = Saldo a favor. 'expense' = what was spent past 0 after the
+   * next pay arrived early (Root, 2026-10-26): it comes off that pay.
+   */
+  type?: 'income' | 'expense';
   from: PeriodKey;
   /** The first day of the running period: where the income lands. */
   date: ISODate;
@@ -100,14 +105,38 @@ export function planCarries<T extends Transaction>(
     const existing = byId.get(id);
     if (deleted.has(id) || existing?.status === 'cancelled') continue;
     const others = working.filter((t) => t.id !== id);
-    const { remainder } = calculatePeriodBalance(withResolvedPeriods(others, payDays), from);
-    const amount = Math.max(0, remainder);
-    const date = calculatePeriod(toISO(addDays(parseISO(rangeFromKey(from, payDays).end), 1)), payDays).start;
+    const resolved = withResolvedPeriods(others, payDays);
+    const { remainder } = calculatePeriodBalance(resolved, from);
+    const range = rangeFromKey(from, payDays);
+    const date = calculatePeriod(toISO(addDays(parseISO(range.end), 1)), payDays).start;
+    const early = remainder < 0 ? spentAfterEarlyPay(resolved, from, range.end, calculatePeriod(date, payDays).key) : 0;
+    const type = early > 0 ? 'expense' : 'income';
+    const amount = early > 0 ? Math.min(-remainder, early) : Math.max(0, remainder);
     if (!existing && amount === 0) continue;
-    if (existing && existing.amount === amount && existing.date === date) continue;
-    writes.push({ id, from, date, amount });
-    const row = { ...(existing ?? { type: 'income', status: 'paid' }), id, amount, date } as Transaction;
+    if (existing && existing.amount === amount && existing.date === date && existing.type === type) continue;
+    writes.push({ id, from, date, amount, ...(type === 'expense' ? { type } : {}) });
+    const row = { ...(existing ?? { status: 'paid' }), type, id, amount, date } as Transaction;
     working = [...others, row];
   }
   return writes;
+}
+
+/**
+ * What the closed period `from` spent from the day the next pay arrived
+ * early (a scheduled income that counts in the next period, dated inside
+ * `from`) to its end. 0 when no pay came early.
+ */
+function spentAfterEarlyPay(resolved: Array<Transaction & ResolvedPeriods>, from: PeriodKey, end: ISODate, next: PeriodKey): number {
+  let arrived: ISODate | null = null;
+  for (const t of resolved) {
+    if (t.type === 'income' && t.status !== 'cancelled' && t.recurringRuleId && t.chargePeriodKey === next && t.date <= end
+      && (arrived === null || t.date < arrived)) arrived = t.date;
+  }
+  if (arrived === null) return 0;
+  let spent = 0;
+  for (const t of resolved) {
+    if (t.type === 'expense' && t.status !== 'cancelled' && !t.savingsOut && carriedFrom(t) === null
+      && t.chargePeriodKey === from && t.date >= arrived) spent += t.amount;
+  }
+  return spent;
 }

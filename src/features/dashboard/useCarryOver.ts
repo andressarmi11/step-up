@@ -51,10 +51,12 @@ export async function syncCarries(today = todayISO()): Promise<void> {
   for (const w of writes) {
     const now = nowISO();
     const existing = byId.get(w.id);
+    const type = w.type ?? 'income';
+    const concept = translate(type === 'income' ? 'home.carryConcept' : 'home.carryEarlyConcept');
     await localRepository.saveTransaction(existing
-      ? { ...existing, amount: w.amount, date: w.date, updatedAt: now }
+      ? { ...existing, type, concept, amount: w.amount, date: w.date, updatedAt: now }
       : {
-        id: w.id, type: 'income', concept: translate('home.carryConcept'), amount: w.amount, date: w.date,
+        id: w.id, type, concept, amount: w.amount, date: w.date,
         notes: carryNote(w.from, payDaysOf(settings)),
         categoryId: null, paymentMethodId: null, status: 'paid', quincenaKey: null,
         createdAt: now, updatedAt: now,

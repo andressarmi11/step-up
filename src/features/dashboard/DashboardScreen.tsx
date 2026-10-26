@@ -265,7 +265,7 @@ export function DashboardScreen() {
   // Saldo a favor: what reached the period the hero line talks about. A
   // deleted one shows $ 0; the card never goes away.
   const lineKey = monthKeys[linePeriodIdx];
-  const carryTx = lineKey ? monthTransactions.find((tx) => carriedFrom(tx) !== null && tx.chargePeriodKey === lineKey && tx.status !== 'cancelled') : undefined;
+  const carryTx = lineKey ? monthTransactions.find((tx) => carriedFrom(tx) !== null && tx.type === 'income' && tx.chargePeriodKey === lineKey && tx.status !== 'cancelled') : undefined;
   const carryAmount = carryTx?.amount ?? 0;
   const carryLine = carryTx?.notes
     ?? (lineRange ? carryNote(previousPeriodKey(lineRange.start, schedule), schedule) : '');

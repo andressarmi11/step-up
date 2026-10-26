@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { calculateMonthBalance, calculatePeriodBalance } from './balance';
 import { carryToCreate, planCarries, previousPeriodKey } from './carry';
 import { withResolvedPeriods } from './resolve';
+import { withShift } from './period';
 import type { Transaction } from '../types';
 
 const tx = (id: string, type: Transaction['type'], amount: number, date: string): Transaction => ({
@@ -98,5 +99,37 @@ describe('Saldo a favor stays derived (audit A1, A2)', () => {
     expect(planCarries(month, '2026-11-02', [1], new Set())).toEqual([
       { id: 'carry:2026-10-Q1', from: '2026-10-Q1', date: '2026-11-01', amount: 600_000 },
     ]);
+  });
+
+  describe('pay arrived early (Root, 2026-10-26)', () => {
+    const before = withShift([10, 25], 'before');
+    const salary = { ...tx('pay-25', 'income', 4_000_000, '2026-10-23'), recurringRuleId: 'salario' };
+    const q1 = [tx('pay-10', 'income', 1_000_000, '2026-10-10'), tx('rent', 'expense', 900_000, '2026-10-12')];
+
+    it('money left: the 23rd and 24th spend it, the rest is Saldo a favor', () => {
+      const rows = [...q1, salary, tx('food', 'expense', 60_000, '2026-10-23')];
+      expect(planCarries(rows, '2026-10-26', before, new Set())).toEqual([
+        { id: 'carry:2026-10-Q1', from: '2026-10-Q1', date: '2026-10-25', amount: 40_000 },
+      ]);
+    });
+
+    it('past 0: the period closes at 0 and the excess comes off the early pay', () => {
+      const rows = [...q1, salary, tx('food', 'expense', 300_000, '2026-10-23')];
+      const writes = planCarries(rows, '2026-10-26', before, new Set());
+      expect(writes).toEqual([{ id: 'carry:2026-10-Q1', from: '2026-10-Q1', date: '2026-10-25', amount: 200_000, type: 'expense' }]);
+      const all = withResolvedPeriods([...rows, { ...tx('carry:2026-10-Q1', 'expense', 200_000, '2026-10-25') }], before);
+      expect(calculatePeriodBalance(all, '2026-10-Q1').remainder).toBe(0);
+      expect(calculatePeriodBalance(all, '2026-10-Q2').remainder).toBe(3_800_000);
+    });
+
+    it('only what was spent after the pay arrived moves; earlier overspending stays', () => {
+      const rows = [...q1, salary, tx('big', 'expense', 500_000, '2026-10-20'), tx('food', 'expense', 50_000, '2026-10-24')];
+      expect(planCarries(rows, '2026-10-26', before, new Set())[0]).toMatchObject({ amount: 50_000, type: 'expense' });
+    });
+
+    it('without an early pay a short period carries nothing, as always', () => {
+      const rows = [...q1, tx('food', 'expense', 300_000, '2026-10-23')];
+      expect(planCarries(rows, '2026-10-26', [10, 25], new Set())).toEqual([]);
+    });
   });
 });

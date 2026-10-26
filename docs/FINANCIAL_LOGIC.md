@@ -156,7 +156,14 @@ pay of the 25th already arrived. Only a scheduled income (a recurring rule's
 copy, like the salary) dated between the business day before and its pay
 day counts in the period it pays (`earlyPayPeriod`, used by `resolve.ts`);
 a hand-set `quincenaKey` still wins. With 'after' nothing needs moving: the
-pay lands inside its own period. Holidays are computed (fixed dates, Ley
+pay lands inside its own period. A repeat's copy moved to another day in the
+form keeps its scheduled period (`keepScheduledPeriod` pins `quincenaKey`).
+
+When the pay came early and the closing period goes past 0 on the days after
+it arrived, the period closes at 0 and the excess (at most what was spent
+from the arrival on) passes to the next period as an expense carry,
+"Gastado antes del día de pago" (`carry:<period>` with type 'expense'),
+instead of a Saldo a favor. Money left over carries as usual. Holidays are computed (fixed dates, Ley
 Emiliani Mondays, Easter-based ones). The rule travels inside the pay-days
 list as a trailing marker (−1 before, −2 after) added by
 `payDaysOf(settings)`; `normalizePayDays` drops it.
