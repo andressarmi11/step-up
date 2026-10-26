@@ -2,13 +2,14 @@
  * Notifications in the Android/iOS app (docs/APP_NATIVA.md). Its WebView
  * has no Web Push, so reminders are local notifications: the phone itself
  * fires them at remindAt, no server and no network needed. Server-made
- * notices (Atajos, end of a savings plan) need native push (FCM), not yet.
+ * notices (Atajos) come by native push on Android (nativePush.ts).
  */
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { liveQuery } from 'dexie';
 import { db } from '@/data/db';
 import { formatMoney } from '@/domain/money/format';
 import { translate } from '@/i18n/language';
+import { registerNativePush, unregisterNativePush } from '@/lib/nativePush';
 
 export type NativePermission = 'granted' | 'denied' | 'default';
 
@@ -42,6 +43,7 @@ export async function enableNativeNotifications(): Promise<NativePermission> {
 export async function disableNativeNotifications(): Promise<void> {
   try { localStorage.setItem(OFF_KEY, 'off'); } catch { /* nothing to remember it in */ }
   await cancelAll();
+  await unregisterNativePush();
 }
 
 async function cancelAll(): Promise<void> {
@@ -63,6 +65,7 @@ function intId(id: string): number {
  */
 export async function scheduleLocalReminders(now = Date.now()): Promise<number> {
   if (!remindersOn() || (await nativePermission()) !== 'granted') return 0;
+  void registerNativePush();
   const [reminders, txs] = await Promise.all([db.reminders.toArray(), db.transactions.toArray()]);
   const txById = new Map(txs.map((t) => [t.id, t]));
   const due = reminders

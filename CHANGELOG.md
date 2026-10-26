@@ -8,6 +8,14 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-10-26
+
+- Android app: native push (Firebase Cloud Messaging) for the movements that
+  arrive from Atajos/SMS, even with the app closed. Off until the Firebase
+  config (`android/app/google-services.json`) and the `FCM_SERVICE_ACCOUNT`
+  secret are in place. Reminders stay local notifications, so they never
+  ring twice.
+
 ## [1.4.1] — 2026-10-26
 
 From the re-audit after 1.4.0 (/mnt/project-files/auditoria-flujos/reauditoria.md).
