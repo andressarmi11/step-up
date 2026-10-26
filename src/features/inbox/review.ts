@@ -180,6 +180,45 @@ export function toTransaction(d: Draft, ctx: {
   };
 }
 
+/**
+ * The pending copy of a repeating income this SMS is (audit N1, 2026-10-26):
+ * the salary of the 25th that arrived on Friday the 23rd. Recording it apart
+ * counted the pay twice, and in the wrong period. Same type, the main
+ * currency, an amount within 5 % and a date within 5 days; the closest date
+ * wins. null when there's none.
+ */
+export function scheduledCopyOf(tx: Transaction, candidates: readonly Transaction[], mainCurrency: string): Transaction | null {
+  if (tx.type !== 'income' || tx.status !== 'paid' || tx.currency) return null;
+  const at = Date.parse(tx.date);
+  let best: Transaction | null = null;
+  let bestGap = Infinity;
+  for (const c of candidates) {
+    if (!c.recurringRuleId || c.type !== 'income' || c.status !== 'pending' || c.sharedKind) continue;
+    if (c.currency && c.currency !== mainCurrency) continue;
+    if (Math.abs(c.amount - tx.amount) > c.amount * 0.05) continue;
+    const gap = Math.abs(Date.parse(c.date) - at) / 86_400_000;
+    if (gap <= 5 && gap < bestGap) { best = c; bestGap = gap; }
+  }
+  return best;
+}
+
+/**
+ * The copy, received: the SMS's day and amount, still counted in the period
+ * it was scheduled for (keepScheduledPeriod runs on it before saving).
+ */
+export function receivedCopy(copy: Transaction, tx: Transaction): Transaction {
+  return {
+    ...copy,
+    amount: tx.amount,
+    date: tx.date,
+    status: 'paid',
+    paymentMethodId: tx.paymentMethodId ?? copy.paymentMethodId,
+    source: tx.source,
+    ...(tx.sourceLabel ? { sourceLabel: tx.sourceLabel } : {}),
+    updatedAt: tx.updatedAt,
+  };
+}
+
 /** "hace 3 min": how long ago it arrived. Returns the number and the unit. */
 /** The local day an entry reached the inbox (like todayISO); `today` if it can't be read. */
 export function arrivalDay(createdAt: string, today: string): string {

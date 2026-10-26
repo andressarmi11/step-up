@@ -60,5 +60,5 @@ tags: [audit]
   - La pregunta es "¿cuándo te pagan?", no "¿trabajas fines de semana?".
   - Por defecto es "Ese día", así que nada cambia sin que la persona lo elija.
   - Aplica a pago quincenal y mensual.
-  - Las quincenas mantienen su nombre ("Quincena del 25") y muestran los días reales ("Del 23 al 9").
+  - Las quincenas no se mueven: mantienen su nombre y sus fechas ("Quincena del 25", del 25 al 9). Solo el salario que llega antes cuenta en la quincena que paga (diseño final de Root, antes del merge).
 - **Siguiente fase:** la misma opción en cada repetido (arriendo, servicios) y festivos de otros países si un día salen las tiendas fuera de Colombia.
