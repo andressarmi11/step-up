@@ -39,7 +39,9 @@ self.addEventListener('push', (event) => {
  */
 function targetUrl(url) {
   if (!url) return self.registration.scope;
-  return new URL(String(url).replace(/^\//, ''), self.registration.scope).href;
+  const target = new URL(String(url).replace(/^\//, ''), self.registration.scope);
+  // Only pages of the app itself: never another site, whatever the push says.
+  return target.origin === self.location.origin ? target.href : self.registration.scope;
 }
 
 // Tapping it opens the app on that entry, or brings the open one forward there.

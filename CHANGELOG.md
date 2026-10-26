@@ -14,6 +14,18 @@ when released, moves to its version with the date.
 - Android/iOS app: reminders arrive as notifications from the phone itself (local notifications), with no server or network. The app asks once on Inicio, after the welcome tour; Ajustes › Notificaciones turns them on or off and sends a test one. Notices made on the server (Atajos, end of a savings plan) still need native push (FCM), coming next.
 - Location permission declared on Android and iOS, with `src/lib/nativeLocation.ts` to ask for it, ready for "where this expense happened".
 
+## [1.2.2] — 2026-10-26
+
+### Security
+- Security audit (docs/consejo/audits/2026-10-25/seguridad.md).
+- Content-Security-Policy and HSTS on stepup-finance.com: only the app's own scripts and Turnstile run; data goes only to Supabase, the exchange-rate API and Turnstile.
+- Android app: no cloud backup or device transfer of the session and cached data (`allowBackup="false"`, data extraction rules).
+- A link that opens the Android/iOS app (`https://stepup-finance.com//other.site`) can no longer send the app to another site.
+- Tapping a notification only ever opens a page of the app.
+- Migration 0038: the signed-out role loses every permission on user tables, and nobody keeps TRUNCATE (it skips RLS). RLS already protected each row.
+- Dependencies updated within range (vite, zod, vitest and others: `npm audit fix`).
+- docs/NOTIFICATIONS.md: the example VAPID keys are placeholders now.
+
 ## [1.2.1] — 2026-10-25
 
 ### Added
