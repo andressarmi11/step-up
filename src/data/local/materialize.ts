@@ -15,7 +15,7 @@
 import { addDays, daysInMonth, parseISO, toISO } from '@/domain/dates';
 import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
 import { expandRecurringRule } from '@/domain/recurring/expansion';
-import { categoryDrift, dateDrift, foreignOf, staleCustomOccurrences } from '@/domain/recurring/propagate';
+import { categoryDrift, dateDrift, foreignOf, pocketDrift, staleCustomOccurrences } from '@/domain/recurring/propagate';
 import type { ISODate, RecurringRule, Transaction } from '@/domain/types';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { db } from '../db';
@@ -153,6 +153,16 @@ export async function materializeRecurringRules(requested: Range = defaultRange(
     const at = nowISO();
     await db.transaction('rw', db.transactions, async () => {
       for (const d of drift) await db.transactions.update(d.id, { categoryId: d.categoryId, updatedAt: at });
+    });
+    requestSyncSoon();
+  }
+
+  // And the pocket: an Ahorro copy goes to its rule's pocket (pocketDrift).
+  const pocketMoved = pocketDrift(rules, pendingRecurring, `${todayISO().slice(0, 7)}-01`);
+  if (pocketMoved.length > 0) {
+    const at = nowISO();
+    await db.transaction('rw', db.transactions, async () => {
+      for (const d of pocketMoved) await db.transactions.update(d.id, { pocketId: d.pocketId, updatedAt: at });
     });
     requestSyncSoon();
   }
