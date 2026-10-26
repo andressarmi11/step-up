@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.0.4] — 2026-10-26
+
+### Fixed
+- Métodos de pago: el ícono y la barra de cupo excedido usan los colores del tema (CI volvía a estar en rojo). Los logos de Visa/Mastercard/Amex conservan sus colores de marca.
+
 ## [1.0.3] — 2026-10-26
 
 ### Changed

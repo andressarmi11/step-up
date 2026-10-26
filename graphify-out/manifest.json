@@ -108,8 +108,8 @@
     "semantic_hash": ""
   },
   "e2e/19-several-cards.spec.ts": {
-    "mtime": 1793050555.7702441,
-    "seen": 1793051154.765898,
+    "mtime": 1793050936.669466,
+    "seen": 1793051705.8733425,
     "ast_hash": "54d7667645770d9d449d3689546a0847",
     "semantic_hash": ""
   },
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1793051137.2742786,
-    "seen": 1793051154.7660336,
-    "ast_hash": "d8b59bc15cf54e16f5493f521d2135ff",
+    "mtime": 1793051672.3486829,
+    "seen": 1793051705.8735728,
+    "ast_hash": "c4458ee6dfb81113a0154746effb1749",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -606,8 +606,8 @@
     "semantic_hash": ""
   },
   "src/data/backup/schema.ts": {
-    "mtime": 1793050555.8742442,
-    "seen": 1793051154.7661347,
+    "mtime": 1793050936.732639,
+    "seen": 1793051705.8736982,
     "ast_hash": "c39eb4b59ed91fdb0eba4cb7fa09f375",
     "semantic_hash": ""
   },
@@ -726,8 +726,8 @@
     "semantic_hash": ""
   },
   "src/data/supabase/mappers.ts": {
-    "mtime": 1793050555.8742442,
-    "seen": 1793051154.766177,
+    "mtime": 1793050936.7349827,
+    "seen": 1793051705.873752,
     "ast_hash": "b8d6eda80ce918354d9ac1439e61a468",
     "semantic_hash": ""
   },
@@ -1350,8 +1350,8 @@
     "semantic_hash": ""
   },
   "src/domain/types.ts": {
-    "mtime": 1793050555.8742442,
-    "seen": 1793051154.7663934,
+    "mtime": 1793050936.735224,
+    "seen": 1793051705.8740404,
     "ast_hash": "e5294b6701d6c7066f864e20f50f3e27",
     "semantic_hash": ""
   },
@@ -1758,15 +1758,15 @@
     "semantic_hash": ""
   },
   "src/features/payment-methods/PaymentMethodForm.tsx": {
-    "mtime": 1793050978.2062693,
-    "seen": 1793051154.7665367,
+    "mtime": 1793051664.8217468,
+    "seen": 1793051705.8743749,
     "ast_hash": "761fcb2c88904f95b5f6136ee3dcbd06",
     "semantic_hash": ""
   },
   "src/features/payment-methods/PaymentMethodsScreen.tsx": {
-    "mtime": 1793050972.590952,
-    "seen": 1793051154.766538,
-    "ast_hash": "a985681bf975fab8965cc764466750f5",
+    "mtime": 1793051664.8217468,
+    "seen": 1793051705.8743782,
+    "ast_hash": "2c678fc2f461e6f42dc99590ae8acb04",
     "semantic_hash": ""
   },
   "src/features/quick/QuickEntrySheet.tsx": {
@@ -2070,8 +2070,8 @@
     "semantic_hash": "f66059bc0122866439ed86e116c638ab"
   },
   "src/i18n/texts.ts": {
-    "mtime": 1793050972.5949094,
-    "seen": 1793051154.7666597,
+    "mtime": 1793051664.8246822,
+    "seen": 1793051705.8746436,
     "ast_hash": "85bffdfbffad70a07611688720534632",
     "semantic_hash": ""
   },
@@ -2418,9 +2418,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1793051137.3031979,
-    "seen": 1793051154.7667723,
-    "ast_hash": "e5714d3ec955448cfa6aed450fb4eba4",
+    "mtime": 1793051680.054426,
+    "seen": 1793051705.874898,
+    "ast_hash": "b81dbd96f6f2c298b086a4c131969ade",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -2976,9 +2976,9 @@
     "semantic_hash": ""
   },
   "src/styles/noLooseHex.test.ts": {
-    "mtime": 1793049114.1743984,
-    "seen": 1793050747.0149832,
-    "ast_hash": "94d8492efff302618e63bd5b2d864f1d",
+    "mtime": 1793050951.0336747,
+    "seen": 1793051705.874719,
+    "ast_hash": "696d1628ea7a565d971a568afff1a9e8",
     "semantic_hash": ""
   },
   "docs/prototipo/Step Up Indigo.dc.html": {
@@ -4008,14 +4008,14 @@
     "semantic_hash": ""
   },
   "e2e/69-currencies-wallet.spec.ts": {
-    "mtime": 1793051017.4393506,
-    "seen": 1793051154.7660086,
+    "mtime": 1793051664.737343,
+    "seen": 1793051705.8735332,
     "ast_hash": "38c22fb2e0b5fd31cb341c860a9ede9c",
     "semantic_hash": ""
   },
   "src/features/payment-methods/CardNetworkLogo.tsx": {
-    "mtime": 1793050555.8742442,
-    "seen": 1793051154.766532,
+    "mtime": 1793050936.735224,
+    "seen": 1793051705.8743682,
     "ast_hash": "186137ab1e911244732e87e4be7ed01c",
     "semantic_hash": ""
   },
@@ -4032,8 +4032,8 @@
     "semantic_hash": ""
   },
   "e2e/69-trips.spec.ts": {
-    "mtime": 1793050938.4120483,
-    "seen": 1793051154.7660108,
+    "mtime": 1793050936.6702645,
+    "seen": 1793051705.873537,
     "ast_hash": "77cd4107084004e4adb037d4c4cfc03d",
     "semantic_hash": ""
   },
@@ -4062,14 +4062,14 @@
     "semantic_hash": ""
   },
   "src/features/trips/TripSheet.tsx": {
-    "mtime": 1793050938.474267,
-    "seen": 1793051154.7666473,
+    "mtime": 1793050936.735849,
+    "seen": 1793051705.874617,
     "ast_hash": "04eabe452fecdd31501167d96a2b5e54",
     "semantic_hash": ""
   },
   "src/features/trips/TripsScreen.tsx": {
-    "mtime": 1793050555.8782442,
-    "seen": 1793051154.766649,
+    "mtime": 1793050936.7359967,
+    "seen": 1793051705.8746202,
     "ast_hash": "32d5ba53ae80c8795f9363e3e5d6e4aa",
     "semantic_hash": ""
   },
@@ -4092,8 +4092,8 @@
     "semantic_hash": ""
   },
   "src/features/trips/ui.tsx": {
-    "mtime": 1793050555.8782442,
-    "seen": 1793051154.7666557,
+    "mtime": 1793050936.7360973,
+    "seen": 1793051705.874632,
     "ast_hash": "8d2e4397a74359c607ee318a166f5a86",
     "semantic_hash": ""
   },
@@ -4110,27 +4110,27 @@
     "semantic_hash": ""
   },
   "src/features/payment-methods/cardLooks.ts": {
-    "mtime": 1793050555.8782442,
-    "seen": 1793051154.76654,
+    "mtime": 1793050936.7356303,
+    "seen": 1793051705.8743818,
     "ast_hash": "bdbc26b3a169ed99f7af1fbe9de33f45",
     "semantic_hash": ""
   },
   "supabase/migrations/0045_payment_method_color.sql": {
-    "mtime": 1793050555.882244,
-    "seen": 1793051154.766767,
+    "mtime": 1793050936.736639,
+    "seen": 1793051705.8748841,
     "ast_hash": "6555ebfd6d9ada004c1fed12fe9e5da5",
     "semantic_hash": ""
   },
   "src/features/payment-methods/CashBillArt.tsx": {
-    "mtime": 1793050972.374269,
-    "seen": 1793051154.7665343,
+    "mtime": 1793051664.8217468,
+    "seen": 1793051705.874372,
     "ast_hash": "8ba90ab345d8d8b8e5705c9be648e11a",
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1793051137.2822788,
-    "seen": 1793051154.7669694,
-    "ast_hash": "d208d5710811a1b58aab3352846d54ff",
+    "mtime": 1793051672.3566828,
+    "seen": 1793051705.8753712,
+    "ast_hash": "c230f564c9272937d57913a013f7ffc7",
     "semantic_hash": ""
   }
 }

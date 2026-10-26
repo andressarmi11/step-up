@@ -53,7 +53,7 @@ function StepMark() {
       <rect x="3" y="9.5" width="18" height="5" rx="2" fill="currentColor" />
       <rect x="16" y="9.5" width="5" height="12.5" rx="2" fill="currentColor" />
       <rect x="7" y="17" width="14" height="5" rx="2" fill="currentColor" />
-      <rect x="18" y="2" width="3" height="5" rx="1.5" fill="#FFB340" />
+      <rect x="18" y="2" width="3" height="5" rx="1.5" fill="var(--q25)" />
     </svg>
   );
 }
@@ -240,7 +240,7 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
         {credit && (
           <>
             {credit.cupo > 0 && <span aria-hidden style={{ display: 'block', height: 5, borderRadius: 3, background: 'rgba(255,255,255,.2)', overflow: 'hidden' }}>
-              <span style={{ display: 'block', height: '100%', width: `${usedPct}%`, background: credit.available < 0 ? '#FF7A70' : ink, borderRadius: 3 }} />
+              <span style={{ display: 'block', height: '100%', width: `${usedPct}%`, background: credit.available < 0 ? 'var(--danger)' : ink, borderRadius: 3 }} />
             </span>}
             <span className="figures" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 600 }}>
               <span>{fill(t('set.usedAmount'), { amount: formatMoney(credit.used) })}</span>
