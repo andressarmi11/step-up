@@ -12,6 +12,7 @@ import { dateLabel, fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
 import { buildCalendarGrid } from './calendarGrid';
 import { EMPTY } from '@/lib/empty';
+import { isEmptyCarry } from '@/domain/types';
 
 /**
  * The month grid and the selected day's list. It used to be its own screen
@@ -40,7 +41,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
     if (inCurrentMonth) setSelected(today);
   }, [inCurrentMonth, today]);
 
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? EMPTY;
+  const transactions = useLiveQuery(() => db.transactions.filter((t) => !isEmptyCarry(t)).toArray(), []) ?? EMPTY;
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
 

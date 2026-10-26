@@ -27,7 +27,7 @@ import { withResolvedPeriods } from '@/domain/period/resolve';
 import { shiftMonth } from '@/domain/dates';
 import { todayISO } from '@/lib/todayISO';
 import { interpretText } from '@/domain/nlp/interpret';
-import type { Transaction } from '@/domain/types';
+import { isEmptyCarry, type Transaction } from '@/domain/types';
 import { groupByPeriod } from './groupByPeriod';
 import { applyFilters, type StatusFilter, type TypeFilter } from './filters';
 import { canDeleteHere, useActiveSharedGroups } from './sharedDeletable';
@@ -101,7 +101,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
 
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const paymentMethods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? EMPTY;
+  const transactions = useLiveQuery(() => db.transactions.filter((t) => !isEmptyCarry(t)).toArray(), []) ?? EMPTY;
   // What the app has learned: the Shortcut deep link has to use it too.
   //
   // WITHOUT `?? VACIO` on purpose, unlike the ones above. useLiveQuery

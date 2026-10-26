@@ -194,6 +194,11 @@ export function carriedFrom(t: Pick<Transaction, 'id'>): PeriodKey | null {
   return t.id.startsWith(CARRY_PREFIX) ? t.id.slice(CARRY_PREFIX.length) : null;
 }
 
+/** A carry whose period ended up with nothing left: kept (so it can come back), never listed. */
+export function isEmptyCarry(t: Pick<Transaction, 'id' | 'amount'>): boolean {
+  return t.amount === 0 && carriedFrom(t) !== null;
+}
+
 /** The fixed Ahorro category (Índigo §3): always there, never edited. */
 export const SAVINGS_CATEGORY_ID = 'cat-ahorro';
 
