@@ -85,14 +85,14 @@ export function TripCard({ trip, rows, onOpen, highlight }: {
         border: highlight ? '2px solid var(--q10)' : card.border,
       }}
     >
-      <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-        <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{trip.name}</span>
-        <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{fill(t('trips.dates'), { from: dateLabel(trip.startDate, t), to: dateLabel(trip.endDate, t) })}</span>
+      <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8, rowGap: 2 }}>
+        <span style={{ flex: '1 1 140px', minWidth: 0, fontSize: 16, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{trip.name}</span>
+        <span style={{ fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{fill(t('trips.dates'), { from: dateLabel(trip.startDate, t), to: dateLabel(trip.endDate, t) })}</span>
       </span>
       <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
         {status}{pocket ? ` · ${fill(t('trips.paysPocket'), { pocket: pocket.name })}` : ''}
       </span>
-      <span className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13 }}>
+      <span className="figures" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 8, fontSize: 13 }}>
         <b>{fill(t(trip.fund?.amount ? 'trips.used' : 'trips.spent'), { amount: formatMoney(shown) })}</b>
         {cap ? <span style={{ color: 'var(--text-muted)' }}>{fill(t('trips.ofBudget'), { amount: formatMoney(cap) })}</span> : null}
       </span>
@@ -158,8 +158,8 @@ function TripDetail({ id }: { id: string }) {
             const cat = c.categoryId ? byId.get(c.categoryId) : undefined;
             return (
               <span key={c.categoryId ?? 'none'} style={{ display: 'grid', gap: 4 }}>
-                <span className="figures" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-                  <span>{cat?.name ?? t('analytics.noCategory')}</span><b>{formatMoney(c.amount)}</b>
+                <span className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13 }}>
+                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{cat?.name ?? t('analytics.noCategory')}</span><b style={{ flex: 'none' }}>{formatMoney(c.amount)}</b>
                 </span>
                 <span aria-hidden style={{ height: 6, borderRadius: 3, background: 'var(--surface-sunken)', overflow: 'hidden' }}>
                   <span style={{ display: 'block', height: '100%', width: `${Math.round((c.amount / s.byCategory[0]!.amount) * 100)}%`, background: cat ? categoryColor(cat) : 'var(--text-faint)' }} />
@@ -184,7 +184,7 @@ function TripDetail({ id }: { id: string }) {
                   {r.fundedAmount ? ` · ${fill(t('trips.fromSavings'), { pocket: pocket?.name ?? t('pk.unassigned') })}` : ''}
                 </span>
               </span>
-              <b className="figures" style={{ fontSize: 14 }}>{formatMoney(r.amount)}</b>
+              <b className="figures" style={{ fontSize: 14, flex: 'none' }}>{formatMoney(r.amount)}</b>
             </div>
           ))}
         </div>
@@ -202,8 +202,8 @@ function Line({ color, label, amount, hidden }: { color: string; label: string; 
   return (
     <span className="figures" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
       <span aria-hidden style={{ width: 10, height: 10, borderRadius: 5, background: color, flex: 'none' }} />
-      <span style={{ flex: 1 }}>{label}</span>
-      <b>{formatMoney(amount)}</b>
+      <span style={{ flex: 1, minWidth: 0 }}>{label}</span>
+      <b style={{ flex: 'none' }}>{formatMoney(amount)}</b>
     </span>
   );
 }

@@ -271,3 +271,7 @@ body:has([role="dialog"]) .fab-add {
 .chip[data-active] { border-color: var(--q10); background: var(--q10-soft); color: var(--text); }
 .chip-more { border-style: dashed; border-color: var(--line-strong); background: none; }
 .chip:focus-visible { outline: 2px solid var(--q10); outline-offset: 2px; }
+
+/* Trip dates (VIAJES.md): iOS draws date inputs at their own width, wider than half the sheet. */
+.trip-date { -webkit-appearance: none; appearance: none; display: block; min-width: 0; text-align: left; }
+.trip-date::-webkit-date-and-time-value { text-align: left; }
