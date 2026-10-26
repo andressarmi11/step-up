@@ -146,8 +146,9 @@ describe('what a shared account writes into my transactions', () => {
     expect(r.del).toEqual([shareTxId('hotel', 'me')]);
     // Now I owe: 600k + 144k, minus... Mateo's 400k payment to me counts as owed back.
     expect(byId(r.put).get(SEP)).toMatchObject({ type: 'expense', amount: 1_144_000 });
-    // Not active in it any more: the account isn't in the list, nothing is deleted.
-    expect(reconcileShared([], txs, ctx()).del).toEqual([]);
+    // Not active in it any more: the account isn't in the list, what happened
+    // stays; only the month's row goes (leaving needs every balance at zero).
+    expect(reconcileShared([], txs, ctx()).del).toEqual([SEP]);
   });
 
   it('writes back a row the account deleted, and a "paid" the account gave follows it again', () => {
@@ -345,6 +346,54 @@ describe('a repeating shared movement', () => {
     const { put, del } = reconcileShared([later], mine, ctx({ today: '2026-11-17' }));
     expect(byId(put).get(shareTxId('railway-2', 'me'))).toMatchObject({ status: 'paid', categoryId: 'cat-mia', sharedExpenseId: 'railway-2' });
     expect(del).toContain(copyId);
+  });
+});
+
+describe('audit 2026-10-26: leaving, edited repeats, rounding and lone payments', () => {
+  const rule = { id: 'r1', concept: 'Arriendo', frequency: 'monthly' as const, startDate: '2026-10-10', nextDate: '2026-11-10' };
+  const today = '2026-10-26';
+
+  it('B3: the coming times follow the rule, not the last one edited on its own', () => {
+    const edited = expense('oct', 'me', 120_000, { me: 40_000, sofia: 40_000, mateo: 40_000 }, '2026-10-10', { recurringId: 'r1' });
+    const template = {
+      concept: 'Arriendo', categoryKey: 'hogar', categoryName: null, amount: 90_000, currency: 'COP', paidBy: 'me',
+      splitMode: 'equal' as const, kind: 'expense' as const,
+      splits: [{ memberId: 'me', amount: 30_000 }, { memberId: 'sofia', amount: 30_000 }, { memberId: 'mateo', amount: 30_000 }],
+    };
+    const g = group({ expenses: [edited], recurring: [{ ...rule, template }], settlements: [] });
+    const m = byId(reconcileShared([g], [], ctx({ today })).put);
+    expect(m.get(shareTxId(upcomingExpenseId('r1', '2026-11-10'), 'me'))).toMatchObject({ amount: 90_000, status: 'pending' });
+    expect(m.get(monthTxId('g2', '2026-11', 'COP'))).toMatchObject({ type: 'income', amount: 60_000 });
+    // Without the rule's data (older server) they copy the last one, as before.
+    const old = byId(reconcileShared([group({ expenses: [edited], recurring: [rule], settlements: [] })], [], ctx({ today })).put);
+    expect(old.get(shareTxId(upcomingExpenseId('r1', '2026-11-10'), 'me'))).toMatchObject({ amount: 120_000 });
+  });
+
+  it('B1: leaving drops the upcoming copies and month rows, and keeps what really happened', () => {
+    const first = expense('oct', 'me', 90_000, { me: 30_000, sofia: 30_000, mateo: 30_000 }, '2026-10-10', { recurringId: 'r1' });
+    const settled = [payment('p1', 'sofia', 'me', 30_000, '2026-10-12'), payment('p2', 'mateo', 'me', 30_000, '2026-10-12')];
+    const g = group({ expenses: [first], recurring: [rule], settlements: settled });
+    const before = reconcileShared([g], [], ctx({ today })).put;
+    expect(before.some((t) => t.date > today)).toBe(true);
+    const { del } = reconcileShared([], before, ctx({ today }));
+    const kept = before.filter((t) => !del.includes(t.id));
+    expect(kept.every((t) => t.date <= today && !isSharedMonth(t))).toBe(true);
+    expect(kept.map((t) => t.id)).toEqual(expect.arrayContaining([shareTxId('oct', 'me'), reimbursementTxId('p1'), reimbursementTxId('p2')]));
+  });
+
+  it('B6: in one currency the month rows add up to Saldos to the unit', () => {
+    const usd = Array.from({ length: 7 }, (_, i) =>
+      expense(`u${i}`, 'sofia', 101, { me: 34, sofia: 34, mateo: 33 }, `2026-10-0${i + 1}`, { currency: 'USD' }));
+    const g = group({ expenses: usd, settlements: [], simplifyDebts: true, settleCurrency: 'COP', settleRates: { USD: 3183.7 } });
+    const rows = drafts(g, ctx({ today })).filter((d) => d.id.startsWith('shared-month:'));
+    // 7 × 0,34 USD × 3.183,7 = 7.576,8 → 7.577, as Saldos (convertedNets) says.
+    expect(rows.map((d) => [d.type, d.original])).toEqual([['expense', 7577]]);
+  });
+
+  it('B9: a payment whose expense was deleted later lands on its own month instead of breaking every account', () => {
+    const g = group({ expenses: [], settlements: [payment('p1', 'sofia', 'me', 500, '2026-10-05')] });
+    expect(() => drafts(g, ctx({ today }))).not.toThrow();
+    expect(drafts(g, ctx({ today })).map((d) => d.id)).toEqual([reimbursementTxId('p1'), monthTxId('g2', '2026-10', 'COP')]);
   });
 });
 

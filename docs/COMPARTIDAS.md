@@ -133,6 +133,15 @@ propio de Compartidas vive en `src/features/shared/SplitSection.tsx`.
 - RLS: solo miembros `active` leen y escriben su grupo. Los movimientos personales siguen privados. La sincronización crea o actualiza el `Transaction` de cada miembro con un trigger o Edge Function (`on shared_splits change`).
 - Invitación por enlace: `/u/<code>` → login o registro → aceptar. Los pendientes pueden incluirse en repartos (el gasto les aparece al aceptar).
 
+## Arreglos de la auditoría 2026-10-26 (migración 0039)
+
+- **Salir**: lo que se repite y pagaba quien sale se detiene; en lo demás sale del reparto (partes iguales: se divide entre los que quedan; porcentaje o exacto: su parte pasa a quien paga). En sus movimientos se borran las copias próximas y las filas del mes de esa cuenta; lo real se queda.
+- **Repetidos**: las próximas veces salen de la regla (el snapshot trae su monto y reparto), no de la última anotada. Al editar una copia de un repetido que creaste: "Solo esta" o "Esta y las siguientes" (`shared_edit_recurring`).
+- **Eliminar**: solo quien anotó el movimiento (lo de antes sin autor, cualquiera). Los demás ven "Solo X puede eliminarlo".
+- **Pagos simplificados** (`shared_settlements.simplified`): con alguno, no se puede apagar "Simplificar deudas" ni cambiar o apagar "Todo en una moneda" con pagos en esa moneda.
+- La fila del mes en una moneda convierte el total corrido por moneda: suma lo mismo que Saldos. Un pago cuyo gasto se borró cae en su propio mes (antes rompía la sincronización de todas las cuentas).
+- El margen de redondeo de "Todo en una moneda" cuenta solo a quienes no han salido.
+
 ## i18n (ES / EN)
 
 Cuentas compartidas / Shared accounts · Te deben / You are owed · Debes / You owe · Gastos / Expenses · Saldos / Balances · Miembros / Members · Saldar / Settle · Iguales / Equal · Porcentaje / Percent · Exacto / Exact · ¿Quién pagó? / Who paid? · ¿Cómo se divide? / How is it split? · A paz y salvo / Settled up · Invitar amigos / Invite friends · Gasto compartido / Shared expense · todos los mensajes de validación y las notas contables del prototipo.
