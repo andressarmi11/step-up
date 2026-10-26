@@ -6,10 +6,11 @@ import { describe, expect, it } from 'vitest';
  * literal in a component is a color that ignores the theme.
  * Logo.tsx is the exception: its fixed variants are the app icon's colors.
  * So is the desktop landing (docs/LANDING.md): always dark whatever the app
- * theme, and its phone copies iOS's own colors.
+ * theme, and its phone copies iOS's own colors. And CardNetworkLogo.tsx: card
+ * network logos keep their brand colors in both themes.
  */
 const SOURCES = import.meta.glob<string>(
-  ['/src/{app,components,features}/**/*.tsx', '!/src/components/ui/Logo.tsx', '!/src/features/landing/**'],
+  ['/src/{app,components,features}/**/*.tsx', '!/src/components/ui/Logo.tsx', '!/src/features/landing/**', '!/src/features/payment-methods/CardNetworkLogo.tsx'],
   { query: '?raw', import: 'default', eager: true },
 );
 
