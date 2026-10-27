@@ -15,6 +15,8 @@ import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { SettingsGroup, noteStyle, rowStyle, useSettingsBack } from './ui';
 
 const MAX_QUICK = 3;
+/** Quick-chip taps run one after another, each on what the last one saved. */
+let quickQueue: Promise<void> = Promise.resolve();
 
 /** "800" / "0,25" / "0,00013": small rates keep enough digits to say something. */
 function rateText(v: number): string {
@@ -75,13 +77,17 @@ export function CurrencyScreen() {
     showToast(fill(t('set.currencyAddedToast'), { name: nameOf(c.code) }));
   }
 
-  function toggleQuick(code: string) {
-    const on = quick.includes(code);
-    if (!on && quick.length >= MAX_QUICK) return;
+  async function toggleQuick(code: string) {
+    // Read now, not from the last render: two quick taps (one off, one on)
+    // saw the old list and the second was refused as a fourth chip.
+    const fresh = await localRepository.getSettings();
+    const list = fresh.quickCurrencies?.length ? fresh.quickCurrencies : DEFAULT_QUICK_CURRENCIES;
+    const on = list.includes(code);
+    if (!on && list.length >= MAX_QUICK) return;
     // At least one: an empty list would silently fall back to the default three.
-    if (on && quick.length === 1) return;
-    const next = on ? quick.filter((c) => c !== code) : [...quick, code];
-    void localRepository.saveSettings({ ...settings!, quickCurrencies: next });
+    if (on && list.length === 1) return;
+    const next = on ? list.filter((c) => c !== code) : [...list, code];
+    await localRepository.saveSettings({ ...fresh, quickCurrencies: next });
   }
 
   // Every amount is shown in it: asked first (DIALOGOS.md 2h).
@@ -184,7 +190,7 @@ export function CurrencyScreen() {
               type="button"
               aria-pressed={on}
               aria-disabled={full}
-              onClick={() => toggleQuick(c.code)}
+              onClick={() => { quickQueue = quickQueue.then(() => toggleQuick(c.code)).catch(() => {}); }}
               style={{
                 height: 38, padding: '0 14px 0 10px', borderRadius: 19, display: 'flex', alignItems: 'center', gap: 6,
                 border: `1px solid ${on ? 'var(--q10)' : 'var(--line-strong)'}`,

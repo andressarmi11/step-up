@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { localRepository } from '@/data/local/localRepository';
 import { materializeRecurringRules } from '@/data/local/materialize';
 import { saveRecurringRule } from '@/data/local/recurringEdit';
-import { useDialogo } from '@/components/ui/useDialogo';
+import { ConfirmSheet } from '@/components/ui/ConfirmSheet';
 import { fill } from '@/lib/dateLabels';
 import { monthName } from '@/components/ui/MonthNav';
 import { formatMoney } from '@/domain/money/format';
@@ -196,37 +196,10 @@ export function RecurringRulesScreen() {
 
 function ConfirmDeleteRule({ name, onConfirm, onCancel }: { name: string; onConfirm: () => void; onCancel: () => void }) {
   const t = useT();
-  const dialogRef = useDialogo(onCancel);
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-label={fill(t('recurring.deleteQuestion'), { name })}
-      onClick={onCancel}
-      style={{
-        position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)',
-        display: 'flex', alignItems: 'flex-end', zIndex: 70,
-        animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
-      }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)',
-          borderRadius: '28px 28px 0 0', padding: '10px 20px calc(var(--safe-bottom) + 20px)',
-          animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
-        }}
-      >
-        <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 16px' }} />
-        <h2 style={{ margin: '0 0 6px', fontSize: 'var(--text-lg)', fontWeight: 700 }}>{fill(t('recurring.deleteQuestion'), { name })}</h2>
-        <p style={{ margin: '0 0 16px', color: 'var(--text-muted)', fontSize: 'var(--text-base)', lineHeight: 'var(--lh-normal)' }}>{t('recurring.deleteBody')}</p>
-        <button type="button" onClick={onConfirm} style={{ width: '100%', minHeight: 48, borderRadius: 'var(--radius-s)', border: 'none', background: 'var(--danger)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 16, cursor: 'pointer', marginBottom: 8 }}>
-          {t('transactions.yesDelete')}
-        </button>
-        <button type="button" onClick={onCancel} style={{ width: '100%', minHeight: 44, borderRadius: 'var(--radius-s)', border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600, fontSize: 'var(--text-base)', cursor: 'pointer' }}>
-          {t('action.cancel')}
-        </button>
-      </div>
-    </div>
+    <ConfirmSheet
+      options={{ tone: 'neg', title: fill(t('recurring.deleteQuestion'), { name }), body: t('recurring.deleteBody'), confirmLabel: t('transactions.yesDelete') }}
+      onResult={(choice) => (choice ? onConfirm() : onCancel())}
+    />
   );
 }

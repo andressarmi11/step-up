@@ -35,6 +35,12 @@ type Language = 'es' | 'en';
  */
 
 export const UPDATED = '2026-10-26';
+/**
+ * What an acceptance is recorded against. Usually UPDATED; it moves on its
+ * own when a material change ships the same day as the last one, so everyone
+ * accepts again (audit 2026-10-26 H-9).
+ */
+export const CONSENT_VERSION = '2026-10-26.2';
 
 /** Who answers for the app and the data (Decreto 1377 de 2013, art. 13). */
 const OWNER = 'Andrés Palacios';
@@ -127,8 +133,9 @@ const ES: Record<LegalSlug, LegalDocument> = {
         ul: [
           'Tu cuenta: tu correo electrónico y una contraseña, que se guarda con hash y nunca en texto plano.',
           'Una copia de tus datos en tu dispositivo (el almacenamiento del navegador o de la app), para que funcione sin conexión.',
-          'Tus datos financieros: movimientos, conceptos, montos, fechas, categorías, presupuestos, ahorros y bolsillos, reglas recurrentes y recordatorios.',
-          'Tus métodos de pago tal como tú los escribes: un nombre, el día de corte, el día de pago y el cupo. Nunca se pide ni se guarda el número de una tarjeta, su CVV ni su fecha de vencimiento.',
+          'Tus datos financieros: movimientos, conceptos, montos, fechas, categorías, presupuestos, ahorros y bolsillos, viajes (nombre, fechas, presupuesto y el bolsillo que los paga), las monedas que agregas, reglas recurrentes y recordatorios.',
+          'Tus métodos de pago tal como tú los escribes: un nombre, la red (Visa, Mastercard…), el color que eliges, el día de corte, el día de pago y el cupo. Nunca se pide ni se guarda el número de una tarjeta, su CVV ni su fecha de vencimiento.',
+          'Tu nombre de perfil y, si los agregas, tus datos para recibir pagos (banco, tipo y número de cuenta o llave, IBAN/SWIFT).',
           'Si usas los Atajos de iOS: el texto que el atajo envía (por ejemplo, el SMS de tu banco) y la llave de cada atajo. El texto se guarda hasta que lo confirmas o descartas, y se borra solo a los 15 días como máximo.',
           'Si activas las notificaciones: la suscripción push de tu navegador o el identificador de notificaciones de tu teléfono Android.',
           'Tu aceptación de estos textos: la fecha, la versión aceptada, que confirmaste tener 18 años o más, la plataforma y la versión de la app. Se guarda como prueba de tu autorización.',
@@ -154,9 +161,10 @@ const ES: Record<LegalSlug, LegalDocument> = {
         h: 'Quién los procesa (encargados)',
         ul: [
           'Supabase, Inc. — base de datos, autenticación, bandeja de atajos y recordatorios. Servidores en Estados Unidos (región us-west-2).',
-          'Cloudflare, Inc. — aloja la aplicación en stepup-finance.com y hace la verificación anti-bots (Turnstile) al iniciar sesión, cambiar la contraseña y eliminar la cuenta. Recibe tu dirección IP y datos técnicos del navegador.',
+          'Cloudflare, Inc. — aloja la aplicación en stepup-finance.com y hace la verificación anti-bots (Turnstile) al crear la cuenta, iniciar sesión, recuperar o cambiar la contraseña y eliminar la cuenta. Recibe tu dirección IP y datos técnicos del navegador.',
           'Google LLC (Firebase Cloud Messaging) — solo en la app de Android con las notificaciones activas: entrega el aviso de un movimiento nuevo. Recibe el identificador de tu teléfono para notificaciones y el texto del aviso (el monto y el comercio que la app entendió).',
           'El servicio de notificaciones de tu navegador (Apple, Google o Mozilla, según cuál uses) — solo en la web con las notificaciones activas. El contenido viaja cifrado de extremo a extremo: ese servicio no puede leerlo.',
+          'El servicio de voz de tu navegador o teléfono (Google o Apple) — solo si tocas dictar: convierte tu voz en texto para anotar un movimiento. Step up no guarda el audio.',
           'ExchangeRate-API (open.er-api.com) — las tasas de cambio del día, si usas otra moneda. Normalmente las trae el servidor una vez al día para todos; si no están, tu dispositivo las pide directamente y ese servicio recibe tu dirección IP. No se le envía ningún dato tuyo.',
         ],
         p: [
@@ -397,14 +405,14 @@ const ES: Record<LegalSlug, LegalDocument> = {
         h: 'Qué se borra',
         ul: [
           'Tu cuenta: correo y contraseña.',
-          'Tus movimientos, categorías, presupuestos, ahorros, bolsillos, métodos de pago, reglas recurrentes, recordatorios, atajos y su bandeja, suscripciones de notificaciones y el registro de tus aceptaciones.',
+          'Tus movimientos, categorías, presupuestos, ahorros, bolsillos, viajes, métodos de pago, reglas recurrentes, recordatorios, atajos y su bandeja, suscripciones de notificaciones y el registro de tus aceptaciones.',
           'Tu lugar en cada cuenta compartida, incluido tu correo.',
         ],
       },
       {
         h: 'Qué queda',
         ul: [
-          'Lo que registraste en una cuenta compartida sigue en el historial de esa cuenta para los demás miembros, sin tu correo.',
+          'Lo que registraste en una cuenta compartida sigue en el historial de esa cuenta para los demás miembros, sin tu correo pero con el nombre con el que aparecías.',
           'Registros técnicos de los proveedores (por ejemplo, dirección IP y hora), que ellos borran solos en poco tiempo.',
         ],
         p: [
@@ -482,8 +490,9 @@ const EN: Record<LegalSlug, LegalDocument> = {
         ul: [
           'Your account: your email address and a password, stored hashed and never in plain text.',
           'A copy of your data on your device (the browser\'s or the app\'s storage), so it works offline.',
-          'Your financial data: transactions, descriptions, amounts, dates, categories, budgets, savings and pockets, recurring rules and reminders.',
-          'Your payment methods as you write them: a name, the statement day, the payment day and the limit. A card number, CVV or expiry date is never asked for or stored.',
+          'Your financial data: transactions, descriptions, amounts, dates, categories, budgets, savings and pockets, trips (name, dates, budget and the pocket that pays for them), the currencies you add, recurring rules and reminders.',
+          'Your payment methods as you write them: a name, the network (Visa, Mastercard…), the colour you choose, the statement day, the payment day and the limit. A card number, CVV or expiry date is never asked for or stored.',
+          'Your profile name and, if you add them, your details for receiving payments (bank, account type and number or key, IBAN/SWIFT).',
           'If you use iOS Shortcuts: the text the shortcut sends (for example, your bank\'s SMS) and each shortcut\'s key. The text is kept until you confirm or dismiss it, and is deleted after 15 days at most.',
           'If you turn on notifications: your browser\'s push subscription or your Android phone\'s notification identifier.',
           'Your acceptance of these texts: the date, the version accepted, that you confirmed being 18 or older, the platform and the app version. It is kept as proof of your authorisation.',
@@ -509,9 +518,10 @@ const EN: Record<LegalSlug, LegalDocument> = {
         h: 'Who processes it (processors)',
         ul: [
           'Supabase, Inc. — database, authentication, shortcut inbox and reminders. Servers in the United States (us-west-2 region).',
-          'Cloudflare, Inc. — hosts the app at stepup-finance.com and runs the anti-bot check (Turnstile) when signing in, changing the password and deleting the account. It receives your IP address and technical browser data.',
+          'Cloudflare, Inc. — hosts the app at stepup-finance.com and runs the anti-bot check (Turnstile) when creating the account, signing in, recovering or changing the password and deleting the account. It receives your IP address and technical browser data.',
           'Google LLC (Firebase Cloud Messaging) — only in the Android app with notifications on: it delivers the notice of a new transaction. It receives your phone\'s notification identifier and the notice text (the amount and merchant the app understood).',
           'Your browser\'s push service (Apple, Google or Mozilla, depending on which you use) — only on the web with notifications on. The content travels end-to-end encrypted: that service cannot read it.',
+          'Your browser\'s or phone\'s speech service (Google or Apple) — only if you tap dictate: it turns your voice into text to log a transaction. Step up does not keep the audio.',
           'ExchangeRate-API (open.er-api.com) — today\'s exchange rates, if you use another currency. Usually the server fetches them once a day for everyone; if they are missing, your device asks for them directly and that service receives your IP address. None of your data is sent to it.',
         ],
         p: [
@@ -752,14 +762,14 @@ const EN: Record<LegalSlug, LegalDocument> = {
         h: 'What is deleted',
         ul: [
           'Your account: email and password.',
-          'Your transactions, categories, budgets, savings, pockets, payment methods, recurring rules, reminders, shortcuts and their inbox, notification subscriptions and the record of your acceptances.',
+          'Your transactions, categories, budgets, savings, pockets, trips, payment methods, recurring rules, reminders, shortcuts and their inbox, notification subscriptions and the record of your acceptances.',
           'Your place in each shared account, including your email.',
         ],
       },
       {
         h: 'What remains',
         ul: [
-          'What you recorded in a shared account stays in that account\'s history for the other members, without your email.',
+          'What you recorded in a shared account stays in that account\'s history for the other members, without your email but with the name you appeared under.',
           'The providers\' technical logs (for example, IP address and time), which they delete on their own shortly.',
         ],
         p: [

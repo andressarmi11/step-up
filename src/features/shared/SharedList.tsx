@@ -13,6 +13,7 @@ import { fill } from '@/lib/dateLabels';
 import { showToast } from '@/components/ui/Toast';
 import { Avatar, card, memberColor, SectionLabel, peopleText, Tile, TYPE_LOOK } from './ui';
 import { useSharedAction } from './useShared';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
 
 export function balanceLook(n: number, t: ReturnType<typeof useT>): { text: string; color: string } {
   if (n > 0) return { text: t('shared.owed'), color: 'var(--positive-text)' };
@@ -135,7 +136,14 @@ export function Invites({ invites, myName, compact = false }: { invites: SharedI
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void run(() => answerInvite(iv.memberId, false, myName)).then((r) => { if (r) showToast(t('shared.declined')); })}
+                onClick={() => void (async () => {
+                  // Joining later needs a new invite: asked first.
+                  if (!(await confirmAction({
+                    tone: 'neg', title: fill(t('cf.declineInviteTitle'), { group: iv.groupName }),
+                    body: t('cf.declineInviteBody'), confirmLabel: t('shared.decline'),
+                  }))) return;
+                  if (await run(() => answerInvite(iv.memberId, false, myName))) showToast(t('shared.declined'));
+                })()}
                 style={{ minHeight: 40, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'none', fontWeight: 600, fontSize: 14, cursor: 'pointer', color: 'var(--text)' }}
               >
                 {t('shared.decline')}

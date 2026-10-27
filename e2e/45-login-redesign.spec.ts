@@ -130,7 +130,7 @@ test.describe('phone', () => {
     await expect.poll(() => backend.signup.length).toBe(1);
     // The acceptance travels with the sign-up: a trigger stores it as proof (0042).
     expect(backend.signupBodies[0]?.data).toMatchObject({ consent_adult: true, consent_platform: 'web' });
-    expect(backend.signupBodies[0]?.data?.consent_version).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(backend.signupBodies[0]?.data?.consent_version).toMatch(/^\d{4}-\d{2}-\d{2}(\.\d+)?$/);
     // Without it Supabase falls back to the page's origin (the Referer):
     // https://andressarmi11.github.io/, a 404.
     const redirect = new URL(backend.signup[0]!).searchParams.get('redirect_to');

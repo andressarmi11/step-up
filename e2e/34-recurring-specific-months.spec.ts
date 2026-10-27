@@ -53,10 +53,10 @@ test('every N weeks/months stepper and delete asks for confirmation', async ({ p
 
   await page.getByRole('button', { name: /Seguro E2E/ }).click();
   await page.getByRole('button', { name: 'Eliminar recurrente' }).click();
-  const confirm = page.getByRole('dialog', { name: '¿Eliminar Seguro E2E?' });
+  const confirm = page.getByRole('alertdialog', { name: '¿Eliminar Seguro E2E?' });
   await confirm.getByRole('button', { name: 'Cancelar' }).click();
   await expect(confirm).toBeHidden();
   await page.getByRole('dialog', { name: 'Editar' }).getByRole('button', { name: 'Eliminar recurrente' }).click();
-  await page.getByRole('dialog', { name: '¿Eliminar Seguro E2E?' }).getByRole('button', { name: 'Sí, eliminar' }).click();
+  await page.getByRole('alertdialog', { name: '¿Eliminar Seguro E2E?' }).getByRole('button', { name: 'Sí, eliminar' }).click();
   await expect(page.getByRole('button', { name: /Seguro E2E/ })).toBeHidden();
 });

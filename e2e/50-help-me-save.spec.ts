@@ -91,13 +91,13 @@ test.describe('phone', () => {
     // Año: the projection to December.
     await page.getByRole('group', { name: 'Periodo' }).getByRole('button', { name: 'Año' }).click();
     await expect(page.getByTestId('plan-card').getByText('Plan de ahorro · Año')).toBeVisible();
-    await expect(page.getByTestId('plan-card').getByText(/Proyección a diciembre: \$\s[\d.]+ extra con el plan/)).toBeVisible();
+    await expect(page.getByTestId('plan-card').getByText(/Proyección a Diciembre: \$\s[\d.]+ extra con el plan/)).toBeVisible();
 
     // Re-opening preloads it; deleting asks first and restores the budgets.
     await page.getByTestId('plan-card').getByRole('button', { name: 'Ajustar' }).click();
     await expect(plan.getByRole('button', { name: 'Actualizar mi presupuesto' })).toBeVisible();
     await plan.getByRole('button', { name: 'Eliminar plan' }).click();
-    const confirm = page.getByRole('dialog', { name: '¿Eliminar tu plan de ahorro?' });
+    const confirm = page.getByRole('alertdialog', { name: '¿Eliminar tu plan de ahorro?' });
     await expect(confirm.getByText('Tus presupuestos vuelven a como estaban antes del plan. Tus movimientos no se tocan.')).toBeVisible();
     await confirm.getByRole('button', { name: 'Eliminar plan' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Plan eliminado' })).toBeVisible();
@@ -198,7 +198,7 @@ test.describe('desktop', () => {
     expect(Math.abs((balance?.y ?? 0) - (plan?.y ?? 1))).toBeLessThan(1);
     // Delete from the card.
     await card.getByRole('button', { name: 'Eliminar plan' }).click();
-    await page.getByRole('dialog', { name: '¿Eliminar tu plan de ahorro?' }).getByRole('button', { name: 'Eliminar plan' }).click();
+    await page.getByRole('alertdialog', { name: '¿Eliminar tu plan de ahorro?' }).getByRole('button', { name: 'Eliminar plan' }).click();
     await expect(page.getByRole('button', { name: 'Ver mi plan' })).toBeVisible();
   });
 });

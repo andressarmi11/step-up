@@ -173,8 +173,8 @@ test('a backup brings back pockets, "Sacar" and what you already had, as they we
     input.files = files.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
   });
-  await page.getByRole('dialog', { name: 'Confirmar importación' }).getByRole('button', { name: 'Sí, reemplazar mis datos' }).click();
-  await expect(page.getByRole('dialog', { name: 'Confirmar importación' })).toBeHidden();
+  await page.getByRole('alertdialog', { name: 'Confirmar importación' }).getByRole('button', { name: 'Sí, reemplazar mis datos' }).click();
+  await expect(page.getByRole('alertdialog', { name: 'Confirmar importación' })).toBeHidden();
 
   await page.goto('');
   sheet = await openPockets(page);

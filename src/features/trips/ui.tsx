@@ -1,4 +1,5 @@
 /** The trips' sheet frame and the few styles they share (same look as Mis ahorros). */
+import { useVisualViewport } from '@/app/useVisualViewport';
 import type { CSSProperties, ReactNode } from 'react';
 import { IconX } from '@tabler/icons-react';
 import { useDialogo } from '@/components/ui/useDialogo';
@@ -7,14 +8,17 @@ import { useT } from '@/i18n/language';
 export function TripSheetFrame({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
   const t = useT();
   const ref = useDialogo(onClose);
+  // Sized to what's visible, so the button stays above the keyboard (audit C-4).
+  const box = useVisualViewport();
   return (
     <div
       ref={ref}
       role="dialog"
+      aria-modal="true"
       aria-label={label}
       onClick={onClose}
       style={{
-        position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)', display: 'flex',
+        position: 'fixed', inset: 0, ...(box ? { top: box.top, height: box.height, bottom: 'auto' } : {}), background: 'color-mix(in srgb, black 40%, transparent)', display: 'flex',
         alignItems: 'flex-end', zIndex: 60, animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
       }}
     >

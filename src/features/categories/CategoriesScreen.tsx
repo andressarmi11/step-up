@@ -13,6 +13,8 @@ import type { Category } from '@/domain/types';
 import { DashedButton, RowChevron, SettingsGroup, rowStyle, useSettingsBack } from '@/features/settings/ui';
 import { CategoryForm } from './CategoryForm';
 import { EMPTY } from '@/lib/empty';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
+import { fill } from '@/lib/dateLabels';
 
 /**
  * Categorías (redesign §9d): avatar, name and all-time total, and a dashed
@@ -41,6 +43,11 @@ export function CategoriesScreen() {
 
   async function handleArchive() {
     if (!editing) return;
+    // There is no way to unarchive in the app: asked first (DIALOGOS.md).
+    if (!(await confirmAction({
+      tone: 'neg', title: fill(t('cf.archiveCategoryTitle'), { name: editing.name }),
+      body: t('cf.archiveCategoryBody'), confirmLabel: t('cf.archive'),
+    }))) return;
     await localRepository.saveCategory({ ...editing, isArchived: true });
     setEditing(null);
   }

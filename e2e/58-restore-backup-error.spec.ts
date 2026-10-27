@@ -36,7 +36,7 @@ test('a backup that cannot be restored says so and leaves the data as it was', a
     input.files = files.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
   });
-  await page.getByRole('dialog', { name: 'Confirmar importación' })
+  await page.getByRole('alertdialog', { name: 'Confirmar importación' })
     .getByRole('button', { name: 'Sí, reemplazar mis datos' }).click();
 
   await expect(page.getByRole('alert')).toContainText('No se pudo restaurar el respaldo');

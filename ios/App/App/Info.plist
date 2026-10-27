@@ -45,6 +45,10 @@
       </array>
     </dict>
 	</dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Step up usa el micrófono solo cuando tocas dictar, para anotar un movimiento con tu voz.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Step up convierte tu voz en texto solo cuando tocas dictar, para anotar un movimiento.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

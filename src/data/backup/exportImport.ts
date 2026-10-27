@@ -5,6 +5,7 @@ import type { CloudReplacePlan } from './replaceCloud';
 import { KNOWN_TOMBSTONES } from '../sync/tombstones';
 import type { SavingsPlan } from '@/domain/types';
 import type { SavingsPocket } from '@/features/pockets/types';
+import type { Trip } from '@/features/trips/types';
 import { translate } from '@/i18n/language';
 
 /** BlobPart, not string: the xlsx is bytes, not text. */
@@ -153,14 +154,14 @@ export async function importBackup(backup: Backup, { replaceCloud = false }: { r
     'rw',
     [
       db.settings, db.categories, db.paymentMethods, db.transactions, db.recurringRules, db.budgets, db.reminders,
-      db.savingsPlans, db.savingsPockets, db.savingsMoves, db.deletions, db.meta,
+      db.savingsPlans, db.savingsPockets, db.savingsMoves, db.trips, db.deletions, db.meta,
     ],
     async () => {
       const now = new Date().toISOString();
       let rows = backup;
       let plan: CloudReplacePlan | null = null;
-      const [savingsPlans, savingsPockets, savingsMoves, tombstones] = await Promise.all([
-        db.savingsPlans.toArray(), db.savingsPockets.toArray(), db.savingsMoves.toArray(), db.deletions.toArray(),
+      const [savingsPlans, savingsPockets, savingsMoves, trips, tombstones] = await Promise.all([
+        db.savingsPlans.toArray(), db.savingsPockets.toArray(), db.savingsMoves.toArray(), db.trips.toArray(), db.deletions.toArray(),
       ]);
       if (cloudReplace) {
         // Read before clearing: what this device has is what the cloud had
@@ -170,7 +171,7 @@ export async function importBackup(backup: Backup, { replaceCloud = false }: { r
             db.categories.toArray(), db.paymentMethods.toArray(), db.recurringRules.toArray(),
             db.transactions.toArray(), db.budgets.toArray(), db.reminders.toArray(),
           ]);
-        const local = { categories, paymentMethods, recurringRules, transactions, budgets, reminders, savingsPlans, savingsPockets, savingsMoves };
+        const local = { categories, paymentMethods, recurringRules, transactions, budgets, reminders, savingsPlans, savingsPockets, savingsMoves, trips };
         // The cloud first: for a budget, its id is the one both sides agree on.
         plan = cloudReplace.planCloudReplace(backup, cloud ? [cloud, local] : [local], tombstones, now);
         rows = stampBackup(backup, now);
@@ -195,6 +196,7 @@ export async function importBackup(backup: Backup, { replaceCloud = false }: { r
         db.savingsPlans.bulkPut([...rows.savingsPlans, ...endMissing(rows.savingsPlans, [savingsPlans], now)] as SavingsPlan[]),
         db.savingsPockets.bulkPut([...rows.savingsPockets, ...endMissing(rows.savingsPockets, [savingsPockets], now)] as SavingsPocket[]),
         db.savingsMoves.bulkPut([...rows.savingsMoves, ...endMissing(rows.savingsMoves, [savingsMoves], now)]),
+        db.trips.bulkPut([...rows.trips, ...endMissing(rows.trips, [trips], now)] as Trip[]),
       ]);
       if (lifted.length > 0) {
         await db.deletions.bulkDelete(lifted);
@@ -212,6 +214,7 @@ export async function importBackup(backup: Backup, { replaceCloud = false }: { r
           db.savingsPlans.bulkPut(plan.savingsPlans),
           db.savingsPockets.bulkPut(plan.savingsPockets),
           db.savingsMoves.bulkPut(plan.savingsMoves),
+          db.trips.bulkPut(plan.trips),
         ]);
       }
     },
