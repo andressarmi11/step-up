@@ -28,10 +28,10 @@ export function fundUsed(trip: Trip, rows: readonly Row[], exceptId?: string): n
  * chosen, never more than the pocket holds. `pocketBalance` is today's
  * balance, which already counts what the trip took.
  */
-export function fundLeft(trip: Trip, rows: readonly Row[], pocketBalance: number): number {
+export function fundLeft(trip: Trip, rows: readonly Row[], pocketBalance: number, exceptId?: string): number {
   if (!trip.fund) return 0;
   const cap = trip.fund.amount ?? Infinity;
-  return Math.max(0, Math.min(cap - fundUsed(trip, rows), pocketBalance));
+  return Math.max(0, Math.min(cap - fundUsed(trip, rows, exceptId), pocketBalance));
 }
 
 /** The expense in the trip (or out of every trip), with what the pocket pays of it. */

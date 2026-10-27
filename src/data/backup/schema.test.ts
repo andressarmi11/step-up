@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { BackupSchema, RecurringRuleSchema, SavingsMoveSchema, SavingsPlanSchema, SavingsPocketSchema, SettingsSchema, TransactionSchema } from './schema';
+import { BackupSchema, RecurringRuleSchema, SavingsMoveSchema, SavingsPlanSchema, SavingsPocketSchema, SettingsSchema, TransactionSchema, TripSchema } from './schema';
 import type { RecurringRule, SavingsPlan, Settings, Transaction } from '@/domain/types';
 import type { SavingsMove, SavingsPocket } from '@/features/pockets/types';
+import type { Trip } from '@/features/trips/types';
 
 /**
  * zod drops every key it doesn't declare. A field added to the model and not
@@ -42,6 +43,10 @@ const plan: Required<SavingsPlan> = {
 };
 const pocket: Required<SavingsPocket> = { id: 'p1', name: 'Viaje', goal: 3, color: 'q25', createdAt: 'c', updatedAt: 'u', deletedAt: 'd' };
 const move: Required<SavingsMove> = { id: 'm1', fromPocketId: null, toPocketId: 'p1', amount: 5, date: '2026-10-02', updatedAt: 'u', deletedAt: 'd' };
+const trip: Required<Trip> = {
+  id: 'tr', name: 'Cartagena', startDate: '2026-12-01', endDate: '2026-12-08', budget: 9, fund: { pocketId: 'p1', amount: null },
+  autoTag: true, createdAt: 'c', updatedAt: 'u', deletedAt: 'd',
+};
 
 describe('backup schema keeps every field of the model', () => {
   it.each([
@@ -52,6 +57,7 @@ describe('backup schema keeps every field of the model', () => {
     ['savings plan', SavingsPlanSchema, plan],
     ['pocket', SavingsPocketSchema, pocket],
     ['move', SavingsMoveSchema, move],
+    ['trip', TripSchema, trip],
   ] as const)('%s', (_name, schema, sample) => {
     expect((schema as { parse(v: unknown): unknown }).parse(sample)).toEqual(sample);
   });
@@ -64,6 +70,7 @@ describe('backup schema keeps every field of the model', () => {
     expect(parsed.savingsPockets).toEqual([]);
     expect(parsed.savingsMoves).toEqual([]);
     expect(parsed.savingsPlans).toEqual([]);
+    expect(parsed.trips).toEqual([]);
     expect(parsed.transactions[0]!.savingsOut).toBe(true);
   });
 });

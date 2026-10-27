@@ -4,7 +4,7 @@ import { useBreakpoint } from '@/app/useBreakpoint';
 import { useVisualViewport } from '@/app/useVisualViewport';
 import { CategoryAvatar, CategoryIcon } from '@/components/ui/CategoryIcon';
 import { showToast } from '@/components/ui/Toast';
-import { useDialogo } from '@/components/ui/useDialogo';
+import { ConfirmSheet } from '@/components/ui/ConfirmSheet';
 import { deletePlan, savePlan } from '@/data/local/savingsPlans';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import type { CategoryPlan } from '@/domain/savings/types';
@@ -953,33 +953,11 @@ function Done({ plan, d }: { plan: SavingsPlan; d: PlanDraftState }) {
 
 export function DeleteConfirm({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) {
   const { t } = useLanguage();
-  const ref = useDialogo(onCancel);
   return (
-    <div
-      ref={ref}
-      role="dialog"
-      aria-label={t('save.deleteQuestion')}
-      onClick={onCancel}
-      style={{ position: 'fixed', inset: 0, zIndex: 90, background: 'color-mix(in srgb, black 55%, transparent)', display: 'grid', placeItems: 'center', padding: 20 }}
-    >
-      <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 400, background: 'var(--surface)', border: '1px solid var(--line-strong)', borderRadius: 22, padding: 22, textAlign: 'center' }}>
-        <span style={{ width: 52, height: 52, borderRadius: 26, display: 'inline-grid', placeItems: 'center', background: 'color-mix(in srgb, var(--danger) 14%, transparent)', color: 'var(--danger-text)' }}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M4 7l16 0 M10 11l0 6 M14 11l0 6 M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12 M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
-          </svg>
-        </span>
-        <h2 style={{ fontSize: 19, fontWeight: 700, margin: '10px 0 0' }}>{t('save.deleteQuestion')}</h2>
-        <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: '6px 0 0', lineHeight: 1.45 }}>{t('save.deleteBody')}</p>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 18 }}>
-          <button type="button" onClick={onCancel} style={{ height: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', fontWeight: 600, fontSize: 14, cursor: 'pointer', color: 'var(--text)' }}>
-            {t('action.cancel')}
-          </button>
-          <button type="button" onClick={onConfirm} style={{ height: 46, borderRadius: 14, border: 'none', background: 'var(--danger)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
-            {t('save.delete')}
-          </button>
-        </div>
-      </div>
-    </div>
+    <ConfirmSheet
+      options={{ tone: 'neg', title: t('save.deleteQuestion'), body: t('save.deleteBody'), confirmLabel: t('save.delete') }}
+      onResult={(choice) => (choice ? onConfirm() : onCancel())}
+    />
   );
 }
 

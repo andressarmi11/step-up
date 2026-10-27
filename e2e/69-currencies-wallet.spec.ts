@@ -59,6 +59,8 @@ test('adding JPY: in Principal and Monedas rápidas, once, and usable in a new e
   // Make it a quick one and it shows in the new-movement sheet.
   await quick.getByRole('button', { name: /EUR/ }).click();
   await quick.getByRole('button', { name: /JPY/ }).click();
+  // Saved before leaving: going straight away could beat the write.
+  await expect(quick.getByRole('button', { name: /JPY/ })).toHaveAttribute('aria-pressed', 'true');
   await page.goto('movimientos?nuevo=1');
   const chips = page.getByRole('dialog', { name: 'Agregar movimiento' }).getByRole('group', { name: 'Moneda' });
   await expect(chips.getByRole('button', { name: /JPY/ })).toBeVisible();

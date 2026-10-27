@@ -39,7 +39,7 @@ import { showToast } from '@/components/ui/Toast';
 import { listen, type Recognizer } from '@/lib/speech';
 import { maybeScheduleReminder } from '@/features/notifications/scheduleReminder';
 import { useT } from '@/i18n/language';
-import { CURRENCIES, convert, quickCurrencyList } from '@/lib/currencies';
+import { CURRENCIES, convert, quickCurrencyList, registerExtraCurrencies } from '@/lib/currencies';
 import { useFxRate } from '@/lib/fxRates';
 import { fill } from '@/lib/dateLabels';
 import { shortDay } from '@/lib/formatShortDate';
@@ -412,6 +412,8 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
 
   // The phone's own keyboard: the sheet fits in what stays visible, with Guardar right above it.
   const box = useVisualViewport();
+  // Its own settings can load before the app shell's: the added currencies first, or a quick JPY is dropped.
+  registerExtraCurrencies(settings.extraCurrencies);
   const quick = quickCurrencyList(mainCurrency, settings.quickCurrencies);
 
   // The amount's own currency: symbol small and grey beside the figure.

@@ -178,9 +178,12 @@ Deno.serve(async (req) => {
     if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
       return responder(413, { error: 'El cuerpo es demasiado grande.' });
     }
+    // content-length can be missing (chunked): the cap holds on what's read too (audit D-6).
     let cuerpo: unknown;
     try {
-      cuerpo = await req.json();
+      const raw = await req.text();
+      if (raw.length > MAX_BODY_BYTES) return responder(413, { error: 'El cuerpo es demasiado grande.' });
+      cuerpo = JSON.parse(raw);
     } catch {
       return responder(400, { error: 'Cuerpo inválido: se esperaba JSON.' });
     }
@@ -230,16 +233,6 @@ Deno.serve(async (req) => {
     return responder(200, { ok: true, duplicate: true });
   }
 
-  // From a merchant the person chose "Descartar siempre" for: the app would
-  // discard it on opening, so it goes in already discarded and never rings (C10).
-  const { data: prefs } = await admin.from('settings').select('ignored_merchants').eq('user_id', fila.user_id).maybeSingle();
-  const ignored = Array.isArray(prefs?.ignored_merchants) ? (prefs.ignored_merchants as string[]) : [];
-  if (ignoredMerchant(texto, todayBogota(), ignored)) {
-    await admin.from('inbox').insert({ user_id: fila.user_id, texto, origen, status: 'discarded' });
-    console.log('ingest ignored merchant');
-    return responder(200, { ok: true, ignored: true });
-  }
-
   const minuteAgo = new Date(Date.now() - 60_000).toISOString();
   const [{ count: recent }, { count: pending }] = await Promise.all([
     admin.from('inbox').select('id', { count: 'exact', head: true })
@@ -254,6 +247,17 @@ Deno.serve(async (req) => {
   }
   if ((pending ?? 0) >= MAX_PENDING) {
     return responder(429, { error: 'La bandeja está llena: revisa lo que tienes pendiente.' });
+  }
+
+  // From a merchant the person chose "Descartar siempre" for: the app would
+  // discard it on opening, so it goes in already discarded and never rings (C10).
+  // After the per-minute cap, so a leaked key can't fill this path either (audit D-5).
+  const { data: prefs } = await admin.from('settings').select('ignored_merchants').eq('user_id', fila.user_id).maybeSingle();
+  const ignored = Array.isArray(prefs?.ignored_merchants) ? (prefs.ignored_merchants as string[]) : [];
+  if (ignoredMerchant(texto, todayBogota(), ignored)) {
+    await admin.from('inbox').insert({ user_id: fila.user_id, texto, origen, status: 'discarded' });
+    console.log('ingest ignored merchant');
+    return responder(200, { ok: true, ignored: true });
   }
 
   const { data: creada, error: errInsert } = await admin
@@ -275,6 +279,7 @@ Deno.serve(async (req) => {
     .update({ last_used_at: new Date().toISOString() })
     .eq('id', fila.id);
 
-  // How the notification went: only counts and reasons, nothing of the user's.
-  return responder(200, { ok: true, push });
+  // How the notification went: only counts. The reasons stay in the logs: an
+  // endpoint's error body never goes back to the caller (audit D-4).
+  return responder(200, { ok: true, push: { subscriptions: push.subscriptions, sent: push.sent } });
 });

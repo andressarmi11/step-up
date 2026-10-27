@@ -1,3 +1,4 @@
+import { useVisualViewport } from '@/app/useVisualViewport';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { IconChevronLeft, IconX } from '@tabler/icons-react';
@@ -106,15 +107,18 @@ export function PocketsSheet({ onClose, planned }: { onClose: () => void; planne
   const monthStart = `${today.slice(0, 8)}01`;
   const change = savingsChange(rows, monthStart, today, today);
   const dialogRef = useDialogo(onClose);
+  // Sized to what's visible, so the button stays above the keyboard (audit C-4).
+  const box = useVisualViewport();
 
   return (
     <div
       ref={dialogRef}
       role="dialog"
+      aria-modal="true"
       aria-label={t('home.mySavings')}
       onClick={onClose}
       style={{
-        position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)', display: 'flex',
+        position: 'fixed', inset: 0, ...(box ? { top: box.top, height: box.height, bottom: 'auto' } : {}), background: 'color-mix(in srgb, black 40%, transparent)', display: 'flex',
         alignItems: 'flex-end', zIndex: 60, animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
       }}
     >

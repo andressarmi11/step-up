@@ -260,6 +260,20 @@ export const SavingsMoveSchema = z.object({
   deletedAt: z.string().optional(),
 });
 
+/** Viajes (VIAJES.md, since schemaVersion 3). */
+export const TripSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  startDate: isoDate,
+  endDate: isoDate,
+  budget: z.number().optional(),
+  fund: z.object({ pocketId: z.string().min(1).nullable(), amount: z.number().nullable() }).optional(),
+  autoTag: z.boolean(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  deletedAt: z.string().optional(),
+});
+
 export const BackupSchema = z.object({
   schemaVersion: z.number(),
   exportedAt: z.string(),
@@ -275,6 +289,8 @@ export const BackupSchema = z.object({
   savingsPlans: z.array(SavingsPlanSchema).default([]),
   savingsPockets: z.array(SavingsPocketSchema).default([]),
   savingsMoves: z.array(SavingsMoveSchema).default([]),
+  // Absent before schemaVersion 3.
+  trips: z.array(TripSchema).default([]),
 });
 
 export type Backup = z.infer<typeof BackupSchema>;

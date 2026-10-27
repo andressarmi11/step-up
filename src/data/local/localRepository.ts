@@ -172,7 +172,7 @@ const baseRepository: Repository = {
   saveReminder: async (reminder) => { await db.reminders.put(seal(reminder)); },
 
   async exportAll() {
-    const [settings, categories, paymentMethods, transactions, recurringRules, budgets, reminders, savingsPlans, savingsPockets, savingsMoves] =
+    const [settings, categories, paymentMethods, transactions, recurringRules, budgets, reminders, savingsPlans, savingsPockets, savingsMoves, trips] =
       await Promise.all([
         db.settings.toArray(), db.categories.toArray(), db.paymentMethods.toArray(),
         db.transactions.toArray(), db.recurringRules.toArray(),
@@ -182,13 +182,14 @@ const baseRepository: Repository = {
         db.savingsPlans.filter((p) => !p.deletedAt).toArray(),
         db.savingsPockets.filter((p) => !p.deletedAt).toArray(),
         db.savingsMoves.filter((m) => !m.deletedAt).toArray(),
+        db.trips.filter((x) => !x.deletedAt).toArray(),
       ]);
     return {
-      // 2: savings plans, pockets and their moves (version 1 backups still import).
-      schemaVersion: 2,
+      // 2: savings plans, pockets and their moves; 3: trips (older backups still import).
+      schemaVersion: 3,
       exportedAt: new Date().toISOString(),
       settings, categories, paymentMethods, transactions, recurringRules, budgets, reminders,
-      savingsPlans, savingsPockets, savingsMoves,
+      savingsPlans, savingsPockets, savingsMoves, trips,
     };
   },
 

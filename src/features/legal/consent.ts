@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { IS_NATIVE } from '@/lib/native';
-import { UPDATED } from './documents';
+import { CONSENT_VERSION } from './documents';
 
 /**
  * Proof of the authorisation (Decreto 1377 de 2013): which version of the
@@ -19,7 +19,7 @@ function platform(): 'web' | 'android' | 'ios' {
 
 function row() {
   return {
-    version: UPDATED,
+    version: CONSENT_VERSION,
     adult: true,
     platform: platform(),
     app_version: import.meta.env.VITE_APP_VERSION as string,
@@ -40,8 +40,8 @@ const cacheKey = (uid: string) => `stepup.consent:${uid}`;
  * must never lock someone out over a failed check; it asks again next time.
  */
 export async function hasConsented(supabase: SupabaseClient, uid: string): Promise<boolean> {
-  try { if (localStorage.getItem(cacheKey(uid)) === UPDATED) return true; } catch { /* private mode */ }
-  const { data, error } = await supabase.from('consents').select('id').eq('version', UPDATED).limit(1);
+  try { if (localStorage.getItem(cacheKey(uid)) === CONSENT_VERSION) return true; } catch { /* private mode */ }
+  const { data, error } = await supabase.from('consents').select('id').eq('version', CONSENT_VERSION).limit(1);
   if (error) return true;
   if (data.length) remember(uid);
   return data.length > 0;
@@ -54,5 +54,5 @@ export async function recordConsent(supabase: SupabaseClient, uid: string): Prom
 }
 
 function remember(uid: string) {
-  try { localStorage.setItem(cacheKey(uid), UPDATED); } catch { /* asks again next time */ }
+  try { localStorage.setItem(cacheKey(uid), CONSENT_VERSION); } catch { /* asks again next time */ }
 }

@@ -49,7 +49,7 @@
   --text: #0E1220;
   --text-2: #232A3D;             /* text2 del Índigo: cuerpo secundario */
   --text-muted: #5B6478;      /* 7.84:1 sobre blanco */         /* iOS secondaryLabel base */
-  --text-faint: #6E7686;      /* 4.57:1 */         /* 5.07:1. El #8E8E93 de iOS daba 3.26:1 */
+  --text-faint: #626A7A;      /* 4.69:1 on surface-sunken, 4.99:1 on paper (audit C-12). El #8E8E93 de iOS daba 3.26:1 */
 
   /* ────────────── Líneas ────────────── */
   --line: #E4E7EF;
@@ -277,7 +277,7 @@
     --text: #F4F6FA;
     --text-2: #E2E6EE;
     --text-muted: #A3ABBA;
-    --text-faint: #7C8595;
+    --text-faint: #858E9E;
 
     /* Líneas */
     --line: #232936;
@@ -371,7 +371,7 @@
   --text: #F4F6FA;
   --text-2: #E2E6EE;
   --text-muted: #A3ABBA;
-  --text-faint: #7C8595;
+  --text-faint: #858E9E;
 
   --line: #232936;
   --line-strong: #2B323E;

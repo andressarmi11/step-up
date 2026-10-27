@@ -34,11 +34,14 @@ export async function savePocket(draft: { id?: string; name: string; goal?: numb
 /** Its balance falls to Sin asignar by itself (features/pockets/balance.ts). */
 export async function deletePocket(id: string): Promise<void> {
   const now = nowISO();
-  await db.transaction('rw', [db.savingsPockets, db.recurringRules], async () => {
+  await db.transaction('rw', [db.savingsPockets, db.recurringRules, db.trips], async () => {
     await db.savingsPockets.update(id, { deletedAt: now, updatedAt: now });
     // A repeating saving into it goes to Sin asignar from now on, instead of
     // pointing at a pocket nobody sees (audit D-12).
     await db.recurringRules.filter((r) => r.pocketId === id).modify((r) => { r.pocketId = null; r.updatedAt = now; });
+    // A trip it paid for keeps paying, from Sin asignar, where the pocket's
+    // money went (audit 2026-10-26 A-2).
+    await db.trips.filter((t) => t.fund?.pocketId === id).modify((t) => { t.fund = { ...t.fund!, pocketId: null }; t.updatedAt = now; });
   });
   requestSyncSoon();
 }

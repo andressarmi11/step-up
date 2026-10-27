@@ -20,6 +20,7 @@
  */
 import type { Budget, Reminder, SavingsPlan, Transaction } from '@/domain/types';
 import type { SavingsMove, SavingsPocket } from '@/features/pockets/types';
+import type { Trip } from '@/features/trips/types';
 import { budgetKey } from '../sync/budgets';
 import { makeTombstone, tombstoneId, type DeletableEntity, type Tombstone } from '../sync/tombstones';
 import type { Backup } from './schema';
@@ -35,6 +36,7 @@ export interface ExistingRows {
   savingsPlans: SavingsPlan[];
   savingsPockets?: SavingsPocket[];
   savingsMoves?: SavingsMove[];
+  trips?: Trip[];
 }
 
 export interface CloudReplacePlan {
@@ -49,6 +51,7 @@ export interface CloudReplacePlan {
   /** Same for pockets and the moves between them. */
   savingsPockets: SavingsPocket[];
   savingsMoves: SavingsMove[];
+  trips: Trip[];
 }
 
 type SoftRow = { id: string; updatedAt: string; deletedAt?: string };
@@ -101,6 +104,7 @@ export function stampBackup(backup: Backup, now: string): Backup {
     savingsPlans: stamp(backup.savingsPlans),
     savingsPockets: stamp(backup.savingsPockets),
     savingsMoves: stamp(backup.savingsMoves),
+    trips: stamp(backup.trips),
   };
 }
 
@@ -167,6 +171,7 @@ export function planCloudReplace(
     savingsPlans: endMissing(backup.savingsPlans ?? [], sources.map((s) => s.savingsPlans), now),
     savingsPockets: endMissing(backup.savingsPockets ?? [], sources.map((s) => s.savingsPockets ?? []), now),
     savingsMoves: endMissing(backup.savingsMoves ?? [], sources.map((s) => s.savingsMoves ?? []), now),
+    trips: endMissing(backup.trips ?? [], sources.map((s) => s.trips ?? []), now),
   };
 }
 
@@ -182,7 +187,7 @@ export async function fetchCloudRows(): Promise<ExistingRows> {
       import('../supabase/pockets'),
     ]);
   const safe = <T>(p: () => Promise<T>, fallback: T): Promise<T> => p().catch(() => fallback);
-  const [categories, paymentMethods, recurringRules, transactions, budgets, reminders, savingsPlans, savingsPockets, savingsMoves] = await Promise.all([
+  const [categories, paymentMethods, recurringRules, transactions, budgets, reminders, savingsPlans, savingsPockets, savingsMoves, trips] = await Promise.all([
     safe(() => supabaseRepository.listCategories(), []),
     safe(() => supabaseRepository.listPaymentMethods(), []),
     safe(() => supabaseRepository.listRecurringRules(), []),
@@ -192,6 +197,7 @@ export async function fetchCloudRows(): Promise<ExistingRows> {
     safe(async () => (await listRemoteSavingsPlans()) ?? [], [] as SavingsPlan[]),
     safe(async () => ((await listRemote('savings_pockets')) ?? []) as SavingsPocket[], [] as SavingsPocket[]),
     safe(async () => ((await listRemote('savings_moves')) ?? []) as SavingsMove[], [] as SavingsMove[]),
+    safe(async () => ((await listRemote('trips')) ?? []) as unknown as Trip[], [] as Trip[]),
   ]);
-  return { categories, paymentMethods, recurringRules, transactions, budgets, reminders, savingsPlans, savingsPockets, savingsMoves };
+  return { categories, paymentMethods, recurringRules, transactions, budgets, reminders, savingsPlans, savingsPockets, savingsMoves, trips };
 }

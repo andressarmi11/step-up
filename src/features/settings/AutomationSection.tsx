@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { isSupabaseConfigured } from '@/data/supabase/client';
 import { createToken, hasToken, ingestUrl, savedToken } from '@/data/supabase/inbox';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { useSession } from '@/features/auth/useSession';
 import { useT } from '@/i18n/language';
 import { card, noteStyle } from './ui';
@@ -40,6 +41,10 @@ export function AutomationSection() {
   }
 
   async function generate() {
+    // A new key breaks the Shortcuts already on the iPhone: asked first.
+    if (exists && !(await confirmAction({
+      tone: 'q25', title: t('cf.newKeyTitle'), body: t('set.newKeyWarning'), confirmLabel: t('automation.generateNewKey'),
+    }))) return;
     setBusy(true);
     setError('');
     try {

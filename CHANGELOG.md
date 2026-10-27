@@ -8,6 +8,29 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-10-27
+
+Version reset again (Root): the app starts at 1.0.1 from this release. The
+earlier 1.0.1 to 1.0.4 entries below are kept as history. Android's
+versionCode comes from the CI run number, so APK updates still install.
+
+### Added
+- Diálogos de confirmación nuevos: archivar una categoría, generar una clave nueva de atajos y rechazar una invitación a una cuenta compartida.
+- El respaldo incluye los viajes (formato 3); los respaldos anteriores se siguen importando.
+
+### Changed
+- Eliminar un repetido, eliminar un plan de ahorro e importar un respaldo usan el mismo diálogo de confirmación que el resto de la app.
+- Textos legales: viajes, monedas, red y color de las tarjetas, nombre de perfil, datos para recibir pagos, dictado por voz y Turnstile al crear la cuenta y recuperar la contraseña. Todos vuelven a aceptar los términos.
+- iOS: textos de permiso del micrófono y del reconocimiento de voz; PrivacyInfo declara nombre, datos de pago, SMS y contenido propio.
+- Más contraste en los textos tenues (claro y oscuro), mayúscula inicial en "Solo tú", "No participas", "Prestaste" y "Diciembre".
+
+### Fixed
+- Viajes: un bolsillo ya no paga dos veces el mismo dinero con gastos de fechas futuras, y borrar el bolsillo de un viaje lo deja pagando desde Sin asignar.
+- Bolsillos, viajes y las hojas de Ajustes: el botón queda sobre el teclado.
+- Monedas rápidas: dos toques seguidos ya no pierden el segundo, y una moneda agregada sale en el + al abrirlo directo.
+- Ingest: el error de un servicio de notificaciones ya no vuelve en la respuesta, el tope de tamaño vale aunque falte content-length y el comercio ignorado respeta el límite por minuto.
+- Supabase (0046): consents solo se lee y se inserta, un registro sin versión de términos ya no falla y hay checks para el monto pagado por bolsillo y las monedas extra.
+
 ## [1.0.4] — 2026-10-26
 
 ### Fixed

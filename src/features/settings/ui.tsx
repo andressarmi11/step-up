@@ -1,3 +1,4 @@
+import { useVisualViewport } from '@/app/useVisualViewport';
 import { Children, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { SettingsPanelContext } from '@/components/ui/Screen';
@@ -272,14 +273,17 @@ export function BottomSheet({ label, onClose, children, zIndex = 60 }: {
   zIndex?: number;
 }) {
   const ref = useDialogo(onClose);
+  // Sized to what's visible, so Guardar stays above the keyboard (audit C-4).
+  const box = useVisualViewport();
   return (
     <div
       ref={ref}
       role="dialog"
+      aria-modal="true"
       aria-label={label}
       onClick={onClose}
       style={{
-        position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 45%, transparent)',
+        position: 'fixed', inset: 0, ...(box ? { top: box.top, height: box.height, bottom: 'auto' } : {}), background: 'color-mix(in srgb, black 45%, transparent)',
         display: 'flex', alignItems: 'flex-end', zIndex,
         animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
       }}
@@ -289,7 +293,7 @@ export function BottomSheet({ label, onClose, children, zIndex = 60 }: {
         style={{
           width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)',
           borderRadius: '28px 28px 0 0', padding: '10px 20px calc(var(--safe-bottom) + 24px)',
-          maxHeight: 'calc(100dvh - 54px)', overflowY: 'auto',
+          maxHeight: box ? box.height - 54 : 'calc(100dvh - 54px)', overflowY: 'auto',
           animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
         }}
       >

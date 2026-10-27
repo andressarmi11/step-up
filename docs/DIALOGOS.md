@@ -48,6 +48,14 @@ Reglas:
 | Ajustes | Cerrar sesión | Azul | 2j |
 | Ajustes | Borrar todos los datos | Rojo | 2k |
 | Presupuestos | Eliminar presupuesto o meta (avisa que se pierde el avance) | Rojo | por definir |
+| Categorías | Archivar categoría (no se puede desarchivar en la app) | Rojo | auditoría 2026-10-26 |
+| Ajustes · Atajos | Generar una clave nueva (los atajos con la vieja dejan de funcionar) | Ámbar | auditoría 2026-10-26 |
+| Compartidas | Rechazar una invitación (para entrar hace falta otra) | Rojo | auditoría 2026-10-26 |
+| Repetidos | Eliminar repetido | Rojo | auditoría 2026-10-26 |
+| Step up AI | Eliminar plan de ahorro | Rojo | auditoría 2026-10-26 |
+| Ajustes · Datos | Importar respaldo (reemplaza todo; filas con lo que trae) | Rojo | auditoría 2026-10-26 |
+
+Sin diálogo, a propósito (reversibles): mover entre bolsillos, "Simplificar deudas" y "Todo en una moneda" en compartidas, monedas rápidas, apagar Step up AI (no borra el chat), marcar pagado el ciclo de una tarjeta (aviso con "Deshacer").
 
 ## 3. Implementación sugerida
 

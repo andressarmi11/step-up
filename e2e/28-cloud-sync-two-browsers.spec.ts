@@ -425,7 +425,7 @@ test('restoring a backup replaces the cloud too: what came after it does not com
     input.dispatchEvent(new Event('change', { bubbles: true }));
   }, backupText);
   // The restore asks for a sync on its own: no leaving the app.
-  await syncAfter(a.page, backend, () => a.page.getByRole('dialog', { name: 'Confirmar importación' })
+  await syncAfter(a.page, backend, () => a.page.getByRole('alertdialog', { name: 'Confirmar importación' })
     .getByRole('button', { name: 'Sí, reemplazar mis datos' }).click());
 
   // The cloud matches the backup: the later movement is deleted there, with its tombstone.
