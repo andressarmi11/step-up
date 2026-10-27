@@ -1,6 +1,10 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 
+// A fixed mid-month day: on the real date these broke around midnight and month ends (audit F-2).
+const NOW = new Date('2026-10-15T12:00:00');
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(NOW); });
+
 // Written against the phone layout (the + and its sheets, the Movimientos
 // screen, the grouped Ajustes list). The default project is Desktop Chrome,
 // which since phase 9 gets the desktop layout (§9g) — covered by
@@ -78,7 +82,7 @@ test.describe('calendar', () => {
       .locator('xpath=following-sibling::*[1]').textContent()).toBe(inicial);
 
     // Returning to the month but landing on another month's day would be only half a return.
-    const today = new Date();
+    const today = NOW;
     const day = String(today.getDate());
     await expect(page.getByRole('heading', { level: 2 })).toContainText(day);
   });

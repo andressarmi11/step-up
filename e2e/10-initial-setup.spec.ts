@@ -75,6 +75,9 @@ base('it does not ask again once configured', async ({ page }) => {
  * Home drew two boxes. For someone paid once a month that was useless.
  */
 base('you can choose to be paid once a month', async ({ page }) => {
+  // A fixed day: the month's name below came from the real date (audit F-2).
+  const NOW = new Date('2026-10-15T12:00:00');
+  await page.clock.setFixedTime(NOW);
   await page.goto('');
   await page.getByLabel('Tu nombre').fill('Andrés');
   await page.getByRole('button', { name: 'Siguiente' }).click(); // currency
@@ -101,7 +104,7 @@ base('you can choose to be paid once a month', async ({ page }) => {
   // bug was that TWO came out, both called after the month and the second at
   // zero, because the month balance wasn't given the pay days.
   // (named after the current month, whichever it is when this runs).
-  const monthNow = new Date().toLocaleString('es-CO', { month: 'long' });
+  const monthNow = NOW.toLocaleString('es-CO', { month: 'long' });
   await expect(page.getByText(monthNow.charAt(0).toUpperCase() + monthNow.slice(1), { exact: true })).toHaveCount(1);
 
   // And the list groups by month, without mentioning pay periods.

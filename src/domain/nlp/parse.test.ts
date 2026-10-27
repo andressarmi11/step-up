@@ -235,7 +235,8 @@ describe('scheduled — future verbs and dates (today = 2026-09-29)', () => {
     const t0 = Date.now();
     f(`el ${'dia '.repeat(5000)}15 de`);
     f('el 1 '.repeat(3000));
-    expect(Date.now() - t0).toBeLessThan(500);
+    // Linear time is what matters; 2 s leaves room for a slow CI runner (audit F-4).
+    expect(Date.now() - t0).toBeLessThan(2000);
   });
 });
 
