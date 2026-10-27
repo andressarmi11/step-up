@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Status-bar icon for notifications: the logo's rising line, white on clear. -->
+<!-- Status-bar icon for notifications: the app icon's tile (rounded square)
+     with the area chart filled in, white on clear (Android only uses alpha).
+     The old one was the bare rising line and read as a pencil. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M2,19 C6,16 8,14 11,13.5 C14,13 16,9 18.5,7.5" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M18.5,7.5m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+    <group>
+        <clip-path android:pathData="M6.5,2H17.5A4.5,4.5 0,0 1,22 6.5V17.5A4.5,4.5 0,0 1,17.5 22H6.5A4.5,4.5 0,0 1,2 17.5V6.5A4.5,4.5 0,0 1,6.5 2Z" />
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M2,18.25C5.33,17.83 7,14.5 10.33,14.08S14.5,9.92 17.42,9.17S20.33,6.17 22,5.5V22H2Z" />
+    </group>
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8"
+        android:pathData="M6.5,2.9H17.5A3.6,3.6 0,0 1,21.1 6.5V17.5A3.6,3.6 0,0 1,17.5 21.1H6.5A3.6,3.6 0,0 1,2.9 17.5V6.5A3.6,3.6 0,0 1,6.5 2.9Z" />
 </vector>
