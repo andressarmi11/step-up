@@ -4,7 +4,7 @@ const ROSETTE_ANGLES = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165];
 
 /**
  * The Efectivo card's bill look (guilloché lines, double frame and a rosette
- * with the stepped S as watermark). Bill style only: no figures, seals or
+ * with the app logo as watermark). Bill style only: no figures, seals or
  * serials, so it never passes for real money.
  */
 export function CashBillArt({ ink }: { ink: string }) {
@@ -26,12 +26,11 @@ export function CashBillArt({ ink }: { ink: string }) {
         <g strokeOpacity=".13" strokeWidth=".8">
           {ROSETTE_ANGLES.map((a) => <ellipse key={a} rx="60" ry="17" transform={`rotate(${a})`} />)}
         </g>
-        <g transform="translate(-18 -18) scale(1.5)" fill={ink} stroke="none" opacity=".26">
-          <rect x="3" y="2" width="14" height="5" rx="2" />
-          <rect x="3" y="2" width="5" height="12" rx="2" />
-          <rect x="3" y="9.5" width="18" height="5" rx="2" />
-          <rect x="16" y="9.5" width="5" height="12.5" rx="2" />
-          <rect x="7" y="17" width="14" height="5" rx="2" />
+        {/* The app logo (Logo.tsx geometry), in the bill's ink. */}
+        <g transform="translate(-18 -18) scale(1.5)" opacity=".3">
+          <rect width="24" height="24" rx="5.5" strokeWidth=".8" />
+          <path d="M0 19.5C4 19 6 15 10 14.5S15 9.5 18.5 8.6S22 5 24 4.2" strokeWidth="1.7" />
+          <circle cx="18.5" cy="8.6" r="1.6" fill={ink} stroke="none" />
         </g>
       </g>
     </svg>
