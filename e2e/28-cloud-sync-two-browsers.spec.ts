@@ -1,6 +1,6 @@
 import { test, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { verTodos } from './fixtures';
-import { UPDATED as CONSENT_VERSION } from '../src/features/legal/documents';
+import { CONSENT_VERSION } from '../src/features/legal/documents';
 
 /**
  * Two browsers, one account. Each context has its own IndexedDB and

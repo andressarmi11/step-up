@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { fakeBackend, signIn } from './cloudFake';
-import { UPDATED } from '../src/features/legal/documents';
+import { CONSENT_VERSION } from '../src/features/legal/documents';
 
 /**
  * An account that hasn't accepted the current terms (created before the
@@ -21,7 +21,7 @@ test('an account without the current acceptance confirms the terms and the age o
   await accept.click();
 
   await expect(cover).toBeHidden();
-  expect(backend.consents.at(-1)).toMatchObject({ version: UPDATED, adult: true, platform: 'web' });
+  expect(backend.consents.at(-1)).toMatchObject({ version: CONSENT_VERSION, adult: true, platform: 'web' });
 
   // Remembered: opening the app again doesn't ask twice.
   await page.reload();
