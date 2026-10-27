@@ -8,6 +8,12 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.0.3] — 2026-10-27
+
+### Fixed
+
+- Métodos de pago: las tarjetas muestran el logo de Step up (el de la app) en vez de la "S" antigua, también como marca de agua del billete de Efectivo.
+
 ## [1.0.2] — 2026-10-27
 
 Los pendientes 2 a 8 de la auditoría total (`docs/consejo/audits/2026-10-26-total/`).

@@ -12,6 +12,7 @@ import { DashedButton, useSettingsBack } from '@/features/settings/ui';
 import { showToast } from '@/components/ui/Toast';
 import { CardNetworkLogo } from './CardNetworkLogo';
 import { CashBillArt } from './CashBillArt';
+import { Logo } from '@/components/ui/Logo';
 import { CARD_COLORS, defaultCardColor, type CardLook } from './cardLooks';
 import { PaymentMethodForm } from './PaymentMethodForm';
 import { todayISO } from '@/lib/todayISO';
@@ -43,20 +44,6 @@ function ordinalDay(day: number, language: string): string {
   if (language !== 'en') return String(day);
   const s = day % 100 >= 11 && day % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[day % 10] ?? 'th';
   return `${day}${s}`;
-}
-
-/** The Step up stepped S (logo 1c), in the card's ink with the amber step. */
-function StepMark() {
-  return (
-    <svg aria-hidden width="24" height="24" viewBox="0 0 24 24" style={{ flex: 'none' }}>
-      <rect x="3" y="2" width="14" height="5" rx="2" fill="currentColor" />
-      <rect x="3" y="2" width="5" height="12" rx="2" fill="currentColor" />
-      <rect x="3" y="9.5" width="18" height="5" rx="2" fill="currentColor" />
-      <rect x="16" y="9.5" width="5" height="12.5" rx="2" fill="currentColor" />
-      <rect x="7" y="17" width="14" height="5" rx="2" fill="currentColor" />
-      <rect x="18" y="2" width="3" height="5" rx="1.5" fill="var(--q25)" />
-    </svg>
-  );
 }
 
 export function PaymentMethodsScreen() {
@@ -222,7 +209,7 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
         aria-expanded={open}
         style={{ all: 'unset', display: 'flex', alignItems: 'center', gap: 10, height: 24, flex: 'none', position: 'relative', cursor: 'pointer' }}
       >
-        <StepMark />
+        <Logo size={24} variant="dark" />
         <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 700, letterSpacing: '.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</span>
         {isDefault && (
           <span style={{ fontSize: 11, fontWeight: 700, background: 'rgba(255,255,255,.16)', padding: '3px 8px', borderRadius: 8, flex: 'none' }}>
