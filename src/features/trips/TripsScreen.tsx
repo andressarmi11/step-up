@@ -34,7 +34,7 @@ function TripList() {
   const navigate = useNavigate();
   const today = todayISO();
   const trips = useTrips();
-  const rows = useLiveQuery(() => db.transactions.filter((x) => !!x.tripId).toArray(), []) ?? EMPTY;
+  const rows = useLiveQuery(() => db.transactions.where('tripId').above('').toArray(), []) ?? EMPTY;
   const [creating, setCreating] = useState(false);
   const groups = [
     { key: 'current', label: t('trips.current'), items: trips.filter((x) => x.startDate <= today && today <= x.endDate) },
@@ -108,9 +108,12 @@ export function TripCard({ trip, rows, onOpen, highlight }: {
 function TripDetail({ id }: { id: string }) {
   const t = useT();
   const navigate = useNavigate();
-  const trips = useTrips();
-  const trip = trips.find((x) => x.id === id) ?? null;
-  const rows = useLiveQuery(() => db.transactions.filter((x) => x.tripId === id).toArray(), [id]) ?? EMPTY;
+  // undefined while it loads, null when there's no such trip (audit C-11).
+  const trip = useLiveQuery(async () => {
+    const found = id ? await db.trips.get(id) : undefined;
+    return found && !found.deletedAt ? found : null;
+  }, [id]);
+  const rows = useLiveQuery(() => db.transactions.where('tripId').equals(id).toArray(), [id]) ?? EMPTY;
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const { entries } = usePocketEntries();
   const [editing, setEditing] = useState(false);
@@ -118,8 +121,9 @@ function TripDetail({ id }: { id: string }) {
   const s = useMemo(() => (trip ? tripSummary(trip, rows) : null), [trip, rows]);
   const list = useMemo(() => rows.filter((r) => r.type === 'expense' && r.status !== 'cancelled').sort((a, b) => b.date.localeCompare(a.date)), [rows]);
 
+  if (trip === undefined) return <Screen title={t('trips.title')} back={{ label: t('trips.title'), to: '/viajes' }}>{null}</Screen>;
   if (!trip || !s) {
-    return <Screen title={t('trips.title')} back={{ label: t('trips.title'), to: '/viajes' }}><EmptyState title={t('trips.emptyTitle')} body="" /></Screen>;
+    return <Screen title={t('trips.title')} back={{ label: t('trips.title'), to: '/viajes' }}><EmptyState title={t('trips.gone')} body="" /></Screen>;
   }
   const pocket = trip.fund ? entries.find((e) => e.id === trip.fund!.pocketId) : undefined;
   const byId = new Map(categories.map((c) => [c.id, c]));
@@ -131,7 +135,12 @@ function TripDetail({ id }: { id: string }) {
       title={trip.name}
       subtitle={sub}
       back={{ label: t('trips.title'), to: '/viajes' }}
-      backAction={<button type="button" onClick={() => setEditing(true)} style={{ ...pill, height: 34, padding: '0 12px', fontSize: 13 }}>{t('trips.editTitle')}</button>}
+      backAction={(
+        // A 44 px button around the 34 px pill (audit C-7).
+        <button type="button" onClick={() => setEditing(true)} style={{ border: 'none', background: 'none', padding: '5px 0', cursor: 'pointer', color: 'inherit' }}>
+          <span style={{ ...pill, height: 34, padding: '0 12px', fontSize: 13, display: 'inline-flex', alignItems: 'center', boxSizing: 'border-box' }}>{t('trips.editTitle')}</span>
+        </button>
+      )}
     >
       <section style={{ ...card, display: 'grid', gap: 10 }} data-testid="trip-summary">
         <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t('trips.spentOnTrip')}</span>
@@ -219,7 +228,7 @@ export function CurrentTripCard() {
   const today = todayISO();
   const trips = useTrips();
   const trip = trips.filter((x) => x.startDate <= today && today <= x.endDate).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-  const rows = useLiveQuery(() => (trip ? db.transactions.filter((x) => x.tripId === trip.id).toArray() : []), [trip?.id]) ?? EMPTY;
+  const rows = useLiveQuery(() => (trip ? db.transactions.where('tripId').equals(trip.id).toArray() : []), [trip?.id]) ?? EMPTY;
   if (!trip) return null;
   return (
     <div style={{ marginBottom: 12 }}>

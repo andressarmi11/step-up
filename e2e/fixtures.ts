@@ -43,7 +43,7 @@ export async function completeOnboarding(page: Page): Promise<void> {
       if (key.startsWith('stepup.onboardingTourDone:')) localStorage.setItem(key, 'true');
     }
   });
-  const skipTour = page.getByRole('region', { name: 'Recorrido de bienvenida' }).getByRole('button', { name: 'Omitir' });
+  const skipTour = page.getByRole('dialog', { name: 'Recorrido de bienvenida' }).getByRole('button', { name: 'Omitir' });
   if (await skipTour.isVisible().catch(() => false)) await skipTour.click();
 }
 

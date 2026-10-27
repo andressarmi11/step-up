@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { getSupabase } from '@/data/supabase/client';
 import { Logo } from '@/components/ui/Logo';
+import { useDialogo } from '@/components/ui/useDialogo';
 import { useT } from '@/i18n/language';
 import { ConsentChecks } from './ConsentChecks';
 import { hasConsented, recordConsent } from './consent';
@@ -38,6 +39,8 @@ function ConsentCover({ uid, onDone }: { uid: string; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const disabled = busy || !accepted || !adult;
+  // Tab stays on the cover, not on the app behind it; Escape doesn't skip it (audit C-8).
+  const ref = useDialogo(() => {});
 
   async function accept() {
     setBusy(true);
@@ -52,11 +55,16 @@ function ConsentCover({ uid, onDone }: { uid: string; onDone: () => void }) {
   }
 
   async function signOut() {
-    await (await getSupabase()).auth.signOut();
+    try {
+      await (await getSupabase()).auth.signOut();
+    } catch {
+      setError(t('consent.error'));
+    }
   }
 
   return (
     <div
+      ref={ref}
       role="dialog" aria-modal="true" aria-labelledby="consent-title"
       style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'var(--paper)', overflowY: 'auto' }}
     >

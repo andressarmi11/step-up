@@ -122,6 +122,11 @@ export class MyFinanceDB extends Dexie {
     this.version(9).stores({
       trips: 'id, updatedAt',
     });
+    // v10: transactions by trip, so a trip's screen doesn't read the whole table (audit C-13).
+    this.version(10).stores({
+      transactions:
+        'id, date, type, status, categoryId, paymentMethodId, quincenaKey, cyclePaymentDate, tripId, &[recurringRuleId+periodKey]',
+    });
   }
 }
 

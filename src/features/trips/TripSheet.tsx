@@ -15,6 +15,7 @@ import { useT } from '@/i18n/language';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { haptic } from '@/lib/haptic';
 import { todayISO } from '@/lib/todayISO';
+import { runSafe } from '@/lib/runSafe';
 import type { Trip } from './types';
 import { Field, SwitchRow, TripSheetFrame, input, mainButton, pill } from './ui';
 
@@ -45,14 +46,15 @@ export function TripSheet({ trip, onClose, onDeleted }: { trip: Trip | null; onC
   async function save() {
     if (!ok) return;
     haptic('medium');
-    await saveTrip({
+    const saved = await runSafe(() => saveTrip({
       id: trip?.id ?? crypto.randomUUID(),
       name: name.trim().slice(0, 40), startDate: from, endDate: to,
       ...(parseMoney(budget) ? { budget: parseMoney(budget)! } : {}),
       ...(source === 'pocket' ? { fund: { pocketId, amount: fundAmount } } : {}),
       autoTag,
       ...(trip ? { createdAt: trip.createdAt } : {}),
-    });
+    }).then(() => true));
+    if (!saved) return;
     showToast(t(trip ? 'trips.updated' : 'trips.created'));
     onClose();
   }
@@ -66,7 +68,7 @@ export function TripSheet({ trip, onClose, onDeleted }: { trip: Trip | null; onC
       confirmLabel: t('trips.delete'),
     });
     if (!yes) return;
-    await deleteTrip(trip.id);
+    if (!(await runSafe(() => deleteTrip(trip.id).then(() => true)))) return;
     showToast(t('trips.deleted'));
     onClose();
     onDeleted?.();

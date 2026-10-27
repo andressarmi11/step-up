@@ -1,5 +1,6 @@
 import { normalizePayDays } from '@/domain/period/period';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useDialogo } from '@/components/ui/useDialogo';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { shortDay } from '@/lib/formatShortDate';
@@ -68,17 +69,14 @@ export function GuidedTour({ payDays, onClose }: {
   }, [step, final]);
 
   useEffect(() => { nextRef.current?.focus({ preventScroll: true }); }, [step]);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(false); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [close]);
+  // A dialog: Tab stays on the card, Escape skips the tour (audit C-9).
+  const ref = useDialogo(() => close(false));
 
   const next = () => { haptic('light'); setStep((s) => s + 1); };
 
   if (final) {
     return (
-      <div role="region" aria-label={t('tour.label')} style={{ position: 'fixed', inset: 0, zIndex: 70, background: DIM, display: 'flex', alignItems: 'flex-end', padding: 10, animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)' }}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={t('tour.label')} style={{ position: 'fixed', inset: 0, zIndex: 70, background: DIM, display: 'flex', alignItems: 'flex-end', padding: 10, animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)' }}>
         <div
           style={{
             width: '100%', maxWidth: 560, margin: '0 auto',
@@ -93,7 +91,7 @@ export function GuidedTour({ payDays, onClose }: {
           <button ref={nextRef} type="button" onClick={() => close(true)} style={{ ...primary, width: '100%', height: 52, marginTop: 20, fontSize: 16 }}>
             {t('tour.firstMovement')}
           </button>
-          <button type="button" onClick={() => close(false)} style={{ ...quiet, width: '100%', height: 42, marginTop: 6 }}>
+          <button type="button" onClick={() => close(false)} style={{ ...quiet, width: '100%', height: 44, marginTop: 6 }}>
             {t('tour.goHome')}
           </button>
         </div>
@@ -110,7 +108,7 @@ export function GuidedTour({ payDays, onClose }: {
     : { bottom: window.innerHeight - (box?.top ?? 0) + 12 };
 
   return (
-    <div role="region" aria-label={t('tour.label')} style={{ position: 'fixed', inset: 0, zIndex: 70, pointerEvents: 'none' }}>
+    <div ref={ref} role="dialog" aria-modal="true" aria-label={t('tour.label')} style={{ position: 'fixed', inset: 0, zIndex: 70, pointerEvents: 'none' }}>
       <div
         data-testid="tour-highlight"
         aria-hidden
@@ -142,7 +140,7 @@ export function GuidedTour({ payDays, onClose }: {
               <span key={i} style={{ width: i === step ? 18 : 6, height: 6, borderRadius: 3, background: i === step ? 'var(--q10)' : 'var(--line-strong)', transition: 'all 300ms' }} />
             ))}
           </div>
-          <button ref={nextRef} type="button" onClick={next} style={{ ...primary, height: 42, padding: '0 22px', fontSize: 14 }}>
+          <button ref={nextRef} type="button" onClick={next} style={{ ...primary, height: 44, padding: '0 22px', fontSize: 14 }}>
             {t('tour.next')}
           </button>
         </div>

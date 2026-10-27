@@ -216,7 +216,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const [tripOff, setTripOff] = useState(false);
   const [payWith, setPayWith] = useState<PayWith>('pocket');
   const trip = tripHere && !tripOff ? tripHere : null;
-  const tripRows = useLiveQuery(() => (tripHere ? db.transactions.filter((x) => x.tripId === tripHere.id).toArray() : []), [tripHere?.id]) ?? EMPTY;
+  const tripRows = useLiveQuery(() => (tripHere ? db.transactions.where('tripId').equals(tripHere.id).toArray() : []), [tripHere?.id]) ?? EMPTY;
   const tripPocket = tripHere?.fund ? pocketEntries.find((e) => e.id === tripHere.fund!.pocketId) : undefined;
   const tripLeft = tripHere?.fund ? fundLeft(tripHere, tripRows, tripPocket?.balance ?? 0) : 0;
   const saveLabel = editing ? t('shared.saveChanges') : asOpening ? t('move.openingSave') : repeat

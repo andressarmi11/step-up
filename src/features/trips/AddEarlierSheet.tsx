@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { showToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
-import { localRepository } from '@/data/local/localRepository';
+import { runSafe } from '@/lib/runSafe';
 import { addDays, parseISO, toISO } from '@/domain/dates';
 import { formatMoney } from '@/domain/money/format';
 import { SAVINGS_CATEGORY_ID } from '@/domain/types';
@@ -42,7 +42,9 @@ export function AddEarlierSheet({ trip, onClose }: { trip: Trip; onClose: () => 
     if (picked.size === 0) return;
     haptic('medium');
     const now = nowISO();
-    for (const tx of rows) if (picked.has(tx.id)) await localRepository.saveTransaction({ ...tx, tripId: trip.id, updatedAt: now });
+    // All or none, in one write: a failure halfway left part of them in (audit C-10).
+    const moved = rows.filter((tx) => picked.has(tx.id)).map((tx) => ({ ...tx, tripId: trip.id, updatedAt: now }));
+    if (!(await runSafe(() => db.transactions.bulkPut(moved).then(() => true)))) return;
     showToast(t('trips.added'));
     onClose();
   }
