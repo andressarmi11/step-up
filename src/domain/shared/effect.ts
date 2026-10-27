@@ -31,8 +31,8 @@ import { kindSign, type SharedExpense, type SharedFrequency, type SharedGroup } 
 export interface EffectContext {
   /** The user's main currency. */
   mainCurrency: string;
-  /** Units of the main currency per unit of `currency`; null if not known yet. */
-  rate: (currency: string) => number | null;
+  /** Units of the main currency per unit of `currency` (on `day` when given); null if not known yet. */
+  rate: (currency: string, day?: ISODate) => number | null;
   /** The user's own category for a shared expense's key and category name (null = none). */
   categoryIdFor: (key: string, name?: string | null, type?: 'expense' | 'income') => string | null;
   /** Display name of a member of the group. */
@@ -109,10 +109,14 @@ export function upcoming(group: SharedGroup, today: ISODate, until = toISO(addDa
   for (const r of group.recurring) {
     const own = group.expenses.filter((e) => e.recurringId === r.id);
     const last = own.reduce<SharedExpense | undefined>((a, e) => (!a || e.date > a.date ? e : a), undefined);
-    if (!last) continue;
+    // A rule that starts next month has no copy written yet: drawn from its
+    // template alone, so it shows up pending from now (audit B-1).
+    const base: SharedExpense | null = last
+      ? (r.template ? { ...last, ...r.template, original: null } : last)
+      : r.template ? { ...r.template, id: '', original: null, recurringId: r.id, date: r.startDate, createdAt: '', mine: r.mine } : null;
+    if (!base) continue;
     const written = new Set(own.map((e) => e.date));
-    const base: SharedExpense = r.template ? { ...last, ...r.template, original: null } : last;
-    for (let n = 1; n <= 1100; n++) {
+    for (let n = 0; n <= 1100; n++) {
       const date = ruleDate(r.startDate, r.frequency, n);
       if (date > until) break;
       if (date <= today || date < r.nextDate || written.has(date)) continue;
@@ -319,7 +323,7 @@ function money(d: Draft, existing: Transaction | undefined, ctx: EffectContext):
   if (existing && fixed && existing.currency === d.currency && existing.originalAmount === units && existing.fxRate) {
     return { amount: existing.amount, currency: existing.currency, originalAmount: existing.originalAmount, fxRate: existing.fxRate };
   }
-  const rate = ctx.rate(d.currency);
+  const rate = ctx.rate(d.currency, d.date);
   if (!rate) return null;
   return { amount: Math.round(units * rate), currency: d.currency, originalAmount: units, fxRate: rate };
 }

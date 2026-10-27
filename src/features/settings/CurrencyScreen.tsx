@@ -1,4 +1,5 @@
 import { IconCheck } from '@tabler/icons-react';
+import { runSafe } from '@/lib/runSafe';
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Screen } from '@/components/ui/Screen';
@@ -71,7 +72,7 @@ export function CurrencyScreen() {
       showToast(fill(t('set.currencyAlready'), { code: c.code }));
       return;
     }
-    await localRepository.saveSettings({ ...settings!, extraCurrencies: [...(settings!.extraCurrencies ?? []), c.code] });
+    if (!(await runSafe(() => localRepository.saveSettings({ ...settings!, extraCurrencies: [...(settings!.extraCurrencies ?? []), c.code] }).then(() => true)))) return;
     setQuery('');
     setAdding(false);
     showToast(fill(t('set.currencyAddedToast'), { name: nameOf(c.code) }));
@@ -192,7 +193,7 @@ export function CurrencyScreen() {
               aria-disabled={full}
               onClick={() => { quickQueue = quickQueue.then(() => toggleQuick(c.code)).catch(() => {}); }}
               style={{
-                height: 38, padding: '0 14px 0 10px', borderRadius: 19, display: 'flex', alignItems: 'center', gap: 6,
+                height: 44, padding: '0 14px 0 10px', borderRadius: 22, display: 'flex', alignItems: 'center', gap: 6,
                 border: `1px solid ${on ? 'var(--q10)' : 'var(--line-strong)'}`,
                 background: on ? 'var(--q10-soft)' : 'var(--paper)',
                 color: 'var(--text)',

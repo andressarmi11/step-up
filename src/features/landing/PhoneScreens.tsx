@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import type { TextKey } from '@/i18n/texts';
+import type { AnyKey } from './landingTexts';
 import type { Language } from '@/i18n/language';
 import logoUrl from './assets/logo-stepup-10d.svg';
 
@@ -9,7 +9,7 @@ import logoUrl from './assets/logo-stepup-10d.svg';
  * app with Vicent's sample month. Nothing here is real user data.
  */
 
-type T = (key: TextKey) => string;
+type T = (key: AnyKey) => string;
 
 const IC = {
   siri: 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M6 14c3-4 9-4 12 0',
@@ -122,7 +122,7 @@ function SafariBar({ ringPill, ringMenu }: { ringPill: boolean; ringMenu: boolea
 }
 
 function PageMenu({ t }: { t: T }) {
-  const items: [TextKey, string][] = [
+  const items: [AnyKey, string][] = [
     ['landing.p.siri', IC.siri], ['landing.p.translate', IC.tr], ['landing.p.share', IC.share],
     ['landing.p.addFavorites', IC.star], ['landing.p.addBookmark', IC.book], ['landing.p.find', IC.find], ['landing.p.zoom', IC.zoom],
   ];
@@ -156,7 +156,7 @@ function ShareSheet({ t, expanded }: { t: T; expanded: boolean }) {
     [t('landing.p.copy'), IC.copy, false], [t('landing.p.addFavorites'), IC.bm, false], [t('landing.p.addReading'), IC.glasses, false],
     [expanded ? t('landing.p.viewLess') : t('landing.p.viewMore'), expanded ? IC.up : IC.down, !expanded],
   ];
-  const list: [TextKey, string][] = [
+  const list: [AnyKey, string][] = [
     ['landing.p.addBookmark', IC.book], ['landing.p.addFavorites', IC.star], ['landing.p.quickNote', IC.note], ['landing.p.find', IC.find], ['landing.p.addHome', IC.add],
   ];
   return (
@@ -402,12 +402,12 @@ function NewExpense({ t, language }: { t: T; language: Language }) {
 
 function Insights({ t, language }: { t: T; language: Language }) {
   const m = (n: number) => money(n, language);
-  const cats: [TextKey, number, number, string][] = [
+  const cats: [AnyKey, number, number, string][] = [
     ['landing.p.rent', 1600000, 50, '#F889AD'], ['landing.p.groceries', 1020000, 32, '#F7945A'],
     ['landing.p.transport', 330000, 10, '#C5B337'], ['landing.p.outings', 262400, 8, '#A4BE50'],
   ];
   const bars = [46, 62, 55, 78, 66, 88];
-  const periods: TextKey[] = ['landing.p.payPeriod', 'landing.p.month', 'landing.p.quarter', 'landing.p.year'];
+  const periods: AnyKey[] = ['landing.p.payPeriod', 'landing.p.month', 'landing.p.quarter', 'landing.p.year'];
   return (
     <div className="lnd-abs" style={{ padding: '56px 18px 0', overflow: 'hidden' }}>
       <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-.025em', height: 44, display: 'flex', alignItems: 'center' }}>{t('landing.p.insights')}</div>

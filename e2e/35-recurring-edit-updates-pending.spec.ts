@@ -1,5 +1,9 @@
 import { test, expect, verTodos } from './fixtures';
 
+// A fixed mid-month day: on the real date these broke around midnight and month ends (audit F-2).
+const NOW = new Date('2026-10-15T12:00:00');
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(NOW); });
+
 /**
  * Editing a rule's amount reaches the pending copies that are still ahead,
  * and leaves alone the one already paid (that one is history).
@@ -12,7 +16,7 @@ test('editing the amount updates upcoming pending payments but not a paid one', 
   await dialog.getByLabel('Valor', { exact: true }).fill('100000');
   await dialog.getByRole('button', { name: 'Débito' }).click();
   // Today's day, so the first copy is dated today (and counts as "paid" once marked).
-  await dialog.getByLabel('Cada mes, el día').fill(String(new Date().getDate()));
+  await dialog.getByLabel('Cada mes, el día').fill(String(NOW.getDate()));
   await dialog.getByRole('button', { name: 'Guardar' }).click();
   await expect(dialog).toBeHidden();
 

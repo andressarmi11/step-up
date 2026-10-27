@@ -1,5 +1,5 @@
 import { ReviewScreen } from '@/features/inbox/ReviewScreen';
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, type ComponentType } from 'react';
 import { Navigate, createBrowserRouter, useLocation } from 'react-router-dom';
 import { AppLayout } from './AppLayout';
 import { translate } from '@/i18n/language';
@@ -8,26 +8,32 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { DashboardScreen } from '@/features/dashboard/DashboardScreen';
 import { TransactionsScreen } from '@/features/transactions/TransactionsScreen';
 import { LegalRedirect, PreferencesScreen, SettingsIndex, SettingsLayout } from '@/features/settings/SettingsLayout';
-import { ThemeScreen } from '@/features/settings/ThemeSheet';
-import { ProfileScreen } from '@/features/settings/ProfileScreen';
-import { ChangePasswordScreen } from '@/features/settings/ChangePasswordScreen';
-import { DeleteAccountScreen } from '@/features/settings/DeleteAccountScreen';
-import { CurrencyScreen } from '@/features/settings/CurrencyScreen';
-import { PayDaysScreen } from '@/features/settings/PayDaysScreen';
-import { RemindersScreen } from '@/features/settings/RemindersScreen';
-import { NotificationsScreen } from '@/features/settings/NotificationsScreen';
-import { ShortcutsScreen } from '@/features/settings/ShortcutsScreen';
-import { DataScreen } from '@/features/settings/DataScreen';
-import { CategoriesScreen } from '@/features/categories/CategoriesScreen';
-import { PaymentMethodsScreen } from '@/features/payment-methods/PaymentMethodsScreen';
-import { RecurringRulesScreen } from '@/features/recurring/RecurringRulesScreen';
-import { CreditCardScreen } from '@/features/credit-card/CreditCardScreen';
-import { BudgetsScreen } from '@/features/budgets/BudgetsScreen';
-import { LegalDocScreen, LegalIndexScreen, LegalPanelScreen } from '@/features/legal/LegalScreen';
 import { useBreakpoint } from './useBreakpoint';
-import { SharedScreen } from '@/features/shared/SharedScreen';
 import { JoinScreen } from '@/features/shared/JoinScreen';
-import { TripsScreen } from '@/features/trips/TripsScreen';
+
+// Secondary screens load on first visit, not with the app (audit C-14).
+const named = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) =>
+  lazy(() => load().then((m) => ({ default: m[name] })));
+const ThemeScreen = named(() => import('@/features/settings/ThemeSheet'), 'ThemeScreen');
+const ProfileScreen = named(() => import('@/features/settings/ProfileScreen'), 'ProfileScreen');
+const ChangePasswordScreen = named(() => import('@/features/settings/ChangePasswordScreen'), 'ChangePasswordScreen');
+const DeleteAccountScreen = named(() => import('@/features/settings/DeleteAccountScreen'), 'DeleteAccountScreen');
+const CurrencyScreen = named(() => import('@/features/settings/CurrencyScreen'), 'CurrencyScreen');
+const PayDaysScreen = named(() => import('@/features/settings/PayDaysScreen'), 'PayDaysScreen');
+const RemindersScreen = named(() => import('@/features/settings/RemindersScreen'), 'RemindersScreen');
+const NotificationsScreen = named(() => import('@/features/settings/NotificationsScreen'), 'NotificationsScreen');
+const ShortcutsScreen = named(() => import('@/features/settings/ShortcutsScreen'), 'ShortcutsScreen');
+const DataScreen = named(() => import('@/features/settings/DataScreen'), 'DataScreen');
+const CategoriesScreen = named(() => import('@/features/categories/CategoriesScreen'), 'CategoriesScreen');
+const PaymentMethodsScreen = named(() => import('@/features/payment-methods/PaymentMethodsScreen'), 'PaymentMethodsScreen');
+const RecurringRulesScreen = named(() => import('@/features/recurring/RecurringRulesScreen'), 'RecurringRulesScreen');
+const CreditCardScreen = named(() => import('@/features/credit-card/CreditCardScreen'), 'CreditCardScreen');
+const BudgetsScreen = named(() => import('@/features/budgets/BudgetsScreen'), 'BudgetsScreen');
+const TripsScreen = named(() => import('@/features/trips/TripsScreen'), 'TripsScreen');
+const SharedScreen = named(() => import('@/features/shared/SharedScreen'), 'SharedScreen');
+const LegalDocScreen = named(() => import('@/features/legal/LegalScreen'), 'LegalDocScreen');
+const LegalIndexScreen = named(() => import('@/features/legal/LegalScreen'), 'LegalIndexScreen');
+const LegalPanelScreen = named(() => import('@/features/legal/LegalScreen'), 'LegalPanelScreen');
 
 // Recharts is heavy (~500kb) and only this screen needs it: it's split off
 // into its own chunk so it doesn't bloat the app's initial load.
@@ -80,33 +86,33 @@ export const router = createBrowserRouter(
           element: <SettingsLayout />,
           children: [
             { index: true, element: <SettingsIndex /> },
-            { path: 'cuenta', element: <ProfileScreen /> },
-            { path: 'cuenta/contrasena', element: <ChangePasswordScreen /> },
-            { path: 'cuenta/eliminar', element: <DeleteAccountScreen /> },
+            { path: 'cuenta', element: <Suspense fallback={<LazyFallback />}><ProfileScreen /></Suspense> },
+            { path: 'cuenta/contrasena', element: <Suspense fallback={<LazyFallback />}><ChangePasswordScreen /></Suspense> },
+            { path: 'cuenta/eliminar', element: <Suspense fallback={<LazyFallback />}><DeleteAccountScreen /></Suspense> },
             { path: 'preferencias', element: <PreferencesScreen /> },
-            { path: 'tema', element: <ThemeScreen /> },
-            { path: 'moneda', element: <CurrencyScreen /> },
-            { path: 'pagos', element: <PayDaysScreen /> },
-            { path: 'notificaciones', element: <NotificationsScreen /> },
-            { path: 'recordatorios', element: <RemindersScreen /> },
-            { path: 'atajos', element: <ShortcutsScreen /> },
-            { path: 'datos', element: <DataScreen /> },
-            { path: 'categorias', element: <CategoriesScreen /> },
-            { path: 'metodos', element: <PaymentMethodsScreen /> },
-            { path: 'recurrentes', element: <RecurringRulesScreen /> },
-            { path: 'presupuestos', element: <BudgetsScreen /> },
-            { path: 'legal', element: <LegalRedirect><LegalPanelScreen /></LegalRedirect> },
-            { path: 'legal/:slug', element: <LegalRedirect><LegalPanelScreen /></LegalRedirect> },
+            { path: 'tema', element: <Suspense fallback={<LazyFallback />}><ThemeScreen /></Suspense> },
+            { path: 'moneda', element: <Suspense fallback={<LazyFallback />}><CurrencyScreen /></Suspense> },
+            { path: 'pagos', element: <Suspense fallback={<LazyFallback />}><PayDaysScreen /></Suspense> },
+            { path: 'notificaciones', element: <Suspense fallback={<LazyFallback />}><NotificationsScreen /></Suspense> },
+            { path: 'recordatorios', element: <Suspense fallback={<LazyFallback />}><RemindersScreen /></Suspense> },
+            { path: 'atajos', element: <Suspense fallback={<LazyFallback />}><ShortcutsScreen /></Suspense> },
+            { path: 'datos', element: <Suspense fallback={<LazyFallback />}><DataScreen /></Suspense> },
+            { path: 'categorias', element: <Suspense fallback={<LazyFallback />}><CategoriesScreen /></Suspense> },
+            { path: 'metodos', element: <Suspense fallback={<LazyFallback />}><PaymentMethodsScreen /></Suspense> },
+            { path: 'recurrentes', element: <Suspense fallback={<LazyFallback />}><RecurringRulesScreen /></Suspense> },
+            { path: 'presupuestos', element: <Suspense fallback={<LazyFallback />}><BudgetsScreen /></Suspense> },
+            { path: 'legal', element: <Suspense fallback={<LazyFallback />}><LegalRedirect><LegalPanelScreen /></LegalRedirect></Suspense> },
+            { path: 'legal/:slug', element: <Suspense fallback={<LazyFallback />}><LegalRedirect><LegalPanelScreen /></LegalRedirect></Suspense> },
           ],
         },
-        { path: 'tarjeta', element: <CreditCardScreen /> },
+        { path: 'tarjeta', element: <Suspense fallback={<LazyFallback />}><CreditCardScreen /></Suspense> },
         { path: 'revisar', element: <ReviewScreen /> },
         // Viajes (VIAJES.md): the list, and one trip.
-        { path: 'viajes', element: <TripsScreen /> },
-        { path: 'viajes/:id', element: <TripsScreen /> },
+        { path: 'viajes', element: <Suspense fallback={<LazyFallback />}><TripsScreen /></Suspense> },
+        { path: 'viajes/:id', element: <Suspense fallback={<LazyFallback />}><TripsScreen /></Suspense> },
         // Cuentas compartidas (COMPARTIDAS.md): one route so the screen stays
         // mounted while you move inside it; SharedScreen reads the rest.
-        { path: 'compartidas/*', element: <ErrorBoundary><SharedScreen /></ErrorBoundary> },
+        { path: 'compartidas/*', element: <Suspense fallback={<LazyFallback />}><ErrorBoundary><SharedScreen /></ErrorBoundary></Suspense> },
         // An invite link (stepup-finance.com/u/<code>): inside AppLayout, so it
         // asks to sign in first.
         { path: 'u/:code', element: <JoinScreen /> },
@@ -120,8 +126,8 @@ export const router = createBrowserRouter(
       path: '/legal',
       element: <ErrorBoundary><LegalLayout /></ErrorBoundary>,
       children: [
-        { index: true, element: <LegalIndexScreen /> },
-        { path: ':slug', element: <LegalDocScreen /> },
+        { index: true, element: <Suspense fallback={<LazyFallback />}><LegalIndexScreen /></Suspense> },
+        { path: ':slug', element: <Suspense fallback={<LazyFallback />}><LegalDocScreen /></Suspense> },
       ],
     },
   ],

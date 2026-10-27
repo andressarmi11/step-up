@@ -169,6 +169,7 @@ export function TransactionForm({
   const fx = useFxRate(
     value.currency, mainCurrency,
     existing?.currency === value.currency ? existing.fxRate : undefined,
+    value.date,
   );
   const fxRate = fx.status === 'same' ? 1 : fx.status === 'ready' ? fx.rate : null;
   const amount = originalAmount !== null && fxRate !== null ? convert(originalAmount, fxRate) : null;

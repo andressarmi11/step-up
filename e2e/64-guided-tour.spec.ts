@@ -14,7 +14,7 @@ async function setUp(page: Page, monthly = false) {
   await page.getByRole('button', { name: 'Empezar' }).click();
 }
 
-const tour = (page: Page) => page.getByRole('region', { name: 'Recorrido de bienvenida' });
+const tour = (page: Page) => page.getByRole('dialog', { name: 'Recorrido de bienvenida' });
 
 base('complete: four steps, then "Registrar mi primer movimiento" opens the + sheet', async ({ page }) => {
   await setUp(page);

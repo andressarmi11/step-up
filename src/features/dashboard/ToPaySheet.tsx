@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDialogo } from '@/components/ui/useDialogo';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { localRepository } from '@/data/local/localRepository';
-import type { Transaction } from '@/domain/types';
+import { balanceAmount, type Transaction } from '@/domain/types';
 import type { Outstanding } from '@/domain/totals/outstanding';
 import { formatMoney } from '@/domain/money/format';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
@@ -14,6 +14,7 @@ import { shortDay } from '@/lib/formatShortDate';
 import { EMPTY } from '@/lib/empty';
 import { useT } from '@/i18n/language';
 import { relevantDate } from './upcoming';
+import { fill } from '@/lib/dateLabels';
 
 /**
  * Breakdown of "Falta pagar" (prototype 1a, "Desglose"): the total, how it
@@ -154,6 +155,9 @@ function Stat({ count, label, title, onClick }: { count: number; label: string; 
 }
 
 function Row({ tx, category }: { tx: Transaction; category: import('@/domain/types').Category | undefined }) {
+  const t = useT();
+  // What's left to pay: a trip pocket may have paid part of it (audit A-6).
+  const left = balanceAmount(tx);
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 14px' }}>
@@ -166,9 +170,12 @@ function Row({ tx, category }: { tx: Transaction; category: import('@/domain/typ
         <span style={{ display: 'block', fontSize: 15, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {tx.concept}
         </span>
-        <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{shortDay(relevantDate(tx))}</span>
+        <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
+          {shortDay(relevantDate(tx))}
+          {left !== tx.amount ? ` · ${fill(t('toPay.fromPocket'), { amount: formatMoney(tx.amount - left) })}` : ''}
+        </span>
       </span>
-      <span className="figures" style={{ flex: 'none', fontWeight: 700, fontSize: 15 }}>{formatMoney(tx.amount)}</span>
+      <span className="figures" style={{ flex: 'none', fontWeight: 700, fontSize: 15 }}>{formatMoney(left)}</span>
     </div>
   );
 }

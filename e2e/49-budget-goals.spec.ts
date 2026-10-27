@@ -1,4 +1,8 @@
 import { test, expect } from './fixtures';
+
+// A fixed mid-month day: on the real date these broke around midnight and month ends (audit F-2).
+const NOW = new Date('2026-10-15T12:00:00');
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(NOW); });
 import type { Page } from '@playwright/test';
 
 /**

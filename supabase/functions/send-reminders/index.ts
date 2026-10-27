@@ -39,11 +39,17 @@ import {
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const vapidPublicKey = Deno.env.get('VAPID_PUBLIC_KEY')!;
-const vapidPrivateKey = Deno.env.get('VAPID_PRIVATE_KEY')!;
+const vapidPublicKey = Deno.env.get('VAPID_PUBLIC_KEY') ?? '';
+const vapidPrivateKey = Deno.env.get('VAPID_PRIVATE_KEY') ?? '';
 const vapidSubject = Deno.env.get('VAPID_SUBJECT') ?? 'mailto:soporte@example.com';
 
-webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
+// Sin los secrets VAPID la función ya no se cae al cargar (auditoría D-12):
+// las push web fallan una a una (dentro de su try) y el resto sigue.
+try {
+  webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
+} catch (err) {
+  console.error('VAPID no configurado:', String(err).slice(0, 120));
+}
 
 interface ReminderRow {
   id: string;

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useLanguage } from '@/i18n/language';
-import type { TextKey } from '@/i18n/texts';
+import { useLandingT, type AnyKey } from './landingTexts';
 import { UPDATED, documentsFor, SLUGS, type LegalSlug } from '@/features/legal/documents';
 import { Phone } from './PhoneScreens';
 import logoUrl from './assets/logo-stepup-10d.svg';
@@ -26,7 +26,7 @@ const CONTACT = 'mailto:andresarmi11@gmail.com';
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-const GROUP: TextKey[] = [
+const GROUP: AnyKey[] = [
   'landing.g.install', 'landing.g.install', 'landing.g.install', 'landing.g.install', 'landing.g.install', 'landing.g.install',
   'landing.g.signIn', 'landing.g.explore', 'landing.g.explore', 'landing.g.explore',
 ];
@@ -68,7 +68,7 @@ function PageLink({ to, go, className, children }: { to: string; go: (to: string
 
 export default function Landing() {
   const [path, go] = usePath();
-  const { t } = useLanguage();
+  const t = useLandingT();
 
   useEffect(() => {
     document.documentElement.classList.add('lnd-on');
@@ -103,7 +103,8 @@ export default function Landing() {
 }
 
 function LanguageSwitch() {
-  const { language, setLanguage, t } = useLanguage();
+  const { language, setLanguage } = useLanguage();
+  const t = useLandingT();
   return (
     <div className="lnd-lang" role="group" aria-label={t('landing.language')}>
       <button type="button" lang="es" aria-label="Español" aria-pressed={language === 'es'} onClick={() => setLanguage('es')}>ES</button>
@@ -113,7 +114,7 @@ function LanguageSwitch() {
 }
 
 function Hero() {
-  const { t } = useLanguage();
+  const t = useLandingT();
   useEffect(() => { document.title = t('landing.docTitle'); }, [t]);
 
   return (
@@ -142,7 +143,7 @@ function Hero() {
 
 /** Not a link until the apps are in the stores. */
 function StoreBadge({ icon, name }: { icon: string; name: string }) {
-  const { t } = useLanguage();
+  const t = useLandingT();
   return (
     <div className="lnd-store">
       <img src={icon} alt="" width={26} height={26} />
@@ -156,7 +157,8 @@ function StoreBadge({ icon, name }: { icon: string; name: string }) {
 
 /** "Tu plata," and the typewriter line, the caret inside the same span. */
 function Tagline() {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
+  const t = useLandingT();
   const words = [t('landing.word1'), t('landing.word2')];
   const still = reducedMotion();
   const [typing, setTyping] = useState({ wi: 0, n: 0, del: false, hold: 0 });
@@ -204,7 +206,8 @@ function Arrow({ dir, label, onClick }: { dir: 'prev' | 'next'; label: string; o
  * The dot's amber fill is a CSS animation paused in step with the timer.
  */
 function Tutorial() {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
+  const t = useLandingT();
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(() => !reducedMotion());
   // Every move (manual or timed) bumps `round`: a full 5 s again, and a
@@ -244,8 +247,8 @@ function Tutorial() {
         <div aria-live="polite">
           <span className="lnd-group">{t(GROUP[step]!)}</span>
           <span className="lnd-stepof">· {t('landing.stepOf').replace('{n}', String(n))}</span>
-          <h2 className="lnd-step-title">{t(`landing.s${n}.t` as TextKey)}</h2>
-          <p className="lnd-step-desc">{t(`landing.s${n}.d` as TextKey)}</p>
+          <h2 className="lnd-step-title">{t(`landing.s${n}.t` as AnyKey)}</h2>
+          <p className="lnd-step-desc">{t(`landing.s${n}.d` as AnyKey)}</p>
         </div>
         <div className="lnd-controls">
           <button type="button" className="lnd-play" aria-label={playing ? t('landing.pause') : t('landing.play')} onClick={() => setPlaying((p) => !p)}>
@@ -274,7 +277,7 @@ function Tutorial() {
   );
 }
 
-const TITLE_KEY: Record<LegalSlug, TextKey> = {
+const TITLE_KEY: Record<LegalSlug, AnyKey> = {
   aviso: 'legal.notice',
   privacidad: 'legal.privacy',
   terminos: 'legal.terms',
@@ -285,7 +288,8 @@ const TITLE_KEY: Record<LegalSlug, TextKey> = {
 
 /** /legal and /legal/<slug> on desktop: the same documents as the app, in the landing's look. */
 function LegalPage({ slug, go }: { slug: string; go: (to: string) => void }) {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
+  const t = useLandingT();
   const docs = documentsFor(language);
   const doc = (SLUGS as string[]).includes(slug) ? docs[slug as LegalSlug] : null;
 

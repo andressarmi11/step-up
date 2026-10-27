@@ -1,8 +1,8 @@
-import { useVisualViewport } from '@/app/useVisualViewport';
+import { Sheet } from '@/components/ui/Sheet';
+import { runSafe } from '@/lib/runSafe';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { IconChevronLeft, IconX } from '@tabler/icons-react';
-import { useDialogo } from '@/components/ui/useDialogo';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { showToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
@@ -106,31 +106,9 @@ export function PocketsSheet({ onClose, planned }: { onClose: () => void; planne
   const [view, setView] = useState<View>({ v: 'list' });
   const monthStart = `${today.slice(0, 8)}01`;
   const change = savingsChange(rows, monthStart, today, today);
-  const dialogRef = useDialogo(onClose);
-  // Sized to what's visible, so the button stays above the keyboard (audit C-4).
-  const box = useVisualViewport();
 
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('home.mySavings')}
-      onClick={onClose}
-      style={{
-        position: 'fixed', inset: 0, ...(box ? { top: box.top, height: box.height, bottom: 'auto' } : {}), background: 'color-mix(in srgb, black 40%, transparent)', display: 'flex',
-        alignItems: 'flex-end', zIndex: 60, animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
-      }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)', borderRadius: '28px 28px 0 0',
-          padding: '10px 20px calc(var(--safe-bottom) + 24px)', maxHeight: '88%', overflowY: 'auto',
-          animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
-        }}
-      >
-        <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 14px' }} />
+    <Sheet label={t('home.mySavings')} onClose={onClose} maxHeight="88%">
         {view.v === 'list' && (
           <ListView
             entries={entries} total={total} change={change} onClose={onClose} planned={planned && planned.amount !== total ? planned : undefined}
@@ -140,8 +118,7 @@ export function PocketsSheet({ onClose, planned }: { onClose: () => void; planne
         )}
         {view.v === 'form' && <FormView key={view.mode} mode={view.mode} entries={entries} onDone={() => setView({ v: 'list' })} />}
         {view.v === 'edit' && <EditView pocket={view.pocket} entries={entries} onDone={() => setView({ v: 'list' })} />}
-      </div>
-    </div>
+    </Sheet>
   );
 }
 
@@ -281,7 +258,7 @@ function FormView({ mode, entries, onDone }: { mode: Mode; entries: PocketEntry[
     if (bad) return;
     if (mode === 'move') {
       haptic('medium');
-      await addMove(from, to, amount, today);
+      if (!(await runSafe(() => addMove(from, to, amount, today).then(() => true)))) return;
       showToast(fill(t('pk.toastMove'), { amount: money(amount), pocket: dst.name }));
       onDone();
       return;
@@ -306,7 +283,7 @@ function FormView({ mode, entries, onDone }: { mode: Mode; entries: PocketEntry[
       ...(from ? { pocketId: from } : {}),
       createdAt: now, updatedAt: now,
     };
-    await localRepository.saveTransaction(tx);
+    if (!(await runSafe(() => localRepository.saveTransaction(tx).then(() => true)))) return;
     showToast(fill(t(mode === 'in' ? 'pk.toastIn' : 'pk.toastOut'), { amount: money(amount), pocket: src.name }));
     onDone();
   }
@@ -353,7 +330,7 @@ function EditView({ pocket, entries, onDone }: { pocket: SavingsPocket | null; e
   async function save() {
     if (!ok) return;
     haptic('medium');
-    await savePocket({ id: pocket?.id, name: name.trim().slice(0, 40), goal: parseMoney(goal) ?? undefined, color });
+    if (!(await runSafe(() => savePocket({ id: pocket?.id, name: name.trim().slice(0, 40), goal: parseMoney(goal) ?? undefined, color }).then(() => true)))) return;
     showToast(t(pocket ? 'pk.updated' : 'pk.created'));
     onDone();
   }
@@ -368,7 +345,7 @@ function EditView({ pocket, entries, onDone }: { pocket: SavingsPocket | null; e
       confirmLabel: t('pk.delete'),
     });
     if (!yes) return;
-    await deletePocket(pocket.id);
+    if (!(await runSafe(() => deletePocket(pocket.id).then(() => true)))) return;
     showToast(t('pk.deleted'));
     onDone();
   }
@@ -431,8 +408,9 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+// 30 px to the eye, 44 px to the finger (audit C-7): a clear border.
 const roundButton: CSSProperties = {
-  width: 30, height: 30, borderRadius: 15, border: 'none', cursor: 'pointer',
+  width: 44, height: 44, borderRadius: 22, border: '7px solid transparent', backgroundClip: 'padding-box', boxSizing: 'border-box', margin: -7, cursor: 'pointer',
   background: 'var(--surface-sunken)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center', alignItems: 'center',
 };
 const pill: CSSProperties = {

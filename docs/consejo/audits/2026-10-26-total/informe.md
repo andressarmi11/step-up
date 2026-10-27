@@ -22,7 +22,11 @@ Todo salió en **un solo PR**, versión **1.0.1**, para gastar menos minutos de 
 | F-1 | e2e 06 y 14 con reloj fijo (fallaban del 29 al 31). | QA |
 | CI de main | e2e de monedas (JPY) arreglado; también dos toques seguidos en Monedas rápidas y la moneda agregada en el + al abrirlo directo. | QA |
 
-## Pendientes (en orden)
+## Hecho en 1.0.2 (pendientes 2 a 8, 2026-10-27)
+
+Finanzas A-4 a A-8, B-1 y la tasa del día para fechas pasadas (0047). Front C-6 a C-11. Rendimiento C-13, C-14. Back D-9, D-11 (0048, pegada por Root), D-12. QA F-2, F-4 y e2e nuevos en `e2e/70-audit-coverage.spec.ts`. Tiendas: `docs/DATA_SAFETY.md` (también en `/mnt/project-files/legal/data-safety.md`), sin alarmas exactas ni ID de publicidad. Quedan: A3 (decisión de Root), D-5 (la regla repetida guarda una sola tasa, a propósito), D-10 (Root limita la key en Google Cloud, pasos en DATA_SAFETY.md), redesplegar send-reminders.
+
+## Pendientes (en orden, antes de 1.0.2)
 
 1. **Abogado (H-3, H-7, H-10):** el Decreto 1377 pide dirección y teléfono del responsable. Lo decide Root (SAS o apartado) con un abogado.
 2. **Tiendas (H-13, H-14, D-10):** escribir el formulario Data safety, revisar el manifiesto fusionado de Android y restringir la API key de Firebase en Google Cloud (Root).

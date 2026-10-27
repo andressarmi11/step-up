@@ -1,4 +1,5 @@
 import { useLanguage } from '@/i18n/language';
+import { runSafe } from '@/lib/runSafe';
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Screen } from '@/components/ui/Screen';
@@ -67,7 +68,8 @@ export function PaymentMethodsScreen() {
     () => [...methods].sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type)),
     [methods],
   );
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? EMPTY;
+  // Only the ones with a method: the wallet counts uses and what each card has used (audit C-13).
+  const transactions = useLiveQuery(() => db.transactions.where('paymentMethodId').above('').toArray(), []) ?? EMPTY;
   const settings = useLiveQuery(() => localRepository.getSettings(), []);
   const [editing, setEditing] = useState<PaymentMethod | null>(null);
   const [creating, setCreating] = useState(false);
@@ -88,7 +90,7 @@ export function PaymentMethodsScreen() {
   }, [transactions]);
 
   async function handleSave(method: PaymentMethod, useAsDefault: boolean) {
-    await localRepository.savePaymentMethod(method);
+    if (!(await runSafe(() => localRepository.savePaymentMethod(method).then(() => true)))) return;
     if (settings) {
       const wasDefault = defaultId === method.id;
       if (useAsDefault && !wasDefault) await localRepository.saveSettings({ ...settings, defaultPaymentMethodId: method.id });
@@ -101,14 +103,19 @@ export function PaymentMethodsScreen() {
 
   async function makeDefault(m: PaymentMethod) {
     if (!settings) return;
-    await localRepository.saveSettings({ ...settings, defaultPaymentMethodId: m.id });
+    if (!(await runSafe(() => localRepository.saveSettings({ ...settings, defaultPaymentMethodId: m.id }).then(() => true)))) return;
     showToast(fill(t('methods.nowDefault'), { name: m.name }));
   }
 
   async function handleDelete() {
     if (!editing) return;
+    // Unpaid card purchases stay in "Falta pagar" with no statement to pay
+    // them off: say how many before deleting (audit A-8).
+    const unpaid = (await db.transactions.where('paymentMethodId').equals(editing.id).toArray())
+      .filter((tx) => tx.cyclePaymentDate && tx.status !== 'paid' && tx.status !== 'cancelled').length;
+    const body = unpaid > 0 ? `${fill(t('cf.deleteMethodUnpaid'), { n: unpaid })} ${t('cf.deleteMethodBody')}` : t('cf.deleteMethodBody');
     if (!(await confirmAction({
-      tone: 'neg', title: fill(t('cf.deleteMethodTitle'), { name: editing.name }), body: t('cf.deleteMethodBody'),
+      tone: 'neg', title: fill(t('cf.deleteMethodTitle'), { name: editing.name }), body,
       confirmLabel: t('action.delete'),
     }))) return;
     await localRepository.deletePaymentMethod(editing.id);
@@ -231,8 +238,10 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
               height: 28, padding: '0 11px', borderRadius: 14, border: '1.5px solid currentColor', marginLeft: 'auto',
               // Over the bill's rosette the button keeps a backing so it reads.
               background: isCash ? 'rgba(11,61,38,.55)' : 'transparent',
-              color: 'inherit', fontWeight: 700, fontSize: 12, cursor: 'pointer', flex: 'none',
+              color: 'inherit', fontWeight: 700, fontSize: 12, cursor: 'pointer', flex: 'none', position: 'relative',
             }}>
+              {/* 28 px to the eye, 44 px to the finger (audit C-7). */}
+              <span aria-hidden style={{ position: 'absolute', inset: '-8px -4px' }} />
               {t('set.useAsDefault')}
             </button>
           )}

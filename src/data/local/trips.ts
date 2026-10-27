@@ -30,7 +30,7 @@ export async function saveTrip(draft: Omit<Trip, 'createdAt' | 'updatedAt'> & { 
 /** Its expenses stay, out of the trip; what its pocket paid goes back to the pocket. */
 export async function deleteTrip(id: string): Promise<void> {
   const now = nowISO();
-  const rows = await db.transactions.filter((t) => t.tripId === id).toArray();
+  const rows = await db.transactions.where('tripId').equals(id).toArray();
   for (const tx of rows) await localRepository.saveTransaction({ ...tx, tripId: null, fundedAmount: null, pocketId: null, updatedAt: now });
   await db.trips.update(id, { deletedAt: now, updatedAt: now });
   requestSyncSoon();
@@ -62,7 +62,7 @@ export async function fundLeftNow(trip: Trip, exceptId?: string): Promise<number
   const pocketId = trip.fund.pocketId;
   const today = todayISO();
   const [rows, funded] = await Promise.all([
-    db.transactions.filter((t) => t.tripId === trip.id).toArray(),
+    db.transactions.where('tripId').equals(trip.id).toArray(),
     db.transactions.filter((t) => fundedPart(t) > 0 && (t.pocketId ?? null) === pocketId && t.status !== 'cancelled').toArray(),
   ]);
   let balance = await pocketBalanceNow(pocketId);
