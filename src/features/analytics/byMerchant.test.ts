@@ -19,6 +19,11 @@ describe('spendByMerchant', () => {
     expect(out).toEqual([{ name: 'Exito', amount: 50, count: 2 }, { name: 'Exitosa', amount: 5, count: 1 }]);
   });
 
+  it('a name in another category is not a branch (audit A-7)', () => {
+    const out = spendByMerchant([tx('Uber', 20, { categoryId: 'transport' }), tx('Uber Eats', 30, { categoryId: 'food' })]);
+    expect(out).toEqual([{ name: 'Uber Eats', amount: 30, count: 1 }, { name: 'Uber', amount: 20, count: 1 }]);
+  });
+
   it('leaves out income, cancelled, empty and generic concepts', () => {
     expect(spendByMerchant([
       tx('Nómina', 100, { type: 'income' }), tx('Rappi', 9, { status: 'cancelled' }),

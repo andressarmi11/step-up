@@ -177,7 +177,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   }, [concept, conceptIndex, categoryId, method, methodId, cats, saving]);
 
   const original = parseMoney(amountText);
-  const fx = useFxRate(cur, mainCurrency);
+  const fx = useFxRate(cur, mainCurrency, undefined, date);
   const fxRate = fx.status === 'same' ? 1 : fx.status === 'ready' ? fx.rate : null;
   const amount = original !== null && fxRate !== null ? convert(original, fxRate) : null;
 

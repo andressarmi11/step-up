@@ -107,8 +107,13 @@ export function PaymentMethodsScreen() {
 
   async function handleDelete() {
     if (!editing) return;
+    // Unpaid card purchases stay in "Falta pagar" with no statement to pay
+    // them off: say how many before deleting (audit A-8).
+    const unpaid = (await db.transactions.where('paymentMethodId').equals(editing.id).toArray())
+      .filter((tx) => tx.cyclePaymentDate && tx.status !== 'paid' && tx.status !== 'cancelled').length;
+    const body = unpaid > 0 ? `${fill(t('cf.deleteMethodUnpaid'), { n: unpaid })} ${t('cf.deleteMethodBody')}` : t('cf.deleteMethodBody');
     if (!(await confirmAction({
-      tone: 'neg', title: fill(t('cf.deleteMethodTitle'), { name: editing.name }), body: t('cf.deleteMethodBody'),
+      tone: 'neg', title: fill(t('cf.deleteMethodTitle'), { name: editing.name }), body,
       confirmLabel: t('action.delete'),
     }))) return;
     await localRepository.deletePaymentMethod(editing.id);

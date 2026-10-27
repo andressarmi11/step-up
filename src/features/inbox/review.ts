@@ -189,7 +189,7 @@ export function toTransaction(d: Draft, ctx: {
  * The pending copy of a repeating income this SMS is (audit N1, 2026-10-26):
  * the salary of the 25th that arrived on Friday the 23rd. Recording it apart
  * counted the pay twice, and in the wrong period. Same type, the main
- * currency, an amount within 5 % and a date within 5 days; the closest date
+ * currency, an amount within 5 % and a date up to 3 days early or 2 late; the closest date
  * wins. null when there's none.
  */
 export function scheduledCopyOf(tx: Transaction, candidates: readonly Transaction[], mainCurrency: string): Transaction | null {
@@ -201,8 +201,11 @@ export function scheduledCopyOf(tx: Transaction, candidates: readonly Transactio
     if (!c.recurringRuleId || c.type !== 'income' || c.status !== 'pending' || c.sharedKind) continue;
     if (c.currency && c.currency !== mainCurrency) continue;
     if (Math.abs(c.amount - tx.amount) > c.amount * 0.05) continue;
-    const gap = Math.abs(Date.parse(c.date) - at) / 86_400_000;
-    if (gap <= 5 && gap < bestGap) { best = c; bestGap = gap; }
+    // Early by a weekend plus a holiday at most, or a couple of days late: a
+    // bonus of the same amount four days before the pay is not the pay (A-5).
+    const early = (Date.parse(c.date) - at) / 86_400_000;
+    const gap = Math.abs(early);
+    if (early <= 3 && early >= -2 && gap < bestGap) { best = c; bestGap = gap; }
   }
   return best;
 }

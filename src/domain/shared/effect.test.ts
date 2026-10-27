@@ -369,6 +369,18 @@ describe('audit 2026-10-26: leaving, edited repeats, rounding and lone payments'
     expect(old.get(shareTxId(upcomingExpenseId('r1', '2026-11-10'), 'me'))).toMatchObject({ amount: 120_000 });
   });
 
+  it('B-1: a repeat that starts next month shows up from its first time, before the server writes any', () => {
+    const template = {
+      concept: 'Arriendo', categoryKey: 'hogar', categoryName: null, amount: 90_000, currency: 'COP', paidBy: 'me',
+      splitMode: 'equal' as const, kind: 'expense' as const,
+      splits: [{ memberId: 'me', amount: 30_000 }, { memberId: 'sofia', amount: 30_000 }, { memberId: 'mateo', amount: 30_000 }],
+    };
+    const later = { ...rule, startDate: '2026-11-10', nextDate: '2026-11-10', template };
+    const m = byId(reconcileShared([group({ expenses: [], recurring: [later], settlements: [] })], [], ctx({ today })).put);
+    expect(m.get(shareTxId(upcomingExpenseId('r1', '2026-11-10'), 'me'))).toMatchObject({ amount: 90_000, status: 'pending' });
+    expect(m.get(monthTxId('g2', '2026-11', 'COP'))).toMatchObject({ type: 'income', amount: 60_000 });
+  });
+
   it('B1: leaving drops the upcoming copies and month rows, and keeps what really happened', () => {
     const first = expense('oct', 'me', 90_000, { me: 30_000, sofia: 30_000, mateo: 30_000 }, '2026-10-10', { recurringId: 'r1' });
     const settled = [payment('p1', 'sofia', 'me', 30_000, '2026-10-12'), payment('p2', 'mateo', 'me', 30_000, '2026-10-12')];

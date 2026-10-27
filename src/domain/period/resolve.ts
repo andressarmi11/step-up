@@ -16,6 +16,7 @@
  * distinction wasn't needed until now.
  */
 import { calculatePeriod, DEFAULT_PAY_DAYS, earlyPayPeriod, type PayDays } from './period';
+import { isBusinessDay } from '../holidays';
 import type { PeriodKey, Transaction } from '../types';
 
 /**
@@ -34,10 +35,13 @@ export function resolveRecordPeriod(tx: Transaction, payDays: PayDays = DEFAULT_
 /**
  * A scheduled income (a recurring rule's copy, like the salary) that came
  * on the business day before its pay day belongs to the period it pays
- * (see earlyPayPeriod). Anything else stays on its own date.
+ * (see earlyPayPeriod). Only on the business day the pay moved to: the
+ * days between it and the pay day are all non-business days, so a repeat
+ * income dated on one of them (rent on Saturday the 24th) is not the pay
+ * and stays on its own date, like anything else.
  */
 function earlyPay(tx: Transaction, payDays: PayDays): PeriodKey | null {
-  return tx.type === 'income' && tx.recurringRuleId ? earlyPayPeriod(tx.date, payDays) : null;
+  return tx.type === 'income' && tx.recurringRuleId && isBusinessDay(tx.date) ? earlyPayPeriod(tx.date, payDays) : null;
 }
 
 /**

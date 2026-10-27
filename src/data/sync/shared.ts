@@ -19,7 +19,7 @@ import type { Transaction } from '@/domain/types';
 import type { SharedGroup, SharedSnapshot } from '@/domain/shared/types';
 import type { Category } from '@/domain/types';
 import { withDefaults } from '../local/localRepository';
-import { loadRates } from '@/lib/fxRates';
+import { loadRates, loadRatesOn } from '@/lib/fxRates';
 import { translate } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
@@ -104,10 +104,18 @@ export async function materializeShared(snapshot: SharedSnapshot, now = new Date
   const main = settings.currency;
   const foreign = snapshot.groups.some((g) => groupCurrencies(g).some((c) => c !== main));
   const table = foreign ? await loadRates(main).catch(() => null) : null;
+  // Past-dated ones take their day's rate (audit B7); the recent ones only,
+  // older ones were already saved with theirs.
+  const today = todayISO();
+  const since = toISO(addDays(parseISO(today), -60));
+  const pastDays = foreign
+    ? [...new Set(snapshot.groups.flatMap((g) => g.expenses.filter((e) => e.currency !== main && e.date < today && e.date >= since).map((e) => e.date)))]
+    : [];
+  const past = new Map(await Promise.all(pastDays.map(async (d) => [d, await loadRatesOn(main, d).catch(() => null)] as const)));
 
   const ctx: EffectContext = {
     mainCurrency: main,
-    rate: (c) => table?.perUnit[c] ?? null,
+    rate: (c, day) => (day ? past.get(day)?.perUnit[c] : undefined) ?? table?.perUnit[c] ?? null,
     categoryIdFor: (k, name, type) => categoryFor(categories, k, name, type),
     nameOf: memberName,
     texts: {

@@ -112,6 +112,46 @@ async function loadShared(base: string, today: string): Promise<RateTable | null
   }
 }
 
+/**
+ * The table of a past day, from public.fx_rates_history (migration 0047):
+ * the last one on or before `day`. null when there is none (days before
+ * the history began, no Supabase): then today's table is used, as before.
+ */
+async function loadSharedOn(base: string, day: string): Promise<RateTable | null> {
+  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+  const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+  if (!url || !key || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  try {
+    const r = await fetchWithTimeout(
+      `${url}/rest/v1/fx_rates_history?base=eq.USD&day=lte.${day}&order=day.desc&limit=1&select=day,rates`,
+      SHARED_TIMEOUT_MS,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+    );
+    if (!r.ok) return null;
+    const rows = (await r.json()) as Array<{ day?: string; rates?: unknown }>;
+    const row = Array.isArray(rows) ? rows[0] : undefined;
+    // Older than a week before the day is not that day's rate.
+    if (!row?.day || row.day < toISO(addDays(parseISO(day), -7))) return null;
+    return tableFromShared(base, row.day, row.rates);
+  } catch {
+    return null;
+  }
+}
+
+const pastTables = new Map<string, Promise<RateTable | null>>();
+
+/** The table for a day: a past one from the history, else today's (loadRates). */
+export function loadRatesOn(base: string, day: string, today = todayISO()): Promise<RateTable | null> {
+  if (day >= today) return loadRates(base, today);
+  const key = `${base}|${day}`;
+  let p = pastTables.get(key);
+  if (!p) {
+    p = loadSharedOn(base, day).then((t) => t ?? loadRates(base, today));
+    pastTables.set(key, p);
+  }
+  return p;
+}
+
 async function loadDirect(base: string, today: string): Promise<RateTable | null> {
   const r = await fetchWithTimeout(`${FX_ENDPOINT}${encodeURIComponent(base)}`, FETCH_TIMEOUT_MS);
   return tableFromApi(base, today, r.ok ? await r.json() : null);
@@ -174,21 +214,23 @@ export type FxState =
  * stored on a transaction being edited: it wins, so editing never changes
  * what an old expense cost.
  */
-export function useFxRate(currency: string, main: string, fixed?: number): FxState {
-  const [table, setTable] = useState<RateTable | null | undefined>(() => readCache(main) ?? undefined);
+export function useFxRate(currency: string, main: string, fixed?: number, day?: string): FxState {
+  const [table, setTable] = useState<RateTable | null | undefined>(() => (day && day < todayISO() ? undefined : readCache(main) ?? undefined));
   const needed = currency !== main && !fixed;
 
   useEffect(() => {
     if (!needed) return;
     let alive = true;
-    void loadRates(main).then((t) => { if (alive) setTable(t); });
+    // A movement dated in the past takes that day's rate (audit B7).
+    void (day ? loadRatesOn(main, day) : loadRates(main)).then((t) => { if (alive) setTable(t); });
     return () => { alive = false; };
-  }, [main, needed]);
+  }, [main, needed, day]);
 
   if (currency === main) return { status: 'same' };
   if (fixed) return { status: 'ready', rate: fixed, fetchedOn: '', stale: false };
   if (table === undefined) return { status: 'loading' };
   const rate = table?.perUnit[currency];
   if (!table || !rate) return { status: 'unavailable' };
-  return { status: 'ready', rate, fetchedOn: table.fetchedOn, stale: table.fetchedOn !== todayISO() };
+  const past = !!day && day < todayISO() && table.fetchedOn <= day;
+  return { status: 'ready', rate, fetchedOn: table.fetchedOn, stale: !past && table.fetchedOn !== todayISO() };
 }

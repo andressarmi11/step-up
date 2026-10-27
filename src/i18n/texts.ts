@@ -958,6 +958,7 @@ export const TEXTS = {
     'quick.expense': 'Gasto',
     'toPay.thisMonth': 'Falta pagar este mes',
     'toPay.allPaid': 'Todo pagado este mes',
+    'toPay.fromPocket': '{amount} del bolsillo',
     'set.payCrossNoteTwo': 'La quincena del segundo pago cruza el mes: el arriendo del 1 de {next} cuenta en la del {day} de {month}.',
     'reminderRule.when': 'Cuándo',
     'set.remindersNoteSameDay': 'Ejemplo: GYM, pago de hoy a las 10:00 a. m.',
@@ -2234,6 +2235,7 @@ export const TEXTS = {
     'cf.clearChatBody': 'Se borran los mensajes de este teléfono. Tus planes y presupuestos se quedan.',
     'cf.deleteMethodTitle': '¿Eliminar {name}?',
     'cf.deleteMethodBody': 'Tus movimientos no se borran; quedan sin método de pago. No se puede deshacer.',
+    'cf.deleteMethodUnpaid': 'Tiene {n} compras sin pagar: seguirán en Falta pagar hasta que las marques como pagadas.',
   },
 
   en: {
@@ -3161,6 +3163,7 @@ export const TEXTS = {
     'quick.expense': 'Expense',
     'toPay.thisMonth': 'Still to pay this month',
     'toPay.allPaid': 'All paid this month',
+    'toPay.fromPocket': '{amount} from the pocket',
     'set.payCrossNoteTwo': 'The second pay period crosses the month: rent on {next} 1 counts in the {month} {day} period.',
     'reminderRule.when': 'When',
     'set.remindersNoteSameDay': 'Example: GYM, due today at 10:00 AM',
@@ -4437,6 +4440,7 @@ export const TEXTS = {
     'cf.clearChatBody': 'The messages on this phone are deleted. Your plans and budgets stay.',
     'cf.deleteMethodTitle': 'Delete {name}?',
     'cf.deleteMethodBody': 'Your transactions stay; they\'re left without a payment method. This cannot be undone.',
+    'cf.deleteMethodUnpaid': 'It has {n} unpaid purchases: they stay in To pay until you mark them paid.',
   },
 } as const;
 

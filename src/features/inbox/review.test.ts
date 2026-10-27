@@ -204,6 +204,11 @@ describe('the salary SMS is its repeat\'s pending copy (audit N1)', () => {
     expect(scheduledCopyOf(sms, [{ ...copy, recurringRuleId: undefined }], 'COP')).toBeNull();
   });
 
+  it('a bonus of the same amount four days before the pay stays apart (audit A-5)', () => {
+    expect(scheduledCopyOf({ ...sms, date: '2026-10-21' }, [copy], 'COP')).toBeNull();
+    expect(scheduledCopyOf({ ...sms, date: '2026-10-27' }, [copy], 'COP')?.id).toBe(copy.id);
+  });
+
   it('marked received, it keeps counting in the period of the 25th', () => {
     const payDays = [10, 25];
     const saved = keepScheduledPeriod(copy, receivedCopy(copy, sms), payDays);

@@ -16,10 +16,13 @@ const keyOf = (concept: string) => normalizeText(concept).replace(/\s+/g, ' ').t
  * Spending per merchant, for "Dónde más gastas": the concept is the
  * merchant (bankSms.ts writes it from the SMS). Same rules as the category
  * card. A name that starts with another one, word by word, is its branch:
- * "Exito Laureles" goes into "Exito" when both exist.
+ * "Exito Laureles" goes into "Exito" when both exist, but only in the same
+ * category: "Uber Eats" (food) is not a branch of "Uber" (transport).
  */
 export function spendByMerchant(transactions: Transaction[]): MerchantTotal[] {
   const map = new Map<string, MerchantTotal>();
+  // The category of each name; undefined once its spending has two.
+  const cats = new Map<string, string | null | undefined>();
   for (const tx of transactions) {
     if (tx.type !== 'expense' || tx.status === 'cancelled' || tx.savingsOut) continue;
     const key = keyOf(tx.concept);
@@ -27,12 +30,14 @@ export function spendByMerchant(transactions: Transaction[]): MerchantTotal[] {
     const cur = map.get(key) ?? { name: tx.concept.trim(), amount: 0, count: 0 };
     cur.amount += tx.amount;
     cur.count += 1;
+    cats.set(key, map.has(key) && cats.get(key) !== tx.categoryId ? undefined : tx.categoryId);
     map.set(key, cur);
   }
   // Shortest first, so a branch finds its chain already in place.
   const keys = [...map.keys()].sort((a, b) => a.length - b.length);
   for (const key of keys) {
-    const parent = keys.find((k) => k.length < key.length && key.startsWith(`${k} `) && map.has(k));
+    const parent = keys.find((k) => k.length < key.length && key.startsWith(`${k} `) && map.has(k)
+      && cats.get(k) !== undefined && cats.get(k) === cats.get(key));
     if (!parent) continue;
     const p = map.get(parent)!;
     const c = map.get(key)!;
