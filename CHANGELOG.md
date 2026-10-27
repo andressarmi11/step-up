@@ -22,6 +22,7 @@ versionCode comes from the CI run number, so APK updates still install.
 - Eliminar un repetido, eliminar un plan de ahorro e importar un respaldo usan el mismo diálogo de confirmación que el resto de la app.
 - Textos legales: viajes, monedas, red y color de las tarjetas, nombre de perfil, datos para recibir pagos, dictado por voz y Turnstile al crear la cuenta y recuperar la contraseña. Todos vuelven a aceptar los términos.
 - iOS: textos de permiso del micrófono y del reconocimiento de voz; PrivacyInfo declara nombre, datos de pago, SMS y contenido propio.
+- Android: las notificaciones muestran el logo (el cuadro con la gráfica) en azul de la marca, no una línea que parecía un lápiz sobre ámbar.
 - Más contraste en los textos tenues (claro y oscuro), mayúscula inicial en "Solo tú", "No participas", "Prestaste" y "Diciembre".
 
 ### Fixed
