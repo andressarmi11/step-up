@@ -8,6 +8,18 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.0.2] — 2026-10-27
+
+Los pendientes 2 a 8 de la auditoría total (`docs/consejo/audits/2026-10-26-total/`).
+
+- Finanzas: con "Día hábil antes", solo el salario se pasa al periodo que paga, no un repetido del sábado (A-4); la bandeja ya no une sola una prima de igual monto cuatro días antes del salario (A-5); "Falta pagar" muestra lo que falta en cada fila y lo que puso el bolsillo (A-6); "Dónde más gastas" no junta comercios de otra categoría (A-7); al eliminar una tarjeta avisa cuántas compras quedan sin pagar (A-8); un repetido compartido que empieza el mes que viene ya se ve pendiente (B-1).
+- Tasas: un movimiento con fecha pasada en otra moneda usa la tasa de su día (tabla `fx_rates_history`, migración 0047).
+- Front: un solo marco de hoja (C-6), toques de 44 px (C-7), el consentimiento y el tour atrapan el foco (C-8, C-9), los errores al guardar en viajes, bolsillos, métodos y monedas se avisan (C-10), un viaje que no existe lo dice (C-11).
+- Rendimiento: índice `tripId` y lecturas por índice en viajes y wallet (C-13); pantallas secundarias y textos de la landing fuera de la carga inicial (C-14).
+- Back: send-reminders no se cae sin VAPID (D-12); lo borrado se purga a los 180 días y se quita un índice repetido (migración 0048, D-9, D-11).
+- Android: el ícono de notificaciones sin recorte (algunos teléfonos mostraban solo el círculo); sin permiso de alarmas exactas ni ID de publicidad (H-14). `docs/DATA_SAFETY.md` con el formulario de Play y la guía para limitar la key de Firebase (H-13, D-10).
+- QA: e2e de confirmaciones, borrado de método, página pública de borrado y viaje inexistente; reloj fijo en 10, 24, 35 y 49 (F-2).
+
 ## [1.0.1] — 2026-10-27
 
 Version reset again (Root): the app starts at 1.0.1 from this release. The
