@@ -8,6 +8,13 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.0.4] — 2026-10-27
+
+### Fixed
+
+- Android: al activar las notificaciones ya no se abre siempre "Alarmas y recordatorios" dejándote atascado. Los recordatorios usan alarmas normales (pueden sonar unos minutos tarde), que no necesitan ese permiso.
+- Descarga pública: el APK del link de siempre queda en 1.0.4.
+
 ## [1.0.3] — 2026-10-27
 
 ### Fixed
