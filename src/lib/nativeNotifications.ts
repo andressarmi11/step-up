@@ -86,6 +86,10 @@ export async function scheduleLocalReminders(now = Date.now()): Promise<number> 
           .replace('{concept}', tx.concept)
           .replace('{amount}', formatMoney(Number(tx.amount))),
         schedule: { at: new Date(r.remindAt), allowWhileIdle: true },
+        // The manifest drops SCHEDULE_EXACT_ALARM (Play), so exact alarms are
+        // never allowed: the default (exact) opened "Alarmas y recordatorios"
+        // on every schedule. Inexact rings a few minutes late at most.
+        isExactNotification: false,
       })),
     });
   }
@@ -116,6 +120,7 @@ export async function sendNativeTest(): Promise<void> {
       id: Math.floor(Date.now() / 1000) % 2_000_000_000,
       title: translate('set.notifyTestTitle'),
       body: translate('set.notifyTestBody'),
+      isExactNotification: false,
     }],
   });
 }
