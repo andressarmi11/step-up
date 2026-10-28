@@ -187,9 +187,9 @@ async function syncAfter(page: Page, backend: Backend, action: () => Promise<unk
   await action();
   await expect.poll(() => backend.cycles(page.context()), { timeout: 15_000 }).toBeGreaterThan(before);
   // The cycle's last word is the push; give React a beat to paint the
-  // indicator before asking for it to be gone.
+  // spinning circle before asking for it to be gone.
   await page.waitForTimeout(300);
-  await expect(page.getByText('Sincronizando…')).toBeHidden({ timeout: 15_000 });
+  await expect(page.getByRole('status', { name: 'Actualizando tus datos' })).toBeHidden({ timeout: 15_000 });
 }
 
 /** A new browser: logs in through the real screen and waits for the first pull. */

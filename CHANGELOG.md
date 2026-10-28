@@ -8,6 +8,14 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-10-28
+
+### Changed
+
+- Al actualizar (deslizar hacia abajo o volver a la app) ya no sale el esqueleto de Inicio en todas las pestañas. Si tus datos ya están en el teléfono, ves de una vez la pestaña donde estabas, y un círculo gira arriba hasta que termina de sincronizar. Este círculo reemplaza la píldora "Sincronizando…", que ahora solo aparece si algo falla.
+- Ajustes, Análisis y Movimientos (lista y calendario) tienen su propio esqueleto cuando aún no hay nada que mostrar, por ejemplo en un equipo nuevo. Se acomoda a cada usuario: Movimientos dibuja tantas filas y días marcados como tuvo la última vez, y Análisis tantos gráficos como tienes visibles.
+- Las demás pantallas muestran el círculo girando en lugar de "Cargando…".
+
 ## [1.1.0] — 2026-10-28
 
 ### Changed

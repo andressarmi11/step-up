@@ -27,11 +27,13 @@ test('an expired session with no network keeps you in the app', async ({ browser
   await page.route('http://fake-supabase.test/auth/v1/token**', (route) => route.abort('internetdisconnected'));
 
   await page.reload();
-  // Not the sign-in screen while it retries...
-  await expect(page.getByRole('status', { name: 'Trayendo tus datos…' })).toBeVisible();
+  // Not the sign-in screen while it retries: the app, from what's on the
+  // phone, with the circle spinning on top...
+  await expect(page.getByRole('link', { name: 'Ajustes' })).toBeVisible();
   await expect(page.getByLabel('Correo')).toBeHidden();
-  // ...and the app once it gives up, with the session still saved.
-  await expect(page.getByRole('link', { name: 'Ajustes' })).toBeVisible({ timeout: 45_000 });
+  // ...and still the app once it gives up, with the session still saved.
+  await expect(page.getByRole('status', { name: 'Actualizando tus datos' })).toBeHidden({ timeout: 45_000 });
+  await expect(page.getByRole('link', { name: 'Ajustes' })).toBeVisible();
   await expect(page.getByLabel('Correo')).toBeHidden();
 });
 

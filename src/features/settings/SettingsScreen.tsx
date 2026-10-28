@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { generalReminderRule } from '@/domain/reminders/schedule';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { SettingsSkeletonBody } from '@/components/ui/Skeleton';
 import {
   IconBell, IconBolt, IconCalendar, IconCash, IconClock, IconCreditCard,
   IconDatabase, IconFileText, IconLogout, IconMoon, IconRepeat, IconRoute, IconTag, IconWorld,
@@ -72,7 +73,7 @@ export function SettingsScreen({ asNav = false }: {
   const push = usePushNotifications();
   const navigate = useNavigate();
 
-  if (!settings) return null;
+  if (!settings) return asNav ? null : <Screen title={t('settings.title')}><SettingsSkeletonBody /></Screen>;
 
   const cloud = isSupabaseConfigured() && !!session;
   const name = settings.displayName.trim();

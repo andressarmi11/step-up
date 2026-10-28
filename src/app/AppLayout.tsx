@@ -37,7 +37,7 @@ export function AppLayout() {
 }
 
 function AppShell() {
-  const { status, error, firstSyncDone, sync } = useCloudSync();
+  const { status, error, firstSyncDone, ownDataChecked, sync } = useCloudSync();
   useMoneyFormat();
   // One tree for every size (§9g): the phone gets the floating tab bar,
   // a tablet the same bar as a side rail, a desktop the sidebar.
@@ -63,7 +63,7 @@ function AppShell() {
   }, [desktop, pathname, navigate]);
 
   return (
-    <OnboardingGate waiting={!firstSyncDone}>
+    <OnboardingGate waiting={!firstSyncDone} ownDataChecked={ownDataChecked}>
       {/* The inbox (BANDEJA.md): no banner any more. Inicio shows its button
           and its card; a notification's ?revisar=<id> opens it from here. */}
       <InboxProvider>
@@ -96,7 +96,7 @@ function AppShell() {
             <Outlet />
           </main>
           {!desktop && <TabBar />}
-          <PullToRefresh />
+          <PullToRefresh syncing={!desktop && status === 'sincronizando'} />
           <SyncIndicator status={status} error={error} onReintentar={() => void sync(true)} />
           <ToastHost />
           <ConfirmHost />
