@@ -30,6 +30,19 @@ port that used to live in `mobile/` was dropped (2026-10-25).
   Supabase secret `FCM_SERVICE_ACCOUNT` (Firebase › Project settings ›
   Service accounts › Generate new private key, the whole JSON). Firebase
   project: package `com.stepupfinance.app`.
+- Avisos del banco (Android only, 1.3.0): Android's version of the iOS SMS
+  Shortcut. `BankNotificationService` (a NotificationListenerService in
+  `android/app/src/main/java/.../`) reads each notification that carries
+  the bank's word (the SMS in Mensajes, or the bank's own app) and POSTs it
+  to ingest as `origen: "sms"` with the device's own key (label
+  "Android · Avisos del banco"); the server drops non-movements and
+  duplicates. Ajustes › Avisos del banco (same route as Atajos de iOS) has
+  the switch, the bank, and the way to "Acceso a notificaciones"
+  (`BankNotificationsPlugin`, `src/lib/bankNotifications.ts`). An APK from
+  the web hits Android's "restricted settings" for that access the first
+  time: the screen explains "Permitir ajustes restringidos". No READ_SMS:
+  Play restricts it. For Play, declare it in Data safety and keep the
+  in-app explanation (prominent disclosure).
 - No location: the plugin and its permissions were removed in 1.6.0
   (stores reject permissions the app doesn't use). Adding a permission
   means updating the legal texts, Data safety and the privacy labels.
