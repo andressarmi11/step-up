@@ -58,6 +58,7 @@ import { useReminderIds } from '@/features/notifications/useReminderIds';
 import { GuidedTour } from '@/features/tour/GuidedTour';
 import { isTourPending } from '@/features/tour/tourFlag';
 import { IS_NATIVE } from '@/lib/native';
+import { HomeSkeletonBody } from './HomeSkeleton';
 
 
 export function DashboardScreen() {
@@ -107,7 +108,8 @@ export function DashboardScreen() {
   // month comes out empty even though the rule has no end date.
   useEffect(() => { void ensureMonthMaterialized(year, month); }, [year, month]);
 
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? EMPTY;
+  const loadedTransactions = useLiveQuery(() => db.transactions.toArray(), []);
+  const transactions = loadedTransactions ?? EMPTY;
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const paymentMethods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
@@ -314,6 +316,11 @@ export function DashboardScreen() {
     {tourOn && <GuidedTour payDays={schedule} onClose={closeTour} />}
     {firstOpen && <NewMovementSheet onClose={() => setFirstOpen(false)} />}
   </>);
+
+  // Movements still loading: the real header, the rest as a skeleton.
+  if (loadedTransactions === undefined && !desktop) {
+    return <HomeFrame>{header}<HomeSkeletonBody /></HomeFrame>;
+  }
 
   if (transactions.length === 0 && !desktop) {
     return (
