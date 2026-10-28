@@ -137,6 +137,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
           'Tus métodos de pago tal como tú los escribes: un nombre, la red (Visa, Mastercard…), el color que eliges, el día de corte, el día de pago y el cupo. Nunca se pide ni se guarda el número de una tarjeta, su CVV ni su fecha de vencimiento.',
           'Tu nombre de perfil y, si los agregas, tus datos para recibir pagos (banco, tipo y número de cuenta o llave, IBAN/SWIFT).',
           'Si usas los Atajos de iOS: el texto que el atajo envía (por ejemplo, el SMS de tu banco) y la llave de cada atajo. El texto se guarda hasta que lo confirmas o descartas, y se borra solo a los 15 días como máximo.',
+          'Si activas Avisos del banco en la app de Android: la app revisa en tu teléfono las notificaciones que llegan y solo envía el texto de las que traen la palabra de tu banco (por ejemplo, el SMS de una compra). Las demás no salen del teléfono ni se guardan. Ese texto sigue las mismas reglas que el de los atajos.',
           'Si activas las notificaciones: la suscripción push de tu navegador o el identificador de notificaciones de tu teléfono Android.',
           'Tu aceptación de estos textos: la fecha, la versión aceptada, que confirmaste tener 18 años o más, la plataforma y la versión de la app. Se guarda como prueba de tu autorización.',
           'Registros técnicos que guardan los proveedores (por ejemplo, dirección IP y hora de una petición) por un tiempo limitado, para seguridad.',
@@ -267,7 +268,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
       {
         h: 'Atajos y notificaciones',
         p: [
-          'Los atajos de iOS y las notificaciones son opcionales. Tú decides qué envía un atajo y puedes desactivarlo o borrar su llave cuando quieras. La app interpreta esos textos lo mejor que puede, pero puede equivocarse: revisa cada movimiento antes de confirmarlo.',
+          'Los atajos de iOS, los Avisos del banco de Android y las notificaciones son opcionales. Tú decides qué envía un atajo y puedes desactivarlo o borrar su llave cuando quieras. La app interpreta esos textos lo mejor que puede, pero puede equivocarse: revisa cada movimiento antes de confirmarlo.',
         ],
       },
       {
@@ -494,6 +495,7 @@ const EN: Record<LegalSlug, LegalDocument> = {
           'Your payment methods as you write them: a name, the network (Visa, Mastercard…), the colour you choose, the statement day, the payment day and the limit. A card number, CVV or expiry date is never asked for or stored.',
           'Your profile name and, if you add them, your details for receiving payments (bank, account type and number or key, IBAN/SWIFT).',
           'If you use iOS Shortcuts: the text the shortcut sends (for example, your bank\'s SMS) and each shortcut\'s key. The text is kept until you confirm or dismiss it, and is deleted after 15 days at most.',
+          'If you turn on Bank notices in the Android app: the app checks the notifications that reach your phone and only sends the text of those that carry your bank\'s word (for example, a purchase SMS). The rest never leave the phone and are not stored. That text follows the same rules as the shortcuts\' text.',
           'If you turn on notifications: your browser\'s push subscription or your Android phone\'s notification identifier.',
           'Your acceptance of these texts: the date, the version accepted, that you confirmed being 18 or older, the platform and the app version. It is kept as proof of your authorisation.',
           'Technical logs kept by the providers (for example, IP address and time of a request) for a limited time, for security.',
@@ -624,7 +626,7 @@ const EN: Record<LegalSlug, LegalDocument> = {
       {
         h: 'Shortcuts and notifications',
         p: [
-          'iOS shortcuts and notifications are optional. You decide what a shortcut sends and can turn it off or delete its key whenever you want. The app reads those texts as well as it can, but it can get them wrong: check each transaction before confirming it.',
+          'iOS shortcuts, Android Bank notices and notifications are optional. You decide what a shortcut sends and can turn it off or delete its key whenever you want. The app reads those texts as well as it can, but it can get them wrong: check each transaction before confirming it.',
         ],
       },
       {

@@ -8,6 +8,12 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-10-28
+
+### Added
+
+- Android: Ajustes › Avisos del banco. Con un interruptor y el permiso "Acceso a notificaciones", la app lee los avisos que traen la palabra de tu banco (el SMS de Bancolombia o la notificación de la app del banco) y los manda solos a tu bandeja, como el atajo de SMS de iOS. Sin claves que copiar. Los textos legales lo mencionan.
+
 ## [1.2.1] — 2026-10-28
 
 ### Changed

@@ -2,7 +2,9 @@ import { Screen } from '@/components/ui/Screen';
 import { useT } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
 import { NotificationsOffNotice } from '@/features/notifications/NotificationsOffNotice';
+import { BANK_NOTICES_ON } from '@/lib/bankNotifications';
 import { AutomationSection } from './AutomationSection';
+import { BankNoticesSection } from './BankNoticesSection';
 import { InstallShortcuts } from './InstallShortcuts';
 import { SettingsGroup, useSettingsBack } from './ui';
 
@@ -11,11 +13,20 @@ const STEPS: TextKey[] = ['set.shortcutStep1', 'set.shortcutStep2', 'set.shortcu
 /**
  * Atajos de iOS (redesign §9d): the ready-made Shortcuts to install with a
  * tap (InstallShortcuts), the key card (AutomationSection) for building one
- * by hand, how to build it in three steps, and the full guide.
+ * by hand, how to build it in three steps, and the full guide. In the
+ * Android app there are no Shortcuts: the same route holds Avisos del banco.
  */
 export function ShortcutsScreen() {
   const t = useT();
   const back = useSettingsBack();
+  if (BANK_NOTICES_ON) {
+    return (
+      <Screen title={t('bankNotices.title')} subtitle={t('set.shortcutsIntro')} back={back}>
+        <NotificationsOffNotice />
+        <BankNoticesSection />
+      </Screen>
+    );
+  }
   return (
     <Screen title={t('set.shortcuts')} subtitle={t('set.shortcutsIntro')} back={back}>
       {/* Without push the Shortcut can't confirm what it logged. */}

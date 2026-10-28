@@ -1,4 +1,5 @@
 import { payDaysOf } from '@/domain/period/period';
+import { BANK_NOTICES_ON } from '@/lib/bankNotifications';
 import { useState } from 'react';
 import { generalReminderRule } from '@/domain/reminders/schedule';
 import { Link, useNavigate } from 'react-router-dom';
@@ -148,7 +149,7 @@ export function SettingsScreen({ asNav = false }: {
       </SettingsGroup>
 
       <SettingsGroup title={t('set.advanced')}>
-        {row({ icon: <IconBolt {...ICON} />, tint: 'var(--q25)', label: t('set.shortcuts'), to: '/ajustes/atajos' })}
+        {row({ icon: <IconBolt {...ICON} />, tint: 'var(--q25)', label: t(BANK_NOTICES_ON ? 'bankNotices.title' : 'set.shortcuts'), to: '/ajustes/atajos' })}
         {row({ icon: <IconDatabase {...ICON} />, tint: 'var(--text-muted)', label: t('settings.yourData'),
           value: t('set.exportImport'), to: '/ajustes/datos' })}
         {row({ icon: <IconFileText {...ICON} />, tint: 'var(--text-muted)', label: t('settings.legal'),
