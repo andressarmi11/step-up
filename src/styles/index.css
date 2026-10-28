@@ -116,6 +116,27 @@ button { font: inherit; color: inherit; }
   border-top: 1px solid var(--line);
 }
 
+/* Loading skeleton (HomeSkeleton): one diagonal light crosses the whole
+   screen. Each block paints a viewport-sized gradient shifted by its own
+   position (--sk-x/--sk-y, set by HomeSkeleton), so the band lines up across
+   blocks; background-attachment: fixed would do it, but iOS ignores it. */
+.skeleton-block {
+  display: block;
+  border-radius: 8px;
+  background-color: var(--skeleton);
+  background-image: linear-gradient(105deg, transparent 38%, var(--skeleton-shine) 50%, transparent 62%);
+  background-size: 100vw 100vh;
+  background-repeat: no-repeat;
+  animation: skeleton-shine 1.8s ease-in-out infinite;
+}
+@keyframes skeleton-shine {
+  from { background-position: calc(-100vw - var(--sk-x, 0px)) calc(0px - var(--sk-y, 0px)); }
+  80%, to { background-position: calc(100vw - var(--sk-x, 0px)) calc(0px - var(--sk-y, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block { animation: none; background-image: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

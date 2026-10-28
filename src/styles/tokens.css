@@ -55,6 +55,8 @@
   --line: #E4E7EF;
   --line-strong: #D8DCE8;
   --handle: #C6CCD6;       /* the sheets' drag handle (prototype dim2) */
+  --skeleton: #E6E9F0;          /* loading placeholders (HomeSkeleton) */
+  --skeleton-shine: rgba(255, 255, 255, .75); /* the light that sweeps over them */
   --scrim: rgba(0, 0, 0, .6); /* behind a ConfirmSheet (DIALOGOS.md §1), both themes */
   /* WhatsApp brand button (Compartidas invite): same in both themes. */
   --whatsapp: #25D366;
@@ -283,6 +285,8 @@
     --line: #232936;
     --line-strong: #2B323E;
     --handle: #3A4250;
+    --skeleton: #1B202A;
+    --skeleton-shine: rgba(255, 255, 255, .09);
     --toast-action: #2F4FE0;  /* Deshacer on the inverted toast: the other theme's --q10 */
     --nav-glass-border: rgba(255, 255, 255, .14);
     --nav-glass-highlight: rgba(255, 255, 255, .10);
@@ -376,6 +380,8 @@
   --line: #232936;
   --line-strong: #2B323E;
   --handle: #3A4250;
+  --skeleton: #1B202A;
+  --skeleton-shine: rgba(255, 255, 255, .09);
   --toast-action: #2F4FE0;  /* Deshacer on the inverted toast: the other theme's --q10 */
   --nav-glass-border: rgba(255, 255, 255, .14);
   --nav-glass-highlight: rgba(255, 255, 255, .10);

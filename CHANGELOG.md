@@ -8,6 +8,12 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-10-28
+
+### Changed
+
+- La pantalla "Trayendo tus datos…" ahora es un esqueleto de Inicio con una luz que lo cruza de lado a lado. El encabezado sale de una vez y, mientras cargan los movimientos, cada sección queda como bloques del mismo tamaño, así nada salta cuando llegan los números. Con "Reducir movimiento" la luz se queda quieta.
+
 ## [1.0.4] — 2026-10-27
 
 ### Fixed

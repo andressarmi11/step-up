@@ -2,8 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { localRepository } from '@/data/local/localRepository';
 import { OnboardingScreen } from './OnboardingScreen';
-import { Logo } from '@/components/ui/Logo';
-import { useT } from '@/i18n/language';
+import { HomeSkeleton } from '@/features/dashboard/HomeSkeleton';
 
 /**
  * Shows the initial setup the first time, and never again.
@@ -64,15 +63,5 @@ export function OnboardingGate({ waiting, children }: { waiting: boolean; childr
 }
 
 function Loading() {
-  const t = useT();
-  return (
-    <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', color: 'var(--text-faint)' }}>
-      <div style={{ textAlign: 'center' }}>
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
-          <Logo size={44} />
-        </div>
-        <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>{t('home.loadingYourData')}</p>
-      </div>
-    </div>
-  );
+  return <HomeSkeleton />;
 }
