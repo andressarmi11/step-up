@@ -11,6 +11,7 @@ import { displayMonthOf } from '@/domain/period/display';
 import { materializeRecurringRules } from '@/data/local/materialize';
 import { useDialogo } from '@/components/ui/useDialogo';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { AnalyticsSkeleton } from '@/components/ui/Skeleton';
 import { useMatch, useNavigate } from 'react-router-dom';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { isSavingsRow } from '@/domain/savings/total';
@@ -80,7 +81,9 @@ export function AnalyticsScreen() {
   });
 
   // Shared accounts' "lent" and "reimbursement" rows aren't spending or income.
-  const transactions = useLiveQuery(() => db.transactions.filter(countsInAnalytics).toArray(), []) ?? EMPTY;
+  // Kept raw too: undefined (still loading) draws the skeleton, [] the empty state.
+  const loadedTransactions = useLiveQuery(() => db.transactions.filter(countsInAnalytics).toArray(), []);
+  const transactions = loadedTransactions ?? EMPTY;
   // Every Ahorro row, "Sacar" included, for Ahorro acumulado.
   const savingsRows = useLiveQuery(() => db.transactions.filter(isSavingsRow).toArray(), []) ?? EMPTY;
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
@@ -226,6 +229,8 @@ export function AnalyticsScreen() {
     // Its own header (‹ Análisis, the title): the wide screen without Screen's.
     return <div className="screen screen-wide"><HelpMeSaveScreen /></div>;
   }
+
+  if (loadedTransactions === undefined && !desktop) return <AnalyticsSkeleton />;
 
   if (transactions.length === 0) {
     return (
@@ -794,5 +799,6 @@ function calculateIncomeByCategory(transactions: Transaction[]): Array<{ categor
   }
   return Array.from(map.values()).sort((a, b) => b.amount - a.amount);
 }
+
 
 

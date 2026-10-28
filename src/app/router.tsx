@@ -2,10 +2,10 @@ import { ReviewScreen } from '@/features/inbox/ReviewScreen';
 import { Suspense, lazy, type ComponentType } from 'react';
 import { Navigate, createBrowserRouter, useLocation } from 'react-router-dom';
 import { AppLayout } from './AppLayout';
-import { translate } from '@/i18n/language';
 import { LegalLayout } from './LegalLayout';
 import { ErrorBoundary } from './ErrorBoundary';
 import { DashboardScreen } from '@/features/dashboard/DashboardScreen';
+import { AnalyticsSkeleton, SpinnerScreen } from '@/components/ui/Skeleton';
 import { TransactionsScreen } from '@/features/transactions/TransactionsScreen';
 import { LegalRedirect, PreferencesScreen, SettingsIndex, SettingsLayout } from '@/features/settings/SettingsLayout';
 import { useBreakpoint } from './useBreakpoint';
@@ -54,8 +54,9 @@ function MovimientosRoute() {
   return <TransactionsScreen />;
 }
 
+/** Screens without their own skeleton: the spinning circle while their code arrives. */
 function LazyFallback() {
-  return <div style={{ padding: 'var(--gap-l)', color: 'var(--text-faint)' }}>{translate('home.loading')}</div>;
+  return <SpinnerScreen />;
 }
 
 export const router = createBrowserRouter(
@@ -71,7 +72,7 @@ export const router = createBrowserRouter(
         { path: 'calendario', element: <Navigate to="/movimientos?vista=calendario" replace /> },
         {
           path: 'analisis',
-          element: <ErrorBoundary><Suspense fallback={<LazyFallback />}><AnalyticsScreen /></Suspense></ErrorBoundary>,
+          element: <ErrorBoundary><Suspense fallback={<AnalyticsSkeleton />}><AnalyticsScreen /></Suspense></ErrorBoundary>,
           // "Ayúdame a ahorrar": AnalyticsScreen draws it (useMatch), over itself
           // on the phone and in its place on desktop; a child route keeps the
           // screen mounted, so the period chosen survives opening the plan.

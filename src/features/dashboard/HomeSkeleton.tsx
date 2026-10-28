@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { Logo } from '@/components/ui/Logo';
 import { useT } from '@/i18n/language';
+import { Block, SkeletonArea } from '@/components/ui/Skeleton';
 
 /**
  * Inicio drawn as grey blocks while the data comes down, with one light
@@ -32,22 +33,8 @@ export function HomeSkeleton() {
 
 export function HomeSkeletonBody({ label }: { label?: string }) {
   const t = useT();
-  const ref = useRef<HTMLDivElement>(null);
-  // Each block learns where it sits on screen, so the one light lines up
-  // across all of them (see .skeleton-block).
-  useLayoutEffect(() => {
-    const measure = () => ref.current?.querySelectorAll<HTMLElement>('.skeleton-block').forEach((el) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--sk-x', `${r.left}px`);
-      el.style.setProperty('--sk-y', `${r.top}px`);
-    });
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, []);
-
   return (
-    <div ref={ref} role="status" aria-label={label ?? t('home.loadingYourData')} aria-busy="true">
+    <SkeletonArea label={label}>
       <section style={{ padding: '34px 0 30px', display: 'grid', justifyItems: 'center' }}>
         <Block w={250} h={14} m="3px 0 10px" />
         <Block w={230} h={52} r={12} />
@@ -85,12 +72,8 @@ export function HomeSkeletonBody({ label }: { label?: string }) {
           </div>
         ))}
       </div>
-    </div>
+    </SkeletonArea>
   );
-}
-
-function Block({ w, h, r, m }: { w: number | string; h: number; r?: number; m?: string }) {
-  return <span className="skeleton-block" style={{ width: w, maxWidth: '100%', height: h, borderRadius: r, margin: m, flex: 'none' }} />;
 }
 
 const pill: CSSProperties = { height: 34, borderRadius: 999, border: '1px solid var(--line)', background: 'var(--surface)' };

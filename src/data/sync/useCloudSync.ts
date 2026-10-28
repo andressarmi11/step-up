@@ -70,6 +70,9 @@ export function useCloudSync() {
   // initial setup: otherwise a new device asks for it again even though
   // the account is already configured in the cloud.
   const [firstSyncDone, setPrimeraHecha] = useState(!isSupabaseConfigured());
+  // This device's data already belongs to the signed-in account (nothing
+  // wiped): what's stored can be shown at once while the first pull runs.
+  const [ownDataChecked, setOwnDataChecked] = useState(!isSupabaseConfigured());
   const lastRef = useRef(0);
   const runningRef = useRef(false);
   // A sync asked for while another was running. It used to be dropped:
@@ -91,7 +94,7 @@ export function useCloudSync() {
       // device belongs to another account, it gets wiped before the app
       // shows it or push uploads it to the wrong account. It's local,
       // needs no internet, and can't be left behind any return.
-      await ensureOwner(userId);
+      if (!(await ensureOwner(userId))) setOwnDataChecked(true);
 
       if (!forzar && Date.now() - lastRef.current < MIN_ENTRE_SYNCS_MS) return;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
@@ -168,5 +171,5 @@ export function useCloudSync() {
     };
   }, [userId, sync]);
 
-  return { status, error, firstSyncDone, sync };
+  return { status, error, firstSyncDone, ownDataChecked, sync };
 }

@@ -1,19 +1,20 @@
-import { IconAlertTriangle, IconCloudUpload } from '@tabler/icons-react';
+import { IconAlertTriangle } from '@tabler/icons-react';
 import type { SyncStatus } from '@/data/sync/useCloudSync';
 import { translate } from '@/i18n/language';
 import { syncErrorText } from './syncErrorText';
 
 /**
- * Only shows up when there's something to say: syncing or a failure. Green
- * and permanent would be noise — working is the normal state, not news.
+ * Only shows up when a sync failed. While syncing, the circle at the top
+ * spins instead (PullToRefresh) on the
+ * phone, and the desktop sidebar says it. Green and permanent would be
+ * noise — working is the normal state, not news.
  */
 export function SyncIndicator({ status, error, onReintentar }: {
   status: SyncStatus;
   error: string;
   onReintentar: () => void;
 }) {
-  if (status !== 'sincronizando' && status !== 'error') return null;
-  const isError = status === 'error';
+  if (status !== 'error') return null;
 
   return (
     <div
@@ -32,31 +33,27 @@ export function SyncIndicator({ status, error, onReintentar }: {
         maxWidth: 'calc(100vw - 32px)',
         padding: '8px 14px',
         borderRadius: 999,
-        background: isError ? 'var(--danger-soft)' : 'var(--surface)',
-        border: `1px solid ${isError ? 'var(--danger)' : 'var(--line-strong)'}`,
+        background: 'var(--danger-soft)',
+        border: '1px solid var(--danger)',
         boxShadow: 'var(--shadow-2)',
         fontSize: 'var(--text-sm)',
         color: 'var(--text)',
       }}
     >
-      {isError
-        ? <IconAlertTriangle size={16} stroke={1.9} aria-hidden />
-        : <IconCloudUpload size={16} stroke={1.9} aria-hidden />}
+      <IconAlertTriangle size={16} stroke={1.9} aria-hidden />
       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {isError ? syncErrorText(error) : translate('cloud.syncing')}
+        {syncErrorText(error)}
       </span>
-      {isError && (
-        <button
-          type="button"
-          onClick={onReintentar}
-          style={{
-            border: 'none', background: 'none', color: 'var(--q10-text)',
-            fontWeight: 700, fontSize: 'var(--text-sm)', cursor: 'pointer', padding: '0 2px',
-          }}
-        >
-          {translate('action.retry')}
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={onReintentar}
+        style={{
+          border: 'none', background: 'none', color: 'var(--q10-text)',
+          fontWeight: 700, fontSize: 'var(--text-sm)', cursor: 'pointer', padding: '0 2px',
+        }}
+      >
+        {translate('action.retry')}
+      </button>
     </div>
   );
 }

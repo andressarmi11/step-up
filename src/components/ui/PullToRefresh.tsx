@@ -1,7 +1,9 @@
 import { IconRefresh } from '@tabler/icons-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { haptic } from '@/lib/haptic';
 import { isStandalone } from '@/lib/platform';
+import { useT } from '@/i18n/language';
+import { Spinner } from './Skeleton';
 
 /** How far (after resistance) the finger has to drag before releasing reloads. */
 const THRESHOLD = 90;
@@ -43,7 +45,8 @@ export function refreshApp(): void {
  * are sideways drags (a chart, a row of chips): only a clear pull of the
  * page itself, from its top, reloads.
  */
-export function PullToRefresh() {
+export function PullToRefresh({ syncing = false }: { syncing?: boolean }) {
+  const t = useT();
   const [pull, setPull] = useState(0);
 
   useEffect(() => {
@@ -89,25 +92,24 @@ export function PullToRefresh() {
     };
   }, []);
 
-  if (pull <= 0) return null;
+  // After letting go the app reloads and syncs: the same circle stays up
+  // there, spinning, until the data is in, on whatever tab you were. Every
+  // other sync (coming back to the app) shows it too.
+  if (pull <= 0) {
+    if (!syncing) return null;
+    return (
+      <div role="status" aria-label={t('sync.updating')} style={{ ...bubble, transform: 'translate(-50%, 0)' }}>
+        <Spinner />
+      </div>
+    );
+  }
   const ready = pull >= THRESHOLD;
 
   return (
     <div
       aria-hidden
       style={{
-        position: 'fixed',
-        top: 'calc(var(--safe-top) + 8px)',
-        left: '50%',
-        zIndex: 60,
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        display: 'grid',
-        placeItems: 'center',
-        background: 'var(--surface)',
-        border: '1px solid var(--line-strong)',
-        boxShadow: 'var(--shadow-2)',
+        ...bubble,
         color: ready ? 'var(--q10)' : 'var(--text-muted)',
         transform: `translate(-50%, ${pull}px) rotate(${pull * 4}deg)`,
         opacity: Math.min(1, pull / THRESHOLD),
@@ -117,3 +119,18 @@ export function PullToRefresh() {
     </div>
   );
 }
+
+const bubble: CSSProperties = {
+  position: 'fixed',
+  top: 'calc(var(--safe-top) + 8px)',
+  left: '50%',
+  zIndex: 60,
+  width: 40,
+  height: 40,
+  borderRadius: 20,
+  display: 'grid',
+  placeItems: 'center',
+  background: 'var(--surface)',
+  border: '1px solid var(--line-strong)',
+  boxShadow: 'var(--shadow-2)',
+};

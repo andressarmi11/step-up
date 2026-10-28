@@ -13,6 +13,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { IconChevronDown, IconLuggage, IconSearch, IconTrash } from '@tabler/icons-react';
 import { fill } from '@/lib/dateLabels';
 import { CalendarView } from '@/features/calendar/CalendarView';
+import { MovementsSkeletonBody, rememberMovementsShape } from '@/components/ui/Skeleton';
 import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { deleteInstallmentPlan, createInstallmentPlan } from '@/data/local/installmentPlans';
@@ -104,7 +105,9 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
 
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const paymentMethods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
-  const transactions = useLiveQuery(() => db.transactions.filter((t) => !isEmptyCarry(t)).toArray(), []) ?? EMPTY;
+  // Kept raw too: undefined (still loading) draws the skeleton, [] the empty state.
+  const loadedTransactions = useLiveQuery(() => db.transactions.filter((t) => !isEmptyCarry(t)).toArray(), []);
+  const transactions = loadedTransactions ?? EMPTY;
   // What the app has learned: the Shortcut deep link has to use it too.
   //
   // WITHOUT `?? VACIO` on purpose, unlike the ones above. useLiveQuery
@@ -221,6 +224,11 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     const current = all.filter((g) => g.key === nowKey);
     return [...current, ...all.filter((g) => g.key !== nowKey)];
   }, [visibleRows, schedule, transactions, searching, nowKey]);
+  // The skeleton draws as many rows and marked days as this month had last time.
+  useEffect(() => {
+    if (loadedTransactions === undefined || searching) return;
+    rememberMovementsShape({ rows: visibleRows.length, days: [...new Set(visibleRows.map((t) => Number(t.date.slice(8, 10))))] });
+  }, [loadedTransactions, searching, visibleRows]);
   const nowDaysLeft = (end: string) => daysLeftText(t, daysLeft(today, end));
 
   const monthTotal = useMemo(() => {
@@ -647,6 +655,14 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
         </>)}
         {dialogs}
       </section>
+    );
+  }
+
+  if (loadedTransactions === undefined) {
+    return (
+      <Screen title={t('transactions.title')} back={{ label: t('nav.home'), to: '/' }}>
+        <MovementsSkeletonBody calendar={calendarView} />
+      </Screen>
     );
   }
 
