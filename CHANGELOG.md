@@ -8,6 +8,12 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.2.1] — 2026-10-28
+
+### Changed
+
+- El APK de Android en stepup-finance.com/descargas/step-up.apk ahora trae la versión 1.2.1, con los esqueletos de carga y el círculo de sincronización.
+
 ## [1.2.0] — 2026-10-28
 
 ### Changed
