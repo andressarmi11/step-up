@@ -59,6 +59,9 @@ import { GuidedTour } from '@/features/tour/GuidedTour';
 import { isTourPending } from '@/features/tour/tourFlag';
 import { IS_NATIVE } from '@/lib/native';
 import { HomeSkeletonBody } from './HomeSkeleton';
+import { dailyAllowance, payToSplit } from '@/domain/period/today';
+import { TodayCard } from './TodayCard';
+import { CHANGED as PAY_SPLIT_CHANGED, PayStrip, PaySplitSheet, readHandledPays } from './PaySplit';
 
 
 export function DashboardScreen() {
@@ -67,6 +70,14 @@ export function DashboardScreen() {
   const [loadingDemo, setLoadingDemo] = useState(false);
   const [porPagarOpen, setPorPagarOpen] = useState(false);
   const [savingOpen, setSavingOpen] = useState(false);
+  // "Llegó tu pago": the pays already split or skipped on this device.
+  const [handledPays, setHandledPays] = useState(readHandledPays);
+  const [payOpen, setPayOpen] = useState(false);
+  useEffect(() => {
+    const refresh = () => setHandledPays(readHandledPays());
+    window.addEventListener(PAY_SPLIT_CHANGED, refresh);
+    return () => window.removeEventListener(PAY_SPLIT_CHANGED, refresh);
+  }, []);
   const pocketEntries = usePocketEntries();
   // Welcome tour (TUTORIAL.md): owed after the initial setup or asked for
   // again from Ajustes. Its last button opens Nuevo movimiento.
@@ -403,6 +414,12 @@ export function DashboardScreen() {
     </p>
   );
 
+  // The period running now, only when looking at today's month: what can go
+  // on today, and the pay that just arrived (novedades-producto, 1.4.0).
+  const running = isCurrentMonth && activePeriodIdx >= 0 && linePeriod && lineRange ? linePeriod : null;
+  const allowance = running && lineRange ? dailyAllowance(resolved, running.key, running.remainder, today, lineRange.end) : null;
+  const pay = running ? payToSplit(resolved, running.key, running.income, today, handledPays) : null;
+
   // The four numbers that make it up, in one card. None can be negative.
   // "Falta pagar" opens its breakdown.
   const flowGrid = (
@@ -671,7 +688,11 @@ export function DashboardScreen() {
         {periodDays}
       </section>
 
+      {allowance && <TodayCard allowance={allowance} />}
+
       <ArrivedStrip example={tourOn} />
+
+      {pay && <PayStrip pay={pay} onOpen={() => setPayOpen(true)} />}
 
       <CurrentTripCard />
 
@@ -754,6 +775,18 @@ export function DashboardScreen() {
         {t('home.seeAll')}
       </button>
 
+      {pay && payOpen && running && allowance && (
+        <PaySplitSheet
+          pay={pay}
+          period={periodLabel(schedule, linePeriodIdx, month)}
+          periodColor={lineColorVar}
+          owned={calculateOutstanding(resolved.filter((tx) => tx.chargePeriodKey === running.key))}
+          remainder={running.remainder}
+          days={allowance.days}
+          currency={settings.currency}
+          onClose={() => setPayOpen(false)}
+        />
+      )}
       {porPagarOpen && (
         <ToPaySheet toPay={toPay} onClose={() => setPorPagarOpen(false)} />
       )}

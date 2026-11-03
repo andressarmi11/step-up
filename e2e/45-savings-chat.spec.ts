@@ -79,6 +79,9 @@ test.describe('phone', () => {
   });
 
   test('"Dónde recortar" rows open with the key fact, tips and a question for the AI', async ({ page }) => {
+    // Mid-period: in the first days of a month (before the 10th) the seed's
+    // last month is still the running one and the fact reads "este mes".
+    await page.clock.setFixedTime(new Date('2026-10-15T12:00:00'));
     await page.goto('analisis');
     await seedThreeMonths(page);
     await page.goto('analisis/ahorrar');

@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-11-03
+
+Las tres primeras novedades que recomendó la mesa de sabios (`/mnt/project-files/novedades-producto/plan.md`).
+
+### Added
+
+- Inicio: tarjeta "Puedes gastar hoy". Toma lo que te queda de la quincena (con lo que falta pagar ya descontado), lo divide entre los días que faltan contando hoy y muestra cuánto llevas hoy, con una barra verde, ámbar o roja. Si gastas menos un día, los siguientes tienen más. Cuando la quincena ya no alcanza, dice "Hoy mejor no gastar". Solo sale en la quincena que va corriendo.
+- Inicio: "Llegó tu pago". Cuando recibes un ingreso grande en los últimos 3 días (el salario o la prima, que sea al menos la cuarta parte de lo que entra en la quincena), sale una franja que abre una hoja para repartirlo. Muestra lo que ya tiene dueño (lo que falta pagar), cuánto va a cada bolsillo y cuánto queda libre, con lo que da al día. "Repartir" crea los ahorros de una vez y tiene "Deshacer". La próxima vez propone los mismos porcentajes. "Ahora no" la esconde para ese pago.
+- Avisos de presupuesto: una notificación cuando un tope llega al 80 % y otra al 100 %, una vez por categoría y nivel cada mes, si tienes las notificaciones activadas. Se escoge en Ajustes › Presupuestos: "Al 80 % y 100 %", "Solo al 100 %" o "Apagados". Solo avisa por categorías con un gasto reciente, así un teléfono nuevo no suena por todo el historial.
+
 ## [1.3.0] — 2026-10-28
 
 ### Added

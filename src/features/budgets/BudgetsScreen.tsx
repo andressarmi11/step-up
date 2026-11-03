@@ -25,6 +25,9 @@ import { calculateSpendByCategory } from '@/domain/totals/byCategory';
 import type { Category } from '@/domain/types';
 import { todayISO } from '@/lib/todayISO';
 import { BudgetAmountSheet } from './BudgetAmountSheet';
+import { readAlertMode, writeAlertMode } from './useBudgetAlerts';
+import { Segmented } from '@/components/ui/Segmented';
+import type { BudgetAlertMode } from '@/domain/budget/alerts';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { BudgetColumns, budgetColumns, budgetMonthOf, summarizeColumns } from '@/features/analytics/BudgetColumns';
 import { shortAmount } from '@/features/analytics/shortAmount';
@@ -231,6 +234,8 @@ export function BudgetsScreen() {
         })}
       </SettingsGroup>
 
+      <AlertModeGroup />
+
       {editing && (
         <BudgetAmountSheet
           category={editing}
@@ -243,6 +248,28 @@ export function BudgetsScreen() {
         />
       )}
     </Screen>
+  );
+}
+
+/** Aviso de presupuesto: when a spending limit warns (useBudgetAlerts). Kept on this device. */
+function AlertModeGroup() {
+  const t = useT();
+  const [mode, setMode] = useState<BudgetAlertMode>(readAlertMode);
+  return (
+    <SettingsGroup title={t('budgetAlert.title')} note={t('budgetAlert.note')}>
+      <div data-testid="budget-alert-mode" style={{ padding: 10 }}>
+        <Segmented
+          label={t('budgetAlert.title')}
+          value={mode}
+          onChange={(m) => { setMode(m); writeAlertMode(m); }}
+          options={[
+            { value: 'all', label: t('budgetAlert.optAll') },
+            { value: 'full', label: t('budgetAlert.optFull') },
+            { value: 'off', label: t('budgetAlert.optOff') },
+          ]}
+        />
+      </div>
+    </SettingsGroup>
   );
 }
 

@@ -28,7 +28,10 @@ test('the tabs are a 72px rail on the left, the + on top of it', async ({ page }
 
   // The content keeps a phone's column, centred in what the rail leaves.
   await page.goto('ajustes');
-  const title = (await page.getByRole('heading', { name: 'Ajustes', level: 1 }).boundingBox())!;
+  // Ajustes may show its skeleton first (1.2.0): wait for the real title.
+  const heading = page.getByRole('heading', { name: 'Ajustes', level: 1 });
+  await expect(heading).toBeVisible();
+  const title = (await heading.boundingBox())!;
   expect(title.x).toBeGreaterThan(72 + 100);
 
   await nav.getByRole('link', { name: 'Análisis' }).click();
