@@ -106,3 +106,53 @@ describe('payToSplit', () => {
     expect(pick([pay({ date: '2026-10-16' })])).toBeNull();
   });
 });
+
+describe('dailyAllowance after the 1.4.0 audit', () => {
+  const income = tx({ type: 'income', amount: 1_000_000, date: '2026-10-10' });
+
+  it('a bill due today neither fills the bar nor raises today (F-1)', () => {
+    const due = allowance([income, tx({ amount: 500_000, date: today, status: 'pending', categoryId: 'cat-hogar' })]);
+    expect(due.spentToday).toBe(0);
+    expect(due.perDay).toBe(50_000);
+    const repeat = allowance([income, tx({ amount: 500_000, date: today, recurringRuleId: 'r1', categoryId: 'cat-hogar' })]);
+    expect(repeat.spentToday).toBe(0);
+    expect(repeat.perDay).toBe(50_000);
+  });
+
+  it('paying a shared debt or a carry is not spending (F-2, F-3)', () => {
+    const a = allowance([
+      income,
+      tx({ amount: 200_000, date: today, categoryId: null, sharedKind: 'reimbursement' }),
+      tx({ id: `carry:${calculatePeriod('2026-10-05').key}`, amount: 100_000, date: today, categoryId: null }),
+    ]);
+    expect(a.spentToday).toBe(0);
+    expect(a.perDay).toBe(70_000);
+  });
+
+  it('what a shared account owes you is not money to spend yet (F-4)', () => {
+    const a = allowance([income, tx({ type: 'income', amount: 200_000, date: '2026-10-20', status: 'pending', categoryId: null, sharedKind: 'reimbursement' })]);
+    expect(a.perDay).toBe(100_000);
+  });
+
+  it('a card purchase today shows apart and does not change the figure (F-5)', () => {
+    const a = allowance([income, tx({ amount: 80_000, date: today, status: 'pending', paymentMethodId: 'visa', cyclePaymentDate: '2026-11-05' })]);
+    expect(a.cardToday).toBe(80_000);
+    expect(a.spentToday).toBe(0);
+    expect(a.perDay).toBe(100_000);
+  });
+});
+
+describe('payToSplit across devices (F-6)', () => {
+  const pay = tx({ id: 'p', type: 'income', amount: 2_800_000, date: '2026-10-14' });
+  const pick = (dates: string[]) => {
+    const resolved = withResolvedPeriods([pay]);
+    return payToSplit(resolved, key, 2_800_000, today, new Set(), dates);
+  };
+  it('a split on or after its day, from any device, hides it', () => {
+    expect(pick(['2026-10-14'])).toBeNull();
+    expect(pick(['2026-10-15'])).toBeNull();
+  });
+  it('an older split belongs to an older pay', () => {
+    expect(pick(['2026-10-12'])?.id).toBe('p');
+  });
+});

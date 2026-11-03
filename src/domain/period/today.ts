@@ -9,24 +9,34 @@
 import { addDays, parseISO, toISO } from '../dates';
 import { daysLeft } from './display';
 import type { ResolvedPeriods } from './resolve';
-import { balanceAmount, carriedFrom, SAVINGS_CATEGORY_ID, type ISODate, type PeriodKey, type Transaction } from '../types';
+import { balanceAmount, carriedFrom, countsInAnalytics, SAVINGS_CATEGORY_ID, type ISODate, type PeriodKey, type Transaction } from '../types';
 
 export interface DailyAllowance {
   /** What can go on today, never below 0. */
   perDay: number;
-  /** Expenses dated today that take this period's money (no savings). */
+  /** Everyday expenses dated today that take this period's money. */
   spentToday: number;
+  /** Card purchases dated today: they leave on the statement's period, so they only show. */
+  cardToday: number;
   /** Days still to cover, today included. */
   days: number;
+  /** The period's remainder without what a shared account still owes you. */
+  free: number;
   /** The period is already at or below 0: nothing to spend. */
   short: boolean;
 }
 
-/** Counts in "Hoy llevas": an everyday expense of this period, dated today. */
-function spentOnDay(tx: Transaction & ResolvedPeriods, key: PeriodKey, day: ISODate): number {
-  if (tx.type !== 'expense' || tx.status === 'cancelled' || tx.savingsOut) return 0;
-  if (tx.categoryId === SAVINGS_CATEGORY_ID || tx.chargePeriodKey !== key || tx.date !== day) return 0;
-  return balanceAmount(tx);
+/**
+ * Counts in "Hoy llevas": an everyday expense, paid, dated today. Not a bill
+ * that falls due today (a repeat or a pending one: it already came out of the
+ * remainder, audit F-1), not a shared payment or a carry (they aren't
+ * spending, F-2/F-3), not savings.
+ */
+function everyday(tx: Transaction, day: ISODate): boolean {
+  // A card purchase stays pending until its statement is paid: still bought today.
+  const done = tx.status === 'paid' || (!!tx.cyclePaymentDate && tx.status === 'pending');
+  return tx.type === 'expense' && done && tx.date === day && countsInAnalytics(tx)
+    && !tx.recurringRuleId && tx.categoryId !== SAVINGS_CATEGORY_ID;
 }
 
 /**
@@ -34,6 +44,8 @@ function spentOnDay(tx: Transaction & ResolvedPeriods, key: PeriodKey, day: ISOD
  * was spent today doesn't shrink today's own allowance: the bar fills up
  * instead, and tomorrow's figure is recalculated from what's left. A
  * saving made today does shrink it (it isn't spending, it's money set aside).
+ * What a shared account owes you isn't counted until it's paid (audit F-4):
+ * money that hasn't arrived is no money to spend.
  */
 export function dailyAllowance(
   transactions: Array<Transaction & ResolvedPeriods>,
@@ -42,13 +54,25 @@ export function dailyAllowance(
   today: ISODate,
   periodEnd: ISODate,
 ): DailyAllowance {
-  const spentToday = transactions.reduce((sum, tx) => sum + spentOnDay(tx, key, today), 0);
+  let spentToday = 0;
+  let cardToday = 0;
+  let owedToYou = 0;
+  for (const tx of transactions) {
+    if (tx.type === 'income' && tx.sharedKind && tx.status !== 'paid' && tx.status !== 'cancelled' && tx.chargePeriodKey === key) {
+      owedToYou += tx.amount;
+    }
+    if (!everyday(tx, today)) continue;
+    if (tx.chargePeriodKey === key) spentToday += balanceAmount(tx);
+    else if (tx.cyclePaymentDate) cardToday += balanceAmount(tx);
+  }
   const days = daysLeft(today, periodEnd) + 1;
-  const available = remainder + spentToday;
+  const available = remainder - owedToYou + spentToday;
   return {
     perDay: available > 0 ? Math.floor(available / days) : 0,
     spentToday,
+    cardToday,
     days,
+    free: remainder - owedToYou,
     short: available <= 0,
   };
 }
@@ -69,6 +93,8 @@ export function payToSplit(
   periodIncome: number,
   today: ISODate,
   handled: ReadonlySet<string>,
+  /** Dates of the savings "Repartir" wrote, from any device (they sync). */
+  splitDates: readonly ISODate[] = [],
 ): Transaction | null {
   const since = toISO(addDays(parseISO(today), -PAY_SPLIT_DAYS));
   let best: Transaction | null = null;
@@ -76,6 +102,9 @@ export function payToSplit(
     if (tx.type !== 'income' || tx.status !== 'paid' || tx.chargePeriodKey !== key) continue;
     if (carriedFrom(tx) !== null || tx.sharedKind || handled.has(tx.id)) continue;
     if (tx.date > today || tx.date < since || tx.amount <= 0 || tx.amount < periodIncome * PAY_SHARE) continue;
+    // Already split on this or another device (audit F-6): a split on or
+    // after its day belongs to it. A later pay (the prima) is offered again.
+    if (splitDates.some((d) => d >= tx.date)) continue;
     if (!best || tx.date > best.date || (tx.date === best.date && tx.amount > best.amount)) best = tx;
   }
   return best;
