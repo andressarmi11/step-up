@@ -8,6 +8,10 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.4.1] — 2026-11-03
+
+Arreglos de la auditoría 1.4.0 (`/mnt/project-files/auditoria-1.4.0/informe.md`).
+
 ### Fixed (auditoría 1.4.0, parte 1: las novedades de Inicio)
 
 - "Puedes gastar hoy" ya no sube el día que vence una cuenta (arriendo, repetidos o pendientes), ni cuenta como gastado hoy un pago de una deuda compartida o el "Gastado antes del día de pago". Lo que una cuenta compartida te debe no cuenta como plata para gastar hasta que te paguen. Las compras de hoy con tarjeta salen aparte ("+ $X con tarjeta"), porque se cobran al pagar el extracto. El monto se pone ámbar o rojo como la barra, y la nota dice para cuántos días alcanza.
@@ -20,6 +24,23 @@ when released, moves to its version with the date.
 
 - Ingest: `pushText.gen.js` regenerado desde `src/`; las push de SMS en reales (BRL) vuelven a reconocer la moneda (auditoría 1.4.0 D-4). CI falla si el bundle se desfasa otra vez.
 - e2e 17-dictation: el recorrido de bienvenida ya no tapa el + (QA F-1).
+
+### Fixed (auditoría 1.4.0, parte A: Avisos del banco y legal)
+
+- Avisos del banco (Android): cerrar sesión, eliminar la cuenta o no aceptar los términos apaga el servicio y borra su llave, y al entrar con otra cuenta en el mismo teléfono se apaga solo. Antes los SMS de quien entraba después llegaban a la bandeja de la cuenta anterior (auditoría 1.4.0 D-1).
+- Avisos del banco: apagar el switch borra la llave del servidor; al prenderlo se crea otra (E-2).
+- Avisos del banco: solo se leen las notificaciones de la app de SMS y de las apps de bancos, nunca de WhatsApp o Gmail (D-2), y los códigos de un solo uso y las claves dinámicas se descartan en el teléfono (E-1).
+- "Otro banco" pide una palabra de al menos 4 letras que no sea común ("pago", "banco"…) y se guarda al salir del campo, no en cada tecla (G-1, D-3).
+- La pantalla dice "Inicia sesión" sin cuenta y avisa si el plugin falla en vez de quedar en blanco, tiene su propio subtítulo y sus botones miden 44 px (C-11, C-12, G-3).
+
+### Changed
+
+- El APK de Android en stepup-finance.com/descargas/step-up.apk trae la versión 1.4.1 (versionCode 100056), con los arreglos nativos de Avisos del banco.
+
+### Added (auditoría 1.4.0, parte A)
+
+- Avisos del banco: antes del primer encendido, una divulgación con "Acepto" y "Ahora no"; la aceptación se guarda en `consents` (H-1). Textos legales con fecha 2026-11-03 y el párrafo de Avisos del banco al día (H-2), y `docs/DATA_SAFETY.md` con el listener (H-3).
+- Pruebas: JUnit del filtro nativo (`BankNoticeFilterTest`) y unitarias de la palabra del banco (F-2).
 
 ## [1.4.0] — 2026-11-03
 

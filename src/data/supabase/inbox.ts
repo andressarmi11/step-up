@@ -113,6 +113,22 @@ export function savedToken(uid: string, label?: string): string | null {
   return readSaved()[uid]?.[label ?? ''] ?? null;
 }
 
+/** Deletes one Shortcut's key from the server and this device (audit 1.4.0 E-2). */
+export async function deleteToken(label: string): Promise<void> {
+  const [supabase, uid] = await Promise.all([getSupabase(), userId()]);
+  const { error } = await supabase.from('ingest_tokens').delete().eq('user_id', uid).eq('label', label);
+  if (error) throw error;
+  forgetToken(uid, label);
+}
+
+/** Drops this device's copy of a key. */
+export function forgetToken(uid: string, label: string): void {
+  const all = readSaved();
+  if (!all[uid]?.[label]) return;
+  delete all[uid][label];
+  try { localStorage.setItem(SAVED_KEYS, JSON.stringify(all)); } catch { /* nothing to drop */ }
+}
+
 export async function hasToken(): Promise<boolean> {
   const supabase = await getSupabase();
   const { count, error } = await supabase

@@ -12,6 +12,7 @@ import { useSharedState } from '@/features/shared/useShared';
 import { fill } from '@/lib/dateLabels';
 import { PasswordField } from './ChangePasswordScreen';
 import { clearLocalDevice } from './clearLocalDevice';
+import { stopBankNotices } from './bankNotices';
 import { card, noteStyle } from './ui';
 
 /**
@@ -75,6 +76,8 @@ function DeleteAccountForm({ email }: { email: string }) {
       if (auth.error) throw auth.error;
       const { error: err } = await supabase.rpc('delete_account');
       if (err) throw err;
+      // The key went with the account; the service stops too (audit 1.4.0 D-1).
+      await stopBankNotices({ dropServerKey: false });
       await supabase.auth.signOut({ scope: 'local' });
       await clearLocalDevice();
       // After the wipe, which clears localStorage but not sessionStorage.

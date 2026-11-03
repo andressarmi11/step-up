@@ -21,7 +21,7 @@ export function ShortcutsScreen() {
   const back = useSettingsBack();
   if (BANK_NOTICES_ON) {
     return (
-      <Screen title={t('bankNotices.title')} subtitle={t('set.shortcutsIntro')} back={back}>
+      <Screen title={t('bankNotices.title')} subtitle={t('bankNotices.intro')} back={back}>
         <NotificationsOffNotice />
         <BankNoticesSection />
       </Screen>

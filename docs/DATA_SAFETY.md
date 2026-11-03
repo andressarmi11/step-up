@@ -24,6 +24,8 @@ Ninguno se comparte con terceros ni se usa para publicidad. Todos son para "Func
 | Información financiera > Información de pago | Cuentas para recibir pagos en Compartidas (nombre del banco y número que la persona escribe) | Opcional |
 | Información financiera > Otra información financiera | Movimientos, presupuestos, ahorros, viajes, métodos de pago (sin números de tarjeta) | Obligatorio con cuenta |
 | Mensajes > Otros mensajes de la app (SMS) | Texto de los SMS del banco que la persona envía con el Atajo; se borran a los 15 días | Opcional |
+| Mensajes > SMS o MMS | Avisos del banco (Android): texto de las notificaciones de la app de SMS y de las apps de bancos que traen la palabra del banco. Se leen en el teléfono con el acceso a notificaciones; los códigos de un solo uso se descartan ahí. Recogido, no compartido, cifrado en tránsito, se borra a los 15 días | Opcional (divulgación con "Acepto" antes de pedir el acceso) |
+| Información financiera > Otra información financiera | Los movimientos que vienen en esos avisos (monto, comercio, últimos dígitos de la tarjeta) | Opcional (mismo switch) |
 | Contenido generado por el usuario > Otro | Notas y descripciones de los movimientos | Opcional |
 | Identificadores del dispositivo > ID de dispositivo u otros | Token de notificaciones (FCM) | Opcional (solo si activa avisos) |
 
@@ -35,6 +37,7 @@ No se recopila: ubicación, contactos, fotos, audio (el dictado lo hace el recon
 |---|---|---|
 | INTERNET, ACCESS_NETWORK_STATE | App, Firebase | Sincronizar y recibir avisos |
 | POST_NOTIFICATIONS | App | Recordatorios y avisos de SMS |
+| BIND_NOTIFICATION_LISTENER_SERVICE | App (`BankNotificationService`, `exported="false"`) | Avisos del banco: lo da la persona en Acceso a notificaciones, tras la divulgación. Sin READ_SMS |
 | RECEIVE_BOOT_COMPLETED, WAKE_LOCK | local-notifications | Que los recordatorios sigan tras reiniciar |
 | c2dm RECEIVE | Firebase Messaging | Push |
 | SCHEDULE_EXACT_ALARM | **Quitado** (`tools:node="remove"`): Play solo lo da a apps de alarma o calendario. Los recordatorios usan una alarma inexacta (unos minutos de diferencia). |
