@@ -125,6 +125,18 @@ export async function sendNativeTest(): Promise<void> {
   });
 }
 
+/**
+ * One notice right now, if notifications are on and allowed (budget alerts,
+ * features/budgets/useBudgetAlerts.ts). False when nothing was shown.
+ */
+export async function notifyNow(id: string, title: string, body: string): Promise<boolean> {
+  if (!remindersOn() || (await nativePermission()) !== 'granted') return false;
+  await LocalNotifications.schedule({
+    notifications: [{ id: intId(id), title, body, isExactNotification: false }],
+  });
+  return true;
+}
+
 const ASKED_KEY = 'stepup.notifyAsked';
 
 /**

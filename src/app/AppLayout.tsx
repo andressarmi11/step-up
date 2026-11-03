@@ -18,6 +18,7 @@ import { Sidebar } from './Sidebar';
 import { isSearchShortcut, requestSearchFocus } from './searchFocus';
 import { usePendingJoin } from '@/features/shared/JoinScreen';
 import { useCarryOver } from '@/features/dashboard/useCarryOver';
+import { useBudgetAlerts } from '@/features/budgets/useBudgetAlerts';
 
 /**
  * Order of the layers, and why that order:
@@ -47,6 +48,7 @@ function AppShell() {
   usePlanEndNotice();
   usePendingJoin();
   useCarryOver(firstSyncDone);
+  useBudgetAlerts(firstSyncDone);
   const { pathname } = useLocation();
 
   // ⌘K / Ctrl+K: the Movimientos search, which on desktop lives in Inicio.

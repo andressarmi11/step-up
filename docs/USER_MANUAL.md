@@ -14,6 +14,13 @@ The first thing you see. Four things, top to bottom:
 - **Upcoming payments** — what's coming up, ordered by date (for
   credit card, by the date it's actually paid, not by when you bought
   it).
+- **You can spend today** — what's left of the running pay period
+  (what you still have to pay already taken out) divided by the days
+  left, today included, with what you've spent today on a bar.
+- **Your pay arrived** — when a big income (salary, prima) is received,
+  a strip offers to split it: what's already spoken for, how much goes
+  to each savings pocket and what's left free. "Split" writes the
+  savings at once, with Undo, and remembers the shares for next time.
 
 ## Adding a transaction
 
@@ -77,6 +84,9 @@ own — no need to type it again, and no risk of duplicates.
 From Settings → Budgets. Set a monthly cap on a category and you'll
 see a progress bar. It turns ochre near the limit and red if you go
 over — but it never blocks you from continuing to log expenses.
+With notifications on, a limit also warns you when it reaches 80 % and
+100 % (once per category and level each month); choose "Only at 100 %"
+or "Off" at the bottom of Budgets.
 
 ## Analytics
 
