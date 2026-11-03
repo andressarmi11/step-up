@@ -15,6 +15,8 @@ when released, moves to its version with the date.
 - Avisos del banco: solo se leen las notificaciones de la app de SMS y de las apps de bancos, nunca de WhatsApp o Gmail (D-2), y los códigos de un solo uso y las claves dinámicas se descartan en el teléfono (E-1).
 - "Otro banco" pide una palabra de al menos 4 letras que no sea común ("pago", "banco"…) y se guarda al salir del campo, no en cada tecla (G-1, D-3).
 - La pantalla dice "Inicia sesión" sin cuenta y avisa si el plugin falla en vez de quedar en blanco, tiene su propio subtítulo y sus botones miden 44 px (C-11, C-12, G-3).
+- Ingest: `pushText.gen.js` regenerado desde `src/`; las push de SMS en reales (BRL) vuelven a reconocer la moneda (auditoría 1.4.0 D-4). CI falla si el bundle se desfasa otra vez.
+- e2e 17-dictation: el recorrido de bienvenida ya no tapa el + (QA F-1).
 
 ### Added
 
