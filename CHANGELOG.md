@@ -8,7 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-### Fixed
+### Fixed (auditoría 1.4.0, parte 1: las novedades de Inicio)
+
+- "Puedes gastar hoy" ya no sube el día que vence una cuenta (arriendo, repetidos o pendientes), ni cuenta como gastado hoy un pago de una deuda compartida o el "Gastado antes del día de pago". Lo que una cuenta compartida te debe no cuenta como plata para gastar hasta que te paguen. Las compras de hoy con tarjeta salen aparte ("+ $X con tarjeta"), porque se cobran al pagar el extracto. El monto se pone ámbar o rojo como la barra, y la nota dice para cuántos días alcanza.
+- Sin ningún ingreso en el periodo, la tarjeta pide anotar el pago en vez de decir "Hoy mejor no gastar" en rojo.
+- "Llegó tu pago": un pago ya repartido en otro equipo no se vuelve a ofrecer (los ahorros se sincronizan y lo marcan). Un doble toque en "Repartir" guarda una sola vez. La hoja abre sin el teclado encima. "Ahora no" esconde el pago solo por hoy, y "No repartir este pago" lo esconde del todo. Deshacer también devuelve los porcentajes anteriores y avisa si no pudo.
+- Quien cobra una vez al mes ve "el mes" en vez de "la quincena" en estos textos.
+- Avisos de presupuesto: si subes el tope a mitad de mes, vuelven a avisar con el tope nuevo. La nota aclara cuándo suenan, y si las notificaciones están apagadas sale "Activarlas". En inglés, "80%" va sin espacio. Sin presupuestos en el mes, ya no se leen todos los movimientos en cada cambio.
+
+### Fixed (auditoría 1.4.0, parte B)
+
 - Ingest: `pushText.gen.js` regenerado desde `src/`; las push de SMS en reales (BRL) vuelven a reconocer la moneda (auditoría 1.4.0 D-4). CI falla si el bundle se desfasa otra vez.
 - e2e 17-dictation: el recorrido de bienvenida ya no tapa el + (QA F-1).
 

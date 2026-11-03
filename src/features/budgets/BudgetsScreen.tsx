@@ -27,6 +27,8 @@ import { todayISO } from '@/lib/todayISO';
 import { BudgetAmountSheet } from './BudgetAmountSheet';
 import { readAlertMode, writeAlertMode } from './useBudgetAlerts';
 import { Segmented } from '@/components/ui/Segmented';
+import { NotificationsOffNotice } from '@/features/notifications/NotificationsOffNotice';
+import { IS_NATIVE } from '@/lib/native';
 import type { BudgetAlertMode } from '@/domain/budget/alerts';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { BudgetColumns, budgetColumns, budgetMonthOf, summarizeColumns } from '@/features/analytics/BudgetColumns';
@@ -255,7 +257,11 @@ export function BudgetsScreen() {
 function AlertModeGroup() {
   const t = useT();
   const [mode, setMode] = useState<BudgetAlertMode>(readAlertMode);
+  // Local notices need only the permission (web) or the app's switch (native),
+  // so the web check is the permission itself, not a push subscription.
+  const webOff = !IS_NATIVE && (typeof Notification === 'undefined' || Notification.permission !== 'granted');
   return (
+    <>
     <SettingsGroup title={t('budgetAlert.title')} note={t('budgetAlert.note')}>
       <div data-testid="budget-alert-mode" style={{ padding: 10 }}>
         <Segmented
@@ -270,6 +276,8 @@ function AlertModeGroup() {
         />
       </div>
     </SettingsGroup>
+    {mode !== 'off' && <NotificationsOffNotice off={IS_NATIVE ? undefined : webOff} />}
+    </>
   );
 }
 

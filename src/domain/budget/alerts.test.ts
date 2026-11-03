@@ -37,10 +37,15 @@ describe('budgetAlerts', () => {
     const { seen } = budgetAlerts([col('mercado', 100_000, 100_000)], '2026-10', 'all', {});
     const nov = budgetAlerts([col('mercado', 85_000, 100_000)], '2026-11', 'all', seen);
     expect(nov.alerts).toHaveLength(1);
-    expect(Object.keys(nov.seen)).toEqual(['2026-11|mercado']);
+    expect(Object.keys(nov.seen)).toEqual(['2026-11|mercado|100000']);
   });
 
   it('79.6 % does not read 80 %', () => {
     expect(budgetAlerts([col('m', 79_600, 100_000)], '2026-10', 'all', {}).alerts).toEqual([]);
   });
+});
+
+it('raising the limit mid-month warns again at the new limit (F-7)', () => {
+  const { seen } = budgetAlerts([col('r', 100_000, 100_000)], '2026-10', 'all', {});
+  expect(budgetAlerts([col('r', 250_000, 300_000)], '2026-10', 'all', seen).alerts.map((a) => a.level)).toEqual([80]);
 });

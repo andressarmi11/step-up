@@ -26,7 +26,7 @@ export interface BudgetAlert {
   left: number;
 }
 
-/** Levels already notified, by `${month}|${categoryId}`. */
+/** Levels already notified, by `${month}|${categoryId}|${limit}`: a new limit starts over (audit F-7). */
 export type SeenLevels = Record<string, BudgetAlertLevel>;
 
 export function levelOf(spent: number, limit: number, mode: BudgetAlertMode): BudgetAlertLevel | null {
@@ -54,7 +54,7 @@ export function budgetAlerts(
     if (c.kind !== 'limit') continue;
     const level = levelOf(c.spent, c.limit, mode);
     if (!level) continue;
-    const k = `${month}|${c.category.id}`;
+    const k = `${month}|${c.category.id}|${c.limit}`;
     if ((next[k] ?? 0) >= level) continue;
     next[k] = level;
     alerts.push({

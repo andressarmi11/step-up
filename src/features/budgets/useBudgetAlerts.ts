@@ -69,9 +69,12 @@ export function useBudgetAlerts(ready: boolean): void {
   const today = todayISO();
   const { y, m } = displayMonth(periodMonthOf(today, schedule), schedule);
   const month = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}`;
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []);
-  const categories = useLiveQuery(() => localRepository.listCategories(), []);
   const budgets = useLiveQuery(() => localRepository.listBudgets(y, m), [y, m]);
+  // Without a budget this month there's nothing to watch: no second read of
+  // every movement on each change (audit G-4).
+  const watching = (budgets?.length ?? 0) > 0;
+  const transactions = useLiveQuery(() => (watching ? db.transactions.toArray() : Promise.resolve<Transaction[]>([])), [watching]);
+  const categories = useLiveQuery(() => localRepository.listCategories(), []);
 
   useEffect(() => {
     if (!ready || !transactions || !categories || !budgets || budgets.length === 0) return;

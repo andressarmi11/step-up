@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Sheet } from '@/components/ui/Sheet';
 import { showToast } from '@/components/ui/Toast';
 import { localRepository } from '@/data/local/localRepository';
@@ -21,15 +21,36 @@ import { runSafe } from '@/lib/runSafe';
  */
 
 const DONE_KEY = 'stepup.paySplit.done';
+/** "Ahora no" hides a pay for that day only (audit C-7): id → the day. */
+const SNOOZE_KEY = 'stepup.paySplit.snoozed';
 const TEMPLATE_KEY = 'stepup.paySplit.template';
 const NO_POCKET = 'none';
 
+function readDone(): string[] {
+  try { return JSON.parse(localStorage.getItem(DONE_KEY) ?? '[]') as string[]; } catch { return []; }
+}
+
+function readSnoozed(): Record<string, string> {
+  try { return JSON.parse(localStorage.getItem(SNOOZE_KEY) ?? '{}') as Record<string, string>; } catch { return {}; }
+}
+
+/** The pays this device split, declined, or put off until tomorrow. */
 export function readHandledPays(): Set<string> {
-  try { return new Set(JSON.parse(localStorage.getItem(DONE_KEY) ?? '[]') as string[]); } catch { return new Set(); }
+  const today = todayISO();
+  const snoozed = Object.entries(readSnoozed()).filter(([, day]) => day === today).map(([id]) => id);
+  return new Set([...readDone(), ...snoozed]);
+}
+
+/** "Ahora no": back tomorrow, while it's still within its days. */
+function snooze(id: string): void {
+  const today = todayISO();
+  const kept = Object.fromEntries(Object.entries(readSnoozed()).filter(([, day]) => day === today));
+  try { localStorage.setItem(SNOOZE_KEY, JSON.stringify({ ...kept, [id]: today })); } catch { /* shows again */ }
+  window.dispatchEvent(new Event(CHANGED));
 }
 
 function setHandled(id: string, on: boolean): void {
-  const ids = [...readHandledPays()].filter((x) => x !== id);
+  const ids = readDone().filter((x) => x !== id);
   if (on) ids.push(id);
   try { localStorage.setItem(DONE_KEY, JSON.stringify(ids.slice(-50))); } catch { /* private mode: it may be offered again */ }
   window.dispatchEvent(new Event(CHANGED));
@@ -73,10 +94,12 @@ export function PayStrip({ pay, onOpen }: { pay: Transaction; onOpen: () => void
   );
 }
 
-export function PaySplitSheet({ pay, period, periodColor, owned, remainder, days, currency, onClose }: {
+export function PaySplitSheet({ pay, period, periodWord, periodColor, owned, remainder, days, currency, onClose }: {
   pay: Transaction;
   /** "Quincena del 25" */
   period: string;
+  /** "la quincena" / "el mes" (audit C-3). */
+  periodWord: string;
   periodColor: string;
   /** What's still to pay in this period. */
   owned: Outstanding;
@@ -94,6 +117,11 @@ export function PaySplitSheet({ pay, period, periodColor, owned, remainder, days
   // arrive after the first render, so the suggestion is read per row.
   const [template] = useState(readTemplate);
   const [typed, setTyped] = useState<Record<string, string>>({});
+  // One write per tap: a second tap while saving wrote every row twice (audit C-2).
+  const [busy, setBusy] = useState(false);
+  // Runs after the sheet put focus on its first control (child effects first).
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { titleRef.current?.focus(); }, []);
   const valueOf = (key: string) => typed[key] ?? suggested(template[key], pay.amount, currency);
   const amounts = Object.fromEntries(entries.map((e) => [e.id ?? NO_POCKET, valueOf(e.id ?? NO_POCKET)]));
   const toSave = Object.values(amounts).reduce((s, v) => s + (Number(v) || 0), 0);
@@ -108,7 +136,12 @@ export function PaySplitSheet({ pay, period, periodColor, owned, remainder, days
   }
 
   async function split() {
-    if (toSave <= 0 || tooMuch) return;
+    if (toSave <= 0 || tooMuch || busy) return;
+    setBusy(true);
+    try { await write(); } finally { setBusy(false); }
+  }
+
+  async function write() {
     haptic('medium');
     const now = nowISO();
     const today = todayISO();
@@ -127,6 +160,7 @@ export function PaySplitSheet({ pay, period, periodColor, owned, remainder, days
       return true;
     });
     if (!saved) return;
+    const previous = (() => { try { return localStorage.getItem(TEMPLATE_KEY); } catch { return null; } })();
     const template: Record<string, number> = {};
     for (const e of entries) {
       const amount = Number(amounts[e.id ?? NO_POCKET]) || 0;
@@ -134,8 +168,19 @@ export function PaySplitSheet({ pay, period, periodColor, owned, remainder, days
     }
     try { localStorage.setItem(TEMPLATE_KEY, JSON.stringify(template)); } catch { /* next time starts empty */ }
     showToast(fill(t('pay.toast'), { amount: formatMoney(toSave) }), () => {
-      setHandled(pay.id, false);
-      void (async () => { for (const row of rows) await localRepository.deleteTransaction(row.id); })();
+      void (async () => {
+        const undone = await runSafe(async () => {
+          for (const row of rows) await localRepository.deleteTransaction(row.id);
+          return true;
+        });
+        if (!undone) return;
+        // Back to last time's shares, not the ones just undone (audit C-13).
+        try {
+          if (previous === null) localStorage.removeItem(TEMPLATE_KEY);
+          else localStorage.setItem(TEMPLATE_KEY, previous);
+        } catch { /* keeps the new shares */ }
+        setHandled(pay.id, false);
+      })();
     });
     close(true);
   }
@@ -149,14 +194,16 @@ export function PaySplitSheet({ pay, period, periodColor, owned, remainder, days
         <span aria-hidden style={{ width: 7, height: 7, borderRadius: 4, background: `var(${periodColor})` }} />
         {period}
       </span>
-      <h2 className="figures" style={{ margin: '10px 0 0', fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>
+      {/* Focus lands here, not on the first amount: the keyboard would cover
+          what the sheet shows first (audit C-4). */}
+      <h2 ref={titleRef} tabIndex={-1} className="figures" style={{ outline: 'none', margin: '10px 0 0', fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>
         {fill(t('pay.title'), { amount: formatMoney(pay.amount) })}
       </h2>
       <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--text-muted)' }}>{t('pay.lead')}</p>
 
       <h3 style={sectionTitle}>{t('pay.owned')}</h3>
       {ownedRows.length === 0 ? (
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>{t('pay.ownedNone')}</p>
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>{fill(t('pay.ownedNone'), { period: periodWord })}</p>
       ) : (
         <>
           {shownOwned.map((tx) => (
@@ -215,7 +262,7 @@ export function PaySplitSheet({ pay, period, periodColor, owned, remainder, days
         }}
       >
         <span>
-          <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{t('pay.free')}</span>
+          <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{fill(t('pay.free'), { period: periodWord })}</span>
           <span className="figures" style={{ display: 'block', fontSize: 22, fontWeight: 700, color: tooMuch ? 'var(--danger-text)' : 'var(--positive-text)' }}>
             {formatMoney(free)}
           </span>
@@ -228,21 +275,29 @@ export function PaySplitSheet({ pay, period, periodColor, owned, remainder, days
       <button
         type="button"
         onClick={() => void split()}
-        disabled={toSave <= 0 || tooMuch}
+        disabled={toSave <= 0 || tooMuch || busy}
+        aria-busy={busy}
         style={{
           width: '100%', marginTop: 16, height: 52, borderRadius: 16, border: 'none', fontSize: 17, fontWeight: 700,
-          background: 'var(--q10)', color: 'var(--on-accent)', cursor: toSave <= 0 || tooMuch ? 'default' : 'pointer',
-          opacity: toSave <= 0 || tooMuch ? 0.45 : 1,
+          background: 'var(--q10)', color: 'var(--on-accent)', cursor: toSave <= 0 || tooMuch || busy ? 'default' : 'pointer',
+          opacity: toSave <= 0 || tooMuch || busy ? 0.45 : 1,
         }}
       >
         {toSave > 0 ? fill(t('pay.splitAmount'), { amount: formatMoney(toSave) }) : t('pay.split')}
       </button>
       <button
         type="button"
-        onClick={() => close(true)}
+        onClick={() => { snooze(pay.id); onClose(); }}
         style={{ width: '100%', marginTop: 8, height: 44, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}
       >
         {t('pay.notNow')}
+      </button>
+      <button
+        type="button"
+        onClick={() => close(true)}
+        style={{ width: '100%', height: 44, border: 'none', background: 'none', color: 'var(--text-muted)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+      >
+        {t('pay.never')}
       </button>
     </Sheet>
   );
