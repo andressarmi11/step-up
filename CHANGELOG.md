@@ -8,6 +8,10 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+### Fixed
+- Ingest: `pushText.gen.js` regenerado desde `src/`; las push de SMS en reales (BRL) vuelven a reconocer la moneda (auditoría 1.4.0 D-4). CI falla si el bundle se desfasa otra vez.
+- e2e 17-dictation: el recorrido de bienvenida ya no tapa el + (QA F-1).
+
 ## [1.4.0] — 2026-11-03
 
 Las tres primeras novedades que recomendó la mesa de sabios (`/mnt/project-files/novedades-producto/plan.md`).
