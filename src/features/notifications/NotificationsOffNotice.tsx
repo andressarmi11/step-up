@@ -7,10 +7,13 @@ import { usePushNotifications } from './usePushNotifications';
  * (Recordatorios, Atajos) while this device can't receive it. It points to
  * the one switch in Ajustes > Notificaciones instead of adding a second.
  */
-export function NotificationsOffNotice() {
+export function NotificationsOffNotice({ off }: {
+  /** Set by a feature that only needs local notices (budget alerts), not push. */
+  off?: boolean;
+} = {}) {
   const t = useT();
   const { state } = usePushNotifications();
-  if (state === 'granted') return null;
+  if (off === false || (off === undefined && state === 'granted')) return null;
   return (
     <Link
       to="/ajustes/notificaciones"

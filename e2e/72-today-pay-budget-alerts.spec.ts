@@ -126,3 +126,90 @@ test('Aviso de presupuesto: one notice at 80 %, and the setting in Presupuestos'
   await page.reload();
   await expect(page.getByTestId('budget-alert-mode').getByRole('button', { name: 'Solo al 100 %' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+/** The "Reparto de tu pago" rows in IndexedDB. */
+async function splitRows(page: Page): Promise<number> {
+  return page.evaluate(() => new Promise<number>((resolve) => {
+    const open = indexedDB.open('myfinance_v1');
+    open.onsuccess = () => {
+      const req = open.result.transaction('transactions').objectStore('transactions').getAll();
+      req.onsuccess = () => resolve((req.result as Array<{ concept: string }>).filter((r) => r.concept === 'Reparto de tu pago').length);
+    };
+  }));
+}
+
+test('audit 1.4.0: a double tap on Repartir writes once, and a split from another device hides the strip', async ({ page }) => {
+  await page.clock.setFixedTime(NOW);
+  await page.goto('');
+  await seed(page);
+  await page.getByTestId('pay-strip').click();
+  const sheet = page.getByRole('dialog', { name: 'Repartir tu pago' });
+  // The sheet opens on its title, not with the keyboard over it (C-4).
+  await expect(sheet.getByRole('heading', { level: 2 })).toBeFocused();
+  await sheet.getByLabel('Cuánto ahorrar en Mis ahorros').fill('300000');
+  await sheet.getByRole('button', { name: /^Repartir .*300\.000/ }).dblclick();
+  await expect(sheet).toBeHidden();
+  await expect.poll(() => splitRows(page)).toBe(1);
+
+  // Another device: this one never split it, but the synced saving says it was.
+  await page.evaluate(() => localStorage.removeItem('stepup.paySplit.done'));
+  await page.reload();
+  await expect(page.getByTestId('today-allowance')).toBeVisible();
+  await expect(page.getByTestId('pay-strip')).toBeHidden();
+});
+
+test('audit 1.4.0: a bill due today does not raise today, and with no income it says how to get a figure', async ({ page }) => {
+  await page.clock.setFixedTime(NOW);
+  await page.goto('');
+  await seed(page);
+  // The rent falls due today instead of the 20th: still 100.000 a day (F-1).
+  await page.evaluate(() => new Promise<void>((resolve) => {
+    const open = indexedDB.open('myfinance_v1');
+    open.onsuccess = () => {
+      const store = open.result.transaction('transactions', 'readwrite').objectStore('transactions');
+      const get = store.get('rent');
+      get.onsuccess = () => { store.put({ ...get.result, date: '2026-10-15' }); store.transaction.oncomplete = () => resolve(); };
+    };
+  }));
+  await page.reload();
+  await expect(page.getByTestId('today-amount')).toHaveText(/100\.000/);
+  await expect(page.getByTestId('today-spent')).toHaveText(/40\.000/);
+
+  // No income in the period at all (C-5).
+  await page.evaluate(() => new Promise<void>((resolve) => {
+    const open = indexedDB.open('myfinance_v1');
+    open.onsuccess = () => {
+      const tx = open.result.transaction('transactions', 'readwrite');
+      tx.objectStore('transactions').delete('salary');
+      tx.oncomplete = () => resolve();
+    };
+  }));
+  await page.reload();
+  await expect(page.getByTestId('today-no-income')).toContainText('Anota tu pago de la quincena');
+  await expect(page.getByTestId('today-amount')).toHaveCount(0);
+});
+
+test('audit 1.4.0: "Solo al 100 %" stays quiet at 90 %', async ({ page }) => {
+  await page.addInitScript(() => {
+    const shown: string[] = [];
+    (window as unknown as { __shown: string[] }).__shown = shown;
+    const reg = { showNotification: (title: string) => { shown.push(title); return Promise.resolve(); } };
+    class FakeNotification { static permission = 'granted'; static requestPermission = () => Promise.resolve('granted'); }
+    Object.defineProperty(window, 'Notification', { value: FakeNotification, configurable: true });
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: {
+        ready: Promise.resolve(reg), controller: null,
+        register: () => Promise.resolve(reg), getRegistration: () => Promise.resolve(undefined), getRegistrations: () => Promise.resolve([]),
+        addEventListener: () => {}, removeEventListener: () => {},
+      },
+    });
+    localStorage.setItem('stepup.budgetAlerts', 'full');
+  });
+  await page.clock.setFixedTime(NOW);
+  await page.goto('');
+  await seed(page, 600_000);
+  await expect(page.getByTestId('today-allowance')).toBeVisible();
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => (window as unknown as { __shown: string[] }).__shown)).toEqual([]);
+});

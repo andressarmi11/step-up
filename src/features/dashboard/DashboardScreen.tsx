@@ -60,6 +60,7 @@ import { isTourPending } from '@/features/tour/tourFlag';
 import { IS_NATIVE } from '@/lib/native';
 import { HomeSkeletonBody } from './HomeSkeleton';
 import { dailyAllowance, payToSplit } from '@/domain/period/today';
+import { TEXTS } from '@/i18n/texts';
 import { TodayCard } from './TodayCard';
 import { CHANGED as PAY_SPLIT_CHANGED, PayStrip, PaySplitSheet, readHandledPays } from './PaySplit';
 
@@ -418,7 +419,13 @@ export function DashboardScreen() {
   // on today, and the pay that just arrived (novedades-producto, 1.4.0).
   const running = isCurrentMonth && activePeriodIdx >= 0 && linePeriod && lineRange ? linePeriod : null;
   const allowance = running && lineRange ? dailyAllowance(resolved, running.key, running.remainder, today, lineRange.end) : null;
-  const pay = running ? payToSplit(resolved, running.key, running.income, today, handledPays) : null;
+  // What "Repartir" wrote syncs, so any device sees a pay already split (audit F-6).
+  const splitDates = running
+    ? resolved.filter((tx) => tx.chargePeriodKey === running.key && tx.categoryId === SAVINGS_CATEGORY_ID && tx.status !== 'cancelled'
+      && (tx.concept === TEXTS.es['pay.concept'] || tx.concept === TEXTS.en['pay.concept'])).map((tx) => tx.date)
+    : [];
+  const pay = running ? payToSplit(resolved, running.key, running.income, today, handledPays, splitDates) : null;
+  const periodWord = t(monthKeys.length > 1 ? 'today.periodFortnight' : 'today.periodMonth');
 
   // The four numbers that make it up, in one card. None can be negative.
   // "Falta pagar" opens its breakdown.
@@ -688,7 +695,7 @@ export function DashboardScreen() {
         {periodDays}
       </section>
 
-      {allowance && <TodayCard allowance={allowance} />}
+      {allowance && running && <TodayCard allowance={allowance} period={periodWord} noIncome={running.income === 0} />}
 
       <ArrivedStrip example={tourOn} />
 
@@ -779,9 +786,10 @@ export function DashboardScreen() {
         <PaySplitSheet
           pay={pay}
           period={periodLabel(schedule, linePeriodIdx, month)}
+          periodWord={periodWord}
           periodColor={lineColorVar}
           owned={calculateOutstanding(resolved.filter((tx) => tx.chargePeriodKey === running.key))}
-          remainder={running.remainder}
+          remainder={allowance.free}
           days={allowance.days}
           currency={settings.currency}
           onClose={() => setPayOpen(false)}
