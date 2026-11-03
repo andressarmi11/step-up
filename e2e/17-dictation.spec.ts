@@ -111,6 +111,11 @@ async function conDictadoFalso(page: Page) {
 async function abrirHoja(page: Page) {
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('');
+  // The fixture marks the welcome tour done, but Inicio may have already
+  // mounted with it showing (it reads the flag once, and can render after
+  // the fixture's "skip if visible" check), covering the + (QA F-1, audit
+  // 1.4.0). A reload reads the flag again: no tour.
+  await page.reload();
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();
   await page.getByRole('button', { name: /Contarle a la app/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Contarle a la app' });
