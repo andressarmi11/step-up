@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { getSupabase } from '@/data/supabase/client';
+import { stopBankNotices } from '@/features/settings/bankNotices';
 import { Logo } from '@/components/ui/Logo';
 import { useDialogo } from '@/components/ui/useDialogo';
 import { useT } from '@/i18n/language';
@@ -56,6 +57,8 @@ function ConsentCover({ uid, onDone }: { uid: string; onDone: () => void }) {
 
   async function signOut() {
     try {
+      // Declining the terms stops Avisos del banco too (audit 1.4.0 D-1).
+      await stopBankNotices({ dropServerKey: true });
       await (await getSupabase()).auth.signOut();
     } catch {
       setError(t('consent.error'));

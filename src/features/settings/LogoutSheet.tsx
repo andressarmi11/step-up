@@ -7,6 +7,7 @@ import { ConfirmSheet } from '@/components/ui/ConfirmSheet';
 import { clearLocalDevice } from './clearLocalDevice';
 import { SIGNED_OUT_EMAIL_KEY } from '@/features/auth/signedOut';
 import { removePushSubscription } from '@/data/supabase/pushSubscriptions';
+import { stopBankNotices } from './bankNotices';
 
 /** Best-effort: a push problem never blocks signing out. Wiping the phone also unsubscribes the browser. */
 async function dropPushSubscription(unsubscribe: boolean): Promise<void> {
@@ -39,6 +40,9 @@ export function LogoutSheet({ email, onClose }: { email: string; onClose: () => 
       // otherwise this device keeps getting the account's reminders and
       // inbox pushes after signing out.
       await dropPushSubscription(wipe);
+      // Same for Avisos del banco: else the next account's SMS reach this
+      // one's inbox (audit 1.4.0 D-1).
+      await stopBankNotices({ dropServerKey: true });
       const { error: err } = await supabase.auth.signOut();
       if (err) throw err;
       // §9f: the login screen comes back with this email already typed and

@@ -8,6 +8,19 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+### Fixed
+
+- Avisos del banco (Android): cerrar sesión, eliminar la cuenta o no aceptar los términos apaga el servicio y borra su llave, y al entrar con otra cuenta en el mismo teléfono se apaga solo. Antes los SMS de quien entraba después llegaban a la bandeja de la cuenta anterior (auditoría 1.4.0 D-1).
+- Avisos del banco: apagar el switch borra la llave del servidor; al prenderlo se crea otra (E-2).
+- Avisos del banco: solo se leen las notificaciones de la app de SMS y de las apps de bancos, nunca de WhatsApp o Gmail (D-2), y los códigos de un solo uso y las claves dinámicas se descartan en el teléfono (E-1).
+- "Otro banco" pide una palabra de al menos 4 letras que no sea común ("pago", "banco"…) y se guarda al salir del campo, no en cada tecla (G-1, D-3).
+- La pantalla dice "Inicia sesión" sin cuenta y avisa si el plugin falla en vez de quedar en blanco, tiene su propio subtítulo y sus botones miden 44 px (C-11, C-12, G-3).
+
+### Added
+
+- Avisos del banco: antes del primer encendido, una divulgación con "Acepto" y "Ahora no"; la aceptación se guarda en `consents` (H-1). Textos legales con fecha 2026-11-03 y el párrafo de Avisos del banco al día (H-2), y `docs/DATA_SAFETY.md` con el listener (H-3).
+- Pruebas: JUnit del filtro nativo (`BankNoticeFilterTest`) y unitarias de la palabra del banco (F-2).
+
 ## [1.4.0] — 2026-11-03
 
 Las tres primeras novedades que recomendó la mesa de sabios (`/mnt/project-files/novedades-producto/plan.md`).

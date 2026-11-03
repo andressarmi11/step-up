@@ -5,25 +5,24 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Parcelable;
+import android.provider.Telephony;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.text.Normalizer;
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.json.JSONObject;
 
 /**
  * Android's take on the iOS SMS Shortcut (docs/APP_NATIVA.md, "Avisos del
- * banco"): with the person's "Acceso a notificaciones", every notification
- * that carries their bank's word (the SMS in Mensajes or the bank's own app)
- * goes to the ingest function with this device's key, as origen "sms". The
- * server drops what isn't a movement and duplicates, so this only filters by
- * the word. Nothing else is read or kept.
+ * banco"): with the person's "Acceso a notificaciones", the notifications of
+ * the SMS app and the bank apps that carry their bank's word go to the
+ * ingest function with this device's key, as origen "sms". One-time codes
+ * stay on the phone (BankNoticeFilter). The server drops what isn't a
+ * movement and duplicates. Nothing else is read or kept.
  */
 public class BankNotificationService extends NotificationListenerService {
 
@@ -36,14 +35,18 @@ public class BankNotificationService extends NotificationListenerService {
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
         if (sbn == null || getPackageName().equals(sbn.getPackageName())) return;
+        // Only the SMS app and the bank apps: never WhatsApp, Gmail… (audit D-2).
+        String defaultSms = null;
+        try { defaultSms = Telephony.Sms.getDefaultSmsPackage(this); } catch (Exception ignored) { /* no telephony */ }
+        if (!BankNoticeFilter.fromAllowedApp(sbn.getPackageName(), defaultSms)) return;
         Notification n = sbn.getNotification();
         if (n == null || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
 
         SharedPreferences prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         String token = prefs.getString("token", "");
         String url = prefs.getString("url", "");
-        String word = fold(prefs.getString("word", ""));
-        if (!prefs.getBoolean("enabled", false) || token.isEmpty() || url.isEmpty() || word.isEmpty()) return;
+        String word = prefs.getString("word", "");
+        if (!prefs.getBoolean("enabled", false) || token.isEmpty() || url.isEmpty()) return;
 
         Bundle extras = n.extras;
         if (extras == null) return;
@@ -53,13 +56,8 @@ public class BankNotificationService extends NotificationListenerService {
         if (body.isEmpty()) body = str(extras.getCharSequence(Notification.EXTRA_TEXT));
         if (body.isEmpty()) return;
 
-        // The SMS says "Bancolombia: Compraste…"; the bank's app may only put
-        // its name in the title, so the title goes first in that case.
-        String text;
-        if (fold(body).contains(word)) text = body;
-        else if (fold(title).contains(word)) text = title + ": " + body;
-        else return;
-        if (text.length() > 2000) text = text.substring(0, 2000);
+        String text = BankNoticeFilter.match(title, body, word);
+        if (text == null) return;
 
         synchronized (BankNotificationService.class) {
             long now = System.currentTimeMillis();
@@ -108,9 +106,4 @@ public class BankNotificationService extends NotificationListenerService {
         return s == null ? "" : s.toString().trim();
     }
 
-    /** Lowercase, no accents: "Bogotá" matches "Bogota". */
-    static String fold(String s) {
-        if (s == null) return "";
-        return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).trim();
-    }
 }
