@@ -32,6 +32,8 @@ jobs:
       - run: npm run typecheck:e2e
       - run: npm run lint
       - run: npm run test
+      # The ingest bundle must match src/ (audit 1.4.0 D-4).
+      - run: node scripts/build-push-text.mjs && git diff --exit-code supabase/functions/ingest/pushText.gen.js
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       # 'isolation' is named separately: those specs import SOURCE modules

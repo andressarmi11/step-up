@@ -16,6 +16,11 @@ when released, moves to its version with the date.
 - Quien cobra una vez al mes ve "el mes" en vez de "la quincena" en estos textos.
 - Avisos de presupuesto: si subes el tope a mitad de mes, vuelven a avisar con el tope nuevo. La nota aclara cuándo suenan, y si las notificaciones están apagadas sale "Activarlas". En inglés, "80%" va sin espacio. Sin presupuestos en el mes, ya no se leen todos los movimientos en cada cambio.
 
+### Fixed (auditoría 1.4.0, parte B)
+
+- Ingest: `pushText.gen.js` regenerado desde `src/`; las push de SMS en reales (BRL) vuelven a reconocer la moneda (auditoría 1.4.0 D-4). CI falla si el bundle se desfasa otra vez.
+- e2e 17-dictation: el recorrido de bienvenida ya no tapa el + (QA F-1).
+
 ## [1.4.0] — 2026-11-03
 
 Las tres primeras novedades que recomendó la mesa de sabios (`/mnt/project-files/novedades-producto/plan.md`).
