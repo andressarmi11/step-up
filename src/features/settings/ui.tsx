@@ -1,4 +1,4 @@
-import { Children, useContext, useEffect, useState, type ReactNode } from 'react';
+import { Children, isValidElement, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { SettingsPanelContext } from '@/components/ui/Screen';
 import { Sheet } from '@/components/ui/Sheet';
@@ -32,14 +32,23 @@ export function SettingsGroup({ title, right, children, note, style, cardClassNa
   return (
     <section style={{ marginTop: title ? 0 : 22, ...style }}>
       {title && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', margin: '22px 6px 8px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', margin: '24px 16px 7px' }}>
           <h2 style={groupTitle}>{title}</h2>
           {right && <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-faint)' }}>{right}</span>}
         </div>
       )}
-      <div className={cardClassName} style={inPanel ? { ...card, background: 'var(--paper)', border: 'none', borderRadius: 14 } : card}>
+      <div className={cardClassName} style={inPanel ? { ...card, background: 'var(--paper)', borderRadius: 14 } : card}>
+        {/* Esencial: iOS hairlines inset to the text (past the icon when the row has one). */}
         {rows.map((row, i) => (
-          <div key={i} style={{ borderTop: i === 0 ? 'none' : '1px solid var(--line)' }}>{row}</div>
+          <div key={i} style={{ position: 'relative' }}>
+            {i > 0 && (
+              <span aria-hidden style={{
+                position: 'absolute', top: 0, right: 0, left: isValidElement<{ icon?: unknown }>(row) && row.props.icon ? 57 : 16,
+                borderTop: '0.5px solid var(--line-strong)', pointerEvents: 'none',
+              }} />
+            )}
+            {row}
+          </div>
         ))}
       </div>
       {note && <p style={noteStyle}>{note}</p>}
@@ -47,15 +56,17 @@ export function SettingsGroup({ title, right, children, note, style, cardClassNa
   );
 }
 
+/** Esencial (iOS inset grouped list): small caps-like title, borderless white card, 12px corners. */
 export const groupTitle: React.CSSProperties = {
-  margin: 0, fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-faint)',
+  margin: 0, fontSize: 'var(--text-xs)', fontWeight: 500, color: 'var(--text-faint)',
+  textTransform: 'uppercase', letterSpacing: '.04em',
 };
 export const card: React.CSSProperties = {
-  background: 'var(--surface)', border: '1px solid var(--line)',
-  borderRadius: 'var(--radius-card)', overflow: 'hidden',
+  background: 'var(--surface)', border: 'none',
+  borderRadius: 12, overflow: 'hidden',
 };
 export const noteStyle: React.CSSProperties = {
-  margin: '8px 6px 0', fontSize: 'var(--text-xs)', color: 'var(--text-faint)', lineHeight: 1.45,
+  margin: '7px 16px 0', fontSize: 'var(--text-xs)', color: 'var(--text-faint)', lineHeight: 1.45,
 };
 
 /**
@@ -77,19 +88,20 @@ export function SettingsRow({ icon, tint = 'var(--text-muted)', label, value, to
   const inner = (
     <>
       {icon && (
+        // Esencial: a solid iOS-style color square with a white glyph.
         <span aria-hidden style={{
-          width: 30, height: 30, borderRadius: 9, flex: 'none', display: 'grid', placeItems: 'center',
-          background: 'var(--surface-sunken)', color: tint,
+          width: 29, height: 29, borderRadius: 7, flex: 'none', display: 'grid', placeItems: 'center',
+          background: tint, color: 'var(--on-accent)',
         }}>
           {icon}
         </span>
       )}
-      <span style={{ flex: 1, minWidth: 0, padding: sub ? '8px 0' : 0 }}>
-        <span style={{ display: 'block', fontSize: 16, color: danger ? 'var(--danger-text)' : 'var(--text)' }}>{label}</span>
+      <span style={{ flex: '1 0 auto', maxWidth: '100%', minWidth: 0, padding: sub ? '8px 0' : 0 }}>
+        <span style={{ display: 'block', fontSize: 16, color: danger ? 'var(--danger-text)' : 'var(--text)', whiteSpace: value ? 'nowrap' : undefined }}>{label}</span>
         {sub && <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{sub}</span>}
       </span>
       {value && (
-        <span style={{ fontSize: 14, color: 'var(--text-faint)', whiteSpace: 'nowrap' }}>{value}</span>
+        <span style={{ flex: '0 1 auto', minWidth: 0, fontSize: 15, color: 'var(--text-faint)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'right' }}>{value}</span>
       )}
       {chevron && <RowChevron />}
     </>
@@ -118,7 +130,7 @@ export function RowChevron() {
 }
 
 export const rowStyle: React.CSSProperties = {
-  width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '0 14px', minHeight: 52,
+  width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', minHeight: 48,
   border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left', color: 'var(--text)',
   textDecoration: 'none', font: 'inherit',
 };
@@ -251,10 +263,23 @@ export function Switch({ on, onChange, label, disabled }: {
 }
 
 /** A labelled line inside a group: text on the left, a control on the right. */
-export function ControlRow({ label, children, dot }: { label: string; children: ReactNode; dot?: string }) {
+export function ControlRow({ label, children, dot, badge }: {
+  label: string;
+  children: ReactNode;
+  dot?: string;
+  /** With `dot`: the text inside its color square (Cómo te pagan: the day, "10"). */
+  badge?: string;
+}) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', minHeight: 54 }}>
-      {dot && <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: dot, flex: 'none' }} />}
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 16px', minHeight: 50 }}>
+      {dot && (
+        <span aria-hidden className="figures" style={{
+          minWidth: 24, height: 24, padding: '0 4px', boxSizing: 'border-box', borderRadius: 6, background: dot, flex: 'none',
+          display: 'grid', placeItems: 'center', color: 'var(--on-accent)', fontSize: 13, fontWeight: 600,
+        }}>
+          {badge}
+        </span>
+      )}
       <span style={{ flex: 1, fontSize: 16 }}>{label}</span>
       {children}
     </div>
@@ -306,15 +331,17 @@ export function SheetTopBar({ title, onCancel, onSave, canSave }: {
   );
 }
 
-/** Full-width dashed "+ Nueva …" button under a list. */
+/** "+ Nueva …" under a list. Esencial: its own white row, accent text on the left (iOS). */
 export function DashedButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
     <button
       type="button"
+      className="row-hover"
       onClick={onClick}
       style={{
-        marginTop: 12, width: '100%', height: 48, borderRadius: 16, border: '1px dashed var(--line-strong)',
-        background: 'transparent', fontWeight: 600, fontSize: 15, cursor: 'pointer', color: 'var(--q10-text)',
+        marginTop: 14, width: '100%', minHeight: 48, borderRadius: 12, border: 'none', padding: '0 16px',
+        background: 'var(--surface)', fontWeight: 500, fontSize: 16, cursor: 'pointer', color: 'var(--q10-text)',
+        textAlign: 'left', fontFamily: 'inherit',
       }}
     >
       {children}

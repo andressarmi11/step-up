@@ -22,7 +22,7 @@ async function rates(page: Page) {
 
 test('the grouped list: groups, values on the right and the version footer', async ({ page }) => {
   await page.goto('ajustes');
-  for (const group of ['Preferencias', 'Tu plata', 'Organizar', 'Avanzado']) {
+  for (const group of ['Tu plata', 'Buzón', 'Preferencias', 'Avanzado']) {
     await expect(page.getByRole('heading', { name: group, exact: true })).toBeVisible();
   }
   await expect(page.getByRole('button', { name: 'Idioma Español' })).toBeVisible();
@@ -52,11 +52,11 @@ test('the theme applies at once, from Tema y barra', async ({ page }) => {
 
   await themes.getByRole('button', { name: 'Claro' }).click();
   await expect(html).toHaveAttribute('data-theme', 'light');
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(244, 245, 249)');
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(242, 242, 247)');
 
   await themes.getByRole('button', { name: 'Oscuro' }).click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(11, 13, 18)');
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(0, 0, 0)');
 
   await themes.getByRole('button', { name: 'Sistema' }).click();
   await expect(html).not.toHaveAttribute('data-theme', /.+/);

@@ -64,7 +64,7 @@ export function CategoriesScreen() {
               // Ahorro is fixed (Índigo §3): shown, never edited or archived.
               <button key={c.id} type="button" aria-disabled={fixed || undefined} onClick={() => { if (!fixed) setEditing(c); }} style={{ ...rowStyle, padding: '10px 14px', cursor: fixed ? 'default' : rowStyle.cursor }}>
                 <span aria-hidden style={{
-                  width: 36, height: 36, borderRadius: 12, flex: 'none', display: 'grid', placeItems: 'center',
+                  width: 30, height: 30, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center',
                   background: `color-mix(in srgb, ${color} 16%, var(--surface))`, color,
                 }}>
                   <CategoryIcon icon={c.icon} size={19} />
