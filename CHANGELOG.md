@@ -8,6 +8,15 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-11-04
+
+### Changed
+- Logo nuevo, "Guiño que sube": una carita que guiña con una sonrisa que sube hasta el punto ámbar. Está en toda la app (cabecera, menú, inicio de sesión, Ajustes, tarjetas de Métodos de pago y el billete de Efectivo), la landing, el favicon y los íconos de inicio.
+- Sigue el tema: tile blanco en claro y casi negro en oscuro. El favicon cambia solo con el tema del sistema (Chrome, Edge, Firefox).
+- Ícono de inicio índigo para la app web (iPhone y Android), que se ve bien en fondos claros y oscuros.
+- App nativa: iOS trae ícono claro, oscuro y tintado; Android trae ícono adaptativo con monocromo (íconos temáticos de Android 13+), splash claro y oscuro e ícono de notificación con la carita.
+- "Step up™" junto al logo en la cabecera, el menú lateral y el panel de inicio de sesión; el logo también al final de Ajustes.
+
 ## [1.1.1] — 2026-11-04
 
 ### Changed

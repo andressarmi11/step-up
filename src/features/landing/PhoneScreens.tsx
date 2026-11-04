@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { AnyKey } from './landingTexts';
 import type { Language } from '@/i18n/language';
-import logoUrl from './assets/logo-stepup-10d.svg';
+import logoUrl from './assets/logo-stepup.svg';
 
 /**
  * What the phone shows on each of the ten steps (docs/LANDING.md §3).

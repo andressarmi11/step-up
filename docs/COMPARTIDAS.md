@@ -178,6 +178,8 @@ Cuentas compartidas / Shared accounts · Te deben / You are owed · Debes / You 
 
 ## Logo nuevo: 10d "Área de crecimiento"
 
+> Reemplazado en 1.2.0 por el logo D1 "Guiño que sube" (`src/components/ui/Logo.tsx`, `logoMark.ts`, `scripts/generar-iconos.mjs`). Lo de abajo queda como historia.
+
 Reemplaza al logo 1c (S de bloques) en **toda** la app: `Logo.tsx`, BrandBar/sidebar, login, favicon, manifest e íconos PWA. Referencia: `docs/prototipo/Step Up Logos.dc.html` → 10d.
 
 El ícono entero es un gráfico de área recortado al tile: una curva que sube de esquina a esquina, con degradado y un punto en "hoy".
