@@ -19,14 +19,14 @@ import type { TextKey } from '@/i18n/texts';
  * app stays usable underneath ("no bloquea la navegación").
  */
 // Each target is tried in order (the buzón button only exists signed in to
-// the cloud; without it, the "por confirmar" row stands in). A step whose
+// the cloud, so without it that step is left out). A step whose
 // targets aren't on screen (no Compartidas without the cloud, no "Puedes
 // gastar hoy" on an empty Inicio) is left out, and the counter with it.
 const STEPS: { target: string[]; radius: number; title: TextKey; body: TextKey }[] = [
   { target: ['saldo'], radius: 24, title: 'tour.s1.title', body: 'tour.s1.bodyTwice' },
   { target: ['hoy'], radius: 20, title: 'tour.today.title', body: 'tour.today.body' },
   { target: ['nuevo'], radius: 99, title: 'tour.s2.title', body: 'tour.s2.body' },
-  { target: ['buzon', 'por-confirmar'], radius: 20, title: 'tour.s3.title', body: 'tour.s3.body' },
+  { target: ['buzon'], radius: 20, title: 'tour.s3.title', body: 'tour.s3.body' },
   { target: ['compartidas'], radius: 99, title: 'tour.shared.title', body: 'tour.shared.body' },
   { target: ['movimientos'], radius: 12, title: 'tour.moves.title', body: 'tour.moves.body' },
   { target: ['tab-analisis'], radius: 27, title: 'tour.s4.title', body: 'tour.s4.body' },

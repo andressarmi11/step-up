@@ -20,8 +20,8 @@ base('complete: every step points at its element, then "Registrar mi primer movi
   await setUp(page);
   const t = tour(page);
   // An empty Inicio, signed out of the cloud: no "Puedes gastar hoy" and no
-  // Compartidas, so six steps.
-  await expect(t.getByText('1 de 6')).toBeVisible();
+  // Compartidas, and no buzón, so five steps.
+  await expect(t.getByText('1 de 5')).toBeVisible();
   await expect(t.getByRole('heading', { name: 'Tu saldo disponible' })).toBeVisible();
   await expect(t.getByText(/la quincena activa va del \d+ al \d+\./)).toBeVisible();
   // Inicio is empty after the setup: the balance it points at is an example.
@@ -47,16 +47,14 @@ base('complete: every step points at its element, then "Registrar mi primer movi
   await expect(page.locator('[data-tour="nuevo"]')).toBeVisible();
   await lit('nuevo');
   await t.getByRole('button', { name: 'Siguiente' }).click();
-  // Signed out of the cloud there's no buzón button: it lights the example row.
-  await expect(t.getByRole('heading', { name: 'Tu buzón' })).toBeVisible();
-  await expect(t.getByText(/Desliza uno a la derecha para anotarlo/)).toBeVisible();
-  await expect(page.getByTestId('arrived-strip')).toContainText('Ejemplo');
-  await t.getByRole('button', { name: 'Siguiente' }).click();
+  // Signed out of the cloud there's no buzón button, so its step is left
+  // out, and Inicio shows no "por confirmar" row.
+  await expect(page.getByText(/por confirmar/)).toBeHidden();
   await expect(t.getByRole('heading', { name: 'Todos tus movimientos' })).toBeVisible();
   await lit('movimientos');
   await t.getByRole('button', { name: 'Siguiente' }).click();
   await expect(t.getByRole('heading', { name: 'Análisis y Step up AI' })).toBeVisible();
-  await expect(t.getByText('5 de 6')).toBeVisible();
+  await expect(t.getByText('4 de 5')).toBeVisible();
   // The Análisis tab, not the whole bar.
   await lit('tab-analisis');
   await t.getByRole('button', { name: 'Siguiente' }).click();
