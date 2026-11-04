@@ -86,9 +86,8 @@ export function CategoryRow({ row: r, first, total, onOpen }: {
       type="button"
       onClick={() => !disabled && onOpen(r.id === 'none' ? null : r.id)}
       disabled={disabled}
-      title={`${pct}%`}
       style={{
-        width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 46, padding: '0 2px',
+        position: 'relative', width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 46, padding: '0 2px',
         border: 'none', borderTop: first ? 'none' : '1px solid var(--line)',
         background: 'none', cursor: disabled ? 'default' : 'pointer',
         textAlign: 'left', color: 'var(--text)', fontSize: 16,
@@ -97,6 +96,8 @@ export function CategoryRow({ row: r, first, total, onOpen }: {
       <span aria-hidden style={{ width: 10, height: 10, borderRadius: '50%', flex: 'none', background: r.color }} />
       <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
       <span className="figures" style={{ flex: 'none', color: 'var(--text-muted)' }}>{formatMoney(r.amount)}</span>
+      {/* The share is read aloud; the donut shows it. */}
+      <span style={SR_ONLY}> {pct}%</span>
       {!disabled && <IconChevronRight size={16} stroke={2} aria-hidden style={{ flex: 'none', color: 'var(--text-faint)' }} />}
     </button>
   );
@@ -146,16 +147,15 @@ export function CategoryDonut({ rows, total }: { rows: CategoryRowData[]; total:
   const t = useT();
   const R = 60, W = 18, C = 2 * Math.PI * R;
   const gap = rows.length > 1 ? 3 : 0;
-  let offset = 0;
+  // Where each slice starts: the sum of the ones before it.
+  const starts = rows.map((_, i) => rows.slice(0, i).reduce((sum, r) => sum + (r.amount / total) * C, 0));
   return (
     <div style={{ position: 'relative', width: 160, height: 160, margin: '4px auto 14px' }}>
       <svg aria-hidden viewBox="0 0 160 160" width={160} height={160} style={{ transform: 'rotate(-90deg)' }}>
-        {rows.map((r) => {
+        {rows.map((r, i) => {
           const len = Math.max(0, (r.amount / total) * C - gap);
-          const dash = <circle key={r.id} cx={80} cy={80} r={R} fill="none" stroke={r.color} strokeWidth={W}
-            strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-offset} />;
-          offset += (r.amount / total) * C;
-          return dash;
+          return <circle key={r.id} cx={80} cy={80} r={R} fill="none" stroke={r.color} strokeWidth={W}
+            strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-starts[i]!} />;
         })}
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'grid', placeContent: 'center', textAlign: 'center' }}>
@@ -165,3 +165,7 @@ export function CategoryDonut({ rows, total }: { rows: CategoryRowData[]; total:
     </div>
   );
 }
+
+const SR_ONLY: React.CSSProperties = {
+  position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0,
+};
