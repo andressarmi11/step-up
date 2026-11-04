@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { LOGO_DOT, LOGO_EYE, LOGO_SMILE, LOGO_WINK } from '@/components/ui/logoMark';
 
 const ROSETTE_ANGLES = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165];
 
@@ -27,10 +28,12 @@ export function CashBillArt({ ink }: { ink: string }) {
           {ROSETTE_ANGLES.map((a) => <ellipse key={a} rx="60" ry="17" transform={`rotate(${a})`} />)}
         </g>
         {/* The app logo (Logo.tsx geometry), in the bill's ink. */}
-        <g transform="translate(-18 -18) scale(1.5)" opacity=".3">
-          <rect width="24" height="24" rx="5.5" strokeWidth=".8" />
-          <path d="M0 19.5C4 19 6 15 10 14.5S15 9.5 18.5 8.6S22 5 24 4.2" strokeWidth="1.7" />
-          <circle cx="18.5" cy="8.6" r="1.6" fill={ink} stroke="none" />
+        <g transform="translate(-18 -18) scale(.36)" opacity=".3" strokeLinecap="round">
+          <rect width="100" height="100" rx="23" strokeWidth="3.3" />
+          <circle {...LOGO_EYE} fill={ink} stroke="none" />
+          <path d={LOGO_WINK} strokeWidth="6.5" />
+          <path d={LOGO_SMILE} strokeWidth="9" />
+          <circle {...LOGO_DOT} fill={ink} stroke="none" />
         </g>
       </g>
     </svg>

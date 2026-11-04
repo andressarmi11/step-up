@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícono temático (Android 13+): solo la forma de la cara; el sistema pone
+     el color. Misma geometría que src/components/ui/logoMark.ts. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp" android:height="72dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M29.5,42a6.5,6.5 0,1 0,13 0a6.5,6.5 0,1 0,-13 0Z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="6.5" android:strokeLineCap="round"
+        android:pathData="M55,40Q62,32 69,39" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="9" android:strokeLineCap="round"
+        android:pathData="M27,62C38,74 55,74 70,56" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M67.5,50a7.5,7.5 0,1 0,15 0a7.5,7.5 0,1 0,-15 0Z" />
+</vector>

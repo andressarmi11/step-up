@@ -2,7 +2,7 @@ import { payDaysOf } from '@/domain/period/period';
 import { useLanguage, useT } from '@/i18n/language';
 import { periodLabel } from './periodName';
 import { fill } from '@/lib/dateLabels';
-import { Logo } from '@/components/ui/Logo';
+import { Logo, TradeMark } from '@/components/ui/Logo';
 import { BigAmount } from '@/components/ui/BigAmount';
 import { IconCheck, IconCreditCardOff } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -318,7 +318,7 @@ export function DashboardScreen() {
       <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Logo size={22} />
         <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.015em', whiteSpace: 'nowrap' }}>
-          Step up
+          Step up<TradeMark />
         </span>
       </span>
       {transactions.length > 0 ? nav : <SharedHeaderButton />}

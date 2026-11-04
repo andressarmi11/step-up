@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Logo D1 "Guiño que sube" (scripts/generar-iconos.mjs). Fondo índigo,
+     la cara en la capa frontal y un monocromo para los íconos temáticos de
+     Android 13+, que siguen el color del fondo de pantalla. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background>
-        <inset android:drawable="@mipmap/ic_launcher_background" android:inset="16.7%" />
-    </background>
+    <background android:drawable="@color/ic_launcher_background" />
     <foreground>
         <inset android:drawable="@mipmap/ic_launcher_foreground" android:inset="16.7%" />
     </foreground>
+    <monochrome>
+        <inset android:drawable="@drawable/ic_launcher_monochrome" android:inset="16.7%" />
+    </monochrome>
 </adaptive-icon>
