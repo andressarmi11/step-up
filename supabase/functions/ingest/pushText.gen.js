@@ -200,7 +200,34 @@ var UNIDADES = {
   sesenta: 60,
   setenta: 70,
   ochenta: 80,
-  noventa: 90
+  noventa: 90,
+  // English
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+  twenty: 20,
+  thirty: 30,
+  forty: 40,
+  fifty: 50,
+  sixty: 60,
+  seventy: 70,
+  eighty: 80,
+  ninety: 90
 };
 var HUNDREDS = {
   cien: 100,
@@ -223,7 +250,11 @@ var SCALES = {
   luca: 1e3,
   lucas: 1e3,
   palo: 1e6,
-  palos: 1e6
+  palos: 1e6,
+  thousand: 1e3,
+  thousands: 1e3,
+  million: 1e6,
+  millions: 1e6
 };
 function normalizeText(t) {
   return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -244,8 +275,13 @@ function wordsToNumber(words) {
   let partial = 0;
   let sawSomething = false;
   for (const p of words) {
-    if (p === "y") continue;
-    if (p === "medio" || p === "media") {
+    if (p === "y" || p === "and" || p === "a") continue;
+    if (p === "hundred") {
+      partial = (partial === 0 ? 1 : partial) * 100;
+      sawSomething = true;
+      continue;
+    }
+    if (p === "medio" || p === "media" || p === "half") {
       continue;
     }
     if (p in UNIDADES) {
@@ -268,7 +304,7 @@ function wordsToNumber(words) {
 }
 function findAmount(originalText) {
   const text = normalizeText(originalText);
-  const dollar = /\$\s{0,2}(\d[\d.,]{0,20})\s*(millon(?:es)?|mil(?:es)?|k)?/.exec(text);
+  const dollar = /\$\s{0,2}(\d[\d.,]{0,20})\s*(millions?|millon(?:es)?|thousands?|mil(?:es)?|k)?/.exec(text);
   if (dollar) {
     const base = digitsToNumber(dollar[1].replace(/[.,]$/, ""));
     if (base !== null) {
@@ -277,7 +313,7 @@ function findAmount(originalText) {
       return { value: Math.round(value), text: dollar[0].trim() };
     }
   }
-  const withDigits = /\$?\s*(\d[\d.,]*)\s*(millon(?:es)?|milesimo|mil(?:es)?|luca(?:s)?|palo(?:s)?|k)?(\s+y\s+medio)?/i;
+  const withDigits = /\$?\s*(\d[\d.,]*)\s*(millions?|millon(?:es)?|thousands?|milesimo|mil(?:es)?|luca(?:s)?|palo(?:s)?|k)?(\s+y\s+medio|\s+and\s+a\s+half)?/i;
   const m = withDigits.exec(text);
   if (m) {
     const base = digitsToNumber(m[1]);
@@ -294,11 +330,11 @@ function findAmount(originalText) {
   for (let start = 0; start < tokens.length; start++) {
     for (let end = Math.min(tokens.length, start + 8); end > start; end--) {
       const chunk = tokens.slice(start, end);
-      if (!chunk.some((p) => p in UNIDADES || p in HUNDREDS || p in SCALES)) continue;
+      if (!chunk.some((p) => p in UNIDADES || p in HUNDREDS || p in SCALES || p === "hundred")) continue;
       const value = wordsToNumber(chunk);
-      const onlyArticle = chunk.every((p) => p === "un" || p === "una" || p === "uno" || p === "y");
+      const onlyArticle = chunk.every((p) => p === "un" || p === "una" || p === "uno" || p === "y" || p === "a" || p === "and" || p === "one");
       if (value !== null && value > 0 && !onlyArticle) {
-        const half = chunk.includes("medio") || chunk.includes("media");
+        const half = chunk.includes("medio") || chunk.includes("media") || chunk.includes("half");
         const usedScale = chunk.find((p) => p in SCALES);
         const extra = half && usedScale ? SCALES[usedScale] / 2 : 0;
         return { value: Math.round(value + extra), text: chunk.join(" ") };
@@ -363,7 +399,21 @@ var WORDS = [
     "pizza",
     "hamburguesa",
     "almorzar",
-    "tienda"
+    "tienda",
+    "lunch",
+    "dinner",
+    "breakfast",
+    "food",
+    "groceries",
+    "grocery",
+    "restaurant",
+    "coffee",
+    "snack",
+    "burger",
+    "supermarket",
+    "meal",
+    "bakery",
+    "takeout"
   ] },
   { categoryId: "cat-transporte", keywords: [
     "uber",
@@ -379,7 +429,16 @@ var WORDS = [
     "metro",
     "combustible",
     "lavada",
-    "monteria"
+    "monteria",
+    "parking",
+    "toll",
+    "fuel",
+    "gasoline",
+    "train",
+    "subway",
+    "ride",
+    "flight",
+    "car wash"
   ] },
   { categoryId: "cat-suscripciones", keywords: [
     "netflix",
@@ -392,7 +451,9 @@ var WORDS = [
     "prime",
     "suscripcion",
     "plan celular",
-    "chatgpt"
+    "chatgpt",
+    "subscription",
+    "phone plan"
   ] },
   { categoryId: "cat-entretenimiento", keywords: [
     "cine",
@@ -404,7 +465,17 @@ var WORDS = [
     "cerveza",
     "discoteca",
     "juego",
-    "videojuego"
+    "videojuego",
+    "movie",
+    "movies",
+    "cinema",
+    "concert",
+    "party",
+    "beer",
+    "drinks",
+    "game",
+    "games",
+    "video game"
   ] },
   { categoryId: "cat-hogar", keywords: [
     "arriendo",
@@ -415,7 +486,12 @@ var WORDS = [
     "muebles",
     "ferreteria",
     "homecenter",
-    "hogar"
+    "hogar",
+    "rent",
+    "furniture",
+    "cleaning",
+    "home",
+    "hardware store"
   ] },
   { categoryId: "cat-servicios", keywords: [
     "luz",
@@ -430,7 +506,12 @@ var WORDS = [
     "telefono",
     "claro",
     "movistar",
-    "tigo"
+    "tigo",
+    "electricity",
+    "water",
+    "bill",
+    "phone bill",
+    "power"
   ] },
   { categoryId: "cat-salud", keywords: [
     "drogueria",
@@ -443,7 +524,13 @@ var WORDS = [
     "locatel",
     "gimnasio",
     "gym",
-    "consulta"
+    "consulta",
+    "pharmacy",
+    "drugstore",
+    "doctor",
+    "medicine",
+    "dentist",
+    "health"
   ] },
   { categoryId: "cat-compras", keywords: [
     "ropa",
@@ -455,7 +542,12 @@ var WORDS = [
     "regalo",
     "tecnologia",
     "celular nuevo",
-    "compra"
+    "compra",
+    "clothes",
+    "shoes",
+    "gift",
+    "shopping",
+    "new phone"
   ] },
   { categoryId: "cat-educacion", keywords: [
     "curso",
@@ -464,10 +556,17 @@ var WORDS = [
     "libro",
     "semestre",
     "colegio",
-    "clase"
+    "clase",
+    "course",
+    "university",
+    "tuition",
+    "book",
+    "books",
+    "school",
+    "class"
   ] },
-  { categoryId: "cat-deudas", keywords: ["cuota", "prestamo", "credito", "deuda"] },
-  { categoryId: "cat-ahorro", keywords: ["ahorro", "ahorre", "cdt", "inversion"] }
+  { categoryId: "cat-deudas", keywords: ["cuota", "prestamo", "credito", "deuda", "loan", "debt", "installment"] },
+  { categoryId: "cat-ahorro", keywords: ["ahorro", "ahorre", "cdt", "inversion", "savings", "investment"] }
 ];
 function guessCategory(text) {
   const t = normalizeText(text);
@@ -502,7 +601,21 @@ var INCOME_VERBS = [
   "te consignaron",
   "nomina",
   "salario",
-  "vendi"
+  "vendi",
+  // English
+  "got paid",
+  "i got paid",
+  "received",
+  "i received",
+  "earned",
+  "i earned",
+  "salary",
+  "paycheck",
+  "sold",
+  "income",
+  "was paid",
+  "got a refund",
+  "refund"
 ];
 var EXPENSE_VERBS = [
   "gaste",
@@ -515,7 +628,17 @@ var EXPENSE_VERBS = [
   "compra",
   "retiraste",
   "retire",
-  "saque"
+  "saque",
+  // English
+  "spent",
+  "i spent",
+  "paid",
+  "i paid",
+  "bought",
+  "i bought",
+  "cost",
+  "purchased",
+  "withdrew"
 ];
 var FUTURE_INCOME_VERBS = [
   "recibire",
@@ -523,9 +646,24 @@ var FUTURE_INCOME_VERBS = [
   "me llega",
   "me llegara",
   "cobrare",
-  "me consignan"
+  "me consignan",
+  "will receive",
+  "will get paid",
+  "going to receive",
+  "getting paid"
 ];
-var FUTURE_EXPENSE_VERBS = ["pagare", "voy a pagar", "tengo que pagar", "debo pagar"];
+var FUTURE_EXPENSE_VERBS = [
+  "pagare",
+  "voy a pagar",
+  "tengo que pagar",
+  "debo pagar",
+  "will pay",
+  "going to pay",
+  "gonna pay",
+  "have to pay",
+  "need to pay",
+  "will spend"
+];
 var MONTHS = {
   enero: 1,
   febrero: 2,
@@ -553,7 +691,22 @@ var MONTHS = {
   set: 9,
   oct: 10,
   nov: 11,
-  dic: 12
+  dic: 12,
+  january: 1,
+  february: 2,
+  march: 3,
+  april: 4,
+  june: 6,
+  july: 7,
+  august: 8,
+  september: 9,
+  october: 10,
+  november: 11,
+  december: 12,
+  jan: 1,
+  apr: 4,
+  aug: 8,
+  dec: 12
 };
 var MONTH_ALT = Object.keys(MONTHS).sort((a, b) => b.length - a.length).join("|");
 var END = String.raw`(?=[\s.,;]|$)`;
@@ -563,17 +716,29 @@ var DATE_MONTH_NAME = new RegExp(
 var DATE_NEXT_MONTH = new RegExp(
   String.raw`(^|\s)el\s+(?:dia\s+)?(\d{1,2})\s+de(?:l)?\s+(?:(?:proximo|siguiente)\s+mes|mes\s+(?:que\s+viene|proximo|siguiente|entrante))${END}`
 );
+var ORD = String.raw`(?:st|nd|rd|th)?`;
+var NO_SCALE = String.raw`(?!\s+(?:mil|millon|millones|million|millions|thousand|k|lucas?|palos?)\b)`;
+var DATE_EN_MONTH_FIRST = new RegExp(
+  String.raw`(^|\s)(?:on\s+)?(${MONTH_ALT})\s+(\d{1,2})${ORD}(?!\d)${NO_SCALE}(?:,?\s+(\d{4}))?${END}`
+);
+var DATE_EN_DAY_FIRST = new RegExp(
+  String.raw`(^|\s)(?:on\s+)?(?:the\s+)?(\d{1,2})${ORD}\s+of\s+(${MONTH_ALT})(?:,?\s+(\d{4}))?${END}`
+);
+var DATE_EN_NEXT_MONTH = new RegExp(
+  String.raw`(^|\s)(?:on\s+)?the\s+(\d{1,2})${ORD}\s+of\s+next\s+month${END}`
+);
+var DATE_EN_DAY = new RegExp(String.raw`(^|\s)(?:on\s+)?the\s+(\d{1,2})${ORD}(?!\d)${NO_SCALE}${END}`);
 var DATE_DAY = new RegExp(
   String.raw`(^|\s)el\s+(?:dia\s+)?(\d{1,2})(?!\d)(?!\s+(?:mil|millon|millones|k|lucas?|palos?)\b)${END}`
 );
 var METHOD_KEYWORDS = [
-  { type: "credit", keywords: ["tarjeta de credito", "con la tarjeta", "con tarjeta", "tc", "credito", "visa", "mastercard", "t.cred"] },
-  { type: "cash", keywords: ["efectivo", "en efectivo", "cash", "billete"] },
-  { type: "transfer", keywords: ["transferencia", "nequi", "daviplata", "pse", "transfiri"] },
-  { type: "debit", keywords: ["debito", "con la debito", "tarjeta debito", "ahorros", "t.deb", "desde tu cuenta"] }
+  { type: "credit", keywords: ["tarjeta de credito", "con la tarjeta", "con tarjeta", "tc", "credito", "visa", "mastercard", "t.cred", "with my credit card", "with the credit card", "credit card", "with my card", "with the card", "by card", "credit"] },
+  { type: "cash", keywords: ["efectivo", "en efectivo", "in cash", "cash", "billete"] },
+  { type: "transfer", keywords: ["transferencia", "nequi", "daviplata", "pse", "transfiri", "bank transfer", "transfer"] },
+  { type: "debit", keywords: ["debito", "con la debito", "tarjeta debito", "ahorros", "t.deb", "desde tu cuenta", "with my debit card", "debit card", "debit"] }
 ];
 var CURRENCY_KEYWORDS = [
-  { code: "USD", keywords: ["dolares americanos", "dolares", "dolar", "usd", "dls"] },
+  { code: "USD", keywords: ["dolares americanos", "dolares", "dollars", "dollar", "dolar", "bucks", "usd", "dls"] },
   { code: "EUR", keywords: ["euros", "euro", "eur"] },
   { code: "MXN", keywords: ["pesos mexicanos", "mxn"] },
   { code: "BRL", keywords: ["reales brasilenos", "reales", "brl"] }
@@ -609,7 +774,27 @@ var FILL = /* @__PURE__ */ new Set([
   "fue",
   "es",
   "esta",
-  "hoy"
+  "hoy",
+  // English
+  "i",
+  "on",
+  "in",
+  "at",
+  "for",
+  "the",
+  "an",
+  "of",
+  "to",
+  "with",
+  "my",
+  "and",
+  "some",
+  "it",
+  "was",
+  "is",
+  "from",
+  "today",
+  "just"
 ]);
 function contains(text, frases) {
   for (const f of frases) {
@@ -621,10 +806,22 @@ function contains(text, frases) {
 function findDate(text, today, future, past) {
   const h = parseISO(today);
   if (/(^|\s)anteayer(\s|$)/.test(text)) return { date: toISO(addDays(h, -2)), text: "anteayer" };
+  const beforeYesterday = /(?:the\s+)?day\s+before\s+yesterday/.exec(text);
+  if (beforeYesterday) return { date: toISO(addDays(h, -2)), text: beforeYesterday[0] };
   if (/(^|\s)ayer(\s|$)/.test(text)) return { date: toISO(addDays(h, -1)), text: "ayer" };
+  if (/(^|\s)yesterday(\s|$)/.test(text)) return { date: toISO(addDays(h, -1)), text: "yesterday" };
   if (/(^|\s)manana(\s|$)/.test(text)) return { date: toISO(addDays(h, 1)), text: "manana" };
-  const ago = /hace\s+(\d+)\s+dias?/.exec(text);
+  if (/(^|\s)tomorrow(\s|$)/.test(text)) return { date: toISO(addDays(h, 1)), text: "tomorrow" };
+  const ago = /hace\s+(\d+)\s+dias?/.exec(text) ?? /(\d+)\s+days?\s+ago/.exec(text);
   if (ago) return { date: toISO(addDays(h, -Number(ago[1]))), text: ago[0] };
+  const enNextMonth = DATE_EN_NEXT_MONTH.exec(text);
+  if (enNextMonth) {
+    const d = Number(enNextMonth[2]);
+    if (d >= 1 && d <= 31) {
+      const ym = shiftMonth(h.y, h.m, 1);
+      return { date: toISO({ ...ym, d: clampDay(ym.y, ym.m, d) }), text: enNextMonth[0].trim() };
+    }
+  }
   const nextMonth = DATE_NEXT_MONTH.exec(text);
   if (nextMonth) {
     const d = Number(nextMonth[2]);
@@ -633,7 +830,10 @@ function findDate(text, today, future, past) {
       return { date: toISO({ ...ym, d: clampDay(ym.y, ym.m, d) }), text: nextMonth[0].trim() };
     }
   }
-  const named = DATE_MONTH_NAME.exec(text);
+  const es = DATE_MONTH_NAME.exec(text);
+  const monthFirst = es ? null : DATE_EN_MONTH_FIRST.exec(text);
+  const dayFirst = es || monthFirst ? null : DATE_EN_DAY_FIRST.exec(text);
+  const named = es ?? dayFirst ?? (monthFirst && [monthFirst[0], monthFirst[1], monthFirst[3], monthFirst[2], monthFirst[4]]);
   if (named) {
     const d = Number(named[2]);
     const m = MONTHS[named[3]];
@@ -645,7 +845,7 @@ function findDate(text, today, future, past) {
       return { date, text: named[0].trim() };
     }
   }
-  const day = DATE_DAY.exec(text);
+  const day = DATE_DAY.exec(text) ?? DATE_EN_DAY.exec(text);
   if (day) {
     const d = Number(day[2]);
     if (d >= 1 && d <= 31) {
@@ -1187,7 +1387,7 @@ var TEXTS = {
     "recurring.emptyTitle": "Sin recurrentes",
     "recurring.dayShort": "d\xEDa",
     "recurring.paused": "Pausado",
-    "analytics.andNMore": "y {n} m\xE1s\u2026",
+    "analytics.andNMore": "Ver {n} m\xE1s",
     "auth.oneMoment": "Un momento\u2026",
     "auth.sendLink": "Enviar enlace",
     "auth.signIn": "Entrar",
@@ -1264,7 +1464,7 @@ var TEXTS = {
     "transactions.sharedOnlyTitle": "Estos se eliminan desde su cuenta compartida",
     "transactions.sharedSkippedOne": "1 movimiento viene de una cuenta compartida: se elimina desde esa cuenta, no aqu\xED.",
     "transactions.sharedSkippedMany": "{n} movimientos vienen de cuentas compartidas: se eliminan desde esas cuentas, no aqu\xED.",
-    "speech.timedOut": "Se qued\xF3 esperando. Vuelve a intentarlo o escr\xEDbelo.",
+    "speech.timedOut": "El micr\xF3fono no respondi\xF3. Vuelve a intentarlo, o toca el cuadro de texto y dicta con el micr\xF3fono del teclado.",
     "speech.noPermission": "No me diste permiso para usar el micr\xF3fono.",
     "speech.heardNothing": "No escuch\xE9 nada.",
     "speech.noMicrophone": "No encontr\xE9 el micr\xF3fono.",
@@ -1814,15 +2014,24 @@ var TEXTS = {
     "navBar.title": "Barra de navegaci\xF3n",
     "navBar.solid": "S\xF3lida",
     "navBar.translucent": "Transl\xFAcida",
-    "navBar.glass": "Cristal",
+    "navBar.glass": "Cristal iPhone",
     "navBar.opacity": "Opacidad",
     "navBar.fabGlass": "Bot\xF3n + tambi\xE9n transparente",
     "navBar.fabGlassSub": "Si lo apagas, el + queda de color s\xF3lido.",
     "navBar.noteSolid": "S\xF3lida: no deja ver nada detr\xE1s. Es la m\xE1s legible.",
     "navBar.noteTranslucent": "Transl\xFAcida: un poco de lo que hay detr\xE1s, casi sin afectar la lectura.",
-    "navBar.noteGlass": "Cristal: se ve lo que hay detr\xE1s, con desenfoque. Los \xEDconos mantienen el contraste.",
+    "navBar.noteGlass": "Cristal iPhone: clara, deja ver el color de lo que hay detr\xE1s. Los \xEDconos mantienen el contraste.",
     "navBar.style": "Estilo de la barra",
     "navBar.preview": "Vista previa de la barra",
+    "glassSheets.title": "Liquid Glass",
+    "glassSheets.on": "Men\xFAs y hojas en cristal",
+    "glassSheets.onSub": "Nuevo movimiento, filtros, confirmaciones y men\xFAs.",
+    "glassSheets.clarity": "Claridad",
+    "glassSheets.clearer": "M\xE1s claro",
+    "glassSheets.solider": "M\xE1s s\xF3lido",
+    "glassSheets.preview": "Vista previa de una hoja en cristal",
+    "glassSheets.previewSheet": "As\xED se ven las hojas",
+    "glassSheets.note": 'Si tu tel\xE9fono tiene "Reducir transparencia", o no alcanza para el desenfoque, se ven s\xF3lidas.',
     // Enlaces de correo
     "auth.confirmLinkExpired": "El enlace de confirmaci\xF3n venci\xF3 o ya se us\xF3. Si ya confirmaste, entra con tu correo y contrase\xF1a; si no, crea la cuenta otra vez para recibir un enlace nuevo.",
     // Presupuestos: Tope y Meta
@@ -1847,6 +2056,25 @@ var TEXTS = {
     "budgets.editAll": "Editar presupuestos",
     "analytics.goalColumnLabel": "{name}: ahorrado {spent} de la meta de {limit} ({pct}%)",
     // Ayúdame a ahorrar
+    // Suscripciones (novedades-producto §6)
+    "subs.title": "Suscripciones",
+    "subs.entrySub": "{amount} al mes en cobros fijos",
+    "subs.perMonth": "Al mes",
+    "subs.perYear": "Al a\xF1o",
+    "subs.newBadge": "Nuevo",
+    "subs.foundOne": "Encontramos 1 cobro que se repite",
+    "subs.foundN": "Encontramos {n} cobros que se repiten",
+    "subs.foundSub": "Mismo comercio y monto parecido 3 meses seguidos. \xBFLos anotamos como repetidos?",
+    "subs.everyMonth": "Cada mes \xB7 D\xEDa {day}",
+    "subs.make": "Hacerlos repetidos",
+    "subs.ignore": "Ignorar",
+    "subs.yours": "Las que ya tienes",
+    "subs.next": "Pr\xF3ximo cobro {date}",
+    "subs.noNext": "Sin pr\xF3ximo cobro",
+    "subs.rose": "Subi\xF3 {amount} en {month}",
+    "subs.empty": "A\xFAn no tienes repetidos de gasto fijo. Cuando anotes uno, sale aqu\xED.",
+    "subs.made": "Listo, quedaron como repetidos",
+    "subs.ignored": "Listo, no te los volvemos a mostrar",
     "save.title": "Ay\xFAdame a ahorrar",
     "save.entrySub": "Te muestro d\xF3nde podr\xEDas ahorrar sin tocar lo fijo.",
     "save.entryEstimate": "Con tus datos, unos {amount} m\xE1s al mes.",
@@ -2451,7 +2679,19 @@ var TEXTS = {
     "ai.tip.other.3": "Registra cada gasto apenas lo hagas para verlo a tiempo.",
     "ai.ask.other": "\xBFC\xF3mo recorto {name}?",
     "ai.privacyTitle": "Step up AI",
-    "ai.privacyNote": "Step up AI responde con reglas sobre tus propios datos, aqu\xED en tu dispositivo. No usa un modelo externo y nada se env\xEDa a terceros. La conversaci\xF3n se guarda solo en este dispositivo.",
+    "ai.privacyNote": 'Sin "Respuestas con IA", Step up AI responde con reglas sobre tus datos, aqu\xED en tu dispositivo, y nada sale de \xE9l. Con ellas (necesitas cuenta), env\xEDa un resumen de tus finanzas a Cloudflare Workers AI para responder: totales, categor\xEDas, conceptos, presupuestos y metas, nunca tu nombre, correo ni cuentas. Hasta 10 respuestas con IA al d\xEDa. La conversaci\xF3n se guarda solo en este dispositivo.',
+    "ai.cloudSwitch": "Respuestas con IA",
+    "ai.cloudTitle": "Un Step up AI m\xE1s listo",
+    "ai.cloudBody": "Para responderte como un experto, puedo enviar un resumen de tus finanzas a un modelo de IA (Cloudflare Workers AI). T\xFA decides.",
+    "ai.cloudPoint1": "Solo un resumen: totales, categor\xEDas, conceptos, presupuestos y metas. Nunca tu nombre, tu correo ni tus cuentas.",
+    "ai.cloudPoint2": "Cloudflare no entrena modelos con tus datos.",
+    "ai.cloudPoint3": "Hasta 10 respuestas con IA al d\xEDa. Lo apagas cuando quieras en Ajustes \u203A Tus datos; sin IA respondo lo b\xE1sico aqu\xED en tu tel\xE9fono.",
+    "ai.cloudPoint4": "Te oriento, no reemplazo a un asesor. En inversiones te doy informaci\xF3n general.",
+    "ai.cloudYes": "Acepto, activar",
+    "ai.cloudNo": "Ahora no",
+    "ai.llmFooter": "Con IA \xB7 Con tus datos de este mes",
+    "ai.limitUser": "Ya usaste tus 10 respuestas con IA de hoy. Ma\xF1ana vuelvo a pensar a fondo; mientras tanto te respondo lo b\xE1sico.",
+    "ai.limitGlobal": "Por hoy se acab\xF3 el cupo de IA. Ma\xF1ana vuelvo a pensar a fondo; mientras tanto te respondo lo b\xE1sico.",
     "ai.enabled": "Usar Step up AI",
     "action.seeMore": "Ver m\xE1s",
     "categories.fixed": "Fija",
@@ -2654,6 +2894,46 @@ var TEXTS = {
     "pay.never": "No repartir este pago",
     "pay.concept": "Reparto de tu pago",
     "pay.toast": "Ahorraste {amount} de tu pago",
+    "closing.strip": "{name} termina hoy: mira c\xF3mo te fue",
+    "closing.stripClosed": "{name} cerr\xF3: mira c\xF3mo te fue",
+    "closing.see": "Ver",
+    "closing.dialog": "Cierre del periodo",
+    "closing.stepSummary": "Resumen",
+    "closing.stepWhere": "En qu\xE9 se fue",
+    "closing.stepDecide": "Qu\xE9 hacer",
+    "closing.endsToday": "{name} \xB7 Termina hoy",
+    "closing.closed": "{name} \xB7 Cerrada",
+    "closing.closedMonth": "{name} \xB7 Cerrado",
+    "closing.left": "Te sobraron",
+    "closing.short": "Te faltaron",
+    "closing.less": "{pct} % menos gasto que {prev}",
+    "closing.more": "{pct} % m\xE1s gasto que {prev}",
+    "closing.same": "Gastaste lo mismo que {prev}",
+    "closing.prevFortnight": "la quincena pasada",
+    "closing.prevMonth": "el mes pasado",
+    "closing.spent": "Gastaste",
+    "closing.good": "Buen cierre. En el siguiente paso decides qu\xE9 hacer con lo que sobr\xF3.",
+    "closing.tightFortnight": "Esta quincena se apret\xF3. La pr\xF3xima arranca de nuevo: lo que falt\xF3 no pasa como deuda.",
+    "closing.tightMonth": "Este mes se apret\xF3. El pr\xF3ximo arranca de nuevo: lo que falt\xF3 no pasa como deuda.",
+    "closing.where": "En qu\xE9 se fue la plata",
+    "closing.whereNone": "No hubo gastos en {period}.",
+    "closing.what": "\xBFQu\xE9 hacemos con los {amount}?",
+    "closing.move": "Pasarlos a {name}",
+    "closing.keep": "Dejarlos como saldo a favor",
+    "closing.pocket": "A qu\xE9 bolsillo",
+    "closing.nothing": "No sobr\xF3 nada para guardar. \xC1nimo: cada periodo es una nueva oportunidad.",
+    "closing.concept": "Lo que sobr\xF3 del cierre",
+    "closing.toast": "{amount} pasaron a {name}",
+    "closing.next": "Siguiente",
+    "closing.done": "Listo",
+    "closing.notifyFortnight": "Tu quincena termina hoy",
+    "closing.notifyMonth": "Tu mes termina hoy",
+    "closing.notifyClosedFortnight": "Tu quincena cerr\xF3",
+    "closing.notifyClosedMonth": "Tu mes cerr\xF3",
+    "closing.notifyBody": "Mira cu\xE1nto te sobr\xF3 y decide qu\xE9 hacer con eso.",
+    "closing.setTitle": "Cierre de quincena",
+    "closing.setLabel": "Avisarme al cerrar",
+    "closing.setNote": "Un aviso el \xFAltimo d\xEDa de cada quincena (o de cada mes, si te pagan una vez) para ver c\xF3mo te fue y decidir qu\xE9 hacer con lo que sobr\xF3. En Inicio lo ves igual, aunque el aviso est\xE9 apagado.",
     "budgetAlert.title": "Avisos de presupuesto",
     "budgetAlert.note": "Te avisamos cuando un tope llega a ese punto, una vez por categor\xEDa cada mes. Suena cuando el gasto entra a la app (al anotarlo o al confirmarlo en la bandeja), si tienes las notificaciones activadas.",
     "budgetAlert.optAll": "Al 80 % y 100 %",
@@ -2785,6 +3065,7 @@ var TEXTS = {
     "move.stopDictating": "Dejar de escuchar",
     "move.listening": "Escuchando\u2026 di algo como \xAB20 mil de almuerzo\xBB.",
     "move.noDictation": "Este navegador no deja dictar. Escr\xEDbelo en los campos.",
+    "move.typeIt": "Escribe o dicta con el teclado: gast\xE9 20 mil en almuerzo",
     "move.reminderOnToast": "Te avisamos como dice Ajustes > Recordatorios.",
     "move.reminderOffToast": "Sin recordatorio para este movimiento.",
     "transactions.nothingPendingTitle": "Nada pendiente",
@@ -3312,7 +3593,7 @@ var TEXTS = {
     "recurring.emptyTitle": "No recurring items",
     "recurring.dayShort": "day",
     "recurring.paused": "Paused",
-    "analytics.andNMore": "and {n} more\u2026",
+    "analytics.andNMore": "Show {n} more",
     "auth.oneMoment": "One moment\u2026",
     "auth.sendLink": "Send link",
     "auth.signIn": "Sign in",
@@ -3389,7 +3670,7 @@ var TEXTS = {
     "transactions.sharedOnlyTitle": "These are deleted from their shared account",
     "transactions.sharedSkippedOne": "1 transaction comes from a shared account: delete it from that account, not here.",
     "transactions.sharedSkippedMany": "{n} transactions come from shared accounts: delete them from those accounts, not here.",
-    "speech.timedOut": "It kept waiting. Try again or type it.",
+    "speech.timedOut": "The microphone didn't answer. Try again, or tap the text box and dictate with the keyboard's microphone.",
     "speech.noPermission": "You did not give me permission to use the microphone.",
     "speech.heardNothing": "I heard nothing.",
     "speech.noMicrophone": "I could not find the microphone.",
@@ -3939,15 +4220,24 @@ var TEXTS = {
     "navBar.title": "Navigation bar",
     "navBar.solid": "Solid",
     "navBar.translucent": "Translucent",
-    "navBar.glass": "Glass",
+    "navBar.glass": "iPhone glass",
     "navBar.opacity": "Opacity",
     "navBar.fabGlass": "Make the + button transparent too",
     "navBar.fabGlassSub": "If off, the + stays a solid color.",
     "navBar.noteSolid": "Solid: nothing shows through. The most readable.",
     "navBar.noteTranslucent": "Translucent: a hint of what's behind, barely affects reading.",
-    "navBar.noteGlass": "Glass: what's behind shows through, blurred. Icons keep their contrast.",
+    "navBar.noteGlass": "iPhone glass: clear, the color of what's behind shows through. Icons keep their contrast.",
     "navBar.style": "Bar style",
     "navBar.preview": "Bar preview",
+    "glassSheets.title": "Liquid Glass",
+    "glassSheets.on": "Glass menus and sheets",
+    "glassSheets.onSub": "New transaction, filters, confirmations and menus.",
+    "glassSheets.clarity": "Clarity",
+    "glassSheets.clearer": "Clearer",
+    "glassSheets.solider": "More solid",
+    "glassSheets.preview": "Preview of a glass sheet",
+    "glassSheets.previewSheet": "This is how sheets look",
+    "glassSheets.note": `If your phone has "Reduce transparency" on, or can't handle the blur, they stay solid.`,
     // Enlaces de correo
     "auth.confirmLinkExpired": "The confirmation link has expired or was already used. If you already confirmed, sign in with your email and password; if not, create the account again to get a new link.",
     // Presupuestos: Tope y Meta
@@ -3972,6 +4262,25 @@ var TEXTS = {
     "budgets.editAll": "Edit budgets",
     "analytics.goalColumnLabel": "{name}: saved {spent} of a {limit} goal ({pct}%)",
     // Ayúdame a ahorrar
+    // Subscriptions
+    "subs.title": "Subscriptions",
+    "subs.entrySub": "{amount} a month in fixed charges",
+    "subs.perMonth": "A month",
+    "subs.perYear": "A year",
+    "subs.newBadge": "New",
+    "subs.foundOne": "We found 1 charge that repeats",
+    "subs.foundN": "We found {n} charges that repeat",
+    "subs.foundSub": "Same merchant and a similar amount 3 months in a row. Add them as repeating?",
+    "subs.everyMonth": "Every month \xB7 Day {day}",
+    "subs.make": "Make them repeating",
+    "subs.ignore": "Ignore",
+    "subs.yours": "The ones you have",
+    "subs.next": "Next charge {date}",
+    "subs.noNext": "No next charge",
+    "subs.rose": "Went up {amount} in {month}",
+    "subs.empty": "No fixed repeating expenses yet. When you add one, it shows here.",
+    "subs.made": "Done, they are repeating now",
+    "subs.ignored": "Done, we won't show them again",
     "save.title": "Help me save",
     "save.entrySub": "See where you could save without touching fixed costs.",
     "save.entryEstimate": "With your data, about {amount} more a month.",
@@ -4576,7 +4885,19 @@ var TEXTS = {
     "ai.tip.other.3": "Log every expense right away so you see it in time.",
     "ai.ask.other": "How do I cut {name}?",
     "ai.privacyTitle": "Step up AI",
-    "ai.privacyNote": "Step up AI answers with rules over your own data, right here on your device. It uses no external model and nothing is sent to third parties. The conversation is stored only on this device.",
+    "ai.privacyNote": 'Without "AI answers", Step up AI answers with rules over your data, right here on your device, and nothing leaves it. With them (you need an account), it sends a summary of your finances to Cloudflare Workers AI to answer: totals, categories, concepts, budgets and goals, never your name, email or accounts. Up to 10 AI answers a day. The conversation is stored only on this device.',
+    "ai.cloudSwitch": "AI answers",
+    "ai.cloudTitle": "A smarter Step up AI",
+    "ai.cloudBody": "To answer like an expert, I can send a summary of your finances to an AI model (Cloudflare Workers AI). You decide.",
+    "ai.cloudPoint1": "Only a summary: totals, categories, concepts, budgets and goals. Never your name, email or accounts.",
+    "ai.cloudPoint2": "Cloudflare does not train models on your data.",
+    "ai.cloudPoint3": "Up to 10 AI answers a day. Turn it off any time in Settings \u203A Your data; without AI I answer the basics right on your phone.",
+    "ai.cloudPoint4": "I guide you, I don't replace an advisor. On investments I give general information.",
+    "ai.cloudYes": "I agree, turn it on",
+    "ai.cloudNo": "Not now",
+    "ai.llmFooter": "With AI \xB7 With your data for this month",
+    "ai.limitUser": "You've used your 10 AI answers for today. Tomorrow I'll think it through again; meanwhile I'll answer the basics.",
+    "ai.limitGlobal": "Today's AI quota is used up. Tomorrow I'll think it through again; meanwhile I'll answer the basics.",
     "ai.enabled": "Use Step up AI",
     "action.seeMore": "See more",
     "categories.fixed": "Fixed",
@@ -4779,6 +5100,46 @@ var TEXTS = {
     "pay.never": "Don\u2019t split this pay",
     "pay.concept": "Pay split",
     "pay.toast": "You saved {amount} of your pay",
+    "closing.strip": "{name} ends today: see how it went",
+    "closing.stripClosed": "{name} closed: see how it went",
+    "closing.see": "See",
+    "closing.dialog": "Period close",
+    "closing.stepSummary": "Summary",
+    "closing.stepWhere": "Where it went",
+    "closing.stepDecide": "What to do",
+    "closing.endsToday": "{name} \xB7 Ends today",
+    "closing.closed": "{name} \xB7 Closed",
+    "closing.closedMonth": "{name} \xB7 Closed",
+    "closing.left": "You had left",
+    "closing.short": "You were short",
+    "closing.less": "{pct} % less spending than {prev}",
+    "closing.more": "{pct} % more spending than {prev}",
+    "closing.same": "You spent the same as {prev}",
+    "closing.prevFortnight": "last pay period",
+    "closing.prevMonth": "last month",
+    "closing.spent": "You spent",
+    "closing.good": "Nice close. Next you decide what to do with what was left.",
+    "closing.tightFortnight": "This pay period was tight. The next one starts fresh: what was missing doesn\u2019t carry as debt.",
+    "closing.tightMonth": "This month was tight. The next one starts fresh: what was missing doesn\u2019t carry as debt.",
+    "closing.where": "Where the money went",
+    "closing.whereNone": "No spending in {period}.",
+    "closing.what": "What do we do with the {amount}?",
+    "closing.move": "Move them to {name}",
+    "closing.keep": "Keep them as carried balance",
+    "closing.pocket": "Which pocket",
+    "closing.nothing": "Nothing was left to save. Chin up: every period is a fresh start.",
+    "closing.concept": "Left over at close",
+    "closing.toast": "{amount} moved to {name}",
+    "closing.next": "Next",
+    "closing.done": "Done",
+    "closing.notifyFortnight": "Your pay period ends today",
+    "closing.notifyMonth": "Your month ends today",
+    "closing.notifyClosedFortnight": "Your pay period closed",
+    "closing.notifyClosedMonth": "Your month closed",
+    "closing.notifyBody": "See how much was left and decide what to do with it.",
+    "closing.setTitle": "Period close",
+    "closing.setLabel": "Notify me at close",
+    "closing.setNote": "One notice on the last day of each pay period (or each month, if you\u2019re paid once) to see how it went and decide what to do with what was left. Home shows it too, even with the notice off.",
     "budgetAlert.title": "Budget alerts",
     "budgetAlert.note": "We let you know when a limit gets there, once per category each month. It rings when the expense reaches the app (when you add it or confirm it in the inbox), if notifications are on.",
     "budgetAlert.optAll": "At 80% and 100%",
@@ -4910,6 +5271,7 @@ var TEXTS = {
     "move.stopDictating": "Stop listening",
     "move.listening": "Listening\u2026 say something like \u201C20 thousand for lunch\u201D.",
     "move.noDictation": "This browser can't dictate. Type it in the fields.",
+    "move.typeIt": "Type or dictate with the keyboard: spent 20k on lunch",
     "move.reminderOnToast": "You'll be reminded as set in Settings > Reminders.",
     "move.reminderOffToast": "No reminder for this transaction.",
     "transactions.nothingPendingTitle": "Nothing pending",
