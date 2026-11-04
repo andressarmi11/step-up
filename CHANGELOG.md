@@ -6,6 +6,13 @@ for fixes only. `package.json` holds the version; the app shows it in
 Ajustes and the legal pages. Each change goes under `[Unreleased]` and,
 when released, moves to its version with the date.
 
+## [1.4.0] — 2026-11-04
+
+- Step up AI ya no usa Claude: solo reglas en el teléfono y Workers AI gratis. Ninguna pregunta puede generar un cobro de IA.
+- Cupos de IA dentro de las 10.000 neuronas gratis del día: 8 respuestas con IA por persona (30 en total) y 20 dictados por persona (100 en total). El dictado acepta audios de hasta unos 37 s. Las tablas de cupo ya no tienen privilegios para la app (migración 0051).
+- Política de privacidad al día: Workers AI para "Respuestas con IA", Whisper en Cloudflare para el dictado, Avisos del banco de Android, conteo diario de cupos y estadísticas agregadas anónimas. Todos vuelven a aceptar los textos.
+- La copia JSON exporta también las cuentas compartidas, el buzón, el chat de Step up AI y tus aceptaciones.
+
 <<<<<<< HEAD
 ## [1.3.0] — 2026-11-04
 
