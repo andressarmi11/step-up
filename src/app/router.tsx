@@ -76,7 +76,7 @@ export const router = createBrowserRouter(
           // "Ayúdame a ahorrar": AnalyticsScreen draws it (useMatch), over itself
           // on the phone and in its place on desktop; a child route keeps the
           // screen mounted, so the period chosen survives opening the plan.
-          children: [{ path: 'ahorrar', element: null }],
+          children: [{ path: 'ahorrar', element: null }, { path: 'suscripciones', element: null }],
         },
         {
           // Settings sub-screens (redesign §7): each a thin wrapper around the

@@ -17,6 +17,7 @@ import { useBreakpoint } from '@/app/useBreakpoint';
 import { isSavingsRow } from '@/domain/savings/total';
 import { HelpMeSaveScreen } from '@/features/savings/HelpMeSaveScreen';
 import { PlanCard } from '@/features/savings/PlanCard';
+import { SubscriptionsEntry, SubscriptionsScreen } from './SubscriptionsScreen';
 import { AssistantBubble } from '@/features/savings/assistant/AssistantBubble';
 import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -62,6 +63,7 @@ export function AnalyticsScreen() {
   // "Ayúdame a ahorrar" lives under Análisis: over it on the phone, in its
   // place on desktop (prototype 3a).
   const planRoute = useMatch('/analisis/ahorrar') !== null;
+  const subsRoute = useMatch('/analisis/suscripciones') !== null;
   const [chosenRange, setRange] = useState<Range>('mes');
   const [detailCategoryId, setDetailCategoryId] = useState<string | null | undefined>(undefined);
   // A budget column tapped: the same sheet, with the movements the column adds up.
@@ -240,6 +242,7 @@ export function AnalyticsScreen() {
         <EmptyState title={t('analytics.noDataTitle')} body={t('analytics.noDataBody')} />
         {/* Same key in both branches: the plan (and the chat's draft) survive the data loading in. */}
         {planRoute && <HelpMeSaveScreen key="help-me-save" />}
+        {subsRoute && <SubscriptionsScreen />}
       </Screen>
     );
   }
@@ -593,6 +596,7 @@ export function AnalyticsScreen() {
         />
 
         <PlanCard range={range} from={rangeFrom} to={rangeTo} />
+        <SubscriptionsEntry />
 
         <div className="analytics-grid">
         {layout.order
@@ -613,13 +617,14 @@ export function AnalyticsScreen() {
       </div>
 
       {planRoute && <HelpMeSaveScreen key="help-me-save" />}
+      {subsRoute && <SubscriptionsScreen />}
 
       {detailSheet}
       {budgetSheet}
       {listSheet}
       {chartSheets}
       {/* Step up AI floats over Análisis only, and hides under any sheet or screen. */}
-      <AssistantBubble hidden={planRoute || editing !== null || creating || detailCategoryId !== undefined || budgetDetailId !== null || listDetail !== null} />
+      <AssistantBubble hidden={planRoute || subsRoute || editing !== null || creating || detailCategoryId !== undefined || budgetDetailId !== null || listDetail !== null} />
     </Screen>
   );
 }
