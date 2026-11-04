@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-11-04
+
+### Added
+- Dictado en inglés: el parser entiende verbos, fechas, números en palabras, "million", dólares, métodos y categorías en inglés.
+- La voz escucha en el idioma de la app (antes seguía la moneda).
+- Si el micrófono no responde, Nuevo movimiento ofrece un cuadro para dictar con el micrófono del teclado.
+
+### Fixed
+- iPhone: el dictado se rendía ("Se quedó esperando") antes de que el micrófono abriera; ahora la espera cuenta desde que abre.
+
 ## [1.0.2] — 2026-11-04
 
 ### Added

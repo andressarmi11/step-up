@@ -32,6 +32,7 @@ async function conDictadoFalso(page: Page) {
       onresult: ((e: { resultIndex: number; results: Res[] & { length: number } }) => void) | null = null;
       onerror: ((e: { error: string }) => void) | null = null;
       onend: (() => void) | null = null;
+      onaudiostart: (() => void) | null = null;
       corriendo = false;
 
       start() {
@@ -44,6 +45,10 @@ async function conDictadoFalso(page: Page) {
         this.corriendo = true;
         (window as unknown as { __vozActiva: FakeRecognition | null }).__vozActiva = this;
         (window as unknown as { __vozArranques: number }).__vozArranques += 1;
+        (window as unknown as { __vozLang: string }).__vozLang = this.lang;
+        // The mic opens a moment later, the way a real one does; the iPhone
+        // case is a mic that never opens at all.
+        if (!(window as unknown as { __vozSinMicro: boolean }).__vozSinMicro) setTimeout(() => this.onaudiostart?.(), 0);
       }
 
       stop() {
@@ -71,6 +76,7 @@ async function conDictadoFalso(page: Page) {
     (window as unknown as { __vozActiva: unknown }).__vozActiva = null;
     (window as unknown as { __vozArranques: number }).__vozArranques = 0;
     (window as unknown as { __vozMuda: boolean }).__vozMuda = false;
+    (window as unknown as { __vozSinMicro: boolean }).__vozSinMicro = false;
 
     (window as unknown as { __voz: unknown }).__voz = {
       /** Delivers text the way the real recognizer would. */
@@ -295,13 +301,46 @@ test('if nobody answers, dictation gives up and says so', async ({ page }) => {
   // unnoticed.
   await page.clock.fastForward(3_000);
   await expect(sheet.getByRole('button', { name: 'Dejar de escuchar' })).toBeVisible();
-  await expect(sheet.getByText(/Se quedó esperando/)).toBeHidden();
+  await expect(sheet.getByText(/micrófono no respondió/)).toBeHidden();
 
   // Past the limit, with no text, no error and no end arriving, it gives up.
   await page.clock.fastForward(2_000);
 
-  await expect(sheet.getByText(/Se quedó esperando/)).toBeVisible();
+  await expect(sheet.getByText(/micrófono no respondió/)).toBeVisible();
   await expect(sheet.getByRole('button', { name: 'Dictar' })).toBeVisible();
   // And it releases the microphone, so the next attempt can start.
   expect(await page.evaluate(() => (window as never as { __voz: Voz }).__voz.sigueCorriendo())).toBe(false);
+});
+
+/**
+ * The iPhone home-screen app: the microphone never opens and nothing comes
+ * back. The four seconds used to start at the tap, so it gave up while the
+ * permission prompt or the mic was still warming up (Root, 2026-11-04).
+ */
+test('the wait counts from when the microphone opens, not from the tap', async ({ page }) => {
+  await conDictadoFalso(page);
+  await page.clock.install();
+  const sheet = await abrirHoja(page);
+  await page.evaluate(() => { (window as never as { __vozSinMicro: boolean }).__vozSinMicro = true; });
+
+  await sheet.getByRole('button', { name: 'Dictar' }).click();
+  await page.clock.fastForward(8_000);
+  await expect(sheet.getByRole('button', { name: 'Dejar de escuchar' })).toBeVisible();
+
+  await page.clock.fastForward(3_000);
+  await expect(sheet.getByText(/micrófono del teclado/)).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Dictar' })).toBeVisible();
+});
+
+test('it listens in the app language and understands English', async ({ page }) => {
+  await conDictadoFalso(page);
+  const sheet = await abrirHoja(page);
+
+  await sheet.getByRole('button', { name: 'Dictar' }).click();
+  expect(await page.evaluate(() => (window as never as { __vozLang: string }).__vozLang)).toBe('es-CO');
+  await page.evaluate(() => (window as never as { __voz: Voz }).__voz.hablar('I spent forty thousand on lunch', true));
+  await expect(sheet.getByLabel('Qué pasó')).toHaveValue('I spent forty thousand on lunch');
+  await expect(sheet.getByText(/40\.000/).first()).toBeVisible();
+  await sheet.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect(sheet.getByText(/Anotado/)).toBeVisible();
 });
