@@ -8,6 +8,24 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-11-04
+
+### Added
+- Dictado en inglés: el parser entiende verbos, fechas, números en palabras, "million", dólares, métodos y categorías en inglés.
+- La voz escucha en el idioma de la app (antes seguía la moneda).
+- Si el micrófono no responde, Nuevo movimiento ofrece un cuadro para dictar con el micrófono del teclado.
+
+### Fixed
+- iPhone: el dictado se rendía ("Se quedó esperando") antes de que el micrófono abriera; ahora la espera cuenta desde que abre.
+
+## [1.0.2] — 2026-11-04
+
+### Added
+
+- Suscripciones, desde Análisis: junta los repetidos de gasto fijo con lo que cuestan al mes y al año, el próximo cobro de cada uno y un aviso si uno subió de precio en los últimos 3 meses. También detecta en el teléfono, sin IA, cobros del mismo comercio una vez al mes, 3 meses seguidos y con un monto parecido (±10 %) que aún no son repetidos, y ofrece "Hacerlos repetidos" o "Ignorar" (se recuerda). Ambos con Deshacer.
+- Cierre de quincena: el último día de cada quincena (o mes) Inicio muestra un resumen en 3 pasos (cuánto sobró contra la anterior, en qué se fue la plata, qué hacer con lo que sobró: pasarlo a un bolsillo o dejarlo como saldo a favor), con un aviso por periodo y su interruptor en Ajustes > Notificaciones (#169).
+- Ver todos los movimientos desde Presupuestos y Análisis (categorías, comercios de Dónde más gastas, métodos de pago, fijos/variables) y en Llegó tu pago (#168).
+
 ## [1.4.1] — 2026-11-03
 
 Arreglos de la auditoría 1.4.0 (`/mnt/project-files/auditoria-1.4.0/informe.md`).
