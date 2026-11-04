@@ -96,12 +96,12 @@ export function SettingsRow({ icon, tint = 'var(--text-muted)', label, value, to
           {icon}
         </span>
       )}
-      <span style={{ flex: 1, minWidth: 0, padding: sub ? '8px 0' : 0 }}>
-        <span style={{ display: 'block', fontSize: 16, color: danger ? 'var(--danger-text)' : 'var(--text)' }}>{label}</span>
+      <span style={{ flex: '1 0 auto', maxWidth: '100%', minWidth: 0, padding: sub ? '8px 0' : 0 }}>
+        <span style={{ display: 'block', fontSize: 16, color: danger ? 'var(--danger-text)' : 'var(--text)', whiteSpace: value ? 'nowrap' : undefined }}>{label}</span>
         {sub && <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{sub}</span>}
       </span>
       {value && (
-        <span style={{ fontSize: 14, color: 'var(--text-faint)', whiteSpace: 'nowrap' }}>{value}</span>
+        <span style={{ flex: '0 1 auto', minWidth: 0, fontSize: 15, color: 'var(--text-faint)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'right' }}>{value}</span>
       )}
       {chevron && <RowChevron />}
     </>

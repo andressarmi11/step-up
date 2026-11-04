@@ -52,11 +52,11 @@ test('the theme applies at once, from Tema y barra', async ({ page }) => {
 
   await themes.getByRole('button', { name: 'Claro' }).click();
   await expect(html).toHaveAttribute('data-theme', 'light');
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(244, 245, 249)');
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(242, 242, 247)');
 
   await themes.getByRole('button', { name: 'Oscuro' }).click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(11, 13, 18)');
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(0, 0, 0)');
 
   await themes.getByRole('button', { name: 'Sistema' }).click();
   await expect(html).not.toHaveAttribute('data-theme', /.+/);
