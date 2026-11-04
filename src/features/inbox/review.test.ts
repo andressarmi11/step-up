@@ -149,6 +149,7 @@ describe('InboxSheet', () => {
     const items = [current, ...[LUNCH, INCOME, FUTURE].slice(0, total - 1).map((x) => draft(x))];
     return renderToStaticMarkup(createElement(LanguageProvider, null, createElement(InboxSheet, {
       review: fakeReview(current, items, bulkCount),
+      initialView: 'detail',
     })));
   }
   const acceptButton = (html: string) => html.match(/<button[^>]*>Anotar<\/button>/)?.[0] ?? '';
@@ -175,6 +176,18 @@ describe('InboxSheet', () => {
     const html = render({}, LUNCH);
     expect(html).toContain('1 de 4');
     expect(html).toMatch(/SMS · Bancolombia · /);
+  });
+
+  it('Buzón (Esencial A) opens on the list: one row each, and "Anotar los N" with two or more complete', () => {
+    const current = draft(LUNCH);
+    const items = [current, draft(INCOME), draft(NO_AMOUNT)];
+    const html = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(InboxSheet, {
+      review: fakeReview(current, items, 2),
+    })));
+    expect(html.match(/data-testid="inbox-row"/g)).toHaveLength(3);
+    expect(html).toContain('Anotar los 2 que están completos');
+    expect(html).toContain('Completar');
+    expect(html).not.toContain('No pude leer el monto');
   });
 });
 

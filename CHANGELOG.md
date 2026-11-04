@@ -8,6 +8,18 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.2.1] — 2026-11-04
+
+La numeración vuelve a 1.2.1 por decisión de Root; las versiones siguientes
+suben desde aquí. Viene después de 1.7.2.
+
+### Changed
+- Buzón › Por revisar es una lista (Esencial, opción A): cada fila dice el
+  comercio con su ícono, de dónde llegó y el monto, sin el mensaje cortado.
+  Desliza a la derecha para anotar solo esa (con Deshacer), a la izquierda
+  para Editar o Descartar; al tocarla se abre para corregirla. "Anotar los N
+  que están completos" anota todos de una vez.
+
 ## [1.7.2] — 2026-11-04
 
 ### Fixed
