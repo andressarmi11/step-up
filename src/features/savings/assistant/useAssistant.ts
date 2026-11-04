@@ -24,7 +24,7 @@ import { plainMath } from '@/domain/savings/chat/llm';
 export const AI_CONSENT = 'ai.1';
 
 /**
- * Step 1 of the three (rules → free model → Claude): everything the rules
+ * Step 1 of the two (rules → free Workers AI model): everything the rules
  * already answer from the user's own numbers stays on the phone and spends
  * no quota, and so does anything that isn't about money (offTopic). Only
  * open questions (summary, the catch-all), where to save, and investments
