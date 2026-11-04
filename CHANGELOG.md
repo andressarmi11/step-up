@@ -14,10 +14,6 @@ when released, moves to its version with the date.
 - **Step up AI con modelo de IA, gratis** (Cloudflare Workers AI, plan Free): con "Acepto" y cuenta, responde como experto en finanzas personales, natural y cercano, con un resumen de tus finanzas (nunca nombre, correo ni cuentas). Las cifras siguen saliendo de la app; en inversiones da orientación general con aviso. El Worker `step-up` sirve `POST /api/assistant` (gpt-oss-120b, respaldo Llama 3.3 70B). Tres niveles para no gastar de más: todo lo que las reglas ya responden con tus datos (cuánto queda, pendientes, presupuestos, en qué gastas más, suscripciones, domicilios, plan) y lo que no es de finanzas se queda en el teléfono, sin IA; solo las preguntas abiertas, dónde ahorrar e inversiones van a Workers AI gratis; y solo las muy complejas (inversión, deudas, pensión, impuestos o largo plazo, preguntadas a fondo: largas o con varias preguntas) van a Claude Haiku 5.5, si el Worker tiene el secreto `ANTHROPIC_API_KEY`, con Workers AI de respaldo.
 - Cupos: 10 respuestas con IA por persona al día y 60 en total (`ai_take_quota`, migración 0049), bajo las 10.000 neurons gratis. Sin cupo, sin red o sin cuenta, responden las reglas de siempre.
 - Hoja de consentimiento en el chat (registro `ai.1` en consents), interruptor "Respuestas con IA" en Ajustes › Tus datos y Política de privacidad con Workers AI.
-
-## [1.2.0] — 2026-11-04
-
-### Added
 - **Liquid Glass para menús y hojas** (Ajustes › Tema y barra): las hojas que surgen (Nuevo movimiento, filtros, "¿Seguro?", menús) pueden verse en cristal, con un control de Claridad (nunca baja de 55 % de superficie, para mantener 4,5:1). Apagado por defecto.
 
 ### Changed
@@ -26,6 +22,16 @@ when released, moves to its version with the date.
 
 ### Fixed
 - Un texto en inglés de Cierre de quincena decía "Inicio".
+
+## [1.2.0] — 2026-11-04
+
+### Changed
+- Logo nuevo, "Guiño que sube": una carita que guiña con una sonrisa que sube hasta el punto ámbar. Está en toda la app (cabecera, menú, inicio de sesión, Ajustes, tarjetas de Métodos de pago y el billete de Efectivo), la landing, el favicon y los íconos de inicio.
+- Sigue el tema: tile blanco en claro y casi negro en oscuro. El favicon cambia solo con el tema del sistema (Chrome, Edge, Firefox).
+- Ícono de inicio índigo para la app web (iPhone y Android), que se ve bien en fondos claros y oscuros.
+- App nativa: iOS trae ícono claro, oscuro y tintado; Android trae ícono adaptativo con monocromo (íconos temáticos de Android 13+), splash claro y oscuro e ícono de notificación con la carita.
+- "Step up™" junto al logo en la cabecera, el menú lateral y el panel de inicio de sesión; el logo también al final de Ajustes.
+
 ## [1.1.1] — 2026-11-04
 
 ### Changed

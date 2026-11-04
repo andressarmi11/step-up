@@ -2,7 +2,7 @@ import { payDaysOf } from '@/domain/period/period';
 import { useMemo } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Logo } from '@/components/ui/Logo';
+import { Logo, TradeMark } from '@/components/ui/Logo';
 import { TABS } from '@/components/ui/TabBar';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { isSupabaseConfigured } from '@/data/supabase/client';
@@ -85,7 +85,7 @@ export function Sidebar({ status }: { status: SyncStatus }) {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 10px 22px' }}>
         <Logo size={26} />
-        <span className="figures" style={{ fontWeight: 700, fontSize: 19, letterSpacing: '-0.02em' }}>Step up</span>
+        <span className="figures" style={{ fontWeight: 700, fontSize: 19, letterSpacing: '-0.02em' }}>Step up<TradeMark /></span>
       </div>
 
       <nav aria-label={t('nav.mainNavigation')} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

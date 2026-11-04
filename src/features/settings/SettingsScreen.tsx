@@ -10,6 +10,7 @@ import {
   IconDatabase, IconFileText, IconLogout, IconMoon, IconRepeat, IconRoute, IconTag, IconWorld,
 } from '@tabler/icons-react';
 import { Screen } from '@/components/ui/Screen';
+import { Logo } from '@/components/ui/Logo';
 import { localRepository } from '@/data/local/localRepository';
 import { db } from '@/data/db';
 import { isSupabaseConfigured } from '@/data/supabase/client';
@@ -166,7 +167,8 @@ export function SettingsScreen({ asNav = false }: {
         </SettingsGroup>
       )}
 
-      <p className="figures" style={{ textAlign: 'center', fontSize: 'var(--text-xs)', color: 'var(--text-faint)', margin: '22px 0 0' }}>
+      <div style={{ display: 'flex', justifyContent: 'center', margin: '22px 0 0' }}><Logo size={28} /></div>
+      <p className="figures" style={{ textAlign: 'center', fontSize: 'var(--text-xs)', color: 'var(--text-faint)', margin: '8px 0 0' }}>
         Step up™ v{import.meta.env.VITE_APP_VERSION as string} · © 2026
       </p>
 

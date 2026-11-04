@@ -235,7 +235,7 @@
   /* Tile del logo 1c: indigo solido en claro, casi negro en oscuro. */
   --brand-tile: #2F4FE0;
   --on-brand-tile: #FFFFFF;
-  /* Logo 10d (src/components/ui/Logo.tsx) cuando sigue el tema: en claro,
+  /* Logo D1 (src/components/ui/Logo.tsx) cuando sigue el tema: en claro,
      tile blanco con borde fino, area indigo y linea ambar terroso. */
   --logo-bg: #FFFFFF;
   --logo-area: #2F4FE0;
@@ -344,7 +344,7 @@
 
     --on-accent: var(--paper);
     --brand-tile: #2F4FE0;
-    /* Logo 10d en oscuro: tile casi negro, area azul y linea ambar. */
+    /* Logo D1 en oscuro: tile casi negro, cara azul y punto ambar. */
     --logo-bg: #151922;
     --logo-area: #6B8AFF;
     --logo-line: #FFB340;

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { IconCheck } from '@tabler/icons-react';
-import { Logo } from '@/components/ui/Logo';
+import { Logo, TradeMark } from '@/components/ui/Logo';
 import { AnimatedNumber } from '@/features/dashboard/AnimatedNumber';
 import { useLanguage } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
@@ -33,7 +33,7 @@ export function BrandPanel() {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <Logo size={44} />
-        <span style={{ fontWeight: 700, fontSize: 22, letterSpacing: '-0.02em' }}>Step up</span>
+        <span style={{ fontWeight: 700, fontSize: 22, letterSpacing: '-0.02em' }}>Step up<TradeMark /></span>
       </div>
       <div style={{ flex: 1, minHeight: 32 }} />
 

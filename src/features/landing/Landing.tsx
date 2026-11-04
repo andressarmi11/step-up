@@ -3,7 +3,7 @@ import { useLanguage } from '@/i18n/language';
 import { useLandingT, type AnyKey } from './landingTexts';
 import { UPDATED, documentsFor, SLUGS, type LegalSlug } from '@/features/legal/documents';
 import { Phone } from './PhoneScreens';
-import logoUrl from './assets/logo-stepup-10d.svg';
+import logoUrl from './assets/logo-stepup.svg';
 import appleUrl from './assets/icono-apple.svg';
 import playUrl from './assets/icono-google-play.svg';
 import './landing.css';

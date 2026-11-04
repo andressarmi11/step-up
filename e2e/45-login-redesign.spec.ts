@@ -192,7 +192,7 @@ test.describe('desktop', () => {
     await page.goto('');
 
     const panel = page.getByRole('complementary');
-    await expect(panel.getByText('Step up', { exact: true })).toBeVisible();
+    await expect(panel.getByText('Step up™', { exact: true })).toBeVisible();
     await expect(panel.getByRole('heading', { level: 2 })).toContainText('Tu plata,');
     await expect(panel.getByText('Datos de ejemplo')).toBeVisible();
     await expect(panel.getByText('Funciona sin conexión')).toBeVisible();

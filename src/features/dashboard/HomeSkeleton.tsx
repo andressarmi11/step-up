@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Logo } from '@/components/ui/Logo';
+import { Logo, TradeMark } from '@/components/ui/Logo';
 import { useT } from '@/i18n/language';
 import { Block, SkeletonArea } from '@/components/ui/Skeleton';
 
@@ -18,7 +18,7 @@ export function HomeSkeleton() {
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, height: 44 }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Logo size={22} />
-            <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.015em', whiteSpace: 'nowrap' }}>Step up</span>
+            <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.015em', whiteSpace: 'nowrap' }}>Step up<TradeMark /></span>
           </span>
           <span style={{ display: 'flex', gap: 8 }}>
             <span style={{ ...pill, width: 40 }} />
