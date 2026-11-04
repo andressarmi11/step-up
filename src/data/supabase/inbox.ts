@@ -37,6 +37,28 @@ export async function listPending(): Promise<InboxEntry[]> {
   }));
 }
 
+export interface ReviewedEntry extends InboxEntry {
+  status: 'done' | 'discarded';
+}
+
+/**
+ * Buzón › Revisados (Esencial): what was recorded or discarded lately. The
+ * cleanup cron deletes every entry after 15 days, so that's the window.
+ */
+export async function listReviewed(): Promise<ReviewedEntry[]> {
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
+    .from('inbox')
+    .select('id, texto, origen, status, created_at')
+    .in('status', ['done', 'discarded'])
+    .order('created_at', { ascending: false })
+    .limit(50);
+  if (error) throw error;
+  return (data as Array<{ id: string; texto: string; origen: string; status: 'done' | 'discarded'; created_at: string }>).map((r) => ({
+    id: r.id, text: r.texto, origen: r.origen, status: r.status, createdAt: r.created_at,
+  }));
+}
+
 /** Deshacer: the entry goes back to the inbox, as if nobody had touched it. */
 export async function reopenEntry(id: string): Promise<void> {
   const supabase = await getSupabase();

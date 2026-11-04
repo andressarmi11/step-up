@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { useDialogo } from '@/components/ui/useDialogo';
+import { InboxReviewed, InboxTabs } from './InboxReviewed';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { AllDone, InboxFields, NavPill, Segments, useSwipe } from './InboxFields';
@@ -16,6 +18,8 @@ export function InboxSheet({ review }: { review: InboxReview }) {
   const dialogRef = useDialogo(review.close);
   const swipe = useSwipe((dir) => review.move(dir));
   const d = review.current;
+  const [tab, setTab] = useState<0 | 1>(0);
+  const tabs = <InboxTabs tab={tab} pending={review.items.length} onTab={setTab} />;
 
   return (
     <div
@@ -42,7 +46,12 @@ export function InboxSheet({ review }: { review: InboxReview }) {
         }}
       >
         <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 12px' }} />
-        {!d ? <AllDone review={review} /> : (
+        {tab === 1 ? (
+          <>
+            {tabs}
+            <InboxReviewed onRestored={() => void review.reload()} />
+          </>
+        ) : !d ? <>{tabs}<AllDone review={review} /></> : (
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <h2 style={{ flex: 1, margin: 0, fontWeight: 700, fontSize: 18 }}>{t('inbox.navTitle')}</h2>
@@ -59,6 +68,7 @@ export function InboxSheet({ review }: { review: InboxReview }) {
                 ✕
               </button>
             </div>
+            {tabs}
             <Segments review={review} />
 
             <InboxFields review={review} d={d} swipe={swipe} />

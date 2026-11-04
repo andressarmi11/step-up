@@ -24,7 +24,7 @@ export function SharedHeaderButton() {
       className="row-hover"
       style={{
         position: 'relative', flex: 'none', width: 34, height: 34, borderRadius: 17, padding: 0,
-        border: '1px solid var(--line)', background: 'var(--surface)', color: 'var(--text-muted)',
+        border: 'none', background: 'var(--surface)', color: 'var(--text-muted)',
         display: 'grid', placeItems: 'center', cursor: 'pointer',
       }}
     >
