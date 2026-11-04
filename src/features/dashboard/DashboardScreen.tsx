@@ -306,7 +306,7 @@ export function DashboardScreen() {
       onPrev={() => setCursor((c) => shiftMonth(c.y, c.m, -1))}
       onNext={() => setCursor((c) => shiftMonth(c.y, c.m, 1))}
       onToday={isCurrentMonth ? undefined : () => setCursor({ y: todayYear, m: todayMonth })}
-      beforePill={desktop ? undefined : <SharedHeaderButton />}
+      beforePill={desktop ? undefined : <><InboxButton /><SharedHeaderButton /></>}
     />
   );
 
@@ -321,7 +321,7 @@ export function DashboardScreen() {
           Step up<TradeMark />
         </span>
       </span>
-      {transactions.length > 0 ? nav : <SharedHeaderButton />}
+      {transactions.length > 0 ? nav : <span style={{ display: 'flex', gap: 8 }}><InboxButton /><SharedHeaderButton /></span>}
     </header>
   );
 
@@ -405,7 +405,7 @@ export function DashboardScreen() {
   );
 
   const periodLine = linePeriod && (
-    <p style={{ margin: desktop ? '12px 0 0' : '14px 0 0', display: 'flex', alignItems: 'center', justifyContent: desktop ? 'flex-start' : 'center', gap: 7, fontSize: 14 }}>
+    <p style={{ margin: desktop ? '12px 0 0' : '14px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 7, fontSize: 14 }}>
       <span aria-hidden style={{ width: 7, height: 7, borderRadius: 4, background: `var(${lineColorVar})` }} />
       <span style={{ color: `var(${lineColorVar})`, fontWeight: 600 }}>
         {periodLabel(schedule, linePeriodIdx, month)}
@@ -418,7 +418,7 @@ export function DashboardScreen() {
   const periodDays = lineRange && (
     <p
       data-testid="period-days"
-      style={{ margin: '4px 0 0', textAlign: desktop ? 'left' : 'center', fontSize: 12, color: 'var(--text-faint)' }}
+      style={{ margin: '4px 0 0', textAlign: 'left', fontSize: 12, color: 'var(--text-faint)' }}
     >
       {activePeriodIdx >= 0 && <b style={{ fontWeight: 600, color: 'var(--text-muted)' }}>{t('period.now')}: </b>}
       {shortRange(lineRange.start, lineRange.end)}
@@ -447,20 +447,21 @@ export function DashboardScreen() {
   const flowGrid = (
     <div
       style={{
-        display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1,
+        display: 'grid', gridTemplateColumns: desktop ? '1fr 1fr' : '1fr', gap: desktop ? 1 : 0,
         borderRadius: desktop ? 16 : 'var(--radius-card)', overflow: 'hidden',
-        background: 'var(--line)', border: desktop ? 'none' : '1px solid var(--line)',
+        background: desktop ? 'var(--line)' : 'var(--surface)', border: 'none',
         marginTop: desktop ? 20 : 0,
       }}
     >
-      <FlowCell label={t('home.alreadyReceived')} value={flow.received} tone="positive" inset={desktop} />
-      <FlowCell label={t('home.leftToReceive')} value={flow.toReceive} tone="positive" inset={desktop} />
-      <FlowCell label={t('home.alreadyPaid')} value={flow.paid} tone="plain" inset={desktop} />
+      <FlowCell label={t('home.alreadyReceived')} value={flow.received} tone="positive" inset={desktop} row={!desktop} />
+      <FlowCell label={t('home.leftToReceive')} value={flow.toReceive} tone="positive" inset={desktop} row={!desktop} />
+      <FlowCell label={t('home.alreadyPaid')} value={flow.paid} tone="plain" inset={desktop} row={!desktop} />
       <FlowCell
         label={t('home.leftToPay')}
         value={flow.toPay}
         tone="danger"
         inset={desktop}
+        row={!desktop}
         onClick={toPay.count > 0 ? () => setPorPagarOpen(true) : undefined}
       />
     </div>
@@ -472,7 +473,7 @@ export function DashboardScreen() {
       {t('home.nothingPending')} — {monthName(shownMonth)}.
     </p>
   ) : (
-    <div style={desktop ? {} : { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-card)', overflow: 'hidden' }}>
+    <div style={desktop ? {} : { background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden' }}>
       {upcoming.map((tx, idx) => {
         const cat = tx.categoryId ? categoryById.get(tx.categoryId) : undefined;
         const isIncome = tx.type === 'income';
@@ -483,7 +484,7 @@ export function DashboardScreen() {
             key={tx.id}
             style={{
               display: 'flex', alignItems: 'center', gap: 12, padding: desktop ? '10px 0' : '12px 14px',
-              borderBottom: idx < upcoming.length - 1 ? '1px solid var(--line)' : 'none',
+              borderBottom: idx < upcoming.length - 1 ? (desktop ? '1px solid var(--line)' : '0.5px solid var(--line)') : 'none',
             }}
           >
             <button
@@ -695,14 +696,14 @@ export function DashboardScreen() {
 
       {/* Hero: how the month ends up if everything goes as planned. No
           coloured card — the one big number is the whole point. */}
-      <section data-tour="saldo" style={{ textAlign: 'center', padding: '34px 0 30px' }}>
+      <section data-tour="saldo" style={{ textAlign: 'left', padding: '22px 4px 24px' }}>
         <h1 style={{ margin: 0, fontSize: 15, fontWeight: 400, color: 'var(--text-muted)' }}>
           {heroLine}
         </h1>
         <div style={{ marginTop: 8 }}>
           <BigAmount
             value={monthBalance.leftover}
-            size={56}
+            size={54}
             color={monthBalance.leftover >= 0 ? 'var(--text)' : 'var(--danger-text)'}
           />
         </div>
@@ -720,56 +721,60 @@ export function DashboardScreen() {
 
       <CurrentTripCard />
 
-      {/* Mis ahorros and Saldo a favor (Índigo §2): always both. */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
+      {/* Mis ahorros and Saldo a favor (Índigo §2): always both, as the
+          first group of an iOS list (Esencial). */}
+      <div style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden', marginBottom: 12 }}>
         <button
           type="button"
           data-testid="home-savings"
           onClick={() => setSavingOpen(true)}
+          className="row-hover"
           style={{
-            textAlign: 'left', cursor: 'pointer', padding: 14, borderRadius: 20, minWidth: 0, color: 'var(--text)',
-            border: '1px solid color-mix(in srgb, var(--q10) 28%, var(--line))',
-            background: 'color-mix(in srgb, var(--q10) 9%, var(--surface))',
+            width: '100%', display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', cursor: 'pointer',
+            padding: '12px 16px', minHeight: 60, border: 'none', background: 'var(--surface)', color: 'var(--text)',
+            boxShadow: 'inset 0 -0.5px 0 var(--line)', font: 'inherit',
           }}
         >
-          <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>
-            <span aria-hidden style={{ color: 'var(--q10-text)', display: 'flex' }}>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={PIGGY_ICON} /></svg>
-            </span>
-            {t('home.mySavings')}
+          <span aria-hidden style={{ width: 30, height: 30, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center', background: 'var(--q10)', color: 'var(--on-accent)' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={PIGGY_ICON} /></svg>
           </span>
-          {noSavingsYet ? (
-            <span style={{ display: 'block', fontSize: 14, fontWeight: 600, marginTop: 8, color: 'var(--text-muted)', lineHeight: 1.35 }}>
-              {t('home.noSavingsYet')}
-            </span>
-          ) : (
-            <>
-              <span className="figures" style={{ display: 'block', fontSize: 22, fontWeight: 700, letterSpacing: '-0.025em', marginTop: 6 }}>
-                {formatMoney(saved)}
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: 16 }}>{t('home.mySavings')}</span>
+            {noSavingsYet ? (
+              <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.35 }}>
+                {t('home.noSavingsYet')}
               </span>
-              <span className="figures" style={{ display: 'block', fontSize: 12, fontWeight: 600, marginTop: 2, color: savedMonth >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
-                {fill(t(savingsAhead ? 'home.savedPlannedMonth' : 'home.savedThisMonth'), { amount: `${savedMonth >= 0 ? '+' : '−'} ${formatMoney(Math.abs(savedMonth))}` })}
-              </span>
-              {/* One colour per pocket (BOLSILLOS.md §2), today's split. */}
-              {pocketEntries.pockets.length > 0 && <span style={{ display: 'block', marginTop: 9 }}><PocketBar entries={pocketEntries.entries} height={5} /></span>}
-            </>
+            ) : (
+              <>
+                <span className="figures" style={{ display: 'block', fontSize: 13, color: savedMonth >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
+                  {fill(t(savingsAhead ? 'home.savedPlannedMonth' : 'home.savedThisMonth'), { amount: `${savedMonth >= 0 ? '+' : '−'} ${formatMoney(Math.abs(savedMonth))}` })}
+                </span>
+                {/* One colour per pocket (BOLSILLOS.md §2), today's split. */}
+                {pocketEntries.pockets.length > 0 && <span style={{ display: 'block', marginTop: 7, maxWidth: 180 }}><PocketBar entries={pocketEntries.entries} height={4} /></span>}
+              </>
+            )}
+          </span>
+          {!noSavingsYet && (
+            <span className="figures" style={{ fontSize: 16, fontWeight: 600, flex: 'none' }}>{formatMoney(saved)}</span>
           )}
+          <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 20, flex: 'none' }}>›</span>
         </button>
         <div
           data-testid="home-carry"
-          style={{
-            padding: 14, borderRadius: 20, minWidth: 0,
-            border: '1px solid color-mix(in srgb, var(--q25) 30%, var(--line))',
-            background: 'color-mix(in srgb, var(--q25) 8%, var(--surface))',
-          }}
+          style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', minHeight: 60 }}
         >
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{t('home.carryConcept')}</div>
-          <div className="figures" style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.025em', marginTop: 6, color: carryAmount > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>
+          <span aria-hidden style={{ width: 30, height: 30, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center', background: 'var(--q25)', color: 'var(--on-accent)', fontSize: 17, fontWeight: 700 }}>
+            +
+          </span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: 16 }}>{t('home.carryConcept')}</span>
+            <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {carryLine}
+            </span>
+          </span>
+          <span className="figures" style={{ fontSize: 16, fontWeight: 600, flex: 'none', color: carryAmount > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>
             {carryAmount > 0 ? '+ ' : ''}{formatMoney(carryAmount)}
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {carryLine}
-          </div>
+          </span>
         </div>
       </div>
 
@@ -841,8 +846,10 @@ function HomeFrame({ children }: { children: React.ReactNode }) {
   return <div style={{ maxWidth: 560, margin: '0 auto', padding: '0 var(--gap-l)' }}>{children}</div>;
 }
 
-function FlowCell({ label, value, tone, onClick, inset = false }: {
+function FlowCell({ label, value, tone, onClick, inset = false, row = false }: {
   label: string; value: number; tone: 'positive' | 'plain' | 'danger'; onClick?: () => void;
+  /** Phone (Esencial): one row of an iOS grouped list, label left and amount right. */
+  row?: boolean;
   /** Desktop (§9g 2a): the cells sit inside the hero card, on --hover. */
   inset?: boolean;
 }) {
@@ -851,7 +858,14 @@ function FlowCell({ label, value, tone, onClick, inset = false }: {
     : tone === 'positive' ? 'var(--positive-text)'
     : tone === 'danger' ? 'var(--danger-text)'
     : 'var(--text)';
-  const body = (
+  const body = row ? (
+    <>
+      <span style={{ flex: 1, fontSize: 16, color: 'var(--text)' }}>{label}</span>
+      <span className="figures" style={{ fontSize: 16, fontWeight: 600, color, letterSpacing: 'normal' }}>
+        {formatMoney(value)}
+      </span>
+    </>
+  ) : (
     <>
       <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{label}</span>
       <span className="figures" style={{ display: 'block', fontSize: inset ? 16 : 17, fontWeight: 700, color, marginTop: inset ? 0 : 2, letterSpacing: 'normal' }}>
@@ -859,19 +873,19 @@ function FlowCell({ label, value, tone, onClick, inset = false }: {
       </span>
     </>
   );
-  const cell: React.CSSProperties = {
-    background: inset ? 'var(--hover)' : 'var(--surface)', padding: inset ? '12px 14px' : '14px 16px', textAlign: 'left',
-  };
+  const cell: React.CSSProperties = row
+    ? { background: 'var(--surface)', padding: '0 16px', minHeight: 48, display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left', boxShadow: 'inset 0 -0.5px 0 var(--line)' }
+    : { background: inset ? 'var(--hover)' : 'var(--surface)', padding: inset ? '12px 14px' : '14px 16px', textAlign: 'left' };
   if (!onClick) return <div style={cell}>{body}</div>;
   return (
     <button
       type="button"
       onClick={onClick}
       className="row-hover"
-      style={{ ...cell, border: 'none', cursor: 'pointer', color: 'inherit', font: 'inherit', display: 'flex', alignItems: 'center', gap: 6 }}
+      style={{ ...cell, width: '100%', border: 'none', cursor: 'pointer', color: 'inherit', font: 'inherit', display: 'flex', alignItems: 'center', gap: row ? 10 : 6 }}
     >
-      <span style={{ flex: 1, minWidth: 0 }}>{body}</span>
-      <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 20, flex: 'none' }}>›</span>
+      {row ? body : <span style={{ flex: 1, minWidth: 0 }}>{body}</span>}
+      <span aria-hidden style={{ color: row ? 'var(--text-dim)' : 'var(--text-faint)', fontSize: 20, flex: 'none' }}>›</span>
     </button>
   );
 }

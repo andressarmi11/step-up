@@ -141,7 +141,7 @@ describe('InboxSheet', () => {
       fx: { status: 'same' }, toast: null, fresh: new Set(), mainCurrency: 'COP', quickCurrencies: undefined,
       payDays: [10, 25], categories: [], methods: [], today: TODAY,
       openAt: noop, close: noop, move: noop, goTo: noop, patch: noop, accept: noop, canAcceptItem: () => false, discard: noop, acceptAll: noop,
-      undo: async () => {},
+      reload: async () => {}, undo: async () => {},
     };
   }
   function render(edits: Edits = {}, e = NO_AMOUNT, bulkCount = 0, total = 4): string {

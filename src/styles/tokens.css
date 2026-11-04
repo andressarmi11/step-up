@@ -1,4 +1,11 @@
 /* ---------------------------------------------------------------
+   Step up — Esencial (1.5.0)
+
+   Fondo y tarjetas del iPhone (grupos de iOS: #F2F2F7 con tarjetas
+   blancas; en oscuro negro puro con #1C1C1E), letra del sistema (SF Pro
+   en iPhone y Mac) y el indigo/ambar de Step up como unicos acentos.
+   Las cifras de contraste de -muted y -faint siguen pasando 4.5:1.
+   -----------------------------------------------------------------
    Step up — sistema visual v3
 
    Que cambio de v2 y por que: v2 usaba los SystemColors LITERALES de
@@ -41,21 +48,21 @@
   --gray-950: #1C1C1E;
 
   /* ────────────── Backgrounds / superficies ────────────── */
-  --paper: #F4F5F9;              /* Índigo (REFACTOR-INDIGO §0) */
+  --paper: #F2F2F7;              /* Índigo (REFACTOR-INDIGO §0) */
   --surface: #FFFFFF;            /* card / row surface */
-  --surface-sunken: #ECEEF4;     /* input / sunken sections */
+  --surface-sunken: #EEEEF0;     /* input / sunken sections */
 
   /* ────────────── Texto ────────────── */
-  --text: #0E1220;
-  --text-2: #232A3D;             /* text2 del Índigo: cuerpo secundario */
-  --text-muted: #5B6478;      /* 7.84:1 sobre blanco */         /* iOS secondaryLabel base */
-  --text-faint: #626A7A;      /* 4.69:1 on surface-sunken, 4.99:1 on paper (audit C-12). El #8E8E93 de iOS daba 3.26:1 */
+  --text: #0B0B0F;
+  --text-2: #1C1C1E;             /* text2 del Índigo: cuerpo secundario */
+  --text-muted: #5E5E63;      /* 7.84:1 sobre blanco */         /* iOS secondaryLabel base */
+  --text-faint: #6C6C70;      /* 4.69:1 on surface-sunken, 4.99:1 on paper (audit C-12). El #8E8E93 de iOS daba 3.26:1 */
 
   /* ────────────── Líneas ────────────── */
-  --line: #E4E7EF;
-  --line-strong: #D8DCE8;
-  --handle: #C6CCD6;       /* the sheets' drag handle (prototype dim2) */
-  --skeleton: #E6E9F0;          /* loading placeholders (HomeSkeleton) */
+  --line: #E5E5EA;
+  --line-strong: #D1D1D6;
+  --handle: #C7C7CC;       /* the sheets' drag handle (prototype dim2) */
+  --skeleton: #E5E5EA;          /* loading placeholders (HomeSkeleton) */
   --skeleton-shine: rgba(255, 255, 255, .75); /* the light that sweeps over them */
   --scrim: rgba(0, 0, 0, .6); /* behind a ConfirmSheet (DIALOGOS.md §1), both themes */
   /* WhatsApp brand button (Compartidas invite): same in both themes. */
@@ -85,7 +92,7 @@
   --fab-border: transparent;
   --fab-shadow: 0 10px 30px color-mix(in srgb, var(--q10) 35%, transparent);
   --fab-filter: none;
-  --text-dim: #99A0B3;     /* row chevrons (prototype dim) */
+  --text-dim: #B4B4B9;     /* row chevrons (prototype dim) */
 
   /* ────────────── Acentos de quincena ──────────────
      Los dos colores con los que la app separa la quincena del 10 de la
@@ -157,8 +164,8 @@
      la app corria en fuentes de sistema — parte de por que no tenia voz.
      Una sola familia: un segundo tipo para las cifras seria ruido. El
      fallback de sistema cubre el primer arranque sin red (es una PWA). */
-  --font-ui: 'Instrument Sans', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
-  --font-figures: 'Instrument Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Instrument Sans', sans-serif;
+  --font-figures: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI', Roboto, 'Instrument Sans', sans-serif;
 
   /* Escala vieja (retro-compat) — valores ajustados a iOS */
   --step--1: 0.8125rem;          /* 13px */
@@ -277,28 +284,28 @@
 
     /* Backgrounds — rediseño v4: mas negro, menos azul, para que un solo
        numero grande sea lo unico que brille en la pantalla. */
-    --paper: #0B0D12;
-    --surface: #151922;
-    --surface-sunken: #1D222C;
+    --paper: #000000;
+    --surface: #1C1C1E;
+    --surface-sunken: #2C2C2E;
 
     /* Texto */
-    --text: #F4F6FA;
-    --text-2: #E2E6EE;
-    --text-muted: #A3ABBA;
-    --text-faint: #858E9E;
+    --text: #FFFFFF;
+    --text-2: #F2F2F7;
+    --text-muted: #AEAEB2;
+    --text-faint: #8E8E93;
 
     /* Líneas */
-    --line: #232936;
-    --line-strong: #2B323E;
-    --handle: #3A4250;
-    --skeleton: #1B202A;
+    --line: #38383A;
+    --line-strong: #48484A;
+    --handle: #48484A;
+    --skeleton: #2C2C2E;
     --skeleton-shine: rgba(255, 255, 255, .09);
     --toast-action: #2F4FE0;  /* Deshacer on the inverted toast: the other theme's --q10 */
     --nav-glass-border: rgba(255, 255, 255, .14);
     --nav-glass-highlight: rgba(255, 255, 255, .10);
     --nav-glass-drop: rgba(0, 0, 0, .35);
     --glass-lens: rgba(255, 255, 255, .14);
-    --text-dim: #4A5263;
+    --text-dim: #5A5A5E;
 
     /* Acentos (versiones más brillantes de iOS Dark) */
     --q10: #6B8AFF;                /* 6.04:1 sobre el fondo oscuro */
@@ -345,7 +352,7 @@
     --on-accent: var(--paper);
     --brand-tile: #2F4FE0;
     /* Logo D1 en oscuro: tile casi negro, cara azul y punto ambar. */
-    --logo-bg: #151922;
+    --logo-bg: #1C1C1E;
     --logo-area: #6B8AFF;
     --logo-line: #FFB340;
     --logo-border: transparent;
@@ -375,26 +382,26 @@
   --gray-900: #E5E5EA;
   --gray-950: #F2F2F7;
 
-  --paper: #0B0D12;
-  --surface: #151922;
-  --surface-sunken: #1D222C;
+  --paper: #000000;
+  --surface: #1C1C1E;
+  --surface-sunken: #2C2C2E;
 
-  --text: #F4F6FA;
-  --text-2: #E2E6EE;
-  --text-muted: #A3ABBA;
-  --text-faint: #858E9E;
+  --text: #FFFFFF;
+  --text-2: #F2F2F7;
+  --text-muted: #AEAEB2;
+  --text-faint: #8E8E93;
 
-  --line: #232936;
-  --line-strong: #2B323E;
-  --handle: #3A4250;
-  --skeleton: #1B202A;
+  --line: #38383A;
+  --line-strong: #48484A;
+  --handle: #48484A;
+  --skeleton: #2C2C2E;
   --skeleton-shine: rgba(255, 255, 255, .09);
   --toast-action: #2F4FE0;  /* Deshacer on the inverted toast: the other theme's --q10 */
   --nav-glass-border: rgba(255, 255, 255, .14);
   --nav-glass-highlight: rgba(255, 255, 255, .10);
   --nav-glass-drop: rgba(0, 0, 0, .35);
   --glass-lens: rgba(255, 255, 255, .14);
-  --text-dim: #4A5263;
+  --text-dim: #5A5A5E;
 
   --q10: #6B8AFF;
   --q10-soft: #1D2540;
@@ -434,7 +441,7 @@
   --on-accent: var(--paper);
   --brand-tile: #2F4FE0;
 
-  --logo-bg: #151922;
+  --logo-bg: #1C1C1E;
   --logo-area: #6B8AFF;
   --logo-line: #FFB340;
   --logo-border: transparent;
