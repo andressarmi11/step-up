@@ -1,5 +1,1 @@
-<<<<<<< HEAD
-{"ambiguous_scale": "", "code_only": false, "epoch": "v0.9.102-s37-g39fc3b115f29", "excludes": [], "follow_symlinks": false, "full_clean": false, "gitignore": true, "graph_mtime_ns": 1793817519889608299, "graph_size": 5591813, "html_present": true, "no_cluster": false, "rcfile": "", "scan_digest": "8feb92ab0b9d16fdfaba4e3c323c48a2", "scan_root": "/home/user/step-up", "viz_node_limit": ""}
-=======
-{"ambiguous_scale": "", "code_only": false, "epoch": "v0.9.102-s37-g39fc3b115f29", "excludes": [], "follow_symlinks": false, "full_clean": false, "gitignore": true, "graph_mtime_ns": 1793817324861612760, "graph_size": 5591813, "html_present": true, "no_cluster": false, "rcfile": "", "scan_digest": "8feb92ab0b9d16fdfaba4e3c323c48a2", "scan_root": "/home/user/step-up", "viz_node_limit": ""}
->>>>>>> origin/main
+{"ambiguous_scale": "", "code_only": false, "epoch": "v0.9.102-s37-g39fc3b115f29", "excludes": [], "follow_symlinks": false, "full_clean": true, "gitignore": true, "graph_mtime_ns": 1793830399120230834, "graph_size": 5607470, "html_present": true, "no_cluster": false, "rcfile": "", "scan_digest": "8feb92ab0b9d16fdfaba4e3c323c48a2", "scan_root": "/home/user/step-up", "viz_node_limit": ""}
