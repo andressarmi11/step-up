@@ -790,7 +790,7 @@ export function TransactionForm({
     >
       {/* Compact sheet: as tall as its content, never taller than the
           screen minus 54px, scrolling inside. No flexible spacer. */}
-      <div
+      <div data-sheet
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)',

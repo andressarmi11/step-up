@@ -51,7 +51,7 @@ test.describe('desktop', () => {
 
   test('can be turned off in Ajustes → Tus datos', async ({ page }) => {
     await page.goto('ajustes/datos');
-    await expect(page.getByText(/responde con reglas sobre tus propios datos, aquí en tu dispositivo/)).toBeVisible();
+    await expect(page.getByText(/responde con reglas sobre tus datos, aquí en tu dispositivo/)).toBeVisible();
     await page.getByRole('switch', { name: 'Usar Step up AI' }).click();
     await expect(page.getByRole('switch', { name: 'Usar Step up AI' })).toHaveAttribute('aria-checked', 'false');
     await page.goto('analisis');

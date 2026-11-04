@@ -164,6 +164,6 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     // + the Edge Functions' pure helpers (no Deno APIs, see send-reminders/policy.ts).
-    include: ['src/**/*.test.ts', 'supabase/functions/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'supabase/functions/**/*.test.ts', 'worker/**/*.test.ts'],
   },
 });

@@ -300,3 +300,17 @@ body:has([role="dialog"]) .fab-add {
 /* The loading circle (Skeleton.tsx Spinner), for every screen without its own skeleton. */
 .spinner { animation: spinner-turn 0.8s linear infinite; }
 @keyframes spinner-turn { to { transform: rotate(360deg); } }
+
+/* Menús y hojas en cristal (lib/glassSheets.ts): every bottom sheet and
+   ConfirmSheet carries data-sheet. Buttons and fields inside keep their own
+   solid backgrounds; the scrim behind gets lighter so the glass reads. */
+:root[data-glass-sheets] [data-sheet] {
+  background: var(--sheet-glass-bg) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid var(--nav-glass-border) !important;
+  box-shadow: inset 0 1px 1px var(--nav-glass-highlight), 0 -10px 34px var(--nav-glass-drop);
+}
+:root[data-glass-sheets] :has(> [data-sheet]) {
+  background: color-mix(in srgb, black 18%, transparent) !important;
+}

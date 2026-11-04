@@ -11,6 +11,42 @@ import { useLanguage } from '@/i18n/language';
 import { EMPTY } from '@/lib/empty';
 import { todayISO } from '@/lib/todayISO';
 import { reply } from './answers';
+import { monthName } from '@/components/ui/MonthNav';
+import { snapshotOf, type LlmTurn } from '@/domain/savings/chat/llm';
+import type { Intent } from '@/domain/savings/chat/intents';
+import { getSupabase } from '@/data/supabase/client';
+import { useSession } from '@/features/auth/useSession';
+import { accessToken, askLlm } from './llmClient';
+
+/** The row of public.consents for "Acepto" (Ley 1581: the summary goes to Cloudflare Workers AI). */
+export const AI_CONSENT = 'ai.1';
+
+/**
+ * Step 1 of the three (rules → free model → Claude): everything the rules
+ * already answer from the user's own numbers stays on the phone and spends
+ * no quota, and so does anything that isn't about money (offTopic). Only
+ * open questions (summary, the catch-all), where to save, and investments
+ * go to a model.
+ */
+const NEEDS_MODEL: ReadonlySet<Intent['kind']> = new Set(['summary', 'whereSave', 'investments']);
+function rulesOnly(intent: Intent): boolean {
+  return !NEEDS_MODEL.has(intent.kind);
+}
+
+/** The model's answers on, off, or not asked yet (undefined). */
+export async function setAssistantCloud(on: boolean, uid?: string): Promise<void> {
+  const row = await db.assistant.get('chat');
+  await db.assistant.put({ id: 'chat', messages: row?.messages ?? [], disabled: row?.disabled, cloud: on });
+  if (!on || !uid) return;
+  try {
+    const supabase = await getSupabase();
+    await supabase.from('consents').insert({
+      user_id: uid, version: AI_CONSENT, adult: true,
+      platform: /android/i.test(navigator.userAgent) ? 'android' : /iphone|ipad/i.test(navigator.userAgent) ? 'ios' : 'web',
+      app_version: import.meta.env.VITE_APP_VERSION as string,
+    });
+  } catch { /* offline: the switch still records the choice on this device */ }
+}
 
 /** How long the three dots show before a reply: it reads as a conversation. */
 const TYPING_MS = 450;
@@ -50,9 +86,14 @@ export function useAssistantEnabled(): boolean | undefined {
   return row === undefined ? undefined : !row?.disabled;
 }
 
+/** The model's answers: true, false, or undefined (not asked yet or loading). */
+export function useAssistantCloud(): boolean | undefined {
+  return useLiveQuery(async () => (await db.assistant.get('chat'))?.cloud, []);
+}
+
 export async function setAssistantEnabled(on: boolean): Promise<void> {
   const row = await db.assistant.get('chat');
-  await db.assistant.put({ id: 'chat', messages: row?.messages ?? [], disabled: !on });
+  await db.assistant.put({ id: 'chat', messages: row?.messages ?? [], disabled: !on, cloud: row?.cloud });
 }
 
 /**
@@ -67,6 +108,9 @@ export function useAssistant(lockedNow?: readonly string[]) {
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const row = useLiveQuery(() => db.assistant.get('chat'), []);
   const messages = row?.messages ?? EMPTY_MESSAGES;
+  const { session } = useSession();
+  const uid = session?.user.id;
+  const cloud = row?.cloud;
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
 
@@ -79,32 +123,55 @@ export function useAssistant(lockedNow?: readonly string[]) {
     setBusy(true);
     const append = async (m: AssistantMessage) => {
       const cur = await db.assistant.get('chat');
-      await db.assistant.put({ id: 'chat', disabled: cur?.disabled, messages: [...(cur?.messages ?? []), m].slice(-KEEP) });
+      await db.assistant.put({ id: 'chat', disabled: cur?.disabled, cloud: cur?.cloud, messages: [...(cur?.messages ?? []), m].slice(-KEEP) });
     };
     try {
       await append({ id: `u${Date.now()}`, role: 'user', text });
       const intent = classify(text, categories, ctx.today, lastPlan(messages));
-      const r = reply(intent, ctx, { t, language, catName, displayName: settings.displayName.trim() });
+      const rules = () => reply(intent, ctx, { t, language, catName, displayName: settings.displayName.trim() });
+      // With "Acepto" and an account, the model answers; the rules stay for
+      // plan cards, greetings, no account, no network or no quota left.
+      const token = cloud && uid && !rulesOnly(intent) ? await accessToken() : null;
+      if (token) {
+        const history: LlmTurn[] = [...messages.slice(-6), { id: '', role: 'user' as const, text }]
+          .filter((m) => m.text.trim())
+          .map((m) => ({ role: m.role === 'user' ? 'user' as const : 'assistant' as const, text: m.text }));
+        const snapshot = snapshotOf(ctx, { currency: settings.currency, catName, monthName });
+        const answer = await askLlm({ snapshot, history, language }, token);
+        if (answer && 'text' in answer) {
+          await append({ id: `a${Date.now()}`, role: 'ai', text: answer.text, llm: true });
+          return;
+        }
+        const r = rules();
+        const note = answer ? `\n\n${t(answer.limit === 'user' ? 'ai.limitUser' : 'ai.limitGlobal')}` : '';
+        await append({ id: `a${Date.now()}`, role: 'ai', text: r.text + note, ...(r.cards ? { cards: r.cards } : {}) });
+        return;
+      }
+      const r = rules();
       await new Promise((ok) => setTimeout(ok, TYPING_MS));
       await append({ id: `a${Date.now()}`, role: 'ai', text: r.text, ...(r.cards ? { cards: r.cards } : {}) });
     } finally {
       busyRef.current = false;
       setBusy(false);
     }
-  }, [ctx, categories, t, language, catName, settings.displayName, messages]);
+  }, [ctx, categories, t, language, catName, settings.displayName, settings.currency, messages, cloud, uid]);
 
   const clear = useCallback(async () => {
     const cur = await db.assistant.get('chat');
-    await db.assistant.put({ id: 'chat', disabled: cur?.disabled, messages: [] });
+    await db.assistant.put({ id: 'chat', disabled: cur?.disabled, cloud: cur?.cloud, messages: [] });
   }, []);
 
   /** A message from the assistant that no question asked for ("Plan creado"). */
   const note = useCallback(async (m: Omit<AssistantMessage, 'id' | 'role'>) => {
     const cur = await db.assistant.get('chat');
-    await db.assistant.put({ id: 'chat', disabled: cur?.disabled, messages: [...(cur?.messages ?? []), { id: `a${Date.now()}`, role: 'ai' as const, ...m }].slice(-KEEP) });
+    await db.assistant.put({ id: 'chat', disabled: cur?.disabled, cloud: cur?.cloud, messages: [...(cur?.messages ?? []), { id: `a${Date.now()}`, role: 'ai' as const, ...m }].slice(-KEEP) });
   }, []);
 
-  return { messages, busy, send, clear, note, ctx, ready: ctx !== null, displayName: settings.displayName.trim(), catName };
+  /** Ask for "Acepto" once: signed in, the server configured, and not answered yet. */
+  const askCloud = !!uid && cloud === undefined;
+  const setCloud = useCallback((on: boolean) => setAssistantCloud(on, uid), [uid]);
+
+  return { messages, busy, send, clear, note, ctx, ready: ctx !== null, displayName: settings.displayName.trim(), catName, askCloud, setCloud };
 }
 
 const EMPTY_MESSAGES: AssistantMessage[] = [];

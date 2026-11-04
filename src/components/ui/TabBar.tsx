@@ -85,7 +85,8 @@ export function TabBar() {
           ...(rail ? { width: 60, height: 58 } : {}),
           textDecoration: 'none',
           background: active ? (rail ? 'var(--line-strong)' : 'var(--nav-active)') : 'transparent',
-          color: active ? 'var(--text)' : rail ? 'var(--text-faint)' : 'var(--nav-ink)',
+          color: active ? (rail ? 'var(--text)' : 'var(--nav-active-ink)') : rail ? 'var(--text-faint)' : 'var(--nav-ink)',
+          boxShadow: active && !rail ? 'var(--nav-active-shadow)' : 'none',
           fontSize: rail ? 10.5 : 11,
           fontWeight: 600,
           transition: 'background var(--dur-fast) var(--ease-spring-out), color var(--dur-fast) var(--ease-spring-out)',
@@ -305,7 +306,7 @@ function QuickActionSheet({
         animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
       }}
     >
-      <div
+      <div data-sheet
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%',

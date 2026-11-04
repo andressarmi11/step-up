@@ -8,6 +8,20 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-11-04
+
+### Added
+- **Step up AI con modelo de IA, gratis** (Cloudflare Workers AI, plan Free): con "Acepto" y cuenta, responde como experto en finanzas personales, natural y cercano, con un resumen de tus finanzas (nunca nombre, correo ni cuentas). Las cifras siguen saliendo de la app; en inversiones da orientación general con aviso. El Worker `step-up` sirve `POST /api/assistant` (gpt-oss-120b, respaldo Llama 3.3 70B). Tres niveles para no gastar de más: todo lo que las reglas ya responden con tus datos (cuánto queda, pendientes, presupuestos, en qué gastas más, suscripciones, domicilios, plan) y lo que no es de finanzas se queda en el teléfono, sin IA; solo las preguntas abiertas, dónde ahorrar e inversiones van a Workers AI gratis; y solo las muy complejas (inversión, deudas, pensión, impuestos o largo plazo, preguntadas a fondo: largas o con varias preguntas) van a Claude Haiku 5.5, si el Worker tiene el secreto `ANTHROPIC_API_KEY`, con Workers AI de respaldo.
+- Cupos: 10 respuestas con IA por persona al día y 60 en total (`ai_take_quota`, migración 0049), bajo las 10.000 neurons gratis. Sin cupo, sin red o sin cuenta, responden las reglas de siempre.
+- Hoja de consentimiento en el chat (registro `ai.1` en consents), interruptor "Respuestas con IA" en Ajustes › Tus datos y Política de privacidad con Workers AI.
+- **Liquid Glass para menús y hojas** (Ajustes › Tema y barra): las hojas que surgen (Nuevo movimiento, filtros, "¿Seguro?", menús) pueden verse en cristal, con un control de Claridad (nunca baja de 55 % de superficie, para mantener 4,5:1). Apagado por defecto.
+
+### Changed
+- **La barra de abajo es "Cristal iPhone" por defecto**: más clara, desenfoque corto con saturación alta, borde de luz, la pestaña activa como lente con el color de acento y el + también en cristal. Translúcida y Sólida siguen en Ajustes.
+- El cristal se vuelve sólido si el teléfono pide Reducir transparencia, si el navegador no puede desenfocar o en teléfonos de gama baja (≤ 2 GB de memoria).
+
+### Fixed
+- Un texto en inglés de Cierre de quincena decía "Inicio".
 ## [1.2.1] — 2026-11-04
 
 ### Fixed

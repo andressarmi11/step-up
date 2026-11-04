@@ -62,7 +62,7 @@ export function ToPaySheet({
         animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
       }}
     >
-      <div
+      <div data-sheet
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%',
