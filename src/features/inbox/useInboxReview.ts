@@ -318,7 +318,7 @@ export function useInboxReview() {
     bulkCount: complete.length, busy, canAccept, fx, toast, fresh,
     mainCurrency: main, quickCurrencies: settings.quickCurrencies, payDays: schedule,
     categories: cats, methods, today,
-    openAt, close, move, goTo, patch, accept, canAcceptItem, discard, acceptAll, undo,
+    openAt, close, move, goTo, patch, accept, canAcceptItem, discard, acceptAll, undo, reload,
   };
 }
 

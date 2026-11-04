@@ -8,6 +8,22 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-11-04
+
+### Changed
+- Esencial (base): fondo y tarjetas del iPhone (gris #F2F2F7 con tarjetas
+  blancas; en oscuro negro con #1C1C1E), separadores y textos de iOS, y la
+  letra del sistema (SF Pro en iPhone y Mac) en toda la app.
+- Inicio: saldo alineado a la izquierda; Mis ahorros y Saldo a favor, y
+  Ya recibiste / Falta recibir / Ya pagaste / Falta pagar, como listas
+  agrupadas de iOS. Falta este mes sin bordes.
+- Buzón en el celular: un buzón junto a Compartidas, con el conteo en rojo.
+
+### Added
+- Buzón › Revisados: lo anotado y lo descartado de los últimos 15 días; lo
+  descartado se puede recuperar.
+- El buzón mira cada minuto si llegó algo mientras la app está abierta.
+
 ## [1.4.2] — 2026-11-04
 
 ### Fixed

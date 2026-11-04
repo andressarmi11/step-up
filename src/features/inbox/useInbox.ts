@@ -6,8 +6,9 @@ import { useSession } from '@/features/auth/useSession';
 /**
  * What automations left waiting for confirmation.
  *
- * It reloads on entry and on returning to the app — which is exactly when
- * something might have arrived, because the Shortcut runs with the app closed.
+ * It reloads on entry, on returning to the app — which is exactly when
+ * something might have arrived, because the Shortcut runs with the app closed —
+ * and once a minute while the app stays open.
  */
 export function useInbox() {
   const { session } = useSession();
@@ -41,7 +42,15 @@ export function useInbox() {
       if (document.visibilityState === 'visible') void reload();
     }
     document.addEventListener('visibilitychange', onBack);
-    return () => document.removeEventListener('visibilitychange', onBack);
+    // A bank notice can arrive while the app is open (no push shows then):
+    // look again every minute while the screen is visible.
+    const every = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void reload();
+    }, 60_000);
+    return () => {
+      document.removeEventListener('visibilitychange', onBack);
+      window.clearInterval(every);
+    };
   }, [userId, reload]);
 
   return { enabled, loaded, pending, reload };
