@@ -8,6 +8,20 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-11-04
+
+### Added
+- Dictado v2: en el iPhone como app de inicio el micrófono ya no depende
+  del reconocimiento de voz de Safari (que ahí falla): graba la frase, se
+  detiene solo al dejar de hablar (o a los 15 s) y la transcribe Whisper de
+  Workers AI gratis en el Worker (`POST /api/transcribe`). Mientras tanto
+  dice "Transcribiendo…".
+- Si el reconocimiento del navegador falla en cualquier equipo (permiso,
+  servicio o no responde), desde el siguiente toque usa grabar y transcribir.
+- Cupo propio del dictado (migración 0050): 30 por persona al día y 300 en
+  total, aparte de Step up AI. Mensajes claros sin permiso, sin sesión o sin
+  cupo. El audio no se guarda.
+
 ## [1.3.0] — 2026-11-04
 
 ### Added
