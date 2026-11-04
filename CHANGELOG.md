@@ -6,7 +6,25 @@ for fixes only. `package.json` holds the version; the app shows it in
 Ajustes and the legal pages. Each change goes under `[Unreleased]` and,
 when released, moves to its version with the date.
 
-<<<<<<< HEAD
+## [Unreleased]
+
+## [1.4.2] — 2026-11-04
+
+- Buzón: "Completar" en una fila de Inicio y una notificación abren ese movimiento, no la lista; y en el movimiento abierto ‹ › y deslizar vuelven a pasar al siguiente sin regresar a la lista.
+- Main limpio: sin marcas de conflicto en el CHANGELOG ni en el grafo, y los e2e al día con el rediseño Esencial.
+- CI solo en los PR (no en cada push a main ni para docs o el grafo) y el APK solo a mano: menos minutos de Actions. Un paso del CI rechaza marcas de conflicto.
+
+## [1.4.1] — 2026-11-04
+
+- Inicio ya no muestra "Tienes N movimientos por confirmar": el buzón junto a Compartidas, con su número rojo, ya lo dice. La franja solo aparece de ejemplo en el recorrido de bienvenida cuando no hay buzón.
+
+## [1.4.0] — 2026-11-04
+
+- Step up AI ya no usa Claude: solo reglas en el teléfono y Workers AI gratis. Ninguna pregunta puede generar un cobro de IA.
+- Cupos de IA dentro de las 10.000 neuronas gratis del día: 8 respuestas con IA por persona (30 en total) y 20 dictados por persona (100 en total). El dictado acepta audios de hasta unos 37 s. Las tablas de cupo ya no tienen privilegios para la app (migración 0051).
+- Política de privacidad al día: Workers AI para "Respuestas con IA", Whisper en Cloudflare para el dictado, Avisos del banco de Android, conteo diario de cupos y estadísticas agregadas anónimas. Todos vuelven a aceptar los textos.
+- La copia JSON exporta también las cuentas compartidas, el buzón, el chat de Step up AI y tus aceptaciones.
+
 ## [1.3.0] — 2026-11-04
 
 - Recorrido de bienvenida completo: el + ya se ve y se resalta en su paso, Análisis y Ajustes resaltan su pestaña (no toda la barra), y hay pasos nuevos para Puedes gastar hoy, Cuentas compartidas, Todos tus movimientos y Ajustes. Análisis explica balance, presupuestos, categorías y comercios. Los pasos sin elemento en pantalla se saltan y el contador se ajusta.
@@ -14,11 +32,14 @@ when released, moves to its version with the date.
 ## [1.2.3] — 2026-11-04
 
 - Las hojas con muchos datos (por ejemplo el detalle de una categoría en Análisis) abren mostrando el principio, no el final: el foco inicial ya no desplaza la hoja hasta "Ver N más".
-=======
+
 ## [1.2.2] — 2026-11-04
 
 - Recorrido de bienvenida al día con el Inicio Esencial: el paso 3 ahora es "Tu buzón" y resalta el buzón junto a Compartidas (desliza para anotar uno, o anota todos los completos); sin nube resalta la franja por confirmar. El saldo de ejemplo y las tarjetas del recorrido usan el estilo Esencial.
->>>>>>> origin/main
+
+## [1.2.2] — 2026-11-04
+
+- Recorrido de bienvenida al día con el Inicio Esencial: el paso 3 ahora es "Tu buzón" y resalta el buzón junto a Compartidas (desliza para anotar uno, o anota todos los completos); sin nube resalta la franja por confirmar. El saldo de ejemplo y las tarjetas del recorrido usan el estilo Esencial.
 
 ## [Unreleased]
 

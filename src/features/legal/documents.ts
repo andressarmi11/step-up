@@ -34,13 +34,13 @@ type Language = 'es' | 'en';
  * and no lawyer reviewed them yet.
  */
 
-export const UPDATED = '2026-11-03';
+export const UPDATED = '2026-11-04';
 /**
  * What an acceptance is recorded against. Usually UPDATED; it moves on its
  * own when a material change ships the same day as the last one, so everyone
  * accepts again (audit 2026-10-26 H-9).
  */
-export const CONSENT_VERSION = '2026-10-26.2';
+export const CONSENT_VERSION = UPDATED;
 
 /** Who answers for the app and the data (Decreto 1377 de 2013, art. 13). */
 const OWNER = 'Andrés Palacios';
@@ -118,7 +118,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
       {
         h: 'Lo corto',
         p: [
-          'Step up no tiene analítica, ni rastreadores, ni anuncios, ni cookies propias. No se vende ni se comparte tu información con nadie para sus propios fines: el modelo de negocio de esta app no son tus datos. Lo único que otras personas pueden ver es lo que tú pones en una cuenta compartida.',
+          'Step up no tiene analítica de terceros, ni rastreadores, ni anuncios, ni cookies propias. No se vende ni se comparte tu información con nadie para sus propios fines: el modelo de negocio de esta app no son tus datos. Lo único que otras personas pueden ver es lo que tú pones en una cuenta compartida.',
           'Tus movimientos se guardan en tu dispositivo y en tu cuenta, en Supabase, para que puedas verlos desde otro teléfono. Viajan siempre cifrados (HTTPS). Puedes eliminar la cuenta y todos sus datos cuando quieras.',
         ],
       },
@@ -139,17 +139,20 @@ const ES: Record<LegalSlug, LegalDocument> = {
           'Si usas los Atajos de iOS: el texto que el atajo envía (por ejemplo, el SMS de tu banco) y la llave de cada atajo. El texto se guarda hasta que lo confirmas o descartas, y se borra solo a los 15 días como máximo.',
           'Si activas Avisos del banco en la app de Android (antes te lo explicamos y lo aceptas, y guardamos la fecha de esa aceptación): la app revisa en tu teléfono solo las notificaciones de tus SMS y de las apps de bancos, y solo envía el texto de las que traen la palabra de tu banco (por ejemplo, el SMS de una compra). Los códigos de un solo uso y las claves dinámicas se descartan en el teléfono. Las demás notificaciones no salen del teléfono ni se guardan. Ese texto sigue las mismas reglas que el de los atajos. Al apagarlo o cerrar sesión se borra su llave.',
           'Si activas las notificaciones: la suscripción push de tu navegador o el identificador de notificaciones de tu teléfono Android.',
+          'Si dictas un movimiento desde la app del iPhone o un navegador sin reconocimiento de voz: el audio del dictado, solo mientras se convierte en texto; no se guarda.',
+          'Si usas Step up AI con "Respuestas con IA" o el dictado: cuántas respuestas con IA y cuántos dictados usaste cada día, para el cupo diario gratis.',
           'Tu aceptación de estos textos: la fecha, la versión aceptada, que confirmaste tener 18 años o más, la plataforma y la versión de la app. Se guarda como prueba de tu autorización.',
           'Registros técnicos que guardan los proveedores (por ejemplo, dirección IP y hora de una petición) por un tiempo limitado, para seguridad.',
         ],
         p: [
-          'La app no pide tu ubicación, ni tus contactos, ni acceso a tus SMS: lo que llega de un SMS es solo lo que tu atajo de iOS decide enviar. El chat de Step up AI funciona dentro de tu dispositivo, con reglas, sin enviar tus datos a ningún servicio de inteligencia artificial, y su historial no sale de él.',
+          'La app no pide tu ubicación, ni tus contactos, ni acceso a tus SMS: lo que llega de un SMS es lo que tu atajo de iOS envía o, en Android, los avisos del banco que tú activas. Sin "Respuestas con IA", Step up AI responde con reglas dentro de tu dispositivo y nada sale de él; con ellas, un resumen va a Cloudflare Workers AI (ver Encargados). El historial del chat se guarda solo en tu dispositivo.',
         ],
       },
       {
         h: 'Para qué',
         p: [
           'Para prestarte el servicio y nada más: mostrarte tus cuentas, sincronizarlas entre tus dispositivos, leer los movimientos que tú envías, dividir gastos en las cuentas compartidas que elijas y avisarte de un pago o de un movimiento nuevo si tú lo pediste. No se usan para perfilarte, no alimentan publicidad y no se cruzan con otras fuentes.',
+          'Además, para mejorar el servicio, el responsable mira estadísticas agregadas y anónimas que se cuentan de los datos que ya existen (por ejemplo, cuántas personas usaron la app en la semana o cuántas quincenas cerraron en positivo). No identifican a nadie, no salen del servidor y no se recoge ningún dato nuevo para ellas.',
         ],
       },
       {
@@ -163,10 +166,11 @@ const ES: Record<LegalSlug, LegalDocument> = {
         ul: [
           'Supabase, Inc. — base de datos, autenticación, bandeja de atajos y recordatorios. Servidores en Estados Unidos (región us-west-2).',
           'Cloudflare, Inc. — aloja la aplicación en stepup-finance.com y hace la verificación anti-bots (Turnstile) al crear la cuenta, iniciar sesión, recuperar o cambiar la contraseña y eliminar la cuenta. Recibe tu dirección IP y datos técnicos del navegador.',
-          'Cloudflare, Inc. (Workers AI) — solo si activas "Respuestas con IA" en Step up AI: recibe un resumen de tus finanzas (totales, categorías, conceptos, presupuestos y metas) y tus preguntas para generar la respuesta. No recibe tu nombre, correo ni cuentas, no guarda el contenido después de responder y no lo usa para entrenar modelos. Es una transferencia internacional que autorizas con "Acepto" (Ley 1581 de 2012) y puedes revocar en Ajustes › Tus datos. Step up AI orienta y no es asesoría de inversión.',
+          'Cloudflare, Inc. (Workers AI) — solo si activas "Respuestas con IA" en Step up AI: recibe un resumen de tus finanzas (totales, categorías, conceptos, presupuestos y metas) y tus preguntas para generar la respuesta. No recibe tu nombre, correo ni cuentas, no guarda el contenido después de responder y no lo usa para entrenar modelos. Es una transferencia internacional que autorizas con "Acepto" (Ley 1581 de 2012) y puedes revocar en Ajustes › Tus datos. Step up AI orienta y no es asesoría de inversión. Ningún otro servicio de inteligencia artificial recibe tus datos.',
+          'Cloudflare, Inc. (Workers AI, Whisper) — solo si dictas un movimiento desde la app del iPhone o un navegador sin reconocimiento de voz: el clip de audio se envía cifrado, se convierte en texto y no se guarda ni se usa para entrenar modelos.',
           'Google LLC (Firebase Cloud Messaging) — solo en la app de Android con las notificaciones activas: entrega el aviso de un movimiento nuevo. Recibe el identificador de tu teléfono para notificaciones y el texto del aviso (el monto y el comercio que la app entendió).',
           'El servicio de notificaciones de tu navegador (Apple, Google o Mozilla, según cuál uses) — solo en la web con las notificaciones activas. El contenido viaja cifrado de extremo a extremo: ese servicio no puede leerlo.',
-          'El servicio de voz de tu navegador o teléfono (Google o Apple) — solo si tocas dictar: convierte tu voz en texto para anotar un movimiento. Step up no guarda el audio.',
+          'El servicio de voz de tu navegador o teléfono (Google o Apple) — si tocas dictar y tu navegador o teléfono reconoce la voz: convierte tu voz en texto para anotar un movimiento. Step up no guarda el audio.',
           'ExchangeRate-API (open.er-api.com) — las tasas de cambio del día, si usas otra moneda. Normalmente las trae el servidor una vez al día para todos; si no están, tu dispositivo las pide directamente y ese servicio recibe tu dirección IP. No se le envía ningún dato tuyo.',
         ],
         p: [
@@ -477,7 +481,7 @@ const EN: Record<LegalSlug, LegalDocument> = {
       {
         h: 'The short version',
         p: [
-          'Step up has no analytics, no trackers, no ads and no cookies of its own. Your information is not sold or shared with anyone for their own purposes: this app\'s business model is not your data. The only thing other people can see is what you put in a shared account.',
+          'Step up has no third-party analytics, no trackers, no ads and no cookies of its own. Your information is not sold or shared with anyone for their own purposes: this app\'s business model is not your data. The only thing other people can see is what you put in a shared account.',
           'Your transactions are kept on your device and in your account, at Supabase, so you can see them from another phone. They always travel encrypted (HTTPS). You can delete the account and all its data whenever you want.',
         ],
       },
@@ -498,17 +502,20 @@ const EN: Record<LegalSlug, LegalDocument> = {
           'If you use iOS Shortcuts: the text the shortcut sends (for example, your bank\'s SMS) and each shortcut\'s key. The text is kept until you confirm or dismiss it, and is deleted after 15 days at most.',
           'If you turn on Bank notices in the Android app (we explain it first, you accept, and we keep the date of that acceptance): the app checks on your phone only the notifications from your SMS and bank apps, and only sends the text of those that carry your bank\'s word (for example, a purchase SMS). One-time codes and dynamic keys are dropped on the phone. Other notifications never leave the phone and are not stored. That text follows the same rules as the shortcuts\' text. Turning it off or signing out deletes its key.',
           'If you turn on notifications: your browser\'s push subscription or your Android phone\'s notification identifier.',
+          'If you dictate a transaction from the iPhone app or a browser without speech recognition: the dictation audio, only while it is turned into text; it is not kept.',
+          'If you use Step up AI with "AI answers" or dictation: how many AI answers and dictations you used each day, for the free daily quota.',
           'Your acceptance of these texts: the date, the version accepted, that you confirmed being 18 or older, the platform and the app version. It is kept as proof of your authorisation.',
           'Technical logs kept by the providers (for example, IP address and time of a request) for a limited time, for security.',
         ],
         p: [
-          'The app does not ask for your location, your contacts or access to your SMS: what arrives from an SMS is only what your iOS shortcut chooses to send. The Step up AI chat runs on your device, with rules, without sending your data to any artificial intelligence service, and its history never leaves it.',
+          'The app does not ask for your location, your contacts or access to your SMS: what arrives from an SMS is what your iOS shortcut sends or, on Android, the bank notices you turn on. Without "AI answers", Step up AI answers with rules on your device and nothing leaves it; with them, a summary goes to Cloudflare Workers AI (see processors). The chat history is kept only on your device.',
         ],
       },
       {
         h: 'What for',
         p: [
           'To provide the service and nothing else: show you your accounts, sync them across your devices, read the transactions you send, split expenses in the shared accounts you choose and remind you of a payment or a new transaction if you asked for it. They are not used to profile you, do not feed advertising and are not combined with other sources.',
+          'Also, to improve the service, the controller looks at aggregated, anonymous statistics counted from data that already exists (for example, how many people used the app this week or how many pay periods closed in the black). They identify no one, never leave the server and no new data is collected for them.',
         ],
       },
       {
@@ -522,10 +529,11 @@ const EN: Record<LegalSlug, LegalDocument> = {
         ul: [
           'Supabase, Inc. — database, authentication, shortcut inbox and reminders. Servers in the United States (us-west-2 region).',
           'Cloudflare, Inc. — hosts the app at stepup-finance.com and runs the anti-bot check (Turnstile) when creating the account, signing in, recovering or changing the password and deleting the account. It receives your IP address and technical browser data.',
-          'Cloudflare, Inc. (Workers AI) — only if you turn on "AI answers" in Step up AI: it receives a summary of your finances (totals, categories, concepts, budgets and goals) and your questions to generate the answer. It does not receive your name, email or accounts, does not keep the content after answering and does not use it to train models. It is an international transfer you authorise with "I agree" (Ley 1581 de 2012) and can revoke in Settings › Your data. Step up AI gives guidance and is not investment advice.',
+          'Cloudflare, Inc. (Workers AI) — only if you turn on "AI answers" in Step up AI: it receives a summary of your finances (totals, categories, concepts, budgets and goals) and your questions to generate the answer. It does not receive your name, email or accounts, does not keep the content after answering and does not use it to train models. It is an international transfer you authorise with "I agree" (Ley 1581 de 2012) and can revoke in Settings › Your data. Step up AI gives guidance and is not investment advice. No other artificial intelligence service receives your data.',
+          'Cloudflare, Inc. (Workers AI, Whisper) — only if you dictate a transaction from the iPhone app or a browser without speech recognition: the audio clip is sent encrypted, turned into text and neither kept nor used to train models.',
           'Google LLC (Firebase Cloud Messaging) — only in the Android app with notifications on: it delivers the notice of a new transaction. It receives your phone\'s notification identifier and the notice text (the amount and merchant the app understood).',
           'Your browser\'s push service (Apple, Google or Mozilla, depending on which you use) — only on the web with notifications on. The content travels end-to-end encrypted: that service cannot read it.',
-          'Your browser\'s or phone\'s speech service (Google or Apple) — only if you tap dictate: it turns your voice into text to log a transaction. Step up does not keep the audio.',
+          'Your browser\'s or phone\'s speech service (Google or Apple) — if you tap dictate and your browser or phone recognises speech: it turns your voice into text to log a transaction. Step up does not keep the audio.',
           'ExchangeRate-API (open.er-api.com) — today\'s exchange rates, if you use another currency. Usually the server fetches them once a day for everyone; if they are missing, your device asks for them directly and that service receives your IP address. None of your data is sent to it.',
         ],
         p: [

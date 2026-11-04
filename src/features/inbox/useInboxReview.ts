@@ -61,6 +61,8 @@ export function useInboxReview() {
   const [resolved, setResolved] = useState<ReadonlySet<string>>(new Set());
   const [done, setDone] = useState<Array<{ id: string; outcome: 'done' | 'discarded' }>>([]);
   const [open, setOpen] = useState(false);
+  // Opened on one entry (its "Completar", a notification): the sheet shows it, not the list.
+  const [openOnEntry, setOpenOnEntry] = useState(false);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   /** Repeat copies an SMS marked received, as they were: "Deshacer" puts them back. */
@@ -120,6 +122,7 @@ export function useInboxReview() {
 
   const openAt = useCallback((id?: string) => {
     setCurrentId(id ?? null);
+    setOpenOnEntry(!!id);
     setOpen(true);
   }, []);
 
@@ -318,7 +321,7 @@ export function useInboxReview() {
     bulkCount: complete.length, busy, canAccept, fx, toast, fresh,
     mainCurrency: main, quickCurrencies: settings.quickCurrencies, payDays: schedule,
     categories: cats, methods, today,
-    openAt, close, move, goTo, patch, accept, canAcceptItem, discard, acceptAll, undo, reload,
+    openOnEntry, openAt, close, move, goTo, patch, accept, canAcceptItem, discard, acceptAll, undo, reload,
   };
 }
 

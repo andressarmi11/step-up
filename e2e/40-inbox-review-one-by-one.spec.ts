@@ -31,8 +31,10 @@ test('review one by one: type the missing amount, record, undo', async ({ browse
   const page = await context.newPage();
   await signIn(page);
 
-  // Inicio's strip, then Por revisar (Índigo §2.1).
-  await page.getByTestId('arrived-strip').filter({ hasText: 'Tienes 2 movimientos por confirmar' }).click();
+  // Inicio only shows the buzón's count now (1.3.1); Por revisar is its own page.
+  await expect(page.getByTestId('arrived-strip')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Abrir movimientos por revisar: 2' })).toBeVisible();
+  await page.goto('revisar');
   await expect(page.getByRole('heading', { name: 'Por revisar' })).toBeVisible();
   const card = page.getByRole('region', { name: 'Por revisar' });
   await expect(card).toContainText('Falta el monto');
@@ -55,9 +57,10 @@ test('review one by one: type the missing amount, record, undo', async ({ browse
   await expect.poll(() => patches).toContainEqual({ id: 'e-uber', status: 'done' });
   await expect.poll(async () => (await saved(page)).find((t) => t.concept === 'Uber'))
     .toMatchObject({ amount: 18_000, source: 'sms', sourceLabel: 'Bancolombia' });
-  // It moved on to the next one.
+  // Recorded, the sheet goes back to the Buzón list (Esencial); a tap opens the next one.
+  await sheet.getByRole('button', { name: /^Restaurante el Cielo/ }).click();
   await expect(sheet.getByLabel('Concepto')).toHaveValue(/Restaurante/i);
-  // The undo toast doesn't cover the next one's buttons: the sheet makes room.
+  // The undo toast doesn't cover the open one's buttons: the sheet makes room.
   await expect.poll(async () => {
     const button = (await record.boundingBox())!;
     const bar = (await toast.boundingBox())!;
@@ -147,7 +150,7 @@ test('Por revisar: pick a category and record from the list, discard the other, 
   const page = await context.newPage();
   await signIn(page);
 
-  await page.getByTestId('arrived-strip').click();
+  await page.goto('revisar');
   const card = page.getByRole('region', { name: 'Por revisar' });
   const restaurant = card.getByTestId('review-row').filter({ hasText: /Restaurante/i });
   await restaurant.getByRole('button', { name: /▾$/ }).click();
@@ -192,7 +195,7 @@ test('an SMS reviewed days later keeps its own date; a plain "Transferencia" off
   const page = await context.newPage();
   await signIn(page);
 
-  await page.getByTestId('arrived-strip').click();
+  await page.goto('revisar');
   const card = page.getByRole('region', { name: 'Por revisar' });
   await card.getByTestId('review-row').filter({ hasText: 'Rappi' }).getByRole('button', { name: 'Anotar', exact: true }).click();
   await expect.poll(() => patches).toContainEqual({ id: 'e-rappi', status: 'done' });

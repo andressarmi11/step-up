@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LLM_LIMITS, llmMessages, needsClaude, llmText, parseLlmRequest, plainMath, systemPrompt } from './llm';
+import { LLM_LIMITS, llmMessages, llmText, parseLlmRequest, plainMath, systemPrompt } from './llm';
 
 describe('Step up AI con modelo: lo que acepta el Worker', () => {
   it('needs a snapshot and a history that ends in the user', () => {
@@ -38,20 +38,6 @@ describe('Step up AI con modelo: lo que acepta el Worker', () => {
     expect(llmText({ output: [{ type: 'reasoning', content: [{ text: 'pienso' }] }, { type: 'message', content: [{ type: 'output_text', text: 'Respuesta' }] }] })).toBe('Respuesta');
     expect(llmText({})).toBe('');
     expect(llmText(null)).toBe('');
-  });
-});
-
-describe('needsClaude', () => {
-  const ask = (text: string) => needsClaude({ snapshot: '', language: 'es', history: [{ role: 'user', text }] });
-  it('simple or short questions stay on the free models, even on deep topics', () => {
-    expect(ask('¿En qué gasté más este mes?')).toBe(false);
-    expect(ask('¿Qué es un CDT?')).toBe(false);
-    expect(ask('¿Debería pagar primero la deuda de la tarjeta?')).toBe(false);
-    expect(ask('a'.repeat(300))).toBe(false);
-  });
-  it('a deep topic asked in depth goes to Claude', () => {
-    expect(ask('Tengo una deuda de 8 millones en la tarjeta al 28 % EA y 3 millones ahorrados. ¿Pago la deuda o invierto en un CDT? ¿Qué harías?')).toBe(true);
-    expect(ask('Quiero armar una estrategia para jubilarme antes: tengo 30 años, gano 5 millones y ahorro 500 mil al mes, ¿cómo lo planeo a largo plazo con lo que gasto hoy?')).toBe(true);
   });
 });
 
