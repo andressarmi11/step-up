@@ -8,6 +8,18 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-11-04
+
+### Added
+- **Liquid Glass para menús y hojas** (Ajustes › Tema y barra): las hojas que surgen (Nuevo movimiento, filtros, "¿Seguro?", menús) pueden verse en cristal, con un control de Claridad (nunca baja de 55 % de superficie, para mantener 4,5:1). Apagado por defecto.
+
+### Changed
+- **La barra de abajo es "Cristal iPhone" por defecto**: más clara, desenfoque corto con saturación alta, borde de luz, la pestaña activa como lente con el color de acento y el + también en cristal. Translúcida y Sólida siguen en Ajustes.
+- El cristal se vuelve sólido si el teléfono pide Reducir transparencia, si el navegador no puede desenfocar o en teléfonos de gama baja (≤ 2 GB de memoria).
+
+### Fixed
+- Un texto en inglés de Cierre de quincena decía "Inicio".
+
 ## [1.1.0] — 2026-11-04
 
 ### Added

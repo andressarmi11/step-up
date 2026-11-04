@@ -31,7 +31,7 @@ export function Sheet({ label, onClose, children, zIndex = 60, maxHeight, handle
         animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
       }}
     >
-      <div
+      <div data-sheet
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)', borderRadius: '28px 28px 0 0',

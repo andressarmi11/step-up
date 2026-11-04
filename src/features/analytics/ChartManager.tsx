@@ -110,7 +110,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
         }}
         onClick={() => setAbierto(false)}
       >
-        <div
+        <div data-sheet
           onClick={(e) => e.stopPropagation()}
           style={{
             width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)', boxSizing: 'border-box',

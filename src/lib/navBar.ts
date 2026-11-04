@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { reducedTransparency } from './transparency';
 
 /**
  * How see-through the floating tab bar is (BARRA.md): Settings.navBar.
@@ -17,14 +18,15 @@ export interface NavBarSettings {
   fabGlass: boolean;
 }
 
-export const NAV_BAR_DEFAULT: NavBarSettings = { opacity: 88, fabGlass: false };
+/** Cristal iPhone by default (plan-asistente-y-glass 3a): light, clear glass, the + too. */
+export const NAV_BAR_DEFAULT: NavBarSettings = { opacity: 30, fabGlass: true };
 export const NAV_BAR_MIN = 15;
 
 /** The three shortcuts: they set the opacity (and Glass/Solid the +). */
-export const NAV_PRESETS = { solid: 100, translucent: 88, glass: 40 } as const;
+export const NAV_PRESETS = { solid: 100, translucent: 88, glass: 30 } as const;
 export type NavPreset = keyof typeof NAV_PRESETS;
 
-/** At or below this it's Glass: stronger blur, light edge, top highlight. */
+/** At or below this it's Cristal iPhone: short blur, high saturation, light edge, lens on the active tab. */
 const GLASS_MAX = 55;
 
 const STORAGE_KEY = 'stepup.navBar';
@@ -72,19 +74,23 @@ export function saveNavBar(next: NavBarSettings): void {
  *
  *  100      solid surface, no backdrop-filter
  *  56–99    translucent: blur(20px) saturate(140%)
- *  ≤55      glass: blur(26px) saturate(180%), light edge, top highlight
+ *  ≤55      Cristal iPhone: a light gradient, blur(12px) saturate(190%) so
+ *           what's behind reads as colour, white edge and top highlight,
+ *           the active tab as a lighter lens with the accent ink
  *
- * `reducedTransparency` (prefers-reduced-transparency: reduce) forces 100.
+ * `reducedTransparency` (prefers-reduced-transparency: reduce, or a phone
+ * that can't afford the blur: lib/transparency.ts) forces 100.
  */
 export function navBarVars(s: NavBarSettings, opts: { reducedTransparency?: boolean } = {}): Record<string, string> {
   const o = opts.reducedTransparency ? 100 : clampOpacity(s.opacity);
   const solid = o >= 100;
   const glass = o <= GLASS_MAX;
-  const bg = solid ? 'var(--surface)' : `color-mix(in srgb, var(--surface) ${o}%, transparent)`;
-  const filter = solid ? 'none' : glass ? 'blur(26px) saturate(180%)' : 'blur(20px) saturate(140%)';
+  const tint = (n: number) => `color-mix(in srgb, var(--surface) ${n}%, transparent)`;
+  const bg = solid ? 'var(--surface)' : glass ? `linear-gradient(180deg, ${tint(o + 18)}, ${tint(o)})` : tint(o);
+  const filter = solid ? 'none' : glass ? 'blur(12px) saturate(190%)' : 'blur(20px) saturate(140%)';
   const border = glass ? 'var(--nav-glass-border)' : 'var(--line-strong)';
   const shadow = glass
-    ? 'inset 0 1px 0 var(--nav-glass-highlight), 0 10px 30px var(--nav-glass-drop)'
+    ? 'inset 0 1px 1px var(--nav-glass-highlight), 0 12px 34px var(--nav-glass-drop)'
     : 'var(--shadow-3)';
   const fabGlass = s.fabGlass && !solid;
   return {
@@ -92,9 +98,11 @@ export function navBarVars(s: NavBarSettings, opts: { reducedTransparency?: bool
     '--nav-filter': filter,
     '--nav-border': border,
     '--nav-shadow': shadow,
-    '--nav-active': solid ? 'var(--line-strong)' : `color-mix(in srgb, var(--line-strong) ${Math.max(o, 60)}%, transparent)`,
+    '--nav-active': solid ? 'var(--line-strong)' : glass ? 'var(--glass-lens)' : `color-mix(in srgb, var(--line-strong) ${Math.max(o, 60)}%, transparent)`,
+    '--nav-active-ink': glass ? 'var(--q10)' : 'var(--text)',
+    '--nav-active-shadow': glass ? 'inset 0 1px 1px var(--nav-glass-highlight), 0 2px 8px rgba(0, 0, 0, .08)' : 'none',
     // Over whatever shows through, the idle tabs need more contrast than --text-faint.
-    '--nav-ink': glass ? 'var(--text-muted)' : 'var(--text-faint)',
+    '--nav-ink': glass ? 'var(--text-2)' : 'var(--text-faint)',
     '--fab-bg': fabGlass ? bg : 'var(--q10)',
     '--fab-color': fabGlass ? 'var(--q10)' : 'var(--on-accent)',
     '--fab-border': fabGlass ? border : 'transparent',
@@ -103,13 +111,7 @@ export function navBarVars(s: NavBarSettings, opts: { reducedTransparency?: bool
   };
 }
 
-function reducedTransparency(): boolean {
-  try {
-    return window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
-  } catch {
-    return false;
-  }
-}
+
 
 /** Writes the variables on <html>. Called before the first paint and on every change. */
 export function applyNavBar(s: NavBarSettings = readNavBar()): void {

@@ -16,34 +16,42 @@ describe('navBarVars (BARRA.md)', () => {
     expect(v['--nav-active']).toBe('color-mix(in srgb, var(--line-strong) 88%, transparent)');
   });
 
-  it('40: glass — stronger blur, light edge, top highlight', () => {
-    const v = navBarVars({ opacity: 40, fabGlass: false });
-    expect(v['--nav-filter']).toBe('blur(26px) saturate(180%)');
+  it('30: Cristal iPhone — light gradient, short blur, white edge, lens on the active tab', () => {
+    const v = navBarVars({ opacity: 30, fabGlass: false });
+    expect(v['--nav-bg']).toBe('linear-gradient(180deg, color-mix(in srgb, var(--surface) 48%, transparent), color-mix(in srgb, var(--surface) 30%, transparent))');
+    expect(v['--nav-filter']).toBe('blur(12px) saturate(190%)');
     expect(v['--nav-border']).toBe('var(--nav-glass-border)');
-    expect(v['--nav-shadow']).toContain('inset 0 1px 0 var(--nav-glass-highlight)');
-    // The active pill never gets fainter than 60 %.
-    expect(v['--nav-active']).toContain('60%');
+    expect(v['--nav-shadow']).toContain('inset 0 1px 1px var(--nav-glass-highlight)');
+    expect(v['--nav-active']).toBe('var(--glass-lens)');
+    expect(v['--nav-active-ink']).toBe('var(--q10)');
+    // Idle tabs over whatever shows through get the darker ink.
+    expect(v['--nav-ink']).toBe('var(--text-2)');
+  });
+
+  it('by default the bar is Cristal iPhone with the + in glass too', () => {
+    expect(NAV_BAR_DEFAULT).toEqual({ opacity: 30, fabGlass: true });
+    expect(presetOf(NAV_BAR_DEFAULT.opacity)).toBe('glass');
   });
 
   it('with prefers-reduced-transparency it is solid whatever was chosen', () => {
-    const v = navBarVars({ opacity: 40, fabGlass: true }, { reducedTransparency: true });
+    const v = navBarVars({ opacity: 30, fabGlass: true }, { reducedTransparency: true });
     expect(v['--nav-filter']).toBe('none');
     expect(v['--nav-bg']).toBe('var(--surface)');
     expect(v['--fab-bg']).toBe('var(--q10)');
   });
 
   it('the + takes the glass only when asked and the bar is not solid', () => {
-    expect(navBarVars({ opacity: 40, fabGlass: true })['--fab-color']).toBe('var(--q10)');
-    expect(navBarVars({ opacity: 40, fabGlass: false })['--fab-bg']).toBe('var(--q10)');
+    expect(navBarVars({ opacity: 30, fabGlass: true })['--fab-color']).toBe('var(--q10)');
+    expect(navBarVars({ opacity: 30, fabGlass: false })['--fab-bg']).toBe('var(--q10)');
     expect(navBarVars({ opacity: 100, fabGlass: true })['--fab-bg']).toBe('var(--q10)');
   });
 });
 
 describe('presets and the slider', () => {
   it('a shortcut sets the opacity; Glass turns the + on, Solid off, Translucent keeps it', () => {
-    expect(applyPreset({ opacity: 70, fabGlass: false }, 'glass')).toEqual({ opacity: 40, fabGlass: true });
-    expect(applyPreset({ opacity: 40, fabGlass: true }, 'solid')).toEqual({ opacity: 100, fabGlass: false });
-    expect(applyPreset({ opacity: 40, fabGlass: true }, 'translucent')).toEqual({ opacity: 88, fabGlass: true });
+    expect(applyPreset({ opacity: 70, fabGlass: false }, 'glass')).toEqual({ opacity: 30, fabGlass: true });
+    expect(applyPreset({ opacity: 30, fabGlass: true }, 'solid')).toEqual({ opacity: 100, fabGlass: false });
+    expect(applyPreset({ opacity: 30, fabGlass: true }, 'translucent')).toEqual({ opacity: 88, fabGlass: true });
   });
 
   it('a value between shortcuts selects none', () => {
@@ -54,7 +62,7 @@ describe('presets and the slider', () => {
   it('the slider stays within 15–100', () => {
     expect(clampOpacity(3)).toBe(15);
     expect(clampOpacity(140)).toBe(100);
-    expect(clampOpacity(Number.NaN)).toBe(88);
+    expect(clampOpacity(Number.NaN)).toBe(30);
   });
 });
 
@@ -70,7 +78,7 @@ describe('persistence', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('defaults to Translúcida, 88 %, the + solid', () => {
+  it('defaults to Cristal iPhone, 30 %, the + in glass', () => {
     expect(readNavBar()).toEqual(NAV_BAR_DEFAULT);
   });
 
@@ -78,6 +86,6 @@ describe('persistence', () => {
     saveNavBar({ opacity: 40, fabGlass: true });
     expect(readNavBar()).toEqual({ opacity: 40, fabGlass: true });
     store.set('stepup.navBar', '{"opacity":"x"}');
-    expect(readNavBar()).toEqual({ opacity: 88, fabGlass: false });
+    expect(readNavBar()).toEqual({ opacity: 30, fabGlass: false });
   });
 });

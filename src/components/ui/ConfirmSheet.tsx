@@ -112,6 +112,7 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
         ref={ref}
         role="alertdialog"
         aria-modal="true"
+        data-sheet
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
         style={{

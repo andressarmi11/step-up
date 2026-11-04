@@ -163,7 +163,7 @@ export function RecurringRuleForm({
           "Recurrente"): Gasto | Ingreso on top, "Cada mes, el día" instead
           of the date. The rest of the schedule lives in
           "Más opciones". */}
-      <div
+      <div data-sheet
         onClick={(e) => e.stopPropagation()}
         style={{ width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)', borderRadius: '28px 28px 0 0', padding: '10px 16px calc(var(--safe-bottom) + 24px)', maxHeight: 'calc(100% - 54px)', overflowY: 'auto' }}
       >

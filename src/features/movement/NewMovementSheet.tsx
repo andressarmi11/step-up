@@ -469,7 +469,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
           display: 'flex', alignItems: 'flex-end', zIndex: 50, animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
         }}
       >
-        <div
+        <div data-sheet
           onClick={(e) => e.stopPropagation()}
           style={{
             width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)',

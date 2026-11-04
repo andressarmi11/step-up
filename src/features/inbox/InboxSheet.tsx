@@ -29,7 +29,7 @@ export function InboxSheet({ review }: { review: InboxReview }) {
         animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
       }}
     >
-      <div
+      <div data-sheet
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%', maxWidth: 560, background: 'var(--surface)', borderRadius: '28px 28px 0 0',

@@ -63,9 +63,11 @@
   --on-whatsapp: #0B0D12;
   --toast-action: #6B8AFF;  /* Deshacer on the inverted toast: the other theme's --q10 */
   /* Glass nav bar (BARRA.md): the light edge, top highlight and drop shadow. */
-  --nav-glass-border: rgba(0, 0, 0, .08);
-  --nav-glass-highlight: rgba(255, 255, 255, .6);
-  --nav-glass-drop: rgba(0, 0, 0, .12);
+  --nav-glass-border: rgba(255, 255, 255, .7);
+  --nav-glass-highlight: rgba(255, 255, 255, .9);
+  --nav-glass-drop: rgba(15, 20, 40, .16);
+  /* Cristal iPhone: the lens under the active tab (navBar.ts). */
+  --glass-lens: rgba(255, 255, 255, .6);
   /* The tab bar's look (src/lib/navBar.ts writes these on <html> before the
      first paint, from the user's choice). Defaults = Translúcida, 88 %. */
   --nav-bg: color-mix(in srgb, var(--surface) 88%, transparent);
@@ -73,7 +75,11 @@
   --nav-border: var(--line-strong);
   --nav-shadow: var(--shadow-3);
   --nav-active: color-mix(in srgb, var(--line-strong) 88%, transparent);
+  --nav-active-ink: var(--text);
+  --nav-active-shadow: none;
   --nav-ink: var(--text-faint);
+  /* Menús y hojas en cristal (lib/glassSheets.ts, index.css [data-sheet]). */
+  --sheet-glass-bg: color-mix(in srgb, var(--surface) 74%, transparent);
   --fab-bg: var(--q10);
   --fab-color: var(--on-accent);
   --fab-border: transparent;
@@ -291,6 +297,7 @@
     --nav-glass-border: rgba(255, 255, 255, .14);
     --nav-glass-highlight: rgba(255, 255, 255, .10);
     --nav-glass-drop: rgba(0, 0, 0, .35);
+    --glass-lens: rgba(255, 255, 255, .14);
     --text-dim: #4A5263;
 
     /* Acentos (versiones más brillantes de iOS Dark) */
@@ -386,6 +393,7 @@
   --nav-glass-border: rgba(255, 255, 255, .14);
   --nav-glass-highlight: rgba(255, 255, 255, .10);
   --nav-glass-drop: rgba(0, 0, 0, .35);
+  --glass-lens: rgba(255, 255, 255, .14);
   --text-dim: #4A5263;
 
   --q10: #6B8AFF;
