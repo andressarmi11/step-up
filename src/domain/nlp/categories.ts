@@ -18,40 +18,49 @@ const WORDS: Array<{ categoryId: string; keywords: string[] }> = [
     'almuerzo', 'comida', 'mercado', 'restaurante', 'cafe', 'desayuno', 'cena',
     'domicilio', 'rappi', 'exito', 'd1', 'ara', 'olimpica', 'carulla', 'jumbo',
     'panaderia', 'supermercado', 'pizza', 'hamburguesa', 'almorzar', 'tienda',
+    'lunch', 'dinner', 'breakfast', 'food', 'groceries', 'grocery', 'restaurant', 'coffee', 'snack', 'burger', 'supermarket', 'meal', 'bakery', 'takeout',
   ] },
   { categoryId: 'cat-transporte', keywords: [
     'uber', 'taxi', 'gasolina', 'bus', 'transmilenio', 'parqueadero', 'peaje',
     'didi', 'cabify', 'pasaje', 'metro', 'combustible', 'lavada', 'monteria',
+    'parking', 'toll', 'fuel', 'gasoline', 'train', 'subway', 'ride', 'flight', 'car wash',
   ] },
   { categoryId: 'cat-suscripciones', keywords: [
     'netflix', 'spotify', 'disney', 'hbo', 'max', 'youtube', 'icloud', 'prime',
     'suscripcion', 'plan celular', 'chatgpt',
+    'subscription', 'phone plan',
   ] },
   { categoryId: 'cat-entretenimiento', keywords: [
     'cine', 'bar', 'concierto', 'teatro', 'fiesta', 'salida', 'cerveza',
     'discoteca', 'juego', 'videojuego',
+    'movie', 'movies', 'cinema', 'concert', 'party', 'beer', 'drinks', 'game', 'games', 'video game',
   ] },
   { categoryId: 'cat-hogar', keywords: [
     'arriendo', 'administracion', 'internet', 'wifi', 'aseo', 'muebles',
     'ferreteria', 'homecenter', 'hogar',
+    'rent', 'furniture', 'cleaning', 'home', 'hardware store',
   ] },
   { categoryId: 'cat-servicios', keywords: [
     'luz', 'agua', 'gas', 'energia', 'celular', 'factura', 'recibo', 'epm',
     'acueducto', 'telefono', 'claro', 'movistar', 'tigo',
+    'electricity', 'water', 'bill', 'phone bill', 'power',
   ] },
   { categoryId: 'cat-salud', keywords: [
     'drogueria', 'farmacia', 'medico', 'eps', 'medicina', 'odontologo',
     'cruz verde', 'locatel', 'gimnasio', 'gym', 'consulta',
+    'pharmacy', 'drugstore', 'doctor', 'medicine', 'dentist', 'health',
   ] },
   { categoryId: 'cat-compras', keywords: [
     'ropa', 'zapatos', 'amazon', 'mercadolibre', 'falabella', 'zara', 'regalo',
     'tecnologia', 'celular nuevo', 'compra',
+    'clothes', 'shoes', 'gift', 'shopping', 'new phone',
   ] },
   { categoryId: 'cat-educacion', keywords: [
     'curso', 'universidad', 'matricula', 'libro', 'semestre', 'colegio', 'clase',
+    'course', 'university', 'tuition', 'book', 'books', 'school', 'class',
   ] },
-  { categoryId: 'cat-deudas', keywords: ['cuota', 'prestamo', 'credito', 'deuda'] },
-  { categoryId: 'cat-ahorro', keywords: ['ahorro', 'ahorre', 'cdt', 'inversion'] },
+  { categoryId: 'cat-deudas', keywords: ['cuota', 'prestamo', 'credito', 'deuda', 'loan', 'debt', 'installment'] },
+  { categoryId: 'cat-ahorro', keywords: ['ahorro', 'ahorre', 'cdt', 'inversion', 'savings', 'investment'] },
 ];
 
 /**

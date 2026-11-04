@@ -17,6 +17,11 @@ const UNIDADES: Record<string, number> = {
   veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29,
   treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70,
   ochenta: 80, noventa: 90,
+  // English
+  two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+  seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40,
+  fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
 };
 
 const HUNDREDS: Record<string, number> = {
@@ -36,6 +41,10 @@ const SCALES: Record<string, number> = {
   lucas: 1_000,
   palo: 1_000_000,
   palos: 1_000_000,
+  thousand: 1_000,
+  thousands: 1_000,
+  million: 1_000_000,
+  millions: 1_000_000,
 };
 
 /** Strips accents and lowercases, without touching digits or separators. */
@@ -75,8 +84,14 @@ function wordsToNumber(words: string[]): number | null {
   let sawSomething = false;
 
   for (const p of words) {
-    if (p === 'y') continue;
-    if (p === 'medio' || p === 'media') {
+    if (p === 'y' || p === 'and' || p === 'a') continue;
+    if (p === 'hundred') {
+      // English multiplies: "two hundred" = 200.
+      partial = (partial === 0 ? 1 : partial) * 100;
+      sawSomething = true;
+      continue;
+    }
+    if (p === 'medio' || p === 'media' || p === 'half') {
       // "dos millones y medio": medio applies to the last scale used.
       continue;
     }
@@ -115,7 +130,7 @@ export function findAmount(originalText: string): FoundAmount | null {
   // 0. A figure after "$" is the amount, whatever came before it: in a bank
   // SMS "recibiste una transferencia ... por $300,000.00" the old first-match
   // read "una" or an account number (*7145) instead.
-  const dollar = /\$\s{0,2}(\d[\d.,]{0,20})\s*(millon(?:es)?|mil(?:es)?|k)?/.exec(text);
+  const dollar = /\$\s{0,2}(\d[\d.,]{0,20})\s*(millions?|millon(?:es)?|thousands?|mil(?:es)?|k)?/.exec(text);
   if (dollar) {
     const base = digitsToNumber(dollar[1]!.replace(/[.,]$/, ''));
     if (base !== null) {
@@ -129,7 +144,7 @@ export function findAmount(originalText: string): FoundAmount | null {
   // The alternatives go from LONGEST to shortest on purpose: regex
   // alternation is ordered, so having 'mil' before 'millones' made
   // '2 millones' match 'mil' and give 2,000.
-  const withDigits = /\$?\s*(\d[\d.,]*)\s*(millon(?:es)?|milesimo|mil(?:es)?|luca(?:s)?|palo(?:s)?|k)?(\s+y\s+medio)?/i;
+  const withDigits = /\$?\s*(\d[\d.,]*)\s*(millions?|millon(?:es)?|thousands?|milesimo|mil(?:es)?|luca(?:s)?|palo(?:s)?|k)?(\s+y\s+medio|\s+and\s+a\s+half)?/i;
   const m = withDigits.exec(text);
   if (m) {
     const base = digitsToNumber(m[1]!);
@@ -154,12 +169,12 @@ export function findAmount(originalText: string): FoundAmount | null {
     for (let end = Math.min(tokens.length, start + 8); end > start; end--) {
       const chunk = tokens.slice(start, end);
       // At least one scale or number; avoids capturing lone "y"s.
-      if (!chunk.some((p) => p in UNIDADES || p in HUNDREDS || p in SCALES)) continue;
+      if (!chunk.some((p) => p in UNIDADES || p in HUNDREDS || p in SCALES || p === 'hundred')) continue;
       const value = wordsToNumber(chunk);
       // "una transferencia", "un pago": an article, not the amount 1.
-      const onlyArticle = chunk.every((p) => p === 'un' || p === 'una' || p === 'uno' || p === 'y');
+      const onlyArticle = chunk.every((p) => p === 'un' || p === 'una' || p === 'uno' || p === 'y' || p === 'a' || p === 'and' || p === 'one');
       if (value !== null && value > 0 && !onlyArticle) {
-        const half = chunk.includes('medio') || chunk.includes('media');
+        const half = chunk.includes('medio') || chunk.includes('media') || chunk.includes('half');
         const usedScale = chunk.find((p) => p in SCALES);
         const extra = half && usedScale ? (SCALES[usedScale]! / 2) : 0;
         return { value: Math.round(value + extra), text: chunk.join(' ') };

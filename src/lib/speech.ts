@@ -1,4 +1,4 @@
-import { translate } from '@/i18n/language';
+import { activeLanguage, translate } from '@/i18n/language';
 /**
  * Browser voice dictation (Web Speech API).
  *
@@ -34,6 +34,7 @@ type Constructor = new () => {
   onresult: ((e: SpeechEvent) => void) | null;
   onerror: ((e: SpeechErrorEvent) => void) | null;
   onend: (() => void) | null;
+  onaudiostart: (() => void) | null;
 };
 
 function constructor(): Constructor | null {
@@ -79,8 +80,26 @@ let activeRecognizer: { abort(): void } | null = null;
  */
 const NO_NEWS_MS = 4_000;
 
+/**
+ * Until the microphone actually opens. On the iPhone the permission prompt
+ * and the mic warming up used to eat the four seconds above, so it gave up
+ * before anyone could speak ("Se quedó esperando", Root 2026-11-04).
+ */
+const MIC_OPEN_MS = 10_000;
+
+/**
+ * The recognition language follows the app's language, not the currency:
+ * pesos with the app in English listened in Spanish. The locale only adds
+ * the accent when it's the same language (es-MX, en-GB).
+ */
+export function dictationLang(language: 'es' | 'en', locale?: string): string {
+  if (locale?.startsWith(`${language}-`)) return locale;
+  return language === 'en' ? 'en-US' : 'es-CO';
+}
+
 export function listen(options: {
-  lang?: string;
+  /** The settings locale; only its accent is used (see dictationLang). */
+  locale?: string;
   onText: (text: string, final: boolean) => void;
   onError: (message: string) => void;
   onEnd: () => void;
@@ -99,7 +118,7 @@ export function listen(options: {
   activeRecognizer = null;
 
   const rec = new Ctor();
-  rec.lang = options.lang ?? 'es-CO';
+  rec.lang = dictationLang(activeLanguage(), options.locale);
   rec.continuous = false;
   rec.interimResults = true;
   rec.maxAlternatives = 1;
@@ -115,7 +134,7 @@ export function listen(options: {
     options.onEnd();
   }
 
-  function rearmWatchdog() {
+  function rearmWatchdog(ms = NO_NEWS_MS) {
     clearTimeout(watchdog);
     watchdog = setTimeout(() => {
       // Actually close it, not just on screen: if the recognizer is still
@@ -127,7 +146,7 @@ export function listen(options: {
       }
       options.onError(translate('speech.timedOut'));
       finish();
-    }, NO_NEWS_MS);
+    }, ms);
   }
 
   rec.onresult = (e) => {
@@ -155,6 +174,7 @@ export function listen(options: {
   };
 
   rec.onend = finish;
+  rec.onaudiostart = () => rearmWatchdog();
 
   try {
     rec.start();
@@ -171,7 +191,7 @@ export function listen(options: {
   }
 
   activeRecognizer = rec;
-  rearmWatchdog();
+  rearmWatchdog(MIC_OPEN_MS);
 
   return {
     start: () => rec.start(),

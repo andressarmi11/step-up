@@ -270,3 +270,39 @@ describe('currency and cash (redesign §9b)', () => {
     expect(r.concept.toLowerCase()).toContain('taxi');
   });
 });
+
+describe('spoken — English (Root, 2026-11-04)', () => {
+  it('the typical phrase, with currency, method and date', () => {
+    const r = p('I spent 45 dollars on lunch yesterday with my credit card');
+    expect(r).toMatchObject({
+      type: 'expense', amount: 45, concept: 'Lunch', date: '2026-09-17',
+      method: 'credit', currency: 'USD', categoryIdSugerida: 'cat-alimentacion',
+    });
+  });
+
+  it('numbers in words and "million" (not read as "mil")', () => {
+    expect(p('forty five thousand for groceries').amount).toBe(45_000);
+    expect(p('paid two hundred fifty thousand for the gym').amount).toBe(250_000);
+    expect(p('spent 1.5 million on a flight').amount).toBe(1_500_000);
+    expect(p('received two and a half million').amount).toBe(2_500_000);
+    expect(p('20k coffee in cash')).toMatchObject({ amount: 20_000, method: 'cash', concept: 'Coffee' });
+  });
+
+  it('income verbs win over the "paid" inside them', () => {
+    expect(p('got paid 2 million').type).toBe('income');
+    expect(p('received 400 thousand salary').type).toBe('income');
+  });
+
+  it('dates', () => {
+    expect(p('bought shoes for 120 thousand the day before yesterday').date).toBe('2026-09-16');
+    expect(p('spent 30 thousand on taxi 3 days ago').date).toBe('2026-09-15');
+    expect(p('paid 50 bucks for netflix on the 5th of september').date).toBe('2026-09-05');
+    expect(p('paid 80 thousand for dinner on September 2nd').date).toBe('2026-09-02');
+    expect(p('spent 10 thousand on bus on the 3rd').date).toBe('2026-09-03');
+  });
+
+  it('future means scheduled', () => {
+    const r = p('I will pay rent on the 25th');
+    expect(r).toMatchObject({ date: '2026-09-25', yaOcurrio: false, categoryIdSugerida: 'cat-hogar' });
+  });
+});

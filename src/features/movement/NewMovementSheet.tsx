@@ -136,6 +136,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState('');
   const [micError, setMicError] = useState('');
+  const [typedText, setTypedText] = useState('');
   const recRef = useRef<Recognizer | null>(null);
   const [touched, setTouched] = useState(false);
   const inferredRef = useRef<string | null>(null);
@@ -389,7 +390,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     setMicError('');
     if (listening) { recRef.current?.stop(); return; }
     const rec = listen({
-      lang: settings.locale || 'es-CO',
+      locale: settings.locale,
       onText: (text, final) => {
         setHeard(text);
         if (final) fromText(text);
@@ -531,6 +532,33 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               }}
             >
               {micError || (heard ? `“${heard}”` : t('move.listening'))}
+              {micError && (
+                // Plan B when the browser's mic fails (iPhone home-screen app):
+                // the keyboard's own mic always works, and this reads it the same way.
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const v = typedText.trim();
+                    if (!v) return;
+                    fromText(v);
+                    setHeard(v);
+                    setMicError('');
+                    setTypedText('');
+                  }}
+                >
+                  <input
+                    aria-label={t('move.typeIt')}
+                    placeholder={t('move.typeIt')}
+                    enterKeyHint="done"
+                    value={typedText}
+                    onChange={(e) => setTypedText(e.target.value)}
+                    style={{
+                      marginTop: 8, width: '100%', boxSizing: 'border-box', padding: '9px 10px', borderRadius: 10,
+                      border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 16,
+                    }}
+                  />
+                </form>
+              )}
             </div>
           )}
 

@@ -124,7 +124,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
     haptic('light');
     setEscuchando(true);
     const rec = listen({
-      lang: settings.locale || 'es-CO',
+      locale: settings.locale,
       onText: (t) => setTexto(t),
       onError: (m) => { setError(m); setEscuchando(false); },
       onEnd: () => setEscuchando(false),

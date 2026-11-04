@@ -1,5 +1,5 @@
 /**
- * Understands a phrase in Spanish and turns it into a transaction.
+ * Understands a phrase in Spanish or English and turns it into a transaction.
  *
  * The same function serves all three entry points:
  *   - voice dictation   ("gasté 45 mil en el almuerzo con la tarjeta")
@@ -42,19 +42,28 @@ const INCOME_VERBS = [
   'me llego', 'me llegaron', 'recibi', 'me pagaron', 'cobre', 'me consignaron',
   'me transfirieron', 'me entro', 'entro', 'ingreso', 'me depositaron',
   'recibiste', 'abono', 'abonaron', 'te consignaron', 'nomina', 'salario', 'vendi',
+  // English
+  'got paid', 'i got paid', 'received', 'i received', 'earned', 'i earned', 'salary',
+  'paycheck', 'sold', 'income', 'was paid', 'got a refund', 'refund',
 ];
 
 const EXPENSE_VERBS = [
   'gaste', 'pague', 'compre', 'me costo', 'salio', 'gasto', 'pagaste',
   'compra', 'retiraste', 'retire', 'saque',
+  // English
+  'spent', 'i spent', 'paid', 'i paid', 'bought', 'i bought', 'cost', 'purchased', 'withdrew',
 ];
 
 // Future tense = scheduled, not happened yet (yaOcurrio false). They live in
 // their own lists so "recibire" is income instead of falling to the expense default.
 const FUTURE_INCOME_VERBS = [
   'recibire', 'me van a pagar', 'me llega', 'me llegara', 'cobrare', 'me consignan',
+  'will receive', 'will get paid', 'going to receive', 'getting paid',
 ];
-const FUTURE_EXPENSE_VERBS = ['pagare', 'voy a pagar', 'tengo que pagar', 'debo pagar'];
+const FUTURE_EXPENSE_VERBS = [
+  'pagare', 'voy a pagar', 'tengo que pagar', 'debo pagar',
+  'will pay', 'going to pay', 'gonna pay', 'have to pay', 'need to pay', 'will spend',
+];
 
 // Normalised (no accents). Longest first so "septiembre" wins over "sep".
 const MONTHS: Record<string, number> = {
@@ -62,6 +71,8 @@ const MONTHS: Record<string, number> = {
   septiembre: 9, setiembre: 9, octubre: 10, noviembre: 11, diciembre: 12,
   ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8,
   sept: 9, sep: 9, set: 9, oct: 10, nov: 11, dic: 12,
+  january: 1, february: 2, march: 3, april: 4, june: 6, july: 7, august: 8,
+  september: 9, october: 10, november: 11, december: 12, jan: 1, apr: 4, aug: 8, dec: 12,
 };
 const MONTH_ALT = Object.keys(MONTHS).sort((a, b) => b.length - a.length).join('|');
 // Every quantifier below is bounded or a fixed alternation: this text comes
@@ -73,21 +84,34 @@ const DATE_MONTH_NAME = new RegExp(
 const DATE_NEXT_MONTH = new RegExp(
   String.raw`(^|\s)el\s+(?:dia\s+)?(\d{1,2})\s+de(?:l)?\s+(?:(?:proximo|siguiente)\s+mes|mes\s+(?:que\s+viene|proximo|siguiente|entrante))${END}`,
 );
+// English: "on November 15th", "nov 15, 2026", "the 15th of November", "the 15th of next month", "on the 3rd".
+const ORD = String.raw`(?:st|nd|rd|th)?`;
+const NO_SCALE = String.raw`(?!\s+(?:mil|millon|millones|million|millions|thousand|k|lucas?|palos?)\b)`;
+const DATE_EN_MONTH_FIRST = new RegExp(
+  String.raw`(^|\s)(?:on\s+)?(${MONTH_ALT})\s+(\d{1,2})${ORD}(?!\d)${NO_SCALE}(?:,?\s+(\d{4}))?${END}`,
+);
+const DATE_EN_DAY_FIRST = new RegExp(
+  String.raw`(^|\s)(?:on\s+)?(?:the\s+)?(\d{1,2})${ORD}\s+of\s+(${MONTH_ALT})(?:,?\s+(\d{4}))?${END}`,
+);
+const DATE_EN_NEXT_MONTH = new RegExp(
+  String.raw`(^|\s)(?:on\s+)?the\s+(\d{1,2})${ORD}\s+of\s+next\s+month${END}`,
+);
+const DATE_EN_DAY = new RegExp(String.raw`(^|\s)(?:on\s+)?the\s+(\d{1,2})${ORD}(?!\d)${NO_SCALE}${END}`);
 // The scale guard keeps "el 200 mil" from being read as a day.
 const DATE_DAY = new RegExp(
   String.raw`(^|\s)el\s+(?:dia\s+)?(\d{1,2})(?!\d)(?!\s+(?:mil|millon|millones|k|lucas?|palos?)\b)${END}`,
 );
 
 const METHOD_KEYWORDS: Array<{ type: PaymentMethodType; keywords: string[] }> = [
-  { type: 'credit', keywords: ['tarjeta de credito', 'con la tarjeta', 'con tarjeta', 'tc', 'credito', 'visa', 'mastercard', 't.cred'] },
-  { type: 'cash', keywords: ['efectivo', 'en efectivo', 'cash', 'billete'] },
-  { type: 'transfer', keywords: ['transferencia', 'nequi', 'daviplata', 'pse', 'transfiri'] },
-  { type: 'debit', keywords: ['debito', 'con la debito', 'tarjeta debito', 'ahorros', 't.deb', 'desde tu cuenta'] },
+  { type: 'credit', keywords: ['tarjeta de credito', 'con la tarjeta', 'con tarjeta', 'tc', 'credito', 'visa', 'mastercard', 't.cred', 'with my credit card', 'with the credit card', 'credit card', 'with my card', 'with the card', 'by card', 'credit'] },
+  { type: 'cash', keywords: ['efectivo', 'en efectivo', 'in cash', 'cash', 'billete'] },
+  { type: 'transfer', keywords: ['transferencia', 'nequi', 'daviplata', 'pse', 'transfiri', 'bank transfer', 'transfer'] },
+  { type: 'debit', keywords: ['debito', 'con la debito', 'tarjeta debito', 'ahorros', 't.deb', 'desde tu cuenta', 'with my debit card', 'debit card', 'debit'] },
 ];
 
 // Longest first inside each list, so "dolares americanos" wins over "dolares".
 const CURRENCY_KEYWORDS: Array<{ code: string; keywords: string[] }> = [
-  { code: 'USD', keywords: ['dolares americanos', 'dolares', 'dolar', 'usd', 'dls'] },
+  { code: 'USD', keywords: ['dolares americanos', 'dolares', 'dollars', 'dollar', 'dolar', 'bucks', 'usd', 'dls'] },
   { code: 'EUR', keywords: ['euros', 'euro', 'eur'] },
   { code: 'MXN', keywords: ['pesos mexicanos', 'mxn'] },
   { code: 'BRL', keywords: ['reales brasilenos', 'reales', 'brl'] },
@@ -104,6 +128,9 @@ const FILL = new Set([
   'en', 'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'unas',
   'por', 'para', 'con', 'y', 'a', 'al', 'me', 'mi', 'pesos', 'peso', 'plata',
   'que', 'se', 'lo', 'le', 'su', 'fue', 'es', 'esta', 'hoy',
+  // English
+  'i', 'on', 'in', 'at', 'for', 'the', 'an', 'of', 'to', 'with', 'my', 'and', 'some',
+  'it', 'was', 'is', 'from', 'today', 'just',
 ]);
 
 function contains(text: string, frases: string[]): string | null {
@@ -119,11 +146,24 @@ function findDate(text: string, today: ISODate, future: boolean, past: boolean):
   const h = parseISO(today);
 
   if (/(^|\s)anteayer(\s|$)/.test(text)) return { date: toISO(addDays(h, -2)), text: 'anteayer' };
+  const beforeYesterday = /(?:the\s+)?day\s+before\s+yesterday/.exec(text);
+  if (beforeYesterday) return { date: toISO(addDays(h, -2)), text: beforeYesterday[0] };
   if (/(^|\s)ayer(\s|$)/.test(text)) return { date: toISO(addDays(h, -1)), text: 'ayer' };
+  if (/(^|\s)yesterday(\s|$)/.test(text)) return { date: toISO(addDays(h, -1)), text: 'yesterday' };
   if (/(^|\s)manana(\s|$)/.test(text)) return { date: toISO(addDays(h, 1)), text: 'manana' };
+  if (/(^|\s)tomorrow(\s|$)/.test(text)) return { date: toISO(addDays(h, 1)), text: 'tomorrow' };
 
-  const ago = /hace\s+(\d+)\s+dias?/.exec(text);
+  const ago = /hace\s+(\d+)\s+dias?/.exec(text) ?? /(\d+)\s+days?\s+ago/.exec(text);
   if (ago) return { date: toISO(addDays(h, -Number(ago[1]))), text: ago[0] };
+
+  const enNextMonth = DATE_EN_NEXT_MONTH.exec(text);
+  if (enNextMonth) {
+    const d = Number(enNextMonth[2]);
+    if (d >= 1 && d <= 31) {
+      const ym = shiftMonth(h.y, h.m, 1);
+      return { date: toISO({ ...ym, d: clampDay(ym.y, ym.m, d) }), text: enNextMonth[0].trim() };
+    }
+  }
 
   // "el 15 del proximo mes" / "el 15 del mes que viene"
   const nextMonth = DATE_NEXT_MONTH.exec(text);
@@ -138,7 +178,11 @@ function findDate(text: string, today: ISODate, future: boolean, past: boolean):
   // "15 de noviembre", "el 15 de nov". No year: a past verb ("gasté") means the
   // MOST RECENT occurrence (already happened); otherwise the NEXT one, so a
   // month already gone this year means next year.
-  const named = DATE_MONTH_NAME.exec(text);
+  const es = DATE_MONTH_NAME.exec(text);
+  const monthFirst = es ? null : DATE_EN_MONTH_FIRST.exec(text);
+  const dayFirst = es || monthFirst ? null : DATE_EN_DAY_FIRST.exec(text);
+  // Same shape for all three: [match, lead, day, month, year].
+  const named = es ?? dayFirst ?? (monthFirst && [monthFirst[0], monthFirst[1], monthFirst[3], monthFirst[2], monthFirst[4]]);
   if (named) {
     const d = Number(named[2]);
     const m = MONTHS[named[3]!]!;
@@ -154,7 +198,7 @@ function findDate(text: string, today: ISODate, future: boolean, past: boolean):
   // "el 15" / "el dia 3" -> that day of the current month; with a future verb
   // ("recibire ... el 15") a day already gone means next month. Two digits max,
   // to avoid being confused with an amount.
-  const day = DATE_DAY.exec(text);
+  const day = DATE_DAY.exec(text) ?? DATE_EN_DAY.exec(text);
   if (day) {
     const d = Number(day[2]);
     if (d >= 1 && d <= 31) {

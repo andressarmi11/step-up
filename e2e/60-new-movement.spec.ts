@@ -150,3 +150,30 @@ test('the mic dictates inside the sheet and the bell only turns the general remi
   await expect(sheet.getByLabel('Valor', { exact: true })).toHaveValue(/20/);
   await expect(sheet.getByPlaceholder('¿En qué fue? ej. Almuerzo')).toHaveValue(/almuerzo/i);
 });
+
+test('if the mic does not answer, the keyboard dictation fills the sheet', async ({ page }) => {
+  // A recognizer that only fails: what the iPhone home-screen app does.
+  await page.addInitScript(() => {
+    class Mute {
+      lang = ''; continuous = false; interimResults = true; maxAlternatives = 1;
+      onresult: ((e: unknown) => void) | null = null;
+      onerror: ((e: { error: string }) => void) | null = null;
+      onend: (() => void) | null = null;
+      start() { setTimeout(() => { this.onerror?.({ error: 'network' }); this.onend?.(); }, 50); }
+      stop() { this.onend?.(); }
+      abort() { /* nothing to release */ }
+    }
+    (window as unknown as { SpeechRecognition: unknown }).SpeechRecognition = Mute;
+  });
+  await page.goto('');
+  await page.getByRole('button', { name: 'Agregar movimiento' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
+  await sheet.getByRole('button', { name: 'Dictar el movimiento' }).click();
+
+  const typed = sheet.getByLabel(/dicta con el teclado/);
+  await typed.fill('spent 35 thousand on uber yesterday');
+  await typed.press('Enter');
+  await expect(sheet.getByLabel('Valor', { exact: true })).toHaveValue(/35/);
+  await expect(sheet.getByPlaceholder('¿En qué fue? ej. Almuerzo')).toHaveValue(/uber/i);
+  await expect(sheet.getByTestId('move-heard')).toContainText('spent 35 thousand on uber yesterday');
+});
