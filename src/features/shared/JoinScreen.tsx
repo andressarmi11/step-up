@@ -119,7 +119,7 @@ export function JoinScreen() {
   return (
     <div className="screen">
       <h1 style={{ margin: '8px 0 20px', fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }}>{t('shared.join.title')}</h1>
-      <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 24, padding: 24 }}>{body}</div>
+      <div style={{ background: 'var(--surface)', border: 'none', borderRadius: 24, padding: 24 }}>{body}</div>
     </div>
   );
 }

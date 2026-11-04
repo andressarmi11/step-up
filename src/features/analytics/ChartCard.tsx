@@ -1,7 +1,6 @@
-import { IconChevronDown, IconPencil } from '@tabler/icons-react';
+import { IconChevronDown, IconChevronRight, IconPencil } from '@tabler/icons-react';
 import { useT } from '@/i18n/language';
-import { CategoryAvatar } from '@/components/ui/CategoryIcon';
-import { formatMoney } from '@/domain/money/format';
+import { formatCompact, formatMoney } from '@/domain/money/format';
 import { fill } from '@/lib/dateLabels';
 
 /**
@@ -16,7 +15,7 @@ export function ChartCard({ title, summary, collapsed, onToggle, onEdit, childre
 }) {
   const t = useT();
   return (
-    <section style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-card)', marginBottom: 12, overflow: 'hidden' }}>
+    <section style={{ background: 'var(--surface)', border: 'none', borderRadius: 'var(--radius-card)', marginBottom: 12, overflow: 'hidden' }}>
       <h2 style={{ margin: 0, display: 'flex', alignItems: 'center' }}>
         <span style={{ flex: 1, minWidth: 0 }}>
           <FoldButton title={title} collapsed={collapsed} onToggle={onToggle} label={fill(t('analytics.toggleCard'), { title })} padding={onEdit ? '16px 6px 16px 16px' : 16}>
@@ -75,7 +74,8 @@ export function FoldButton({ title, collapsed, onToggle, label, children, paddin
 
 export interface CategoryRowData { id: string; name: string; icon: string; color: string; amount: number }
 
-/** One category in "Gastos por categoría". Tapping it opens its detail — what the donut used to do. */
+/** One category in "Gastos por categoría" (Esencial): its color dot, the
+ *  name, the amount and a chevron. Tapping it opens its detail. */
 export function CategoryRow({ row: r, first, total, onOpen }: {
   row: CategoryRowData; first: boolean; total: number; onOpen: (id: string | null) => void;
 }) {
@@ -86,26 +86,18 @@ export function CategoryRow({ row: r, first, total, onOpen }: {
       type="button"
       onClick={() => !disabled && onOpen(r.id === 'none' ? null : r.id)}
       disabled={disabled}
+      title={`${pct}%`}
       style={{
-        width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0',
+        width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 46, padding: '0 2px',
         border: 'none', borderTop: first ? 'none' : '1px solid var(--line)',
         background: 'none', cursor: disabled ? 'default' : 'pointer',
-        textAlign: 'left', color: 'var(--text)',
+        textAlign: 'left', color: 'var(--text)', fontSize: 16,
       }}
     >
-      <CategoryAvatar icon={r.icon} color={r.color} size={34} />
-      <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 15 }}>
-          <span style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
-          <span className="figures" style={{ fontWeight: 700, flex: 'none' }}>{formatMoney(r.amount)}</span>
-        </span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
-          <span style={{ flex: 1, height: 5, borderRadius: 3, background: 'var(--line)', overflow: 'hidden' }}>
-            <span style={{ display: 'block', width: `${pct}%`, height: '100%', borderRadius: 3, background: r.color }} />
-          </span>
-          <span className="figures" style={{ flex: 'none', width: 30, textAlign: 'right', fontSize: 12, color: 'var(--text-muted)' }}>{pct}%</span>
-        </span>
-      </span>
+      <span aria-hidden style={{ width: 10, height: 10, borderRadius: '50%', flex: 'none', background: r.color }} />
+      <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
+      <span className="figures" style={{ flex: 'none', color: 'var(--text-muted)' }}>{formatMoney(r.amount)}</span>
+      {!disabled && <IconChevronRight size={16} stroke={2} aria-hidden style={{ flex: 'none', color: 'var(--text-faint)' }} />}
     </button>
   );
 }
@@ -148,13 +140,28 @@ export function MerchantRow({ name, count, amount, total, first, onOpen }: {
   );
 }
 
-/** The categories' stacked bar, 3px apart (10px). */
-export function CategoryBar({ rows, total }: { rows: CategoryRowData[]; total: number }) {
+/** The categories' donut (Esencial): one ring, 2° apart, with what went
+ *  out in the middle. Decorative: the rows below carry the numbers. */
+export function CategoryDonut({ rows, total }: { rows: CategoryRowData[]; total: number }) {
+  const t = useT();
+  const R = 60, W = 18, C = 2 * Math.PI * R;
+  const gap = rows.length > 1 ? 3 : 0;
+  let offset = 0;
   return (
-    <div aria-hidden style={{ display: 'flex', gap: 3, height: 10, margin: '0 0 6px' }}>
-      {rows.map((r) => (
-        <span key={r.id} style={{ width: `${(r.amount / total) * 100}%`, minWidth: 4, borderRadius: 5, background: r.color }} />
-      ))}
+    <div style={{ position: 'relative', width: 160, height: 160, margin: '4px auto 14px' }}>
+      <svg aria-hidden viewBox="0 0 160 160" width={160} height={160} style={{ transform: 'rotate(-90deg)' }}>
+        {rows.map((r) => {
+          const len = Math.max(0, (r.amount / total) * C - gap);
+          const dash = <circle key={r.id} cx={80} cy={80} r={R} fill="none" stroke={r.color} strokeWidth={W}
+            strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-offset} />;
+          offset += (r.amount / total) * C;
+          return dash;
+        })}
+      </svg>
+      <div style={{ position: 'absolute', inset: 0, display: 'grid', placeContent: 'center', textAlign: 'center' }}>
+        <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('analytics.donutSpent')}</span>
+        <span className="figures" style={{ fontSize: 20, fontWeight: 700 }}>{formatCompact(total)}</span>
+      </div>
     </div>
   );
 }

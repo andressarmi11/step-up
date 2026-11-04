@@ -232,7 +232,7 @@ function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedS
       )}
     >
       <GroupHeader group={group} />
-      <Hero group={group} />
+      <Hero group={group} onSettle={tab === 'saldos' ? undefined : () => nav.replace(`${groupPath}?tab=saldos`)} />
       <Segmented<Tab>
         label={group.name}
         value={tab}
