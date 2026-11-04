@@ -21,9 +21,14 @@ import { accessToken, askLlm } from './llmClient';
 /** The row of public.consents for "Acepto" (Ley 1581: the summary goes to Cloudflare Workers AI). */
 export const AI_CONSENT = 'ai.1';
 
-/** What the rules answer best (cards, or a hello): the model's daily quota isn't spent on them. */
+/**
+ * Step 1 of the three (free → free model → Claude): what the rules answer
+ * exactly from the user's own numbers (a hello, the plan cards, what's left,
+ * what's pending, the budgets) stays on the phone and spends no quota.
+ */
+const RULES_ONLY: ReadonlySet<Intent['kind']> = new Set(['plan', 'greeting', 'thanks', 'left', 'pending', 'budgets']);
 function rulesOnly(intent: Intent): boolean {
-  return intent.kind === 'plan' || intent.kind === 'greeting' || intent.kind === 'thanks';
+  return RULES_ONLY.has(intent.kind);
 }
 
 /** The model's answers on, off, or not asked yet (undefined). */

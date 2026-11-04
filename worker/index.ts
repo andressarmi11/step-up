@@ -5,14 +5,14 @@
  * to 10 answers a day and everyone to 60, under that. Nothing is stored here.
  */
 import Anthropic from '@anthropic-ai/sdk';
-import { LLM_MODELS, llmMessages, llmText, parseLlmRequest, type LlmRequest } from '../src/domain/savings/chat/llm';
+import { LLM_MODELS, llmMessages, llmText, needsClaude, parseLlmRequest, type LlmRequest } from '../src/domain/savings/chat/llm';
 
 interface Env {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
   AI: { run: (model: string, input: Record<string, unknown>) => Promise<unknown> };
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
-  /** Optional secret (`npx wrangler secret put ANTHROPIC_API_KEY`): Claude answers first, Workers AI stays as backup. */
+  /** Optional secret (`npx wrangler secret put ANTHROPIC_API_KEY`): Claude answers the complex questions (needsClaude), Workers AI the rest and as backup. */
   ANTHROPIC_API_KEY?: string;
 }
 
@@ -65,7 +65,7 @@ async function assistant(request: Request, env: Env): Promise<Response> {
   if (quota === 'auth') return json({ error: 'auth' }, 401);
   if (quota !== 'ok') return json({ limit: quota }, 429);
 
-  if (env.ANTHROPIC_API_KEY) {
+  if (env.ANTHROPIC_API_KEY && needsClaude(req)) {
     try {
       const text = await askClaude(env, req);
       if (text) return json({ text, model: 'claude-haiku-5-5' });

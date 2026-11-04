@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LLM_LIMITS, llmMessages, llmText, parseLlmRequest, systemPrompt } from './llm';
+import { LLM_LIMITS, llmMessages, needsClaude, llmText, parseLlmRequest, systemPrompt } from './llm';
 
 describe('Step up AI con modelo: lo que acepta el Worker', () => {
   it('needs a snapshot and a history that ends in the user', () => {
@@ -38,5 +38,19 @@ describe('Step up AI con modelo: lo que acepta el Worker', () => {
     expect(llmText({ output: [{ type: 'reasoning', content: [{ text: 'pienso' }] }, { type: 'message', content: [{ type: 'output_text', text: 'Respuesta' }] }] })).toBe('Respuesta');
     expect(llmText({})).toBe('');
     expect(llmText(null)).toBe('');
+  });
+});
+
+describe('needsClaude', () => {
+  const ask = (text: string) => needsClaude({ snapshot: '', language: 'es', history: [{ role: 'user', text }] });
+  it('simple questions stay on the free models', () => {
+    expect(ask('¿En qué gasté más este mes?')).toBe(false);
+    expect(ask('¿Cómo voy?')).toBe(false);
+  });
+  it('investing, debt, long questions or several at once go to Claude', () => {
+    expect(ask('¿Qué opinas de invertir en un CDT?')).toBe(true);
+    expect(ask('¿Debería pagar primero la deuda de la tarjeta?')).toBe(true);
+    expect(ask('¿Cuánto gasto en comida? ¿Y en transporte?')).toBe(true);
+    expect(ask('a'.repeat(200))).toBe(true);
   });
 });

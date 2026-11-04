@@ -61,7 +61,16 @@ describe('worker /api/assistant', () => {
     expect(await r.json()).toEqual({ limit: 'global' });
   });
 
-  it('with ANTHROPIC_API_KEY, Claude answers first; if it fails, Workers AI', async () => {
+  it('with ANTHROPIC_API_KEY, a simple question stays on the free models', async () => {
+    const f = vi.fn(async () => new Response(JSON.stringify('ok'), { status: 200 }));
+    vi.stubGlobal('fetch', f);
+    const e = { ...env(async () => ({ response: 'Desde Workers AI' })), ANTHROPIC_API_KEY: 'sk-test' };
+    expect(await (await worker.fetch(post(), e)).json()).toMatchObject({ text: 'Desde Workers AI' });
+    expect(f.mock.calls.some(([u]) => String(u).includes('anthropic.com'))).toBe(false);
+  });
+
+  it('with ANTHROPIC_API_KEY, Claude answers the complex ones; if it fails, Workers AI', async () => {
+    const deep = { ...body, history: [{ role: 'user', text: '¿Me conviene invertir en un CDT o pagar la tarjeta primero?' }] };
     const claude = vi.fn(async () => new Response(JSON.stringify({
       id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', stop_reason: 'end_turn', stop_sequence: null,
       content: [{ type: 'text', text: 'Hola desde Claude' }], usage: { input_tokens: 10, output_tokens: 5 },
@@ -71,10 +80,10 @@ describe('worker /api/assistant', () => {
       return u.includes('anthropic.com') ? claude() : new Response(JSON.stringify('ok'), { status: 200 });
     }));
     const e = { ...env(async () => ({ response: 'Desde Workers AI' })), ANTHROPIC_API_KEY: 'sk-test' };
-    expect(await (await worker.fetch(post(), e)).json()).toMatchObject({ text: 'Hola desde Claude', model: 'claude-haiku-5-5' });
+    expect(await (await worker.fetch(post(deep), e)).json()).toMatchObject({ text: 'Hola desde Claude', model: 'claude-haiku-5-5' });
     expect(e.AI.run).not.toHaveBeenCalled();
 
     claude.mockImplementation(async () => new Response('{"type":"error","error":{"type":"overloaded_error","message":"x"}}', { status: 529 }));
-    expect(await (await worker.fetch(post(), e)).json()).toMatchObject({ text: 'Desde Workers AI' });
+    expect(await (await worker.fetch(post(deep), e)).json()).toMatchObject({ text: 'Desde Workers AI' });
   });
 });

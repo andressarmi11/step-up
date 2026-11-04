@@ -258,9 +258,9 @@
     "semantic_hash": ""
   },
   "e2e/43-settings-grouped.spec.ts": {
-    "mtime": 1793756543.5165203,
-    "seen": 1793756572.16774,
-    "ast_hash": "a57dbd34d266f8a1f2a3847c9d626f55",
+    "mtime": 1793757535.0407207,
+    "seen": 1793757727.2122395,
+    "ast_hash": "e210e7387a307cb6203945264554b696",
     "semantic_hash": ""
   },
   "e2e/44-logout-clear-local.spec.ts": {
@@ -2418,9 +2418,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1793756552.0933902,
-    "seen": 1793756572.1692417,
-    "ast_hash": "213e4098a202f9c14951d4ee3380b503",
+    "mtime": 1793757713.2994173,
+    "seen": 1793757727.2139387,
+    "ast_hash": "5b34a6011906eac4d5af9045ae561fab",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -2808,9 +2808,9 @@
     "semantic_hash": ""
   },
   "src/features/savings/assistant/useAssistant.ts": {
-    "mtime": 1793755790.1237624,
-    "seen": 1793756349.667877,
-    "ast_hash": "a1e34262bedeffd0c497a4703364ba40",
+    "mtime": 1793757657.53593,
+    "seen": 1793757727.2134316,
+    "ast_hash": "04fad04c0e6142ec7db9f80eb26b9116",
     "semantic_hash": ""
   },
   "docs/AHORRO-AI.md": {
@@ -4368,15 +4368,15 @@
     "semantic_hash": ""
   },
   "src/domain/savings/chat/llm.test.ts": {
-    "mtime": 1793755857.4398315,
-    "seen": 1793756349.6675076,
-    "ast_hash": "5439d48079b6aad20a06bc242eb261e8",
+    "mtime": 1793757671.6761801,
+    "seen": 1793757727.2128973,
+    "ast_hash": "69674551a72ae07bfd7fabb88c3cd470",
     "semantic_hash": ""
   },
   "src/domain/savings/chat/llm.ts": {
-    "mtime": 1793755733.784122,
-    "seen": 1793756349.6675103,
-    "ast_hash": "f2261a8c59cbed62d9843a2a399bcfa2",
+    "mtime": 1793757668.048028,
+    "seen": 1793757727.2129006,
+    "ast_hash": "067ba9a503e5681228dad8577c66d2f4",
     "semantic_hash": ""
   },
   "src/features/savings/assistant/llmClient.ts": {
@@ -4392,15 +4392,15 @@
     "semantic_hash": ""
   },
   "worker/index.test.ts": {
-    "mtime": 1793756404.2702322,
-    "seen": 1793756420.3459826,
-    "ast_hash": "0466723b487ec3d500515fb31745bcb6",
+    "mtime": 1793757668.0504165,
+    "seen": 1793757727.213932,
+    "ast_hash": "7d4b01f0b997fd1841c18b00800a0bae",
     "semantic_hash": ""
   },
   "worker/index.ts": {
-    "mtime": 1793756379.1023529,
-    "seen": 1793756420.3459847,
-    "ast_hash": "15d77bcc00e587c5eb2915513173d3ea",
+    "mtime": 1793757657.5398622,
+    "seen": 1793757727.2139351,
+    "ast_hash": "4c7c546ecf938daca780d61ff143a8e8",
     "semantic_hash": ""
   },
   "package-lock.json": {

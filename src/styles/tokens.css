@@ -69,7 +69,7 @@
   /* Cristal iPhone: the lens under the active tab (navBar.ts). */
   --glass-lens: rgba(255, 255, 255, .6);
   /* The tab bar's look (src/lib/navBar.ts writes these on <html> before the
-     first paint, from the user's choice). Defaults = Translúcida, 88 %. */
+     first paint, from the user's choice). Defaults = Cristal iPhone, 30 %. */
   --nav-bg: color-mix(in srgb, var(--surface) 88%, transparent);
   --nav-filter: blur(20px) saturate(140%);
   --nav-border: var(--line-strong);

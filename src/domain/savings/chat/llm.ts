@@ -134,3 +134,17 @@ export function llmText(result: unknown): string {
   }
   return typeof r.output_text === 'string' ? r.output_text.trim() : '';
 }
+
+/** Topics that need real reasoning: investing, debt, long-term plans, "what should I do". */
+const DEEP = /\b(invert\w*|inversion\w*|invest\w*|cdt|fondos?|acciones|cripto\w*|crypto\w*|etf|bolsa|deuda\w*|debt|credito\w*|prestamo\w*|loan\w*|hipoteca\w*|mortgage|tarjetas?|interes\w*|interest|pension\w*|jubil\w*|retire\w*|impuesto\w*|tax\w*|estrategia\w*|strateg\w*|largo plazo|long term|conviene|deberia|should i|que hago|what should|compar\w*|analiza\w*|analy\w*|proyecc\w*|project\w*|escenario\w*|scenario\w*|vivienda|casa propia|carro|emergencia|emergency)\b/;
+
+/**
+ * Step 3 of the three: only a complex question goes to Claude (when its key
+ * is set); everything else stays on the free Workers AI models. Complex =
+ * a deep topic, a long question, or several questions at once.
+ */
+export function needsClaude(req: LlmRequest): boolean {
+  const last = req.history[req.history.length - 1]!.text;
+  const plain = last.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return DEEP.test(plain) || plain.length > 180 || (plain.match(/\?/g) ?? []).length >= 2;
+}
