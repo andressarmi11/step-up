@@ -4,7 +4,8 @@ import { periodLabel } from './periodName';
 import { fill } from '@/lib/dateLabels';
 import { Logo, TradeMark } from '@/components/ui/Logo';
 import { BigAmount } from '@/components/ui/BigAmount';
-import { IconCheck, IconCreditCardOff } from '@tabler/icons-react';
+import { IconArrowDown, IconArrowUp, IconCheck, IconCreditCardOff, IconMailbox } from '@tabler/icons-react';
+import { NowRow } from './NowRow';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -59,7 +60,7 @@ import { GuidedTour } from '@/features/tour/GuidedTour';
 import { isTourPending } from '@/features/tour/tourFlag';
 import { IS_NATIVE } from '@/lib/native';
 import { HomeSkeletonBody } from './HomeSkeleton';
-import { dailyAllowance, payToSplit } from '@/domain/period/today';
+import { dailyAllowance, dailySpending, payToSplit } from '@/domain/period/today';
 import { TEXTS } from '@/i18n/texts';
 import { TodayCard } from './TodayCard';
 import { CHANGED as PAY_SPLIT_CHANGED, PayStrip, PaySplitSheet, readHandledPays } from './PaySplit';
@@ -229,9 +230,6 @@ export function DashboardScreen() {
   // "septiembre" inside a Spanish sentence, "September" in English.
   // Capitalised in both languages, as the prototype writes it (§3).
   const monthInSentence = monthName(shownMonth);
-  const heroLine = settings.displayName
-    ? fill(t('home.heroLine'), { name: settings.displayName, month: monthInSentence })
-    : fill(t('home.heroLineNoName'), { month: monthInSentence });
 
   async function handleLoadDemo() {
     setLoadingDemo(true);
@@ -306,7 +304,6 @@ export function DashboardScreen() {
       onPrev={() => setCursor((c) => shiftMonth(c.y, c.m, -1))}
       onNext={() => setCursor((c) => shiftMonth(c.y, c.m, 1))}
       onToday={isCurrentMonth ? undefined : () => setCursor({ y: todayYear, m: todayMonth })}
-      beforePill={desktop ? undefined : <><InboxButton /><SharedHeaderButton /></>}
     />
   );
 
@@ -314,14 +311,28 @@ export function DashboardScreen() {
   // right. It replaces the global brand bar; the other screens are
   // oriented by their large title.
   const header = (
-    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, height: 44 }}>
-      <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <Logo size={22} />
-        <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.015em', whiteSpace: 'nowrap' }}>
-          Step up<TradeMark />
+    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, height: 44 }}>
+      {transactions.length > 0 ? (
+        <MonthNav
+          bare
+          headline
+          label={`${monthName(shownMonth)} ${shownYear}`}
+          widthSample={widestMonthLabel()}
+          todayIsAhead={year * 12 + month < todayYear * 12 + todayMonth}
+          onPrev={() => setCursor((c) => shiftMonth(c.y, c.m, -1))}
+          onNext={() => setCursor((c) => shiftMonth(c.y, c.m, 1))}
+          onToday={isCurrentMonth ? undefined : () => setCursor({ y: todayYear, m: todayMonth })}
+        />
+      ) : (
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Logo size={22} />
+          <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.015em', whiteSpace: 'nowrap' }}>
+            Step up<TradeMark />
+          </span>
         </span>
-      </span>
-      {transactions.length > 0 ? nav : <span style={{ display: 'flex', gap: 8 }}><InboxButton /><SharedHeaderButton /></span>}
+      )}
+      {/* Esencial: the buzón beside Compartidas, both as plain circles. */}
+      <span style={{ display: 'flex', gap: 8, flex: 'none' }}><InboxButton /><SharedHeaderButton /></span>
     </header>
   );
 
@@ -694,25 +705,42 @@ export function DashboardScreen() {
 
       {overdueBanner}
 
-      {/* Hero: how the month ends up if everything goes as planned. No
-          coloured card — the one big number is the whole point. */}
-      <section data-tour="saldo" style={{ textAlign: 'left', padding: '22px 4px 24px' }}>
-        <h1 style={{ margin: 0, fontSize: 15, fontWeight: 400, color: 'var(--text-muted)' }}>
-          {heroLine}
+      {/* Hero (Esencial lámina 1): the quincena on top, then "Te queda en
+          …", the one big number and the saldo a favor. Left aligned. */}
+      <section data-tour="saldo" style={{ textAlign: 'left', padding: '14px 4px 18px' }}>
+        {periodLine}
+        {periodDays}
+        <h1 style={{ margin: '12px 0 0', fontSize: 15, fontWeight: 400, color: 'var(--text-muted)' }}>
+          {fill(t('home.heroLineNoName'), { month: monthInSentence })}
         </h1>
-        <div style={{ marginTop: 8 }}>
+        <div style={{ marginTop: 2 }}>
           <BigAmount
             value={monthBalance.leftover}
-            size={54}
+            size={50}
             color={monthBalance.leftover >= 0 ? 'var(--text)' : 'var(--danger-text)'}
           />
         </div>
-        {periodLine}
-        {periodDays}
+        <p data-testid="home-carry" style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <span className="figures" style={{ fontWeight: 600, color: carryAmount > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>
+            {carryAmount > 0 ? '+ ' : ''}{formatMoney(carryAmount)}
+          </span>
+          {' '}{t('home.carryInline')}
+          {carryLine && <span style={{ color: 'var(--text-faint)' }}>{' · '}{carryLine}</span>}
+        </p>
       </section>
 
-      {allowance && running && <TodayCard allowance={allowance} period={periodWord} noIncome={running.income === 0} />}
+      {allowance && running && lineRange && (
+        <TodayCard
+          allowance={allowance}
+          period={periodWord}
+          noIncome={running.income === 0}
+          bars={dailySpending(resolved, lineRange.start, lineRange.end)}
+          today={today}
+          color={lineColorVar}
+        />
+      )}
 
+      {/* The "Ahora" slot: whatever is happening right now, one row each. */}
       <ArrivedStrip example={tourOn} />
 
       {pay && <PayStrip pay={pay} onOpen={() => setPayOpen(true)} />}
@@ -721,9 +749,28 @@ export function DashboardScreen() {
 
       <CurrentTripCard />
 
-      {/* Mis ahorros and Saldo a favor (Índigo §2): always both, as the
-          first group of an iOS list (Esencial). */}
-      <div style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden', marginBottom: 12 }}>
+      {/* Entró, Salió and Mis ahorros: one iOS grouped list. What's still to
+          come rides under each as its second line. */}
+      <div style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden', marginBottom: 8 }}>
+        <SummaryRow
+          icon={<IconArrowDown size={17} stroke={2.4} aria-hidden />}
+          tint="var(--positive)"
+          title={t('home.inRow')}
+          subLabel={t('home.leftToReceive')}
+          sub={flow.toReceive}
+          value={flow.received}
+          valueColor={flow.received === 0 ? 'var(--text-faint)' : 'var(--text-muted)'}
+        />
+        <SummaryRow
+          icon={<IconArrowUp size={17} stroke={2.4} aria-hidden />}
+          tint="var(--danger)"
+          title={t('home.outRow')}
+          subLabel={t('home.leftToPay')}
+          sub={flow.toPay}
+          value={flow.paid}
+          valueColor={flow.paid === 0 ? 'var(--text-faint)' : 'var(--text-muted)'}
+          onClick={toPay.count > 0 ? () => setPorPagarOpen(true) : undefined}
+        />
         <button
           type="button"
           data-testid="home-savings"
@@ -731,78 +778,49 @@ export function DashboardScreen() {
           className="row-hover"
           style={{
             width: '100%', display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', cursor: 'pointer',
-            padding: '12px 16px', minHeight: 60, border: 'none', background: 'var(--surface)', color: 'var(--text)',
-            boxShadow: 'inset 0 -0.5px 0 var(--line)', font: 'inherit',
+            padding: '9px 16px', minHeight: 56, border: 'none', background: 'var(--surface)', color: 'var(--text)', font: 'inherit',
           }}
         >
-          <span aria-hidden style={{ width: 30, height: 30, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center', background: 'var(--q10)', color: 'var(--on-accent)' }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={PIGGY_ICON} /></svg>
+          <span aria-hidden style={{ width: 29, height: 29, borderRadius: 7, flex: 'none', display: 'grid', placeItems: 'center', background: 'var(--q10)', color: 'var(--knob)' }}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={PIGGY_ICON} /></svg>
           </span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: 'block', fontSize: 16 }}>{t('home.mySavings')}</span>
             {noSavingsYet ? (
-              <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.35 }}>
+              <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.35 }}>
                 {t('home.noSavingsYet')}
               </span>
             ) : (
               <>
-                <span className="figures" style={{ display: 'block', fontSize: 13, color: savedMonth >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
+                <span className="figures" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
                   {fill(t(savingsAhead ? 'home.savedPlannedMonth' : 'home.savedThisMonth'), { amount: `${savedMonth >= 0 ? '+' : '−'} ${formatMoney(Math.abs(savedMonth))}` })}
                 </span>
                 {/* One colour per pocket (BOLSILLOS.md §2), today's split. */}
-                {pocketEntries.pockets.length > 0 && <span style={{ display: 'block', marginTop: 7, maxWidth: 180 }}><PocketBar entries={pocketEntries.entries} height={4} /></span>}
+                {pocketEntries.pockets.length > 0 && <span style={{ display: 'block', marginTop: 6, maxWidth: 160 }}><PocketBar entries={pocketEntries.entries} height={3} /></span>}
               </>
             )}
           </span>
           {!noSavingsYet && (
-            <span className="figures" style={{ fontSize: 16, fontWeight: 600, flex: 'none' }}>{formatMoney(saved)}</span>
+            <span className="figures" style={{ fontSize: 16, flex: 'none', color: 'var(--text-muted)' }}>{formatMoney(saved)}</span>
           )}
           <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 20, flex: 'none' }}>›</span>
         </button>
-        <div
-          data-testid="home-carry"
-          style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', minHeight: 60 }}
-        >
-          <span aria-hidden style={{ width: 30, height: 30, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center', background: 'var(--q25)', color: 'var(--on-accent)', fontSize: 17, fontWeight: 700 }}>
-            +
-          </span>
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 16 }}>{t('home.carryConcept')}</span>
-            <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {carryLine}
-            </span>
-          </span>
-          <span className="figures" style={{ fontSize: 16, fontWeight: 600, flex: 'none', color: carryAmount > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>
-            {carryAmount > 0 ? '+ ' : ''}{formatMoney(carryAmount)}
-          </span>
-        </div>
       </div>
 
-      {flowGrid}
-
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '30px 0 10px' }}>
-        <h2 style={{ fontSize: 19, fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '22px 4px 8px' }}>
+        <h2 style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>
           {t('home.leftThisMonth')}
         </h2>
         <button
           type="button"
           onClick={() => navigate('/movimientos')}
-          style={{ background: 'none', border: 'none', padding: '8px 0', color: 'var(--q10-text)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}
+          style={{ background: 'none', border: 'none', padding: '8px 0', color: 'var(--q10-text)', fontSize: 15, cursor: 'pointer' }}
         >
           {t('home.seeAllShort')}
         </button>
       </div>
 
       {upcomingList}
-
-      <button
-        type="button"
-        onClick={() => navigate('/movimientos')}
-        className="row-hover"
-        style={{ marginTop: 12, width: '100%', minHeight: 50, borderRadius: 16, border: '1px solid var(--line-strong)', background: 'transparent', color: 'var(--text)', fontWeight: 600, cursor: 'pointer', fontSize: 15 }}
-      >
-        {t('home.seeAll')}
-      </button>
 
       {closing && closingOpen && (
         <ClosingSheet
@@ -890,6 +908,43 @@ function FlowCell({ label, value, tone, onClick, inset = false, row = false }: {
   );
 }
 
+/**
+ * One row of Inicio's summary list (Esencial): a coloured square, the title,
+ * "Falta …" with its amount as the second line, and the amount on the right.
+ * The second line keeps the label and the amount as siblings.
+ */
+function SummaryRow({ icon, tint, title, subLabel, sub, value, valueColor, onClick }: {
+  icon: React.ReactNode; tint: string; title: string; subLabel: string; sub: number; value: number;
+  valueColor: string; onClick?: () => void;
+}) {
+  const body = (
+    <>
+      <span aria-hidden style={{ width: 29, height: 29, borderRadius: 7, flex: 'none', display: 'grid', placeItems: 'center', background: tint, color: 'var(--knob)' }}>
+        {icon}
+      </span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', fontSize: 16 }}>{title}</span>
+        <span style={{ display: 'flex', gap: 4, fontSize: 12, color: 'var(--text-muted)' }}>
+          <span>{subLabel}</span>
+          <span className="figures">{formatMoney(sub)}</span>
+        </span>
+      </span>
+      <span className="figures" style={{ fontSize: 16, flex: 'none', color: valueColor }}>{formatMoney(value)}</span>
+      {onClick && <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 20, flex: 'none' }}>›</span>}
+    </>
+  );
+  const style: React.CSSProperties = {
+    width: '100%', display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', padding: '9px 16px', minHeight: 56,
+    background: 'var(--surface)', color: 'var(--text)', boxShadow: 'inset 0 -0.5px 0 var(--line)',
+  };
+  if (!onClick) return <div style={style}>{body}</div>;
+  return (
+    <button type="button" onClick={onClick} className="row-hover" style={{ ...style, border: 'none', cursor: 'pointer', font: 'inherit' }}>
+      {body}
+    </button>
+  );
+}
+
 /** Tabler's piggy bank, as the prototype draws Mis ahorros. */
 const PIGGY_ICON = 'M15 11v.01 M16 4v3.803a6.019 6.019 0 0 1 2.658 3.197h1.341a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-1.342c-.336 .95 -.907 1.8 -1.658 2.473v2.027a1.5 1.5 0 0 1 -3 0v-.583a6.04 6.04 0 0 1 -1 .083h-4a6.04 6.04 0 0 1 -1 -.083v.583a1.5 1.5 0 0 1 -3 0v-2.027a6 6 0 0 1 4 -10.473h2.5l4.5 -3z';
 
@@ -906,24 +961,16 @@ function ArrivedStrip({ example = false }: { example?: boolean }) {
   if (!real && !example) return null;
   const n = real ? items.length : 3;
   return (
-    <button
-      type="button"
-      data-testid="arrived-strip"
-      data-tour="por-confirmar"
+    <NowRow
+      testId="arrived-strip"
+      tour="por-confirmar"
+      icon={<IconMailbox size={17} stroke={2.2} aria-hidden />}
+      tint="var(--q25)"
+      text={n === 1 ? t('home.arrivedOne') : fill(t('home.arrivedMany'), { n })}
+      extra={!real ? <ExampleTag /> : undefined}
+      action={t('home.arrivedCta')}
       onClick={() => { if (real) navigate('/revisar'); }}
-      style={{
-        width: '100%', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '11px 14px',
-        borderRadius: 16, background: 'var(--surface)', border: '1px solid var(--line)', cursor: 'pointer',
-        textAlign: 'left', color: 'var(--text)',
-      }}
-    >
-      <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--q25)', flex: 'none' }} />
-      <span style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>
-        {n === 1 ? t('home.arrivedOne') : fill(t('home.arrivedMany'), { n })}
-      </span>
-      {!real && <ExampleTag />}
-      <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--q10-text)' }}>{t('home.arrivedCta')} ›</span>
-    </button>
+    />
   );
 }
 

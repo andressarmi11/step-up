@@ -8,6 +8,21 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.7.1] — 2026-11-04
+
+### Fixed
+- Inicio ahora sí como la lámina Esencial: arriba el mes completo con sus
+  flechas y, a la derecha, el buzón y Compartidas (ya no se corta la
+  pastilla del mes). Debajo la quincena, "Te queda en …", el número grande
+  y el saldo a favor, todo a la izquierda.
+- Puedes gastar hoy: más corta, con una barra por día de la quincena y hoy
+  en su color.
+- Entró, Salió y Mis ahorros en una sola lista, con lo que falta recibir o
+  pagar en la segunda línea.
+- Llegó tu pago, Cierre de quincena y Por confirmar como filas blancas con
+  su ícono y un botón.
+- "Venció el 3 Nov" con mayúscula.
+
 ## [1.7.0] — 2026-11-04
 
 ### Changed

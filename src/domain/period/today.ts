@@ -77,6 +77,32 @@ export function dailyAllowance(
   };
 }
 
+/**
+ * Day by day, what went on everyday spending from `start` to `end` (the bars
+ * under "Puedes gastar hoy", Esencial). Same rule as spentToday, card
+ * purchases included: the bars show what you bought, not what you paid.
+ */
+export function dailySpending(
+  transactions: Transaction[],
+  start: ISODate,
+  end: ISODate,
+): Array<{ date: ISODate; amount: number }> {
+  const out: Array<{ date: ISODate; amount: number }> = [];
+  const byDay = new Map<ISODate, number>();
+  for (const tx of transactions) {
+    if (tx.date < start || tx.date > end || !everyday(tx, tx.date)) continue;
+    byDay.set(tx.date, (byDay.get(tx.date) ?? 0) + balanceAmount(tx));
+  }
+  const d = new Date(`${start}T12:00:00Z`);
+  for (let i = 0; i < 62; i++) {
+    const iso = d.toISOString().slice(0, 10) as ISODate;
+    if (iso > end) break;
+    out.push({ date: iso, amount: byDay.get(iso) ?? 0 });
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
+  return out;
+}
+
 /** How many days back a received pay still offers to be split. */
 export const PAY_SPLIT_DAYS = 3;
 /** A pay is an income worth at least this share of the period's income. */

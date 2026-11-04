@@ -2,14 +2,20 @@ import { formatMoney } from '@/domain/money/format';
 import type { DailyAllowance } from '@/domain/period/today';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
+import { shortDay } from '@/lib/formatShortDate';
 
 /**
  * "Puedes gastar hoy" (novedades-producto plan, 1.4.0): under the hero, on
  * the period running now. The bar is what today already took of it: green,
  * ochre past 70 %, red once it's over.
  */
-export function TodayCard({ allowance, period, noIncome = false }: {
+export function TodayCard({ allowance, period, noIncome = false, bars, today, color = '--q10-text' }: {
   allowance: DailyAllowance;
+  /** Esencial: what went on each day of the period, drawn as bars with today lit. */
+  bars?: Array<{ date: string; amount: number }>;
+  today?: string;
+  /** The running quincena's colour (a token name): the amount and today's bar. */
+  color?: string;
   /** "la quincena" / "el mes": paid once a month, nobody calls it a quincena (audit C-3). */
   period: string;
   /** The period has no income at all yet: no figure, just how to get one (audit C-5). */
@@ -19,7 +25,6 @@ export function TodayCard({ allowance, period, noIncome = false }: {
   const { perDay, spentToday, cardToday, short, days } = allowance;
   const ratio = perDay > 0 ? spentToday / perDay : spentToday > 0 ? 2 : 0;
   const tone = short || ratio > 1 ? 'danger' : ratio > 0.7 ? 'q25' : 'positive';
-  const toneText = tone === 'danger' ? 'var(--danger-text)' : tone === 'q25' ? 'var(--q25-text)' : 'var(--positive-text)';
   const note = short
     ? fill(t('today.shortNote'), { period })
     : days <= 1 ? fill(t('today.noteLast'), { period })
@@ -29,7 +34,7 @@ export function TodayCard({ allowance, period, noIncome = false }: {
     <section
       data-testid="today-allowance"
       aria-label={t('today.title')}
-      style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, padding: 14, marginBottom: 12 }}
+      style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', padding: '14px 16px 12px', marginBottom: 12 }}
     >
       {noIncome ? (
         <>
@@ -39,45 +44,82 @@ export function TodayCard({ allowance, period, noIncome = false }: {
           </p>
         </>
       ) : (<>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
-        <span style={{ minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{t('today.title')}</span>
-          <span
-            className="figures"
-            data-testid="today-amount"
-            style={{ display: 'block', marginTop: 4, fontSize: short ? 17 : 26, fontWeight: 700, letterSpacing: '-0.02em', color: toneText }}
-          >
-            {short ? t('today.short') : formatMoney(perDay)}
-          </span>
+      <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{t('today.title')}</span>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 2, flexWrap: 'wrap' }}>
+        <span
+          className="figures"
+          data-testid="today-amount"
+          style={{ fontSize: short ? 17 : 26, fontWeight: 700, letterSpacing: '-0.02em', color: short || ratio > 1 ? 'var(--danger-text)' : `var(${color})` }}
+        >
+          {short ? t('today.short') : formatMoney(perDay)}
         </span>
-        <span style={{ textAlign: 'right', flex: 'none' }}>
-          <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{t('today.spent')}</span>
-          <span className="figures" data-testid="today-spent" style={{ display: 'block', marginTop: 4, fontSize: 16, fontWeight: 700 }}>
-            {formatMoney(spentToday)}
-          </span>
+        <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+          {t('today.spent')} <span className="figures" data-testid="today-spent">{formatMoney(spentToday)}</span>
           {cardToday > 0 && (
-            <span className="figures" data-testid="today-card" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
-              {fill(t('today.card'), { amount: formatMoney(cardToday) })}
-            </span>
+            <span className="figures" data-testid="today-card">{' · '}{fill(t('today.card'), { amount: formatMoney(cardToday) })}</span>
           )}
         </span>
       </div>
-      <div
-        role="meter"
-        aria-label={t('today.spent')}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.min(100, Math.round(ratio * 100))}
-        aria-valuetext={`${formatMoney(spentToday)} / ${formatMoney(perDay)}`}
-        style={{ height: 8, borderRadius: 4, background: 'var(--surface-sunken)', overflow: 'hidden', marginTop: 10 }}
-      >
-        <span style={{
-          display: 'block', height: '100%', borderRadius: 4, width: `${Math.min(100, ratio * 100)}%`,
-          background: `var(--${tone})`, transition: 'width var(--dur-med) var(--ease-spring-out)',
-        }} />
-      </div>
-      <p style={{ margin: '8px 0 0', fontSize: 12, lineHeight: 1.4, color: 'var(--text-muted)' }}>{note}</p>
+      {bars && bars.length > 1 ? (
+        <DayBars bars={bars} today={today} color={short || ratio > 1 ? '--danger' : color.replace('-text', '')} />
+      ) : (
+        <div
+          role="meter"
+          aria-label={t('today.spent')}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.min(100, Math.round(ratio * 100))}
+          aria-valuetext={`${formatMoney(spentToday)} / ${formatMoney(perDay)}`}
+          style={{ height: 6, borderRadius: 3, background: 'var(--surface-sunken)', overflow: 'hidden', marginTop: 10 }}
+        >
+          <span style={{
+            display: 'block', height: '100%', borderRadius: 3, width: `${Math.min(100, ratio * 100)}%`,
+            background: `var(--${tone})`, transition: 'width var(--dur-med) var(--ease-spring-out)',
+          }} />
+        </div>
+      )}
+      {short && <p style={{ margin: '8px 0 0', fontSize: 12, lineHeight: 1.4, color: 'var(--text-muted)' }}>{note}</p>}
       </>)}
     </section>
+  );
+}
+
+/**
+ * One bar per day of the period, today lit in the quincena colour, the days
+ * before in grey and the days to come as a thin dash (Esencial lámina 1).
+ */
+function DayBars({ bars, today, color }: { bars: Array<{ date: string; amount: number }>; today?: string; color: string }) {
+  const t = useT();
+  const max = Math.max(1, ...bars.map((b) => b.amount));
+  const label = (iso: string) => shortDay(iso);
+  const todayIdx = today ? bars.findIndex((b) => b.date === today) : -1;
+  return (
+    <div aria-hidden style={{ marginTop: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 48 }}>
+        {bars.map((b) => {
+          const future = today ? b.date > today : false;
+          const isToday = b.date === today;
+          const h = future ? 2 : Math.max(3, Math.round((b.amount / max) * 46));
+          return (
+            <span
+              key={b.date}
+              style={{
+                flex: 1, height: h, borderRadius: 2,
+                background: isToday ? `var(${color})` : future ? 'var(--line)' : 'var(--line-strong)',
+              }}
+            />
+          );
+        })}
+      </div>
+      <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', marginTop: 5, fontSize: 11, color: 'var(--text-faint)' }}>
+        <span>{label(bars[0]!.date)}</span>
+        {todayIdx > 0 && todayIdx < bars.length - 1 && (
+          <span style={{ position: 'absolute', left: `${((todayIdx + 0.5) / bars.length) * 100}%`, transform: 'translateX(-50%)', color: `var(${color})`, fontWeight: 600 }}>
+            {t('today.todayShort')}
+          </span>
+        )}
+        <span>{label(bars[bars.length - 1]!.date)}</span>
+      </div>
+    </div>
   );
 }

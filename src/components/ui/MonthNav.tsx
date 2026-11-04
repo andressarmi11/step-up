@@ -70,7 +70,7 @@ const TODAY_IN_EVERY_LANGUAGE = ['Hoy', 'Today'];
  * the same as no affordance.
  */
 export function MonthNav({
-  label, widthSample, onPrev, onNext, onToday, todayIsAhead, unit = 'month', centered = false, busy = false, compact: compactProp = false, large = false, bare = false, beforePill,
+  label, widthSample, onPrev, onNext, onToday, todayIsAhead, unit = 'month', centered = false, busy = false, compact: compactProp = false, large = false, bare = false, headline = false, beforePill,
 }: {
   label: string;
   /**
@@ -122,6 +122,8 @@ export function MonthNav({
   large?: boolean;
   /** The pill's arrows and label with no pill: beside a screen title (prototype 1a, Movimientos). Implies `compact`. */
   bare?: boolean;
+  /** Bare, as Inicio's header (Esencial): the full month in 17px, Today after the arrows. */
+  headline?: boolean;
 }) {
   const t = useT();
   const compact = compactProp || large || bare;
@@ -213,7 +215,7 @@ export function MonthNav({
           // arrows, 13px on the phone and 14px in the desktop header.
           minWidth: compact && !bare ? (large ? 90 : 74) : undefined,
           color: compact ? 'var(--text)' : 'var(--text-muted)',
-          fontSize: compact ? (large ? 14 : 13) : 'var(--text-sm)',
+          fontSize: headline ? 17 : compact ? (large ? 14 : 13) : 'var(--text-sm)',
           fontWeight: 600,
           whiteSpace: 'nowrap',
         }}
@@ -255,8 +257,7 @@ export function MonthNav({
     // a 390px iPhone it ran over "Movimientos". With a fixed width the
     // header decides once whether the navigator fits beside the title or
     // goes under it, and nothing jumps when Today comes and goes.
-    return (
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+    const todayArrow = (
         <button
             type="button"
             onClick={() => { if (onToday && !busy) { haptic('light'); onToday(); } }}
@@ -276,7 +277,12 @@ export function MonthNav({
               ? <IconArrowForwardUp size={15} stroke={2.2} aria-hidden />
               : <IconArrowBackUp size={15} stroke={2.2} aria-hidden />}
           </button>
+    );
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        {!headline && todayArrow}
         {arrowsAndLabel}
+        {headline && todayArrow}
       </div>
     );
   }

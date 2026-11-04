@@ -1,3 +1,5 @@
+import { IconCash } from '@tabler/icons-react';
+import { NowRow } from './NowRow';
 import { useEffect, useRef, useState } from 'react';
 import { Sheet } from '@/components/ui/Sheet';
 import { showToast } from '@/components/ui/Toast';
@@ -75,22 +77,14 @@ function suggested(share: number | undefined, pay: number, currency: string): st
 export function PayStrip({ pay, onOpen }: { pay: Transaction; onOpen: () => void }) {
   const t = useT();
   return (
-    <button
-      type="button"
-      data-testid="pay-strip"
+    <NowRow
+      testId="pay-strip"
+      icon={<IconCash size={17} stroke={2.2} aria-hidden />}
+      tint="var(--positive)"
+      text={<span className="figures">{fill(t('pay.strip'), { amount: formatMoney(pay.amount) })}</span>}
+      action={t('pay.split')}
       onClick={onOpen}
-      style={{
-        width: '100%', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '11px 14px',
-        borderRadius: 16, background: 'color-mix(in srgb, var(--positive) 8%, var(--surface))',
-        border: '1px solid color-mix(in srgb, var(--positive) 26%, var(--line))', cursor: 'pointer', textAlign: 'left', color: 'var(--text)',
-      }}
-    >
-      <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--positive)', flex: 'none' }} />
-      <span className="figures" style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>
-        {fill(t('pay.strip'), { amount: formatMoney(pay.amount) })}
-      </span>
-      <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--q10-text)' }}>{t('pay.split')} ›</span>
-    </button>
+    />
   );
 }
 
