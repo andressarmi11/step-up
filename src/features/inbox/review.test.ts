@@ -136,7 +136,7 @@ describe('InboxSheet', () => {
   function fakeReview(current: Draft, items: Draft[] = [current], bulkCount = 0): InboxReview {
     const noop = () => {};
     return {
-      enabled: true, loaded: true, open: true, items, idx: Math.max(0, items.indexOf(current)), current,
+      enabled: true, loaded: true, open: true, openOnEntry: false, items, idx: Math.max(0, items.indexOf(current)), current,
       doneCount: 0, recorded: 0, discarded: 0, bulkCount, busy: false, canAccept: current.complete,
       fx: { status: 'same' }, toast: null, fresh: new Set(), mainCurrency: 'COP', quickCurrencies: undefined,
       payDays: [10, 25], categories: [], methods: [], today: TODAY,
