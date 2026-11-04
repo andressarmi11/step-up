@@ -102,7 +102,7 @@ export function InboxTabs({ tab, pending, onTab }: { tab: 0 | 1; pending: number
           onClick={() => onTab(i as 0 | 1)}
           style={{
             height: 32, borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600,
-            background: tab === i ? 'var(--surface)' : 'transparent', color: 'var(--text)',
+            background: tab === i ? 'var(--seg-on)' : 'transparent', color: 'var(--text)',
             boxShadow: tab === i ? 'var(--shadow-1)' : 'none',
           }}
         >
