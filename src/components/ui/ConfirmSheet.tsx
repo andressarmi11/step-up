@@ -60,7 +60,7 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     // Red actions start on Cancelar, so a stray Enter doesn't delete.
-    (tone === 'neg' || stacked ? cancelRef.current : confirmRef.current)?.focus();
+    (tone === 'neg' || stacked ? cancelRef.current : confirmRef.current)?.focus({ preventScroll: true });
     // On window, in the capture phase: before the useDialogo of the sheet
     // underneath (on document), so Escape closes only this one.
     function onKey(e: KeyboardEvent) {
@@ -88,7 +88,7 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
     window.addEventListener('keydown', onKey, true);
     return () => {
       window.removeEventListener('keydown', onKey, true);
-      if (previous?.isConnected) previous.focus();
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
   }, [tone, stacked]);
 
