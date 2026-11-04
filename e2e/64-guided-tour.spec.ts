@@ -16,10 +16,12 @@ async function setUp(page: Page, monthly = false) {
 
 const tour = (page: Page) => page.getByRole('dialog', { name: 'Recorrido de bienvenida' });
 
-base('complete: four steps, then "Registrar mi primer movimiento" opens the + sheet', async ({ page }) => {
+base('complete: every step points at its element, then "Registrar mi primer movimiento" opens the + sheet', async ({ page }) => {
   await setUp(page);
   const t = tour(page);
-  await expect(t.getByText('1 de 4')).toBeVisible();
+  // An empty Inicio, signed out of the cloud: no "Puedes gastar hoy" and no
+  // Compartidas, so six steps.
+  await expect(t.getByText('1 de 6')).toBeVisible();
   await expect(t.getByRole('heading', { name: 'Tu saldo disponible' })).toBeVisible();
   await expect(t.getByText(/la quincena activa va del \d+ al \d+\./)).toBeVisible();
   // Inicio is empty after the setup: the balance it points at is an example.
@@ -30,15 +32,36 @@ base('complete: four steps, then "Registrar mi primer movimiento" opens the + sh
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(390);
 
+  // The highlight sits on the element the step talks about.
+  const lit = async (target: string) => {
+    await page.waitForTimeout(450);
+    const h = (await page.getByTestId('tour-highlight').boundingBox())!;
+    const el = (await page.locator(`[data-tour="${target}"]`).first().boundingBox())!;
+    expect(Math.abs(h.x + h.width / 2 - (el.x + el.width / 2))).toBeLessThan(4);
+    expect(Math.abs(h.y + h.height / 2 - (el.y + el.height / 2))).toBeLessThan(4);
+  };
+
   await t.getByRole('button', { name: 'Siguiente' }).click();
   await expect(t.getByRole('heading', { name: 'Anota un movimiento' })).toBeVisible();
+  // The + stays visible under the tour (it hides behind other dialogs).
+  await expect(page.locator('[data-tour="nuevo"]')).toBeVisible();
+  await lit('nuevo');
   await t.getByRole('button', { name: 'Siguiente' }).click();
   // Signed out of the cloud there's no buzón button: it lights the example row.
   await expect(t.getByRole('heading', { name: 'Tu buzón' })).toBeVisible();
   await expect(t.getByText(/Desliza uno a la derecha para anotarlo/)).toBeVisible();
   await expect(page.getByTestId('arrived-strip')).toContainText('Ejemplo');
   await t.getByRole('button', { name: 'Siguiente' }).click();
+  await expect(t.getByRole('heading', { name: 'Todos tus movimientos' })).toBeVisible();
+  await lit('movimientos');
+  await t.getByRole('button', { name: 'Siguiente' }).click();
   await expect(t.getByRole('heading', { name: 'Análisis y Step up AI' })).toBeVisible();
+  await expect(t.getByText('5 de 6')).toBeVisible();
+  // The Análisis tab, not the whole bar.
+  await lit('tab-analisis');
+  await t.getByRole('button', { name: 'Siguiente' }).click();
+  await expect(t.getByRole('heading', { name: 'Ajustes' })).toBeVisible();
+  await lit('tab-ajustes');
   // "Omitir" on every step.
   await expect(t.getByRole('button', { name: 'Omitir' })).toBeVisible();
   await t.getByRole('button', { name: 'Siguiente' }).click();
@@ -72,7 +95,7 @@ base('replay from Ajustes, with the monthly wording', async ({ page }) => {
 
   await page.goto('ajustes');
   await page.getByRole('button', { name: 'Ver el recorrido otra vez' }).click();
-  await expect(tour(page).getByText('1 de 4')).toBeVisible();
+  await expect(tour(page).getByText(/^1 de \d$/)).toBeVisible();
   await tour(page).getByRole('button', { name: 'Siguiente' }).click();
-  await expect(tour(page).getByText('2 de 4')).toBeVisible();
+  await expect(tour(page).getByText(/^2 de \d$/)).toBeVisible();
 });

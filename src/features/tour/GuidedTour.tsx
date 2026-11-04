@@ -11,21 +11,29 @@ import { markTourDone } from './tourFlag';
 import type { TextKey } from '@/i18n/texts';
 
 /**
- * Welcome tour over Inicio (TUTORIAL.md §2–4): four steps that light up
+ * Welcome tour over Inicio (TUTORIAL.md §2–4): up to eight steps that light up
  * the real elements (data-tour="…"), then the "Todo listo" sheet.
  *
  * Not a [role=dialog]: index.css hides the + while one is open, and step
  * 2 is precisely about the +. The dim doesn't catch taps either, so the
  * app stays usable underneath ("no bloquea la navegación").
  */
-// Each target is tried in order: the buzón button only exists signed in to
-// the cloud; without it, step 3 lights the "por confirmar" row instead.
+// Each target is tried in order (the buzón button only exists signed in to
+// the cloud; without it, the "por confirmar" row stands in). A step whose
+// targets aren't on screen (no Compartidas without the cloud, no "Puedes
+// gastar hoy" on an empty Inicio) is left out, and the counter with it.
 const STEPS: { target: string[]; radius: number; title: TextKey; body: TextKey }[] = [
   { target: ['saldo'], radius: 24, title: 'tour.s1.title', body: 'tour.s1.bodyTwice' },
+  { target: ['hoy'], radius: 20, title: 'tour.today.title', body: 'tour.today.body' },
   { target: ['nuevo'], radius: 99, title: 'tour.s2.title', body: 'tour.s2.body' },
   { target: ['buzon', 'por-confirmar'], radius: 20, title: 'tour.s3.title', body: 'tour.s3.body' },
-  { target: ['barra'], radius: 99, title: 'tour.s4.title', body: 'tour.s4.body' },
+  { target: ['compartidas'], radius: 99, title: 'tour.shared.title', body: 'tour.shared.body' },
+  { target: ['movimientos'], radius: 12, title: 'tour.moves.title', body: 'tour.moves.body' },
+  { target: ['tab-analisis'], radius: 27, title: 'tour.s4.title', body: 'tour.s4.body' },
+  { target: ['tab-ajustes'], radius: 27, title: 'tour.settings.title', body: 'tour.settings.body' },
 ];
+const find = (i: number) =>
+  STEPS[i]!.target.map((k) => document.querySelector<HTMLElement>(`[data-tour="${k}"]`)).find(Boolean) ?? null;
 const PAD = 6;
 const DIM = 'color-mix(in srgb, black 78%, transparent)';
 
@@ -50,8 +58,9 @@ export function GuidedTour({ payDays, onClose }: {
   // The real position of the element, plus 6 px, never past the screen's sides.
   useLayoutEffect(() => {
     if (final) return;
-    const el = STEPS[step]!.target.map((k) => document.querySelector<HTMLElement>(`[data-tour="${k}"]`)).find(Boolean);
-    if (!el) { setBox(null); return; }
+    const el = find(step);
+    // Not on screen: on to the next step before this one paints.
+    if (!el) { setStep((s) => s + 1); return; }
     if (getComputedStyle(el).position !== 'fixed') el.scrollIntoView({ block: 'nearest' });
     const measure = () => {
       const r = el.getBoundingClientRect();
@@ -103,6 +112,10 @@ export function GuidedTour({ payDays, onClose }: {
 
   const s = STEPS[step]!;
   const body = step === 0 ? stepOneBody(t, payDays) : t(s.body);
+  // Only the steps whose element is on screen count.
+  const shown = STEPS.map((_, i) => i === step || find(i) !== null);
+  const total = shown.filter(Boolean).length;
+  const n = shown.slice(0, step + 1).filter(Boolean).length;
   // Under the highlight when it sits in the top half, above it otherwise.
   const below = !box || box.top + box.height / 2 < window.innerHeight / 2;
   const cardPlace: CSSProperties = below
@@ -110,7 +123,7 @@ export function GuidedTour({ payDays, onClose }: {
     : { bottom: window.innerHeight - (box?.top ?? 0) + 12 };
 
   return (
-    <div ref={ref} role="dialog" aria-modal="true" aria-label={t('tour.label')} style={{ position: 'fixed', inset: 0, zIndex: 70, pointerEvents: 'none' }}>
+    <div ref={ref} role="dialog" data-tour-dialog aria-modal="true" aria-label={t('tour.label')} style={{ position: 'fixed', inset: 0, zIndex: 70, pointerEvents: 'none' }}>
       <div
         data-testid="tour-highlight"
         aria-hidden
@@ -132,13 +145,13 @@ export function GuidedTour({ payDays, onClose }: {
           transition: 'top 350ms ease, bottom 350ms ease',
         }}
       >
-        <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--q10-text)' }}>{fill(t('tour.counter'), { n: step + 1 })}</div>
+        <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--q10-text)' }}>{fill(t('tour.counter'), { n, total })}</div>
         <h2 style={{ margin: '4px 0 0', fontSize: 19, fontWeight: 700, letterSpacing: '-0.02em' }}>{t(s.title)}</h2>
         <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.45, color: 'var(--text-muted)' }}>{body}</p>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 }}>
           <button type="button" onClick={() => close(false)} style={{ ...quiet, padding: '8px 0' }}>{t('tour.skip')}</button>
           <div aria-hidden style={{ display: 'flex', gap: 6 }}>
-            {STEPS.map((_, i) => (
+            {STEPS.map((_, i) => shown[i] && (
               <span key={i} style={{ width: i === step ? 18 : 6, height: 6, borderRadius: 3, background: i === step ? 'var(--q10)' : 'var(--line-strong)', transition: 'all 300ms' }} />
             ))}
           </div>

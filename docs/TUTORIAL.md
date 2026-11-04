@@ -20,10 +20,16 @@ Recorrido guiado sobre la pantalla real: fondo atenuado `rgba(5,7,11,.78)`, un r
 
 | # | Resalta | Título | Texto |
 |---|---|---|---|
-| 1 | Cifra principal de Inicio | Tu saldo disponible | **Dos veces al mes:** "Es lo que puedes gastar hasta tu próximo pago. Se calcula con tus días de pago: la quincena activa va del 10 al 24." **Una vez al mes:** "…Se calcula con tu día de pago: el mes activo va del 10 Sep al 9 Oct." |
-| 2 | Botón + | Anota un movimiento | "El botón + abre Nuevo movimiento: gasto, ingreso o ahorro. También puedes dictarlo con el micrófono." |
-| 3 | Botón del buzón (junto a Compartidas); sin nube, la franja "N movimientos por confirmar" | Tu buzón | "Lo que llega de tus avisos del banco y tus atajos cae en el buzón, junto a Compartidas. Desliza uno a la derecha para anotarlo, a la izquierda para editarlo o descartarlo, o anota todos los completos de una vez." |
-| 4 | Pestañas de la barra inferior | Análisis y Step up AI | "En Análisis ves presupuestos y gráficos. Dentro, Step up AI te arma un plan de ahorro con tus datos." |
+| 1 | Cifra principal de Inicio | Tu saldo disponible | Lo que te queda hasta tu próximo pago, según la quincena o el mes activo. |
+| 2 | Tarjeta "Puedes gastar hoy" (solo con movimientos) | Puedes gastar hoy | Lo que alcanza por día; las barras por día, hoy resaltado. |
+| 3 | Botón + | Anota un movimiento | Gasto, ingreso o ahorro; dictado y recordatorio. |
+| 4 | Botón del buzón (sin nube, la franja por confirmar) | Tu buzón | Avisos del banco y atajos; deslizar para anotar, editar o descartar; anotar todos los completos. |
+| 5 | Botón de Compartidas (solo con nube) | Cuentas compartidas | Dividir gastos; cada quien ve lo que debe y lo salda. |
+| 6 | "Ver todos" | Todos tus movimientos | Buscar, filtrar (categoría, del buzón), seleccionar varios, viajes. |
+| 7 | Pestaña Análisis | Análisis y Step up AI | Balance, ingresos vs. gastos, presupuestos, por categoría y comercio, Step up AI. |
+| 8 | Pestaña Ajustes | Ajustes | Cómo te pagan, métodos de pago, presupuestos, categorías, recurrentes, recordatorios, avisos del banco, repetir el recorrido. |
+
+- Un paso cuyo elemento no está en pantalla se salta, y el contador ("N de total") cuenta solo los que se muestran. El + sigue visible durante el recorrido (`data-tour-dialog`).
 
 - El paso 1 y la línea bajo la cifra de Inicio se adaptan a "Cómo te pagan" (Dos veces al mes | Una vez al mes). Línea de ejemplo: "Quincena del 10 · quedan $X" o "Mes del 10 Sep al 9 Oct · quedan N días".
 - Si no hay movimientos por confirmar, el paso 3 se muestra sobre un ejemplo marcado "Ejemplo".

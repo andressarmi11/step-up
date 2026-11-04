@@ -7,6 +7,10 @@ Ajustes and the legal pages. Each change goes under `[Unreleased]` and,
 when released, moves to its version with the date.
 
 <<<<<<< HEAD
+## [1.3.0] — 2026-11-04
+
+- Recorrido de bienvenida completo: el + ya se ve y se resalta en su paso, Análisis y Ajustes resaltan su pestaña (no toda la barra), y hay pasos nuevos para Puedes gastar hoy, Cuentas compartidas, Todos tus movimientos y Ajustes. Análisis explica balance, presupuestos, categorías y comercios. Los pasos sin elemento en pantalla se saltan y el contador se ajusta.
+
 ## [1.2.3] — 2026-11-04
 
 - Las hojas con muchos datos (por ejemplo el detalle de una categoría en Análisis) abren mostrando el principio, no el final: el foco inicial ya no desplaza la hoja hasta "Ver N más".

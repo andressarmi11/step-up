@@ -33,6 +33,7 @@ export function TodayCard({ allowance, period, noIncome = false, bars, today, co
   return (
     <section
       data-testid="today-allowance"
+      data-tour="hoy"
       aria-label={t('today.title')}
       style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', padding: '14px 16px 12px', marginBottom: 12 }}
     >

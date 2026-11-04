@@ -68,6 +68,7 @@ export function TabBar() {
     <NavLink
       key={tab.to}
       to={tab.to}
+      data-tour={`tab-${tab.to.slice(1) || 'inicio'}`}
       end={tab.to === '/'}
       onClick={() => {
         if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
