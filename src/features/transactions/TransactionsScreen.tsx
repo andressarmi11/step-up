@@ -10,7 +10,7 @@ import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { MonthNav, monthName, widestMonthLabel } from '@/components/ui/MonthNav';
 import { Segmented } from '@/components/ui/Segmented';
-import { IconCalendar, IconCheck, IconChevronDown, IconPlaneDeparture, IconSearch, IconTrash } from '@tabler/icons-react';
+import { IconCalendar, IconCheck, IconChevronDown, IconPlane, IconSearch, IconTrash } from '@tabler/icons-react';
 import { relativeDayLabel } from '@/components/ui/MiniCalendar';
 import { useTrips } from '@/data/local/trips';
 import { tripOn } from '@/features/trips/funding';
@@ -760,7 +760,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
             color: tripNow ? 'var(--on-accent)' : 'var(--text)',
           }}
         >
-          <IconPlaneDeparture size={17} stroke={2} aria-hidden />
+          <IconPlane size={17} stroke={2} aria-hidden />
           {tripNow ? t('trips.onTrip') : t('trips.title')}
         </button>
         </div>

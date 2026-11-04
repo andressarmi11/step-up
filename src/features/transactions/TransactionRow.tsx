@@ -54,6 +54,11 @@ export function TripMark() {
   );
 }
 
+/** Starts uppercase when it opens a line (UI copy rule). */
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 function shortDate(iso: string): string {
   return shortDay(iso);
 }
@@ -211,7 +216,7 @@ export function TransactionRow({
 
           {isCredit && tx.cyclePaymentDate && (
             <span style={{ display: 'block', fontSize: 12, color: 'var(--q25-text)', marginTop: 1 }}>
-              {t('transactions.paidOnShort')} {shortDate(tx.cyclePaymentDate)}
+              {capitalize(t('transactions.paidOnShort'))} {shortDate(tx.cyclePaymentDate)}
             </span>
           )}
         </span>
