@@ -15,7 +15,7 @@ import { withResolvedPeriods } from '@/domain/period/resolve';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { SAVINGS_CATEGORY_ID, type Category, type Transaction } from '@/domain/types';
 import { translate, useT } from '@/i18n/language';
-import { TEXTS } from '@/i18n/texts';
+import { SYSTEM_CONCEPTS } from '@/i18n/concepts';
 import { fill } from '@/lib/dateLabels';
 import { haptic } from '@/lib/haptic';
 import { IS_NATIVE } from '@/lib/native';
@@ -61,7 +61,7 @@ export function setClosingNotice(on: boolean): void {
 /** A saving written by "Pasarlos a…" for this period, on any device (it syncs). */
 export function movedAtClose(transactions: Array<Transaction & { chargePeriodKey: string }>, key: string): boolean {
   return transactions.some((tx) => tx.chargePeriodKey === key && tx.categoryId === SAVINGS_CATEGORY_ID && tx.status !== 'cancelled'
-    && (tx.concept === TEXTS.es['closing.concept'] || tx.concept === TEXTS.en['closing.concept']));
+    && (tx.concept === SYSTEM_CONCEPTS.closing.es || tx.concept === SYSTEM_CONCEPTS.closing.en));
 }
 
 function monthly(payDays: number[]): boolean { return normalizePayDays(payDays).length < 2; }

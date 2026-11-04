@@ -1,6 +1,6 @@
 import { payDaysOf } from '@/domain/period/period';
 import { useLanguage } from '@/i18n/language';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useConfirm } from '@/components/ui/ConfirmSheet';
 import { showToast } from '@/components/ui/Toast';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -14,7 +14,7 @@ import { IconCalendar, IconCheck, IconChevronDown, IconPlane, IconSearch, IconTr
 import { relativeDayLabel } from '@/components/ui/MiniCalendar';
 import { useTrips } from '@/data/local/trips';
 import { tripOn } from '@/features/trips/funding';
-import { TripCard } from '@/features/trips/TripsScreen';
+import { TripCard } from '@/features/trips/TripCard';
 import { fill } from '@/lib/dateLabels';
 import { CalendarView } from '@/features/calendar/CalendarView';
 import { MovementsSkeletonBody, rememberMovementsShape } from '@/components/ui/Skeleton';
@@ -41,6 +41,7 @@ import { TABLE_COLUMNS, TransactionRow, TransactionTableRow } from './Transactio
 import { useInboxContext } from '@/features/inbox/InboxProvider';
 import { TransactionForm, type Prefill } from './TransactionForm';
 import { EMPTY } from '@/lib/empty';
+import { useAllTransactions } from '@/data/local/allTransactions';
 
 
 /**
@@ -115,7 +116,8 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const paymentMethods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   // Kept raw too: undefined (still loading) draws the skeleton, [] the empty state.
-  const loadedTransactions = useLiveQuery(() => db.transactions.filter((t) => !isEmptyCarry(t)).toArray(), []);
+  const allTransactions = useAllTransactions();
+  const loadedTransactions = useMemo(() => allTransactions?.filter((t) => !isEmptyCarry(t)), [allTransactions]);
   const transactions = loadedTransactions ?? EMPTY;
   // What the app has learned: the Shortcut deep link has to use it too.
   //
@@ -207,11 +209,18 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   // scoped to the visible month. Without that cap, recurring
   // transactions materialized +95 days out showed up above everything
   // and buried this week's.
-  const searching = query.trim().length > 0;
+  //
+  // Searching (audit F-9): from 2 letters, on a deferred copy of the box so
+  // typing never waits for the filter, and only the newest SEARCH_PAGE
+  // matches drawn until "Ver más" (searching "a" used to draw thousands).
+  const needle = useDeferredValue(query).trim().toLowerCase();
+  const searching = needle.length >= MIN_SEARCH;
+  const [searchLimit, setSearchLimit] = useState(SEARCH_PAGE);
+  useEffect(() => { setSearchLimit(SEARCH_PAGE); }, [needle]);
 
   const visibleRows = useMemo(() => {
     const inWindow = searching
-      ? transactions.filter((t) => t.concept.toLowerCase().includes(query.trim().toLowerCase()))
+      ? transactions.filter((t) => t.concept.toLowerCase().includes(needle))
       // As many keys as the month has periods. Asking for Q1 and Q2 by
       // hand left out transactions as soon as the periods weren't exactly two.
       : withResolvedPeriods(transactions, schedule)
@@ -220,7 +229,12 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     return filtered.filter((t) =>
       (!cardOnly || (t.paymentMethodId != null && methodById.get(t.paymentMethodId)?.type === 'credit'))
       && (!inboxOnly || Boolean(t.source)));
-  }, [transactions, query, searching, cursor, schedule, typeFilter, statusFilter, cardOnly, inboxOnly, methodById]);
+  }, [transactions, needle, searching, cursor, schedule, typeFilter, statusFilter, cardOnly, inboxOnly, methodById]);
+  // A search draws the newest matches first, up to the limit.
+  const shownRows = useMemo(() => (searching && visibleRows.length > searchLimit
+    ? [...visibleRows].sort((a, b) => b.date.localeCompare(a.date)).slice(0, searchLimit)
+    : visibleRows), [visibleRows, searching, searchLimit]);
+  const hiddenMatches = searching ? visibleRows.length - shownRows.length : 0;
 
   // The period running today, on top. In order, October 4th opened on
   // September's view with the 10th's pay period first, long finished, and
@@ -228,11 +242,24 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   // order underneath.
   const nowKey = calculatePeriod(today, schedule).key;
   const groups = useMemo(() => {
-    const all = groupByPeriod(visibleRows, schedule, transactions);
+    const all = groupByPeriod(shownRows, schedule, transactions);
     if (searching) return all;
     const current = all.filter((g) => g.key === nowKey);
     return [...current, ...all.filter((g) => g.key !== nowKey)];
-  }, [visibleRows, schedule, transactions, searching, nowKey]);
+  }, [shownRows, schedule, transactions, searching, nowKey]);
+  const seeMore = hiddenMatches > 0 ? (
+    <button
+      type="button"
+      data-testid="search-see-more"
+      onClick={() => setSearchLimit((n) => n + SEARCH_PAGE)}
+      style={{
+        display: 'block', margin: '14px auto 0', minHeight: 'var(--tap)', padding: '0 18px', borderRadius: 999,
+        border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600, cursor: 'pointer',
+      }}
+    >
+      {t('action.seeMore')} ({hiddenMatches})
+    </button>
+  ) : null;
   // The skeleton draws as many rows and marked days as this month had last time.
   useEffect(() => {
     if (loadedTransactions === undefined || searching) return;
@@ -276,7 +303,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   }
 
   function selectAllVisible() {
-    setSelection(new Set(visibleRows.map((tx) => tx.id)));
+    setSelection(new Set(shownRows.map((tx) => tx.id)));
   }
 
   function toggleSelection(id: string) {
@@ -289,8 +316,8 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
 
   /** The chosen transactions, in the order they're shown. */
   const selectedIds = useMemo(
-    () => (selection ? visibleRows.filter((t) => selection.has(t.id)) : []),
-    [selection, visibleRows],
+    () => (selection ? shownRows.filter((t) => selection.has(t.id)) : []),
+    [selection, shownRows],
   );
   // A shared account's rows come back from the account: they're deleted
   // there, not here (unless the user already left it). The confirmation
@@ -677,6 +704,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                 </div>
               );
             })}
+            {seeMore}
           </>)}
         </>)}
         {dialogs}
@@ -934,7 +962,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
             )}
           </section>
           );
-        })
+        }).concat(seeMore ? [<Fragment key="see-more">{seeMore}</Fragment>] : [])
       )}
       </>)}
 
@@ -1038,6 +1066,10 @@ function Chip({ activeRecognizer, onClick, children, small = false }: {
     </button>
   );
 }
+
+/** A search starts at this many letters, and draws this many matches per page (audit F-9). */
+const MIN_SEARCH = 2;
+const SEARCH_PAGE = 200;
 
 /** localStorage key of the folded period groups: { [periodKey]: true }. */
 const COLLAPSED_KEY = 'movimientos.collapsed';
