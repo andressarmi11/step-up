@@ -26,6 +26,8 @@ export interface AssistantMessage {
   id: string;
   role: 'user' | 'ai';
   text: string;
+  /** Answered by the model (1.3.0), not the rules: the bubble says so. */
+  llm?: true;
   /** A plan reply: the three cards, redrawn from the live data each time. */
   cards?: { goal: number | null; months: number | null; exclude?: string[]; perMonth?: true };
   /** "Crear este plan" from the chat (Índigo §6): the "Plan creado" card. */
@@ -40,6 +42,8 @@ export interface AssistantRow {
   id: 'chat';
   messages: AssistantMessage[];
   disabled?: boolean;
+  /** Answers with the model (Workers AI): true after "Acepto", false after "Ahora no", unset = not asked yet. */
+  cloud?: boolean;
 }
 
 /**

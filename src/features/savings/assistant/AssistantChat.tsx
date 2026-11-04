@@ -94,6 +94,7 @@ export function AssistantChat({ a, desktop, onUsePlan, creates = false, onViewBu
         <Bubble from="ai" text={welcome} testId="ai-welcome" />
         {a.messages.map((m) => <MessageView key={m.id} m={m} a={a} onUsePlan={onUsePlan} creates={creates} onViewBudgets={onViewBudgets} />)}
         {a.busy && <Typing />}
+        {a.askCloud && !a.busy && <CloudConsent onAnswer={(on) => void a.setCloud(on)} />}
         {a.messages.length > 0 && !a.busy && (
           <button type="button" onClick={() => void confirmAction({
             tone: 'neg', title: t('cf.clearChatTitle'), body: t('cf.clearChatBody'), confirmLabel: t('ai.clear'),
@@ -142,7 +143,42 @@ export function AssistantChat({ a, desktop, onUsePlan, creates = false, onViewBu
   );
 }
 
-function Bubble({ from, text, testId }: { from: 'user' | 'ai'; text: string; testId?: string }) {
+/** **Negrita** from the model's answers; everything else stays plain text. */
+function withBold(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <b key={i}>{part.slice(2, -2)}</b> : part);
+}
+
+/**
+ * "Un Step up AI más listo" (plan §1, mockup 3): asked once, in the chat,
+ * to signed-in users. "Acepto" records consent ai.1; the summary only goes
+ * out after it. "Ahora no" keeps the rules; Ajustes › Tus datos changes it.
+ */
+function CloudConsent({ onAnswer }: { onAnswer: (on: boolean) => void }) {
+  const { t } = useLanguage();
+  const points: TextKey[] = ['ai.cloudPoint1', 'ai.cloudPoint2', 'ai.cloudPoint3', 'ai.cloudPoint4'];
+  return (
+    <section aria-label={t('ai.cloudTitle')} data-testid="ai-cloud-consent" style={{
+      background: 'var(--surface)', border: '1.5px solid var(--q10)', borderRadius: 18, padding: 16, display: 'flex', flexDirection: 'column', gap: 8,
+    }}>
+      <div style={{ fontWeight: 700, fontSize: 16 }}>{t('ai.cloudTitle')}</div>
+      <div style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('ai.cloudBody')}</div>
+      <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, lineHeight: 1.45, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {points.map((k) => <li key={k}>{t(k)}</li>)}
+      </ul>
+      <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+        <button type="button" onClick={() => onAnswer(false)} style={{
+          flex: 1, height: 44, borderRadius: 22, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600, fontSize: 14, cursor: 'pointer',
+        }}>{t('ai.cloudNo')}</button>
+        <button type="button" onClick={() => onAnswer(true)} style={{
+          flex: 1.4, height: 44, borderRadius: 22, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 14, cursor: 'pointer',
+        }}>{t('ai.cloudYes')}</button>
+      </div>
+    </section>
+  );
+}
+
+function Bubble({ from, text, testId, llm }: { from: 'user' | 'ai'; text: string; testId?: string; llm?: boolean }) {
   const user = from === 'user';
   return (
     <div data-testid={testId ?? (user ? 'ai-user' : 'ai-reply')} style={{
@@ -151,7 +187,7 @@ function Bubble({ from, text, testId }: { from: 'user' | 'ai'; text: string; tes
       background: user ? 'var(--q10)' : 'var(--surface)', color: user ? 'var(--paper)' : 'var(--text)',
       border: user ? 'none' : '1px solid var(--line)',
     }}>
-      {text}
+      {llm ? withBold(text) : text}
     </div>
   );
 }
@@ -172,6 +208,11 @@ function Typing() {
       <style>{'@keyframes aiDot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}'}</style>
     </div>
   );
+}
+
+function LlmFooter() {
+  const { t } = useLanguage();
+  return <div style={{ alignSelf: 'flex-start', fontSize: 11.5, color: 'var(--text-faint)', marginTop: -4, paddingLeft: 6 }}>{t('ai.llmFooter')}</div>;
 }
 
 function MessageView({ m, a, onUsePlan, creates, onViewBudgets }: {
@@ -198,7 +239,8 @@ function MessageView({ m, a, onUsePlan, creates, onViewBudgets }: {
   }
   const cards = m.cards && a.ctx ? planCards(plansFor(a.ctx, m.cards.exclude), m.cards.goal, m.cards.months, !!m.cards.perMonth) : null;
   return (<>
-    <Bubble from={m.role} text={m.text} />
+    <Bubble from={m.role} text={m.text} llm={m.llm} />
+    {m.llm && <LlmFooter />}
     {cards && m.cards && (
       <div role="group" aria-label={t('ai.cardsLabel')} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {cards.map((c) => (
