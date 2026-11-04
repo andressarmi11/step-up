@@ -63,7 +63,7 @@ export function InboxPanel({ review }: { review: InboxReview }) {
   const missingAmount = d?.missing === 'amount';
   useEffect(() => {
     if (!entryId) return;
-    const id = setTimeout(() => (missingAmount ? amountRef.current : acceptRef.current)?.focus(), 0);
+    const id = setTimeout(() => (missingAmount ? amountRef.current : acceptRef.current)?.focus({ preventScroll: true }), 0);
     return () => clearTimeout(id);
     // Only when the entry changes, never while the user types.
     // eslint-disable-next-line react-hooks/exhaustive-deps

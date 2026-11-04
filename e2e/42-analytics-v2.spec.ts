@@ -42,6 +42,9 @@ test('tapping a category row opens its detail', async ({ page }) => {
   const name = (await row.getAttribute('aria-label') ?? await row.innerText()).split(' $')[0]!.split('\n')[0]!.trim();
   await row.click();
   await expect(page.getByRole('dialog', { name })).toBeVisible();
+  // It opens at the top, not scrolled down to "Ver N más" (focus doesn't scroll).
+  await page.waitForTimeout(400);
+  expect(await page.getByRole('dialog', { name }).locator('[data-sheet]').evaluate((el) => el.scrollTop)).toBe(0);
 });
 
 test('no budgets: "Definir" goes to the budgets screen', async ({ page }) => {

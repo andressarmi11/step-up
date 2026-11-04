@@ -6,6 +6,10 @@ for fixes only. `package.json` holds the version; the app shows it in
 Ajustes and the legal pages. Each change goes under `[Unreleased]` and,
 when released, moves to its version with the date.
 
+## [1.2.3] — 2026-11-04
+
+- Las hojas con muchos datos (por ejemplo el detalle de una categoría en Análisis) abren mostrando el principio, no el final: el foco inicial ya no desplaza la hoja hasta "Ver N más".
+
 ## [Unreleased]
 
 ## [1.2.1] — 2026-11-04

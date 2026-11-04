@@ -57,10 +57,10 @@ export function useDialogo<T extends HTMLElement = HTMLDivElement>(
     if (!node.contains(document.activeElement)) {
       const first = node.querySelector<HTMLElement>(FOCUSABLES);
       if (first) {
-        first.focus();
+        first.focus({ preventScroll: true });
       } else {
         node.tabIndex = -1;
-        node.focus();
+        node.focus({ preventScroll: true });
       }
     }
 
@@ -113,7 +113,7 @@ export function useDialogo<T extends HTMLElement = HTMLDivElement>(
       document.removeEventListener('keydown', onKeyDown, true);
       // isConnected: if whatever opened the modal is no longer in the DOM,
       // focusing it does nothing and throws focus to the body.
-      if (previous?.isConnected) previous.focus();
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
   }, [activeRecognizer, opener]);
 
