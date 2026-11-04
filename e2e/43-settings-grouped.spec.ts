@@ -22,7 +22,7 @@ async function rates(page: Page) {
 
 test('the grouped list: groups, values on the right and the version footer', async ({ page }) => {
   await page.goto('ajustes');
-  for (const group of ['Preferencias', 'Tu plata', 'Organizar', 'Avanzado']) {
+  for (const group of ['Tu plata', 'Buzón', 'Preferencias', 'Avanzado']) {
     await expect(page.getByRole('heading', { name: group, exact: true })).toBeVisible();
   }
   await expect(page.getByRole('button', { name: 'Idioma Español' })).toBeVisible();

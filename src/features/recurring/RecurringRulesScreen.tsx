@@ -110,7 +110,7 @@ export function RecurringRulesScreen() {
         style={{ ...rowStyle, padding: '12px 14px', opacity: r.isActive ? 1 : 0.5 }}
       >
         <span aria-hidden style={{
-          width: 38, height: 38, borderRadius: 12, flex: 'none', display: 'grid', placeItems: 'center',
+          width: 32, height: 32, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center',
           background: `color-mix(in srgb, ${color} 16%, var(--surface))`, color,
         }}>
           <CategoryIcon icon={category?.icon} size={19} />
@@ -143,7 +143,7 @@ export function RecurringRulesScreen() {
         <>
           <div style={{
             display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, background: 'var(--line)',
-            borderRadius: 'var(--radius-card)', overflow: 'hidden', border: '1px solid var(--line)',
+            borderRadius: 12, overflow: 'hidden',
           }}>
             <div style={{ background: 'var(--surface)', padding: '12px 14px' }}>
               <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{t('set.inPerMonth')}</div>

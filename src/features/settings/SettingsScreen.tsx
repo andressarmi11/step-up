@@ -98,13 +98,12 @@ export function SettingsScreen({ asNav = false }: {
         aria-label={fill(t('set.profileOf'), { name: name || t('set.profile') })}
         style={{
           display: 'flex', alignItems: 'center', gap: 12, padding: 14, textDecoration: 'none',
-          background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-card)',
-          color: 'var(--text)',
+          background: 'var(--surface)', borderRadius: 12, color: 'var(--text)',
         }}
       >
-        <Avatar name={name} size={asNav ? 36 : 46} />
+        <Avatar name={name} size={asNav ? 36 : 50} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--text-md)' }}>{name || t('set.profile')}</span>
+          <span style={{ display: 'block', fontWeight: 600, fontSize: 'var(--text-lg)' }}>{name || t('set.profile')}</span>
           <span style={{ display: 'block', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {cloud ? session!.user.email : t('set.localOnlyShort')}
           </span>
@@ -118,42 +117,42 @@ export function SettingsScreen({ asNav = false }: {
         {!asNav && <RowChevron />}
       </Link>
 
-      <SettingsGroup title={t('set.preferences')}>
-        {row(asNav
-          ? { icon: <IconWorld {...ICON} />, tint: 'var(--q10)', label: t('desk.langTheme'), to: '/ajustes/preferencias' }
-          : { icon: <IconWorld {...ICON} />, tint: 'var(--q10)', label: t('settings.language'),
-              value: language === 'en' ? 'English' : 'Español', onClick: () => setSheet('language') })}
-        {!asNav && row({ icon: <IconMoon {...ICON} />, tint: 'var(--cat-servicios)', label: t('settings.themeAndBar'),
-          value: `${t(THEME_LABEL[settings.theme])} · ${navBarLabel}`, to: '/ajustes/tema' })}
-        {row({ icon: <IconCash {...ICON} />, tint: 'var(--positive)', label: t('settings.currency'),
-          value: settings.currency, to: '/ajustes/moneda' })}
+      <SettingsGroup title={t('set.yourMoney')}>
+        {row({ icon: <IconCalendar {...ICON} />, tint: 'var(--q25)', label: t('settings.howYouGetPaid'),
+          value: payValue, to: '/ajustes/pagos' })}
+        {row({ icon: <IconCreditCard {...ICON} />, tint: 'var(--positive)', label: t('methods.title'),
+          value: counts ? String(counts.methods) : '', to: '/ajustes/metodos' })}
+        {row({ icon: <IconTag {...ICON} />, tint: 'var(--q10)', label: t('categories.title'),
+          value: counts ? String(counts.categories) : '', to: '/ajustes/categorias' })}
+        {row({ icon: <BarsIcon />, tint: 'var(--committed)', label: t('budgets.title'),
+          value: counts ? (counts.budgets ? String(counts.budgets) : t('set.none')) : '', to: '/ajustes/presupuestos' })}
+        {row({ icon: <IconRepeat {...ICON} />, tint: 'var(--cat-suscripciones)', label: t('recurring.title'),
+          value: counts ? String(counts.recurring) : '', to: '/ajustes/recurrentes' })}
+      </SettingsGroup>
+
+      <SettingsGroup title={t('set.inboxGroup')}>
+        {row({ icon: <IconBolt {...ICON} />, tint: 'var(--danger)', label: t(BANK_NOTICES_ON ? 'bankNotices.title' : 'set.shortcuts'), to: '/ajustes/atajos' })}
+        {row({ icon: <IconClock {...ICON} />, tint: 'var(--cat-hogar)', label: t('settings.reminders'),
+          value: reminderValue, to: '/ajustes/recordatorios' })}
         {row({ icon: <IconBell {...ICON} />, tint: 'var(--warning)', label: t('notifications.title'),
           value: push.state === 'granted' ? t('set.notifyOn') : t('set.notifyOff'), to: '/ajustes/notificaciones' })}
       </SettingsGroup>
 
-      <SettingsGroup title={t('set.yourMoney')}>
-        {row({ icon: <IconCalendar {...ICON} />, tint: 'var(--q25)', label: t('settings.howYouGetPaid'),
-          value: payValue, to: '/ajustes/pagos' })}
-        {row({ icon: <IconClock {...ICON} />, tint: 'var(--danger)', label: t('settings.reminders'),
-          value: reminderValue, to: '/ajustes/recordatorios' })}
-      </SettingsGroup>
-
-      <SettingsGroup title={t('settings.organize')}>
-        {row({ icon: <IconTag {...ICON} />, tint: 'var(--cat-hogar)', label: t('categories.title'),
-          value: counts ? String(counts.categories) : '', to: '/ajustes/categorias' })}
-        {row({ icon: <IconCreditCard {...ICON} />, tint: 'var(--q10)', label: t('methods.title'),
-          value: counts ? String(counts.methods) : '', to: '/ajustes/metodos' })}
-        {row({ icon: <IconRepeat {...ICON} />, tint: 'var(--cat-suscripciones)', label: t('recurring.title'),
-          value: counts ? String(counts.recurring) : '', to: '/ajustes/recurrentes' })}
-        {row({ icon: <BarsIcon />, tint: 'var(--cat-entretenimiento)', label: t('budgets.title'),
-          value: counts ? (counts.budgets ? String(counts.budgets) : t('set.none')) : '', to: '/ajustes/presupuestos' })}
+      <SettingsGroup title={t('set.preferences')}>
+        {!asNav && row({ icon: <IconMoon {...ICON} />, tint: 'var(--gray-800)', label: t('settings.themeAndBar'),
+          value: `${t(THEME_LABEL[settings.theme])} · ${navBarLabel}`, to: '/ajustes/tema' })}
+        {row(asNav
+          ? { icon: <IconWorld {...ICON} />, tint: 'var(--q10)', label: t('desk.langTheme'), to: '/ajustes/preferencias' }
+          : { icon: <IconWorld {...ICON} />, tint: 'var(--q10)', label: t('settings.language'),
+              value: language === 'en' ? 'English' : 'Español', onClick: () => setSheet('language') })}
+        {row({ icon: <IconCash {...ICON} />, tint: 'var(--positive)', label: t('settings.currency'),
+          value: settings.currency, to: '/ajustes/moneda' })}
       </SettingsGroup>
 
       <SettingsGroup title={t('set.advanced')}>
-        {row({ icon: <IconBolt {...ICON} />, tint: 'var(--q25)', label: t(BANK_NOTICES_ON ? 'bankNotices.title' : 'set.shortcuts'), to: '/ajustes/atajos' })}
-        {row({ icon: <IconDatabase {...ICON} />, tint: 'var(--text-muted)', label: t('settings.yourData'),
+        {row({ icon: <IconDatabase {...ICON} />, tint: 'var(--gray-500)', label: t('settings.yourData'),
           value: t('set.exportImport'), to: '/ajustes/datos' })}
-        {row({ icon: <IconFileText {...ICON} />, tint: 'var(--text-muted)', label: t('settings.legal'),
+        {row({ icon: <IconFileText {...ICON} />, tint: 'var(--gray-500)', label: t('settings.legal'),
           to: '/ajustes/legal' })}
         {/* The tour lives on the phone's Inicio; desktop shows the landing. */}
         {!asNav && row({ icon: <IconRoute {...ICON} />, tint: 'var(--q10)', label: t('set.replayTour'),
@@ -180,13 +179,15 @@ export function SettingsScreen({ asNav = false }: {
   return <Screen title={t('settings.title')}>{content}</Screen>;
 }
 
-/** Initial in a --q10 disc: the profile card (46px) and the profile screen (84px). */
+/** Initials ("AP") in a solid --q10 disc (Esencial): the profile card (50px) and the profile screen (84px). */
 export function Avatar({ name, size }: { name: string; size: number }) {
-  const initial = name.trim().charAt(0).toUpperCase() || '·';
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const initial = (words.length > 1 ? words[0]!.charAt(0) + words[words.length - 1]!.charAt(0) : words[0]?.charAt(0) ?? '·').toUpperCase();
   return (
     <span aria-hidden style={{
       width: size, height: size, borderRadius: size / 2, flex: 'none', display: 'grid', placeItems: 'center',
-      background: 'var(--q10-soft)', color: 'var(--q10-text)', fontWeight: 700, fontSize: size <= 36 ? 16 : Math.round(size * 0.4),
+      background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 600, letterSpacing: '.01em',
+      fontSize: size <= 36 ? 14 : Math.round(size * 0.36),
     }}>
       {initial}
     </span>
