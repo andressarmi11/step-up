@@ -18,11 +18,13 @@ import type { TextKey } from '@/i18n/texts';
  * 2 is precisely about the +. The dim doesn't catch taps either, so the
  * app stays usable underneath ("no bloquea la navegación").
  */
-const STEPS: { target: string; radius: number; title: TextKey; body: TextKey }[] = [
-  { target: 'saldo', radius: 24, title: 'tour.s1.title', body: 'tour.s1.bodyTwice' },
-  { target: 'nuevo', radius: 99, title: 'tour.s2.title', body: 'tour.s2.body' },
-  { target: 'por-confirmar', radius: 20, title: 'tour.s3.title', body: 'tour.s3.body' },
-  { target: 'barra', radius: 99, title: 'tour.s4.title', body: 'tour.s4.body' },
+// Each target is tried in order: the buzón button only exists signed in to
+// the cloud; without it, step 3 lights the "por confirmar" row instead.
+const STEPS: { target: string[]; radius: number; title: TextKey; body: TextKey }[] = [
+  { target: ['saldo'], radius: 24, title: 'tour.s1.title', body: 'tour.s1.bodyTwice' },
+  { target: ['nuevo'], radius: 99, title: 'tour.s2.title', body: 'tour.s2.body' },
+  { target: ['buzon', 'por-confirmar'], radius: 20, title: 'tour.s3.title', body: 'tour.s3.body' },
+  { target: ['barra'], radius: 99, title: 'tour.s4.title', body: 'tour.s4.body' },
 ];
 const PAD = 6;
 const DIM = 'color-mix(in srgb, black 78%, transparent)';
@@ -48,7 +50,7 @@ export function GuidedTour({ payDays, onClose }: {
   // The real position of the element, plus 6 px, never past the screen's sides.
   useLayoutEffect(() => {
     if (final) return;
-    const el = document.querySelector<HTMLElement>(`[data-tour="${STEPS[step]!.target}"]`);
+    const el = STEPS[step]!.target.map((k) => document.querySelector<HTMLElement>(`[data-tour="${k}"]`)).find(Boolean);
     if (!el) { setBox(null); return; }
     if (getComputedStyle(el).position !== 'fixed') el.scrollIntoView({ block: 'nearest' });
     const measure = () => {
@@ -80,7 +82,7 @@ export function GuidedTour({ payDays, onClose }: {
         <div
           style={{
             width: '100%', maxWidth: 560, margin: '0 auto',
-            background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 28,
+            background: 'var(--surface)', border: 'none', borderRadius: 28,
             padding: '10px 20px calc(var(--safe-bottom) + 20px)', color: 'var(--text)',
             animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
           }}
@@ -125,7 +127,7 @@ export function GuidedTour({ payDays, onClose }: {
         aria-live="polite"
         style={{
           position: 'absolute', left: 16, right: 16, maxWidth: 420, marginInline: 'auto', ...cardPlace,
-          background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 24,
+          background: 'var(--surface)', border: 'none', borderRadius: 20, boxShadow: 'var(--shadow-2)',
           padding: '18px 18px 14px', color: 'var(--text)', pointerEvents: 'auto',
           transition: 'top 350ms ease, bottom 350ms ease',
         }}

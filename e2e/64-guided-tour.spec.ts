@@ -33,7 +33,9 @@ base('complete: four steps, then "Registrar mi primer movimiento" opens the + sh
   await t.getByRole('button', { name: 'Siguiente' }).click();
   await expect(t.getByRole('heading', { name: 'Anota un movimiento' })).toBeVisible();
   await t.getByRole('button', { name: 'Siguiente' }).click();
-  await expect(t.getByRole('heading', { name: 'Movimientos por confirmar' })).toBeVisible();
+  // Signed out of the cloud there's no buzón button: it lights the example row.
+  await expect(t.getByRole('heading', { name: 'Tu buzón' })).toBeVisible();
+  await expect(t.getByText(/Desliza uno a la derecha para anotarlo/)).toBeVisible();
   await expect(page.getByTestId('arrived-strip')).toContainText('Ejemplo');
   await t.getByRole('button', { name: 'Siguiente' }).click();
   await expect(t.getByRole('heading', { name: 'Análisis y Step up AI' })).toBeVisible();

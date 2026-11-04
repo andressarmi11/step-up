@@ -22,7 +22,7 @@ Recorrido guiado sobre la pantalla real: fondo atenuado `rgba(5,7,11,.78)`, un r
 |---|---|---|---|
 | 1 | Cifra principal de Inicio | Tu saldo disponible | **Dos veces al mes:** "Es lo que puedes gastar hasta tu próximo pago. Se calcula con tus días de pago: la quincena activa va del 10 al 24." **Una vez al mes:** "…Se calcula con tu día de pago: el mes activo va del 10 Sep al 9 Oct." |
 | 2 | Botón + | Anota un movimiento | "El botón + abre Nuevo movimiento: gasto, ingreso o ahorro. También puedes dictarlo con el micrófono." |
-| 3 | Franja "N movimientos por confirmar" | Movimientos por confirmar | "Los que vienen de tus automatizaciones esperan tu confirmación. Los anotas con su categoría o los descartas." |
+| 3 | Botón del buzón (junto a Compartidas); sin nube, la franja "N movimientos por confirmar" | Tu buzón | "Lo que llega de tus avisos del banco y tus atajos cae en el buzón, junto a Compartidas. Desliza uno a la derecha para anotarlo, a la izquierda para editarlo o descartarlo, o anota todos los completos de una vez." |
 | 4 | Pestañas de la barra inferior | Análisis y Step up AI | "En Análisis ves presupuestos y gráficos. Dentro, Step up AI te arma un plan de ahorro con tus datos." |
 
 - El paso 1 y la línea bajo la cifra de Inicio se adaptan a "Cómo te pagan" (Dos veces al mes | Una vez al mes). Línea de ejemplo: "Quincena del 10 · quedan $X" o "Mes del 10 Sep al 9 Oct · quedan N días".
@@ -45,7 +45,7 @@ Lee docs/TUTORIAL.md, docs/REFACTOR-INDIGO.md y el prototipo docs/prototipo/Step
 Implementa el tutorial de bienvenida sobre Inicio: componente GuidedTour con 4 pasos y pantalla final, según las secciones 2, 3 y 4 de TUTORIAL.md. Solo tokens existentes (sin hex sueltos), en ES y EN.
 
 - Se muestra una sola vez tras el setup inicial. Guarda la bandera onboardingTourDone por usuario ([DATO NUEVO], sin tocar src/domain/**).
-- El resalte se calcula con la posición real de cada elemento (data-tour="saldo|nuevo|por-confirmar|barra") y se mantiene dentro de la pantalla.
+- El resalte se calcula con la posición real de cada elemento (data-tour="saldo|nuevo|buzon (o por-confirmar)|barra") y se mantiene dentro de la pantalla.
 - El paso 1 cambia de texto según "Cómo te pagan" (quincena o mes).
 - Usa el término "Movimientos por confirmar" y "saldo disponible", nunca "llegan solos" ni "Te queda".
 - "Omitir" siempre visible; "Registrar mi primer movimiento" abre Nuevo movimiento.
