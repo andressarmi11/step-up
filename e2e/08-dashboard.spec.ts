@@ -14,8 +14,10 @@ test('shows the dashboard with sample data', async ({ page }) => {
 
   // Redesign §3: one big number, introduced by the greeting line.
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Te queda en');
-  // The month's four components: none may read as negative.
-  await expect(page.getByText('Ya recibiste')).toBeVisible();
+  // The month's four components (Esencial: Entró and Salió, with what's
+  // still to come as their second line): none may read as negative.
+  await expect(page.getByText('Entró', { exact: true })).toBeVisible();
+  await expect(page.getByText('Falta recibir', { exact: true })).toBeVisible();
   await expect(page.getByText('Falta pagar', { exact: true })).toBeVisible();
   // Upcoming transactions, bounded to the month, with a way to see them all.
   await expect(page.getByRole('heading', { name: 'Falta este mes' })).toBeVisible();
@@ -25,10 +27,10 @@ test('shows the dashboard with sample data', async ({ page }) => {
   await expect(page.getByText('Desglose de lo que falta pagar')).toHaveCount(0);
 });
 
-test('"Falta pagar" opens its breakdown', async ({ page }) => {
+test('Salió (with its "Falta pagar") opens the breakdown', async ({ page }) => {
   await page.goto('');
   await page.getByRole('button', { name: 'Cargar datos de ejemplo' }).click();
-  await page.getByRole('button', { name: /^Falta pagar/ }).click();
+  await page.getByRole('button', { name: /^Salió/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });
 

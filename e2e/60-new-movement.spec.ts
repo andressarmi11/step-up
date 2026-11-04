@@ -82,7 +82,7 @@ test('Ahorro: set aside adds to what you had, and you cannot take out more than 
   const card = page.getByTestId('home-savings');
   await expect(card).toContainText('$ 42.000.000');
   await expect(card).toContainText('+ $ 2.000.000 este mes');
-  await expect(page.getByTestId('home-carry')).toContainText('Saldo a favor');
+  await expect(page.getByTestId('home-carry')).toContainText('de saldo a favor');
   // A month before anything was saved (or entered as "ya tenías") shows nothing.
   await page.getByRole('button', { name: 'Mes anterior' }).first().click();
   await expect(card).toContainText('Aún no tienes ahorros');

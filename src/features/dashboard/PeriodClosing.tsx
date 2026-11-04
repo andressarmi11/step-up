@@ -1,6 +1,7 @@
+import { NowRow } from './NowRow';
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { IconX } from '@tabler/icons-react';
+import { IconCalendarCheck, IconX } from '@tabler/icons-react';
 import { Sheet } from '@/components/ui/Sheet';
 import { showToast } from '@/components/ui/Toast';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
@@ -68,22 +69,14 @@ function monthly(payDays: number[]): boolean { return normalizePayDays(payDays).
 export function ClosingStrip({ closing, name, onOpen }: { closing: PeriodClosing; name: string; onOpen: () => void }) {
   const t = useT();
   return (
-    <button
-      type="button"
-      data-testid="closing-strip"
+    <NowRow
+      testId="closing-strip"
+      icon={<IconCalendarCheck size={17} stroke={2.2} aria-hidden />}
+      tint="var(--q25)"
+      text={fill(t(closing.endsToday ? 'closing.strip' : 'closing.stripClosed'), { name })}
+      action={t('closing.see')}
       onClick={onOpen}
-      style={{
-        width: '100%', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '11px 14px',
-        borderRadius: 16, background: 'color-mix(in srgb, var(--q10) 8%, var(--surface))',
-        border: '1px solid color-mix(in srgb, var(--q10) 26%, var(--line))', cursor: 'pointer', textAlign: 'left', color: 'var(--text)',
-      }}
-    >
-      <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--q10)', flex: 'none' }} />
-      <span style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>
-        {fill(t(closing.endsToday ? 'closing.strip' : 'closing.stripClosed'), { name })}
-      </span>
-      <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--q10-text)' }}>{t('closing.see')} ›</span>
-    </button>
+    />
   );
 }
 
