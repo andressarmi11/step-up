@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1793816675.3376276,
-    "seen": 1793816784.3618996,
-    "ast_hash": "883bbb0011708a8a6083d9e73eac704f",
+    "mtime": 1793817125.7736173,
+    "seen": 1793817325.6106243,
+    "ast_hash": "c17db1ac3926290b4abd2a9fd0fd9a4a",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -1584,9 +1584,9 @@
     "semantic_hash": "9ae5bbc265255df27f901ca939523c9d"
   },
   "src/features/dashboard/DashboardScreen.tsx": {
-    "mtime": 1793813658.7687936,
-    "seen": 1793813723.459243,
-    "ast_hash": "45bc4e9d952e520a9958f8617b01c24c",
+    "mtime": 1793817121.0614767,
+    "seen": 1793817325.6110249,
+    "ast_hash": "dfb7a27bf8dc96ba599c84c7dbb8dc8a",
     "semantic_hash": ""
   },
   "src/features/dashboard/ToPaySheet.tsx": {
@@ -1608,9 +1608,9 @@
     "semantic_hash": "89b11a7217f01983e662ac88ca320eb4"
   },
   "src/features/inbox/InboxButton.tsx": {
-    "mtime": 1793811228.5888193,
-    "seen": 1793813723.4592586,
-    "ast_hash": "21642ff06235f5d4953c5f43ec4fc38d",
+    "mtime": 1793817113.039279,
+    "seen": 1793817325.6110404,
+    "ast_hash": "0b0e9948f0aa6136b9efa4187a054dd3",
     "semantic_hash": ""
   },
   "src/features/inbox/InboxCard.tsx": {
@@ -2070,9 +2070,9 @@
     "semantic_hash": "f66059bc0122866439ed86e116c638ab"
   },
   "src/i18n/texts.ts": {
-    "mtime": 1793816709.1001272,
-    "seen": 1793816784.3631027,
-    "ast_hash": "812f4aca52c3669a47d261310d90d350",
+    "mtime": 1793817113.0380423,
+    "seen": 1793817325.611201,
+    "ast_hash": "cbba391d4df6f67880c98a2454c3e06a",
     "semantic_hash": ""
   },
   "src/lib/currencies.test.ts": {
@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/ingest/pushText.gen.js": {
-    "mtime": 1793816709.225627,
-    "seen": 1793816784.3632216,
-    "ast_hash": "d5b9441dd4ed7ae6cd50f725eddc321f",
+    "mtime": 1793817125.5776174,
+    "seen": 1793817325.6112497,
+    "ast_hash": "1daa0c813b9ef9899c7c950ee9bf4bb7",
     "semantic_hash": ""
   },
   "supabase/functions/send-reminders/index.ts": {
@@ -2418,9 +2418,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1793816675.3766634,
-    "seen": 1793816784.363409,
-    "ast_hash": "cff9b789c8c07794d8c8e9612e4677b0",
+    "mtime": 1793817125.8116019,
+    "seen": 1793817325.6113293,
+    "ast_hash": "053063f4b97458cb58fe85e2858a46d5",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -3204,15 +3204,15 @@
     "semantic_hash": ""
   },
   "e2e/64-guided-tour.spec.ts": {
-    "mtime": 1793727211.568879,
-    "seen": 1793738229.1725242,
-    "ast_hash": "16e9ed7381361ef15c303d03d3bc2f7d",
+    "mtime": 1793817121.0619607,
+    "seen": 1793817325.6105785,
+    "ast_hash": "bb4c0a37562d4b051383e119bfb2c60e",
     "semantic_hash": ""
   },
   "src/features/tour/GuidedTour.tsx": {
-    "mtime": 1793727211.8925517,
-    "seen": 1793738229.1737819,
-    "ast_hash": "e0ab2813b92a4fc56950ec060a3801cb",
+    "mtime": 1793817113.0388758,
+    "seen": 1793817325.6111755,
+    "ast_hash": "4f75c0e1b7277c2ec84888591cb2f819",
     "semantic_hash": ""
   },
   "src/features/tour/tourFlag.ts": {
@@ -3222,9 +3222,9 @@
     "semantic_hash": ""
   },
   "docs/TUTORIAL.md": {
-    "mtime": 1793727211.5489194,
-    "seen": 1793738229.174272,
-    "ast_hash": "8abc07a01a0c3b57d436db51315cbb2b",
+    "mtime": 1793817121.0623102,
+    "seen": 1793817325.611365,
+    "ast_hash": "677b0ba2ea7eae736f78d7c77578dcae",
     "semantic_hash": ""
   },
   "docs/prototipo/Step Up Tutorial.dc.html": {
@@ -4452,9 +4452,9 @@
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1793816675.3456275,
-    "seen": 1793816784.363874,
-    "ast_hash": "87aec305ab1149dde9fa97712cae6fff",
+    "mtime": 1793817125.7816174,
+    "seen": 1793817325.611507,
+    "ast_hash": "3773afc46dc860951109bc35f8edabb1",
     "semantic_hash": ""
   }
 }
