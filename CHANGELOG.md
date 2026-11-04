@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.2.1] — 2026-11-04
+
+### Fixed
+- Avisos del banco (Atajos/ingest): el texto de los avisos se regeneró con el parser de 1.1.0, que entiende números en inglés; la Edge Function `ingest` tenía la copia vieja y el CI de main fallaba por eso.
+
 ## [1.2.0] — 2026-11-04
 
 ### Changed
