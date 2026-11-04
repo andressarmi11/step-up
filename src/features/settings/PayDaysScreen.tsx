@@ -9,7 +9,7 @@ import { useT } from '@/i18n/language';
 import { monthFromLabel, payPeriodLabel } from '@/i18n/periodLabels';
 import { fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
-import { ControlRow, SettingsGroup, card, noteStyle, useSettingsBack } from './ui';
+import { ControlRow, SettingsGroup, card, groupTitle, noteStyle, useSettingsBack } from './ui';
 import { showToast } from '@/components/ui/Toast';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { payPreview } from './payPreview';
@@ -80,16 +80,16 @@ export function PayDaysScreen() {
           other is moved to the nearest valid day, and the screen says so. */}
       <SettingsGroup style={{ marginTop: 14 }}>
         {twice ? (
-          <ControlRow label={t('set.firstPay')} dot="var(--q10)">
+          <ControlRow label={t('set.firstPay')} dot="var(--q10)" badge={String(pay1)}>
             <DayField label={t('set.firstPay')} value={pay1} min={1} max={pay2 - MIN_GAP} onChange={(v) => save([v, pay2])} />
           </ControlRow>
         ) : (
-          <ControlRow label={t('settings.monthStartsOn')} dot="var(--q10)">
+          <ControlRow label={t('settings.monthStartsOn')} dot="var(--q10)" badge={String(pay1)}>
             <DayField label={t('settings.monthStartsOn')} value={pay1} min={1} max={31} onChange={(v) => save([v])} />
           </ControlRow>
         )}
         {twice && (
-          <ControlRow label={t('set.secondPay')} dot="var(--q25)">
+          <ControlRow label={t('set.secondPay')} dot="var(--q25)" badge={String(pay2)}>
             <DayField label={t('set.secondPay')} value={pay2} min={pay1 + MIN_GAP} max={31} onChange={(v) => save([pay1, v])} />
           </ControlRow>
         )}
@@ -102,8 +102,8 @@ export function PayDaysScreen() {
         />
       </div>
 
-      <div style={{ margin: '24px 6px 10px' }}>
-        <h2 style={{ margin: 0, fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-faint)' }}>
+      <div style={{ margin: '24px 16px 7px' }}>
+        <h2 style={groupTitle}>
           {fill(t('set.previewOf'), { month: monthLabel })}
         </h2>
       </div>

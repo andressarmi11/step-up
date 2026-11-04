@@ -8,6 +8,22 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.6.1] — 2026-11-04
+
+### Changed
+- Rediseño Esencial en Ajustes: lista agrupada como en el iPhone, con
+  íconos cuadrados de color, títulos de grupo en mayúsculas y líneas
+  finas. Grupos nuevos: Tu plata, Buzón, Preferencias y Avanzado.
+- Perfil con las iniciales en un círculo índigo ("AP").
+- Tema y barra: Claro, Oscuro y Sistema como teléfonos con su círculo de
+  selección; la barra y las hojas de cristal (Liquid Glass) siguen ahí.
+- Cómo te pagan muestra el día en su cuadrito de color; Presupuestos con
+  barra por categoría (roja si te pasaste).
+- Métodos de pago: la red (Visa, Mastercard) va en la franja visible de
+  cada tarjeta, como en Wallet, y una nota explica cómo abrirlas.
+- Tarjetas: cada ciclo en su tarjeta blanca con el total grande, la barra
+  del cupo y "Marcar como pagada" a todo lo ancho.
+
 ## [1.6.0] — 2026-11-04
 
 ### Added
@@ -28,7 +44,6 @@ when released, moves to its version with the date.
 - Nuevo movimiento: los detalles (moneda, método, fecha, se repite) en una
   tarjeta agrupada y el botón Guardar redondeado. Mismos campos y el teclado
   del celular de siempre.
-
 ## [1.5.0] — 2026-11-04
 
 ### Changed

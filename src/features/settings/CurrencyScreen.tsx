@@ -13,7 +13,7 @@ import { showToast } from '@/components/ui/Toast';
 import { useLanguage } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
-import { SettingsGroup, noteStyle, rowStyle, useSettingsBack } from './ui';
+import { SettingsGroup, groupTitle, noteStyle, rowStyle, useSettingsBack } from './ui';
 
 const MAX_QUICK = 3;
 /** Quick-chip taps run one after another, each on what the last one saved. */
@@ -175,8 +175,8 @@ export function CurrencyScreen() {
         </div>
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', margin: '22px 6px 8px' }}>
-        <h2 style={{ margin: 0, fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-faint)' }}>{t('set.quickCurrencies')}</h2>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', margin: '24px 16px 7px' }}>
+        <h2 style={groupTitle}>{t('set.quickCurrencies')}</h2>
         <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-faint)' }}>
           {fill(t('set.quickCount'), { n: quick.length, max: MAX_QUICK })}
         </span>

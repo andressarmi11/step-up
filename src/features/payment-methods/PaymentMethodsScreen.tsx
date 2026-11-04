@@ -142,6 +142,10 @@ export function PaymentMethodsScreen() {
         </div>
       )}
 
+      {methods.length > 1 && (
+        <p style={{ margin: '12px 16px 0', fontSize: 'var(--text-xs)', color: 'var(--text-faint)', lineHeight: 1.45 }}>{t('set.walletHint')}</p>
+      )}
+
       <DashedButton onClick={() => setCreating(true)}>{t('cards.newMethod')}</DashedButton>
 
       {(editing || creating) && (
@@ -207,14 +211,17 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
       <button
         type="button"
         aria-expanded={open}
-        style={{ all: 'unset', display: 'flex', alignItems: 'center', gap: 10, height: 24, flex: 'none', position: 'relative', cursor: 'pointer' }}
+        style={{ all: 'unset', display: 'flex', alignItems: 'center', gap: 10, height: 28, flex: 'none', position: 'relative', cursor: 'pointer' }}
       >
-        <Logo size={24} variant="dark" />
-        <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 700, letterSpacing: '.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</span>
+        <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 600, letterSpacing: '.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</span>
         {isDefault && (
           <span style={{ fontSize: 11, fontWeight: 700, background: 'rgba(255,255,255,.16)', padding: '3px 8px', borderRadius: 8, flex: 'none' }}>
             {t('set.defaultTag')}
           </span>
+        )}
+        {/* Esencial (Wallet): the network sits on the strip that stays in sight. */}
+        {hasNetwork && m.network && (
+          <span style={{ display: 'flex', alignItems: 'center', flex: 'none' }}><CardNetworkLogo network={m.network} /></span>
         )}
       </button>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 8, position: 'relative' }}>
@@ -246,9 +253,7 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
         )}
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10, minHeight: 30 }}>
           <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '.16em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{holder}</span>
-          {hasNetwork && m.network && (
-            <span style={{ display: 'flex', alignItems: 'center', flex: 'none' }}><CardNetworkLogo network={m.network} /></span>
-          )}
+          <span style={{ display: 'flex', alignItems: 'center', flex: 'none', opacity: 0.9 }}><Logo size={22} variant="dark" /></span>
         </div>
       </div>
     </div>
