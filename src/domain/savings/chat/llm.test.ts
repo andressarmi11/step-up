@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LLM_LIMITS, llmMessages, needsClaude, llmText, parseLlmRequest, systemPrompt } from './llm';
+import { LLM_LIMITS, llmMessages, needsClaude, llmText, parseLlmRequest, plainMath, systemPrompt } from './llm';
 
 describe('Step up AI con modelo: lo que acepta el Worker', () => {
   it('needs a snapshot and a history that ends in the user', () => {
@@ -52,5 +52,24 @@ describe('needsClaude', () => {
   it('a deep topic asked in depth goes to Claude', () => {
     expect(ask('Tengo una deuda de 8 millones en la tarjeta al 28 % EA y 3 millones ahorrados. ¿Pago la deuda o invierto en un CDT? ¿Qué harías?')).toBe(true);
     expect(ask('Quiero armar una estrategia para jubilarme antes: tengo 30 años, gano 5 millones y ahorro 500 mil al mes, ¿cómo lo planeo a largo plazo con lo que gasto hoy?')).toBe(true);
+  });
+});
+
+describe('Step up AI con modelo: sin LaTeX ni montos inventados', () => {
+  it('cleans the formula from Root\'s screenshot', () => {
+    const raw = '2. Calcula:\n \\[\n \\text{Interés 6 meses}=\\text{capital}\\times\\big[(1+\\text{EA})^{0,5}-1\\big]\n \\]\n Usa tu capital.';
+    const out = plainMath(raw);
+    expect(out).not.toMatch(/\\/);
+    expect(out).toContain('Interés 6 meses=capital×[(1+EA)^(0,5)-1]');
+    expect(plainMath('Gana **$8.000** \\(aprox\\) y 9,25\\%')).toBe('Gana **$8.000** aprox y 9,25%');
+  });
+
+  it('the prompt asks for real savings, plain text and a short "no internet"', () => {
+    const p = systemPrompt('es');
+    expect(p).toContain('MIS AHORROS');
+    expect(p).toContain('$1.000.000');
+    expect(p).toContain('Prohibido LaTeX');
+    expect(p).toContain('No tienes internet');
+    expect(p).toContain('Nunca repitas');
   });
 });

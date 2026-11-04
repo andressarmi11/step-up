@@ -9,7 +9,7 @@ import { plansFor, type ChatContext } from '@/domain/savings/chat/context';
 import type { Intent } from '@/domain/savings/chat/intents';
 import { capacityOf, planCards } from '@/domain/savings/chat/planCards';
 import type { CategoryPlan, PlanResult } from '@/domain/savings/types';
-import type { SavingsIntensity, Transaction } from '@/domain/types';
+import { SAVINGS_CATEGORY_ID, type SavingsIntensity, type Transaction } from '@/domain/types';
 import type { TextKey } from '@/i18n/texts';
 import { fill } from '@/lib/dateLabels';
 import { money, reasonText, short } from '../text';
@@ -124,6 +124,26 @@ function thisMonthGoal(goal: number, ctx: ChatContext, plans: Record<SavingsInte
 }
 
 /** The reply to one message. Never empty, never a technical error. */
+/** Mis ahorros as Inicio shows it, by pocket, plus Saldo a favor. */
+function savingsText(ctx: ChatContext, d: ReplyDeps): string {
+  const { t } = d;
+  const sv = ctx.savings;
+  let text = fill(t('ai.savingsTotal'), { total: money(sv.total) });
+  if (sv.month !== 0) {
+    text += fill(t(sv.monthPlanned !== 0 ? 'ai.savingsMonthPlanned' : 'ai.savingsMonth'), {
+      amount: `${sv.month >= 0 ? '+' : '−'} ${money(Math.abs(sv.month))}`, month: monthOf(ctx),
+    });
+  }
+  if (sv.pockets.length > 1 || (sv.pockets.length === 1 && sv.pockets[0]!.balance !== sv.total)) {
+    const list = sv.pockets.map((p) => (p.goal
+      ? fill(t('ai.savingsPocketGoal'), { name: p.name, amount: money(p.balance), goal: money(p.goal) })
+      : `${p.name} ${money(p.balance)}`));
+    text += fill(t('ai.savingsPockets'), { list: joinList(t, list) });
+  }
+  if (sv.carry > 0) text += fill(t('ai.savingsCarry'), { amount: money(sv.carry) });
+  return text;
+}
+
 export function reply(intent: Intent, ctx: ChatContext, d: ReplyDeps): Reply {
   const { t, catName } = d;
   const month = monthOf(ctx);
@@ -185,7 +205,12 @@ export function reply(intent: Intent, ctx: ChatContext, d: ReplyDeps): Reply {
       return { text: fill(t('ai.notUp'), { name, spent: money(spent), avg: money(c.avg) }) };
     }
 
+    case 'savings':
+      return { text: savingsText(ctx, d) };
+
     case 'category': {
+      // The Ahorro category is Mis ahorros, not a cost to cut.
+      if (intent.categoryId === SAVINGS_CATEGORY_ID) return { text: savingsText(ctx, d) };
       const name = catName(intent.categoryId);
       const c = balancedCut(ctx, intent.categoryId);
       if (!c) return { text: fill(t('ai.noHistoryCat'), { name }) };
