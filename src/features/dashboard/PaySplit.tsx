@@ -128,7 +128,9 @@ export function PaySplitSheet({ pay, period, periodWord, periodColor, owned, rem
   const free = remainder - toSave;
   const tooMuch = toSave > Math.max(0, remainder);
   const ownedRows = [...owned.pending, ...owned.scheduled, ...owned.onCard];
-  const shownOwned = ownedRows.slice(0, 4);
+  // "Y N más" opens the whole list in place.
+  const [allOwned, setAllOwned] = useState(false);
+  const shownOwned = allOwned ? ownedRows : ownedRows.slice(0, 4);
 
   function close(handled: boolean) {
     if (handled) setHandled(pay.id, true);
@@ -213,9 +215,18 @@ export function PaySplitSheet({ pay, period, periodWord, periodColor, owned, rem
             </div>
           ))}
           <div style={{ ...rowStyle, borderBottom: 'none', color: 'var(--text-muted)', fontSize: 13 }}>
-            <span style={{ flex: 1 }}>
-              {ownedRows.length > shownOwned.length ? fill(t('pay.ownedMore'), { n: ownedRows.length - shownOwned.length }) : t('pay.ownedTotal')}
-            </span>
+            {ownedRows.length > shownOwned.length ? (
+              <button
+                type="button"
+                data-testid="pay-owned-more"
+                onClick={() => setAllOwned(true)}
+                style={{ flex: 1, textAlign: 'left', border: 'none', background: 'none', padding: 0, font: 'inherit', color: 'var(--q10-text)', fontWeight: 600, cursor: 'pointer' }}
+              >
+                {fill(t('pay.ownedMore'), { n: ownedRows.length - shownOwned.length })}
+              </button>
+            ) : (
+              <span style={{ flex: 1 }}>{t('pay.ownedTotal')}</span>
+            )}
             <span className="figures" style={{ fontWeight: 700, color: 'var(--danger-text)' }}>{formatMoney(owned.amount)}</span>
           </div>
         </>

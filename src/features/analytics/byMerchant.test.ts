@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Transaction } from '@/domain/types';
-import { spendByMerchant } from './byMerchant';
+import { merchantGroups, spendByMerchant } from './byMerchant';
 
 const tx = (concept: string, amount: number, extra: Partial<Transaction> = {}) =>
   ({ id: concept + amount, type: 'expense', concept, amount, date: '2026-10-10', categoryId: null, paymentMethodId: null, status: 'paid', ...extra }) as Transaction;
@@ -29,5 +29,13 @@ describe('spendByMerchant', () => {
       tx('Nómina', 100, { type: 'income' }), tx('Rappi', 9, { status: 'cancelled' }),
       tx('', 5), tx('Pago QR', 5), tx('Transferencia', 5), tx('Retiro', 5),
     ])).toEqual([]);
+  });
+});
+
+describe('merchantGroups', () => {
+  it("keeps each merchant's movements, branches included, for its detail sheet", () => {
+    const [exito] = merchantGroups([tx('Exito Laureles', 40), tx('Exito', 10), tx('Uber', 5)]);
+    expect(exito!.name).toBe('Exito');
+    expect(exito!.transactions.map((t) => t.concept).sort()).toEqual(['Exito', 'Exito Laureles']);
   });
 });

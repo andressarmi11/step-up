@@ -20,16 +20,22 @@ const keyOf = (concept: string) => normalizeText(concept).replace(/\s+/g, ' ').t
  * category: "Uber Eats" (food) is not a branch of "Uber" (transport).
  */
 export function spendByMerchant(transactions: Transaction[]): MerchantTotal[] {
-  const map = new Map<string, MerchantTotal>();
+  return merchantGroups(transactions).map(({ name, amount, count }) => ({ name, amount, count }));
+}
+
+/** Same as spendByMerchant, with each merchant's movements (its detail sheet). */
+export function merchantGroups(transactions: Transaction[]): Array<MerchantTotal & { transactions: Transaction[] }> {
+  const map = new Map<string, MerchantTotal & { transactions: Transaction[] }>();
   // The category of each name; undefined once its spending has two.
   const cats = new Map<string, string | null | undefined>();
   for (const tx of transactions) {
     if (tx.type !== 'expense' || tx.status === 'cancelled' || tx.savingsOut) continue;
     const key = keyOf(tx.concept);
     if (!key || GENERIC.has(key)) continue;
-    const cur = map.get(key) ?? { name: tx.concept.trim(), amount: 0, count: 0 };
+    const cur = map.get(key) ?? { name: tx.concept.trim(), amount: 0, count: 0, transactions: [] };
     cur.amount += tx.amount;
     cur.count += 1;
+    cur.transactions.push(tx);
     cats.set(key, map.has(key) && cats.get(key) !== tx.categoryId ? undefined : tx.categoryId);
     map.set(key, cur);
   }
@@ -43,6 +49,7 @@ export function spendByMerchant(transactions: Transaction[]): MerchantTotal[] {
     const c = map.get(key)!;
     p.amount += c.amount;
     p.count += c.count;
+    p.transactions.push(...c.transactions);
     map.delete(key);
   }
   return [...map.values()].sort((a, b) => b.amount - a.amount);
