@@ -135,16 +135,17 @@ export function llmText(result: unknown): string {
   return typeof r.output_text === 'string' ? r.output_text.trim() : '';
 }
 
-/** Topics that need real reasoning: investing, debt, long-term plans, "what should I do". */
-const DEEP = /\b(invert\w*|inversion\w*|invest\w*|cdt|fondos?|acciones|cripto\w*|crypto\w*|etf|bolsa|deuda\w*|debt|credito\w*|prestamo\w*|loan\w*|hipoteca\w*|mortgage|tarjetas?|interes\w*|interest|pension\w*|jubil\w*|retire\w*|impuesto\w*|tax\w*|estrategia\w*|strateg\w*|largo plazo|long term|conviene|deberia|should i|que hago|what should|compar\w*|analiza\w*|analy\w*|proyecc\w*|project\w*|escenario\w*|scenario\w*|vivienda|casa propia|carro|emergencia|emergency)\b/;
+/** Topics that need real reasoning: investing, debt, retirement, taxes, long-term plans. */
+const DEEP = /\b(invert\w*|inversion\w*|invest\w*|cdt|fondos? de inversion|acciones|cripto\w*|crypto\w*|etf|bolsa|deuda\w*|debts?|credito\w*|prestamo\w*|loans?|hipoteca\w*|mortgage|pension\w*|jubil\w*|retire\w*|impuesto\w*|taxes|estrategia\w*|strateg\w*|largo plazo|long term|escenario\w*|scenario\w*)\b/;
 
 /**
- * Step 3 of the three: only a complex question goes to Claude (when its key
- * is set); everything else stays on the free Workers AI models. Complex =
- * a deep topic, a long question, or several questions at once.
+ * Step 3 of the three: only a really complex question goes to Claude (when
+ * its key is set): a deep topic AND a worked-out question (long, or several
+ * questions at once). Everything else stays on the free Workers AI models.
  */
 export function needsClaude(req: LlmRequest): boolean {
   const last = req.history[req.history.length - 1]!.text;
   const plain = last.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  return DEEP.test(plain) || plain.length > 180 || (plain.match(/\?/g) ?? []).length >= 2;
+  const worked = plain.length >= 140 || (plain.match(/\?/g) ?? []).length >= 2;
+  return DEEP.test(plain) && worked;
 }

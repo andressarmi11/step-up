@@ -43,14 +43,14 @@ describe('Step up AI con modelo: lo que acepta el Worker', () => {
 
 describe('needsClaude', () => {
   const ask = (text: string) => needsClaude({ snapshot: '', language: 'es', history: [{ role: 'user', text }] });
-  it('simple questions stay on the free models', () => {
+  it('simple or short questions stay on the free models, even on deep topics', () => {
     expect(ask('¿En qué gasté más este mes?')).toBe(false);
-    expect(ask('¿Cómo voy?')).toBe(false);
+    expect(ask('¿Qué es un CDT?')).toBe(false);
+    expect(ask('¿Debería pagar primero la deuda de la tarjeta?')).toBe(false);
+    expect(ask('a'.repeat(300))).toBe(false);
   });
-  it('investing, debt, long questions or several at once go to Claude', () => {
-    expect(ask('¿Qué opinas de invertir en un CDT?')).toBe(true);
-    expect(ask('¿Debería pagar primero la deuda de la tarjeta?')).toBe(true);
-    expect(ask('¿Cuánto gasto en comida? ¿Y en transporte?')).toBe(true);
-    expect(ask('a'.repeat(200))).toBe(true);
+  it('a deep topic asked in depth goes to Claude', () => {
+    expect(ask('Tengo una deuda de 8 millones en la tarjeta al 28 % EA y 3 millones ahorrados. ¿Pago la deuda o invierto en un CDT? ¿Qué harías?')).toBe(true);
+    expect(ask('Quiero armar una estrategia para jubilarme antes: tengo 30 años, gano 5 millones y ahorro 500 mil al mes, ¿cómo lo planeo a largo plazo con lo que gasto hoy?')).toBe(true);
   });
 });

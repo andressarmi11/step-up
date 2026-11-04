@@ -22,13 +22,15 @@ import { accessToken, askLlm } from './llmClient';
 export const AI_CONSENT = 'ai.1';
 
 /**
- * Step 1 of the three (free → free model → Claude): what the rules answer
- * exactly from the user's own numbers (a hello, the plan cards, what's left,
- * what's pending, the budgets) stays on the phone and spends no quota.
+ * Step 1 of the three (rules → free model → Claude): everything the rules
+ * already answer from the user's own numbers stays on the phone and spends
+ * no quota, and so does anything that isn't about money (offTopic). Only
+ * open questions (summary, the catch-all), where to save, and investments
+ * go to a model.
  */
-const RULES_ONLY: ReadonlySet<Intent['kind']> = new Set(['plan', 'greeting', 'thanks', 'left', 'pending', 'budgets']);
+const NEEDS_MODEL: ReadonlySet<Intent['kind']> = new Set(['summary', 'whereSave', 'investments']);
 function rulesOnly(intent: Intent): boolean {
-  return RULES_ONLY.has(intent.kind);
+  return !NEEDS_MODEL.has(intent.kind);
 }
 
 /** The model's answers on, off, or not asked yet (undefined). */

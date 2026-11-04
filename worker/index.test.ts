@@ -70,7 +70,7 @@ describe('worker /api/assistant', () => {
   });
 
   it('with ANTHROPIC_API_KEY, Claude answers the complex ones; if it fails, Workers AI', async () => {
-    const deep = { ...body, history: [{ role: 'user', text: '¿Me conviene invertir en un CDT o pagar la tarjeta primero?' }] };
+    const deep = { ...body, history: [{ role: 'user', text: 'Tengo una deuda de 8 millones en la tarjeta y 3 millones ahorrados. ¿Pago la deuda o invierto en un CDT? ¿Qué harías?' }] };
     const claude = vi.fn(async () => new Response(JSON.stringify({
       id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', stop_reason: 'end_turn', stop_sequence: null,
       content: [{ type: 'text', text: 'Hola desde Claude' }], usage: { input_tokens: 10, output_tokens: 5 },
