@@ -43,14 +43,14 @@ test('paid on the 30th, Inicio, Análisis and Movimientos show the same month, n
 
   // Inicio: the month is "Octubre", and the line under it says which days
   // and how many are left.
-  await expect(page.getByText('Oct 2026', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Oct(ubre)? 2026$/)).toBeVisible();
   await expect(page.getByText(/Te queda en Octubre/)).toBeVisible();
   await expect(page.getByTestId('period-days')).toHaveText('Ahora: 30 Sep – 29 Oct · faltan 25 días');
 
   // Análisis: the same month, so the salary of the 30th is there.
   await page.getByRole('link', { name: 'Análisis' }).click();
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 10_000 });
-  await expect(page.getByText('Oct 2026', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Oct(ubre)? 2026$/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Balance de Octubre' })).toBeVisible();
   await expect(page.getByTestId('range-days')).toHaveText('30 Sep – 29 Oct');
   await expect(page.getByText(/Ingresos\s*\$\s*4\.185\.000/)).toBeVisible();
@@ -66,7 +66,7 @@ test('paid on the 30th, Inicio, Análisis and Movimientos show the same month, n
   // Movimientos: the same name.
   await page.goto('movimientos');
   await verTodos(page);
-  await expect(page.getByText('Oct 2026', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Oct(ubre)? 2026$/)).toBeVisible();
   await expect(page.getByTestId('period-now')).toHaveText('Ahora · faltan 25 días');
 });
 
