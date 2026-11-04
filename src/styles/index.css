@@ -148,7 +148,8 @@ button { font: inherit; color: inherit; }
    cambia con el idioma) se esconde cuando hay un modal abierto —
    si no, tocarlo por accidente cierra el modal (ej. estás llenando un
    recurrente y perdés todo). Requiere :has() → iOS 15.4+ / Safari 15.4+. */
-body:has([role="dialog"]) .fab-add {
+/* The welcome tour is a dialog too, but one of its steps is the + itself. */
+body:has([role="dialog"]:not([data-tour-dialog])) .fab-add {
   /* !important: the button sets display inline (it's a grid to centre the
      icon), and an inline style beats any selector. Without it the + kept
      showing over open sheets since the redesign's phase 2. */

@@ -19,6 +19,7 @@ export function SharedHeaderButton() {
     <button
       type="button"
       data-testid="shared-header-button"
+      data-tour="compartidas"
       onClick={() => navigate('/compartidas')}
       aria-label={`${t('shared.title')}: ${homeLine(owed, owe, snapshot.groups.length > 0, t)}`}
       className="row-hover"

@@ -377,6 +377,15 @@ export function DashboardScreen() {
           </section>
         )}
         <ArrivedStrip example={tourOn} />
+        {/* Where "Ver todos" will be, for the tour's Movimientos step. */}
+        {tourOn && (
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '6px 4px 8px' }}>
+            <h2 style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>{t('home.leftThisMonth')}</h2>
+            <button type="button" data-tour="movimientos" onClick={() => navigate('/movimientos')} style={{ background: 'none', border: 'none', padding: '8px 0', color: 'var(--q10-text)', fontSize: 15, cursor: 'pointer' }}>
+              {t('home.seeAllShort')}
+            </button>
+          </div>
+        )}
         {emptyHome}
         {tour}
       </HomeFrame>
@@ -813,6 +822,7 @@ export function DashboardScreen() {
         </h2>
         <button
           type="button"
+          data-tour="movimientos"
           onClick={() => navigate('/movimientos')}
           style={{ background: 'none', border: 'none', padding: '8px 0', color: 'var(--q10-text)', fontSize: 15, cursor: 'pointer' }}
         >
