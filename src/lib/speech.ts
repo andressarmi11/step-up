@@ -1,4 +1,9 @@
 import { activeLanguage, translate } from '@/i18n/language';
+import { isSupabaseConfigured } from '@/data/supabase/client';
+import { accessToken } from '@/features/savings/assistant/llmClient';
+import { IS_NATIVE } from '@/lib/native';
+import { canRecord, recordVoice } from './recordVoice';
+import { transcribe } from './transcribe';
 /**
  * Browser voice dictation (Web Speech API).
  *
@@ -45,8 +50,94 @@ function constructor(): Constructor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+/**
+ * Dictado v2: record and transcribe on the server instead of the browser's
+ * recognizer. Always in the iPhone's home-screen app, where Web Speech
+ * doesn't work (Root, 2026-11-04: "sigue el problema con el micrófono"),
+ * and anywhere once Web Speech has failed (remembered on this device).
+ */
+const RECORDER_KEY = 'stepup.dictation.recorder';
+
+function iosHomeScreen(): boolean {
+  return typeof navigator !== 'undefined' && (navigator as { standalone?: boolean }).standalone === true;
+}
+
+function rememberedRecorder(): boolean {
+  try {
+    return localStorage.getItem(RECORDER_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function recorderAvailable(): boolean {
+  return !IS_NATIVE && isSupabaseConfigured() && canRecord();
+}
+
+export function usesRecorder(): boolean {
+  return recorderAvailable() && (iosHomeScreen() || rememberedRecorder() || constructor() === null);
+}
+
 export function hasDictation(): boolean {
-  return typeof window !== 'undefined' && constructor() !== null;
+  if (typeof window === 'undefined') return false;
+  return constructor() !== null || (recorderAvailable() && (iosHomeScreen() || rememberedRecorder()));
+}
+
+/** Web Speech broke in a way retrying won't fix: record from the next tap on. */
+function switchToRecorder(): boolean {
+  if (!recorderAvailable()) return false;
+  try {
+    localStorage.setItem(RECORDER_KEY, '1');
+  } catch {
+    return false;
+  }
+  return true;
+}
+
+type ListenOptions = {
+  /** The settings locale; only its accent is used (see dictationLang). */
+  locale?: string;
+  onText: (text: string, final: boolean) => void;
+  onError: (message: string) => void;
+  onEnd: () => void;
+  /** Recording finished and the server is transcribing it. */
+  onTranscribing?: () => void;
+};
+
+function listenByRecording(options: ListenOptions): Recognizer {
+  const recording = recordVoice();
+  void (async () => {
+    try {
+      const clip = await recording.done;
+      if (!clip) {
+        options.onError(translate('speech.heardNothing'));
+        return;
+      }
+      options.onTranscribing?.();
+      const token = await accessToken();
+      if (!token) {
+        options.onError(translate('speech.needsAccount'));
+        return;
+      }
+      const result = await transcribe(clip, activeLanguage(), token);
+      if (!result) options.onError(translate('speech.couldNotListen'));
+      else if ('limit' in result) options.onError(translate('speech.limit'));
+      else if (!result.text) options.onError(translate('speech.heardNothing'));
+      else options.onText(result.text, true);
+    } catch (e) {
+      const name = (e as { name?: string } | null)?.name;
+      options.onError(
+        name === 'NotAllowedError' || name === 'SecurityError'
+          ? translate('speech.noPermissionRecorder')
+          : name === 'NotFoundError'
+          ? translate('speech.noMicrophone')
+          : translate('speech.couldNotListen'),
+      );
+    } finally {
+      options.onEnd();
+    }
+  })();
+  return { start: () => undefined, stop: () => recording.stop() };
 }
 
 /**
@@ -97,13 +188,8 @@ export function dictationLang(language: 'es' | 'en', locale?: string): string {
   return language === 'en' ? 'en-US' : 'es-CO';
 }
 
-export function listen(options: {
-  /** The settings locale; only its accent is used (see dictationLang). */
-  locale?: string;
-  onText: (text: string, final: boolean) => void;
-  onError: (message: string) => void;
-  onEnd: () => void;
-}): Recognizer | null {
+export function listen(options: ListenOptions): Recognizer | null {
+  if (usesRecorder()) return listenByRecording(options);
   const Ctor = constructor();
   if (!Ctor) return null;
 
@@ -144,7 +230,7 @@ export function listen(options: {
       } catch {
         // It was already dead.
       }
-      options.onError(translate('speech.timedOut'));
+      options.onError(translate(switchToRecorder() ? 'speech.tapAgain' : 'speech.timedOut'));
       finish();
     }, ms);
   }
@@ -162,6 +248,12 @@ export function listen(options: {
   };
 
   rec.onerror = (e) => {
+    // Permission or the service refused: on Safari that's usually Web Speech
+    // itself, not the mic. Recording asks only for the mic.
+    if ((e.error === 'service-not-allowed' || e.error === 'not-allowed' || e.error === 'network') && switchToRecorder()) {
+      options.onError(translate('speech.tapAgain'));
+      return;
+    }
     options.onError(
       e.error === 'not-allowed' || e.error === 'service-not-allowed'
         ? translate('speech.noPermission')

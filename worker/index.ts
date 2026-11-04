@@ -40,8 +40,8 @@ const json = (body: unknown, status = 200) =>
     headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' },
   });
 
-async function takeQuota(env: Env, auth: string): Promise<string> {
-  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/ai_take_quota`, {
+async function takeQuota(env: Env, auth: string, fn = 'ai_take_quota'): Promise<string> {
+  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
     method: 'POST',
     headers: { apikey: env.SUPABASE_ANON_KEY, authorization: auth, 'content-type': 'application/json' },
     body: '{}',
@@ -86,6 +86,49 @@ async function assistant(request: Request, env: Env): Promise<Response> {
   return json({ limit: 'global' }, 429);
 }
 
+/** Whisper turbo first (base64, Spanish/English hint); the original Whisper (bytes) as backup. */
+const WHISPER = '@cf/openai/whisper-large-v3-turbo';
+const WHISPER_BACKUP = '@cf/openai/whisper';
+/** About 60 s of compressed audio; the app stops at 15 s. */
+const MAX_AUDIO_B64 = 1_500_000;
+
+/**
+ * POST /api/transcribe {audio: base64, lang: 'es' | 'en'} → {text}.
+ * The iPhone's home-screen app can't use the browser's speech recognition,
+ * so it records and sends the clip here (dictado v2). Its own daily quota
+ * (dictation_take_quota). Nothing is stored.
+ */
+async function transcribe(request: Request, env: Env): Promise<Response> {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'authorization, content-type' } });
+  }
+  if (request.method !== 'POST') return json({ error: 'method' }, 405);
+  const auth = request.headers.get('authorization') ?? '';
+  if (!auth.startsWith('Bearer ')) return json({ error: 'auth' }, 401);
+  const body = (await request.json().catch(() => null)) as { audio?: unknown; lang?: unknown } | null;
+  const audio = typeof body?.audio === 'string' ? body.audio : '';
+  if (!audio || audio.length > MAX_AUDIO_B64 || !/^[A-Za-z0-9+/=]+$/.test(audio)) return json({ error: 'bad request' }, 400);
+  const language = body?.lang === 'en' ? 'en' : 'es';
+
+  const quota = await takeQuota(env, auth, 'dictation_take_quota');
+  if (quota === 'auth') return json({ error: 'auth' }, 401);
+  if (quota !== 'ok') return json({ limit: quota }, 429);
+
+  const textOf = (r: unknown) => (typeof (r as { text?: unknown })?.text === 'string' ? (r as { text: string }).text.trim() : '');
+  try {
+    return json({ text: textOf(await env.AI.run(WHISPER, { audio, language, task: 'transcribe', vad_filter: true })) });
+  } catch (e) {
+    console.error('whisper', e instanceof Error ? e.message : e);
+  }
+  try {
+    const bytes = Uint8Array.from(atob(audio), (c) => c.charCodeAt(0));
+    return json({ text: textOf(await env.AI.run(WHISPER_BACKUP, { audio: [...bytes] })) });
+  } catch (e) {
+    console.error('whisper-backup', e instanceof Error ? e.message : e);
+  }
+  return json({ limit: 'global' }, 429);
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -94,6 +137,14 @@ export default {
         return await assistant(request, env);
       } catch (e) {
         console.error('assistant', e instanceof Error ? e.message : e);
+        return json({ error: 'server' }, 502);
+      }
+    }
+    if (url.pathname === '/api/transcribe') {
+      try {
+        return await transcribe(request, env);
+      } catch (e) {
+        console.error('transcribe', e instanceof Error ? e.message : e);
         return json({ error: 'server' }, 502);
       }
     }
