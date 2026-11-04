@@ -35,6 +35,8 @@ export function snapshotOf(ctx: ChatContext, opts: {
   const lines: string[] = [];
   lines.push(`Moneda: ${opts.currency}. Hoy: ${ctx.today}. Mes de pago: ${opts.monthName(ctx.month.m)} ${ctx.month.y}, quedan ${ctx.daysLeft} días.`);
   lines.push(`Ingresos recibidos: ${n0(ctx.received)}; por recibir: ${n0(ctx.toReceive)}. Gastos pagados: ${n0(ctx.paid)}; por pagar: ${n0(ctx.toPay)}. Le queda este mes (lo que muestra Inicio): ${n0(ctx.left)}.`);
+  // What can be spent or put aside today, as "Puedes gastar hoy" sees it (A-8).
+  lines.push(`Libre hoy, hasta el próximo pago (lo que usa "Puedes gastar hoy"): ${n0(ctx.free)}.${ctx.laterFrom ? ` Libre cuando llegue el pago del ${ctx.laterFrom}: ${n0(ctx.later)}. No cuentes esa plata antes de que llegue.` : ''}`);
   const sv = ctx.savings;
   lines.push(`MIS AHORROS (ahorro total acumulado, la suma de todos los bolsillos; es "mi ahorro" / "mis ahorros" / "lo que tengo ahorrado"): ${n0(sv.total)}${sv.monthPlanned ? ` (incluye ${n0(sv.monthPlanned)} planeado de este mes)` : ''}.`);
   lines.push(`Ahorro de este mes (solo lo que entra a Mis ahorros este mes, NO es el total): ${n0(sv.month)}.`);

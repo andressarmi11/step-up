@@ -8,7 +8,7 @@ import { useDialogo } from '@/components/ui/useDialogo';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
-import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
+import { calculateCreditCardCycle, initialStatus } from '@/domain/credit-card/cycle';
 import { interpretText } from '@/domain/nlp/interpret';
 import { formatMoney } from '@/domain/money/format';
 import type { Transaction } from '@/domain/types';
@@ -155,8 +155,8 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
       date: parsed.date,
       categoryId,
       paymentMethodId,
-      // If it already happened, it happened: what you say out loud is something you did.
-      status: parsed.yaOcurrio ? 'paid' : 'pending',
+      // If it already happened, it happened, but a card purchase is owed until its statement (A-2).
+      status: initialStatus(parsed.yaOcurrio, method?.type === 'credit'),
       quincenaKey: null,
       cycleCutoffDate: cycle?.cycleCutoff,
       cyclePaymentDate: cycle?.paymentDate,
