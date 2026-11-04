@@ -8,6 +8,22 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-11-04
+
+### Changed
+- Esencial en Análisis: Gastos por categoría vuelve a ser una dona con lo
+  que salió en el centro, y cada categoría es una fila con su punto de
+  color, el valor y una flecha. Tarjetas sin borde.
+- Step up AI como Mensajes: ícono redondo con los dos colores del logo,
+  burbujas azules para ti y blancas para la IA, sugerencias en gris y el
+  botón de enviar dentro de la caja.
+- Cuentas compartidas: el saldo va en su propia tarjeta blanca con un botón
+  Saldar que abre Saldos; título grande y tarjetas sin borde.
+- Entrar: ícono, título y frase centrados; correo y contraseña en una sola
+  tarjeta agrupada y botón redondeado.
+- Bienvenida: moneda y Cada cuánto te pagan como listas agrupadas de iOS
+  con el círculo de check a la derecha; botones redondeados.
+- Viajes, Suscripciones y Ayúdame a ahorrar: tarjetas sin borde.
 ## [1.6.1] — 2026-11-04
 
 ### Changed

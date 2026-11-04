@@ -417,7 +417,10 @@ test('phone, English: the + sheet, pick an account, my share', async ({ page, co
   await page.goto('compartidas/g-1');
   await expect(page.getByTestId('shared-overlay')).toBeVisible();
   await expect(page.getByTestId('shared-hero')).toContainText('40.000');
-  await page.getByRole('tab', { name: 'Balances' }).click();
+  // Esencial: the hero's Settle opens Balances (and hides there, the rows have their own).
+  await page.getByTestId('shared-hero').getByRole('button', { name: 'Settle' }).click();
+  await expect(page.getByRole('tab', { name: 'Balances' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('shared-hero').getByRole('button', { name: 'Settle' })).toHaveCount(0);
   await expect(page.getByTestId('shared-balance-row')).toContainText(/Owes you \$\s?40\.000/);
 
   // Nothing in the page is wider than the phone.

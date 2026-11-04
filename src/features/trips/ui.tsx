@@ -56,4 +56,4 @@ export const mainButton: CSSProperties = { ...pill, width: '100%', height: 50, b
 export const input: CSSProperties = {
   height: 44, borderRadius: 12, border: '1px solid var(--line)', background: 'var(--paper)', color: 'var(--text)', padding: '0 12px', fontSize: 16, minWidth: 0, width: '100%', boxSizing: 'border-box',
 };
-export const card: CSSProperties = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 18, padding: 16 };
+export const card: CSSProperties = { background: 'var(--surface)', border: 'none', borderRadius: 18, padding: 16 };

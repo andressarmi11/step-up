@@ -94,7 +94,7 @@ export function Totals({ owed, owe, compact = false }: { owed: number; owe: numb
       data-testid="shared-totals"
       style={{
         display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, background: 'var(--line)', borderRadius: compact ? 16 : 20,
-        overflow: 'hidden', border: '1px solid var(--line)',
+        overflow: 'hidden', border: 'none',
       }}
     >
       {cell(t('shared.owed'), owed, 'var(--positive-text)')}

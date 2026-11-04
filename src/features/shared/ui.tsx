@@ -99,8 +99,9 @@ export function SectionLabel({ children, first = false }: { children: ReactNode;
   );
 }
 
+/** Esencial: white cards on the gray page, no outline (the contrast is the edge). */
 export const card: CSSProperties = {
-  background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, overflow: 'hidden',
+  background: 'var(--surface)', border: 'none', borderRadius: 20, overflow: 'hidden',
 };
 
 export const inputStyle: CSSProperties = {

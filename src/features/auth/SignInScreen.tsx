@@ -177,11 +177,12 @@ function SignInForm() {
 
   return (
     <>
-      {!desktop && <Logo size={60} />}
-      <h1 style={{ fontSize: 32, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.1, margin: desktop ? '0 0 6px' : '22px 0 6px' }}>
+      {/* Esencial (phone): the app icon, title and line centered, like an Apple sign-in. */}
+      {!desktop && <div style={{ display: 'flex', justifyContent: 'center' }}><Logo size={72} /></div>}
+      <h1 style={{ fontSize: 32, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.1, margin: desktop ? '0 0 6px' : '20px 0 6px', textAlign: desktop ? undefined : 'center' }}>
         {title}
       </h1>
-      <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 15, lineHeight: 1.45 }}>{subtitle}</p>
+      <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 15, lineHeight: 1.45, textAlign: desktop ? undefined : 'center' }}>{subtitle}</p>
 
       {mode !== 'olvide' && (
         <div style={{ marginTop: 26 }}>
@@ -203,6 +204,8 @@ function SignInForm() {
       )}
 
       <form onSubmit={send} noValidate>
+        {/* Esencial: email and password in one grouped card, iOS Settings style. */}
+        <div style={{ marginTop: 20, borderRadius: 14, overflow: 'hidden', background: 'var(--surface)' }}>
         <FieldLabel htmlFor={emailId}>{t('login.email')}</FieldLabel>
         <FieldBox icon={<IconMail size={19} stroke={1.8} />}>
           <input
@@ -216,7 +219,7 @@ function SignInForm() {
         {mode !== 'olvide' && (
           <>
             <FieldLabel htmlFor={keyId}>{t('auth.password')}</FieldLabel>
-            <FieldBox icon={<IconLock size={19} stroke={1.8} />}>
+            <FieldBox divider icon={<IconLock size={19} stroke={1.8} />}>
               <input
                 id={keyId}
                 type={showKey ? 'text' : 'password'} required
@@ -236,6 +239,7 @@ function SignInForm() {
             </FieldBox>
           </>
         )}
+        </div>
 
         {mode === 'crear' && (
           <>
@@ -286,7 +290,7 @@ function SignInForm() {
           // stays "Crear mi cuenta" so it can't be confused with the tab.
           aria-label={mode === 'crear' && !busy ? t('login.submitSignUp') : undefined}
           style={{
-            marginTop: 14, width: '100%', minHeight: 54, borderRadius: 16, border: 'none',
+            marginTop: 16, width: '100%', minHeight: 50, borderRadius: 25, border: 'none',
             background: disabled ? 'var(--surface-sunken)' : 'var(--q10)',
             color: disabled ? 'var(--text-dim)' : 'var(--on-accent)',
             fontWeight: 700, fontSize: 16, cursor: disabled ? 'default' : 'pointer',
@@ -324,22 +328,25 @@ function SignInForm() {
   );
 }
 
+/** Esencial: the label is read, not shown — the placeholder says it inside the grouped card. */
 function FieldLabel({ htmlFor, children }: { htmlFor: string; children: ReactNode }) {
   return (
-    <label htmlFor={htmlFor} style={{ display: 'block', margin: '16px 2px 6px', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>
+    <label htmlFor={htmlFor} style={{
+      position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0,
+    }}>
       {children}
     </label>
   );
 }
 
 /** The input's frame: icon on the left, whatever else (the eye) on the right. */
-function FieldBox({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+function FieldBox({ icon, children, divider = false }: { icon: ReactNode; children: ReactNode; divider?: boolean }) {
   return (
     <div
       className="login-field"
       style={{
         display: 'flex', alignItems: 'center', gap: 10, minHeight: 52, padding: '0 14px',
-        borderRadius: 14, background: 'var(--surface)', border: '1px solid var(--line-strong)',
+        background: 'var(--surface)', boxShadow: divider ? 'inset 0 1px 0 var(--line)' : undefined,
       }}
     >
       <span aria-hidden style={{ display: 'flex', color: 'var(--text-faint)', flex: 'none' }}>{icon}</span>

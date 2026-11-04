@@ -20,8 +20,9 @@ export type UsePlan = (p: { intensity: SavingsIntensity; goal: number | null; mo
 export function AiIcon({ size = 40 }: { size?: number }) {
   return (
     <span aria-hidden style={{
-      width: size, height: size, borderRadius: size * 0.32, flex: 'none', display: 'grid', placeItems: 'center',
-      background: 'color-mix(in srgb, var(--positive) 16%, var(--surface))', color: 'var(--positive-text)',
+      width: size, height: size, borderRadius: '50%', flex: 'none', display: 'grid', placeItems: 'center',
+      // Esencial: a round avatar in the logo's two colors, like a Messages contact.
+      background: 'linear-gradient(135deg, var(--q10), var(--q25))', color: 'var(--on-accent)',
     }}>
       <svg width={Math.round(size * 0.5)} height={Math.round(size * 0.5)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d={sparkle} />
@@ -37,8 +38,8 @@ export function AssistantHeader({ onClose }: { onClose?: () => void }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       <AiIcon />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 700, fontSize: 17 }}>{t('ai.name')}</span>
-        <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{t('ai.sub')}</span>
+        <span style={{ display: 'block', fontWeight: 700, fontSize: 20, letterSpacing: '-0.01em' }}>{t('ai.name')}</span>
+        <span style={{ display: 'block', fontSize: 12.5, color: 'var(--text-muted)' }}>{t('ai.sub')}</span>
       </span>
       {onClose && (
         <button type="button" onClick={onClose} aria-label={t('ai.close')} style={{
@@ -110,12 +111,16 @@ export function AssistantChat({ a, desktop, onUsePlan, creates = false, onViewBu
         }}>
           {CHIPS.map((k) => (
             <button key={k} type="button" disabled={a.busy || !a.ready} onClick={() => void a.send(t(k))} style={{
-              flex: 'none', height: 34, padding: '0 13px', borderRadius: 17, border: '1px solid var(--line-strong)', background: 'var(--surface)',
-              color: 'var(--text)', fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
+              flex: 'none', height: 34, padding: '0 13px', borderRadius: 17, border: 'none', background: 'var(--surface-sunken)',
+              color: 'var(--text)', fontSize: 13, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap',
             }}>{t(k)}</button>
           ))}
         </div>
-        <form onSubmit={submit} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        {/* Esencial: one pill, like Mensajes, with the round send button inside it. */}
+        <form onSubmit={submit} style={{
+          display: 'flex', gap: 8, alignItems: 'center', height: desktop ? 46 : 48, padding: '0 6px 0 0',
+          borderRadius: desktop ? 23 : 24, border: '1px solid var(--line-strong)', background: 'var(--surface)',
+        }}>
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -124,16 +129,16 @@ export function AssistantChat({ a, desktop, onUsePlan, creates = false, onViewBu
             maxLength={500}
             enterKeyHint="send"
             style={{
-              flex: 1, minWidth: 0, height: desktop ? 46 : 48, borderRadius: desktop ? 23 : 24, border: '1px solid var(--line-strong)',
-              background: 'var(--surface)', color: 'var(--text)', fontSize: 15, padding: '0 18px', outline: 'none',
+              flex: 1, minWidth: 0, height: '100%', borderRadius: desktop ? 23 : 24, border: 'none',
+              background: 'transparent', color: 'var(--text)', fontSize: 16, padding: '0 0 0 18px', outline: 'none',
             }}
           />
           <button type="submit" aria-label={t('ai.send')} disabled={!input.trim() || a.busy || !a.ready} style={{
-            width: desktop ? 46 : 48, height: desktop ? 46 : 48, borderRadius: 24, border: 'none', flex: 'none', cursor: 'pointer',
-            background: input.trim() ? 'var(--q10)' : 'var(--surface-sunken)', color: input.trim() ? 'var(--paper)' : 'var(--text-faint)',
+            width: 36, height: 36, borderRadius: 18, border: 'none', flex: 'none', cursor: 'pointer',
+            background: input.trim() ? 'var(--q10)' : 'var(--surface-sunken)', color: input.trim() ? 'var(--on-accent)' : 'var(--text-faint)',
             display: 'grid', placeItems: 'center',
           }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M12 19V5 M5 12l7 -7l7 7" />
             </svg>
           </button>
@@ -182,10 +187,11 @@ function Bubble({ from, text, testId, llm }: { from: 'user' | 'ai'; text: string
   const user = from === 'user';
   return (
     <div data-testid={testId ?? (user ? 'ai-user' : 'ai-reply')} style={{
-      alignSelf: user ? 'flex-end' : 'flex-start', maxWidth: '86%', padding: '10px 14px', fontSize: 14, lineHeight: 1.45,
-      borderRadius: user ? '18px 18px 6px 18px' : '18px 18px 18px 6px', whiteSpace: 'pre-wrap',
-      background: user ? 'var(--q10)' : 'var(--surface)', color: user ? 'var(--paper)' : 'var(--text)',
-      border: user ? 'none' : '1px solid var(--line)',
+      // Esencial: Mensajes-style bubbles, blue for you, a plain card for the AI.
+      alignSelf: user ? 'flex-end' : 'flex-start', maxWidth: '86%', padding: '10px 14px', fontSize: 15, lineHeight: 1.42,
+      borderRadius: 18, whiteSpace: 'pre-wrap',
+      background: user ? 'var(--q10)' : 'var(--surface)', color: user ? 'var(--on-accent)' : 'var(--text)',
+      border: 'none',
     }}>
       {llm ? withBold(text) : text}
     </div>
@@ -196,8 +202,8 @@ function Typing() {
   const { t } = useLanguage();
   return (
     <div role="status" aria-label={t('ai.typing')} style={{
-      alignSelf: 'flex-start', display: 'flex', gap: 5, padding: '14px 16px', borderRadius: '18px 18px 18px 6px',
-      background: 'var(--surface)', border: '1px solid var(--line)',
+      alignSelf: 'flex-start', display: 'flex', gap: 5, padding: '14px 16px', borderRadius: 18,
+      background: 'var(--surface)',
     }}>
       {[0, 1, 2].map((i) => (
         <span key={i} aria-hidden style={{

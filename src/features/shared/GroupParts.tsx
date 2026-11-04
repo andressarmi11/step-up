@@ -40,7 +40,7 @@ export function GroupHeader({ group, size = 'phone', actions }: { group: SharedG
     <div style={{ display: 'flex', alignItems: 'center', gap: desk ? 14 : 12, marginTop: desk ? 0 : 4 }}>
       <Tile icon={look.icon} color={look.color} size={desk ? 52 : 48} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <h1 style={{ margin: 0, fontSize: desk ? 26 : 24, fontWeight: 700, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <h1 style={{ margin: 0, fontSize: desk ? 26 : 30, fontWeight: 700, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {group.name}
         </h1>
         <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{groupSub(group, t)}</span>
@@ -50,20 +50,33 @@ export function GroupHeader({ group, size = 'phone', actions }: { group: SharedG
   );
 }
 
-export function Hero({ group, size = 'phone' }: { group: SharedGroup; size?: 'phone' | 'desktop' }) {
+export function Hero({ group, size = 'phone', onSettle }: {
+  group: SharedGroup; size?: 'phone' | 'desktop';
+  /** Esencial (phone): a "Saldar" button under the amount that opens Saldos. */
+  onSettle?: () => void;
+}) {
   const t = useT();
   const b = netLook(group, t);
   const settled = b.parts.length === 0;
   const desk = size === 'desktop';
   // Several currencies don't fit the big size side by side.
-  const big = b.parts.length > 1 ? (desk ? 24 : 28) : (desk ? 34 : 42);
+  const big = b.parts.length > 1 ? (desk ? 24 : 28) : (desk ? 34 : 40);
   return (
-    <div data-testid="shared-hero" style={desk ? undefined : { textAlign: 'center', padding: '22px 0 18px' }}>
-      <div style={{ fontSize: desk ? 13 : 14, color: 'var(--text-muted)' }}>{settled ? t('shared.allSettled') : b.text}</div>
-      <div className="figures" style={{ fontSize: big, fontWeight: 700, letterSpacing: '-0.035em', color: b.color, marginTop: desk ? 0 : 4 }}>
+    <div data-testid="shared-hero" style={desk ? undefined : {
+      // Esencial: the balance on its own white card.
+      textAlign: 'center', padding: '18px 16px 16px', margin: '14px 0', background: 'var(--surface)', borderRadius: 20,
+    }}>
+      <div style={{ fontSize: desk ? 13 : 13, color: 'var(--text-muted)' }}>{settled ? t('shared.allSettled') : b.text}</div>
+      <div className="figures" style={{ fontSize: big, fontWeight: 700, letterSpacing: '-0.035em', color: b.color, marginTop: desk ? 0 : 2 }}>
         {settled ? '✓' : <NetParts parts={b.parts} />}
       </div>
       <FundLine group={group} />
+      {!desk && onSettle && !settled && (
+        <button type="button" onClick={onSettle} style={{
+          marginTop: 12, width: '100%', height: 44, borderRadius: 22, border: 'none', cursor: 'pointer',
+          background: 'var(--surface-sunken)', color: 'var(--text)', fontSize: 16, fontWeight: 600,
+        }}>{t('shared.settle')}</button>
+      )}
     </div>
   );
 }
