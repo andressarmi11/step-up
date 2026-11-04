@@ -16,6 +16,8 @@ import { EMPTY } from '@/lib/empty';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { categoryColor } from '@/domain/seed/categoryColor';
 import { formatMoneyIn } from '@/lib/currencies';
+import { BrandTile } from '@/components/ui/BrandIcon';
+import { brandFor } from '@/domain/brands/brands';
 import { DashedButton, SettingsGroup, rowStyle, useSettingsBack } from '@/features/settings/ui';
 import { monthlyTotals } from './monthlyTotals';
 import { useT } from '@/i18n/language';
@@ -102,6 +104,7 @@ export function RecurringRulesScreen() {
   function ruleRow(r: RecurringRule) {
     const category = r.categoryId ? byCategory.get(r.categoryId) : undefined;
     const color = category ? categoryColor(category) : 'var(--text-muted)';
+    const brand = brandFor(r.name);
     return (
       <button
         key={r.id}
@@ -109,12 +112,15 @@ export function RecurringRulesScreen() {
         onClick={() => setEditing(r)}
         style={{ ...rowStyle, padding: '12px 14px', opacity: r.isActive ? 1 : 0.5 }}
       >
-        <span aria-hidden style={{
-          width: 32, height: 32, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center',
-          background: `color-mix(in srgb, ${color} 16%, var(--surface))`, color,
-        }}>
-          <CategoryIcon icon={category?.icon} size={19} />
-        </span>
+        {/* Esencial (Repetidos): Netflix, Spotify… with their in-app brand tile. */}
+        {brand ? <BrandTile brand={brand} size={32} /> : (
+          <span aria-hidden style={{
+            width: 32, height: 32, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center',
+            background: `color-mix(in srgb, ${color} 16%, var(--surface))`, color,
+          }}>
+            <CategoryIcon icon={category?.icon} size={19} />
+          </span>
+        )}
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: 16, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
           <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>

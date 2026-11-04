@@ -8,7 +8,7 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [1.5.1] — 2026-11-04
+## [1.6.1] — 2026-11-04
 
 ### Changed
 - Rediseño Esencial en Ajustes: lista agrupada como en el iPhone, con
@@ -24,6 +24,26 @@ when released, moves to its version with the date.
 - Tarjetas: cada ciclo en su tarjeta blanca con el total grande, la barra
   del cupo y "Marcar como pagada" a todo lo ancho.
 
+## [1.6.0] — 2026-11-04
+
+### Added
+- Esencial · Movimientos: íconos de las marcas conocidas (Netflix, HBO, Uber,
+  DiDi, Rappi, Spotify, Disney+, Éxito, Juan Valdez, Nequi…) dibujados en la
+  app, sin logos externos; si no hay marca, el de la categoría.
+- Cada quincena se parte por día ("Hoy", "Ayer", "2 Nov") con el total del día.
+- Filtro "Del buzón": solo lo que llegó solo y aceptaste.
+- Viajes junto al buscador dice "En viaje" mientras dura uno, y su tarjeta
+  sale arriba de la lista.
+- Marcar pagados en la selección pide "¿Seguro?" con cada uno y el total.
+
+### Changed
+- Filas tipo Ajustes de iOS: categoría · método · cuota abajo, estado bajo el
+  monto. Calendario es un botón redondo junto a "Seleccionar".
+- Seleccionar como en Fotos: "Todos" y "Listo" arriba, y abajo dos botones
+  grandes, Marcar pagados y Eliminar.
+- Nuevo movimiento: los detalles (moneda, método, fecha, se repite) en una
+  tarjeta agrupada y el botón Guardar redondeado. Mismos campos y el teclado
+  del celular de siempre.
 ## [1.5.0] — 2026-11-04
 
 ### Changed
