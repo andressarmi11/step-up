@@ -8,6 +8,21 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.4.1] — 2026-11-04
+
+### Fixed
+- Step up AI ve Mis ahorros: "el ahorro total", "mis ahorros" o "los bolsillos"
+  responden el total acumulado (como Inicio), cada bolsillo con su meta y el
+  saldo a favor, en el teléfono y sin gastar cupo. La categoría Ahorro ya no
+  responde "es un gasto fijo: no lo recorto".
+- La IA recibe Mis ahorros, bolsillos y saldo a favor, separa el ahorro del mes
+  del acumulado y usa siempre las cifras reales (nada de $1.000.000 de ejemplo).
+- Sin LaTeX crudo: el prompt lo prohíbe y la app limpia cualquier fórmula.
+- Sin respuestas repetidas: si una regla daría lo mismo que antes, con IA la
+  pregunta va al modelo con la conversación; sin IA se pide decirlo distinto.
+  Lo que sigue a una respuesta de la IA se queda con la IA.
+- Sin internet ni tasas del día: lo dice en una frase y pide la tasa.
+
 ## [1.4.0] — 2026-11-04
 
 ### Added

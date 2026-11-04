@@ -7,11 +7,12 @@
 import { budgetKind } from '../../budget/kind';
 import { calculateMonthBalance } from '../../period/balance';
 import { daysLeft, displayMonth, periodMonthSpan } from '../../period/display';
-import { periodMonthOf, periodsOfMonth, type PayDays } from '../../period/period';
+import { calculatePeriod, periodMonthOf, periodsOfMonth, type PayDays } from '../../period/period';
 import { withResolvedPeriods } from '../../period/resolve';
 import { calculateMonthFlow } from '../../totals/available';
 import { calculateOutstanding } from '../../totals/outstanding';
-import type { Budget, Category, ISODate, RecurringRule, SavingsIntensity, Transaction } from '../../types';
+import { carriedFrom, type Budget, type Category, type ISODate, type RecurringRule, type SavingsIntensity, type Transaction } from '../../types';
+import { savingsChange, savingsPlannedChange, savingsPlannedTotal } from '../total';
 import { isDelivery, isRide } from '../plan';
 import type { PlanInput, PlanResult } from '../types';
 import { INTENSITIES, planAt } from './planCards';
@@ -29,6 +30,29 @@ export interface ChatInput {
   payDays: PayDays;
   /** The plan's "No tocar" (the active plan's, or the default). */
   locked: readonly string[];
+  /** "Lo que ya tenías" (Ajustes) and the day it counts from. */
+  savingsOpening?: number;
+  savingsOpeningSince?: ISODate;
+  /** Mis ahorros by pocket, "Sin asignar" included (usePocketEntries). */
+  pockets?: readonly PocketLine[];
+}
+
+export interface PocketLine { name: string; balance: number; goal?: number }
+
+/**
+ * Mis ahorros as Inicio shows it (Root, 2026-11-04: "el ahorro total, el de
+ * todos los bolsillos", not this month's). `total`: what's saved up to the
+ * end of this pay-cycle month, planned included (Inicio's card); `month`:
+ * what goes in this month (planned included), `monthPlanned` the part not
+ * yet done.
+ */
+export interface SavingsFacts {
+  total: number;
+  month: number;
+  monthPlanned: number;
+  pockets: PocketLine[];
+  /** Saldo a favor that reached this pay period. */
+  carry: number;
 }
 
 export interface BudgetLine {
@@ -60,6 +84,7 @@ export interface ChatContext {
   daysLeft: number;
   /** The engine's input, to redo the plans without some categories ("sin tocar comida"). */
   planBase: PlanBase;
+  savings: SavingsFacts;
 }
 
 export type PlanBase = Omit<PlanInput, 'intensity' | 'mode' | 'monthlyTarget' | 'goalAmount' | 'cuts'>;
@@ -100,6 +125,21 @@ export function buildChatContext(input: ChatInput): ChatContext {
   };
   const plans = Object.fromEntries(INTENSITIES.map((i) => [i, planAt(base, i)])) as Record<SavingsIntensity, PlanResult>;
 
+  const span = periodMonthSpan({ y, m }, input.payDays);
+  const since = input.savingsOpeningSince;
+  const opening = since && since > span.end ? 0 : input.savingsOpening ?? 0;
+  const month = savingsPlannedChange(input.transactions, span.start, span.end);
+  const monthPlanned = month - savingsChange(input.transactions, span.start, span.end, input.today);
+  const nowKey = calculatePeriod(input.today, input.payDays).key;
+  const carry = resolved
+    .filter((t) => t.type === 'income' && t.status !== 'cancelled' && carriedFrom(t) !== null && t.chargePeriodKey === nowKey)
+    .reduce((a, t) => a + t.amount, 0);
+  const savings: SavingsFacts = {
+    total: savingsPlannedTotal(input.transactions, opening, span.end),
+    month, monthPlanned, carry,
+    pockets: (input.pockets ?? []).filter((p) => p.balance !== 0 || p.goal).map((p) => ({ ...p })),
+  };
+
   return {
     today: input.today,
     month: shown,
@@ -114,7 +154,8 @@ export function buildChatContext(input: ChatInput): ChatContext {
     deliveries: expenses.filter((t) => t.categoryId === 'cat-alimentacion' && isDelivery(t.concept)),
     rides: expenses.filter((t) => t.categoryId === 'cat-transporte' && isRide(t.concept)),
     plans,
-    daysLeft: daysLeft(input.today, periodMonthSpan({ y, m }, input.payDays).end) + 1,
+    daysLeft: daysLeft(input.today, span.end) + 1,
     planBase: base,
+    savings,
   };
 }

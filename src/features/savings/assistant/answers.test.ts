@@ -6,6 +6,7 @@ import { classify, type PlanMemory } from '@/domain/savings/chat/intents';
 import type { Transaction } from '@/domain/types';
 import { TEXTS, type TextKey } from '@/i18n/texts';
 import { reply, tipsOf, questionOf } from './answers';
+import { snapshotOf } from '@/domain/savings/chat/llm';
 
 const t = (k: TextKey) => TEXTS.es[k];
 const TODAY = '2026-10-20';
@@ -156,5 +157,51 @@ describe('Step up AI replies', () => {
   it('a plan counts what can be put aside from what is left over', () => {
     const r = ask('Dame un plan');
     expect(r.text).toMatch(/apartas \$\u00a0[\d.]+ de lo que te sobra/);
+  });
+});
+
+describe('Step up AI: Mis ahorros (capturas de Root, 2026-11-04)', () => {
+  const base = () => {
+    const txs: Transaction[] = [
+      tx({ type: 'income', concept: 'Salario', amount: 6_000_000, date: '2026-10-01' }),
+      tx({ categoryId: 'cat-ahorro', concept: 'Ahorro', amount: 100_000, date: '2026-09-15' }),
+      tx({ categoryId: 'cat-ahorro', concept: 'Ahorro', amount: 75_094, date: '2026-10-05' }),
+      tx({ categoryId: 'cat-ahorro', concept: 'Ahorro', amount: 100_000, date: '2026-10-25', status: 'pending' }),
+    ];
+    return buildChatContext({
+      today: TODAY, transactions: txs, analyticsTransactions: txs, categories: DEFAULT_CATEGORIES, recurringRules: [],
+      budgets: [], currency: 'COP', payDays: [1], locked: [], savingsOpening: 54_097_844,
+      pockets: [{ name: 'Viaje', balance: 2_000_000, goal: 5_000_000 }, { name: 'Sin asignar', balance: 52_272_938 }],
+    });
+  };
+
+  it.each([
+    'El ahorro total que tengo en los bolsillos, el de todos',
+    'El ahorro total no el de este mes, ese es el que debes usar',
+    '¿Cuánto tengo en mis ahorros?',
+    'mis bolsillos',
+  ])('"%s" answers the total, not this month', (q) => {
+    expect(classify(q, DEFAULT_CATEGORIES, TODAY).kind).toBe('savings');
+    const r = ask(q, base());
+    expect(r.text).toContain('$\u00a054.372.938');
+    expect(r.text).toContain('Viaje $\u00a02.000.000 de $\u00a05.000.000');
+    expect(r.text).not.toContain('gasto fijo');
+  });
+
+  it('the model\'s summary carries Mis ahorros apart from this month', () => {
+    const snap = snapshotOf(base(), { currency: 'COP', catName: (id) => id, monthName: (m) => String(m) });
+    expect(snap).toContain('MIS AHORROS');
+    expect(snap).toContain('54.372.938');
+    expect(snap).toMatch(/Ahorro de este mes .*: 175\.094/);
+    expect(snap).toContain('Viaje 2.000.000 (meta 5.000.000)');
+  });
+
+  it('a plan with an amount is still a plan', () => {
+    expect(classify('Quiero ahorrar 3M en 6 meses', DEFAULT_CATEGORIES, TODAY).kind).toBe('plan');
+  });
+
+  it('the Ahorro category answers Mis ahorros, never "no lo recorto"', () => {
+    const r = reply({ kind: 'category', categoryId: 'cat-ahorro' }, base(), deps);
+    expect(r.text).toContain('$\u00a054.372.938');
   });
 });

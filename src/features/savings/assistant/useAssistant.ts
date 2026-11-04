@@ -17,6 +17,8 @@ import type { Intent } from '@/domain/savings/chat/intents';
 import { getSupabase } from '@/data/supabase/client';
 import { useSession } from '@/features/auth/useSession';
 import { accessToken, askLlm } from './llmClient';
+import { usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { plainMath } from '@/domain/savings/chat/llm';
 
 /** The row of public.consents for "Acepto" (Ley 1581: the summary goes to Cloudflare Workers AI). */
 export const AI_CONSENT = 'ai.1';
@@ -71,13 +73,16 @@ export function useChatContext(lockedNow?: readonly string[]): ChatContext | nul
   const rules = useLiveQuery(() => db.recurringRules.toArray(), []) ?? EMPTY;
   const budgets = useLiveQuery(() => db.budgets.toArray(), []) ?? EMPTY;
   const locked = lockedNow ?? (active ? active.locked : DEFAULT_LOCKED);
+  const { entries } = usePocketEntries();
+  const pockets = useMemo(() => entries.map((e) => ({ name: e.name, balance: e.balance, ...(e.pocket?.goal ? { goal: e.pocket.goal } : {}) })), [entries]);
   return useMemo(() => {
     if (!transactions || active === undefined) return null;
     return buildChatContext({
       today, transactions, analyticsTransactions: transactions.filter(countsInAnalytics), categories,
       recurringRules: rules, budgets, currency: settings.currency, payDays: schedule, locked,
+      savingsOpening: settings.savingsOpening, savingsOpeningSince: settings.savingsOpeningSince, pockets,
     });
-  }, [today, transactions, active, categories, rules, budgets, settings.currency, schedule, locked]);
+  }, [today, transactions, active, categories, rules, budgets, settings.currency, settings.savingsOpening, settings.savingsOpeningSince, schedule, locked, pockets]);
 }
 
 /** Whether the user left Step up AI on (Ajustes → Tus datos). Undefined while it loads. */
@@ -129,9 +134,17 @@ export function useAssistant(lockedNow?: readonly string[]) {
       await append({ id: `u${Date.now()}`, role: 'user', text });
       const intent = classify(text, categories, ctx.today, lastPlan(messages));
       const rules = () => reply(intent, ctx, { t, language, catName, displayName: settings.displayName.trim() });
+      // The same answer as last time means the rules didn't get it (Root,
+      // 2026-11-04: "el ahorro total, no el de este mes" got the same reply
+      // twice): the model reads the conversation, or the rules say so.
+      const lastAi = [...messages].reverse().find((m) => m.role === 'ai');
+      const repeated = !!lastAi && !lastAi.llm && !lastAi.cards && lastAi.text === rules().text;
       // With "Acepto" and an account, the model answers; the rules stay for
       // plan cards, greetings, no account, no network or no quota left.
-      const token = cloud && uid && !rulesOnly(intent) ? await accessToken() : null;
+      // A follow-up to the model's answer ("usa como ejemplo mi ahorro") stays
+      // with the model, so it keeps the thread; plan cards and hellos don't.
+      const followsModel = !!lastAi?.llm && !['plan', 'greeting', 'thanks'].includes(intent.kind);
+      const token = cloud && uid && (!rulesOnly(intent) || repeated || followsModel) ? await accessToken() : null;
       if (token) {
         const history: LlmTurn[] = [...messages.slice(-6), { id: '', role: 'user' as const, text }]
           .filter((m) => m.text.trim())
@@ -139,7 +152,7 @@ export function useAssistant(lockedNow?: readonly string[]) {
         const snapshot = snapshotOf(ctx, { currency: settings.currency, catName, monthName });
         const answer = await askLlm({ snapshot, history, language }, token);
         if (answer && 'text' in answer) {
-          await append({ id: `a${Date.now()}`, role: 'ai', text: answer.text, llm: true });
+          await append({ id: `a${Date.now()}`, role: 'ai', text: plainMath(answer.text), llm: true });
           return;
         }
         const r = rules();
@@ -148,6 +161,7 @@ export function useAssistant(lockedNow?: readonly string[]) {
         return;
       }
       const r = rules();
+      if (repeated) r.text += t('ai.repeated');
       await new Promise((ok) => setTimeout(ok, TYPING_MS));
       await append({ id: `a${Date.now()}`, role: 'ai', text: r.text, ...(r.cards ? { cards: r.cards } : {}) });
     } finally {

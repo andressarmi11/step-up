@@ -25,6 +25,8 @@ export type Intent =
    */
   | { kind: 'plan'; goal: number | null; months: number | null; exclude?: string[]; perMonth?: true }
   | { kind: 'investments' }
+  /** Mis ahorros: the total, by pocket, and Saldo a favor (not this month's saving). */
+  | { kind: 'savings' }
   | { kind: 'summary' }
   | { kind: 'offTopic' };
 
@@ -53,6 +55,11 @@ const MONTHLY = /\b(al mes|mensual|mensuales|mensualmente|cada mes|por mes|a mon
 const HOW_MUCH_CAN = /\b(cuanto (puedo|podria|alcanzo|logro|junto|ahorro)|how much (can|could|would) i)\b/;
 /** "Lo quiero…", "necesito…": a wish with a term but no amount yet. */
 const WANT = /\b(quiero|lo quiero|la quiero|necesito|me gustaria|want|need|would like)\b/;
+/**
+ * What's already saved, not this month's saving or a plan: "mis ahorros",
+ * "el ahorro total", "los bolsillos", "¿cuánto tengo ahorrado?".
+ */
+const SAVINGS = /\b(mis? ahorros?|ahorros? total\w*|total (de )?(mis )?ahorr\w*|ahorros? acumulad\w*|total ahorrado|tengo ahorrad\w*|llevo ahorrad\w*|bolsillos?|saldo a favor|my savings|total savings|savings total|saved so far|have i saved|do i have saved|pockets?)\b/;
 const SUMMARY = /\b(resumen|como voy|como estoy|como van|como va|mis finanzas|mi plata|mi dinero|summary|how am i doing|my finances|my money|overview)\b/;
 /** Money words: a message with none of these (and no amount or category) isn't about the user's finances. */
 const FINANCE = /\b(gast\w*|plata|dinero|pesos|ahorr\w*|presupuest\w*|pag\w*|deud\w*|ingres\w*|sueldo|salario|quincena|recort\w*|categor\w*|cuenta|tarjeta|money|spend\w*|spent|sav\w*|budget\w*|pay\w*|income|salary|expens\w*|debt\w*|card|finanz\w*|financ\w*|cost\w*|cuesta|cobr\w*|compr\w*|meta|goal|plan)\b/;
@@ -87,6 +94,8 @@ export function classify(
   if (has(s, INVEST)) return { kind: 'investments' };
   if (has(s, GREETING)) return { kind: 'greeting' };
   if (has(s, THANKS)) return { kind: 'thanks' };
+  // "¿Cuánto tengo en mis ahorros?" (no amount: "ahorrar 3M con mis ahorros" is a plan).
+  if (has(s, SAVINGS) && parseAmount(text, today) === null && !has(s, /\b(ahorrar|juntar|reunir|save up)\b/)) return { kind: 'savings' };
 
   // "al mes" says how often, not for how long: keep it away from the term.
   const monthly = has(s, MONTHLY);

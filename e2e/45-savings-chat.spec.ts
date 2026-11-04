@@ -70,6 +70,12 @@ test.describe('phone', () => {
     await input.press('Enter');
     await expect(chat.getByTestId('ai-reply').last()).toHaveText(/de inversiones no te puedo aconsejar/);
 
+    // Mis ahorros is the total, not this month's saving (Root, 2026-11-04).
+    await input.fill('El ahorro total que tengo en los bolsillos, el de todos');
+    await input.press('Enter');
+    await expect(chat.getByTestId('ai-reply').last()).toHaveText(/^En Mis ahorros tienes \$\s[\d.]+ en total/);
+    await expect(chat.getByTestId('ai-reply').last()).not.toContainText('gasto fijo');
+
     // No network involved: the answers come from the device.
     await context.setOffline(true);
     await chat.getByRole('button', { name: '¿Dónde puedo ahorrar más?' }).click();
