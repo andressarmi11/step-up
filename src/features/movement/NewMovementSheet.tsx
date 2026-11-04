@@ -136,6 +136,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState('');
   const [micError, setMicError] = useState('');
+  const [transcribing, setTranscribing] = useState(false);
   const [typedText, setTypedText] = useState('');
   const recRef = useRef<Recognizer | null>(null);
   const [touched, setTouched] = useState(false);
@@ -389,6 +390,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   function dictate() {
     setMicError('');
     if (listening) { recRef.current?.stop(); return; }
+    setTranscribing(false);
     const rec = listen({
       locale: settings.locale,
       onText: (text, final) => {
@@ -396,7 +398,8 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
         if (final) fromText(text);
       },
       onError: (m) => { setMicError(m); setListening(false); },
-      onEnd: () => setListening(false),
+      onEnd: () => { setListening(false); setTranscribing(false); },
+      onTranscribing: () => setTranscribing(true),
     });
     if (!rec) { setMicError(t('move.noDictation')); return; }
     setHeard('');
@@ -531,7 +534,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                 color: micError ? 'var(--danger-text)' : heard ? 'var(--text)' : 'var(--text-muted)',
               }}
             >
-              {micError || (heard ? `“${heard}”` : t('move.listening'))}
+              {micError || (heard ? `“${heard}”` : t(transcribing ? 'speech.transcribing' : 'move.listening'))}
               {micError && (
                 // Plan B when the browser's mic fails (iPhone home-screen app):
                 // the keyboard's own mic always works, and this reads it the same way.

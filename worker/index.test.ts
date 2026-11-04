@@ -87,3 +87,35 @@ describe('worker /api/assistant', () => {
     expect(await (await worker.fetch(post(deep), e)).json()).toMatchObject({ text: 'Desde Workers AI' });
   });
 });
+
+describe('worker /api/transcribe', () => {
+  const tx = (b: unknown, auth = 'Bearer tok') =>
+    new Request('https://stepup-finance.com/api/transcribe', { method: 'POST', headers: { authorization: auth, 'content-type': 'application/json' }, body: JSON.stringify(b) });
+
+  it('transcribes with Whisper turbo, its own quota, Spanish hint', async () => {
+    quota('ok');
+    const e = env(async () => ({ text: ' gasté 20 mil en almuerzo ' }));
+    const r = await worker.fetch(tx({ audio: 'AAAA', lang: 'es' }), e);
+    expect(await r.json()).toEqual({ text: 'gasté 20 mil en almuerzo' });
+    expect(e.AI.run).toHaveBeenCalledWith('@cf/openai/whisper-large-v3-turbo', expect.objectContaining({ audio: 'AAAA', language: 'es' }));
+    expect(String((fetch as unknown as { mock: { calls: unknown[][] } }).mock.calls[0]![0])).toContain('dictation_take_quota');
+  });
+
+  it('falls back to the original Whisper with bytes', async () => {
+    quota('ok');
+    const e = env(async (m) => { if (m.includes('turbo')) throw new Error('down'); return { text: 'hola' }; });
+    expect(await (await worker.fetch(tx({ audio: 'AAAA' }), e)).json()).toEqual({ text: 'hola' });
+    expect(e.AI.run).toHaveBeenLastCalledWith('@cf/openai/whisper', { audio: [0, 0, 0] });
+  });
+
+  it('429 with the limit when the quota is spent; 401 without session; 400 on junk', async () => {
+    quota('user');
+    const e = env(async () => ({ text: 'x' }));
+    const r = await worker.fetch(tx({ audio: 'AAAA' }), e);
+    expect(r.status).toBe(429);
+    expect(await r.json()).toEqual({ limit: 'user' });
+    expect((await worker.fetch(tx({ audio: 'AAAA' }, ''), e)).status).toBe(401);
+    expect((await worker.fetch(tx({ audio: '<script>' }), e)).status).toBe(400);
+    expect(e.AI.run).not.toHaveBeenCalled();
+  });
+});
