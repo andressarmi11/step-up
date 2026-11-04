@@ -725,7 +725,8 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
             </button>
 
             {moreOpen && (
-              <>
+              // Esencial: the details as one iOS grouped card (Moneda, Fecha, Método, Se repite).
+              <div data-testid="move-details" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 14, borderRadius: 16, background: 'var(--paper)' }}>
                 {/* "Dividir": pick the shared account right here, keeping what's typed. */}
                 {!shared && isSupabaseConfigured() && (
                   <button
@@ -785,7 +786,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                         flex: saving || group ? 1 : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40, padding: '0 12px',
                         borderRadius: 12, cursor: 'pointer', fontSize: 13, fontWeight: 600,
                         border: `1px solid ${dateOpen ? 'var(--q10)' : 'transparent'}`,
-                        background: dateOpen ? 'var(--q10-soft)' : 'var(--paper)', color: 'var(--text)',
+                        background: dateOpen ? 'var(--q10-soft)' : 'var(--surface)', color: 'var(--text)',
                       }}
                     >
                       <IconCalendar size={15} stroke={2} aria-hidden />
@@ -812,7 +813,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                   </>
                 )}
                 {repeat && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--paper)', borderRadius: 12, padding: '4px 4px 4px 12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--surface)', borderRadius: 12, padding: '4px 4px 4px 12px' }}>
                     <label htmlFor="mv-dia" style={{ flex: 1, fontSize: 14, color: 'var(--text-muted)' }}>{t('move.everyMonthDay')}</label>
                     <input
                       id="mv-dia"
@@ -837,7 +838,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                     </span>
                   </button>
                 )}
-              </>
+              </div>
             )}
           </div>
 
@@ -849,7 +850,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
             onClick={() => void handleSave()}
             disabled={!canSave}
             style={{
-              width: '100%', height: 54, border: 'none', borderRadius: 17, fontWeight: 700, fontSize: 16,
+              width: '100%', height: 52, border: 'none', borderRadius: 26, fontWeight: 600, fontSize: 17,
               cursor: canSave ? 'pointer' : 'not-allowed',
               background: canSave ? 'var(--q10)' : 'var(--surface-sunken)', color: canSave ? 'var(--on-accent)' : 'var(--text-faint)',
             }}

@@ -10,7 +10,7 @@ import { useT } from '@/i18n/language';
  *
  * Use it through `useConfirm()`: `if (await confirm({...})) remove()`.
  */
-export type ConfirmTone = 'neg' | 'q10' | 'q25';
+export type ConfirmTone = 'neg' | 'q10' | 'q25' | 'pos';
 export interface ConfirmRow {
   label: string;
   value: ReactNode;
@@ -32,7 +32,7 @@ export interface ConfirmOptions {
   extraActions?: Array<{ key: string; label: string }>;
 }
 
-const TONE: Record<ConfirmTone, string> = { neg: 'var(--danger)', q10: 'var(--q10)', q25: 'var(--q25)' };
+const TONE: Record<ConfirmTone, string> = { neg: 'var(--danger)', q10: 'var(--q10)', q25: 'var(--q25)', pos: 'var(--positive)' };
 const ROW_TONE = { pos: 'var(--positive-text)', neg: 'var(--danger-text)', q25: 'var(--q25-text)' } as const;
 const FOCUSABLES = 'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
 

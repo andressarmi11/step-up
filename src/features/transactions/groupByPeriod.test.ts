@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupByPeriod } from './groupByPeriod';
+import { groupByDay, groupByPeriod } from './groupByPeriod';
 import type { Transaction } from '@/domain/types';
 
 function tx(overrides: Partial<Transaction>): Transaction {
@@ -65,5 +65,20 @@ describe('groupByPeriod', () => {
     expect(q2.transactions).toHaveLength(1);
     expect(q2.balance.expense).toBe(500_000);
     expect(q2.balance.remainder).toBe(1_500_000);
+  });
+});
+
+describe('groupByDay', () => {
+  it('keeps the order and nets each day without the cancelled ones', () => {
+    const days = groupByDay([
+      tx({ date: '2026-09-12', amount: 18_000 }),
+      tx({ date: '2026-09-12', amount: 250_000, type: 'income' }),
+      tx({ date: '2026-09-12', amount: 9_000, status: 'cancelled' }),
+      tx({ date: '2026-09-11', amount: 5_000 }),
+    ]);
+    expect(days.map((d) => [d.date, d.transactions.length, d.net])).toEqual([
+      ['2026-09-12', 3, 232_000],
+      ['2026-09-11', 1, -5_000],
+    ]);
   });
 });

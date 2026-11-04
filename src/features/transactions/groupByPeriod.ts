@@ -116,3 +116,28 @@ export function groupByPeriod(
   // natural thing.
   return groups.sort((x, y) => compareISO(x.start, y.start));
 }
+
+export interface DayGroup {
+  date: string;
+  transactions: Transaction[];
+  /** Incomes minus expenses of the day, leaving out the cancelled ones. */
+  net: number;
+}
+
+/**
+ * Splits a period's rows by day (Esencial: "HOY · +$219.100"), keeping
+ * their order: consecutive rows with the same date make one day.
+ */
+export function groupByDay(list: readonly Transaction[]): DayGroup[] {
+  const days: DayGroup[] = [];
+  for (const tx of list) {
+    let day = days[days.length - 1];
+    if (!day || day.date !== tx.date) {
+      day = { date: tx.date, transactions: [], net: 0 };
+      days.push(day);
+    }
+    day.transactions.push(tx);
+    if (tx.status !== 'cancelled') day.net += tx.type === 'income' ? tx.amount : -tx.amount;
+  }
+  return days;
+}
