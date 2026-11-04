@@ -55,7 +55,10 @@ export function LegalFooter() {
         ))}
       </nav>
       <p style={{ margin: 0, fontSize: 'var(--text-xs)', color: 'var(--text-faint)' }}>
-        © {year} Step up
+        © {year} Step up™ · Andrés Palacios
+      </p>
+      <p style={{ margin: '4px 0 0', fontSize: 'var(--text-xs)', color: 'var(--text-faint)' }}>
+        {t('legal.trademark')}
       </p>
       {/* Which build is running: after a deploy, this is how to tell the
           phone already has it instead of reopening the app and guessing. */}

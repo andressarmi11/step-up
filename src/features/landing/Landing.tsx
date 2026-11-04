@@ -92,7 +92,7 @@ export default function Landing() {
         </header>
         {legal ? <LegalPage slug={slug} go={go} /> : <Hero />}
         <footer className="lnd-foot">
-          <span>© 2026 Step up</span>
+          <span>© 2026 Step up™ · Andrés Palacios</span>
           <PageLink to="/legal/privacidad" go={go}>{t('landing.privacy')}</PageLink>
           <PageLink to="/legal/terminos" go={go}>{t('landing.terms')}</PageLink>
           <a href={CONTACT}>{t('landing.contact')}</a>
@@ -121,7 +121,7 @@ function Hero() {
     <main className="lnd-hero">
       <div className="lnd-copy">
         <img className="lnd-logo" src={logoUrl} alt="Step up" width={96} height={96} />
-        <h1 className="lnd-h1">Step up</h1>
+        <h1 className="lnd-h1">Step up<sup className="lnd-tm" aria-hidden="true">™</sup></h1>
         <Tagline />
         <div className="lnd-stores">
           <StoreBadge icon={appleUrl} name="App Store" />
