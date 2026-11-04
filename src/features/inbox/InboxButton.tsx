@@ -17,6 +17,7 @@ export function InboxButton({ desktop = false }: { desktop?: boolean }) {
   return (
     <button
       type="button"
+      data-tour={desktop ? undefined : 'buzon'}
       onClick={() => openAt()}
       aria-label={n > 0 ? `${t('inbox.openPanel')}: ${n}` : t('inbox.openPanel')}
       className="row-hover"

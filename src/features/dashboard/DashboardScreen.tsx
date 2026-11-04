@@ -366,13 +366,13 @@ export function DashboardScreen() {
         {/* An empty Inicio has no balance to point at: the tour shows one
             marked "Ejemplo", gone when it ends. */}
         {tourOn && (
-          <section data-tour="saldo" style={{ textAlign: 'center', padding: '18px 0 22px' }}>
+          <section data-tour="saldo" style={{ textAlign: 'left', padding: '14px 4px 18px' }}>
             <ExampleTag />
-            <p style={{ margin: '8px 0 0', fontSize: 15, color: 'var(--text-muted)' }}>
+            <p style={{ margin: '10px 0 0', fontSize: 15, color: 'var(--text-muted)' }}>
               {fill(t('home.heroLineNoName'), { month: monthInSentence })}
             </p>
-            <div style={{ marginTop: 8 }}>
-              <BigAmount value={settings.currency === 'COP' ? 1_240_000 : 1_240} size={56} color="var(--text)" />
+            <div style={{ marginTop: 2 }}>
+              <BigAmount value={settings.currency === 'COP' ? 1_240_000 : 1_240} size={50} color="var(--text)" />
             </div>
           </section>
         )}
