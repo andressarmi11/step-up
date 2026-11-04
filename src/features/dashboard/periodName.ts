@@ -27,3 +27,8 @@ export function carryNote(fromKey: string, payDays: number[]): string {
   const name = periodLabel(days, rangeFromKey(fromKey, payDays).index - 1, Number(fromKey.slice(5, 7)));
   return fill(translate(days.length > 1 ? 'home.carryNoteFortnight' : 'home.carryNoteMonth'), { period: name });
 }
+
+/** "Quincena del 10" / "Octubre": a period's name from its key. */
+export function periodNameOf(key: string, payDays: number[]): string {
+  return periodLabel(normalizePayDays(payDays), rangeFromKey(key, payDays).index - 1, Number(key.slice(5, 7)));
+}

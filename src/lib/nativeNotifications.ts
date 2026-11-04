@@ -77,6 +77,16 @@ export async function scheduleLocalReminders(now = Date.now()): Promise<number> 
     .sort((a, b) => a.r.remindAt.localeCompare(b.r.remindAt))
     .slice(0, MAX_SCHEDULED);
   await cancelAll();
+  // Cierre de quincena: one notice on the running period's last day (PeriodClosing.tsx).
+  const closing = await closingNotice();
+  if (closing) {
+    await LocalNotifications.schedule({
+      notifications: [{
+        id: intId(closing.id), title: closing.title, body: closing.body,
+        schedule: { at: closing.at, allowWhileIdle: true }, isExactNotification: false,
+      }],
+    });
+  }
   if (due.length) {
     await LocalNotifications.schedule({
       notifications: due.map(({ r, tx }) => ({
@@ -94,6 +104,17 @@ export async function scheduleLocalReminders(now = Date.now()): Promise<number> 
     });
   }
   return due.length;
+}
+
+async function closingNotice() {
+  try {
+    const [{ nativeClosingNotice }, { localRepository }, { payDaysOf }, { todayISO }] = await Promise.all([
+      import('@/features/dashboard/PeriodClosing'), import('@/data/local/localRepository'),
+      import('@/domain/period/period'), import('@/lib/todayISO'),
+    ]);
+    const settings = await localRepository.getSettings();
+    return settings.onboardedAt ? nativeClosingNotice(todayISO(), payDaysOf(settings)) : null;
+  } catch { return null; }
 }
 
 /**
