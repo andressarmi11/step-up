@@ -167,7 +167,7 @@ export function SettingsScreen({ asNav = false }: {
       )}
 
       <p className="figures" style={{ textAlign: 'center', fontSize: 'var(--text-xs)', color: 'var(--text-faint)', margin: '22px 0 0' }}>
-        Step up v{import.meta.env.VITE_APP_VERSION as string} · © 2026
+        Step up™ v{import.meta.env.VITE_APP_VERSION as string} · © 2026
       </p>
 
       {sheet === 'language' && <LanguageSheet onClose={() => setSheet(null)} />}

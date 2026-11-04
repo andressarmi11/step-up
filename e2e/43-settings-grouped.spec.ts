@@ -30,7 +30,7 @@ test('the grouped list: groups, values on the right and the version footer', asy
   await expect(page.getByRole('link', { name: 'Cómo te pagan 10 y 25' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Recordatorios 1 día antes' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Presupuestos Ninguno' })).toBeVisible();
-  await expect(page.getByText(/^Step up v\d+\.\d+\.\d+(-[\w.]+)? · © 2026$/)).toBeVisible();
+  await expect(page.getByText(/^Step up™ v\d+\.\d+\.\d+(-[\w.]+)? · © 2026$/)).toBeVisible();
   // Without an account there is nothing to sign out of.
   await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toHaveCount(0);
 
