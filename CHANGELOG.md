@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.7.2] — 2026-11-04
+
+### Fixed
+- Buzón: la pestaña elegida (Por revisar o Revisados) ya se distingue en
+  modo oscuro, como en el iPhone.
+- Buzón: el título y la ✕ para cerrar salen en las dos pestañas; antes en
+  Revisados y con nada por revisar no había cómo cerrarlo.
+- Con nada por revisar ya no dice "0 anotados · 0 descartados", sino de
+  dónde llegan los movimientos.
+
 ## [1.7.1] — 2026-11-04
 
 ### Fixed

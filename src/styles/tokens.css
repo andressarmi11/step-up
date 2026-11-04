@@ -239,6 +239,8 @@
   --on-accent: #FFFFFF;
   /* Perilla de un switch: blanca en los dos temas, como iOS. */
   --knob: #FFFFFF;
+  /* The selected segment of a segmented control (iOS: white in light, #636366 in dark). */
+  --seg-on: #FFFFFF;
   /* Tile del logo 1c: indigo solido en claro, casi negro en oscuro. */
   --brand-tile: #2F4FE0;
   --on-brand-tile: #FFFFFF;
@@ -350,6 +352,7 @@
     --cat-boost-c: 0.2;
 
     --on-accent: var(--paper);
+    --seg-on: #636366;
     --brand-tile: #2F4FE0;
     /* Logo D1 en oscuro: tile casi negro, cara azul y punto ambar. */
     --logo-bg: #1C1C1E;
@@ -439,6 +442,7 @@
   --cat-boost-c: 0.2;
 
   --on-accent: var(--paper);
+  --seg-on: #636366;
   --brand-tile: #2F4FE0;
 
   --logo-bg: #1C1C1E;

@@ -46,6 +46,22 @@ export function InboxSheet({ review }: { review: InboxReview }) {
         }}
       >
         <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 12px' }} />
+        {/* Title and ✕ on every tab: Revisados and "nothing to review" had no way to close. */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <h2 style={{ flex: 1, margin: 0, fontWeight: 700, fontSize: 18 }}>{t('inbox.mailboxTitle')}</h2>
+          {tab === 0 && d && <NavPill review={review} />}
+          <button
+            type="button"
+            onClick={review.close}
+            aria-label={t('action.close')}
+            style={{
+              width: 30, height: 30, borderRadius: 15, border: 'none', background: 'var(--surface-sunken)',
+              color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14,
+            }}
+          >
+            ✕
+          </button>
+        </div>
         {tab === 1 ? (
           <>
             {tabs}
@@ -53,21 +69,6 @@ export function InboxSheet({ review }: { review: InboxReview }) {
           </>
         ) : !d ? <>{tabs}<AllDone review={review} /></> : (
           <>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <h2 style={{ flex: 1, margin: 0, fontWeight: 700, fontSize: 18 }}>{t('inbox.navTitle')}</h2>
-              <NavPill review={review} />
-              <button
-                type="button"
-                onClick={review.close}
-                aria-label={t('action.close')}
-                style={{
-                  width: 30, height: 30, borderRadius: 15, border: 'none', background: 'var(--surface-sunken)',
-                  color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14,
-                }}
-              >
-                ✕
-              </button>
-            </div>
             {tabs}
             <Segments review={review} />
 
