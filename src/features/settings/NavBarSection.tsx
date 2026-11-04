@@ -62,10 +62,10 @@ export function NavBarSection() {
 
   return (
     <section aria-labelledby="navbar-title">
-      <h2 id="navbar-title" style={{ margin: '26px 6px 8px', fontSize: 13, fontWeight: 600, color: 'var(--text-faint)' }}>
+      <h2 id="navbar-title" style={{ margin: '26px 16px 7px', fontSize: 12, fontWeight: 500, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '.04em' }}>
         {t('navBar.title')}
       </h2>
-      <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, padding: 14 }}>
+      <div style={{ background: 'var(--surface)', borderRadius: 12, padding: 14 }}>
         <div
           role="img"
           aria-label={t('navBar.preview')}

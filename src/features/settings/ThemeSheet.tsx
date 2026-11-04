@@ -1,4 +1,3 @@
-import { IconMoon } from '@tabler/icons-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Navigate } from 'react-router-dom';
 import { useBreakpoint } from '@/app/useBreakpoint';
@@ -62,10 +61,16 @@ export function ThemeOptions({ settings }: { settings: Settings }) {
     void localRepository.saveSettings({ ...settings, theme });
   }
 
+  // Esencial (Apariencia): Claro, Oscuro, Automático as the iPhone shows them,
+  // each a phone-shaped thumbnail over a round check.
+  const order: Theme[] = ['light', 'dark', 'system'];
   return (
     <>
-      <div role="group" aria-label={t('settings.theme')} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
-        {THEMES.map((th) => {
+      <div role="group" aria-label={t('settings.theme')} style={{
+        display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, padding: '18px 14px 14px',
+        background: 'var(--surface)', borderRadius: 12,
+      }}>
+        {order.map((value) => THEMES.find((x) => x.value === value)!).map((th) => {
           const active = th.value === settings.theme;
           return (
             <button
@@ -73,39 +78,36 @@ export function ThemeOptions({ settings }: { settings: Settings }) {
               type="button"
               aria-pressed={active}
               onClick={() => choose(th.value)}
-              style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}
+              style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7, color: 'var(--text)' }}
             >
               <span aria-hidden style={{
-                display: 'block', width: '100%', aspectRatio: '3 / 4', borderRadius: 18, padding: 4, boxSizing: 'border-box',
-                border: `2px solid ${active ? 'var(--q10)' : 'var(--line)'}`,
+                display: 'flex', flexDirection: 'column', gap: 4, width: 58, height: 104, borderRadius: 12,
+                background: th.bg, padding: '12px 7px 8px', boxSizing: 'border-box', overflow: 'hidden',
+                border: '1px solid var(--line-strong)',
+                boxShadow: active ? '0 0 0 2px var(--q10)' : 'none',
               }}>
-                <span style={{
-                  display: 'flex', flexDirection: 'column', gap: 5, width: '100%', height: '100%', borderRadius: 13,
-                  background: th.bg, padding: '10px 8px', boxSizing: 'border-box', overflow: 'hidden',
-                  border: '1px solid var(--line)',
-                }}>
-                  <span style={{ height: 6, width: '50%', borderRadius: 3, background: th.ink, opacity: 0.5 }} />
-                  <span style={{ height: 12, width: '78%', borderRadius: 4, background: th.ink }} />
-                  <span style={{ flex: 1, borderRadius: 8, background: th.card }} />
-                  <span style={{ height: 14, borderRadius: 7, background: th.card }} />
-                </span>
+                <span style={{ height: 4, width: '50%', borderRadius: 2, background: th.ink, opacity: 0.5 }} />
+                <span style={{ height: 8, width: '78%', borderRadius: 3, background: th.ink }} />
+                <span style={{ flex: 1, borderRadius: 6, background: th.card }} />
+                <span style={{ height: 10, borderRadius: 5, background: th.card }} />
               </span>
-              <span style={{ fontSize: 'var(--text-base)', fontWeight: 600, color: active ? 'var(--text)' : 'var(--text-muted)' }}>
+              <span style={{ fontSize: 'var(--text-base)', fontWeight: 500 }}>
                 {t(th.label)}
+              </span>
+              <span aria-hidden style={{
+                width: 22, height: 22, borderRadius: 11, display: 'grid', placeItems: 'center', boxSizing: 'border-box',
+                border: active ? 'none' : '1.5px solid var(--line-strong)',
+                background: active ? 'var(--q10)' : 'transparent', color: 'var(--on-accent)',
+              }}>
+                {active && (
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                )}
               </span>
             </button>
           );
         })}
       </div>
-      <div style={{
-        marginTop: 18, padding: 14, display: 'flex', alignItems: 'center', gap: 12,
-        background: 'var(--paper)', borderRadius: 16,
-      }}>
-        <span aria-hidden style={{ width: 34, height: 34, borderRadius: 10, background: 'var(--q10-soft)', color: 'var(--q10)', display: 'grid', placeItems: 'center', flex: 'none' }}>
-          <IconMoon size={18} stroke={1.9} />
-        </span>
-        <span style={{ fontSize: 'var(--text-base)', color: 'var(--text-muted)', lineHeight: 1.45 }}>{t(current.note)}</span>
-      </div>
+      <p style={{ margin: '7px 16px 0', fontSize: 'var(--text-xs)', color: 'var(--text-faint)', lineHeight: 1.45 }}>{t(current.note)}</p>
     </>
   );
 }

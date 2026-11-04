@@ -23,7 +23,7 @@ import { usePlanDraft, type PlanDraftState, type StartOption } from './usePlanDr
 type Step = 'main' | 'custom' | 'done' | 'assistant';
 type T = (k: TextKey) => string;
 
-const card: CSSProperties = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20 };
+const card: CSSProperties = { background: 'var(--surface)', border: 'none', borderRadius: 20 };
 const sectionLabel: CSSProperties = { fontSize: 13, fontWeight: 600, color: 'var(--text-faint)', margin: '22px 4px 8px' };
 const sparkle = 'M12 3l1.9 5.1l5.1 1.9l-5.1 1.9l-1.9 5.1l-1.9 -5.1l-5.1 -1.9l5.1 -1.9z M19 15l.8 2.2l2.2 .8l-2.2 .8l-.8 2.2l-.8 -2.2l-2.2 -.8l2.2 -.8z';
 
@@ -555,7 +555,7 @@ function AskEntry({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} style={{
       width: '100%', marginTop: 14, display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 18,
-      border: '1px solid var(--line)', background: 'var(--surface)', cursor: 'pointer', textAlign: 'left', color: 'var(--text)',
+      border: 'none', background: 'var(--surface)', cursor: 'pointer', textAlign: 'left', color: 'var(--text)',
     }}>
       <AiIcon size={36} />
       <span style={{ flex: 1, minWidth: 0 }}>

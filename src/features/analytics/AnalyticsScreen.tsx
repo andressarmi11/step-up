@@ -44,7 +44,7 @@ import { showToast } from '@/components/ui/Toast';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { IconTrash } from '@tabler/icons-react';
 import type { TextKey } from '@/i18n/texts';
-import { CategoryBar, CategoryRow, ChartCard, MerchantRow } from './ChartCard';
+import { CategoryDonut, CategoryRow, ChartCard, MerchantRow } from './ChartCard';
 import { merchantGroups } from './byMerchant';
 import { AnalyticsDesktopLayout } from './AnalyticsDesktopLayout';
 import {
@@ -305,9 +305,8 @@ export function AnalyticsScreen() {
       title: t('analytics.spendByCategory'),
       summary: formatMoney(spendTotal),
       content: spendTotal > 0 ? (<>
-        {/* One stacked bar, 3px apart, then one row per category. Tapping a
-            row opens its detail — what the donut used to do. */}
-        <CategoryBar rows={categoryRows} total={spendTotal} />
+        {/* Esencial: the donut, then one row per category. Tapping a row opens its detail. */}
+        <CategoryDonut rows={categoryRows} total={spendTotal} />
         {categoryRows.map((r, i) => (
           <CategoryRow key={r.id} row={r} first={i === 0} total={spendTotal} onOpen={setDetailCategoryId} />
         ))}
@@ -653,7 +652,7 @@ function BalanceCard({ heading, days, income, spend, saved, funded, balance }: {
     </div>
   );
   return (
-    <section style={{ margin: '14px 0 12px', padding: 16, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-card)' }}>
+    <section style={{ margin: '14px 0 12px', padding: 16, background: 'var(--surface)', border: 'none', borderRadius: 'var(--radius-card)' }}>
       <h2 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'var(--text-muted)' }}>{heading}</h2>
       {/* The real days when they aren't the calendar's: "Octubre" paid on
           the 30th is 30 Sep – 29 Oct, and the screen says so. */}

@@ -8,6 +8,73 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.7.1] — 2026-11-04
+
+### Fixed
+- Inicio ahora sí como la lámina Esencial: arriba el mes completo con sus
+  flechas y, a la derecha, el buzón y Compartidas (ya no se corta la
+  pastilla del mes). Debajo la quincena, "Te queda en …", el número grande
+  y el saldo a favor, todo a la izquierda.
+- Puedes gastar hoy: más corta, con una barra por día de la quincena y hoy
+  en su color.
+- Entró, Salió y Mis ahorros en una sola lista, con lo que falta recibir o
+  pagar en la segunda línea.
+- Llegó tu pago, Cierre de quincena y Por confirmar como filas blancas con
+  su ícono y un botón.
+- "Venció el 3 Nov" con mayúscula.
+
+## [1.7.0] — 2026-11-04
+
+### Changed
+- Esencial en Análisis: Gastos por categoría vuelve a ser una dona con lo
+  que salió en el centro, y cada categoría es una fila con su punto de
+  color, el valor y una flecha. Tarjetas sin borde.
+- Step up AI como Mensajes: ícono redondo con los dos colores del logo,
+  burbujas azules para ti y blancas para la IA, sugerencias en gris y el
+  botón de enviar dentro de la caja.
+- Cuentas compartidas: el saldo va en su propia tarjeta blanca con un botón
+  Saldar que abre Saldos; título grande y tarjetas sin borde.
+- Entrar: ícono, título y frase centrados; correo y contraseña en una sola
+  tarjeta agrupada y botón redondeado.
+- Bienvenida: moneda y Cada cuánto te pagan como listas agrupadas de iOS
+  con el círculo de check a la derecha; botones redondeados.
+- Viajes, Suscripciones y Ayúdame a ahorrar: tarjetas sin borde.
+## [1.6.1] — 2026-11-04
+
+### Changed
+- Rediseño Esencial en Ajustes: lista agrupada como en el iPhone, con
+  íconos cuadrados de color, títulos de grupo en mayúsculas y líneas
+  finas. Grupos nuevos: Tu plata, Buzón, Preferencias y Avanzado.
+- Perfil con las iniciales en un círculo índigo ("AP").
+- Tema y barra: Claro, Oscuro y Sistema como teléfonos con su círculo de
+  selección; la barra y las hojas de cristal (Liquid Glass) siguen ahí.
+- Cómo te pagan muestra el día en su cuadrito de color; Presupuestos con
+  barra por categoría (roja si te pasaste).
+- Métodos de pago: la red (Visa, Mastercard) va en la franja visible de
+  cada tarjeta, como en Wallet, y una nota explica cómo abrirlas.
+- Tarjetas: cada ciclo en su tarjeta blanca con el total grande, la barra
+  del cupo y "Marcar como pagada" a todo lo ancho.
+
+## [1.6.0] — 2026-11-04
+
+### Added
+- Esencial · Movimientos: íconos de las marcas conocidas (Netflix, HBO, Uber,
+  DiDi, Rappi, Spotify, Disney+, Éxito, Juan Valdez, Nequi…) dibujados en la
+  app, sin logos externos; si no hay marca, el de la categoría.
+- Cada quincena se parte por día ("Hoy", "Ayer", "2 Nov") con el total del día.
+- Filtro "Del buzón": solo lo que llegó solo y aceptaste.
+- Viajes junto al buscador dice "En viaje" mientras dura uno, y su tarjeta
+  sale arriba de la lista.
+- Marcar pagados en la selección pide "¿Seguro?" con cada uno y el total.
+
+### Changed
+- Filas tipo Ajustes de iOS: categoría · método · cuota abajo, estado bajo el
+  monto. Calendario es un botón redondo junto a "Seleccionar".
+- Seleccionar como en Fotos: "Todos" y "Listo" arriba, y abajo dos botones
+  grandes, Marcar pagados y Eliminar.
+- Nuevo movimiento: los detalles (moneda, método, fecha, se repite) en una
+  tarjeta agrupada y el botón Guardar redondeado. Mismos campos y el teclado
+  del celular de siempre.
 ## [1.5.0] — 2026-11-04
 
 ### Changed

@@ -32,7 +32,12 @@ test('marks several as paid at once', async ({ page }) => {
   await page.getByRole('button', { name: /^Seleccionar Cine$/ }).click();
   await expect(page.getByRole('heading', { name: '2 seleccionados' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Pagado', exact: true }).click();
+  await page.getByRole('button', { name: 'Marcar pagados', exact: true }).click();
+  // Esencial: "¿Seguro?" with each one and the total before marking.
+  const sure = page.getByRole('alertdialog', { name: '¿Seguro?' });
+  await expect(sure).toContainText('Mercado');
+  await expect(sure).toContainText('Total');
+  await sure.getByRole('button', { name: 'Marcar 2 pagados' }).click();
 
   // It leaves selection mode and both end up paid.
   await expect(page.getByRole('heading', { name: 'Movimientos' })).toBeVisible();
@@ -67,7 +72,7 @@ test('can be cancelled without touching anything', async ({ page }) => {
   await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar' }).click();
   await expect(page.getByText('Mercado')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await page.getByRole('button', { name: 'Listo' }).click();
   await expect(page.getByRole('heading', { name: 'Movimientos' })).toBeVisible();
   // And the circle goes back to marking paid, not selecting.
   await expect(page.getByRole('button', { name: 'Marcar Mercado como pagado' })).toBeVisible();
@@ -75,7 +80,7 @@ test('can be cancelled without touching anything', async ({ page }) => {
 
 test('with nothing selected, the actions are disabled', async ({ page }) => {
   await enterSelectionMode(page);
-  await expect(page.getByRole('button', { name: 'Pagado', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Marcar pagados', exact: true })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Eliminar' })).toBeDisabled();
 });
 
@@ -95,11 +100,10 @@ test('the 10th pay period reads before the 25th', async ({ page }) => {
 
 test('"Todos" selects every visible transaction', async ({ page }) => {
   await enterSelectionMode(page);
-  // Scoped to the toolbar: the filter chips also have a "Todos".
-  const toolbar = page.getByRole('toolbar', { name: 'Acciones sobre lo seleccionado' });
-  await toolbar.getByRole('button', { name: 'Todos', exact: true }).click();
-  await expect(toolbar).not.toContainText(/^0 seleccionados/);
-  await expect(page.getByRole('button', { name: 'Pagado', exact: true })).toBeEnabled();
+  // The first "Todos" is the header's (as in Fotos); the filter chips have one too.
+  await page.getByRole('button', { name: 'Todos', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: /^0 seleccionados/ })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Marcar pagados', exact: true })).toBeEnabled();
 });
 
 test('a period group folds, shows its summary, and stays folded after a reload', async ({ page }) => {

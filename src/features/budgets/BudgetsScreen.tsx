@@ -138,9 +138,8 @@ export function BudgetsScreen() {
         type="button"
         onClick={() => navigate('/analisis/ahorrar?desde=presupuestos')}
         style={{
-          width: '100%', margin: '0 0 12px', height: 46, borderRadius: 14, cursor: 'pointer',
-          border: '1px dashed color-mix(in srgb, var(--positive) 50%, var(--line))',
-          background: 'color-mix(in srgb, var(--positive) 7%, transparent)', color: 'var(--positive-text)',
+          width: '100%', margin: '0 0 12px', height: 48, borderRadius: 12, cursor: 'pointer', border: 'none',
+          background: 'var(--surface)', color: 'var(--positive-text)',
           fontWeight: 600, fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
         }}
       >
@@ -149,7 +148,7 @@ export function BudgetsScreen() {
       </button>
 
       {budgeted.length > 0 && (
-        <div style={{ ...card, padding: 18, marginBottom: 12 }}>
+        <div style={{ ...card, padding: 16, marginBottom: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
             <span style={{ fontWeight: 700, fontSize: 16 }}>{`${monthName(month).slice(0, 3)} ${year}`}</span>
             <span style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'right' }}>{budgetSubtitle(t, summary)}</span>
@@ -179,10 +178,10 @@ export function BudgetsScreen() {
             <div key={c.id} data-testid={`budget-row-${c.id}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', minHeight: 56 }}>
               {/* The icon and the name open the sheet too, not only the amount. */}
               <button type="button" tabIndex={-1} aria-hidden onClick={() => setEditing(c)} style={{
-                width: 36, height: 36, borderRadius: 12, flex: 'none', display: 'grid', placeItems: 'center', padding: 0, border: 'none', cursor: 'pointer',
+                width: 30, height: 30, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center', padding: 0, border: 'none', cursor: 'pointer',
                 background: `color-mix(in srgb, ${color} 16%, var(--surface))`, color,
               }}>
-                <CategoryIcon icon={c.icon} size={19} />
+                <CategoryIcon icon={c.icon} size={17} />
               </button>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <button
@@ -198,6 +197,16 @@ export function BudgetsScreen() {
                 >
                   {line}
                 </span>
+                {/* Esencial: the category's bar, red once it went over. */}
+                {budget && budget.amount > 0 && (
+                  <span aria-hidden style={{ display: 'block', height: 4, borderRadius: 2, background: 'var(--surface-sunken)', overflow: 'hidden', marginTop: 5 }}>
+                    <span style={{
+                      display: 'block', height: '100%', borderRadius: 2,
+                      width: `${Math.min(100, (spent / budget.amount) * 100)}%`,
+                      background: over ? 'var(--danger)' : goal ? 'var(--positive)' : color,
+                    }} />
+                  </span>
+                )}
                 {budget && (
                   <KindToggle
                     name={c.name}
@@ -224,8 +233,8 @@ export function BudgetsScreen() {
                   onClick={() => setEditing(c)}
                   aria-label={`${t('budgets.define')}: ${c.name}`}
                   style={{
-                    flex: 'none', border: '1px dashed var(--line-strong)', background: 'none', color: 'var(--q10-text)',
-                    height: 32, padding: '0 12px', borderRadius: 16, fontWeight: 600, fontSize: 'var(--text-sm)', cursor: 'pointer',
+                    flex: 'none', border: 'none', background: 'none', color: 'var(--q10-text)',
+                    height: 44, padding: '0 2px', fontWeight: 500, fontSize: 'var(--text-md)', cursor: 'pointer',
                   }}
                 >
                   {t('analytics.define')}

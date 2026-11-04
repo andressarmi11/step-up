@@ -110,8 +110,8 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
                 placeholder={t('settings.yourName')} aria-label={t('settings.yourName')} maxLength={40}
                 onKeyDown={(e) => { if (e.key === 'Enter' && canContinue) next(); }}
                 style={{
-                  width: '100%', minHeight: 52, padding: '0 16px', borderRadius: 'var(--radius-m)',
-                  border: '1px solid var(--line-strong)', background: 'var(--surface)',
+                  width: '100%', minHeight: 52, padding: '0 16px', borderRadius: 14,
+                  border: 'none', background: 'var(--surface)',
                   color: 'var(--text)', fontSize: 18,
                 }}
               />
@@ -120,19 +120,20 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
 
           {currentStep === 'moneda' && (
             <Question title={t('onboarding.currencyQuestion')} help={t('onboarding.currencyHelp')}>
-              <div style={{ display: 'grid', gap: 8 }}>
-                {CURRENCIES.map((c) => (
+              <div style={GROUP}>
+                {CURRENCIES.map((c, i) => (
                   <button
                     key={c.code} type="button"
                     onClick={() => { haptic('light'); setMoneda(c.code); }}
                     aria-pressed={moneda === c.code}
-                    style={optionStyle(moneda === c.code)}
+                    style={optionStyle(i > 0)}
                   >
                     <span style={{ flex: 1, textAlign: 'left' }}>
                       <span style={{ display: 'block', fontWeight: 600 }}>{currencyNames?.of(c.code) ?? c.label}</span>
                       <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{c.code}</span>
                     </span>
                     <span className="figures" style={{ color: 'var(--text-muted)', fontSize: 'var(--text-sm)' }}>{currencySample(c)}</span>
+                    <Radio on={moneda === c.code} />
                   </button>
                 ))}
               </div>
@@ -144,7 +145,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
               title={t('onboarding.payQuestion')}
               help={t('onboarding.payHelp')}
             >
-              <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
+              <div style={{ ...GROUP, marginBottom: 20 }}>
                 <PayOption
                   title={t('settings.twiceAMonth')}
                   detalle={t('onboarding.biweeklyDetail')}
@@ -155,6 +156,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
                   title={t('settings.onceAMonth')}
                   detalle={t('onboarding.monthlyDetail')}
                   isActive={payDays.length === 1}
+                  divider
                   // Starts on day 1, the calendar month. Keeping the
                   // first pay-period day (10 by default) would shift the month
                   // without the user having asked for it: "once a month" almost
@@ -234,7 +236,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
 
         <div style={{ display: 'flex', gap: 10, marginTop: 24 }}>
           {step > 0 && (
-            <button type="button" onClick={() => setPaso(step - 1)} style={{ ...buttonStyle, flex: 'none', width: 100, background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--line-strong)' }}>
+            <button type="button" onClick={() => setPaso(step - 1)} style={{ ...buttonStyle, flex: 'none', width: 100, background: 'var(--surface)', color: 'var(--text)' }}>
               {t('onboarding.back')}
             </button>
           )}
@@ -262,29 +264,46 @@ function Question({ title, help, children }: { title: string; help: string; chil
  * person gets paid, and not with the bare words "monthly" and "biweekly": nobody
  * picks a grouping mode, they pick how they get paid.
  */
-function PayOption({ title, detalle, isActive, onClick }: {
-  title: string; detalle: string; isActive: boolean; onClick: () => void;
+function PayOption({ title, detalle, isActive, onClick, divider = false }: {
+  title: string; detalle: string; isActive: boolean; onClick: () => void; divider?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={() => { haptic('light'); onClick(); }}
       aria-pressed={isActive}
-      style={{
-        flex: 1, minHeight: 'var(--tap)', padding: '12px 14px',
-        borderRadius: 'var(--radius-s)',
-        border: `2px solid ${isActive ? 'var(--q10)' : 'var(--line)'}`,
-        background: isActive ? 'var(--q10-soft)' : 'var(--surface)',
-        color: 'var(--text)', cursor: 'pointer', textAlign: 'left',
-      }}
+      style={{ ...optionStyle(divider), padding: '10px 16px' }}
     >
-      <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--text-sm)' }}>{title}</span>
-      <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginTop: 2 }}>
-        {detalle}
+      <span style={{ flex: 1, textAlign: 'left' }}>
+        <span style={{ display: 'block', fontSize: 'var(--text-base)' }}>{title}</span>
+        <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginTop: 2 }}>
+          {detalle}
+        </span>
       </span>
+      <Radio on={isActive} />
     </button>
   );
 }
+
+/** Esencial: the iOS round check at the right of the chosen row. */
+function Radio({ on }: { on: boolean }) {
+  return (
+    <span aria-hidden style={{
+      width: 22, height: 22, borderRadius: '50%', flex: 'none', display: 'grid', placeItems: 'center',
+      border: on ? 'none' : '1.5px solid var(--line-strong)', background: on ? 'var(--q10)' : 'transparent', color: 'var(--on-accent)',
+      transition: 'background var(--dur-fast) var(--ease-spring-out)',
+    }}>
+      {on && (
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 12l5 5l10 -10" />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+/** Esencial: options live in one white grouped card, rows split by a hairline. */
+const GROUP: React.CSSProperties = { background: 'var(--surface)', borderRadius: 14, overflow: 'hidden' };
 
 function DayInput({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   return (
@@ -301,7 +320,7 @@ function DayInput({ label, value, onChange }: { label: string; value: number; on
         className="figures"
         style={{
           width: '100%', minHeight: 52, padding: '0 16px', borderRadius: 'var(--radius-m)',
-          border: '1px solid var(--line-strong)', background: 'var(--surface)',
+          border: 'none', background: 'var(--surface)',
           color: 'var(--text)', fontSize: 20, fontWeight: 700, textAlign: 'center',
         }}
       />
@@ -309,18 +328,17 @@ function DayInput({ label, value, onChange }: { label: string; value: number; on
   );
 }
 
-function optionStyle(isActive: boolean): React.CSSProperties {
+function optionStyle(divider: boolean): React.CSSProperties {
   return {
     display: 'flex', alignItems: 'center', gap: 12, width: '100%',
-    minHeight: 56, padding: '0 16px', borderRadius: 'var(--radius-m)',
-    border: `1.5px solid ${isActive ? 'var(--q10)' : 'var(--line)'}`,
-    background: isActive ? 'var(--q10-soft)' : 'var(--surface)',
+    minHeight: 56, padding: '0 16px', border: 'none', borderRadius: 0,
+    boxShadow: divider ? 'inset 0 1px 0 var(--line)' : undefined,
+    background: 'var(--surface)',
     color: 'var(--text)', cursor: 'pointer', fontSize: 'var(--text-base)',
-    transition: 'all var(--dur-fast) var(--ease-spring-out)',
   };
 }
 
 const buttonStyle: React.CSSProperties = {
-  flex: 1, minHeight: 52, borderRadius: 'var(--radius-m)', border: 'none',
+  flex: 1, minHeight: 52, borderRadius: 26, border: 'none',
   background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 17, cursor: 'pointer',
 };

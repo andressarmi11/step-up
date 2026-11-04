@@ -6,7 +6,7 @@ import { formatMoney } from '@/domain/money/format';
 import type { BudgetSummary } from '@/domain/budget/kind';
 import { fill } from '@/lib/dateLabels';
 import { columnAmount } from './BudgetColumns';
-import { CategoryBar, CategoryRow, ChartCard, FoldButton, type CategoryRowData } from './ChartCard';
+import { CategoryDonut, CategoryRow, ChartCard, FoldButton, type CategoryRowData } from './ChartCard';
 import type { ChartId } from './chartLayout';
 
 /**
@@ -117,7 +117,7 @@ export function AnalyticsDesktopLayout({
 }
 
 const card: React.CSSProperties = {
-  background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, minWidth: 0,
+  background: 'var(--surface)', border: 'none', borderRadius: 20, minWidth: 0,
 };
 
 /** "Balance de Septiembre", the dates, the balance at 52px, spent vs. left over, and three figures. */
@@ -242,7 +242,7 @@ function CategoriesCard({ title, summary, collapsed, onToggle, rows, total, onOp
     <div className="insights-cat">
       <ChartCard title={title} summary={summary} collapsed={collapsed} onToggle={onToggle}>
         {total > 0 ? (<>
-          <CategoryBar rows={rows} total={total} />
+          <CategoryDonut rows={rows} total={total} />
           <div className="insights-cat-list" data-testid="category-columns">
             {columns.map((col, c) => (
               <div key={c} className="insights-cat-col">

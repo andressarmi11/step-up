@@ -63,7 +63,7 @@ function PlanEntry({ desktop }: { desktop: boolean }) {
       onClick={open}
       style={{
         width: '100%', margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 20,
-        border: '1px solid var(--line)', background: 'var(--surface)', cursor: 'pointer', textAlign: 'left', color: 'var(--text)',
+        border: 'none', background: 'var(--surface)', cursor: 'pointer', textAlign: 'left', color: 'var(--text)',
       }}
     >
       <SparkleTile size={40} />
@@ -95,7 +95,7 @@ function DesktopEntry({ onOpen }: { onOpen: () => void }) {
       data-testid="plan-entry"
       style={{
         background: 'radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--positive) 9%, transparent), transparent 60%), var(--surface)',
-        border: '1px solid var(--line)', borderRadius: 20, padding: 24,
+        border: 'none', borderRadius: 20, padding: 24,
         display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14, minWidth: 0,
       }}
     >

@@ -51,7 +51,7 @@ export function ProfileScreen() {
   // Desktop (prototype 2c): the profile as a card beside the account's, and
   // signing out as a strip under both.
   if (inPanel) {
-    const box: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, padding: 22 };
+    const box: React.CSSProperties = { background: 'var(--surface)', borderRadius: 12, padding: 22 };
     return (
       <Screen title={t('set.profile')} back={back} hideTitle panelFree>
         <div style={{ display: 'grid', gridTemplateColumns: cloud ? '1fr 1fr' : 'minmax(0, 1fr)', gap: 18, alignItems: 'start' }}>
@@ -135,7 +135,7 @@ export function ProfileScreen() {
             type="button"
             onClick={() => setLogout(true)}
             style={{
-              marginTop: 22, width: '100%', height: 50, borderRadius: 16, border: 'none', background: 'var(--surface)',
+              marginTop: 22, width: '100%', height: 48, borderRadius: 12, border: 'none', background: 'var(--surface)',
               color: 'var(--danger-text)', fontWeight: 600, fontSize: 'var(--text-md)', cursor: 'pointer',
             }}
           >

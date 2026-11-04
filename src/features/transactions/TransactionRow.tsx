@@ -1,6 +1,7 @@
 import { useT } from '@/i18n/language';
 import { IconBell, IconBolt, IconCheck, IconLuggage } from '@tabler/icons-react';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
+import { MovementAvatar } from '@/components/ui/BrandIcon';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import type { Category, PaymentMethod, Transaction } from '@/domain/types';
 import { formatMoney, formatMoneyCents } from '@/domain/money/format';
@@ -53,6 +54,11 @@ export function TripMark() {
   );
 }
 
+/** Starts uppercase when it opens a line (UI copy rule). */
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 function shortDate(iso: string): string {
   return shortDay(iso);
 }
@@ -89,7 +95,12 @@ export function TransactionRow({
   const marked = inSelection ? Boolean(selected) : isPaid;
   const brandColor = inSelection ? 'var(--q10)' : 'var(--positive)';
 
-  const meta = [category?.name, shortDate(tx.date), paymentMethod?.name].filter(Boolean).join(' · ');
+  // Esencial (option A, "como Ajustes"): the day lives in the day's header,
+  // so the subtitle is category · method, plus the installment ("2 de 6").
+  const installment = tx.installmentCount && tx.installmentCount > 1
+    ? fill(t('transactions.installmentOf'), { n: tx.installmentNumber ?? 1, total: tx.installmentCount })
+    : null;
+  const meta = [category?.name, paymentMethod?.name, installment].filter(Boolean).join(' · ');
 
   const statusLabel =
     isPaid ? (isIncome ? t('status.received') : t('status.paid'))
@@ -98,15 +109,16 @@ export function TransactionRow({
     : t('status.pending');
 
   const statusColor =
-    isPaid ? 'var(--positive)'
+    isPaid ? (isIncome ? 'var(--positive-text)' : 'var(--text-faint)')
     : tx.status === 'cancelled' ? 'var(--text-faint)'
-    : tx.status === 'scheduled' ? 'var(--committed)'
-    : 'var(--text-faint)';
+    : tx.status === 'scheduled' ? 'var(--q10-text)'
+    : 'var(--q25-text)';
 
   return (
     <div
+      data-testid="tx-row"
       style={{
-        display: 'flex', alignItems: 'center', gap: 12, padding: '11px 14px',
+        display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px 10px 12px', minHeight: 60,
         background: inSelection && selected ? 'color-mix(in srgb, var(--q10) 8%, transparent)' : 'transparent',
       }}
     >
@@ -125,17 +137,15 @@ export function TransactionRow({
                 ? t(isIncome ? 'transactions.stateNotReceived' : 'transactions.statePending')
                 : t(isIncome ? 'transactions.stateReceived' : 'transactions.statePaid'))}
         style={{
-          width: 26, height: 26, minWidth: 26, borderRadius: 13, flex: 'none',
-          // In selection mode the circle is blue (select), outside of it it's
-          // green (already paid). Two meanings, two colors.
+          width: 22, height: 22, minWidth: 22, borderRadius: 11, flex: 'none', padding: 0,
           border: `1.5px solid ${marked ? brandColor : 'var(--line-strong)'}`,
           background: marked ? brandColor : 'transparent',
           color: marked ? 'var(--on-accent)' : 'transparent',
-          display: 'grid', placeItems: 'center', cursor: 'pointer', fontSize: 14,
+          display: 'grid', placeItems: 'center', cursor: 'pointer',
           transition: 'all var(--dur-fast) var(--ease-spring-out)',
         }}
       >
-        <IconCheck size={14} stroke={3} aria-hidden />
+        <IconCheck size={13} stroke={3} aria-hidden />
       </button>
 
       <button
@@ -146,18 +156,19 @@ export function TransactionRow({
           padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, color: 'var(--text)',
         }}
       >
-        <CategoryAvatar
+        <MovementAvatar
+          concept={tx.concept}
           icon={category?.icon ?? (isIncome ? 'salary' : 'other')}
           color={category ? categoryColor(category) : UNCATEGORIZED_COLOR}
-          size={38}
+          size={34}
         />
 
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 5 }}>
               <span
                 style={{
-                  minWidth: 0, fontSize: 'var(--text-md)', fontWeight: 500,
+                  minWidth: 0, fontSize: 16, fontWeight: 500, letterSpacing: '-0.01em',
                   overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                   textDecoration: tx.status === 'cancelled' ? 'line-through' : undefined,
                 }}
@@ -171,29 +182,29 @@ export function TransactionRow({
             </span>
             <span
               className="figures"
-              style={{ flex: 'none', fontWeight: 700, fontSize: 'var(--text-md)', color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}
+              style={{ flex: 'none', fontWeight: 600, fontSize: 16, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}
             >
-              {isIncome ? '+ ' : ''}{formatMoney(tx.amount)}
+              {isIncome ? '+' : ''}{formatMoney(tx.amount)}
             </span>
           </span>
 
-          <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 1 }}>
+          <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 2 }}>
             <span
               style={{
-                flex: 1, minWidth: 0, fontSize: 'var(--text-xs)', color: 'var(--text-muted)',
+                flex: 1, minWidth: 0, fontSize: 13, color: 'var(--text-muted)',
                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
               }}
             >
               {meta}
             </span>
-            <span style={{ flex: 'none', fontSize: 'var(--text-xs)', color: statusColor, fontWeight: 600 }}>
+            <span style={{ flex: 'none', fontSize: 12, color: statusColor, fontWeight: 600 }}>
               {statusLabel}
             </span>
           </span>
 
           {/* Entered in another currency: the original, as a note. */}
           {tx.currency && tx.originalAmount != null && tx.fxRate != null && (
-            <span className="figures" style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-faint)', marginTop: 1 }}>
+            <span className="figures" style={{ display: 'block', fontSize: 12, color: 'var(--text-faint)', marginTop: 1 }}>
               {/* From a shared account: what it was there, "(equivale a 10 USD)". */}
               {fill(t(tx.sharedGroupId ? 'shared.equivalent' : 'form.originalNote'), {
                 original: formatMoneyCents(tx.originalAmount, tx.currency),
@@ -204,14 +215,8 @@ export function TransactionRow({
           )}
 
           {isCredit && tx.cyclePaymentDate && (
-            <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--q25-text)', marginTop: 1 }}>
-              {t('transactions.paidOnShort')} {shortDate(tx.cyclePaymentDate)}
-              {/* The number lives in its own field, not inside the concept:
-                  putting "Nevera 3/12" in the text would poison the
-                  conceptIndex that feeds the form's autocomplete. */}
-              {tx.installmentCount && tx.installmentCount > 1
-                ? ` · ${t('transactions.installmentOf').replace('{n}', String(tx.installmentNumber)).replace('{total}', String(tx.installmentCount))}`
-                : ''}
+            <span style={{ display: 'block', fontSize: 12, color: 'var(--q25-text)', marginTop: 1 }}>
+              {capitalize(t('transactions.paidOnShort'))} {shortDate(tx.cyclePaymentDate)}
             </span>
           )}
         </span>

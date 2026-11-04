@@ -181,7 +181,7 @@ function Row({ icon, name, sub, amount, warn = false }: { icon: ReactNode; name:
   );
 }
 
-const card: CSSProperties = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20 };
+const card: CSSProperties = { background: 'var(--surface)', border: 'none', borderRadius: 20 };
 const figure: CSSProperties = { fontSize: 24, fontWeight: 700, fontFamily: 'var(--font-figures)', letterSpacing: '-.02em', marginTop: 2 };
 const button: CSSProperties = { height: 52, borderRadius: 16, fontWeight: 700, fontSize: 15, cursor: 'pointer' };
 const linkButton: CSSProperties = {
@@ -190,7 +190,7 @@ const linkButton: CSSProperties = {
 };
 const entryStyle: CSSProperties = {
   width: '100%', margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 20,
-  border: '1px solid var(--line)', background: 'var(--surface)', cursor: 'pointer', textAlign: 'left', color: 'var(--text)',
+  border: 'none', background: 'var(--surface)', cursor: 'pointer', textAlign: 'left', color: 'var(--text)',
 };
 const tileStyle: CSSProperties = {
   width: 40, height: 40, borderRadius: 12, flex: 'none', display: 'grid', placeItems: 'center', fontSize: 20, fontWeight: 700,
