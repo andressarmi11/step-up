@@ -60,4 +60,21 @@ describe('worker /api/assistant', () => {
     expect(r.status).toBe(429);
     expect(await r.json()).toEqual({ limit: 'global' });
   });
+
+  it('with ANTHROPIC_API_KEY, Claude answers first; if it fails, Workers AI', async () => {
+    const claude = vi.fn(async () => new Response(JSON.stringify({
+      id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', stop_reason: 'end_turn', stop_sequence: null,
+      content: [{ type: 'text', text: 'Hola desde Claude' }], usage: { input_tokens: 10, output_tokens: 5 },
+    }), { status: 200, headers: { 'content-type': 'application/json' } }));
+    vi.stubGlobal('fetch', vi.fn(async (url: string | URL | Request) => {
+      const u = String(url instanceof Request ? url.url : url);
+      return u.includes('anthropic.com') ? claude() : new Response(JSON.stringify('ok'), { status: 200 });
+    }));
+    const e = { ...env(async () => ({ response: 'Desde Workers AI' })), ANTHROPIC_API_KEY: 'sk-test' };
+    expect(await (await worker.fetch(post(), e)).json()).toMatchObject({ text: 'Hola desde Claude', model: 'claude-haiku-5-5' });
+    expect(e.AI.run).not.toHaveBeenCalled();
+
+    claude.mockImplementation(async () => new Response('{"type":"error","error":{"type":"overloaded_error","message":"x"}}', { status: 529 }));
+    expect(await (await worker.fetch(post(), e)).json()).toMatchObject({ text: 'Desde Workers AI' });
+  });
 });

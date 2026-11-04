@@ -11,7 +11,7 @@ when released, moves to its version with the date.
 ## [1.3.0] — 2026-11-04
 
 ### Added
-- **Step up AI con modelo de IA, gratis** (Cloudflare Workers AI, plan Free): con "Acepto" y cuenta, responde como experto en finanzas personales, natural y cercano, con un resumen de tus finanzas (nunca nombre, correo ni cuentas). Las cifras siguen saliendo de la app; en inversiones da orientación general con aviso. El Worker `step-up` sirve `POST /api/assistant` (gpt-oss-120b, respaldo Llama 3.3 70B).
+- **Step up AI con modelo de IA, gratis** (Cloudflare Workers AI, plan Free): con "Acepto" y cuenta, responde como experto en finanzas personales, natural y cercano, con un resumen de tus finanzas (nunca nombre, correo ni cuentas). Las cifras siguen saliendo de la app; en inversiones da orientación general con aviso. El Worker `step-up` sirve `POST /api/assistant` (gpt-oss-120b, respaldo Llama 3.3 70B). Si se guarda el secreto `ANTHROPIC_API_KEY` en el Worker, responde primero Claude Haiku 5.5 y Workers AI queda de respaldo.
 - Cupos: 10 respuestas con IA por persona al día y 60 en total (`ai_take_quota`, migración 0049), bajo las 10.000 neurons gratis. Sin cupo, sin red o sin cuenta, responden las reglas de siempre.
 - Hoja de consentimiento en el chat (registro `ai.1` en consents), interruptor "Respuestas con IA" en Ajustes › Tus datos y Política de privacidad con Workers AI.
 
