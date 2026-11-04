@@ -19,6 +19,7 @@ import { isSearchShortcut, requestSearchFocus } from './searchFocus';
 import { usePendingJoin } from '@/features/shared/JoinScreen';
 import { useCarryOver } from '@/features/dashboard/useCarryOver';
 import { useBudgetAlerts } from '@/features/budgets/useBudgetAlerts';
+import { useClosingNotice } from '@/features/dashboard/PeriodClosing';
 import { useBankNoticesGuard } from '@/features/settings/bankNotices';
 
 /**
@@ -50,6 +51,7 @@ function AppShell() {
   usePendingJoin();
   useCarryOver(firstSyncDone);
   useBudgetAlerts(firstSyncDone);
+  useClosingNotice(firstSyncDone);
   useBankNoticesGuard();
   const { pathname } = useLocation();
 

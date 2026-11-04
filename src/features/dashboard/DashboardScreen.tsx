@@ -63,6 +63,9 @@ import { dailyAllowance, payToSplit } from '@/domain/period/today';
 import { TEXTS } from '@/i18n/texts';
 import { TodayCard } from './TodayCard';
 import { CHANGED as PAY_SPLIT_CHANGED, PayStrip, PaySplitSheet, readHandledPays } from './PaySplit';
+import { CLOSING_CHANGED, ClosingSheet, ClosingStrip, movedAtClose, readClosingDone } from './PeriodClosing';
+import { closingKey, periodClosing } from '@/domain/period/closing';
+import { periodNameOf } from './periodName';
 
 
 export function DashboardScreen() {
@@ -78,6 +81,14 @@ export function DashboardScreen() {
     const refresh = () => setHandledPays(readHandledPays());
     window.addEventListener(PAY_SPLIT_CHANGED, refresh);
     return () => window.removeEventListener(PAY_SPLIT_CHANGED, refresh);
+  }, []);
+  // Cierre de quincena: the closes already decided on this device.
+  const [closingDone, setClosingDone] = useState(readClosingDone);
+  const [closingOpen, setClosingOpen] = useState(false);
+  useEffect(() => {
+    const refresh = () => setClosingDone(readClosingDone());
+    window.addEventListener(CLOSING_CHANGED, refresh);
+    return () => window.removeEventListener(CLOSING_CHANGED, refresh);
   }, []);
   const pocketEntries = usePocketEntries();
   // Welcome tour (TUTORIAL.md): owed after the initial setup or asked for
@@ -426,6 +437,10 @@ export function DashboardScreen() {
     : [];
   const pay = running ? payToSplit(resolved, running.key, running.income, today, handledPays, splitDates) : null;
   const periodWord = t(monthKeys.length > 1 ? 'today.periodFortnight' : 'today.periodMonth');
+  // Cierre de quincena: on the last day and the first days after, on today's month.
+  const closeKey = isCurrentMonth ? closingKey(today, schedule) : null;
+  const closing = closeKey && !closingDone.has(closeKey) && !movedAtClose(resolved, closeKey)
+    ? periodClosing(resolved, closeKey, today, schedule) : null;
 
   // The four numbers that make it up, in one card. None can be negative.
   // "Falta pagar" opens its breakdown.
@@ -701,6 +716,8 @@ export function DashboardScreen() {
 
       {pay && <PayStrip pay={pay} onOpen={() => setPayOpen(true)} />}
 
+      {closing && <ClosingStrip closing={closing} name={periodNameOf(closing.key, schedule)} onOpen={() => setClosingOpen(true)} />}
+
       <CurrentTripCard />
 
       {/* Mis ahorros and Saldo a favor (Índigo §2): always both. */}
@@ -781,6 +798,16 @@ export function DashboardScreen() {
       >
         {t('home.seeAll')}
       </button>
+
+      {closing && closingOpen && (
+        <ClosingSheet
+          closing={closing}
+          name={periodNameOf(closing.key, schedule)}
+          payDays={schedule}
+          categories={categories}
+          onClose={() => setClosingOpen(false)}
+        />
+      )}
 
       {pay && payOpen && running && allowance && (
         <PaySplitSheet

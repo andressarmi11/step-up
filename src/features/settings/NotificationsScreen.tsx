@@ -6,7 +6,9 @@ import { showToast } from '@/components/ui/Toast';
 import { useT } from '@/i18n/language';
 import { IS_NATIVE } from '@/lib/native';
 import type { TextKey } from '@/i18n/texts';
-import { RowChevron, SettingsGroup, useSettingsBack } from './ui';
+import { useState } from 'react';
+import { closingNoticeOn, setClosingNotice } from '@/features/dashboard/PeriodClosing';
+import { ControlRow, RowChevron, SettingsGroup, Switch, useSettingsBack } from './ui';
 
 /** What reaches this device once push is on; reminders link to their rule. */
 const WHAT: Array<{ title: TextKey; sub: TextKey; to?: string }> = [
@@ -61,6 +63,8 @@ export function NotificationsScreen() {
         </button>
       )}
 
+      <ClosingGroup />
+
       <SettingsGroup title={t('set.notifyWhat')}>
         {WHAT.map(({ title, sub, to }) => {
           const body = (<>
@@ -77,5 +81,25 @@ export function NotificationsScreen() {
         })}
       </SettingsGroup>
     </Screen>
+  );
+}
+
+/** Cierre de quincena: its once-per-period notice (PeriodClosing.tsx). Kept on this device. */
+function ClosingGroup() {
+  const t = useT();
+  const [on, setOn] = useState(closingNoticeOn);
+  const change = (next: boolean) => {
+    setOn(next);
+    setClosingNotice(next);
+    if (IS_NATIVE) void import('@/lib/nativeNotifications').then((n) => n.scheduleLocalReminders()).catch(() => {});
+  };
+  return (
+    <SettingsGroup title={t('closing.setTitle')} note={t('closing.setNote')}>
+      <div data-testid="closing-notice">
+        <ControlRow label={t('closing.setLabel')}>
+          <Switch on={on} onChange={change} label={t('closing.setLabel')} />
+        </ControlRow>
+      </div>
+    </SettingsGroup>
   );
 }
