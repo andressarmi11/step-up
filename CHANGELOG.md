@@ -8,6 +8,13 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.4.2] — 2026-11-04
+
+### Fixed
+- Regenerado `supabase/functions/ingest/pushText.gen.js` con los textos
+  nuevos de 1.4.0 (dictado) y 1.4.1 (Step up AI); el CI de main estaba rojo
+  por eso. Ningún texto de avisos cambió, así que no hace falta redeploy.
+
 ## [1.4.1] — 2026-11-04
 
 ### Fixed
