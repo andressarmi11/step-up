@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-11-04
+
+### Changed
+- Marca: "Step up™" en el título de la página de inicio, el final de Ajustes y el pie legal, con la línea "Step up™ es una marca de Andrés Palacios."
+
 ## [1.1.0] — 2026-11-04
 
 ### Added
