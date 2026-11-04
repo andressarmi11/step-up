@@ -6,7 +6,7 @@
  * spreadsheet.
  */
 import { compareISO } from '../dates';
-import { calculateAvailableCredit, type AvailableCredit } from './availableCredit';
+import { calculateAvailableCredit, cardAmount, type AvailableCredit } from './availableCredit';
 import type { ISODate, PaymentMethod, Transaction } from '../types';
 
 export interface CreditCycleGroup {
@@ -30,7 +30,7 @@ export function groupByCycle(creditTransactions: Transaction[]): CreditCycleGrou
     const sorted = txs.slice().sort((a, b) => compareISO(a.date, b.date));
     groups.push({
       paymentDate,
-      total: sorted.reduce((acc, t) => acc + t.amount, 0),
+      total: sorted.reduce((acc, t) => acc + cardAmount(t), 0),
       count: sorted.length,
       transactions: sorted,
     });

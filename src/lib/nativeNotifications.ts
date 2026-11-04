@@ -87,6 +87,9 @@ export async function scheduleLocalReminders(now = Date.now()): Promise<number> 
       }],
     });
   }
+  // ¿Anotaste lo de hoy? (propuesta 9): off unless chosen in Notificaciones.
+  const nudge = await nudgeNotices(txs);
+  if (nudge.length) await LocalNotifications.schedule({ notifications: nudge });
   if (due.length) {
     await LocalNotifications.schedule({
       notifications: due.map(({ r, tx }) => ({
@@ -104,6 +107,31 @@ export async function scheduleLocalReminders(now = Date.now()): Promise<number> 
     });
   }
   return due.length;
+}
+
+let tapListening = false;
+
+async function nudgeNotices(txs: Array<{ createdAt: string }>) {
+  const { readNudge, nudgeTimes, enteredToday } = await import('@/features/notifications/dailyNudge');
+  const time = readNudge();
+  if (!time) return [];
+  if (!tapListening) {
+    tapListening = true;
+    // A tap opens the + (Nuevo movimiento).
+    void LocalNotifications.addListener('localNotificationActionPerformed', ({ notification }) => {
+      const url = (notification.extra as { url?: string } | undefined)?.url;
+      if (url) window.location.assign(url);
+    });
+  }
+  const now = new Date();
+  return nudgeTimes(time, now, enteredToday(txs, now)).map((at) => ({
+    id: intId(`nudge-${at.toDateString()}`),
+    title: translate('nudge.title'),
+    body: translate('nudge.body'),
+    schedule: { at, allowWhileIdle: true },
+    isExactNotification: false,
+    extra: { url: '/movimientos?nuevo=1' },
+  }));
 }
 
 async function closingNotice() {

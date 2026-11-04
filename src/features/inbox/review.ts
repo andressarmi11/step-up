@@ -61,7 +61,8 @@ export interface Draft {
 
 /** The inbox stores 'dictado' (the Edge Function's word); the app says 'dictation'. */
 export function sourceOf(origen: string): TransactionSource {
-  if (origen === 'sms') return 'sms';
+  // An imported statement row (propuesta 10) is the bank's word, like its SMS.
+  if (origen === 'sms' || origen === 'extracto') return 'sms';
   if (origen === 'dictado' || origen === 'dictation') return 'dictation';
   return 'atajo';
 }

@@ -26,6 +26,7 @@ const ShortcutsScreen = named(() => import('@/features/settings/ShortcutsScreen'
 const DataScreen = named(() => import('@/features/settings/DataScreen'), 'DataScreen');
 const CategoriesScreen = named(() => import('@/features/categories/CategoriesScreen'), 'CategoriesScreen');
 const PaymentMethodsScreen = named(() => import('@/features/payment-methods/PaymentMethodsScreen'), 'PaymentMethodsScreen');
+const ReconcileScreen = named(() => import('@/features/reconcile/ReconcileScreen'), 'ReconcileScreen');
 const RecurringRulesScreen = named(() => import('@/features/recurring/RecurringRulesScreen'), 'RecurringRulesScreen');
 const CreditCardScreen = named(() => import('@/features/credit-card/CreditCardScreen'), 'CreditCardScreen');
 const BudgetsScreen = named(() => import('@/features/budgets/BudgetsScreen'), 'BudgetsScreen');
@@ -100,6 +101,7 @@ export const router = createBrowserRouter(
             { path: 'datos', element: <Suspense fallback={<LazyFallback />}><DataScreen /></Suspense> },
             { path: 'categorias', element: <Suspense fallback={<LazyFallback />}><CategoriesScreen /></Suspense> },
             { path: 'metodos', element: <Suspense fallback={<LazyFallback />}><PaymentMethodsScreen /></Suspense> },
+            { path: 'cuadre', element: <Suspense fallback={<LazyFallback />}><ReconcileScreen /></Suspense> },
             { path: 'recurrentes', element: <Suspense fallback={<LazyFallback />}><RecurringRulesScreen /></Suspense> },
             { path: 'presupuestos', element: <Suspense fallback={<LazyFallback />}><BudgetsScreen /></Suspense> },
             { path: 'legal', element: <Suspense fallback={<LazyFallback />}><LegalRedirect><LegalPanelScreen /></LegalRedirect></Suspense> },

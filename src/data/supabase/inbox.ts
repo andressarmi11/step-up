@@ -66,6 +66,22 @@ export async function reopenEntry(id: string): Promise<void> {
   if (error) throw error;
 }
 
+/**
+ * Importar el extracto (propuesta 10): each statement row as one pending entry,
+ * origin 'extracto'. RLS lets a person insert only their own rows.
+ */
+export async function addEntries(texts: string[]): Promise<number> {
+  const [supabase, uid] = await Promise.all([getSupabase(), userId()]);
+  let added = 0;
+  for (let i = 0; i < texts.length; i += 100) {
+    const batch = texts.slice(i, i + 100).map((texto) => ({ user_id: uid, texto, origen: 'extracto' }));
+    const { error } = await supabase.from('inbox').insert(batch);
+    if (error) throw error;
+    added += batch.length;
+  }
+  return added;
+}
+
 export async function closeEntry(id: string, outcome: 'done' | 'discarded'): Promise<void> {
   const supabase = await getSupabase();
   const { error } = await supabase.from('inbox').update({ status: outcome }).eq('id', id);

@@ -1,3 +1,4 @@
+import { feedbackHref } from '@/lib/feedback';
 import { NowRow } from './NowRow';
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -259,6 +260,17 @@ export function ClosingSheet({ closing, name, payDays, categories, onClose }: {
             </button>
           </>)}
         </div>
+      )}
+
+      {step === 2 && (
+        // Escríbenos (propuesta 8): the one question that tells Root what the period lacked.
+        <a
+          data-testid="closing-feedback"
+          href={feedbackHref(t('feedback.subject'), t('feedback.closingQuestion'), t('closing.feedbackScreen'), { version: t('feedback.version'), platform: t('feedback.platform'), screen: t('feedback.screen') })}
+          style={{ display: 'block', textAlign: 'center', marginTop: 12, minHeight: 44, lineHeight: '44px', color: 'var(--q10-text)', fontSize: 15, fontWeight: 500, textDecoration: 'none' }}
+        >
+          {t('feedback.closingLink')}
+        </a>
       )}
 
       {step < 2 && (

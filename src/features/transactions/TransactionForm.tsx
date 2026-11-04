@@ -177,11 +177,8 @@ export function TransactionForm({
   const isCredit = selectedMethod?.type === 'credit';
   const isIncome = value.type === 'income';
 
-  // Available methods: for income, don't show credit cards (charging income to a card makes no sense).
-  const availableMethods = useMemo(
-    () => paymentMethods.filter((m) => !isIncome || m.type !== 'credit'),
-    [paymentMethods, isIncome],
-  );
+  // Every method, cards too: an income on a card is a refund (propuesta 5) that lowers its statement.
+  const availableMethods = paymentMethods;
 
   /**
    * A card purchase is NOT paid the day you make it: you owe it until you
@@ -339,7 +336,7 @@ export function TransactionForm({
     haptic('medium');
     // Editing a single installment does NOT re-split the plan: that's
     // what you do when you pay one. An installment plan is only built on create.
-    const isNewInstallmentPlan = !existing && isCredit && installments > 1;
+    const isNewInstallmentPlan = !existing && isCredit && !isIncome && installments > 1;
     onSave(tx, isNewInstallmentPlan ? { installments, installmentAmount: parseMoney(installmentAmountText) ?? undefined } : undefined);
   }
 
@@ -528,7 +525,7 @@ export function TransactionForm({
     <MoreOptions startOpen={Boolean(existing && value.markPaidNow !== (existing.status === 'paid'))}>
       {/* Installment plan. Only on CREATE: editing a single installment
           does not re-split the purchase. */}
-      {isCredit && !existing && (
+      {isCredit && !isIncome && !existing && (
         <>
           <Field label={t('form.installments')} htmlFor="tx-cuotas">
             <input

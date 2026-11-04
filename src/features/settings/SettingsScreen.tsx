@@ -7,8 +7,10 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { SettingsSkeletonBody } from '@/components/ui/Skeleton';
 import {
   IconBell, IconBolt, IconCalendar, IconCash, IconClock, IconCreditCard,
-  IconDatabase, IconFileText, IconLogout, IconMoon, IconRepeat, IconRoute, IconTag, IconWorld,
+  IconBuildingBank, IconDatabase, IconFileText, IconLogout, IconMail, IconMoon, IconRepeat, IconRoute, IconTag, IconWorld,
 } from '@tabler/icons-react';
+import { feedbackHref } from '@/lib/feedback';
+import { daysSinceReconcile } from '@/features/reconcile/marks';
 import { Screen } from '@/components/ui/Screen';
 import { Logo } from '@/components/ui/Logo';
 import { localRepository } from '@/data/local/localRepository';
@@ -86,6 +88,9 @@ export function SettingsScreen({ asNav = false }: {
   const days = rule.days;
   const reminderValue = rule.mode === 'sameDay' || days === 0 ? t('set.sameDay')
     : days === 1 ? t('set.oneDayBefore') : fill(t('set.nDaysBefore'), { n: days });
+  // Cuadre con el banco: once a month is the rhythm (propuesta 6).
+  const squared = daysSinceReconcile(todayISO());
+  const reconcileValue = squared === null ? t('reconcile.rowNever') : squared > 30 ? t('reconcile.rowDue') : t('reconcile.rowOk');
 
   // In the desktop navigation a row is just its icon and label.
   const row = (props: Parameters<typeof SettingsRow>[0]) => (
@@ -122,6 +127,8 @@ export function SettingsScreen({ asNav = false }: {
           value: payValue, to: '/ajustes/pagos' })}
         {row({ icon: <IconCreditCard {...ICON} />, tint: 'var(--positive)', label: t('methods.title'),
           value: counts ? String(counts.methods) : '', to: '/ajustes/metodos' })}
+        {row({ icon: <IconBuildingBank {...ICON} />, tint: 'var(--q25)', label: t('reconcile.title'),
+          value: reconcileValue, to: '/ajustes/cuadre' })}
         {row({ icon: <IconTag {...ICON} />, tint: 'var(--q10)', label: t('categories.title'),
           value: counts ? String(counts.categories) : '', to: '/ajustes/categorias' })}
         {row({ icon: <BarsIcon />, tint: 'var(--committed)', label: t('budgets.title'),
@@ -154,6 +161,8 @@ export function SettingsScreen({ asNav = false }: {
           value: t('set.exportImport'), to: '/ajustes/datos' })}
         {row({ icon: <IconFileText {...ICON} />, tint: 'var(--gray-500)', label: t('settings.legal'),
           to: '/ajustes/legal' })}
+        {row({ icon: <IconMail {...ICON} />, tint: 'var(--q10)', label: t('feedback.row'), chevron: false,
+          onClick: () => window.location.assign(feedbackHref(t('feedback.subject'), t('feedback.question'), t('settings.title'), { version: t('feedback.version'), platform: t('feedback.platform'), screen: t('feedback.screen') })) })}
         {/* The tour lives on the phone's Inicio; desktop shows the landing. */}
         {!asNav && row({ icon: <IconRoute {...ICON} />, tint: 'var(--q10)', label: t('set.replayTour'),
           onClick: () => { requestTour(); navigate('/'); } })}

@@ -71,9 +71,9 @@ describe('calculateAvailableCredit', () => {
     expect(d.used).toBe(0);
   });
 
-  it('an income posted to the card does not consume the limit', () => {
-    const d = calculateAvailableCredit(card(), [expense({ type: 'income', amount: 500_000 })], TODAY)!;
-    expect(d.used).toBe(0);
+  it('an income posted to the card is a refund: it frees the limit instead of consuming it', () => {
+    const d = calculateAvailableCredit(card(), [expense({ amount: 800_000 }), expense({ type: 'income', amount: 500_000 })], TODAY)!;
+    expect(d.used).toBe(300_000);
   });
 });
 

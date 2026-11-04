@@ -38,16 +38,23 @@ export function calculateAvailableCredit(
   let used = 0;
   for (const tx of transacciones) {
     if (!usesCredit(tx, card.id, today)) continue;
-    used += tx.amount;
+    used += cardAmount(tx);
   }
 
   return { cupo: card.creditLimit, used, available: card.creditLimit - used };
 }
 
+/**
+ * What a row adds to its card's statement: a purchase adds, a refund or
+ * reversal (an income on the card, propuesta 5) takes away.
+ */
+export function cardAmount(tx: Pick<Transaction, 'type' | 'amount'>): number {
+  return tx.type === 'income' ? -tx.amount : tx.amount;
+}
+
 function usesCredit(tx: Transaction, cardId: string, today: ISODate): boolean {
   return (
     tx.paymentMethodId === cardId &&
-    tx.type === 'expense' &&
     tx.status !== 'paid' &&
     tx.status !== 'cancelled' &&
     // purchaseDate, not date: an instalment purchase locks the whole
@@ -90,7 +97,7 @@ export function unpaidBalances(
   for (const tx of transacciones) {
     const dueDate = tx.cyclePaymentDate;
     if (!dueDate || dueDate > today) continue;
-    if (tx.type !== 'expense' || tx.status === 'paid' || tx.status === 'cancelled') continue;
+    if (tx.status === 'paid' || tx.status === 'cancelled') continue;
 
     const card = tx.paymentMethodId ? byCard.get(tx.paymentMethodId) : undefined;
     if (!card) continue;
@@ -98,12 +105,13 @@ export function unpaidBalances(
     const key = `${card.id}|${dueDate}`;
     const previous = running.get(key);
     if (previous) {
-      previous.total += tx.amount;
+      previous.total += cardAmount(tx);
       previous.count += 1;
     } else {
-      running.set(key, { card, paymentDate: dueDate, total: tx.amount, count: 1 });
+      running.set(key, { card, paymentDate: dueDate, total: cardAmount(tx), count: 1 });
     }
   }
 
-  return [...running.values()].sort((a, b) => a.paymentDate.localeCompare(b.paymentDate));
+  // A cycle a refund covered entirely owes nothing.
+  return [...running.values()].filter((b) => b.total > 0).sort((a, b) => a.paymentDate.localeCompare(b.paymentDate));
 }

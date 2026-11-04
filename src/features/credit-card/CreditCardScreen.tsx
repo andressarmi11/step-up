@@ -1,7 +1,10 @@
 import { useT } from '@/i18n/language';
 import { showToast } from '@/components/ui/Toast';
 import { fill } from '@/lib/dateLabels';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { BottomSheet, SheetTopBar } from '@/features/settings/ui';
+import { partialPayment } from '@/domain/credit-card/partialPayment';
+import { parseMoney } from '@/domain/money/format';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Screen } from '@/components/ui/Screen';
@@ -55,6 +58,24 @@ export function CreditCardScreen() {
     }
   }
 
+  // "Pagué otro monto": what wasn't paid moves to the next statement (domain/credit-card/partialPayment.ts).
+  const [partial, setPartial] = useState<{ card: PaymentMethod; cycle: CreditCycleGroup } | null>(null);
+  const [paidText, setPaidText] = useState('');
+  const paidAmount = parseMoney(paidText);
+  const partialRows = partial && paidAmount
+    ? partialPayment(partial.card, partial.cycle.paymentDate, partial.cycle.transactions, paidAmount,
+      { here: t('card.restHere'), next: t('card.restNext') }, nowISO())
+    : null;
+
+  async function savePartial() {
+    if (!partialRows) return;
+    haptic('medium');
+    for (const tx of partialRows) await localRepository.saveTransaction(tx);
+    setPartial(null);
+    setPaidText('');
+    showToast(t('card.partialDone'));
+  }
+
   const noCards = cards.length === 0;
   const noPurchases = cards.every((c) => c.cycles.length === 0);
 
@@ -92,20 +113,46 @@ export function CreditCardScreen() {
             today={today}
             categoryById={categoryById}
             onMarkPaid={markCyclePaid}
+            onPartial={(cycle) => { setPaidText(''); setPartial({ card, cycle }); }}
           />
         ))
+      )}
+
+      {partial && (
+        <BottomSheet label={t('card.partialTitle')} onClose={() => setPartial(null)}>
+          <SheetTopBar title={t('card.partialTitle')} onCancel={() => setPartial(null)} onSave={() => void savePartial()} canSave={!!partialRows} />
+          <p style={{ margin: '14px 0 6px', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>
+            {fill(t('card.partialOf'), { amount: formatMoney(partial.cycle.total) })}
+          </p>
+          <input
+            data-testid="partial-amount"
+            inputMode="numeric"
+            autoFocus
+            aria-label={t('card.partialLabel')}
+            placeholder={t('card.partialLabel')}
+            value={paidText}
+            onChange={(e) => setPaidText(e.target.value.replace(/[^\d.,]/g, ''))}
+            style={{ width: '100%', height: 50, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', padding: '0 14px', fontSize: 20, fontFamily: 'inherit' }}
+          />
+          <p style={{ margin: '10px 0 0', fontSize: 'var(--text-sm)', lineHeight: 1.45, color: partialRows ? 'var(--danger-text)' : 'var(--text-muted)' }}>
+            {partialRows
+              ? fill(t('card.partialRest'), { amount: formatMoney(partial.cycle.total - (paidAmount ?? 0)) })
+              : t('card.partialHint')}
+          </p>
+        </BottomSheet>
       )}
     </Screen>
   );
 }
 
-function CardSection({ card, available, cycles, today, categoryById, onMarkPaid }: {
+function CardSection({ card, available, cycles, today, categoryById, onMarkPaid, onPartial }: {
   card: PaymentMethod;
   available: AvailableCredit | null;
   cycles: CreditCycleGroup[];
   today: string;
   categoryById: Map<string, { icon: string }>;
   onMarkPaid: (cycle: CreditCycleGroup) => void;
+  onPartial: (cycle: CreditCycleGroup) => void;
 }) {
   const t = useT();
   const usedPct = available && available.cupo > 0 ? Math.min(100, Math.max(0, (available.used / available.cupo) * 100)) : 0;
@@ -167,6 +214,16 @@ function CardSection({ card, available, cycles, today, categoryById, onMarkPaid 
                   {t('cards.markPaid')}
                 </button>
               )}
+              {unpaid && cycle.total > 0 && (
+                <button
+                  type="button"
+                  data-testid="partial-pay"
+                  onClick={() => onPartial(cycle)}
+                  style={{ marginTop: 4, width: '100%', minHeight: 44, border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--text-md)', cursor: 'pointer' }}
+                >
+                  {t('card.partialButton')}
+                </button>
+              )}
             </div>
           );
         })
@@ -183,7 +240,10 @@ function PurchaseRow({ tx, icon }: { tx: Transaction; icon?: string }) {
       </span>
       <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 15 }}>{tx.concept}</span>
       <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{shortDay(tx.date)}</span>
-      <span className="figures" style={{ fontWeight: 600, fontSize: 14 }}>{formatMoney(tx.amount)}</span>
+      {/* A refund or a credit takes away from the statement (propuesta 5). */}
+      <span className="figures" style={{ fontWeight: 600, fontSize: 14, color: tx.type === 'income' ? 'var(--positive-text)' : undefined }}>
+        {tx.type === 'income' ? `− ${formatMoney(tx.amount)}` : formatMoney(tx.amount)}
+      </span>
     </div>
   );
 }

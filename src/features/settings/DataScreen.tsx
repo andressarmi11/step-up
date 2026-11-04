@@ -1,5 +1,9 @@
 import { useRef, useState } from 'react';
-import { IconDownload, IconUpload } from '@tabler/icons-react';
+import { IconDownload, IconFileImport, IconUpload } from '@tabler/icons-react';
+import { useNavigate } from 'react-router-dom';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
+import { fill } from '@/lib/dateLabels';
+import type { Cell } from '@/domain/import/statement';
 import { Screen } from '@/components/ui/Screen';
 import { showToast } from '@/components/ui/Toast';
 import { useT } from '@/i18n/language';
@@ -43,7 +47,9 @@ export function DataScreen() {
   const { session } = useSession();
   const cloud = isSupabaseConfigured() && !!session;
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState<Kind | 'import' | null>(null);
+  const statementRef = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState<Kind | 'import' | 'statement' | null>(null);
   const [importState, setImportState] = useState<
     { status: 'idle' } | { status: 'error'; message: string } | { status: 'preview'; backup: Backup; preview: BackupPreview }
   >({ status: 'idle' });
@@ -63,6 +69,35 @@ export function DataScreen() {
       return;
     }
     setImportState({ status: 'preview', backup: result.backup, preview: result.preview });
+  }
+
+  /** Importar el extracto (propuesta 10): CSV or Excel rows to the Buzón, to review like any SMS. */
+  async function handleStatement(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setBusy('statement');
+    try {
+      const { readStatement, parseCsv, inboxText } = await import('@/domain/import/statement');
+      const table = /\.xlsx$/i.test(file.name)
+        ? (await (await import('read-excel-file/browser')).readSheet(file)) as unknown as Cell[][]
+        : parseCsv(await file.text());
+      const rows = readStatement(table);
+      if (rows.length === 0) { showToast(t('statement.none')); return; }
+      const ok = await confirmAction({
+        tone: 'q10', title: fill(t('statement.confirmTitle'), { n: rows.length }), body: t('statement.confirmBody'),
+        confirmLabel: t('statement.confirm'),
+      });
+      if (!ok) return;
+      const { addEntries } = await import('@/data/supabase/inbox');
+      const n = await addEntries(rows.map(inboxText));
+      showToast(fill(t('statement.done'), { n }));
+      navigate('/revisar');
+    } catch {
+      showToast(t('statement.failed'));
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function confirmImport() {
@@ -109,6 +144,20 @@ export function DataScreen() {
         </button>
       </SettingsGroup>
       <input ref={fileInputRef} type="file" accept="application/json" onChange={handleFileChange} style={{ display: 'none' }} />
+
+      {/* The Buzón lives in the cloud: importing a statement needs an account. */}
+      {cloud && (
+        <SettingsGroup title={t('statement.title')} note={t('statement.note')}>
+          <button type="button" data-testid="import-statement" disabled={busy === 'statement'} onClick={() => statementRef.current?.click()} style={{ ...rowStyle, minHeight: 58 }}>
+            <Badge tint="var(--positive)"><IconFileImport size={18} stroke={2} /></Badge>
+            <span style={{ flex: 1, padding: '8px 0' }}>
+              <span style={{ display: 'block', fontSize: 'var(--text-md)' }}>{busy === 'statement' ? t('statement.reading') : t('statement.button')}</span>
+              <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{t('statement.sub')}</span>
+            </span>
+          </button>
+        </SettingsGroup>
+      )}
+      <input ref={statementRef} data-testid="statement-file" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => void handleStatement(e)} style={{ display: 'none' }} />
 
       <SettingsGroup title={t('ai.privacyTitle')} note={t('ai.privacyNote')}>
         <ControlRow label={t('ai.enabled')}>

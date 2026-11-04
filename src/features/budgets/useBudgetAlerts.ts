@@ -38,7 +38,7 @@ function readSeen(): SeenLevels {
   try { return JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}') as SeenLevels; } catch { return {}; }
 }
 
-async function canNotify(): Promise<boolean> {
+export async function canNotify(): Promise<boolean> {
   if (IS_NATIVE) {
     const n = await import('@/lib/nativeNotifications');
     return n.remindersOn() && (await n.nativePermission()) === 'granted';
@@ -47,13 +47,18 @@ async function canNotify(): Promise<boolean> {
 }
 
 async function show(alert: BudgetAlert, title: string, body: string): Promise<void> {
+  await notifyLocal(`budget-${alert.categoryId}-${alert.level}`, `budget-${alert.categoryId}`, title, body, 'ajustes/presupuestos');
+}
+
+/** One local notice: native on the phone app, through the service worker on the web. Also the card's cupo alert. */
+export async function notifyLocal(id: string, tag: string, title: string, body: string, url: string): Promise<void> {
   if (IS_NATIVE) {
     const n = await import('@/lib/nativeNotifications');
-    await n.notifyNow(`budget-${alert.categoryId}-${alert.level}`, title, body);
+    await n.notifyNow(id, title, body);
     return;
   }
   const reg = await navigator.serviceWorker.ready;
-  await reg.showNotification(title, { body, tag: `budget-${alert.categoryId}`, data: { url: 'ajustes/presupuestos' } });
+  await reg.showNotification(title, { body, tag, data: { url } });
 }
 
 /**
