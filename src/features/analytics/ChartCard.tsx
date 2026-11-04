@@ -111,13 +111,21 @@ export function CategoryRow({ row: r, first, total, onOpen }: {
 }
 
 /** One merchant in "Dónde más gastas": its initial, purchases and share. Not a button: nothing opens. */
-export function MerchantRow({ name, count, amount, total, first }: {
-  name: string; count: number; amount: number; total: number; first: boolean;
+export function MerchantRow({ name, count, amount, total, first, onOpen }: {
+  name: string; count: number; amount: number; total: number; first: boolean; onOpen?: () => void;
 }) {
   const t = useT();
   const pct = total > 0 ? Math.round((amount / total) * 100) : 0;
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: first ? 'none' : '1px solid var(--line)' }}>
+    <button
+      type="button"
+      onClick={onOpen}
+      data-testid="merchant-row"
+      style={{
+        display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0',
+        width: '100%', border: 'none', borderTop: first ? 'none' : '1px solid var(--line)', borderRadius: 0, background: 'none', color: 'inherit', font: 'inherit', textAlign: 'left', cursor: onOpen ? 'pointer' : 'default',
+      }}
+    >
       <span aria-hidden style={{
         width: 34, height: 34, borderRadius: 10, flex: 'none', display: 'grid', placeItems: 'center',
         background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 14,
@@ -136,7 +144,7 @@ export function MerchantRow({ name, count, amount, total, first }: {
           </span>
         </span>
       </span>
-    </div>
+    </button>
   );
 }
 

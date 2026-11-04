@@ -44,7 +44,7 @@ import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { IconTrash } from '@tabler/icons-react';
 import type { TextKey } from '@/i18n/texts';
 import { CategoryBar, CategoryRow, ChartCard, MerchantRow } from './ChartCard';
-import { spendByMerchant } from './byMerchant';
+import { merchantGroups } from './byMerchant';
 import { AnalyticsDesktopLayout } from './AnalyticsDesktopLayout';
 import {
   addCustom, isCustom, removeCustom, saveChartLayout, readChartLayout, readCollapsed, saveCollapsed, SERIES_CHARTS,
@@ -66,6 +66,8 @@ export function AnalyticsScreen() {
   const [detailCategoryId, setDetailCategoryId] = useState<string | null | undefined>(undefined);
   // A budget column tapped: the same sheet, with the movements the column adds up.
   const [budgetDetailId, setBudgetDetailId] = useState<string | null>(null);
+  // A merchant or a slice of a split bar tapped: its movements, all of them.
+  const [listDetail, setListDetail] = useState<{ title: string; transactions: Transaction[] } | null>(null);
   const [layout, setLayout] = useState<ChartLayout>(readChartLayout);
   // The pencil's sheet (E1) and "+ Crear gráfico propio" (E3).
   const [editing, setEditing] = useState<ChartId | null>(null);
@@ -217,7 +219,7 @@ export function AnalyticsScreen() {
 
   const fixedVsVariable = useMemo(() => calculateFixedVsVariable(spendTransactions), [spendTransactions]);
   const byMethod = useMemo(() => spendByMethod(spendTransactions, paymentMethods), [spendTransactions, paymentMethods]);
-  const byMerchant = useMemo(() => spendByMerchant(spendTransactions), [spendTransactions]);
+  const byMerchant = useMemo(() => merchantGroups(spendTransactions), [spendTransactions]);
 
   // The drawn charts end on today while the range holds it, else on its last day.
   const chartEnd = isCurrent ? today : rangeTo;
@@ -277,6 +279,21 @@ export function AnalyticsScreen() {
     { key: 'fixed', label: t('analytics.fixed'), value: fixedVsVariable.fixed, color: 'var(--committed)' },
     { key: 'variable', label: t('analytics.variable'), value: fixedVsVariable.variable, color: 'var(--q25)' },
   ];
+  // Same rules as spendByMethod and calculateFixedVsVariable, to list each slice.
+  const methodTypeById = new Map(paymentMethods.map((m) => [m.id, m.type]));
+  const methodOf = (tx: Transaction) => {
+    const type = tx.paymentMethodId ? methodTypeById.get(tx.paymentMethodId) : undefined;
+    return type === 'credit' ? 'credit' : type === 'cash' ? 'cash' : 'debit';
+  };
+  const openMethod = (key: string) => setListDetail({
+    title: methods.find((m) => m.key === key)?.label ?? '',
+    transactions: spendTransactions.filter((tx) => tx.type === 'expense' && tx.status !== 'cancelled' && methodOf(tx) === key),
+  });
+  const openFixed = (key: string) => setListDetail({
+    title: fixedParts.find((p) => p.key === key)?.label ?? '',
+    transactions: spendTransactions.filter((tx) => tx.type === 'expense' && tx.status !== 'cancelled' && !tx.savingsOut
+      && (key === 'fixed') === Boolean(tx.recurringRuleId)),
+  });
 
   // Each card, indexed by id, with the summary its folded header shows.
   // PAINTED in whatever order the user chose.
@@ -325,13 +342,13 @@ export function AnalyticsScreen() {
       title: t('analytics.fixedVsVariable'),
       summary: fixedVariableTotal > 0 ? fill(t('analytics.fixedShare'), { pct: pctOf(fixedVsVariable.fixed, fixedVariableTotal) }) : '',
       content: (
-        <SplitBar total={fixedVariableTotal} parts={fixedParts} />
+        <SplitBar total={fixedVariableTotal} parts={fixedParts} onOpen={openFixed} />
       ),
     },
     'by-method': {
       title: t('analytics.byMethod'),
       summary: methodTotal > 0 ? fill(t('analytics.methodShare'), { pct: pctOf(topMethod.value, methodTotal), method: topMethod.label.toLowerCase() }) : '',
-      content: <SplitBar total={methodTotal} parts={methods} />,
+      content: <SplitBar total={methodTotal} parts={methods} onOpen={openMethod} />,
     },
     // Optional, fixed format (no pencil): starts hidden, added from Organizar.
     'top-merchants': {
@@ -339,7 +356,10 @@ export function AnalyticsScreen() {
       summary: byMerchant[0]?.name ?? '',
       content: byMerchant.length > 0 ? (<>
         {byMerchant.slice(0, 5).map((m, i) => (
-          <MerchantRow key={m.name} name={m.name} count={m.count} amount={m.amount} total={byMerchant[0]!.amount} first={i === 0} />
+          <MerchantRow
+            key={m.name} name={m.name} count={m.count} amount={m.amount} total={byMerchant[0]!.amount} first={i === 0}
+            onOpen={() => setListDetail({ title: m.name, transactions: m.transactions })}
+          />
         ))}
       </>) : <p style={emptyNote}>{t('analytics.noMerchants')}</p>,
     },
@@ -445,6 +465,16 @@ export function AnalyticsScreen() {
       onClose={() => setDetailCategoryId(undefined)}
     />
   );
+  const listSheet = listDetail && (
+    <CategoryDetailSheet
+      categoryId={null}
+      category={null}
+      title={listDetail.title}
+      transactions={[...listDetail.transactions].sort((a, b) => b.date.localeCompare(a.date))}
+      totalSpend={spendTotal}
+      onClose={() => setListDetail(null)}
+    />
+  );
   const budgetDetail = budgetDetailId !== null ? budgetCols.find((c) => c.category.id === budgetDetailId) : undefined;
   const budgetSheet = budgetDetail && (
     <CategoryDetailSheet
@@ -503,6 +533,7 @@ export function AnalyticsScreen() {
       >
         {detailSheet}
         {budgetSheet}
+        {listSheet}
       </AnalyticsDesktopLayout>
     );
   }
@@ -585,9 +616,10 @@ export function AnalyticsScreen() {
 
       {detailSheet}
       {budgetSheet}
+      {listSheet}
       {chartSheets}
       {/* Step up AI floats over Análisis only, and hides under any sheet or screen. */}
-      <AssistantBubble hidden={planRoute || editing !== null || creating || detailCategoryId !== undefined || budgetDetailId !== null} />
+      <AssistantBubble hidden={planRoute || editing !== null || creating || detailCategoryId !== undefined || budgetDetailId !== null || listDetail !== null} />
     </Screen>
   );
 }
@@ -645,7 +677,12 @@ function BalanceCard({ heading, days, income, spend, saved, funded, balance }: {
 }
 
 /** A bar split in parts (8px), with the legend underneath. */
-function SplitBar({ total, parts }: { total: number; parts: Array<{ key: string; label: string; value: number; color: string }> }) {
+function SplitBar({ total, parts, onOpen }: {
+  total: number;
+  parts: Array<{ key: string; label: string; value: number; color: string }>;
+  /** Tapping a label lists that slice's movements. */
+  onOpen?: (key: string) => void;
+}) {
   if (total <= 0) return <div style={{ height: 8, borderRadius: 4, background: 'var(--surface-sunken)' }} />;
   const shown = parts.filter((p) => p.value > 0);
   return (
@@ -657,9 +694,19 @@ function SplitBar({ total, parts }: { total: number; parts: Array<{ key: string;
       </div>
       {/* Prototype 1a: "Fijos · $ 5.716.900", spread across the width. */}
       <div className="figures" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
-        {parts.map((p) => (
+        {parts.map((p) => (onOpen && p.value > 0 ? (
+          <button
+            key={p.key}
+            type="button"
+            data-testid={`split-${p.key}`}
+            onClick={() => onOpen(p.key)}
+            style={{ border: 'none', background: 'none', padding: '4px 0', margin: '-4px 0', font: 'inherit', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', textDecorationColor: 'var(--line)', textUnderlineOffset: 3 }}
+          >
+            {p.label} · {formatMoney(p.value)}
+          </button>
+        ) : (
           <span key={p.key}>{p.label} · {formatMoney(p.value)}</span>
-        ))}
+        )))}
       </div>
     </div>
   );
@@ -669,10 +716,12 @@ function SplitBar({ total, parts }: { total: number; parts: Array<{ key: string;
 const emptyNote: React.CSSProperties = { margin: 0, fontSize: 'var(--text-sm)', color: 'var(--text-faint)' };
 
 function CategoryDetailSheet({
-  category, budget, transactions, totalSpend, onClose,
+  category, title, budget, transactions, totalSpend, onClose,
 }: {
   categoryId: string | null;
   category: Category | null | undefined;
+  /** A merchant or a slice instead of a category: its name on top. */
+  title?: string;
   /** Opened from a budget column: its spent of limit on top. */
   budget?: BudgetColumn;
   transactions: Transaction[];
@@ -685,11 +734,15 @@ function CategoryDetailSheet({
 
   const t = useT();
   const dialogRef = useDialogo(onClose);
+  // "Ver N más" opens the whole list in place.
+  const [all, setAll] = useState(false);
+  const shown = all ? transactions : transactions.slice(0, 20);
+  const name = title ?? category?.name ?? t('analytics.noCategory');
   return (
     <div
       ref={dialogRef}
       role="dialog"
-      aria-label={category?.name ?? t('analytics.categoryDetail')}
+      aria-label={title ?? category?.name ?? t('analytics.categoryDetail')}
       onClick={onClose}
       style={{
         position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)',
@@ -714,7 +767,7 @@ function CategoryDetailSheet({
             size={44}
           />
           <div style={{ flex: 1 }}>
-            <h2 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 700 }}>{category?.name ?? t('analytics.noCategory')}</h2>
+            <h2 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 700 }}>{name}</h2>
             <p style={{ margin: '2px 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>
               {transactions.length} {transactions.length === 1 ? t('transactions.transaction') : t('transactions.transactionsPl')}
             </p>
@@ -744,8 +797,8 @@ function CategoryDetailSheet({
         {transactions.length > 0 ? (
           <div>
             <h3 style={{ margin: '0 0 8px', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.03em' }}>{t('transactions.title')}</h3>
-            {transactions.slice(0, 20).map((tx, idx) => (
-              <div key={tx.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 4px', borderBottom: idx < Math.min(20, transactions.length) - 1 ? '1px solid var(--line)' : 'none' }}>
+            {shown.map((tx, idx) => (
+              <div key={tx.id} data-testid="detail-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 4px', borderBottom: idx < shown.length - 1 ? '1px solid var(--line)' : 'none' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 'var(--text-md)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx.concept}</div>
                   <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{tx.date}</div>
@@ -753,10 +806,18 @@ function CategoryDetailSheet({
                 <span className="figures" style={{ fontWeight: 600 }}>{formatMoney(tx.amount)}</span>
               </div>
             ))}
-            {transactions.length > 20 && (
-              <p style={{ margin: '10px 0 0', fontSize: 'var(--text-xs)', color: 'var(--text-faint)', textAlign: 'center' }}>
-                {t('analytics.andNMore').replace('{n}', String(transactions.length - 20))}
-              </p>
+            {!all && transactions.length > 20 && (
+              <button
+                type="button"
+                data-testid="detail-show-all"
+                onClick={() => setAll(true)}
+                style={{
+                  display: 'block', width: '100%', marginTop: 10, minHeight: 40, border: 'none', borderRadius: 'var(--radius-s)',
+                  background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--text-sm)', cursor: 'pointer',
+                }}
+              >
+                {fill(t('analytics.andNMore'), { n: transactions.length - 20 })}
+              </button>
             )}
           </div>
         ) : (
