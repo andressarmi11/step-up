@@ -1,6 +1,6 @@
 import { payDaysOf } from '@/domain/period/period';
 import { useLanguage } from '@/i18n/language';
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useConfirm } from '@/components/ui/ConfirmSheet';
 import { showToast } from '@/components/ui/Toast';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -10,7 +10,11 @@ import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { MonthNav, monthName, widestMonthLabel } from '@/components/ui/MonthNav';
 import { Segmented } from '@/components/ui/Segmented';
-import { IconChevronDown, IconLuggage, IconSearch, IconTrash } from '@tabler/icons-react';
+import { IconCalendar, IconCheck, IconChevronDown, IconPlane, IconSearch, IconTrash } from '@tabler/icons-react';
+import { relativeDayLabel } from '@/components/ui/MiniCalendar';
+import { useTrips } from '@/data/local/trips';
+import { tripOn } from '@/features/trips/funding';
+import { TripCard } from '@/features/trips/TripsScreen';
 import { fill } from '@/lib/dateLabels';
 import { CalendarView } from '@/features/calendar/CalendarView';
 import { MovementsSkeletonBody, rememberMovementsShape } from '@/components/ui/Skeleton';
@@ -30,7 +34,7 @@ import { shiftMonth } from '@/domain/dates';
 import { todayISO } from '@/lib/todayISO';
 import { interpretText } from '@/domain/nlp/interpret';
 import { isEmptyCarry, type Transaction } from '@/domain/types';
-import { groupByPeriod } from './groupByPeriod';
+import { groupByDay, groupByPeriod } from './groupByPeriod';
 import { applyFilters, type StatusFilter, type TypeFilter } from './filters';
 import { canDeleteHere, useActiveSharedGroups } from './sharedDeletable';
 import { TABLE_COLUMNS, TransactionRow, TransactionTableRow } from './TransactionRow';
@@ -71,6 +75,8 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   const { fresh } = useInboxContext();
   // "Tarjeta" (prototype 1a): only what went on a credit card.
   const [cardOnly, setCardOnly] = useState(false);
+  // "Del buzón" (Esencial): only what arrived on its own and was accepted.
+  const [inboxOnly, setInboxOnly] = useState(false);
   // null = we're not selecting. An empty Set = selection mode, with nothing
   // chosen yet. modify
   const [selection, setSelection] = useState<Set<string> | null>(null);
@@ -79,6 +85,9 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   const [loadingDemo, setLoadingDemo] = useState(false);
 
   const today = todayISO();
+  // A trip running today: Viajes reads "En viaje" and its card sits over the list.
+  const tripNow = tripOn(useTrips(), today);
+  const tripRows = useLiveQuery(() => (tripNow ? db.transactions.where('tripId').equals(tripNow.id).toArray() : []), [tripNow?.id]) ?? EMPTY;
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
   // Pay days plus the weekend/holiday rule: what every period calculation takes.
   const schedule = payDaysOf(settings);
@@ -208,10 +217,10 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       : withResolvedPeriods(transactions, schedule)
           .filter((t) => periodsOfMonth(cursor.y, cursor.m, schedule).includes(t.recordPeriodKey));
     const filtered = applyFilters(inWindow, typeFilter, statusFilter);
-    return cardOnly
-      ? filtered.filter((t) => t.paymentMethodId != null && methodById.get(t.paymentMethodId)?.type === 'credit')
-      : filtered;
-  }, [transactions, query, searching, cursor, schedule, typeFilter, statusFilter, cardOnly, methodById]);
+    return filtered.filter((t) =>
+      (!cardOnly || (t.paymentMethodId != null && methodById.get(t.paymentMethodId)?.type === 'credit'))
+      && (!inboxOnly || Boolean(t.source)));
+  }, [transactions, query, searching, cursor, schedule, typeFilter, statusFilter, cardOnly, inboxOnly, methodById]);
 
   // The period running today, on top. In order, October 4th opened on
   // September's view with the 10th's pay period first, long finished, and
@@ -294,6 +303,22 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   const sharedSelected = selectedIds.length - deletable.length;
 
   async function markSelectedPaid() {
+    const pending = selectedIds.filter((tx) => tx.status !== 'paid');
+    if (pending.length > 0) {
+      const n = pending.length;
+      const ok = await confirm({
+        tone: 'pos', icon: <IconCheck size={22} stroke={2} />,
+        title: t('cf.sure'),
+        body: fill(t('cf.markPaidBody'), { n }),
+        rows: [
+          ...pending.slice(0, 3).map((tx) => ({ label: tx.concept, value: formatMoney(tx.amount) })),
+          ...(n > 3 ? [{ label: fill(t('cf.andMore'), { n: n - 3 }), value: formatMoney(pending.slice(3).reduce((a, tx) => a + tx.amount, 0)) }] : []),
+          { label: t('analytics.total'), value: formatMoney(pending.reduce((a, tx) => a + tx.amount, 0)) },
+        ],
+        confirmLabel: n === 1 ? t('cf.markPaidOne') : fill(t('cf.markPaidN'), { n }),
+      });
+      if (!ok) return;
+    }
     setApplying(true);
     try {
       const now = new Date().toISOString();
@@ -472,13 +497,14 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   if (embedded) {
     const filterChips = transactions.length > 0 && (
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-        <Chip small activeRecognizer={typeFilter === 'todos' && statusFilter === 'todos' && !cardOnly}
-          onClick={() => { setTypeFilter('todos'); setStatusFilter('todos'); setCardOnly(false); }}>{t('filter.all')}</Chip>
+        <Chip small activeRecognizer={typeFilter === 'todos' && statusFilter === 'todos' && !cardOnly && !inboxOnly}
+          onClick={() => { setTypeFilter('todos'); setStatusFilter('todos'); setCardOnly(false); setInboxOnly(false); }}>{t('filter.all')}</Chip>
         <Chip small activeRecognizer={typeFilter === 'expense'} onClick={() => setTypeFilter(typeFilter === 'expense' ? 'todos' : 'expense')}>{t('filter.expenses')}</Chip>
         <Chip small activeRecognizer={typeFilter === 'income'} onClick={() => setTypeFilter(typeFilter === 'income' ? 'todos' : 'income')}>{t('filter.income')}</Chip>
         <Chip small activeRecognizer={statusFilter === 'pendientes'} onClick={() => setStatusFilter(statusFilter === 'pendientes' ? 'todos' : 'pendientes')}>{t('filter.pending')}</Chip>
         <Chip small activeRecognizer={statusFilter === 'pagados'} onClick={() => setStatusFilter(statusFilter === 'pagados' ? 'todos' : 'pagados')}>{t('filter.paid')}</Chip>
         <Chip small activeRecognizer={cardOnly} onClick={() => setCardOnly(!cardOnly)}>{t('filter.card')}</Chip>
+        <Chip small activeRecognizer={inboxOnly} onClick={() => setInboxOnly(!inboxOnly)}>{t('filter.inbox')}</Chip>
       </div>
     );
     return (
@@ -671,25 +697,34 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       title={inSelection ? selectedLabel : t('transactions.title')}
       back={inSelection ? undefined : { label: t('nav.home'), to: '/' }}
       backAction={inSelection ? (
-        <button type="button" onClick={() => setSelection(null)} style={buttonText}>{t('action.cancel')}</button>
-      ) : (!calendarView && transactions.length > 0 ? (
-        <button type="button" onClick={() => setSelection(new Set())} style={buttonText}>{t('action.select')}</button>
-      ) : undefined)}
+        // Esencial, as in Fotos: "Todos" on the left, "Listo" on the right.
+        <span style={{ flex: 1, display: 'flex', justifyContent: 'space-between' }}>
+          <button type="button" onClick={selectAllVisible} style={buttonText}>{t('transactions.selectAll')}</button>
+          <button type="button" onClick={() => setSelection(null)} style={buttonText}>{t('transactions.done')}</button>
+        </span>
+      ) : (
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {/* Lista | Calendario: one round button; pressed, the calendar shows. */}
+          <button
+            type="button"
+            aria-label={t('transactions.viewCalendar')}
+            aria-pressed={calendarView}
+            onClick={() => setView(calendarView ? 'lista' : 'calendario')}
+            style={{
+              ...pillButton, width: 36, padding: 0, display: 'grid', placeItems: 'center',
+              background: calendarView ? 'var(--text)' : 'var(--surface)',
+              color: calendarView ? 'var(--paper)' : 'var(--text)',
+            }}
+          >
+            <IconCalendar size={17} stroke={1.9} aria-hidden />
+          </button>
+          {!calendarView && transactions.length > 0 && (
+            <button type="button" onClick={() => setSelection(new Set())} style={pillButton}>{t('action.select')}</button>
+          )}
+        </span>
+      )}
       right={inSelection || searching ? undefined : nav}
     >
-      {!inSelection && (
-        <div>
-          <Segmented
-            label={t('transactions.view')}
-            value={calendarView ? 'calendario' : 'lista'}
-            onChange={setView}
-            options={[
-              { value: 'lista', label: t('transactions.viewList') },
-              { value: 'calendario', label: t('transactions.viewCalendar') },
-            ]}
-          />
-        </div>
-      )}
 
       {calendarView ? <div style={{ marginTop: 18 }}><CalendarView year={shown.y} month={shown.m} /></div> : (<>
       {transactions.length > 0 && (
@@ -698,7 +733,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
           style={{
             flex: 1, minWidth: 0,
             display: 'flex', alignItems: 'center', gap: 8, height: 42, padding: '0 14px',
-            borderRadius: 12, border: '1px solid var(--line)', background: 'var(--surface)', color: 'var(--text-faint)',
+            borderRadius: 12, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text-faint)',
           }}
         >
           <IconSearch size={17} stroke={2} aria-hidden style={{ flex: 'none' }} />
@@ -714,31 +749,39 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
             }}
           />
         </label>
-        {/* Viajes (VIAJES.md): beside the search, as in the design. */}
+        {/* Viajes (VIAJES.md): beside the search. While a trip runs it reads "En viaje". */}
         <button
           type="button"
-          onClick={() => navigate('/viajes')}
+          onClick={() => navigate(tripNow ? `/viajes/${tripNow.id}` : '/viajes')}
           style={{
             flex: 'none', display: 'flex', alignItems: 'center', gap: 6, height: 42, padding: '0 14px', borderRadius: 12, cursor: 'pointer',
-            border: '1px solid color-mix(in srgb, var(--q10) 40%, var(--line))', background: 'color-mix(in srgb, var(--q10) 9%, var(--surface))',
-            color: 'var(--q10-text)', fontWeight: 600, fontSize: 14,
+            border: 'none', fontWeight: 600, fontSize: 15,
+            background: tripNow ? 'var(--q10)' : 'var(--surface)',
+            color: tripNow ? 'var(--on-accent)' : 'var(--text)',
           }}
         >
-          <IconLuggage size={17} stroke={2} aria-hidden />
-          {t('trips.title')}
+          <IconPlane size={17} stroke={2} aria-hidden />
+          {tripNow ? t('trips.onTrip') : t('trips.title')}
         </button>
         </div>
       )}
 
       {transactions.length > 0 && (
         <div className="noscroll" style={{ display: 'flex', gap: 8, margin: '12px calc(-1 * var(--gap-l)) 0', padding: '0 var(--gap-l)', overflowX: 'auto', scrollbarWidth: 'none' }}>
-          <Chip activeRecognizer={typeFilter === 'todos' && statusFilter === 'todos' && !cardOnly}
-            onClick={() => { setTypeFilter('todos'); setStatusFilter('todos'); setCardOnly(false); }}>{t('filter.all')}</Chip>
+          <Chip activeRecognizer={typeFilter === 'todos' && statusFilter === 'todos' && !cardOnly && !inboxOnly}
+            onClick={() => { setTypeFilter('todos'); setStatusFilter('todos'); setCardOnly(false); setInboxOnly(false); }}>{t('filter.all')}</Chip>
           <Chip activeRecognizer={typeFilter === 'expense'} onClick={() => setTypeFilter(typeFilter === 'expense' ? 'todos' : 'expense')}>{t('filter.expenses')}</Chip>
           <Chip activeRecognizer={typeFilter === 'income'} onClick={() => setTypeFilter(typeFilter === 'income' ? 'todos' : 'income')}>{t('filter.income')}</Chip>
           <Chip activeRecognizer={statusFilter === 'pendientes'} onClick={() => setStatusFilter(statusFilter === 'pendientes' ? 'todos' : 'pendientes')}>{t('filter.pending')}</Chip>
           <Chip activeRecognizer={statusFilter === 'pagados'} onClick={() => setStatusFilter(statusFilter === 'pagados' ? 'todos' : 'pagados')}>{t('filter.paid')}</Chip>
           <Chip activeRecognizer={cardOnly} onClick={() => setCardOnly(!cardOnly)}>{t('filter.card')}</Chip>
+          <Chip activeRecognizer={inboxOnly} onClick={() => setInboxOnly(!inboxOnly)}>{t('filter.inbox')}</Chip>
+        </div>
+      )}
+
+      {tripNow && !inSelection && !searching && (
+        <div style={{ marginTop: 14 }}>
+          <TripCard trip={tripNow} rows={tripRows} onOpen={() => navigate(`/viajes/${tripNow.id}`)} highlight />
         </div>
       )}
 
@@ -850,19 +893,36 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
               className="divided"
             >
 
-              {group.transactions.map((tx) => (
-                <TransactionRow
-                  key={tx.id}
-                  tx={tx}
-                  category={tx.categoryId ? categoryById.get(tx.categoryId) : undefined}
-                  paymentMethod={tx.paymentMethodId ? methodById.get(tx.paymentMethodId) : undefined}
-                  onTogglePaid={() => togglePaid(tx)}
-                      hasReminder={reminderIds.has(tx.id)}
-                  onOpen={() => openTx(tx)}
-                  selected={selection?.has(tx.id)}
-                  onSeleccionar={inSelection ? () => toggleSelection(tx.id) : undefined}
-                />
-              ))}
+              {groupByDay(group.transactions).map((day) => (<Fragment key={day.date}>
+                {/* Esencial: the day and its net, "HOY · +$219.100". */}
+                <div
+                  data-testid="day-header"
+                  className="figures"
+                  style={{
+                    display: 'flex', justifyContent: 'space-between', gap: 8, padding: '8px 14px 6px',
+                    background: 'var(--paper)', fontSize: 12, fontWeight: 600, letterSpacing: '0.02em',
+                    color: 'var(--text-faint)', textTransform: 'uppercase',
+                  }}
+                >
+                  <span>{relativeDayLabel(day.date, today, t)}</span>
+                  <span style={{ color: day.net > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>
+                    {day.net > 0 ? '+' : day.net < 0 ? '−' : ''}{formatMoney(Math.abs(day.net))}
+                  </span>
+                </div>
+                {day.transactions.map((tx) => (
+                  <TransactionRow
+                    key={tx.id}
+                    tx={tx}
+                    category={tx.categoryId ? categoryById.get(tx.categoryId) : undefined}
+                    paymentMethod={tx.paymentMethodId ? methodById.get(tx.paymentMethodId) : undefined}
+                    onTogglePaid={() => togglePaid(tx)}
+                    hasReminder={reminderIds.has(tx.id)}
+                    onOpen={() => openTx(tx)}
+                    selected={selection?.has(tx.id)}
+                    onSeleccionar={inSelection ? () => toggleSelection(tx.id) : undefined}
+                  />
+                ))}
+              </Fragment>))}
 
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 14px', fontSize: 14 }}>
                 <span style={{ color: 'var(--text-muted)' }}>{t('transactions.remaining')}</span>
@@ -879,47 +939,33 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       </>)}
 
       {inSelection && !embedded && (
+        // Esencial: two big buttons right above the tab bar, as in Fotos.
         <div
           role="toolbar"
           aria-label={t('transactions.selectionActions')}
           style={{
             position: 'fixed', left: 14, right: 14,
-            // Floating right above the tab bar pill (12px gap + 62px).
             bottom: 'calc(var(--tabbar-bottom) + var(--tabbar-h) + 10px)',
             maxWidth: 560, marginInline: 'auto',
-            zIndex: 45, display: 'flex', alignItems: 'center', gap: 6,
-            padding: '8px 8px 8px 16px',
-            background: 'color-mix(in srgb, var(--surface) 92%, transparent)',
-            backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
-            border: '1px solid var(--line-strong)',
-            borderRadius: 20,
-            boxShadow: 'var(--shadow-3)',
+            zIndex: 45, display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 10,
           }}
         >
-          <span className="figures" style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-sm)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {selectedLabel}
-          </span>
           <button
             type="button"
-            onClick={selectAllVisible}
-            style={{ ...buttonText, padding: '0 8px' }}
-          >
-            {t('transactions.selectAll')}
-          </button>
-          <button
-            type="button"
-            onClick={markSelectedPaid}
+            onClick={() => void markSelectedPaid()}
             disabled={selectedIds.length === 0 || applying}
-            style={actionStyle(selectedIds.length > 0 && !applying, 'var(--positive)', 'var(--positive-text)')}
+            style={bigAction(selectedIds.length > 0 && !applying, 'var(--positive)', 'var(--on-accent)')}
           >
-            {t('transactions.markPaidShort')}
+            <IconCheck size={17} stroke={2.4} aria-hidden />
+            {t('transactions.markPaidMany')}
           </button>
           <button
             type="button"
             onClick={() => void deleteSelected()}
             disabled={selectedIds.length === 0 || applying}
-            style={actionStyle(selectedIds.length > 0 && !applying, 'var(--danger)', 'var(--danger-text)')}
+            style={bigAction(selectedIds.length > 0 && !applying, 'var(--danger-soft)', 'var(--danger-text)')}
           >
+            <IconTrash size={17} stroke={2} aria-hidden />
             {t('action.delete')}
           </button>
         </div>
@@ -928,6 +974,22 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       {dialogs}
     </Screen>
   );
+}
+
+const pillButton: React.CSSProperties = {
+  height: 36, padding: '0 14px', borderRadius: 18, border: 'none', cursor: 'pointer',
+  background: 'var(--surface)', color: 'var(--text)', fontSize: 15, fontWeight: 600,
+  boxShadow: 'var(--shadow-1)',
+};
+
+/** Esencial's selection buttons: filled, 50px, icon + word. */
+function bigAction(on: boolean, bg: string, ink: string): React.CSSProperties {
+  return {
+    height: 50, borderRadius: 25, border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+    background: on ? bg : 'var(--surface-sunken)', color: on ? ink : 'var(--text-faint)',
+    fontWeight: 700, fontSize: 16, cursor: on ? 'pointer' : 'not-allowed',
+    boxShadow: on ? 'var(--shadow-2)' : 'none',
+  };
 }
 
 const buttonText: React.CSSProperties = {
