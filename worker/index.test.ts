@@ -61,13 +61,45 @@ describe('worker /api/assistant', () => {
     expect(await r.json()).toEqual({ limit: 'global' });
   });
 
-  it('a deep question also stays on the free models: nothing goes to Anthropic, even with an old key set', async () => {
-    const f = vi.fn(async () => new Response(JSON.stringify('ok'), { status: 200 }));
+  const deep = { ...body, history: [{ role: 'user', text: 'Tengo una deuda de 8 millones en la tarjeta y 3 millones ahorrados. ¿Pago la deuda o invierto en un CDT? ¿Qué harías?' }] };
+  const claudeOk = () => new Response(JSON.stringify({
+    id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', stop_reason: 'end_turn', stop_sequence: null,
+    content: [{ type: 'text', text: 'Hola desde Claude' }], usage: { input_tokens: 10, output_tokens: 5 },
+  }), { status: 200, headers: { 'content-type': 'application/json' } });
+  /** Supabase quotas by RPC name, Anthropic by host. */
+  function stub(claudeQuota: string, claude: () => Response = claudeOk) {
+    const f = vi.fn(async (url: string | URL | Request) => {
+      const u = String(url instanceof Request ? url.url : url);
+      if (u.includes('anthropic.com')) return claude();
+      return new Response(JSON.stringify(u.includes('claude_take_quota') ? claudeQuota : 'ok'), { status: 200 });
+    });
     vi.stubGlobal('fetch', f);
-    const deep = { ...body, history: [{ role: 'user', text: 'Tengo una deuda de 8 millones en la tarjeta y 3 millones ahorrados. ¿Pago la deuda o invierto en un CDT? ¿Qué harías?' }] };
+    return f;
+  }
+  const calledAnthropic = (f: ReturnType<typeof stub>) => f.mock.calls.some(([u]) => String(u instanceof Request ? u.url : u).includes('anthropic.com'));
+
+  it('with ANTHROPIC_API_KEY, a simple question stays on the free models', async () => {
+    const f = stub('ok');
+    const e = { ...env(async () => ({ response: 'Desde Workers AI' })), ANTHROPIC_API_KEY: 'sk-test' };
+    expect(await (await worker.fetch(post(), e)).json()).toMatchObject({ text: 'Desde Workers AI' });
+    expect(calledAnthropic(f)).toBe(false);
+  });
+
+  it('with ANTHROPIC_API_KEY, Claude answers the complex ones; if it fails, Workers AI', async () => {
+    stub('ok');
+    const e = { ...env(async () => ({ response: 'Desde Workers AI' })), ANTHROPIC_API_KEY: 'sk-test' };
+    expect(await (await worker.fetch(post(deep), e)).json()).toMatchObject({ text: 'Hola desde Claude', model: 'claude-haiku-5-5' });
+    expect(e.AI.run).not.toHaveBeenCalled();
+
+    stub('ok', () => new Response('{"type":"error","error":{"type":"overloaded_error","message":"x"}}', { status: 529 }));
+    expect(await (await worker.fetch(post(deep), e)).json()).toMatchObject({ text: 'Desde Workers AI' });
+  });
+
+  it('past Claude\'s own cap (day or month), Workers AI answers and Anthropic is not called', async () => {
+    const f = stub('global');
     const e = { ...env(async () => ({ response: 'Desde Workers AI' })), ANTHROPIC_API_KEY: 'sk-test' };
     expect(await (await worker.fetch(post(deep), e)).json()).toMatchObject({ text: 'Desde Workers AI' });
-    expect(f.mock.calls.some(([u]) => String(u).includes('anthropic.com'))).toBe(false);
+    expect(calledAnthropic(f)).toBe(false);
   });
 });
 
