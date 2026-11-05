@@ -97,8 +97,25 @@ test('create, put in, move, take out and delete a pocket without leaving the she
   await expect(sheet.getByTestId('pockets-total')).toHaveText('$ 1.100.000');
   await expect(row(page, 'Viaje')).toContainText('$ 400.000');
 
-  // Eliminar: after confirming, its balance goes to Sin asignar and the total stays.
+  // Movimientos (1.11.0): every movement of Mis ahorros, with a filter by kind.
+  const history = sheet.getByTestId('savings-history');
+  await expect(history.getByTestId('history-row').first()).toContainText('Saqué de Viaje');
+  await expect(history).toContainText('Moví de Sin asignar a Viaje');
+  await expect(history).toContainText('Ingresé a Viaje');
+  await history.getByRole('radio', { name: 'Moví' }).click();
+  await expect(history.getByTestId('history-row')).toHaveCount(1);
+
+  // Tapping a pocket shows its own movements, adding up to its balance.
   await row(page, 'Viaje').click();
+  const one = sheet.getByTestId('pocket-view');
+  await expect(one.getByTestId('pocket-balance')).toHaveText('$ 400.000');
+  await expect(one.getByTestId('history-row')).toHaveCount(3);
+  await expect(one).toContainText('Llegó de Sin asignar');
+  await expect(one).toContainText('$ 500.000Ingresado');
+  await expect(one).toContainText('$ 100.000Sacado, movido o pagado');
+
+  // Eliminar, from Editar: after confirming, its balance goes to Sin asignar and the total stays.
+  await one.getByRole('button', { name: 'Editar', exact: true }).click();
   await sheet.getByRole('button', { name: 'Eliminar bolsillo' }).click();
   const del = page.getByRole('alertdialog', { name: '¿Eliminar Viaje?' });
   await expect(del).toContainText('$ 400.000');
