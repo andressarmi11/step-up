@@ -79,6 +79,10 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
     const mx = e.clientX - s.x;
     if (!moved.current && Math.abs(mx) < 8) return;
     if (!moved.current && Math.abs(e.clientY - s.y) > Math.abs(mx)) { start.current = null; return; }
+    if (!moved.current) {
+      // Once it's a swipe, keep the pointer: a finger that leaves the row still ends it.
+      try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* not supported */ }
+    }
     moved.current = true;
     const next = s.base + mx;
     setDx(Math.max(-REVEAL - 20, Math.min(canRecord ? 140 : 30, next)));

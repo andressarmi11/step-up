@@ -122,7 +122,7 @@ test.describe('phone', () => {
 
     await send('Quiero ahorrar 3M en 6 meses');
     // Root's message: it used to get the off-topic answer.
-    await expect(await send('No lo quiero en 6 meses si no este mes')).toHaveText(/^Este mes (no )?alcanza|^Sí alcanza este mes/);
+    await expect(await send('No lo quiero en 6 meses si no este mes')).toHaveText(/^Este mes (no )?alcanza|^Sí alcanza este mes|^Alcanza, pero no hoy/);
     await expect(await send('¿y en 1 año?')).toContainText(/necesitas \$\s250\.000 al mes/);
     await expect(await send('sin tocar comida')).toContainText('No toqué Alimentación');
     const cards = chat.getByRole('group', { name: 'Opciones de plan' }).last();

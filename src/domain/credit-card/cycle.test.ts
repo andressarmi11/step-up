@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateCreditCardCycle } from './cycle';
+import { calculateCreditCardCycle, initialStatus, moveToNewCycle } from './cycle';
 import { addDays, compareISO, parseISO, toISO } from '../dates';
 
 /** The 10 exact cases from the spec, with cutoff=15 / payment=2. */
@@ -68,5 +68,26 @@ describe('calculateCreditCardCycle — invariants (property-based over a full ye
 
       cursor = addDays(cursor, 1);
     }
+  });
+});
+
+describe('initialStatus and moveToNewCycle (A-2, A-6)', () => {
+  it('a card purchase starts owed even if it happened', () => {
+    expect(initialStatus(true, false)).toBe('paid');
+    expect(initialStatus(true, true)).toBe('pending');
+    expect(initialStatus(false, false)).toBe('pending');
+  });
+
+  it('moves only what the card still owes, and not what was placed by hand', () => {
+    const base = { paymentMethodId: 'c', date: '2026-11-20', quincenaKey: null, cycleCutoffDate: '2026-12-15', cyclePaymentDate: '2027-01-02' };
+    const txs = [
+      { ...base, id: 'owed', status: 'pending' },
+      { ...base, id: 'paid', status: 'paid' },
+      { ...base, id: 'hand', status: 'pending', quincenaKey: '2026-12-Q1' },
+      { ...base, id: 'other', status: 'pending', paymentMethodId: 'd' },
+    ];
+    const moved = moveToNewCycle(txs, { id: 'c', cutoffDay: 28, paymentDay: 12 });
+    expect(moved.map((t) => t.id)).toEqual(['owed']);
+    expect(moved[0]).toMatchObject({ cycleCutoffDate: '2026-11-28', cyclePaymentDate: '2026-12-12' });
   });
 });

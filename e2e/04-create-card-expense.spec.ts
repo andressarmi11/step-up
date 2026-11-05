@@ -22,5 +22,5 @@ test('creates an expense on a credit card', async ({ page }) => {
   await expect(dialog).toBeHidden();
 
   await expect(page.getByText('Compra con TC')).toBeVisible();
-  await expect(page.getByText(/se paga el/)).toBeVisible();
+  await expect(page.getByText(/se paga el/i)).toBeVisible();
 });

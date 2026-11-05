@@ -45,7 +45,6 @@ import { SharedHeaderButton } from '@/features/shared/SharedHomeCard';
 import { NewMovementSheet } from '@/features/movement/NewMovementSheet';
 import { PocketBar, PocketsSheet, usePocketEntries } from '@/features/pockets/PocketsSheet';
 import { CurrentTripCard } from '@/features/trips/TripCard';
-import { useInboxContext } from '@/features/inbox/InboxProvider';
 import { savingsChange, savingsDelta, savingsPlannedChange, savingsPlannedTotal, savingsTotal } from '@/domain/savings/total';
 import { previousPeriodKey } from '@/domain/period/carry';
 import { carryNote } from './periodName';
@@ -968,27 +967,23 @@ function SummaryRow({ icon, tint, title, subLabel, sub, value, valueColor, onCli
 const PIGGY_ICON = 'M15 11v.01 M16 4v3.803a6.019 6.019 0 0 1 2.658 3.197h1.341a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-1.342c-.336 .95 -.907 1.8 -1.658 2.473v2.027a1.5 1.5 0 0 1 -3 0v-.583a6.04 6.04 0 0 1 -1 .083h-4a6.04 6.04 0 0 1 -1 -.083v.583a1.5 1.5 0 0 1 -3 0v-2.027a6 6 0 0 1 4 -10.473h2.5l4.5 -3z';
 
 /**
- * "Tienes N movimientos por confirmar · Confirmar ›" (Índigo §2): only while
- * something waits, and it opens Por revisar. During the tour, with nothing
- * waiting, an "Ejemplo" one stands in for step 3.
+ * "Tienes 3 movimientos por confirmar · Ejemplo": only in the tour, for the
+ * buzón step when there's no buzón button (no cloud). Real entries show
+ * only as the buzón's red count (Root, 2026-11-04).
  */
 function ArrivedStrip({ example = false }: { example?: boolean }) {
   const t = useT();
-  const navigate = useNavigate();
-  const { enabled, items } = useInboxContext();
-  const real = enabled && items.length > 0;
-  if (!real && !example) return null;
-  const n = real ? items.length : 3;
+  if (!example) return null;
   return (
     <NowRow
       testId="arrived-strip"
       tour="por-confirmar"
       icon={<IconMailbox size={17} stroke={2.2} aria-hidden />}
       tint="var(--q25)"
-      text={n === 1 ? t('home.arrivedOne') : fill(t('home.arrivedMany'), { n })}
-      extra={!real ? <ExampleTag /> : undefined}
+      text={fill(t('home.arrivedMany'), { n: 3 })}
+      extra={<ExampleTag />}
       action={t('home.arrivedCta')}
-      onClick={() => { if (real) navigate('/revisar'); }}
+      onClick={() => {}}
     />
   );
 }

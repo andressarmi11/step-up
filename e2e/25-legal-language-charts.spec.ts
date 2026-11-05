@@ -77,7 +77,7 @@ test.describe('language', () => {
 
     // ...and so does the document's content.
     await page.getByRole('button', { name: /Privacy policy/ }).click();
-    await expect(page.getByText(/no analytics, no trackers/i)).toBeVisible();
+    await expect(page.getByText(/no third-party analytics, no trackers/i)).toBeVisible();
   });
 
   test('the language survives a reload', async ({ page }) => {

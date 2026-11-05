@@ -431,11 +431,12 @@ export function AllDone({ review, compact = false }: { review: InboxReview; comp
   );
 }
 
-type Tone = 'green' | 'blue' | 'red';
+type Tone = 'green' | 'blue' | 'red' | 'amber';
 const HINT_STYLE: Record<Tone, { bg: string; color: string; mark: string }> = {
   green: { bg: 'color-mix(in srgb, var(--positive) 10%, transparent)', color: 'var(--positive-text)', mark: '✓' },
   blue: { bg: 'var(--q10-soft)', color: 'var(--q10-text)', mark: '◷' },
   red: { bg: 'color-mix(in srgb, var(--danger) 12%, transparent)', color: 'var(--danger-text)', mark: '!' },
+  amber: { bg: 'var(--q25-soft)', color: 'var(--q25-text)', mark: '!' },
 };
 
 /** The coloured line under the fields: what it understood and how sure it is. */
@@ -446,6 +447,15 @@ function hintFor(d: Draft, ctx: { cat: Category | undefined; today: string; payD
       return { tone: 'red', text: t(d.missing === 'concept' ? 'inbox.hintMissingConcept' : 'inbox.hintMissingAmount') };
     case 'typed':
       return { tone: 'green', text: t(d.originallyMissing === 'concept' ? 'inbox.hintTypedConcept' : 'inbox.hintTypedAmount') };
+    case 'duplicate':
+      if (d.duplicateOf) {
+        const twin = d.duplicateOf;
+        return { tone: 'amber', text: fill(t('inbox.hintDuplicate'), {
+          what: `${twin.concept} ${formatMoney(twin.amount, twin.currency)}`,
+          date: twin.date === ctx.today ? t('date.today').toLowerCase() : shortDay(twin.date),
+        }) };
+      }
+      break;
     case 'future':
       return { tone: 'blue', text: fill(t('inbox.hintFuture'), { date: shortDay(d.date) }) };
     case 'learned':

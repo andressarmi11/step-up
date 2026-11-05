@@ -114,6 +114,20 @@ test.describe('phone', () => {
     // The legal links open the documents, readable before having an account.
     await expect(page.getByRole('link', { name: 'Términos' })).toHaveAttribute('href', /\/legal\/terminos$/);
     await expect(page.getByRole('link', { name: 'Política de privacidad' })).toHaveAttribute('href', /\/legal\/privacidad$/);
+
+    // They open over the form and Volver comes straight back, boxes still ticked.
+    await page.getByRole('link', { name: 'Términos' }).click();
+    const doc = page.getByRole('dialog', { name: 'Términos y condiciones' });
+    await expect(doc).toBeVisible();
+    await doc.getByRole('button', { name: '← Volver' }).click();
+    await expect(doc).toHaveCount(0);
+    await expect(terms).toBeChecked();
+    await expect(adult).toBeChecked();
+    await page.getByRole('link', { name: 'Política de privacidad' }).click();
+    await expect(page.getByRole('dialog', { name: 'Política de privacidad' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Política de privacidad' })).toHaveCount(0);
+    await expect(page.getByLabel('Correo')).toHaveValue('no-es-un-correo');
   });
 
   test('the confirmation email links back to the app, not to the bare domain', async ({ page }) => {

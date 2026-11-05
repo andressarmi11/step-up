@@ -2,7 +2,7 @@
  * The "step-up" Worker: the app's static files, plus POST /api/assistant
  * (Step up AI con modelo, 1.3.0). Workers AI on the free plan: 10.000
  * neurons a day for everyone; Supabase's ai_take_quota() keeps each person
- * to 10 answers a day and everyone to 60, under that. Nothing is stored here.
+ * to 8 answers a day and everyone to 30, under that. Nothing is stored here.
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { LLM_MODELS, llmMessages, llmText, needsClaude, parseLlmRequest, type LlmRequest } from '../src/domain/savings/chat/llm';
@@ -12,7 +12,11 @@ interface Env {
   AI: { run: (model: string, input: Record<string, unknown>) => Promise<unknown> };
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
-  /** Optional secret (`npx wrangler secret put ANTHROPIC_API_KEY`): Claude answers the complex questions (needsClaude), Workers AI the rest and as backup. */
+  /**
+   * Optional secret (`npx wrangler secret put ANTHROPIC_API_KEY`): Claude
+   * answers the complex questions (needsClaude) within its own quota
+   * (claude_take_quota, 0052); Workers AI the rest and as backup.
+   */
   ANTHROPIC_API_KEY?: string;
 }
 
@@ -25,7 +29,8 @@ async function askClaude(env: Env, req: LlmRequest): Promise<string> {
   while (messages[0]?.role === 'assistant') messages.shift();
   const response = await client.messages.create({
     model: 'claude-haiku-5-5',
-    max_tokens: 2048,
+    // Short answers: the prepaid credit lasts longer.
+    max_tokens: 1024,
     output_config: { effort: 'low' },
     system: system!.content,
     messages,
@@ -67,8 +72,11 @@ async function assistant(request: Request, env: Env): Promise<Response> {
 
   if (env.ANTHROPIC_API_KEY && needsClaude(req)) {
     try {
-      const text = await askClaude(env, req);
-      if (text) return json({ text, model: 'claude-haiku-5-5' });
+      // Its own cap (per person, per day, per month): past it, Workers AI answers.
+      if ((await takeQuota(env, auth, 'claude_take_quota')) === 'ok') {
+        const text = await askClaude(env, req);
+        if (text) return json({ text, model: 'claude-haiku-5-5' });
+      }
     } catch (e) {
       console.error('claude', e instanceof Anthropic.APIError ? e.status : e instanceof Error ? e.message : e);
     }
@@ -89,8 +97,8 @@ async function assistant(request: Request, env: Env): Promise<Response> {
 /** Whisper turbo first (base64, Spanish/English hint); the original Whisper (bytes) as backup. */
 const WHISPER = '@cf/openai/whisper-large-v3-turbo';
 const WHISPER_BACKUP = '@cf/openai/whisper';
-/** About 60 s of compressed audio; the app stops at 15 s. */
-const MAX_AUDIO_B64 = 1_500_000;
+/** About 37 s at 32 kbps, twice what the app records (15 s): keeps a dictation under ~30 neurons. */
+const MAX_AUDIO_B64 = 200_000;
 
 /**
  * POST /api/transcribe {audio: base64, lang: 'es' | 'en'} → {text}.

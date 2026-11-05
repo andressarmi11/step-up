@@ -1,12 +1,10 @@
 name: Android
 
 # Builds the test APK (docs/APP_NATIVA.md) and leaves it as a download on the
-# run's page (Artifacts → step-up-apk). Only when something the app is made
-# of changes, or by hand (Actions → Android → Run workflow).
+# run's page (Artifacts → step-up-apk). By hand (Actions → Android → Run
+# workflow), or when a PR touches the native project: building it on every
+# push to main used ~87 Actions minutes a day (audit 1.3.0 D-4).
 on:
-  push:
-    branches: [main]
-    paths: ['src/**', 'public/**', 'android/**', 'capacitor.config.json', 'package.json', 'package-lock.json', 'vite.config.ts', 'index.html', '.github/workflows/android.yml']
   pull_request:
     paths: ['android/**', 'capacitor.config.json', '.github/workflows/android.yml']
   workflow_dispatch:
@@ -36,6 +34,11 @@ jobs:
       - run: npm ci
       # The web build the app carries inside, then copied into android/.
       - run: npm run build:android
+      # The filter that drops OTP codes and dynamic keys on the phone
+      # (BankNoticeFilterTest): privacy promised in the policy, so CI runs it.
+      - name: Unit tests
+        working-directory: android
+        run: ./gradlew testDebugUnitTest --no-daemon
       - name: APK
         working-directory: android
         # Always growing, whatever happens to the semver number (build.gradle).

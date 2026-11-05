@@ -16,6 +16,7 @@ const ALLOWED = [
     '/src/features/dashboard/DashboardScreen.tsx',
     '/src/features/dashboard/HomeSkeleton.tsx',
     '/src/features/dashboard/PeriodClosing.tsx',
+    '/src/features/inbox/InboxFields.tsx',
     '/src/features/movement/NewMovementSheet.tsx',
     '/src/features/payment-methods/PaymentMethodForm.tsx',
     '/src/features/savings/HelpMeSaveScreen.tsx',

@@ -41,20 +41,6 @@ describe('Step up AI con modelo: lo que acepta el Worker', () => {
   });
 });
 
-describe('needsClaude', () => {
-  const ask = (text: string) => needsClaude({ snapshot: '', language: 'es', history: [{ role: 'user', text }] });
-  it('simple or short questions stay on the free models, even on deep topics', () => {
-    expect(ask('¿En qué gasté más este mes?')).toBe(false);
-    expect(ask('¿Qué es un CDT?')).toBe(false);
-    expect(ask('¿Debería pagar primero la deuda de la tarjeta?')).toBe(false);
-    expect(ask('a'.repeat(300))).toBe(false);
-  });
-  it('a deep topic asked in depth goes to Claude', () => {
-    expect(ask('Tengo una deuda de 8 millones en la tarjeta al 28 % EA y 3 millones ahorrados. ¿Pago la deuda o invierto en un CDT? ¿Qué harías?')).toBe(true);
-    expect(ask('Quiero armar una estrategia para jubilarme antes: tengo 30 años, gano 5 millones y ahorro 500 mil al mes, ¿cómo lo planeo a largo plazo con lo que gasto hoy?')).toBe(true);
-  });
-});
-
 describe('Step up AI con modelo: sin LaTeX ni montos inventados', () => {
   it('cleans the formula from Root\'s screenshot', () => {
     const raw = '2. Calcula:\n \\[\n \\text{Interés 6 meses}=\\text{capital}\\times\\big[(1+\\text{EA})^{0,5}-1\\big]\n \\]\n Usa tu capital.';
@@ -71,5 +57,19 @@ describe('Step up AI con modelo: sin LaTeX ni montos inventados', () => {
     expect(p).toContain('Prohibido LaTeX');
     expect(p).toContain('No tienes internet');
     expect(p).toContain('Nunca repitas');
+  });
+});
+
+describe('needsClaude', () => {
+  const ask = (text: string) => needsClaude({ snapshot: '', language: 'es', history: [{ role: 'user', text }] });
+  it('simple or short questions stay on the free models, even on deep topics', () => {
+    expect(ask('¿En qué gasté más este mes?')).toBe(false);
+    expect(ask('¿Qué es un CDT?')).toBe(false);
+    expect(ask('¿Debería pagar primero la deuda de la tarjeta?')).toBe(false);
+    expect(ask('a'.repeat(300))).toBe(false);
+  });
+  it('a deep topic asked in depth goes to Claude', () => {
+    expect(ask('Tengo una deuda de 8 millones en la tarjeta al 28 % EA y 3 millones ahorrados. ¿Pago la deuda o invierto en un CDT? ¿Qué harías?')).toBe(true);
+    expect(ask('Quiero armar una estrategia para jubilarme antes: tengo 30 años, gano 5 millones y ahorro 500 mil al mes, ¿cómo lo planeo a largo plazo con lo que gasto hoy?')).toBe(true);
   });
 });

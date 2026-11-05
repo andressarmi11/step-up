@@ -7,6 +7,7 @@ import { localRepository } from '@/data/local/localRepository';
 import { db } from '@/data/db';
 import { formatMoney } from '@/domain/money/format';
 import { calculateAvailableCredit } from '@/domain/credit-card/availableCredit';
+import { moveToNewCycle } from '@/domain/credit-card/cycle';
 import type { PaymentMethod, Transaction } from '@/domain/types';
 import { DashedButton, useSettingsBack } from '@/features/settings/ui';
 import { showToast } from '@/components/ui/Toast';
@@ -15,7 +16,7 @@ import { CashBillArt } from './CashBillArt';
 import { Logo } from '@/components/ui/Logo';
 import { CARD_COLORS, defaultCardColor, type CardLook } from './cardLooks';
 import { PaymentMethodForm } from './PaymentMethodForm';
-import { todayISO } from '@/lib/todayISO';
+import { nowISO, todayISO } from '@/lib/todayISO';
 import { fill } from '@/lib/dateLabels';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { EMPTY } from '@/lib/empty';
@@ -77,7 +78,21 @@ export function PaymentMethodsScreen() {
   }, [transactions]);
 
   async function handleSave(method: PaymentMethod, useAsDefault: boolean) {
+    const before = methods.find((m) => m.id === method.id);
     if (!(await runSafe(() => localRepository.savePaymentMethod(method).then(() => true)))) return;
+    // New cut or pay day: what's still owed moves to the new cycle (A-6).
+    if (before && method.type === 'credit'
+      && (before.cutoffDay !== method.cutoffDay || before.paymentDay !== method.paymentDay)) {
+      const owed = await db.transactions.where('paymentMethodId').equals(method.id).toArray();
+      const moved = moveToNewCycle(owed, method).map((tx) => ({ ...tx, updatedAt: nowISO() }));
+      if (moved.length > 0) {
+        const old = owed.filter((tx) => moved.some((m) => m.id === tx.id));
+        await Promise.all(moved.map((tx) => localRepository.saveTransaction(tx)));
+        showToast(fill(t(moved.length === 1 ? 'methods.movedOne' : 'methods.movedMany'), { n: moved.length }), () => {
+          void Promise.all(old.map((tx) => localRepository.saveTransaction({ ...tx, updatedAt: nowISO() })));
+        });
+      }
+    }
     if (settings) {
       const wasDefault = defaultId === method.id;
       if (useAsDefault && !wasDefault) await localRepository.saveSettings({ ...settings, defaultPaymentMethodId: method.id });
