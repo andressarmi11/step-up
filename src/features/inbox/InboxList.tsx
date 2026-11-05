@@ -12,8 +12,8 @@ import type { InboxReview } from './useInboxReview';
 /**
  * Buzón › Por revisar as a list (Esencial, option A, lámina 15): one row
  * each, with the merchant, where it came from and the amount. Swipe right
- * records that one alone; swipe left shows Editar and Descartar; a tap opens
- * it to correct. "Anotar los N completos" records every complete one.
+ * records that one alone (so does its ✓); swipe left shows Editar and
+ * Descartar; a tap opens it to correct. "Anotar los N completos" records every complete one.
  */
 export function InboxList({ review, onOpen }: { review: InboxReview; onOpen: (d: Draft) => void }) {
   const t = useT();
@@ -67,6 +67,7 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
   const offset = dx ?? (revealed ? -REVEAL : 0);
   const cat = d.categoryId ? review.categories.find((c) => c.id === d.categoryId) : undefined;
   const isIncome = d.type === 'income';
+  const twin = review.twinOf(d) !== null;
 
   function down(e: React.PointerEvent) {
     start.current = { x: e.clientX, y: e.clientY, base: revealed ? -REVEAL : 0 };
@@ -137,7 +138,7 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
             {d.concept || t('inbox.missingConceptRow')}
           </span>
           <span style={{ display: 'block', fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: d.missing ? 'var(--danger-text)' : 'var(--text-muted)' }}>
-            {d.missing === 'amount' ? `${t('inbox.missingAmountRow')} · ${sourceLine(d)}` : sourceLine(d)}
+            {d.missing === 'amount' ? `${t('inbox.missingAmountRow')} · ${sourceLine(d)}` : twin ? t('inbox.betweenHint') : sourceLine(d)}
           </span>
         </span>
         {d.amount == null || d.missing ? (
@@ -148,6 +149,26 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
           <span className="figures" style={{ flex: 'none', fontSize: 16, fontWeight: 600, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
             {isIncome ? '+ ' : ''}{formatMoney(d.amount)}
           </span>
+        )}
+        {canRecord && (
+          // F-4: Anotar without swiping, for a screen reader, a keyboard or
+          // anyone who'd rather tap. Its own 44 px target.
+          <button
+            type="button"
+            data-testid="inbox-row-record"
+            aria-label={fill(t('inbox.recordRow'), { what: `${d.concept} ${formatMoney(d.amount ?? 0)}` })}
+            onPointerDown={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+            onClick={(e) => { e.stopPropagation(); review.accept(d); }}
+            style={{
+              flex: 'none', width: 44, height: 44, margin: '-4px -8px -4px -4px', border: 'none', background: 'none',
+              display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0,
+            }}
+          >
+            <span aria-hidden style={{ width: 30, height: 30, borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'var(--positive)', color: 'var(--knob)' }}>
+              <IconCheck size={17} stroke={2.8} />
+            </span>
+          </button>
         )}
       </div>
     </div>

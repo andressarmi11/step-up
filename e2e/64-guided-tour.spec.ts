@@ -11,6 +11,7 @@ async function setUp(page: Page, monthly = false) {
   await page.getByRole('button', { name: 'Siguiente' }).click(); // how often
   if (monthly) await page.getByRole('button', { name: /Una vez al mes/ }).click();
   await page.getByRole('button', { name: 'Siguiente' }).click();
+  await page.getByRole('button', { name: 'Siguiente' }).click(); // how much (skipped)
   await page.getByRole('button', { name: 'Empezar' }).click();
 }
 

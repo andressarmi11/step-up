@@ -295,3 +295,19 @@ export function moveIndex(idx: number, delta: number, length: number): number {
 export function queueTone(d: Draft): 'missing' | 'future' | 'ok' {
   return d.missing ? 'missing' : d.status === 'pending' ? 'future' : 'ok';
 }
+
+/**
+ * "Mover entre mis cuentas" (audit 1.3.0, A-3): the other half of a move
+ * between your own accounts, when both SMS are waiting — "Enviaste $1.000.000
+ * a NEQUI" and "Nequi: Recibiste $1.000.000". Opposite types, the same
+ * amount in the main currency, a day apart at most. null when there's none.
+ */
+export function transferTwin(d: Draft, all: readonly Draft[], mainCurrency: string): Draft | null {
+  if (d.amount == null || d.currency !== mainCurrency) return null;
+  const at = Date.parse(d.date);
+  for (const o of all) {
+    if (o === d || o.type === d.type || o.amount !== d.amount || o.currency !== mainCurrency) continue;
+    if (Math.abs(Date.parse(o.date) - at) <= 86_400_000) return o;
+  }
+  return null;
+}
