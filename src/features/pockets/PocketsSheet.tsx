@@ -2,7 +2,9 @@ import { Sheet } from '@/components/ui/Sheet';
 import { runSafe } from '@/lib/runSafe';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { IconChevronLeft, IconX } from '@tabler/icons-react';
+import { IconArrowsExchange, IconChevronLeft, IconMinus, IconPlus, IconReceipt, IconX } from '@tabler/icons-react';
+import { IconTile } from '@/components/ui/IconTile';
+import { monthName } from '@/components/ui/MonthNav';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { showToast } from '@/components/ui/Toast';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
@@ -18,9 +20,10 @@ import { nowISO, todayISO } from '@/lib/todayISO';
 import { balanceOf, goalPercent, pocketBalances, type PocketBalances } from './balance';
 import { POCKET_COLORS, pocketColor, UNASSIGNED_COLOR, type PocketColor, type SavingsPocket } from './types';
 import { useSavingsRows } from '@/data/local/allTransactions';
+import { historyTotals, savingsHistory, type HistoryItem, type HistoryKind } from './history';
 
 type Mode = 'in' | 'out' | 'move';
-type View = { v: 'list' } | { v: 'form'; mode: Mode } | { v: 'edit'; pocket: SavingsPocket | null };
+type View = { v: 'list' } | { v: 'form'; mode: Mode; from?: string | null; back?: string | null } | { v: 'edit'; pocket: SavingsPocket | null } | { v: 'pocket'; id: string | null };
 
 /** A pocket chip / bar entry: null id = Sin asignar. */
 export interface PocketEntry { id: string | null; name: string; color: string; balance: number; pocket?: SavingsPocket }
@@ -114,17 +117,31 @@ export function PocketsSheet({ onClose, planned }: { onClose: () => void; planne
             entries={entries} total={total} change={change} onClose={onClose} planned={planned && planned.amount !== total ? planned : undefined}
             onMode={(mode) => setView({ v: 'form', mode })}
             onEdit={(pocket) => setView({ v: 'edit', pocket })}
+            onOpen={(id) => setView({ v: 'pocket', id })}
           />
         )}
-        {view.v === 'form' && <FormView key={view.mode} mode={view.mode} entries={entries} onDone={() => setView({ v: 'list' })} />}
+        {view.v === 'pocket' && (
+          <PocketView
+            entry={entries.find((e) => e.id === view.id) ?? entries[entries.length - 1]!}
+            onBack={() => setView({ v: 'list' })}
+            onEdit={(pocket) => setView({ v: 'edit', pocket })}
+            onMode={(mode) => setView({ v: 'form', mode, from: view.id, back: view.id })}
+          />
+        )}
+        {view.v === 'form' && (
+          <FormView
+            key={view.mode} mode={view.mode} entries={entries} initialFrom={view.from}
+            onDone={() => setView(view.back !== undefined ? { v: 'pocket', id: view.back } : { v: 'list' })}
+          />
+        )}
         {view.v === 'edit' && <EditView pocket={view.pocket} entries={entries} onDone={() => setView({ v: 'list' })} />}
     </Sheet>
   );
 }
 
-function ListView({ entries, total, change, planned, onClose, onMode, onEdit }: {
+function ListView({ entries, total, change, planned, onClose, onMode, onEdit, onOpen }: {
   entries: PocketEntry[]; total: number; change: number; planned?: { amount: number; until: string }; onClose: () => void;
-  onMode: (m: Mode) => void; onEdit: (p: SavingsPocket | null) => void;
+  onMode: (m: Mode) => void; onEdit: (p: SavingsPocket | null) => void; onOpen: (id: string | null) => void;
 }) {
   const t = useT();
   return (
@@ -178,10 +195,8 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit }: 
               </span>
             </>
           );
-          return pocket ? (
-            <button key={e.id} type="button" data-testid="pocket-row" onClick={() => onEdit(pocket)} style={rowStyle}>{body}</button>
-          ) : (
-            <div key="none" data-testid="pocket-row" style={rowStyle}>{body}</div>
+          return (
+            <button key={e.id ?? 'none'} type="button" data-testid="pocket-row" onClick={() => onOpen(e.id)} style={rowStyle}>{body}</button>
           );
         })}
       </div>
@@ -192,7 +207,147 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit }: 
       >
         {t('pk.new')}
       </button>
+      <History entries={entries} />
     </>
+  );
+}
+
+/** One pocket (or Sin asignar): its balance, goal, actions and its own movements. */
+function PocketView({ entry, onBack, onEdit, onMode }: {
+  entry: PocketEntry; onBack: () => void; onEdit: (p: SavingsPocket) => void; onMode: (m: Mode) => void;
+}) {
+  const t = useT();
+  const pocket = entry.pocket;
+  const pct = goalPercent(entry.balance, pocket?.goal);
+  return (
+    <div data-testid="pocket-view">
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <button type="button" onClick={onBack} style={{ ...roundButton, width: 'auto', padding: '0 10px 0 4px', gap: 2, display: 'flex', fontSize: 13 }}>
+          <IconChevronLeft size={16} stroke={2} aria-hidden />{t('pk.list')}
+        </button>
+        {pocket && (
+          <button type="button" onClick={() => onEdit(pocket)} style={{ ...roundButton, width: 'auto', padding: '0 12px', fontSize: 13, color: 'var(--q10-text)', fontWeight: 600 }}>
+            {t('action.edit')}
+          </button>
+        )}
+      </div>
+      <h2 style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '14px 0 0', fontSize: 15, fontWeight: 600 }}>
+        <span aria-hidden style={{ width: 10, height: 10, borderRadius: 5, background: entry.color }} />{entry.name}
+      </h2>
+      <div className="figures" data-testid="pocket-balance" style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-0.03em', marginTop: 2, color: entry.balance < 0 ? 'var(--danger-text)' : undefined }}>
+        {formatMoney(entry.balance)}
+      </div>
+      {pocket?.goal ? (
+        <>
+          <span aria-hidden style={{ display: 'block', height: 6, borderRadius: 3, background: 'var(--surface-sunken)', marginTop: 8, overflow: 'hidden' }}>
+            <span style={{ display: 'block', width: `${pct}%`, height: '100%', background: entry.color }} />
+          </span>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 5 }}>
+            {fill(t('pk.goalLine'), { goal: formatMoney(pocket.goal), pct: String(pct) })}
+          </div>
+        </>
+      ) : null}
+      <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: 8, margin: '16px 0 4px' }}>
+        <button type="button" onClick={() => onMode('in')} style={{ ...pill, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)' }}>{t('move.setAside')}</button>
+        <button type="button" onClick={() => onMode('out')} style={pill}>{t('move.takeOut')}</button>
+        <button type="button" onClick={() => onMode('move')} style={pill}>{t('pk.move')}</button>
+      </div>
+      <History entries={[]} focus={entry.id} />
+    </div>
+  );
+}
+
+const KINDS: { k: HistoryKind | 'all'; label: 'pk.histAll' | 'pk.histIn' | 'pk.histOut' | 'pk.histMove' }[] = [
+  { k: 'all', label: 'pk.histAll' }, { k: 'in', label: 'pk.histIn' }, { k: 'out', label: 'pk.histOut' }, { k: 'move', label: 'pk.histMove' },
+];
+
+/**
+ * The movements of Mis ahorros (no `focus`: all of them, with a filter) or
+ * of one pocket (`focus`), grouped by month, newest first.
+ */
+function History({ entries, focus }: { entries: PocketEntry[]; focus?: string | null }) {
+  const t = useT();
+  const today = todayISO();
+  const rows = useSavingsRows() ?? EMPTY;
+  const moves = useMoves();
+  const pockets = usePockets();
+  const [kind, setKind] = useState<HistoryKind | 'all'>('all');
+  const [shown, setShown] = useState(30);
+  const all = savingsHistory(rows, moves, today, focus);
+  const items = focus !== undefined || kind === 'all' ? all : all.filter((i) => i.kind === kind || (kind === 'out' && i.kind === 'paid'));
+  const name = (id: string | null | undefined) =>
+    id ? (entries.find((e) => e.id === id)?.name ?? pockets.find((p) => p.id === id)?.name ?? t('pk.unassigned')) : t('pk.unassigned');
+  const totals = focus !== undefined ? historyTotals(all) : null;
+
+  const title = (i: HistoryItem) => {
+    if (i.kind === 'move') {
+      if (focus !== undefined) return fill(t(i.sign > 0 ? 'pk.rowMoveIn' : 'pk.rowMoveOut'), { pocket: name(i.sign > 0 ? i.pocketId : i.toPocketId) });
+      return fill(t('pk.rowMove'), { from: name(i.pocketId), to: name(i.toPocketId) });
+    }
+    if (i.kind === 'paid') return fill(t('pk.rowPaid'), { pocket: name(i.pocketId), concept: i.concept ?? '' });
+    return fill(t(i.kind === 'in' ? 'pk.rowIn' : 'pk.rowOut'), { pocket: name(i.pocketId) });
+  };
+
+  const groups: { month: string; items: HistoryItem[] }[] = [];
+  for (const i of items.slice(0, shown)) {
+    const month = i.date.slice(0, 7);
+    if (groups[groups.length - 1]?.month !== month) groups.push({ month, items: [] });
+    groups[groups.length - 1]!.items.push(i);
+  }
+
+  return (
+    <section data-testid="savings-history" aria-label={t('pk.history')}>
+      <h3 style={{ margin: '22px 0 8px', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>{t('pk.history')}</h3>
+      {totals && (
+        <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+          <span style={{ ...totalBox }}><b className="figures" style={{ color: 'var(--positive-text)' }}>{formatMoney(totals.in)}</b><span>{t('pk.totIn')}</span></span>
+          <span style={{ ...totalBox }}><b className="figures" style={{ color: 'var(--danger-text)' }}>{formatMoney(totals.out)}</b><span>{t('pk.totOut')}</span></span>
+        </div>
+      )}
+      {focus === undefined && (
+        <div role="radiogroup" aria-label={t('pk.history')} style={{ display: 'flex', background: 'var(--surface-sunken)', borderRadius: 10, padding: 3, marginBottom: 10 }}>
+          {KINDS.map(({ k, label }) => (
+            <button
+              key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
+              style={{ flex: 1, minHeight: 32, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 13, color: 'var(--text)', background: kind === k ? 'var(--paper)' : 'transparent', fontWeight: kind === k ? 600 : 400 }}
+            >
+              {t(label)}
+            </button>
+          ))}
+        </div>
+      )}
+      {groups.length === 0 && <p style={{ margin: '8px 0', fontSize: 13, color: 'var(--text-faint)', textAlign: 'center' }}>{t('pk.histEmpty')}</p>}
+      {groups.map((g) => (
+        <div key={g.month}>
+          <div style={{ margin: '10px 4px 6px', fontSize: 12, fontWeight: 600, color: 'var(--text-faint)' }}>
+            {monthName(Number(g.month.slice(5, 7)))} {g.month.slice(0, 4)}
+          </div>
+          <div className="divided" style={{ background: 'var(--paper)', borderRadius: 14, overflow: 'hidden' }}>
+            {g.items.map((i) => {
+              const tint = i.kind === 'move' ? 'var(--q10)' : i.kind === 'in' ? 'var(--positive)' : i.kind === 'paid' ? 'var(--q25)' : 'var(--danger)';
+              const Icon = i.kind === 'move' ? IconArrowsExchange : i.kind === 'in' ? IconPlus : i.kind === 'paid' ? IconReceipt : IconMinus;
+              return (
+                <div key={i.key} data-testid="history-row" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px' }}>
+                  <IconTile tint={tint}><Icon size={17} stroke={2} /></IconTile>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: 'block', fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title(i)}</span>
+                    <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{dateLabel(i.date, t)}</span>
+                  </span>
+                  <span className="figures" style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', color: i.sign > 0 ? 'var(--positive-text)' : i.sign < 0 ? 'var(--danger-text)' : 'var(--text)' }}>
+                    {i.sign > 0 ? '+ ' : i.sign < 0 ? '− ' : ''}{formatMoney(i.amount)}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      {items.length > shown && (
+        <button type="button" onClick={() => setShown((n) => n + 30)} style={{ ...pill, width: '100%', marginTop: 10, background: 'none', color: 'var(--q10-text)' }}>
+          {t('action.seeMore')}
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -232,13 +387,14 @@ function BackHeader({ title, onBack }: { title: string; onBack: () => void }) {
   );
 }
 
-function FormView({ mode, entries, onDone }: { mode: Mode; entries: PocketEntry[]; onDone: () => void }) {
+function FormView({ mode, entries, onDone, initialFrom }: { mode: Mode; entries: PocketEntry[]; onDone: () => void; initialFrom?: string | null }) {
   const t = useT();
   const today = todayISO();
   const [digits, setDigits] = useState('');
   const firstWithMoney = entries.find((e) => e.balance > 0)?.id ?? null;
-  const [from, setFrom] = useState<string | null>(mode === 'move' ? firstWithMoney : null);
-  const [to, setTo] = useState<string | null>(() => entries.find((e) => e.id !== (mode === 'move' ? firstWithMoney : null))?.id ?? null);
+  const start = initialFrom !== undefined ? initialFrom : mode === 'move' ? firstWithMoney : null;
+  const [from, setFrom] = useState<string | null>(start);
+  const [to, setTo] = useState<string | null>(() => entries.find((e) => e.id !== start)?.id ?? null);
   const amount = parseMoney(digits) ?? 0;
   const src = entries.find((e) => e.id === from) ?? entries[entries.length - 1]!;
   const dst = entries.find((e) => e.id === to) ?? entries[entries.length - 1]!;
@@ -423,4 +579,8 @@ const rowStyle: CSSProperties = {
 };
 const input: CSSProperties = {
   height: 44, borderRadius: 12, border: '1px solid var(--line)', background: 'var(--paper)', color: 'var(--text)', padding: '0 12px', fontSize: 16,
+};
+const totalBox: CSSProperties = {
+  flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '10px 8px', borderRadius: 14,
+  background: 'var(--paper)', fontSize: 12, color: 'var(--text-muted)',
 };

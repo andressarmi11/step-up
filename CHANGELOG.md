@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.11.0] — 2026-11-05
+
+### Added
+- Mis ahorros muestra sus movimientos por mes: a qué bolsillo metiste plata,
+  cuándo y cuánto, lo que sacaste, lo que pagó un bolsillo y lo que moviste,
+  con filtro Todos / Ingresé / Saqué / Moví.
+- Tocar un bolsillo (o Sin asignar) abre su detalle: saldo, meta, Ingresar /
+  Sacar / Mover ya con ese bolsillo elegido, lo ingresado y lo que salió, y
+  sus movimientos. Editar pasa arriba a la derecha.
+
 ## [1.10.0] — 2026-11-05
 
 ### Changed
