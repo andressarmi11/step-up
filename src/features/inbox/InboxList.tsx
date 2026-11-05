@@ -1,7 +1,7 @@
 import { IconCheck, IconPencil, IconX } from '@tabler/icons-react';
 import { useRef, useState } from 'react';
 import { MovementAvatar } from '@/components/ui/BrandIcon';
-import { formatMoney } from '@/domain/money/format';
+import { formatMoney, formatSigned } from '@/domain/money/format';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
@@ -67,6 +67,7 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
   const offset = dx ?? (revealed ? -REVEAL : 0);
   const cat = d.categoryId ? review.categories.find((c) => c.id === d.categoryId) : undefined;
   const isIncome = d.type === 'income';
+  const name = d.concept || t('inbox.missingConceptRow');
 
   function down(e: React.PointerEvent) {
     start.current = { x: e.clientX, y: e.clientY, base: revealed ? -REVEAL : 0 };
@@ -104,33 +105,38 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
   return (
     <div style={{ position: 'relative', overflow: 'hidden', borderTop: first ? 'none' : '0.5px solid var(--line)' }}>
       {offset > 0 && (
-        <span aria-hidden style={{ ...action, left: 0, width: Math.max(offset, 0), background: 'var(--positive)', color: 'var(--knob)' }}>
+        <span aria-hidden style={{ ...action, left: 0, width: Math.max(offset, 0), background: 'var(--positive-fill)', color: 'var(--on-accent)' }}>
           <IconCheck size={18} stroke={2.6} />{t('inbox.record')}
         </span>
       )}
-      <button type="button" tabIndex={revealed ? 0 : -1} onClick={onOpen} style={{ ...action, right: REVEAL / 2, background: 'var(--line-strong)', color: 'var(--text)' }}>
+      {/* Hidden from screen readers until swiped: each names its movement (F-4). */}
+      <button type="button" tabIndex={revealed ? 0 : -1} aria-hidden={!revealed} aria-label={fill(t('inbox.editOne'), { c: name })} onClick={onOpen} style={{ ...action, right: REVEAL / 2, background: 'var(--line-strong)', color: 'var(--text)' }}>
         <IconPencil size={18} stroke={2} />{t('inbox.edit')}
       </button>
-      <button type="button" tabIndex={revealed ? 0 : -1} onClick={() => { onReveal(false); review.discard(d); }} style={{ ...action, right: 0, background: 'var(--danger)', color: 'var(--knob)' }}>
+      <button type="button" tabIndex={revealed ? 0 : -1} aria-hidden={!revealed} aria-label={fill(t('inbox.discardOne'), { c: name })} onClick={() => { onReveal(false); review.discard(d); }} style={{ ...action, right: 0, background: 'var(--danger-fill)', color: 'var(--on-accent)' }}>
         <IconX size={18} stroke={2.4} />{t('inbox.discard')}
       </button>
       <div
-        role="button"
-        tabIndex={0}
-        data-testid="inbox-row"
-        aria-label={`${d.concept || t('inbox.missingConceptRow')} ${d.amount != null ? formatMoney(d.amount) : t('inbox.missingAmountRow')}`}
-        onClick={tap}
-        onKeyDown={(e) => { if (e.key === 'Enter') onOpen(); }}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
         style={{
-          position: 'relative', display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', minHeight: 62,
+          position: 'relative', display: 'flex', alignItems: 'center', gap: 4, padding: '0 6px 0 0', minHeight: 62,
           background: 'var(--surface-sunken)', transform: `translateX(${offset}px)`, touchAction: 'pan-y',
-          transition: dx === null ? 'transform var(--dur-med) var(--ease-spring-out)' : 'none', cursor: 'pointer', userSelect: 'none',
+          transition: dx === null ? 'transform var(--dur-med) var(--ease-spring-out)' : 'none', userSelect: 'none',
         }}
       >
+        <div
+          role="button"
+          tabIndex={0}
+          data-testid="inbox-row"
+          aria-label={`${name}, ${d.amount != null ? formatSigned(d.amount, isIncome ? 1 : -1, d.currency) : t('inbox.missingAmountRow')}`}
+          aria-description={t('inbox.rowHint')}
+          onClick={tap}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}
+          style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12, padding: '10px 8px 10px 14px', minHeight: 62, boxSizing: 'border-box', cursor: 'pointer' }}
+        >
         <MovementAvatar concept={d.concept} icon={cat?.icon ?? (isIncome ? 'salary' : 'other')} color={cat ? categoryColor(cat) : UNCATEGORIZED_COLOR} size={38} />
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: 16, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -148,6 +154,26 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
           <span className="figures" style={{ flex: 'none', fontSize: 16, fontWeight: 600, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
             {isIncome ? '+ ' : ''}{formatMoney(d.amount)}
           </span>
+        )}
+        </div>
+        {/* One tap to record, so swiping is a shortcut and not the only way (F-4, WCAG 2.5.1). */}
+        {canRecord && (
+          <button
+            type="button"
+            data-testid="inbox-row-record"
+            aria-label={fill(t(d.status === 'pending' ? 'inbox.scheduleOne' : 'inbox.recordOne'), { c: name })}
+            disabled={review.busy}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => { onReveal(false); review.accept(d); }}
+            style={{
+              flex: 'none', width: 44, height: 44, borderRadius: 22, border: 'none', cursor: 'pointer',
+              display: 'grid', placeItems: 'center', background: 'transparent', color: 'var(--positive-text)',
+            }}
+          >
+            <span aria-hidden style={{ width: 30, height: 30, borderRadius: 15, display: 'grid', placeItems: 'center', border: '1.5px solid currentColor' }}>
+              <IconCheck size={16} stroke={2.6} />
+            </span>
+          </button>
         )}
       </div>
     </div>

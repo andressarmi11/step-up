@@ -101,7 +101,7 @@ export function DataScreen() {
 
       <SettingsGroup title={t('set.restore')} note={t('set.excelVsJson')}>
         <button type="button" onClick={() => fileInputRef.current?.click()} style={{ ...rowStyle, minHeight: 58 }}>
-          <Badge tint="var(--q25)"><IconUpload size={18} stroke={2} /></Badge>
+          <Badge tint="var(--q10)"><IconUpload size={18} stroke={2} /></Badge>
           <span style={{ flex: 1, padding: '8px 0' }}>
             <span style={{ display: 'block', fontSize: 'var(--text-md)' }}>{t('settings.import')}</span>
             <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{t('set.importSub')}</span>

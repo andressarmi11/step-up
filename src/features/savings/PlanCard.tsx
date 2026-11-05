@@ -110,7 +110,7 @@ function DesktopEntry({ onOpen }: { onOpen: () => void }) {
         </p>
       </div>
       <div style={{ marginTop: 'auto', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <button type="button" onClick={onOpen} style={{ height: 44, padding: '0 20px', borderRadius: 12, border: 'none', background: 'var(--positive)', color: 'var(--paper)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
+        <button type="button" onClick={onOpen} style={{ height: 44, padding: '0 20px', borderRadius: 12, border: 'none', background: 'var(--positive-fill)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
           {t('save.seeMyPlan')}
         </button>
         {aiOn && (
@@ -149,7 +149,7 @@ function PlanEnded({ plan, desktop }: { plan: SavingsPlan; desktop: boolean }) {
             const renewed = await renewPlan(plan);
             showToast(fill(t('save.renewed'), { date: fullDate(renewed.endDate, language) }));
           })}
-          style={{ height: 42, borderRadius: 12, border: 'none', background: 'var(--positive)', color: 'var(--paper)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
+          style={{ height: 42, borderRadius: 12, border: 'none', background: 'var(--positive-fill)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
         >
           {t('save.renew')}
         </button>

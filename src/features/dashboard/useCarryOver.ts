@@ -25,7 +25,9 @@ export function useCarryOver(ready: boolean) {
     document.addEventListener('visibilitychange', onVisible);
     let timer: ReturnType<typeof setTimeout> | undefined;
     let first = true;
-    const subscription = liveQuery(() => db.transactions.toArray())
+    // count(), not toArray(): Dexie re-runs it on any write to the table, without
+    // reading every row each time (F-9). The value itself isn't used.
+    const subscription = liveQuery(() => db.transactions.count())
       .subscribe(() => {
         if (first) { first = false; return; }
         clearTimeout(timer);

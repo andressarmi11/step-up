@@ -1,6 +1,6 @@
 import { payDaysOf } from '@/domain/period/period';
 import { useLanguage } from '@/i18n/language';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useConfirm } from '@/components/ui/ConfirmSheet';
 import { showToast } from '@/components/ui/Toast';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -14,7 +14,7 @@ import { IconCalendar, IconCheck, IconChevronDown, IconPlane, IconSearch, IconTr
 import { relativeDayLabel } from '@/components/ui/MiniCalendar';
 import { useTrips } from '@/data/local/trips';
 import { tripOn } from '@/features/trips/funding';
-import { TripCard } from '@/features/trips/TripsScreen';
+import { TripCard } from '@/features/trips/TripCard';
 import { fill } from '@/lib/dateLabels';
 import { CalendarView } from '@/features/calendar/CalendarView';
 import { MovementsSkeletonBody, rememberMovementsShape } from '@/components/ui/Skeleton';
@@ -25,7 +25,7 @@ import { seedDemoTransactions } from '@/data/local/demoData';
 import { ensureMonthMaterialized } from '@/data/local/materialize';
 import { maybeScheduleReminder } from '@/features/notifications/scheduleReminder';
 import { useReminderIds } from '@/features/notifications/useReminderIds';
-import { formatMoney } from '@/domain/money/format';
+import { formatMoney, formatSigned } from '@/domain/money/format';
 import { calculatePeriod, periodMonthOf, periodsOfMonth } from '@/domain/period/period';
 import { daysLeft, displayMonth } from '@/domain/period/display';
 import { daysLeftText } from '@/lib/daysLeftText';
@@ -208,10 +208,13 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   // transactions materialized +95 days out showed up above everything
   // and buried this week's.
   const searching = query.trim().length > 0;
+  // Typing stays instant: the filter over the whole history follows a beat behind (F-9).
+  const searchQuery = useDeferredValue(query);
 
   const visibleRows = useMemo(() => {
+    const needle = searchQuery.trim().toLowerCase();
     const inWindow = searching
-      ? transactions.filter((t) => t.concept.toLowerCase().includes(query.trim().toLowerCase()))
+      ? transactions.filter((t) => t.concept.toLowerCase().includes(needle))
       // As many keys as the month has periods. Asking for Q1 and Q2 by
       // hand left out transactions as soon as the periods weren't exactly two.
       : withResolvedPeriods(transactions, schedule)
@@ -220,7 +223,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     return filtered.filter((t) =>
       (!cardOnly || (t.paymentMethodId != null && methodById.get(t.paymentMethodId)?.type === 'credit'))
       && (!inboxOnly || Boolean(t.source)));
-  }, [transactions, query, searching, cursor, schedule, typeFilter, statusFilter, cardOnly, inboxOnly, methodById]);
+  }, [transactions, searchQuery, searching, cursor, schedule, typeFilter, statusFilter, cardOnly, inboxOnly, methodById]);
 
   // The period running today, on top. In order, October 4th opened on
   // September's view with the 10th's pay period first, long finished, and
@@ -359,7 +362,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       rows: [
         ...(expenses.length ? [{ label: fill(t('cf.rowExpenses'), { n: expenses.length }), value: formatMoney(sum(expenses)), tone: 'neg' as const }] : []),
         ...(incomes.length ? [{ label: fill(t('cf.rowIncomes'), { n: incomes.length }), value: formatMoney(sum(incomes)), tone: 'pos' as const }] : []),
-        { label: t('cf.rowEffect'), value: `${effect < 0 ? '−' : '+'} ${formatMoney(Math.abs(effect))}` },
+        { label: t('cf.rowEffect'), value: formatSigned(effect, effect < 0 ? -1 : 1) },
       ],
       confirmLabel: n === 1 ? t('action.delete') : fill(t('cf.deleteN'), { n }),
     });
@@ -708,6 +711,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
           <button
             type="button"
             aria-label={t('transactions.viewCalendar')}
+            className="hit"
             aria-pressed={calendarView}
             onClick={() => setView(calendarView ? 'lista' : 'calendario')}
             style={{
@@ -719,7 +723,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
             <IconCalendar size={17} stroke={1.9} aria-hidden />
           </button>
           {!calendarView && transactions.length > 0 && (
-            <button type="button" onClick={() => setSelection(new Set())} style={pillButton}>{t('action.select')}</button>
+            <button type="button" className="hit" onClick={() => setSelection(new Set())} style={pillButton}>{t('action.select')}</button>
           )}
         </span>
       )}
@@ -740,7 +744,8 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('transactions.search')}
+            // Short placeholder so it isn't cut at 390 px; the label keeps the scope (F-19).
+            placeholder={t('transactions.searchShort')}
             aria-label={t('transactions.search')}
             type="search"
             style={{
@@ -906,7 +911,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                 >
                   <span>{relativeDayLabel(day.date, today, t)}</span>
                   <span style={{ color: day.net > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>
-                    {day.net > 0 ? '+' : day.net < 0 ? '−' : ''}{formatMoney(Math.abs(day.net))}
+                    {formatSigned(day.net)}
                   </span>
                 </div>
                 {day.transactions.map((tx) => (
@@ -954,7 +959,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
             type="button"
             onClick={() => void markSelectedPaid()}
             disabled={selectedIds.length === 0 || applying}
-            style={bigAction(selectedIds.length > 0 && !applying, 'var(--positive)', 'var(--on-accent)')}
+            style={bigAction(selectedIds.length > 0 && !applying, 'var(--positive-fill)', 'var(--on-accent)')}
           >
             <IconCheck size={17} stroke={2.4} aria-hidden />
             {t('transactions.markPaidMany')}
@@ -1025,14 +1030,10 @@ function Chip({ activeRecognizer, onClick, children, small = false }: {
       type="button"
       onClick={onClick}
       aria-pressed={activeRecognizer}
-      style={{
-        flex: 'none', minHeight: small ? 32 : 34, padding: small ? '0 13px' : '0 14px', borderRadius: 999,
-        border: `1px solid ${activeRecognizer ? 'var(--text)' : 'var(--line-strong)'}`,
-        background: activeRecognizer ? 'var(--text)' : 'transparent',
-        color: activeRecognizer ? 'var(--paper)' : 'var(--text-muted)',
-        fontWeight: 600, fontSize: small ? 13 : 14, cursor: 'pointer',
-        whiteSpace: 'nowrap',
-      }}
+      // One chip style for the whole app (F-14): .chip in index.css.
+      className="chip hit"
+      data-active={activeRecognizer || undefined}
+      style={small ? { height: 32, padding: '0 13px' } : { fontSize: 14, padding: '0 14px' }}
     >
       {children}
     </button>

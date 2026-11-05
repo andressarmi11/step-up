@@ -8,7 +8,7 @@ import { showToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { addMove, deletePocket, savePocket, useMoves, usePockets } from '@/data/local/pockets';
-import { currencySymbol, formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
+import { currencySymbol, formatMoney, formatSigned, groupTyped, parseMoney } from '@/domain/money/format';
 import { isSavingsRow, savingsChange, savingsTotal } from '@/domain/savings/total';
 import { SAVINGS_CATEGORY_ID, type Transaction } from '@/domain/types';
 import { useT } from '@/i18n/language';
@@ -139,7 +139,7 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit }: 
         {formatMoney(total)}
       </div>
       <div className="figures" style={{ fontSize: 13, fontWeight: 600, color: change >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
-        {fill(t('home.savedThisMonth'), { amount: `${change >= 0 ? '+' : '−'} ${formatMoney(Math.abs(change))}` })}
+        {fill(t('home.savedThisMonth'), { amount: formatSigned(change, change >= 0 ? 1 : -1) })}
       </div>
       {planned && (
         <div className="figures" data-testid="pockets-planned" style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>

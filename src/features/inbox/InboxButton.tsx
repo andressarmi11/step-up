@@ -35,7 +35,7 @@ export function InboxButton({ desktop = false }: { desktop?: boolean }) {
           className="figures"
           style={{
             position: 'absolute', top: desktop ? -5 : -4, right: desktop ? -5 : -4, minWidth: 18, height: 18,
-            borderRadius: 9, padding: '0 4px', boxSizing: 'border-box', background: desktop ? 'var(--q25)' : 'var(--danger)', color: desktop ? 'var(--paper)' : 'var(--knob)',
+            borderRadius: 9, padding: '0 4px', boxSizing: 'border-box', background: 'var(--danger-fill)', color: 'var(--on-accent)',
             fontSize: 11, fontWeight: 700, display: 'grid', placeItems: 'center',
           }}
         >
@@ -78,7 +78,7 @@ export function InboxNavItem() {
             className="figures"
             style={{
               minWidth: 22, height: 22, borderRadius: 11, padding: '0 6px', boxSizing: 'border-box',
-              background: 'var(--q25)', color: 'var(--paper)', fontSize: 12, fontWeight: 700,
+              background: 'var(--danger-fill)', color: 'var(--on-accent)', fontSize: 12, fontWeight: 700,
               display: 'grid', placeItems: 'center',
             }}
           >

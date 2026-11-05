@@ -11,7 +11,7 @@ import { localRepository } from '@/data/local/localRepository';
 import { useT } from '@/i18n/language';
 import { SettingsScreen } from './SettingsScreen';
 import { LanguageOptions } from './LanguageSheet';
-import { ThemeOptions } from './ThemeSheet';
+import { ThemeOptions } from './themeParts';
 import { card } from './ui';
 
 /**
@@ -104,7 +104,7 @@ const NAV: Array<{ to: string; label: TextKey; icon: React.ReactNode; tint: stri
     to: '/ajustes/presupuestos', label: 'budgets.title', tint: 'var(--cat-entretenimiento)',
     icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden><path d="M5 20V11M12 20V4M19 20v-7" /></svg>,
   },
-  { to: '/ajustes/atajos', label: 'set.shortcuts', icon: <IconBolt {...NAV_ICON} />, tint: 'var(--q25)', group: 'set.advanced' },
+  { to: '/ajustes/atajos', label: 'set.shortcuts', icon: <IconBolt {...NAV_ICON} />, tint: 'var(--q10)', group: 'set.advanced' },
   { to: '/ajustes/datos', label: 'settings.yourData', icon: <IconDatabase {...NAV_ICON} />, tint: 'var(--gray-500)' },
   { to: '/ajustes/legal', label: 'settings.legal', icon: <IconFileText {...NAV_ICON} />, tint: 'var(--gray-500)' },
 ];

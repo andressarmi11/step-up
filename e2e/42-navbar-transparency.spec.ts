@@ -2,26 +2,26 @@ import { test, expect } from './fixtures';
 
 /**
  * BARRA.md: Ajustes → Tema y barra sets how see-through the tab bar is.
- * By default the bar is Cristal iPhone (short blur, the + in glass too).
+ * By default the bar is Cristal (short blur, the + in glass too).
  * Choosing another style changes it, the preview follows, and it survives a
  * reload — it's applied before the first paint from localStorage.
  */
 test.use({ viewport: { width: 390, height: 844 } });
 
-test('Cristal iPhone by default, and the choice survives a reload', async ({ page }) => {
+test('Cristal by default, and the choice survives a reload', async ({ page }) => {
   await page.goto('ajustes/tema');
   const bar = page.getByRole('navigation', { name: 'Navegación principal' });
   const add = page.getByRole('button', { name: 'Agregar movimiento' });
   const filter = () => bar.evaluate((el) => getComputedStyle(el).backdropFilter);
 
-  // Default: Cristal iPhone, 30 %, the + in glass.
+  // Default: Cristal, 50 % opaque (transparency 50), the + in glass.
   const style = page.getByRole('group', { name: 'Estilo de la barra' });
-  await expect(style.getByRole('button', { name: 'Cristal iPhone' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('slider', { name: 'Opacidad' })).toHaveValue('30');
+  await expect(style.getByRole('button', { name: 'Cristal' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('slider', { name: 'Transparencia de la barra' })).toHaveValue('50');
   await expect(page.getByRole('switch', { name: 'Botón + también transparente' })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByText('Cristal iPhone: clara')).toBeVisible();
-  await expect.poll(filter).toContain('blur(12px)');
-  await expect.poll(() => add.evaluate((el) => getComputedStyle(el).backdropFilter)).toContain('blur(12px)');
+  await expect(page.getByText('Cristal: clara')).toBeVisible();
+  await expect.poll(filter).toContain('blur(22px)');
+  await expect.poll(() => add.evaluate((el) => getComputedStyle(el).backdropFilter)).toContain('blur(22px)');
 
   await style.getByRole('button', { name: 'Translúcida' }).click();
   await expect.poll(filter).toContain('blur(20px)');
@@ -35,21 +35,21 @@ test('Cristal iPhone by default, and the choice survives a reload', async ({ pag
   await expect(page.getByRole('switch', { name: 'Botón + también transparente' })).toHaveAttribute('aria-checked', 'false');
 
   // A slider value between the shortcuts selects none of them.
-  await page.getByRole('slider', { name: 'Opacidad' }).fill('63');
-  for (const name of ['Sólida', 'Translúcida', 'Cristal iPhone']) {
+  await page.getByRole('slider', { name: 'Transparencia de la barra' }).fill('37');
+  for (const name of ['Sólida', 'Translúcida', 'Cristal']) {
     await expect(page.getByRole('group', { name: 'Estilo de la barra' }).getByRole('button', { name })).toHaveAttribute('aria-pressed', 'false');
   }
   await page.goto('ajustes');
-  await expect(page.getByRole('link', { name: /Tema y barra.*63%/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Tema y barra.*37%/ })).toBeVisible();
 });
 
 test('Menús y hojas en cristal: off by default; on, the sheets blur what is behind', async ({ page }) => {
   await page.goto('ajustes/tema');
   const toggle = page.getByRole('switch', { name: 'Menús y hojas en cristal' });
   await expect(toggle).toHaveAttribute('aria-checked', 'false');
-  await expect(page.getByRole('slider', { name: 'Claridad' })).toHaveCount(0);
+  await expect(page.getByRole('slider', { name: 'Transparencia de las hojas' })).toHaveCount(0);
   await toggle.click();
-  await expect(page.getByRole('slider', { name: 'Claridad' })).toHaveValue('50');
+  await expect(page.getByRole('slider', { name: 'Transparencia de las hojas' })).toHaveValue('50');
   await expect.poll(() => page.evaluate(() => document.documentElement.hasAttribute('data-glass-sheets'))).toBe(true);
 
   await page.goto('./');

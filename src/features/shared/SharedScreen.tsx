@@ -18,13 +18,11 @@
  */
 import { useEffect, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import type { SharedExpense, SharedGroup, SharedSnapshot } from '@/domain/shared/types';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { useT } from '@/i18n/language';
-import { fill } from '@/lib/dateLabels';
-import { formatMoney } from '@/domain/money/format';
 import { useSession } from '@/features/auth/useSession';
 import { GroupCard, Invites, Totals } from './SharedList';
 import { Balances, Expenses, GroupHeader, History, Hero, Members } from './GroupParts';
@@ -129,8 +127,22 @@ function Overlay({ onBack, backLabel, right, children, bottomSpace = false }: {
   );
 }
 
+/** No cloud or no session: the message, and a way out (F-21). */
 function Notice({ text }: { text: string }) {
-  return <p role="status" style={{ margin: '24px 4px', fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.5 }}>{text}</p>;
+  const t = useT();
+  const navigate = useNavigate();
+  return (
+    <>
+      <p role="status" style={{ margin: '24px 4px 0', fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.5 }}>{text}</p>
+      <button
+        type="button"
+        onClick={() => navigate('/')}
+        style={{ marginTop: 16, minHeight: 44, padding: '0 18px', borderRadius: 12, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}
+      >
+        {t('nav.home')}
+      </button>
+    </>
+  );
 }
 
 function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedSnapshot; notice: string | null }) {
@@ -407,8 +419,4 @@ function EmptyPanel({ pick, onCreate }: { pick: boolean; onCreate: () => void })
 }
 
 /** The line under the "Cuentas compartidas" card on Inicio. */
-export function homeLine(owed: number, owe: number, hasGroups: boolean, t: ReturnType<typeof useT>): string {
-  if (!hasGroups) return t('shared.homeEmpty');
-  return fill(t('shared.homeSub'), { owe: formatMoney(owe), owed: formatMoney(owed) });
-}
 

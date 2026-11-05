@@ -20,7 +20,7 @@ export const SERIES_COLOR: Record<SeriesKey, string> = {
   income: 'var(--positive)',
   expense: 'var(--danger)',
   saving: 'var(--q10)',
-  balance: 'var(--q25)',
+  balance: 'var(--cat-suscripciones)',
 };
 
 export function seriesName(t: (k: TextKey) => string, s: SeriesKey): string {

@@ -26,8 +26,8 @@ export function EmptyState({ title, body, action }: {
             padding: '0 18px',
             borderRadius: 'var(--radius-s)',
             border: 'none',
-            background: 'var(--text)',
-            color: 'var(--surface)',
+            background: 'var(--q10)',
+            color: 'var(--on-accent)',
             fontWeight: 600,
             cursor: 'pointer',
           }}

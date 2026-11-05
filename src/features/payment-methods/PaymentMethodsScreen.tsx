@@ -211,6 +211,7 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
       <button
         type="button"
         aria-expanded={open}
+        className="hit"
         style={{ all: 'unset', display: 'flex', alignItems: 'center', gap: 10, height: 28, flex: 'none', position: 'relative', cursor: 'pointer' }}
       >
         <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 600, letterSpacing: '.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</span>
@@ -228,7 +229,7 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           {sub && <span style={{ fontSize: 13, fontWeight: 600 }}>{sub}</span>}
           {open && !isDefault && (
-            <button type="button" onClick={stop(onUseDefault)} style={{
+            <button type="button" onClick={stop(onUseDefault)} className="hit" style={{
               height: 28, padding: '0 11px', borderRadius: 14, border: '1.5px solid currentColor', marginLeft: 'auto',
               // Over the bill's rosette the button keeps a backing so it reads.
               background: isCash ? 'rgba(11,61,38,.55)' : 'transparent',

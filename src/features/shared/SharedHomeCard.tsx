@@ -5,7 +5,7 @@
  */
 import { useNavigate } from 'react-router-dom';
 import { useT } from '@/i18n/language';
-import { homeLine } from './SharedScreen';
+import { homeLine } from './homeLine';
 import { SvgIcon, USERS_ICON } from './ui';
 import { sharedEnabled, useSharedState, useSharedTotals } from './useShared';
 

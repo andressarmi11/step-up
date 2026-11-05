@@ -28,7 +28,7 @@ export function InboxCard({ style }: { style?: React.CSSProperties }) {
       aria-label={t('inbox.reviewTitle')}
       style={{
         background: 'var(--surface)', borderRadius: 20, overflow: 'hidden',
-        border: '1px solid color-mix(in srgb, var(--q25) 20%, var(--line))', ...style,
+        border: '1px solid color-mix(in srgb, var(--q10) 20%, var(--line))', ...style,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 14px 10px' }}>
@@ -36,7 +36,7 @@ export function InboxCard({ style }: { style?: React.CSSProperties }) {
           aria-hidden
           style={{
             width: 30, height: 30, borderRadius: 9, flex: 'none', display: 'grid', placeItems: 'center',
-            background: 'color-mix(in srgb, var(--q25) 14%, transparent)', color: 'var(--q25)',
+            background: 'color-mix(in srgb, var(--q10) 14%, transparent)', color: 'var(--q10)',
           }}
         >
           <IconBolt size={17} stroke={2} />

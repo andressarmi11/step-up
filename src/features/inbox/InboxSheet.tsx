@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useDialogo } from '@/components/ui/useDialogo';
+import { useVisualViewport } from '@/app/useVisualViewport';
 import { InboxReviewed, InboxTabs } from './InboxReviewed';
 import { InboxList } from './InboxList';
 import { useT } from '@/i18n/language';
@@ -21,6 +22,8 @@ export function InboxSheet({ review, initialView = 'list' }: {
 }) {
   const t = useT();
   const dialogRef = useDialogo(review.close);
+  // Sized to what's visible: correcting the amount, the keyboard doesn't cover Anotar (F-5).
+  const box = useVisualViewport();
   const swipe = useSwipe((dir) => review.move(dir));
   const d = review.current;
   const [tab, setTab] = useState<0 | 1>(0);
@@ -34,10 +37,12 @@ export function InboxSheet({ review, initialView = 'list' }: {
     <div
       ref={dialogRef}
       role="dialog"
+      aria-modal="true"
       aria-label={t('inbox.navTitle')}
       onClick={review.close}
       style={{
-        position: 'fixed', inset: 0, zIndex: 60, background: 'color-mix(in srgb, black 55%, transparent)',
+        position: 'fixed', inset: 0, ...(box ? { top: box.top, height: box.height, bottom: 'auto' } : {}),
+        zIndex: 60, background: 'color-mix(in srgb, black 45%, transparent)',
         display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
         animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
       }}
@@ -49,19 +54,19 @@ export function InboxSheet({ review, initialView = 'list' }: {
           // While the undo toast shows it sits over the bottom of the sheet,
           // so the sheet makes room for it and the buttons stay above it.
           padding: `10px 18px calc(var(--safe-bottom) + ${review.toast ? 88 : 30}px)`,
-          maxHeight: '92vh', overflowY: 'auto',
+          maxHeight: box ? box.height - 54 : 'calc(100dvh - 54px)', overflowY: 'auto',
           transition: 'padding-bottom .3s cubic-bezier(.22,1,.36,1)',
           animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
         }}
       >
-        <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 12px' }} />
+        <div aria-hidden style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 12px' }} />
         {/* Title and ✕ on every tab: Revisados and "nothing to review" had no way to close. */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {inDetail ? (
             <button
               type="button"
               onClick={() => setDetailId(null)}
-              style={{ flex: 1, textAlign: 'left', background: 'none', border: 'none', padding: 0, color: 'var(--q10-text)', fontSize: 16, cursor: 'pointer' }}
+              style={{ flex: 1, textAlign: 'left', background: 'none', border: 'none', padding: '12px 0', color: 'var(--q10-text)', fontSize: 16, cursor: 'pointer' }}
             >
               ‹ {t('inbox.mailboxTitle')}
             </button>
@@ -73,6 +78,7 @@ export function InboxSheet({ review, initialView = 'list' }: {
             type="button"
             onClick={review.close}
             aria-label={t('action.close')}
+            className="hit"
             style={{
               width: 30, height: 30, borderRadius: 15, border: 'none', background: 'var(--surface-sunken)',
               color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14,
@@ -84,15 +90,19 @@ export function InboxSheet({ review, initialView = 'list' }: {
         {tab === 1 ? (
           <>
             {tabs}
-            <InboxReviewed onRestored={() => void review.reload()} />
+            <div role="tabpanel" id="inbox-panel-1" aria-labelledby="inbox-tab-1">
+              <InboxReviewed onRestored={() => void review.reload()} />
+            </div>
           </>
-        ) : !d ? <>{tabs}<AllDone review={review} /></> : !inDetail ? (
+        ) : !d ? <>{tabs}<div role="tabpanel" id="inbox-panel-0" aria-labelledby="inbox-tab-0"><AllDone review={review} /></div></> : !inDetail ? (
           <>
             {tabs}
-            <InboxList
-              review={review}
-              onOpen={(x) => { review.goTo(review.items.indexOf(x)); setDetailId(x.entry.id); }}
-            />
+            <div role="tabpanel" id="inbox-panel-0" aria-labelledby="inbox-tab-0">
+              <InboxList
+                review={review}
+                onOpen={(x) => { review.goTo(review.items.indexOf(x)); setDetailId(x.entry.id); }}
+              />
+            </div>
           </>
         ) : (
           <>

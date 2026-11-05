@@ -61,7 +61,7 @@ test('the theme applies at once, from Tema y barra', async ({ page }) => {
   await themes.getByRole('button', { name: 'Sistema' }).click();
   await expect(html).not.toHaveAttribute('data-theme', /.+/);
   await page.getByRole('link', { name: 'Ajustes' }).first().click();
-  await expect(page.getByRole('link', { name: /Tema y barra.*Sistema · Cristal iPhone/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Tema y barra.*Sistema · Cristal/ })).toBeVisible();
 });
 
 test('the name in Perfil is the greeting on Inicio', async ({ page }) => {
