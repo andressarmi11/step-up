@@ -1,7 +1,7 @@
 import { payDaysOf } from '@/domain/period/period';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, type AssistantMessage } from '@/data/db';
+import { db, type AssistantMessage, type AssistantRow } from '@/data/db';
 import { DEFAULT_SETTINGS, localRepository } from '@/data/local/localRepository';
 import { useActivePlan } from '@/data/local/savingsPlans';
 import { buildChatContext, type ChatContext } from '@/domain/savings/chat/context';
@@ -20,8 +20,14 @@ import { accessToken, askLlm } from './llmClient';
 import { usePocketEntries } from '@/features/pockets/PocketsSheet';
 import { plainMath } from '@/domain/savings/chat/llm';
 
-/** The row of public.consents for "Acepto" (Ley 1581: the summary goes to Cloudflare Workers AI). */
-export const AI_CONSENT = 'ai.1';
+/** The row of public.consents for "Acepto" (Ley 1581: the summary goes to Cloudflare Workers AI and, for complex questions, Anthropic). */
+export const AI_CONSENT = 'ai.2';
+
+/** "Acepto" given for an older AI_CONSENT counts as not asked yet: the new text is shown again. */
+function cloudOf(row: AssistantRow | undefined): boolean | undefined {
+  if (row?.cloud === true && row.cloudConsent !== AI_CONSENT) return undefined;
+  return row?.cloud;
+}
 
 /**
  * Step 1 of the two (rules → free Workers AI model): everything the rules
@@ -38,7 +44,7 @@ function rulesOnly(intent: Intent): boolean {
 /** The model's answers on, off, or not asked yet (undefined). */
 export async function setAssistantCloud(on: boolean, uid?: string): Promise<void> {
   const row = await db.assistant.get('chat');
-  await db.assistant.put({ id: 'chat', messages: row?.messages ?? [], disabled: row?.disabled, cloud: on });
+  await db.assistant.put({ id: 'chat', messages: row?.messages ?? [], disabled: row?.disabled, cloud: on, cloudConsent: on ? AI_CONSENT : undefined });
   if (!on || !uid) return;
   try {
     const supabase = await getSupabase();
@@ -93,12 +99,12 @@ export function useAssistantEnabled(): boolean | undefined {
 
 /** The model's answers: true, false, or undefined (not asked yet or loading). */
 export function useAssistantCloud(): boolean | undefined {
-  return useLiveQuery(async () => (await db.assistant.get('chat'))?.cloud, []);
+  return useLiveQuery(async () => cloudOf(await db.assistant.get('chat')), []);
 }
 
 export async function setAssistantEnabled(on: boolean): Promise<void> {
   const row = await db.assistant.get('chat');
-  await db.assistant.put({ id: 'chat', messages: row?.messages ?? [], disabled: !on, cloud: row?.cloud });
+  await db.assistant.put({ id: 'chat', messages: row?.messages ?? [], disabled: !on, cloud: row?.cloud, cloudConsent: row?.cloudConsent });
 }
 
 /**
@@ -115,7 +121,7 @@ export function useAssistant(lockedNow?: readonly string[]) {
   const messages = row?.messages ?? EMPTY_MESSAGES;
   const { session } = useSession();
   const uid = session?.user.id;
-  const cloud = row?.cloud;
+  const cloud = cloudOf(row);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
 
@@ -128,7 +134,7 @@ export function useAssistant(lockedNow?: readonly string[]) {
     setBusy(true);
     const append = async (m: AssistantMessage) => {
       const cur = await db.assistant.get('chat');
-      await db.assistant.put({ id: 'chat', disabled: cur?.disabled, cloud: cur?.cloud, messages: [...(cur?.messages ?? []), m].slice(-KEEP) });
+      await db.assistant.put({ id: 'chat', disabled: cur?.disabled, cloud: cur?.cloud, cloudConsent: cur?.cloudConsent, messages: [...(cur?.messages ?? []), m].slice(-KEEP) });
     };
     try {
       await append({ id: `u${Date.now()}`, role: 'user', text });
@@ -172,13 +178,13 @@ export function useAssistant(lockedNow?: readonly string[]) {
 
   const clear = useCallback(async () => {
     const cur = await db.assistant.get('chat');
-    await db.assistant.put({ id: 'chat', disabled: cur?.disabled, cloud: cur?.cloud, messages: [] });
+    await db.assistant.put({ id: 'chat', disabled: cur?.disabled, cloud: cur?.cloud, cloudConsent: cur?.cloudConsent, messages: [] });
   }, []);
 
   /** A message from the assistant that no question asked for ("Plan creado"). */
   const note = useCallback(async (m: Omit<AssistantMessage, 'id' | 'role'>) => {
     const cur = await db.assistant.get('chat');
-    await db.assistant.put({ id: 'chat', disabled: cur?.disabled, cloud: cur?.cloud, messages: [...(cur?.messages ?? []), { id: `a${Date.now()}`, role: 'ai' as const, ...m }].slice(-KEEP) });
+    await db.assistant.put({ id: 'chat', disabled: cur?.disabled, cloud: cur?.cloud, cloudConsent: cur?.cloudConsent, messages: [...(cur?.messages ?? []), { id: `a${Date.now()}`, role: 'ai' as const, ...m }].slice(-KEEP) });
   }, []);
 
   /** Ask for "Acepto" once: signed in, the server configured, and not answered yet. */

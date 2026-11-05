@@ -4,13 +4,39 @@
  * neurons a day for everyone; Supabase's ai_take_quota() keeps each person
  * to 8 answers a day and everyone to 30, under that. Nothing is stored here.
  */
-import { LLM_MODELS, llmMessages, llmText, parseLlmRequest } from '../src/domain/savings/chat/llm';
+import Anthropic from '@anthropic-ai/sdk';
+import { LLM_MODELS, llmMessages, llmText, needsClaude, parseLlmRequest, type LlmRequest } from '../src/domain/savings/chat/llm';
 
 interface Env {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
   AI: { run: (model: string, input: Record<string, unknown>) => Promise<unknown> };
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
+  /**
+   * Optional secret (`npx wrangler secret put ANTHROPIC_API_KEY`): Claude
+   * answers the complex questions (needsClaude) within its own quota
+   * (claude_take_quota, 0052); Workers AI the rest and as backup.
+   */
+  ANTHROPIC_API_KEY?: string;
+}
+
+/** Claude Haiku 5.5, when the key is set. '' on refusal or no text: the free models take over. */
+async function askClaude(env: Env, req: LlmRequest): Promise<string> {
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 20_000 });
+  const [system, ...rest] = llmMessages(req);
+  const messages: Anthropic.MessageParam[] = rest
+    .filter((m): m is { role: 'user' | 'assistant'; content: string } => m.role !== 'system');
+  while (messages[0]?.role === 'assistant') messages.shift();
+  const response = await client.messages.create({
+    model: 'claude-haiku-5-5',
+    // Short answers: the prepaid credit lasts longer.
+    max_tokens: 1024,
+    output_config: { effort: 'low' },
+    system: system!.content,
+    messages,
+  });
+  if (response.stop_reason === 'refusal') return '';
+  return response.content.map((b) => (b.type === 'text' ? b.text : '')).join('').trim();
 }
 
 const json = (body: unknown, status = 200) =>
@@ -44,6 +70,17 @@ async function assistant(request: Request, env: Env): Promise<Response> {
   if (quota === 'auth') return json({ error: 'auth' }, 401);
   if (quota !== 'ok') return json({ limit: quota }, 429);
 
+  if (env.ANTHROPIC_API_KEY && needsClaude(req)) {
+    try {
+      // Its own cap (per person, per day, per month): past it, Workers AI answers.
+      if ((await takeQuota(env, auth, 'claude_take_quota')) === 'ok') {
+        const text = await askClaude(env, req);
+        if (text) return json({ text, model: 'claude-haiku-5-5' });
+      }
+    } catch (e) {
+      console.error('claude', e instanceof Anthropic.APIError ? e.status : e instanceof Error ? e.message : e);
+    }
+  }
   const messages = llmMessages(req);
   for (const model of LLM_MODELS) {
     try {
