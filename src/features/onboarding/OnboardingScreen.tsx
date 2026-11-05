@@ -5,7 +5,8 @@ import { localRepository } from '@/data/local/localRepository';
 import { db } from '@/data/db';
 import { CURRENCIES, currencySample, safeDisplayNames } from '@/domain/money/currencies';
 import { DEFAULT_CATEGORIES } from '@/domain/seed/defaultCategories';
-import { setMoneyLocale, formatMoney } from '@/domain/money/format';
+import { setMoneyLocale, formatMoney, groupTyped, symbolOf } from '@/domain/money/format';
+import { savePayRules } from './payRules';
 import { haptic } from '@/lib/haptic';
 import { requestSync } from '@/data/sync/useCloudSync';
 import type { Settings } from '@/domain/types';
@@ -13,14 +14,15 @@ import { categoryColor } from '@/domain/seed/categoryColor';
 import { useLanguage } from '@/i18n/language';
 import { requestTour } from '@/features/tour/tourFlag';
 
-const STEPS = ['nombre', 'moneda', 'quincenas', 'categorias'] as const;
+const STEPS = ['nombre', 'moneda', 'quincenas', 'pago', 'categorias'] as const;
 type Step = typeof STEPS[number];
 
 /**
- * Initial setup: four questions, one per screen.
+ * Initial setup: five questions, one per screen.
  *
  * It only asks what changes how the app looks from the first second
- * (name, currency, pay-period days, categories). Everything else has a
+ * (name, currency, pay-period days, how much comes in, categories). The pay
+ * can be skipped: without it "Puedes gastar hoy" stays empty (P-1). Everything else has a
  * reasonable default and gets changed later in Settings — a long
  * questionnaire before being able to use anything is the fastest way to
  * make someone close the app.
@@ -37,6 +39,8 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
   const [payDayShift, setPayDayShift] = useState<PayDayShift>(settings.payDayShift ?? 'same');
   const [chosen, setElegidas] = useState<Set<string>>(() => new Set(DEFAULT_CATEGORIES.map((c) => c.id)));
   const [saving, setGuardando] = useState(false);
+  // What comes in each pay, as typed (digits only). Empty = skipped.
+  const [pay, setPay] = useState('');
 
   const currentStep: Step = STEPS[step] ?? 'nombre';
   const chosenCurrency = CURRENCIES.find((c) => c.code === moneda) ?? CURRENCIES[0]!;
@@ -68,6 +72,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
         if (!chosen.has(c.id)) await localRepository.deleteCategory(c.id);
       }
       setMoneyLocale(chosenCurrency.locale, chosenCurrency.code);
+      await savePayRules(Number(pay || 0), { payDays, payDayShift }, t('onboarding.payConcept'));
       haptic('medium');
       // Push NOW. Automatic sync already did its push on entry, i.e. before
       // this settings object existed; if we wait for the next one, just
@@ -193,6 +198,30 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
               <div style={{ marginTop: 20 }}>
                 <PayShiftPicker value={payDayShift} onChange={setPayDayShift} />
               </div>
+            </Question>
+          )}
+
+          {currentStep === 'pago' && (
+            <Question
+              title={t(payDays.length > 1 ? 'onboarding.amountQuestionBiweekly' : 'onboarding.amountQuestionMonthly')}
+              help={t('onboarding.amountHelp')}
+            >
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 56, padding: '0 16px', borderRadius: 14, background: 'var(--surface)' }}>
+                <span aria-hidden style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-faint)' }}>{symbolOf(chosenCurrency.code)}</span>
+                <input
+                  autoFocus
+                  value={groupTyped(pay, chosenCurrency.code)}
+                  onChange={(e) => setPay(e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12))}
+                  onKeyDown={(e) => { if (e.key === 'Enter') next(); }}
+                  placeholder="0"
+                  inputMode="numeric"
+                  aria-label={t('onboarding.amountLabel')}
+                  data-testid="onboarding-pay"
+                  className="figures"
+                  style={{ flex: 1, minWidth: 0, border: 'none', background: 'none', outline: 'none', color: 'var(--text)', fontSize: 22, fontWeight: 700 }}
+                />
+              </label>
+              <p style={{ marginTop: 14, fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>{t('onboarding.amountNote')}</p>
             </Question>
           )}
 

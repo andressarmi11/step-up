@@ -30,7 +30,12 @@ base('the initial setup asks for name, currency, pay periods and categories', as
   await page.getByLabel('Primer pago').fill('5');
   await page.getByRole('button', { name: 'Siguiente' }).click();
 
-  // 4. Categories — remove one and finish.
+  // 4. How much comes in: optional, left empty here (the sample data below
+  // needs an empty Inicio; "the pay asked in the setup" covers filling it).
+  await expect(page.getByText('¿Cuánto te entra cada quincena?')).toBeVisible();
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+
+  // 5. Categories — remove one and finish.
   await expect(page.getByText('¿Cuáles categorías usas?')).toBeVisible();
   await page.getByRole('button', { name: /Viajes/ }).click();
   await page.getByRole('button', { name: 'Empezar' }).click();
@@ -56,10 +61,25 @@ base('the initial setup asks for name, currency, pay periods and categories', as
   await expect(page.getByRole('button', { name: /Viajes/ })).toBeHidden();
 });
 
-base('it does not ask again once configured', async ({ page }) => {
+base('the pay asked in the setup fills "Puedes gastar hoy" from the first day', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-10-15T12:00:00'));
   await page.goto('');
   await page.getByLabel('Tu nombre').fill('Andrés');
   for (let i = 0; i < 3; i += 1) await page.getByRole('button', { name: 'Siguiente' }).click();
+  await page.getByLabel('Lo que te entra').fill('2000000');
+  await expect(page.getByLabel('Lo que te entra')).toHaveValue('2.000.000');
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+  await page.getByRole('button', { name: 'Empezar' }).click();
+  await page.getByRole('button', { name: 'Omitir' }).click();
+  // The 10th's pay already came in (received), so there's an allowance for today.
+  await expect(page.getByTestId('today-amount')).toBeVisible();
+  await expect(page.getByTestId('today-no-income')).toHaveCount(0);
+});
+
+base('it does not ask again once configured', async ({ page }) => {
+  await page.goto('');
+  await page.getByLabel('Tu nombre').fill('Andrés');
+  for (let i = 0; i < 4; i += 1) await page.getByRole('button', { name: 'Siguiente' }).click();
   await page.getByRole('button', { name: 'Empezar' }).click();
   await expect(page.getByRole('heading', { name: 'Hola, Andrés' })).toBeVisible();
 
@@ -92,6 +112,8 @@ base('you can choose to be paid once a month', async ({ page }) => {
   await expect(page.getByText(/Tu mes va del 1 al último día/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Siguiente' }).click();
+  await expect(page.getByText('¿Cuánto te entra cada mes?')).toBeVisible();
+  await page.getByRole('button', { name: 'Siguiente' }).click();
   await page.getByRole('button', { name: 'Empezar' }).click();
   await expect(page.getByRole('heading', { name: 'Hola, Andrés' })).toBeVisible();
   await page.getByRole('button', { name: 'Omitir' }).click();
@@ -119,7 +141,7 @@ base('you can choose to be paid once a month', async ({ page }) => {
 base('you can switch to monthly later, from Settings', async ({ page }) => {
   await page.goto('');
   await page.getByLabel('Tu nombre').fill('Andrés');
-  for (let i = 0; i < 3; i += 1) await page.getByRole('button', { name: 'Siguiente' }).click();
+  for (let i = 0; i < 4; i += 1) await page.getByRole('button', { name: 'Siguiente' }).click();
   await page.getByRole('button', { name: 'Empezar' }).click();
   await expect(page.getByRole('heading', { name: 'Hola, Andrés' })).toBeVisible();
 

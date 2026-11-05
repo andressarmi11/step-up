@@ -105,6 +105,11 @@ describe('payToSplit', () => {
   it('not one dated after today', () => {
     expect(pick([pay({ date: '2026-10-16' })])).toBeNull();
   });
+
+  it('not money moved from another own account: an expense of the same amount a day around it (A-3)', () => {
+    expect(pick([pay({ id: 'p' }), tx({ amount: 2_800_000, date: '2026-10-13' })])).toBeNull();
+    expect(pick([pay({ id: 'p' }), tx({ amount: 2_800_000, date: '2026-10-10' })])?.id).toBe('p');
+  });
 });
 
 describe('dailyAllowance after the 1.4.0 audit', () => {

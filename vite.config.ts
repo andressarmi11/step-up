@@ -125,6 +125,13 @@ export default defineConfig({
         background_color: '#0B0D12',
         theme_color: '#0B0D12',
         orientation: 'portrait',
+        // "Compartir a Step up" from Android's share sheet (installed app):
+        // the text of a bank SMS lands in Por revisar (InboxProvider).
+        share_target: {
+          action: base,
+          method: 'GET',
+          params: { title: 'titulo', text: 'compartir' },
+        },
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
