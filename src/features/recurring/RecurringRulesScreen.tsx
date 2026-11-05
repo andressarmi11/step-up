@@ -20,6 +20,7 @@ import { BrandTile } from '@/components/ui/BrandIcon';
 import { brandFor } from '@/domain/brands/brands';
 import { DashedButton, SettingsGroup, rowStyle, useSettingsBack } from '@/features/settings/ui';
 import { monthlyTotals } from './monthlyTotals';
+import { SuggestedRules } from './Suggested';
 import { useT } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
 
@@ -37,6 +38,7 @@ export function RecurringRulesScreen() {
   const paymentMethods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   const [editing, setEditing] = useState<RecurringRule | null>(null);
   const [creating, setCreating] = useState(false);
+  const [template, setTemplate] = useState<Partial<RecurringRule> | undefined>(undefined);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -173,11 +175,14 @@ export function RecurringRulesScreen() {
         </>
       )}
 
-      <DashedButton onClick={() => setCreating(true)}>{t('recurring.newOne')}</DashedButton>
+      <DashedButton onClick={() => { setTemplate(undefined); setCreating(true); }}>{t('recurring.newOne')}</DashedButton>
+
+      <SuggestedRules rules={rules} fixedPerMonth={totals.expense} onPick={(tpl) => { setTemplate(tpl); setCreating(true); }} />
 
       {(editing || creating) && settings && (
         <RecurringRuleForm
           existing={editing}
+          template={editing ? undefined : template}
           categories={categories}
           paymentMethods={paymentMethods}
           mainCurrency={settings.currency}

@@ -8,6 +8,22 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.9.0] — 2026-11-05
+
+Producto II (auditoría 1.3.0, propuestas 5 a 10 y operación).
+
+### Added
+- Tarjeta: devoluciones y reversos. Un ingreso en una tarjeta resta del extracto de su ciclo y libera cupo.
+- Tarjeta: "Pagué otro monto". Pago parcial del extracto; el resto pasa al siguiente extracto con el aviso de intereses.
+- Tarjeta: alerta de cupo al 80 % y al 100 %, con el mismo interruptor de los avisos de presupuesto.
+- Cuadre con el banco (Ajustes): "¿Cuánto tienes hoy en…?" y la diferencia queda como "Ajuste de cuadre" en Movimientos.
+- Repetidos: sugeridos para Colombia (prima, cesantías, intereses de cesantías), fondo de emergencia de 3 a 6 meses de fijos y 4×1000 estimado en Análisis (opcional).
+- "Escríbenos" en Ajustes y al final del Cierre de quincena, con versión, plataforma y pantalla prellenadas.
+- Aviso opcional "¿Anotaste lo de hoy?" en Notificaciones (app de Android), apagado por defecto.
+- Importar el extracto del banco (CSV o Excel .xlsx) al buzón para revisarlo como un SMS.
+- Métricas agregadas sin rastreo: vista `owner_stats.metrics` solo para el dueño (migración 0053).
+- `docs/OPERACION.md`: respaldo y restauración, monitor de disponibilidad, rotación de claves, cupo de Workers AI.
+
 ## [1.8.0] — 2026-11-05
 
 ### Changed

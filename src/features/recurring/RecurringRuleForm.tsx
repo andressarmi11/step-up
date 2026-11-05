@@ -34,9 +34,11 @@ const FREQUENCIES: Array<{ value: Frequency; label: TextKey }> = [
 ];
 
 export function RecurringRuleForm({
-  existing, categories, paymentMethods, mainCurrency = 'COP', quickCurrencies, onSave, onCancel, onDelete,
+  existing, template, categories, paymentMethods, mainCurrency = 'COP', quickCurrencies, onSave, onCancel, onDelete,
 }: {
   existing: RecurringRule | null;
+  /** A suggested rule to start a NEW one from (Plantillas colombianas): fills the fields, saves as new. */
+  template?: Partial<RecurringRule>;
   categories: Category[];
   paymentMethods: PaymentMethod[];
   /** Settings.currency: the rule's `amount` is always stored in it. */
@@ -47,42 +49,43 @@ export function RecurringRuleForm({
   onDelete?: () => void;
 }) {
   const t = useT();
-  const [type, setType] = useState<TransactionType>(existing?.type ?? 'expense');
-  const [name, setName] = useState(existing?.name ?? '');
+  const seed: Partial<RecurringRule> | null = existing ?? template ?? null;
+  const [type, setType] = useState<TransactionType>(seed?.type ?? 'expense');
+  const [name, setName] = useState(seed?.name ?? '');
   // A rule entered in another currency (redesign §9b) edits its original
   // amount; `amount` stays the converted integer, so nothing downstream moves.
-  const foreign = !!existing?.currency && existing.currency !== mainCurrency
-    && existing.originalAmount != null && !!existing.fxRate;
-  const [currency, setCurrency] = useState(foreign ? existing!.currency! : mainCurrency);
+  const foreign = !!seed?.currency && seed.currency !== mainCurrency
+    && seed.originalAmount != null && !!seed.fxRate;
+  const [currency, setCurrency] = useState(foreign ? seed!.currency! : mainCurrency);
   const [amountText, setAmountText] = useState(
-    existing ? String(Math.round(foreign ? existing.originalAmount! : existing.amount)) : '',
+    seed?.amount ? String(Math.round(foreign ? seed.originalAmount! : seed.amount)) : '',
   );
-  const [categoryId, setCategoryId] = useState<string | null>(existing?.categoryId ?? null);
+  const [categoryId, setCategoryId] = useState<string | null>(seed?.categoryId ?? null);
   // An Ahorro rule's pocket: kept on edit, or every new copy fell in "Sin asignar".
-  const [pocketId, setPocketId] = useState<string | null>(existing?.pocketId ?? null);
+  const [pocketId, setPocketId] = useState<string | null>(seed?.pocketId ?? null);
   const { entries: pocketEntries, pockets } = usePocketEntries();
   const saving = categoryId === SAVINGS_CATEGORY_ID;
-  const [paymentMethodId, setPaymentMethodId] = useState<string | null>(existing?.paymentMethodId ?? paymentMethods[0]?.id ?? null);
+  const [paymentMethodId, setPaymentMethodId] = useState<string | null>(seed?.paymentMethodId ?? paymentMethods[0]?.id ?? null);
   // 'custom' is not a button in the simple row: it lives in `repeat` below.
-  const [frequency, setFrequency] = useState<Frequency>(existing?.frequency === 'custom' ? 'monthly' : existing?.frequency ?? 'monthly');
+  const [frequency, setFrequency] = useState<Frequency>(seed?.frequency === 'custom' ? 'monthly' : seed?.frequency ?? 'monthly');
   const [repeat, setRepeat] = useState<Repeat>(
-    existing?.frequency !== 'custom' ? 'none' : existing.months ? 'months' : 'interval',
+    seed?.frequency !== 'custom' ? 'none' : seed.months ? 'months' : 'interval',
   );
-  const [every, setEvery] = useState(existing?.interval?.every ?? 2);
-  const [unit, setUnit] = useState<'months' | 'weeks'>(existing?.interval?.unit ?? 'months');
-  const [monthSet, setMonthSet] = useState<Set<string>>(new Set((existing?.months ?? []).map(String)));
-  const [dayOfMonth, setDayOfMonth] = useState(existing?.dayOfMonth ?? 1);
-  const [startDate, setStartDate] = useState(existing?.startDate ?? todayISO());
-  const [hasEnd, setHasEnd] = useState(Boolean(existing?.endDate));
-  const [endDate, setEndDate] = useState(existing?.endDate ?? '');
-  const [isActive, setIsActive] = useState(existing?.isActive ?? true);
+  const [every, setEvery] = useState(seed?.interval?.every ?? 2);
+  const [unit, setUnit] = useState<'months' | 'weeks'>(seed?.interval?.unit ?? 'months');
+  const [monthSet, setMonthSet] = useState<Set<string>>(new Set((seed?.months ?? []).map(String)));
+  const [dayOfMonth, setDayOfMonth] = useState(seed?.dayOfMonth ?? 1);
+  const [startDate, setStartDate] = useState(seed?.startDate ?? todayISO());
+  const [hasEnd, setHasEnd] = useState(Boolean(seed?.endDate));
+  const [endDate, setEndDate] = useState(seed?.endDate ?? '');
+  const [isActive, setIsActive] = useState(seed?.isActive ?? true);
   const [touched, setTouched] = useState(false);
 
   const originalAmount = parseMoney(amountText);
   const isForeign = currency !== mainCurrency;
   // The rate is fetched, never typed (lib/fxRates); an edited rule keeps
   // the rate it was saved with while its currency doesn't change.
-  const fx = useFxRate(currency, mainCurrency, existing?.currency === currency ? existing.fxRate : undefined);
+  const fx = useFxRate(currency, mainCurrency, seed?.currency === currency ? seed.fxRate : undefined);
   const fxRate = fx.status === 'same' ? 1 : fx.status === 'ready' ? fx.rate : null;
   const amount = originalAmount !== null && fxRate !== null ? convert(originalAmount, fxRate) : null;
   const canSave = name.trim().length > 0 && amount !== null && amount > 0 && !!startDate

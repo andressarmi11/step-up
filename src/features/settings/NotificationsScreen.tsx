@@ -8,6 +8,7 @@ import { IS_NATIVE } from '@/lib/native';
 import type { TextKey } from '@/i18n/texts';
 import { useState } from 'react';
 import { closingNoticeOn, setClosingNotice } from '@/features/dashboard/PeriodClosing';
+import { readNudge, writeNudge } from '@/features/notifications/dailyNudge';
 import { ControlRow, RowChevron, SettingsGroup, Switch, useSettingsBack } from './ui';
 
 /** What reaches this device once push is on; reminders link to their rule. */
@@ -64,6 +65,7 @@ export function NotificationsScreen() {
       )}
 
       <ClosingGroup />
+      {IS_NATIVE && <NudgeGroup />}
 
       <SettingsGroup title={t('set.notifyWhat')}>
         {WHAT.map(({ title, sub, to }) => {
@@ -99,6 +101,40 @@ function ClosingGroup() {
         <ControlRow label={t('closing.setLabel')}>
           <Switch on={on} onChange={change} label={t('closing.setLabel')} />
         </ControlRow>
+      </div>
+    </SettingsGroup>
+  );
+}
+
+/**
+ * ¿Anotaste lo de hoy? (propuesta 9): off by default, at the hour chosen, only
+ * on a day nothing came in. A local notice of the phone app (dailyNudge.ts).
+ */
+function NudgeGroup() {
+  const t = useT();
+  const [time, setTime] = useState(readNudge);
+  const change = (next: string | null) => {
+    setTime(next);
+    writeNudge(next);
+    void import('@/lib/nativeNotifications').then((n) => n.scheduleLocalReminders()).catch(() => {});
+  };
+  return (
+    <SettingsGroup title={t('nudge.setTitle')} note={t('nudge.setNote')}>
+      <div data-testid="daily-nudge">
+        <ControlRow label={t('nudge.setLabel')}>
+          <Switch on={time !== null} onChange={(on) => change(on ? '20:00' : null)} label={t('nudge.setLabel')} />
+        </ControlRow>
+        {time !== null && (
+          <ControlRow label={t('nudge.setTime')}>
+            <input
+              type="time"
+              aria-label={t('nudge.setTime')}
+              value={time}
+              onChange={(e) => { if (/^\d{2}:\d{2}$/.test(e.target.value)) change(e.target.value); }}
+              style={{ border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)', borderRadius: 8, padding: '6px 10px', fontSize: 16, fontFamily: 'inherit' }}
+            />
+          </ControlRow>
+        )}
       </div>
     </SettingsGroup>
   );

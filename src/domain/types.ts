@@ -192,8 +192,17 @@ export type SharedTxKind = 'share' | 'lent' | 'reimbursement';
  * income: they only move what's left this month (COMPARTIDAS.md).
  */
 export function countsInAnalytics(t: Pick<Transaction, 'id' | 'sharedKind' | 'savingsOut'>): boolean {
-  return t.sharedKind !== 'lent' && t.sharedKind !== 'reimbursement' && !t.savingsOut && carriedFrom(t) === null;
+  return t.sharedKind !== 'lent' && t.sharedKind !== 'reimbursement' && !t.savingsOut && carriedFrom(t) === null
+    && !t.id.startsWith(CARD_REST_PREFIX);
 }
+
+/**
+ * Pago parcial de la tarjeta (propuesta 5): what wasn't paid of a statement
+ * moves to the next one as two rows with ids `cardrest:<card>:<payment date>`
+ * (a credit on that statement) and `…:next` (the charge on the next one).
+ * Money moving between statements, not spending: Análisis leaves them out.
+ */
+export const CARD_REST_PREFIX = 'cardrest:';
 
 /**
  * "Saldo a favor" (Índigo §2): what was left in a closed pay period, passed

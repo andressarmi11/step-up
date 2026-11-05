@@ -1,3 +1,5 @@
+import { gmfEstimate } from '@/domain/totals/gmf';
+import { gmfOn } from '@/features/recurring/gmfSetting';
 import { payDaysOf } from '@/domain/period/period';
 import { useT } from '@/i18n/language';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
@@ -222,6 +224,11 @@ export function AnalyticsScreen() {
   const fixedVsVariable = useMemo(() => calculateFixedVsVariable(spendTransactions), [spendTransactions]);
   const byMethod = useMemo(() => spendByMethod(spendTransactions, paymentMethods), [spendTransactions, paymentMethods]);
   const byMerchant = useMemo(() => merchantGroups(spendTransactions), [spendTransactions]);
+  // 4×1000 estimado (propuesta 7), only when switched on in Repetidos.
+  const gmf = useMemo(
+    () => (gmfOn() ? gmfEstimate(spendTransactions, new Map(paymentMethods.map((m) => [m.id, m.type]))) : 0),
+    [spendTransactions, paymentMethods],
+  );
 
   // The drawn charts end on today while the range holds it, else on its last day.
   const chartEnd = isCurrent ? today : rangeTo;
@@ -591,6 +598,7 @@ export function AnalyticsScreen() {
           spend={spendTotal}
           saved={savedInRange}
           funded={fundedInRange}
+          gmf={gmf}
           balance={balance}
         />
 
@@ -635,8 +643,8 @@ export function AnalyticsScreen() {
  * aside is said apart: it left the money but isn't spending. The Saldo a
  * favor never counts as income here.
  */
-function BalanceCard({ heading, days, income, spend, saved, funded, balance }: {
-  heading: string; days: string; income: number; spend: number; saved: number; funded: number; balance: number;
+function BalanceCard({ heading, days, income, spend, saved, funded, gmf, balance }: {
+  heading: string; days: string; income: number; spend: number; saved: number; funded: number; gmf: number; balance: number;
 }) {
   const t = useT();
   const top = Math.max(income, spend, 1);
@@ -674,6 +682,11 @@ function BalanceCard({ heading, days, income, spend, saved, funded, balance }: {
       {funded > 0 && (
         <p data-testid="analytics-funded" className="figures" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
           {t('analytics.paidWithSavings')}: {formatMoney(funded)}
+        </p>
+      )}
+      {gmf > 0 && (
+        <p data-testid="analytics-gmf" className="figures" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+          {fill(t('analytics.gmf'), { amount: formatMoney(gmf) })}
         </p>
       )}
     </section>

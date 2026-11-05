@@ -149,7 +149,8 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const cur = group ? currency || group.currency : saving ? mainCurrency : currency || mainCurrency;
   const method = saving || group ? null : methodId === undefined ? defaultMethodId : methodId;
   const methodRow = methods.find((m) => m.id === method);
-  const isCredit = !income && methodRow?.type === 'credit';
+  // An income on a card is a refund or reversal (propuesta 5): it goes on the statement too.
+  const isCredit = methodRow?.type === 'credit';
 
   // Category lists by kind; Ahorro lives only in its own tab.
   const cats = useMemo(
@@ -355,7 +356,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
       ...(showPockets && pocketId ? { pocketId } : {}),
       createdAt: now, updatedAt: now,
     };
-    if (isCredit && installments > 1) {
+    if (isCredit && !income && installments > 1) {
       // Instalments are only tagged: a pocket paying months ahead isn't how a trip is paid.
       await createInstallmentPlan(trip ? { ...tx, tripId: trip.id } : tx, installments, methodRow, parseMoney(installmentText) ?? undefined);
     } else {
@@ -775,7 +776,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                 <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
                   {!saving && !group && (
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <MethodPicker inset methods={methods.filter((m) => !income || m.type !== 'credit')} value={method} onChange={(id) => setMethodId(id)} />
+                      <MethodPicker inset methods={methods} value={method} onChange={(id) => setMethodId(id)} />
                     </div>
                   )}
                   {!repeat && (
@@ -803,15 +804,15 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                 {isCredit && !repeat && (
                   <>
                     <p style={{ margin: 0, fontSize: 12, color: 'var(--q25-text)', textAlign: 'center' }}>
-                      {fill(t('form.cardCycle'), { cutoff: methodRow?.cutoffDay ?? 15, payment: shortDay(calculateCreditCardCycle(date, methodRow?.cutoffDay, methodRow?.paymentDay).paymentDate) })}
+                      {fill(t(income ? 'card.refundCycle' : 'form.cardCycle'), { cutoff: methodRow?.cutoffDay ?? 15, payment: shortDay(calculateCreditCardCycle(date, methodRow?.cutoffDay, methodRow?.paymentDay).paymentDate) })}
                     </p>
-                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    {!income && <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                       <label htmlFor="mv-cuotas" style={{ flex: 1, fontSize: 14, color: 'var(--text-muted)' }}>{t('form.installments')}</label>
                       <input id="mv-cuotas" inputMode="numeric" value={installments} onChange={(e) => setInstallments(Math.max(1, Math.min(48, Number(e.target.value.replace(/\D/g, '')) || 1)))} style={smallInput} />
                       {installments > 1 && (
                         <input inputMode="numeric" aria-label={t('form.installmentAmount')} placeholder={t('form.installmentAmount')} value={installmentText} onChange={(e) => setInstallmentText(groupTyped(e.target.value))} style={{ ...smallInput, width: 130 }} />
                       )}
-                    </div>
+                    </div>}
                   </>
                 )}
                 {repeat && (
