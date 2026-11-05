@@ -1,3 +1,4 @@
+import { IconTile } from '@/components/ui/IconTile';
 import { IconBolt } from '@tabler/icons-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
@@ -32,15 +33,7 @@ export function InboxCard({ style }: { style?: React.CSSProperties }) {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 14px 10px' }}>
-        <span
-          aria-hidden
-          style={{
-            width: 30, height: 30, borderRadius: 9, flex: 'none', display: 'grid', placeItems: 'center',
-            background: 'color-mix(in srgb, var(--q10) 14%, transparent)', color: 'var(--q10)',
-          }}
-        >
-          <IconBolt size={17} stroke={2} />
-        </span>
+        <IconTile tint="var(--q10)"><IconBolt size={17} stroke={2} /></IconTile>
         <span style={{ flex: 1, minWidth: 0 }}>
           <h2 style={{ margin: 0, fontWeight: 700, fontSize: 16 }}>
             {n === 1 ? t('inbox.pendingOne') : fill(t('inbox.pendingMany'), { n })}

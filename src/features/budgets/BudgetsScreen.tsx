@@ -179,7 +179,7 @@ export function BudgetsScreen() {
               {/* The icon and the name open the sheet too, not only the amount. */}
               <button type="button" tabIndex={-1} aria-hidden onClick={() => setEditing(c)} style={{
                 width: 30, height: 30, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center', padding: 0, border: 'none', cursor: 'pointer',
-                background: `color-mix(in srgb, ${color} 16%, var(--surface))`, color,
+                background: 'var(--surface-sunken)', color,
               }}>
                 <CategoryIcon icon={c.icon} size={17} />
               </button>

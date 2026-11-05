@@ -1,3 +1,4 @@
+import { IconTile } from '@/components/ui/IconTile';
 import { useT } from '@/i18n/language';
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -63,12 +64,7 @@ export function CategoriesScreen() {
             return (
               // Ahorro is fixed (Índigo §3): shown, never edited or archived.
               <button key={c.id} type="button" aria-disabled={fixed || undefined} onClick={() => { if (!fixed) setEditing(c); }} style={{ ...rowStyle, padding: '10px 14px', cursor: fixed ? 'default' : rowStyle.cursor }}>
-                <span aria-hidden style={{
-                  width: 30, height: 30, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center',
-                  background: `color-mix(in srgb, ${color} 16%, var(--surface))`, color,
-                }}>
-                  <CategoryIcon icon={c.icon} size={19} />
-                </span>
+                <IconTile tint={color} size={30}><CategoryIcon icon={c.icon} size={19} /></IconTile>
                 <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
                 {/* Income categories have no spend to add up (prototype: "Ingreso"). */}
                 {c.kind === 'income' ? (
