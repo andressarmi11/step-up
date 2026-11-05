@@ -42,6 +42,9 @@ test('paged away on a 390px phone, the navigator never covers the title, and doe
     expect(overlaps, `${path}: Today overlaps the title`).toBe(false);
 
     // Today appearing didn't move the arrows.
-    expect((await prev.boundingBox())!).toEqual(before);
+    // Sub-pixel rounding (half a pixel) is not a jump.
+    const after = (await prev.boundingBox())!;
+    expect(Math.abs(after.x - before.x), `${path}: arrows moved`).toBeLessThan(1);
+    expect(Math.abs(after.y - before.y), `${path}: arrows moved`).toBeLessThan(1);
   }
 });

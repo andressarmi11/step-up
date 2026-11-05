@@ -6,7 +6,8 @@
  * from the screen. The text is read by interpretText, as always; this only
  * lays the user's corrections over what it understood.
  */
-import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
+import { calculateCreditCardCycle, initialStatus } from '@/domain/credit-card/cycle';
+import { merchantKey, canRemember } from '@/domain/nlp/merchant';
 import type { Interpretation } from '@/domain/nlp/interpret';
 import type { Id, ISODate, PaymentMethod, Transaction, TransactionSource, TransactionType } from '@/domain/types';
 import type { InboxEntry } from '@/data/supabase/inbox';
@@ -33,7 +34,15 @@ export interface Edits {
  *  - learned: green, the category comes from the user's history.
  *  - ok:      green, complete.
  */
-export type HintKind = 'missing' | 'typed' | 'future' | 'learned' | 'ok';
+export type HintKind = 'missing' | 'duplicate' | 'typed' | 'future' | 'learned' | 'ok';
+
+/** What a draft may already be (A-4): something recorded or waiting with its amount and day. */
+export interface Twin {
+  concept: string;
+  amount: number;
+  date: ISODate;
+  currency: string;
+}
 
 export interface Draft {
   entry: InboxEntry;
@@ -57,6 +66,8 @@ export interface Draft {
   hint: HintKind;
   /** Recorded into the ongoing trip, if there's one that day. */
   inTrip: boolean;
+  /** Looks like something already recorded or waiting (A-4): amber, never in the bulk. */
+  duplicateOf?: Twin | null;
 }
 
 /** The inbox stores 'dictado' (the Edge Function's word); the app says 'dictation'. */
@@ -66,30 +77,8 @@ export function sourceOf(origen: string): TransactionSource {
   return 'atajo';
 }
 
-/** Longest first: "Banco de Bogotá" before "Bogotá", "Nu" only as a whole word. */
-const BANKS: Array<[RegExp, string]> = [
-  [/bancolombia/i, 'Bancolombia'],
-  [/nequi/i, 'Nequi'],
-  [/daviplata/i, 'Daviplata'],
-  [/davivienda/i, 'Davivienda'],
-  [/banco de bogot[aá]/i, 'Banco de Bogotá'],
-  [/bbva/i, 'BBVA'],
-  [/scotiabank|colpatria/i, 'Scotiabank Colpatria'],
-  [/banco de occidente/i, 'Banco de Occidente'],
-  [/banco popular/i, 'Banco Popular'],
-  [/av ?villas/i, 'AV Villas'],
-  [/ita[uú]/i, 'Itaú'],
-  [/falabella/i, 'Falabella'],
-  [/rappipay|rappicard/i, 'RappiPay'],
-  [/lulo/i, 'Lulo Bank'],
-  [/\bnu\b|nubank/i, 'Nu'],
-];
-
-/** The sender named in the message, if it names one. Only for the label. */
-export function bankFromText(text: string): string | null {
-  for (const [re, name] of BANKS) if (re.test(text)) return name;
-  return null;
-}
+export { bankFromText } from '@/domain/nlp/resolve';
+import { bankFromText } from '@/domain/nlp/resolve';
 
 export function buildDraft(entry: InboxEntry, read: Interpretation, edits: Edits, ctx: {
   today: ISODate;
@@ -147,7 +136,7 @@ export function buildDraft(entry: InboxEntry, read: Interpretation, edits: Edits
  * it was typed — that one gets looked at on its own.
  */
 export function bulkable(drafts: Draft[], mainCurrency: string): Draft[] {
-  return drafts.filter((d) => d.complete && d.originallyMissing === null && d.currency === mainCurrency);
+  return drafts.filter((d) => d.complete && d.originallyMissing === null && d.currency === mainCurrency && !d.duplicateOf);
 }
 
 /** The transaction to save. `fxRate` converts a foreign amount into the main currency. */
@@ -162,9 +151,8 @@ export function toTransaction(d: Draft, ctx: {
   const foreign = d.currency !== ctx.mainCurrency;
   if (foreign && !ctx.fxRate) return null;
   const method = ctx.methods.find((m) => m.id === d.paymentMethodId);
-  const cycle = method?.type === 'credit'
-    ? calculateCreditCardCycle(d.date, method.cutoffDay, method.paymentDay)
-    : null;
+  const credit = method?.type === 'credit';
+  const cycle = credit ? calculateCreditCardCycle(d.date, method.cutoffDay, method.paymentDay) : null;
   return {
     id: ctx.id,
     type: d.type,
@@ -174,7 +162,8 @@ export function toTransaction(d: Draft, ctx: {
     date: d.date,
     categoryId: d.categoryId,
     paymentMethodId: d.paymentMethodId,
-    status: d.status,
+    // A card purchase is owed until its statement is paid, like the + (A-2).
+    status: initialStatus(d.status === 'paid', credit),
     quincenaKey: null,
     cycleCutoffDate: cycle?.cycleCutoff,
     cyclePaymentDate: cycle?.paymentDate,
@@ -186,21 +175,29 @@ export function toTransaction(d: Draft, ctx: {
 }
 
 /**
- * The pending copy of a repeating income this SMS is (audit N1, 2026-10-26):
- * the salary of the 25th that arrived on Friday the 23rd. Recording it apart
- * counted the pay twice, and in the wrong period. Same type, the main
- * currency, an amount within 5 % and a date up to 3 days early or 2 late; the closest date
- * wins. null when there's none.
+ * The pending copy of a repeat this SMS is (audit N1 for income, A-1 for
+ * expenses): the salary of the 25th that arrived on Friday the 23rd, or
+ * Netflix's charge on the 5th. Recording it apart counted it twice. Same
+ * type, the main currency, an amount within 5 % and a date up to 3 days
+ * early or 2 late; the closest date wins. An expense also has to look like
+ * the repeat: a similar name, the same category, or a nameless transfer
+ * ("Transferencia") for the rent. null when there's none.
+ *
+ * `tx` must be something that happened (the caller checks the draft);
+ * a card purchase is saved pending and still counts.
  */
 export function scheduledCopyOf(tx: Transaction, candidates: readonly Transaction[], mainCurrency: string): Transaction | null {
-  if (tx.type !== 'income' || tx.status !== 'paid' || tx.currency) return null;
+  if (tx.currency) return null;
   const at = Date.parse(tx.date);
   let best: Transaction | null = null;
   let bestGap = Infinity;
   for (const c of candidates) {
-    if (!c.recurringRuleId || c.type !== 'income' || c.status !== 'pending' || c.sharedKind) continue;
+    if (!c.recurringRuleId || c.type !== tx.type || c.status !== 'pending' || c.sharedKind) continue;
+    // Already joined to an earlier SMS (a card copy stays pending).
+    if (c.source) continue;
     if (c.currency && c.currency !== mainCurrency) continue;
     if (Math.abs(c.amount - tx.amount) > c.amount * 0.05) continue;
+    if (tx.type === 'expense' && !looksLike(tx, c)) continue;
     // Early by a weekend plus a holiday at most, or a couple of days late: a
     // bonus of the same amount four days before the pay is not the pay (A-5).
     const early = (Date.parse(c.date) - at) / 86_400_000;
@@ -210,21 +207,61 @@ export function scheduledCopyOf(tx: Transaction, candidates: readonly Transactio
   return best;
 }
 
+/** "NETFLIX.COM" and "Netflix", or the same category, or a transfer with no name. */
+function looksLike(tx: Transaction, copy: Transaction): boolean {
+  if (tx.categoryId && tx.categoryId === copy.categoryId) return true;
+  if (!canRemember(tx.concept)) return true;
+  const words = (s: string) => merchantKey(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+  const mine = words(tx.concept);
+  const theirs = words(copy.concept);
+  return mine.some((w) => theirs.some((o) => o.includes(w) || w.includes(o)));
+}
+
 /**
- * The copy, received: the SMS's day and amount, still counted in the period
- * it was scheduled for (keepScheduledPeriod runs on it before saving).
+ * The copy, received: the SMS's day, amount and method, still counted in
+ * the period it was scheduled for (keepScheduledPeriod runs on it before
+ * saving). A card purchase keeps owing until its statement (A-2).
  */
 export function receivedCopy(copy: Transaction, tx: Transaction): Transaction {
   return {
     ...copy,
     amount: tx.amount,
     date: tx.date,
-    status: 'paid',
-    paymentMethodId: tx.paymentMethodId ?? copy.paymentMethodId,
+    status: tx.status,
+    ...(tx.paymentMethodId
+      ? { paymentMethodId: tx.paymentMethodId, cycleCutoffDate: tx.cycleCutoffDate, cyclePaymentDate: tx.cyclePaymentDate }
+      : {}),
     source: tx.source,
     ...(tx.sourceLabel ? { sourceLabel: tx.sourceLabel } : {}),
     updatedAt: tx.updatedAt,
   };
+}
+
+/**
+ * The same money arriving twice (A-4): the bank's notification and its SMS,
+ * or something typed with the + and the SMS that night. A draft is flagged
+ * when another one that arrived before it, or something already recorded,
+ * has its type, its amount within 1 % and its day give or take one.
+ * Pending repeat copies are left out: those are joined, not doubled (A-1).
+ */
+export function flagDuplicates(drafts: Draft[], recorded: readonly Transaction[], mainCurrency: string): Draft[] {
+  const near = (a: ISODate, b: ISODate) => Math.abs(Date.parse(a) - Date.parse(b)) <= 86_400_000;
+  const same = (type: TransactionType, amount: number, currency: string, date: ISODate, d: Draft) =>
+    d.amount != null && type === d.type && currency === d.currency
+    && Math.abs(amount - d.amount) <= Math.max(amount, d.amount) * 0.01 && near(date, d.date);
+  const pool = recorded.filter((t) => t.status !== 'cancelled' && !(t.recurringRuleId && t.status === 'pending'));
+  return drafts.map((d) => {
+    if (d.amount == null) return d;
+    const tx = pool.find((t) => same(t.type, t.currency ? t.originalAmount ?? t.amount : t.amount, t.currency ?? mainCurrency, t.date, d));
+    const earlier = tx ? null : drafts.find((o) => o !== d && o.amount != null
+      && (o.entry.createdAt < d.entry.createdAt || (o.entry.createdAt === d.entry.createdAt && o.entry.id < d.entry.id))
+      && same(o.type, o.amount, o.currency, o.date, d));
+    const twin: Twin | null = tx ? { concept: tx.concept, amount: tx.currency ? tx.originalAmount ?? tx.amount : tx.amount, date: tx.date, currency: tx.currency ?? mainCurrency }
+      : earlier ? { concept: earlier.concept.trim(), amount: earlier.amount!, date: earlier.date, currency: earlier.currency }
+      : null;
+    if (!twin) return d;
+    return { ...d, duplicateOf: twin, hint: d.missing ? d.hint : 'duplicate' };
+  });
 }
 
 /** "hace 3 min": how long ago it arrived. Returns the number and the unit. */

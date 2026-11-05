@@ -15,9 +15,10 @@ import { haptic } from '@/lib/haptic';
 import { EMPTY } from '@/lib/empty';
 import { fill } from '@/lib/dateLabels';
 import { nowISO, todayISO } from '@/lib/todayISO';
+import { addDays, parseISO, toISO } from '@/domain/dates';
 import { useT } from '@/i18n/language';
 import { choose, confirmAction } from '@/components/ui/ConfirmSheet';
-import { arrivalDay, bulkable, buildDraft, moveIndex, receivedCopy, scheduledCopyOf, toTransaction, transferTwin, type Draft, type Edits } from './review';
+import { arrivalDay, bulkable, buildDraft, flagDuplicates, moveIndex, receivedCopy, scheduledCopyOf, toTransaction, transferTwin, type Draft, type Edits } from './review';
 import { useInbox } from './useInbox';
 import { putInTrip } from '@/data/local/trips';
 import { tripOn } from '@/features/trips/funding';
@@ -61,6 +62,8 @@ export function useInboxReview() {
   const [resolved, setResolved] = useState<ReadonlySet<string>>(new Set());
   const [done, setDone] = useState<Array<{ id: string; outcome: 'done' | 'discarded' }>>([]);
   const [open, setOpen] = useState(false);
+  // Opened on one entry (its "Completar", a notification): the sheet shows it, not the list.
+  const [openOnEntry, setOpenOnEntry] = useState(false);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   /** Repeat copies an SMS marked received, as they were: "Deshacer" puts them back. */
@@ -71,11 +74,15 @@ export function useInboxReview() {
 
   const today = todayISO();
   const main = settings.currency;
+  // What's already recorded around the days that can arrive: the inbox
+  // compares against it to warn of the same money twice (A-4).
+  const since = toISO(addDays(parseISO(today), -45));
+  const recent = useLiveQuery(() => db.transactions.where('date').aboveOrEqual(since).toArray(), [since]) ?? EMPTY;
   const items = useMemo(() => {
     if (!enabled) return [];
     const categoryIds = cats.map((c) => c.id);
     const known = CURRENCIES.map((c) => c.code);
-    return [...pending]
+    const drafts = [...pending]
       .filter((e) => !resolved.has(e.id))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       // Read against the day it ARRIVED, not today: "el 28" or "ayer" in a
@@ -83,7 +90,8 @@ export function useInboxReview() {
       .map((e) => buildDraft(e, interpretText(e.text, arrivalDay(e.createdAt, today), {
         conceptIndex, categoryIds, methodRows: methods, defaultMethodId: settings.defaultPaymentMethodId ?? null,
       }), edits[e.id] ?? {}, { today, mainCurrency: main, knownCurrencies: known }));
-  }, [enabled, pending, resolved, edits, cats, methods, conceptIndex, settings.defaultPaymentMethodId, today, main]);
+    return flagDuplicates(drafts, recent, main);
+  }, [enabled, pending, resolved, edits, cats, methods, conceptIndex, settings.defaultPaymentMethodId, today, main, recent]);
 
   // Por revisar (Índigo §2.1): what comes from a merchant the person
   // discarded before is discarded without asking.
@@ -120,6 +128,7 @@ export function useInboxReview() {
 
   const openAt = useCallback((id?: string) => {
     setCurrentId(id ?? null);
+    setOpenOnEntry(!!id);
     setOpen(true);
   }, []);
 
@@ -183,9 +192,12 @@ export function useInboxReview() {
   async function record(d: Draft): Promise<string | null> {
     const tx = toTransaction(d, { id: crypto.randomUUID(), now: nowISO(), methods, mainCurrency: main, fxRate: d.currency === main ? 1 : fxRate });
     if (!tx) return null;
-    // The salary that arrived (early) is its repeat's pending copy: mark that
-    // one received instead of counting the pay twice (audit N1).
-    const copy = scheduledCopyOf(tx, await db.transactions.where('status').equals('pending').toArray(), main);
+    // The salary that arrived (early), or Netflix charged on its day, is its
+    // repeat's pending copy: mark that one received instead of counting it
+    // twice (audit N1, A-1). Only for what already happened.
+    const copy = d.status === 'paid'
+      ? scheduledCopyOf(tx, await db.transactions.where('status').equals('pending').toArray(), main)
+      : null;
     await closeEntry(d.entry.id, 'done');
     if (copy) {
       linked.current.set(copy.id, copy);
@@ -229,7 +241,7 @@ export function useInboxReview() {
       markResolved([d.entry.id], 'done');
       markFresh([txId]);
       flash({
-        message: fill(t(linked.current.has(txId) ? 'inbox.toastReceived' : d.status === 'pending' ? 'inbox.toastScheduled' : 'inbox.toastRecorded'), { what: what(d) }),
+        message: fill(t(linked.current.has(txId) ? (d.type === 'income' ? 'inbox.toastReceived' : 'inbox.toastPaidScheduled') : d.status === 'pending' ? 'inbox.toastScheduled' : 'inbox.toastRecorded'), { what: what(d) }),
         undo: () => restore([d.entry.id], [txId]),
       });
     });
@@ -343,7 +355,7 @@ export function useInboxReview() {
     bulkCount: complete.length, busy, canAccept, fx, toast, fresh,
     mainCurrency: main, quickCurrencies: settings.quickCurrencies, payDays: schedule,
     categories: cats, methods, today,
-    openAt, close, move, goTo, patch, accept, canAcceptItem, discard, acceptAll, undo, reload,
+    openOnEntry, openAt, close, move, goTo, patch, accept, canAcceptItem, discard, acceptAll, undo, reload,
     twinOf, betweenAccounts,
   };
 }

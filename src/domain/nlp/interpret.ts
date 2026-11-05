@@ -11,7 +11,7 @@
  * paths learn the same way.
  */
 import { parseUtterance, type Parsed } from './parse';
-import { finalCategory, methodByType } from './resolve';
+import { finalCategory, methodByType, methodFromText } from './resolve';
 import { inferFromConcept, type ConceptIndexEntry, type InferenceResult } from '../inference/conceptInference';
 import type { Id, ISODate, PaymentMethod } from '../types';
 
@@ -51,8 +51,13 @@ export function interpretText(text: string, today: ISODate, ctx: UserContext): I
   // which for someone who mostly pays by card was the card.
   // Otherwise the method the text names wins ("con la tarjeta" is
   // explicit); then what's been learned, and last the usual one.
+  // With two cards or two accounts, the one the text names ("*9876",
+  // "Nequi") beats the first of its type (A-5).
   const paymentMethodId =
-    (parsed.type === 'income' ? methodByType(ctx.methodRows, 'debit') : null)
+    (parsed.type === 'income'
+      ? methodFromText(text, ctx.methodRows, 'debit') ?? methodFromText(text, ctx.methodRows, 'transfer') ?? methodByType(ctx.methodRows, 'debit')
+      : null)
+    ?? methodFromText(text, ctx.methodRows, parsed.method)
     ?? methodByType(ctx.methodRows, parsed.method)
     ?? learned?.paymentMethodId
     ?? ctx.defaultMethodId

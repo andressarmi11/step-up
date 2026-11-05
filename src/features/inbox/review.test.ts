@@ -5,7 +5,7 @@ import { interpretText } from '@/domain/nlp/interpret';
 import type { InboxEntry } from '@/data/supabase/inbox';
 import { LanguageProvider } from '@/i18n/language';
 import { InboxSheet } from './InboxSheet';
-import { ago, arrivalDay, bankFromText, bulkable, buildDraft, moveIndex, queueTone, receivedCopy, scheduledCopyOf, sourceOf, toTransaction, transferTwin, type Draft, type Edits } from './review';
+import { ago, arrivalDay, bankFromText, bulkable, buildDraft, flagDuplicates, moveIndex, queueTone, receivedCopy, scheduledCopyOf, sourceOf, toTransaction, transferTwin, type Draft, type Edits } from './review';
 import type { Transaction } from '@/domain/types';
 import { keepScheduledPeriod, resolveChargePeriod } from '@/domain/period/resolve';
 import type { InboxReview } from './useInboxReview';
@@ -136,7 +136,7 @@ describe('InboxSheet', () => {
   function fakeReview(current: Draft, items: Draft[] = [current], bulkCount = 0): InboxReview {
     const noop = () => {};
     return {
-      enabled: true, loaded: true, open: true, items, idx: Math.max(0, items.indexOf(current)), current,
+      enabled: true, loaded: true, open: true, openOnEntry: false, items, idx: Math.max(0, items.indexOf(current)), current,
       doneCount: 0, recorded: 0, discarded: 0, bulkCount, busy: false, canAccept: current.complete,
       fx: { status: 'same' }, toast: null, fresh: new Set(), mainCurrency: 'COP', quickCurrencies: undefined,
       payDays: [10, 25], categories: [], methods: [], today: TODAY,
@@ -244,5 +244,63 @@ describe('transferTwin (A-3)', () => {
     const other = draft(INCOME);
     expect(transferTwin(draft(SENT), [draft(SENT), other], 'COP')).toBeNull();
     expect(transferTwin(draft(LUNCH), [draft(LUNCH), draft(SENT)], 'COP')).toBeNull();
+
+describe('a repeating expense by SMS is its pending copy (A-1)', () => {
+  const base = { categoryId: 'cat-suscripciones', paymentMethodId: null, quincenaKey: null, createdAt: 'c', updatedAt: 'u' };
+  const copy: Transaction = { ...base, id: 'rule-n:2026-11-05', concept: 'Netflix', type: 'expense', amount: 45_900, date: '2026-11-05', status: 'pending', recurringRuleId: 'rule-n', periodKey: '2026-11-05' };
+  const sms: Transaction = { ...base, id: 'new', concept: 'NETFLIX.COM', categoryId: null, type: 'expense', amount: 45_900, date: '2026-11-05', status: 'paid', source: 'sms', updatedAt: 'now' };
+
+  it('joins it by name, by category or as a nameless transfer', () => {
+    expect(scheduledCopyOf(sms, [copy], 'COP')?.id).toBe(copy.id);
+    expect(scheduledCopyOf({ ...sms, concept: 'Pago', categoryId: 'cat-suscripciones' }, [copy], 'COP')?.id).toBe(copy.id);
+    expect(scheduledCopyOf({ ...sms, concept: 'Transferencia' }, [copy], 'COP')?.id).toBe(copy.id);
+  });
+
+  it('not another merchant with the same amount, nor a copy already joined', () => {
+    expect(scheduledCopyOf({ ...sms, concept: 'Almuerzo Crepes' }, [copy], 'COP')).toBeNull();
+    expect(scheduledCopyOf(sms, [{ ...copy, source: 'sms' }], 'COP')).toBeNull();
+  });
+
+  it('a debit charge leaves it paid; a card charge keeps it owed on the new cycle (A-2)', () => {
+    expect(receivedCopy(copy, sms)).toMatchObject({ id: copy.id, status: 'paid', source: 'sms' });
+    const card = { ...sms, status: 'pending' as const, paymentMethodId: 'nu', cycleCutoffDate: '2026-11-25', cyclePaymentDate: '2026-12-10' };
+    expect(receivedCopy(copy, card)).toMatchObject({ id: copy.id, status: 'pending', paymentMethodId: 'nu', cyclePaymentDate: '2026-12-10' });
+  });
+});
+
+describe('card purchases from the inbox stay owed (A-2)', () => {
+  it('a happened purchase on a credit card is pending until the statement', () => {
+    const visa = { id: 'v', type: 'credit' as const, name: 'Visa', isDefault: false, cutoffDay: 15, paymentDay: 2, updatedAt: '' };
+    const d = { ...draft(LUNCH), paymentMethodId: 'v' };
+    const tx = toTransaction(d, { id: 'x', now: 'n', methods: [visa], mainCurrency: 'COP', fxRate: 1 })!;
+    expect(tx).toMatchObject({ status: 'pending', cyclePaymentDate: '2026-11-02' });
+    expect(toTransaction(draft(LUNCH), { id: 'y', now: 'n', methods: [], mainCurrency: 'COP', fxRate: 1 })?.status).toBe('paid');
+  });
+});
+
+describe('the same money twice is flagged (A-4)', () => {
+  const recorded: Transaction = {
+    id: 'r', type: 'expense', concept: 'Almuerzo', amount: 500_000, date: '2026-09-29', categoryId: null,
+    paymentMethodId: null, status: 'paid', quincenaKey: null, createdAt: '', updatedAt: '',
+  };
+
+  it('against something already recorded: amber, out of the bulk', () => {
+    const [d] = flagDuplicates([draft(LUNCH)], [recorded], 'COP');
+    expect(d).toMatchObject({ hint: 'duplicate', duplicateOf: { concept: 'Almuerzo', amount: 500_000, date: '2026-09-29' } });
+    expect(bulkable([d!], 'COP')).toHaveLength(0);
+  });
+
+  it('the later of two arrivals with the same amount and day', () => {
+    const twin = entry('z', 'Compra por $500.000 en RESTAURANTE EL CIELO');
+    const later = { ...twin, createdAt: '2026-09-30T12:05:00Z' };
+    const flagged = flagDuplicates([draft(later), draft(LUNCH)], [], 'COP');
+    expect(flagged[0]!.duplicateOf).toBeTruthy();
+    expect(flagged[1]!.duplicateOf).toBeFalsy();
+  });
+
+  it('not a different amount, a far day, or a pending repeat copy (joined instead)', () => {
+    expect(flagDuplicates([draft(LUNCH)], [{ ...recorded, amount: 450_000 }], 'COP')[0]!.duplicateOf).toBeFalsy();
+    expect(flagDuplicates([draft(LUNCH)], [{ ...recorded, date: '2026-09-27' }], 'COP')[0]!.duplicateOf).toBeFalsy();
+    expect(flagDuplicates([draft(LUNCH)], [{ ...recorded, status: 'pending', recurringRuleId: 'r1' }], 'COP')[0]!.duplicateOf).toBeFalsy();
   });
 });

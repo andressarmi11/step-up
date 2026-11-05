@@ -94,7 +94,7 @@ async function sweep(page: Page, width: number): Promise<string[]> {
   await page.keyboard.press('Escape');
 
   await page.goto('');
-  await page.getByRole('button', { name: /^To pay/ }).first().click();
+  await page.getByRole('button', { name: /To pay/ }).first().click();
   await check('still to pay');
   await page.keyboard.press('Escape');
 

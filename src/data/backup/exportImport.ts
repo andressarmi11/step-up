@@ -63,10 +63,34 @@ export async function exportBackupXLSX(): Promise<void> {
   );
 }
 
+/**
+ * What lives outside the restorable backup (audit 1.3.0 H-5, "exportas
+ * todo"): the Step up AI chat on this device and, with a session, the
+ * shared accounts, the Buzón and the proof of consent from the server.
+ * Read-only: importAll ignores it (zod drops unknown keys).
+ */
+async function accountData(): Promise<Record<string, unknown>> {
+  const chat = await db.assistant.get('chat').catch(() => undefined);
+  const out: Record<string, unknown> = { assistantChat: chat?.messages ?? [] };
+  const { isSupabaseConfigured, getSupabase } = await import('../supabase/client');
+  if (!isSupabaseConfigured()) return out;
+  try {
+    const supabase = await getSupabase();
+    if (!(await supabase.auth.getSession()).data.session) return out;
+    const [consents, inbox, shared] = await Promise.all([
+      supabase.from('consents').select('*'),
+      supabase.from('inbox').select('*'),
+      supabase.rpc('shared_snapshot'),
+    ]);
+    Object.assign(out, { consents: consents.data ?? [], inbox: inbox.data ?? [], sharedAccounts: shared.data ?? null });
+  } catch { /* offline: the local part still downloads */ }
+  return out;
+}
+
 export async function exportBackupJSON(): Promise<void> {
-  const data = await localRepository.exportAll();
+  const [data, account] = await Promise.all([localRepository.exportAll(), accountData()]);
   const stamp = new Date().toISOString().slice(0, 10);
-  download(`step-up-backup-${stamp}.json`, JSON.stringify(data, null, 2), 'application/json');
+  download(`step-up-backup-${stamp}.json`, JSON.stringify({ ...(data as object), account }, null, 2), 'application/json');
 }
 
 function csvEscape(value: string): string {
