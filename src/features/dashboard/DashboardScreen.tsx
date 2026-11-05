@@ -11,7 +11,6 @@ import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { MonthNav, monthName, widestMonthLabel } from '@/components/ui/MonthNav';
-import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { seedDemoTransactions } from '@/data/local/demoData';
 import { ensureMonthMaterialized } from '@/data/local/materialize';
@@ -44,7 +43,7 @@ import { QuickActions } from '@/components/ui/TabBar';
 import { SharedHeaderButton } from '@/features/shared/SharedHomeCard';
 import { NewMovementSheet } from '@/features/movement/NewMovementSheet';
 import { PocketBar, PocketsSheet, usePocketEntries } from '@/features/pockets/PocketsSheet';
-import { CurrentTripCard } from '@/features/trips/TripsScreen';
+import { CurrentTripCard } from '@/features/trips/TripCard';
 import { savingsChange, savingsDelta, savingsPlannedChange, savingsPlannedTotal, savingsTotal } from '@/domain/savings/total';
 import { previousPeriodKey } from '@/domain/period/carry';
 import { carryNote } from './periodName';
@@ -60,13 +59,14 @@ import { isTourPending } from '@/features/tour/tourFlag';
 import { IS_NATIVE } from '@/lib/native';
 import { HomeSkeletonBody } from './HomeSkeleton';
 import { dailyAllowance, dailySpending, payToSplit } from '@/domain/period/today';
-import { TEXTS } from '@/i18n/texts';
+import { SYSTEM_CONCEPTS } from '@/i18n/concepts';
 import { TodayCard } from './TodayCard';
 import { FirstSteps } from './FirstSteps';
 import { CHANGED as PAY_SPLIT_CHANGED, PayStrip, PaySplitSheet, readHandledPays } from './PaySplit';
 import { CLOSING_CHANGED, ClosingSheet, ClosingStrip, movedAtClose, readClosingDone } from './PeriodClosing';
 import { closingKey, periodClosing } from '@/domain/period/closing';
 import { periodNameOf } from './periodName';
+import { useAllTransactions } from '@/data/local/allTransactions';
 
 
 export function DashboardScreen() {
@@ -132,7 +132,7 @@ export function DashboardScreen() {
   // month comes out empty even though the rule has no end date.
   useEffect(() => { void ensureMonthMaterialized(year, month); }, [year, month]);
 
-  const loadedTransactions = useLiveQuery(() => db.transactions.toArray(), []);
+  const loadedTransactions = useAllTransactions();
   const transactions = loadedTransactions ?? EMPTY;
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const paymentMethods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
@@ -453,7 +453,7 @@ export function DashboardScreen() {
   // What "Repartir" wrote syncs, so any device sees a pay already split (audit F-6).
   const splitDates = running
     ? resolved.filter((tx) => tx.chargePeriodKey === running.key && tx.categoryId === SAVINGS_CATEGORY_ID && tx.status !== 'cancelled'
-      && (tx.concept === TEXTS.es['pay.concept'] || tx.concept === TEXTS.en['pay.concept'])).map((tx) => tx.date)
+      && (tx.concept === SYSTEM_CONCEPTS.pay.es || tx.concept === SYSTEM_CONCEPTS.pay.en)).map((tx) => tx.date)
     : [];
   const pay = running ? payToSplit(resolved, running.key, running.income, today, handledPays, splitDates) : null;
   const periodWord = t(monthKeys.length > 1 ? 'today.periodFortnight' : 'today.periodMonth');

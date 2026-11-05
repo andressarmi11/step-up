@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { IS_NATIVE } from '@/lib/native';
-import { CONSENT_VERSION } from './documents';
+import { CONSENT_VERSION } from './meta';
 
 /**
  * Proof of the authorisation (Decreto 1377 de 2013): which version of the

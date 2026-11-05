@@ -165,7 +165,10 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   build: {
-    chunkSizeWarningLimit: 600,
+    // The first chunk is ~1 100 KB raw / ~330 KB gzip at 1.6.1, ~180 KB less since audit F-8 (texts in
+    // English and the legal texts load on demand). Above this, something heavy
+    // slipped back into it: look before raising the number.
+    chunkSizeWarningLimit: 1200,
   },
   test: {
     environment: 'node',

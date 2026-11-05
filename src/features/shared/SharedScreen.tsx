@@ -23,8 +23,6 @@ import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository'
 import type { SharedExpense, SharedGroup, SharedSnapshot } from '@/domain/shared/types';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { useT } from '@/i18n/language';
-import { fill } from '@/lib/dateLabels';
-import { formatMoney } from '@/domain/money/format';
 import { useSession } from '@/features/auth/useSession';
 import { GroupCard, Invites, Totals } from './SharedList';
 import { Balances, Expenses, GroupHeader, History, Hero, Members } from './GroupParts';
@@ -405,10 +403,3 @@ function EmptyPanel({ pick, onCreate }: { pick: boolean; onCreate: () => void })
     </div>
   );
 }
-
-/** The line under the "Cuentas compartidas" card on Inicio. */
-export function homeLine(owed: number, owe: number, hasGroups: boolean, t: ReturnType<typeof useT>): string {
-  if (!hasGroups) return t('shared.homeEmpty');
-  return fill(t('shared.homeSub'), { owe: formatMoney(owe), owed: formatMoney(owed) });
-}
-

@@ -8,6 +8,12 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.6.1] — 2026-11-05
+
+- La app abre más rápido: el primer archivo que descarga pesa unos 180 KB menos (unos 55 KB menos comprimido). Los textos en inglés solo se descargan si la app está en inglés, los textos legales al abrir Legal, y Viajes, Compartidas, Tema y Legal ya cargan aparte de verdad (auditoría F-8).
+- Con Inicio abierto, cada cambio (marcar pagado, sincronizar) lee la tabla de movimientos una sola vez en lugar de 4 o 5: Inicio, el saldo a favor, los avisos de presupuesto, los bolsillos y el + comparten la misma lectura (F-9).
+- Buscar en Movimientos empieza desde 2 letras, no frena al escribir y muestra los 200 resultados más recientes con "Ver más" para el resto (F-9).
+
 ## [1.6.0] — 2026-11-05
 
 ### Added

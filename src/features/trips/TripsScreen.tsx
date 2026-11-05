@@ -5,6 +5,7 @@
  */
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { TripCard } from './TripCard';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
@@ -21,7 +22,6 @@ import { todayISO } from '@/lib/todayISO';
 import { AddEarlierSheet } from './AddEarlierSheet';
 import { tripSummary } from './funding';
 import { TripSheet } from './TripSheet';
-import type { Trip } from './types';
 import { card, mainButton, pill } from './ui';
 
 export function TripsScreen() {
@@ -56,52 +56,6 @@ function TripList() {
       <button type="button" onClick={() => setCreating(true)} style={{ ...mainButton, marginTop: 20 }}>{t('trips.new')}</button>
       {creating && <TripSheet trip={null} onClose={() => setCreating(false)} />}
     </Screen>
-  );
-}
-
-/** A trip as a card: name, dates, what it cost against its budget or its pocket. Also Inicio's. */
-export function TripCard({ trip, rows, onOpen, highlight }: {
-  trip: Trip; rows: readonly Parameters<typeof tripSummary>[1][number][]; onOpen: () => void; highlight?: boolean;
-}) {
-  const t = useT();
-  const today = todayISO();
-  const { entries } = usePocketEntries();
-  const s = tripSummary(trip, rows);
-  const pocket = trip.fund ? entries.find((e) => e.id === trip.fund!.pocketId) : undefined;
-  const days = dayCount(trip.startDate, trip.endDate);
-  const status = today < trip.startDate
-    ? fill(t('trips.startsIn'), { date: dateLabel(trip.startDate, t) })
-    : today > trip.endDate ? t('trips.ended') : fill(t('trips.dayOf'), { n: dayCount(trip.startDate, today), total: days });
-  // The bar: the pocket's amount when it has one, else the budget.
-  const cap = trip.fund?.amount ?? trip.budget ?? null;
-  const shown = trip.fund?.amount ? s.fromSavings : s.total;
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      data-testid="trip-card"
-      style={{
-        ...card, display: 'grid', gap: 8, width: '100%', textAlign: 'left', cursor: 'pointer', color: 'var(--text)',
-        border: highlight ? '2px solid var(--q10)' : card.border,
-      }}
-    >
-      <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8, rowGap: 2 }}>
-        <span style={{ flex: '1 1 140px', minWidth: 0, fontSize: 16, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{trip.name}</span>
-        <span style={{ fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{fill(t('trips.dates'), { from: dateLabel(trip.startDate, t), to: dateLabel(trip.endDate, t) })}</span>
-      </span>
-      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-        {status}{pocket ? ` · ${fill(t('trips.paysPocket'), { pocket: pocket.name })}` : ''}
-      </span>
-      <span className="figures" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 8, fontSize: 13 }}>
-        <b>{fill(t(trip.fund?.amount ? 'trips.used' : 'trips.spent'), { amount: formatMoney(shown) })}</b>
-        {cap ? <span style={{ color: 'var(--text-muted)' }}>{fill(t('trips.ofBudget'), { amount: formatMoney(cap) })}</span> : null}
-      </span>
-      {cap ? (
-        <span aria-hidden style={{ display: 'block', height: 8, borderRadius: 4, background: 'var(--surface-sunken)', overflow: 'hidden' }}>
-          <span style={{ display: 'block', height: '100%', width: `${Math.min(100, Math.round((shown / cap) * 100))}%`, background: shown > cap ? 'var(--danger)' : 'var(--q10)' }} />
-        </span>
-      ) : null}
-    </button>
   );
 }
 
@@ -214,25 +168,5 @@ function Line({ color, label, amount, hidden }: { color: string; label: string; 
       <span style={{ flex: 1, minWidth: 0 }}>{label}</span>
       <b style={{ flex: 'none' }}>{formatMoney(amount)}</b>
     </span>
-  );
-}
-
-/** Days from `from` to `to`, both counted. */
-function dayCount(from: string, to: string): number {
-  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1;
-}
-
-/** Inicio's card while a trip is on (VIAJES.md): the newest one covering today. Nothing otherwise. */
-export function CurrentTripCard() {
-  const navigate = useNavigate();
-  const today = todayISO();
-  const trips = useTrips();
-  const trip = trips.filter((x) => x.startDate <= today && today <= x.endDate).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-  const rows = useLiveQuery(() => (trip ? db.transactions.where('tripId').equals(trip.id).toArray() : []), [trip?.id]) ?? EMPTY;
-  if (!trip) return null;
-  return (
-    <div style={{ marginBottom: 12 }}>
-      <TripCard trip={trip} rows={rows} highlight onOpen={() => navigate(`/viajes/${trip.id}`)} />
-    </div>
   );
 }
