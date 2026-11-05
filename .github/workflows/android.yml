@@ -34,6 +34,11 @@ jobs:
       - run: npm ci
       # The web build the app carries inside, then copied into android/.
       - run: npm run build:android
+      # The filter that drops OTP codes and dynamic keys on the phone
+      # (BankNoticeFilterTest): privacy promised in the policy, so CI runs it.
+      - name: Unit tests
+        working-directory: android
+        run: ./gradlew testDebugUnitTest --no-daemon
       - name: APK
         working-directory: android
         # Always growing, whatever happens to the semver number (build.gradle).

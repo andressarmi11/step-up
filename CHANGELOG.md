@@ -8,11 +8,34 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [1.4.4] — 2026-11-05
+## [1.6.1] — 2026-11-05
 
-- La app abre más rápido: el primer archivo que descarga baja de 1 223 KB a unos 1 040 KB (366 → ~310 KB comprimido). Los textos en inglés solo se descargan si la app está en inglés, los textos legales al abrir Legal, y Viajes, Compartidas, Tema y Legal ya cargan aparte de verdad (auditoría F-8).
+- La app abre más rápido: el primer archivo que descarga pesa unos 180 KB menos (unos 55 KB menos comprimido). Los textos en inglés solo se descargan si la app está en inglés, los textos legales al abrir Legal, y Viajes, Compartidas, Tema y Legal ya cargan aparte de verdad (auditoría F-8).
 - Con Inicio abierto, cada cambio (marcar pagado, sincronizar) lee la tabla de movimientos una sola vez en lugar de 4 o 5: Inicio, el saldo a favor, los avisos de presupuesto, los bolsillos y el + comparten la misma lectura (F-9).
 - Buscar en Movimientos empieza desde 2 letras, no frena al escribir y muestra los 200 resultados más recientes con "Ver más" para el resto (F-9).
+
+## [1.6.0] — 2026-11-05
+
+### Added
+- Onboarding: a new optional step asks how much comes in each pay (or each month). It saves a repeating income on your pay days, and a pay day already past counts as received, so "Puedes gastar hoy" works from day one (P-1).
+- "Primeros pasos" card on Inicio: your pay, connect your bank, your first transaction. Each one ticks itself, and the card goes away when all three are done or with Ocultar (P-2).
+- Buzón: "Es entre mis cuentas" records nothing and also clears the other half when both SMS are waiting (send and receipt of the same amount, a day apart at most). Such pairs say "Parece un movimiento entre tus cuentas" (A-3).
+- Buzón: a ✓ on each complete row records it without swiping (F-4).
+- The app icon shows how many items are waiting in the buzón (Badging API, on an installed PWA).
+- "Compartir a Step up": on Android (APK and installed PWA) the text of a bank SMS can be shared to the app, and it lands in Por revisar.
+
+### Fixed
+- "Llegó tu pago" no longer shows money moved from another of your accounts (an expense of the same amount a day around it) (A-3).
+
+## [1.5.1] — 2026-11-05
+
+### Fixed
+- "Actualizamos los términos" y Crear cuenta: Términos y Política de privacidad se abren encima de la pantalla y "← Volver" regresa a ella con las casillas marcadas, en vez de llevar a Legal o a Ajustes (en la app de inicio del iPhone no había forma de volver).
+
+## [1.5.0] — 2026-11-04
+
+- Claude vuelve a Step up AI para las preguntas complejas (inversiones, deudas, pensión, impuestos, planes a largo plazo), ahora con su propio tope: 3 por persona al día, 10 en total al día y 150 al mes, configurables en Supabase (`claude_limits`, migración 0052). Pasado el tope responde Workers AI gratis. Respuestas más cortas para que rinda el crédito.
+- La política de privacidad y el "Acepto" de Respuestas con IA nombran a Anthropic. Quien ya había aceptado la IA lo ve otra vez (`ai.2`) y todos vuelven a aceptar los textos.
 
 ## [1.4.3] — 2026-11-04
 

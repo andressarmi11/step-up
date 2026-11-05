@@ -61,6 +61,7 @@ import { HomeSkeletonBody } from './HomeSkeleton';
 import { dailyAllowance, dailySpending, payToSplit } from '@/domain/period/today';
 import { SYSTEM_CONCEPTS } from '@/i18n/concepts';
 import { TodayCard } from './TodayCard';
+import { FirstSteps } from './FirstSteps';
 import { CHANGED as PAY_SPLIT_CHANGED, PayStrip, PaySplitSheet, readHandledPays } from './PaySplit';
 import { CLOSING_CHANGED, ClosingSheet, ClosingStrip, movedAtClose, readClosingDone } from './PeriodClosing';
 import { closingKey, periodClosing } from '@/domain/period/closing';
@@ -747,6 +748,9 @@ export function DashboardScreen() {
           color={lineColorVar}
         />
       )}
+
+      {/* Primeros pasos (P-2): goes away once the three are done. */}
+      {!tourOn && isCurrentMonth && <FirstSteps />}
 
       {/* The "Ahora" slot: whatever is happening right now, one row each. */}
       <ArrivedStrip example={tourOn} />

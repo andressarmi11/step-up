@@ -8,7 +8,7 @@ export const UPDATED = '2026-11-04';
  * own when a material change ships the same day as the last one, so everyone
  * accepts again (audit 2026-10-26 H-9).
  */
-export const CONSENT_VERSION = UPDATED;
+export const CONSENT_VERSION = '2026-11-04.2';
 
 export type LegalSlug = 'aviso' | 'privacidad' | 'terminos' | 'cookies' | 'propiedad' | 'eliminar-cuenta';
 

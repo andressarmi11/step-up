@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { addEntry } from '@/data/supabase/inbox';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import type { Draft } from './review';
 import { InboxPanel } from './InboxPanel';
@@ -49,7 +50,7 @@ export function InboxProvider({ children }: { children: ReactNode }) {
   const review = useInboxReview();
   const desktop = useBreakpoint() === 'desktop';
   const [params, setParams] = useSearchParams();
-  const { enabled, loaded, items, open, openAt, fresh } = review;
+  const { enabled, loaded, items, open, openAt, fresh, reload } = review;
 
   // A notification's deep link: /?revisar=<id>. Waits for the first load;
   // an entry already reviewed elsewhere just opens the list.
@@ -62,6 +63,30 @@ export function InboxProvider({ children }: { children: ReactNode }) {
     setParams(next, { replace: true });
   }, [wanted, loaded, enabled, items, openAt, params, setParams]);
 
+  // "Compartir a Step up" (share_target, or the Android app's share sheet):
+  // /?compartir=<text>. It goes into the inbox and opens on it.
+  const shared = params.get('compartir');
+  const sharing = useRef(false);
+  useEffect(() => {
+    if (!shared || !loaded || sharing.current) return;
+    sharing.current = true;
+    const next = new URLSearchParams(params);
+    next.delete('compartir');
+    next.delete('titulo');
+    setParams(next, { replace: true });
+    const text = shared.trim();
+    if (!enabled || !text) { sharing.current = false; return; }
+    void addEntry(text)
+      .then(async (id) => { await reload(); openAt(id); })
+      .catch(() => {})
+      .finally(() => { sharing.current = false; });
+  }, [shared, loaded, enabled, params, setParams, openAt, reload]);
+
+  // The count on the app's icon (Badging API: installed PWA on iPhone,
+  // Android and desktop). Nothing where it doesn't exist.
+  const waiting = enabled ? items.length : 0;
+  useEffect(() => { setAppBadge(waiting); }, [waiting]);
+
   const value = useMemo(() => ({ enabled, items, open, openAt, fresh }), [enabled, items, open, openAt, fresh]);
 
   return (
@@ -71,4 +96,13 @@ export function InboxProvider({ children }: { children: ReactNode }) {
       {enabled && <InboxToast toast={review.toast} sheetOpen={open} onUndo={() => void review.undo()} />}
     </InboxContext.Provider>
   );
+}
+
+/** Sets or clears the app icon's count; silent where the Badging API is missing. */
+export function setAppBadge(n: number): void {
+  const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+  try {
+    const done = n > 0 ? nav.setAppBadge?.(n) : nav.clearAppBadge?.();
+    void done?.catch(() => {});
+  } catch { /* not supported */ }
 }

@@ -18,7 +18,7 @@ import { nowISO, todayISO } from '@/lib/todayISO';
 import { addDays, parseISO, toISO } from '@/domain/dates';
 import { useT } from '@/i18n/language';
 import { choose, confirmAction } from '@/components/ui/ConfirmSheet';
-import { arrivalDay, bulkable, buildDraft, flagDuplicates, moveIndex, receivedCopy, scheduledCopyOf, toTransaction, type Draft, type Edits } from './review';
+import { arrivalDay, bulkable, buildDraft, flagDuplicates, moveIndex, receivedCopy, scheduledCopyOf, toTransaction, transferTwin, type Draft, type Edits } from './review';
 import { useInbox } from './useInbox';
 import { putInTrip } from '@/data/local/trips';
 import { tripOn } from '@/features/trips/funding';
@@ -284,6 +284,31 @@ export function useInboxReview() {
     })();
   };
 
+  /** The other half of a move between own accounts, if it's waiting too (A-3). */
+  const twinOf = (d: Draft) => transferTwin(d, items, main);
+
+  /**
+   * "Es entre mis cuentas" (A-3): a move between your own accounts isn't an
+   * expense or an income, so nothing is recorded; it and its other half,
+   * when that's waiting too, leave Por revisar. Deshacer brings both back.
+   */
+  const betweenAccounts = (target?: Draft) => {
+    const d = target ?? current;
+    if (!d || busy) return;
+    const ids = [d.entry.id, ...[twinOf(d)].filter((x): x is Draft => x !== null).map((x) => x.entry.id)];
+    void run(async () => {
+      await Promise.all(ids.map((id) => closeEntry(id, 'discarded')));
+      haptic('light');
+      const rest = items.filter((x) => !ids.includes(x.entry.id));
+      setCurrentId(rest[0]?.entry.id ?? null);
+      markResolved(ids, 'discarded');
+      flash({
+        message: fill(t('inbox.toastBetween'), { what: what(d) }),
+        undo: () => restore(ids, []),
+      });
+    });
+  };
+
   const complete = bulkable(items, main);
   const acceptAll = () => {
     if (complete.length < 2 || busy) return;
@@ -331,6 +356,7 @@ export function useInboxReview() {
     mainCurrency: main, quickCurrencies: settings.quickCurrencies, payDays: schedule,
     categories: cats, methods, today,
     openOnEntry, openAt, close, move, goTo, patch, accept, canAcceptItem, discard, acceptAll, undo, reload,
+    twinOf, betweenAccounts,
   };
 }
 

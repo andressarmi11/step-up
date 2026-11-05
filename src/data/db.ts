@@ -44,6 +44,8 @@ export interface AssistantRow {
   disabled?: boolean;
   /** Answers with the model (Workers AI): true after "Acepto", false after "Ahora no", unset = not asked yet. */
   cloud?: boolean;
+  /** The AI_CONSENT that "Acepto" was given for: an older one asks again (ai.2 adds Anthropic). */
+  cloudConsent?: string;
 }
 
 /**

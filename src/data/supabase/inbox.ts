@@ -72,6 +72,22 @@ export async function closeEntry(id: string, outcome: 'done' | 'discarded'): Pro
   if (error) throw error;
 }
 
+/**
+ * "Compartir a Step up" (Android's share sheet, audit 1.3.0 proposal 4): the
+ * text of a bank SMS lands in Por revisar like any other. The table checks
+ * 1-2000 characters; anything longer is cut.
+ */
+export async function addEntry(text: string): Promise<string> {
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
+    .from('inbox')
+    .insert({ user_id: await userId(), texto: text.slice(0, 2000), origen: 'sms' })
+    .select('id')
+    .single();
+  if (error) throw error;
+  return (data as { id: string }).id;
+}
+
 /* ─────────────── Token for Shortcuts ─────────────── */
 
 async function hashHex(text: string): Promise<string> {

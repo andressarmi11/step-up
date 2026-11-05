@@ -131,6 +131,10 @@ export function payToSplit(
     // Already split on this or another device (audit F-6): a split on or
     // after its day belongs to it. A later pay (the prima) is offered again.
     if (splitDates.some((d) => d >= tx.date)) continue;
+    // Money moved from another of your accounts (A-3): an expense of the same
+    // amount a day around it is the other half, not a pay.
+    if (transactions.some((o) => o.type === 'expense' && o.status !== 'cancelled' && o.amount === tx.amount
+      && Math.abs(Date.parse(o.date) - Date.parse(tx.date)) <= 86_400_000)) continue;
     if (!best || tx.date > best.date || (tx.date === best.date && tx.amount > best.amount)) best = tx;
   }
   return best;
