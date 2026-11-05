@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useT } from '@/i18n/language';
-import { SLUGS, type LegalSlug } from './documents';
+import { SLUGS, type LegalSlug } from './meta';
 
 const DOC_KEY: Record<LegalSlug, Parameters<ReturnType<typeof useT>>[0]> = {
   aviso: 'legal.notice',

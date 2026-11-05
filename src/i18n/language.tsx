@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { TEXTS, type TextKey } from './texts';
+import { ES, type TextKey } from './texts.es';
 import { setShortMonthNames } from '@/lib/formatShortDate';
 import { setMonthNames } from '@/components/ui/MonthNav';
 import { setPeriodLabelLanguage } from './periodLabels';
@@ -24,7 +24,7 @@ const LEGACY_STORAGE_KEY = 'step-up:idioma';
  * your money, not of the language you read it in — a Colombian who
  * switches the app to English still has pesos.
  */
-function initialLanguage(): Language {
+export function initialLanguage(): Language {
   try {
     const stored = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     if (stored === 'es' || stored === 'en') return stored;
@@ -54,13 +54,31 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
  */
 let currentLanguage: Language = 'es';
 
+/**
+ * The language tables in memory. Spanish ships with the app; English is its
+ * own chunk, fetched the first time it's needed (audit F-8): main.tsx waits
+ * for it before the first paint when English is the saved language, and
+ * setLanguage waits for it before switching. If it can't arrive (offline and
+ * not cached), the keys fall back to Spanish, as they always have.
+ */
+const tables: Partial<Record<Language, Partial<Record<TextKey, string>>>> = { es: ES };
+
+export function loadLanguage(language: Language): Promise<void> {
+  if (tables[language]) return Promise.resolve();
+  return import('./texts.en').then((m) => { tables.en = m.EN; }).catch(() => {});
+}
+
+function lookup(language: Language, key: TextKey): string {
+  return tables[language]?.[key] ?? ES[key] ?? key;
+}
+
 /** The active language, outside React (the push subscription stores it). */
 export function activeLanguage(): Language {
   return currentLanguage;
 }
 
 export function translate(key: TextKey): string {
-  return TEXTS[currentLanguage][key] ?? TEXTS.es[key] ?? key;
+  return lookup(currentLanguage, key);
 }
 
 /** Every module-level language table, switched together. */
@@ -90,12 +108,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [language]);
 
   const setLanguage = useCallback((i: Language) => {
-    setLanguageState(i);
     try { localStorage.setItem(STORAGE_KEY, i); } catch { /* no-op */ }
+    void loadLanguage(i).then(() => setLanguageState(i));
   }, []);
 
   const t = useCallback(
-    (key: TextKey) => TEXTS[language][key] ?? TEXTS.es[key] ?? key,
+    (key: TextKey) => lookup(language, key),
     [language],
   );
 

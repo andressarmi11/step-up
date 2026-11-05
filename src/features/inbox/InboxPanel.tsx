@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { formatMoney } from '@/domain/money/format';
 import { useDialogo } from '@/components/ui/useDialogo';
+import { BetweenAccountsButton } from './BetweenAccounts';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { AllDone, InboxFields, NavPill } from './InboxFields';
@@ -190,6 +191,7 @@ export function InboxPanel({ review }: { review: InboxReview }) {
                   <kbd style={{ ...KBD, borderColor: 'currentColor', opacity: 0.6 }}>⏎</kbd>
                 </button>
               </div>
+              <BetweenAccountsButton review={review} d={d} height={36} />
               {review.bulkCount >= 2 && (
                 <button
                   type="button"

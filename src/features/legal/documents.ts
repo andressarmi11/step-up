@@ -28,28 +28,19 @@ type Language = 'es' | 'en';
  *
  * If any of those things changes, THIS FILE LIES. Anyone adding analytics,
  * a third party, a permission or a cookie has to come back here, and bump
- * UPDATED when the change matters: everyone accepts again (ConsentGate).
+ * UPDATED (meta.ts) when the change matters: everyone accepts again (ConsentGate).
  *
  * Honest note: they were written carefully, but they are not legal advice
  * and no lawyer reviewed them yet.
  */
 
-export const UPDATED = '2026-11-04';
-/**
- * What an acceptance is recorded against. Usually UPDATED; it moves on its
- * own when a material change ships the same day as the last one, so everyone
- * accepts again (audit 2026-10-26 H-9).
- */
-export const CONSENT_VERSION = '2026-11-04.2';
+export { UPDATED, CONSENT_VERSION, SLUGS, type LegalSlug } from './meta';
+import type { LegalSlug } from './meta';
 
 /** Who answers for the app and the data (Decreto 1377 de 2013, art. 13). */
 const OWNER = 'Andrés Palacios';
 const EMAIL = 'andresarmi11@gmail.com';
 const DELETE_URL = 'https://stepup-finance.com/legal/eliminar-cuenta';
-
-export type LegalSlug = 'aviso' | 'privacidad' | 'terminos' | 'cookies' | 'propiedad' | 'eliminar-cuenta';
-
-export const SLUGS: LegalSlug[] = ['aviso', 'privacidad', 'terminos', 'cookies', 'propiedad', 'eliminar-cuenta'];
 
 export interface Block {
   /** Section heading. */

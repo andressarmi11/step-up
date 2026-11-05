@@ -1,7 +1,5 @@
-/**
- * The trip card, on its own file so Inicio and Movimientos can show it
- * without pulling the whole Viajes screen into the first bundle (F-8).
- */
+// Trip cards that other screens show (Inicio, Movimientos). Their own file so
+// importing them doesn't pull TripsScreen into the first chunk (audit F-8).
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/data/db';
@@ -63,7 +61,7 @@ export function TripCard({ trip, rows, onOpen, highlight }: {
 }
 
 /** Days from `from` to `to`, both counted. */
-export function dayCount(from: string, to: string): number {
+function dayCount(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1;
 }
 

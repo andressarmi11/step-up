@@ -5,7 +5,8 @@
  */
 import { useNavigate } from 'react-router-dom';
 import { useT } from '@/i18n/language';
-import { homeLine } from './homeLine';
+import { fill } from '@/lib/dateLabels';
+import { formatMoney } from '@/domain/money/format';
 import { SvgIcon, USERS_ICON } from './ui';
 import { sharedEnabled, useSharedState, useSharedTotals } from './useShared';
 
@@ -40,3 +41,10 @@ export function SharedHeaderButton() {
     </button>
   );
 }
+
+/** The line under the "Cuentas compartidas" card on Inicio. */
+function homeLine(owed: number, owe: number, hasGroups: boolean, t: ReturnType<typeof useT>): string {
+  if (!hasGroups) return t('shared.homeEmpty');
+  return fill(t('shared.homeSub'), { owe: formatMoney(owe), owed: formatMoney(owed) });
+}
+

@@ -15,7 +15,7 @@ consejo y los agentes.
 - Commits y títulos de PR en español, descriptivos, con la versión al final:
   `Arreglar el check de Cloudflare en los PR (1.13.2)`.
 - `npm run typecheck && npm run lint && npm test && npm run test:e2e` en verde.
-- Textos nuevos en `src/i18n/texts.ts`, en español e inglés.
+- Textos nuevos en `src/i18n/texts.es.ts` y `src/i18n/texts.en.ts` (el inglés carga aparte; `texts.ts` une los dos).
 - Nunca borrar tests; actualizar los e2e cuando cambia el comportamiento.
 - `graphify update .` en cada PR.
 - Todo lo del consejo (auditorías, discovery, sesiones) se escribe dentro de

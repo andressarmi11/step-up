@@ -12,8 +12,8 @@ import type { InboxReview } from './useInboxReview';
 /**
  * Buzón › Por revisar as a list (Esencial, option A, lámina 15): one row
  * each, with the merchant, where it came from and the amount. Swipe right
- * records that one alone; swipe left shows Editar and Descartar; a tap opens
- * it to correct. "Anotar los N completos" records every complete one.
+ * records that one alone (so does its ✓); swipe left shows Editar and
+ * Descartar; a tap opens it to correct. "Anotar los N completos" records every complete one.
  */
 export function InboxList({ review, onOpen }: { review: InboxReview; onOpen: (d: Draft) => void }) {
   const t = useT();
@@ -68,6 +68,7 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
   const cat = d.categoryId ? review.categories.find((c) => c.id === d.categoryId) : undefined;
   const isIncome = d.type === 'income';
   const name = d.concept || t('inbox.missingConceptRow');
+  const twin = review.twinOf(d) !== null;
 
   function down(e: React.PointerEvent) {
     start.current = { x: e.clientX, y: e.clientY, base: revealed ? -REVEAL : 0 };
@@ -147,7 +148,7 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
             {d.concept || t('inbox.missingConceptRow')}
           </span>
           <span style={{ display: 'block', fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: d.missing ? 'var(--danger-text)' : 'var(--text-muted)' }}>
-            {d.missing === 'amount' ? `${t('inbox.missingAmountRow')} · ${sourceLine(d)}` : sourceLine(d)}
+            {d.missing === 'amount' ? `${t('inbox.missingAmountRow')} · ${sourceLine(d)}` : twin ? t('inbox.betweenHint') : sourceLine(d)}
           </span>
         </span>
         {d.amount == null || d.missing ? (
@@ -160,22 +161,23 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
           </span>
         )}
         </div>
-        {/* One tap to record, so swiping is a shortcut and not the only way (F-4, WCAG 2.5.1). */}
+        {/* One tap to record, so swiping is a shortcut and not the only way (F-4, WCAG 2.5.1).
+            Beside the row, not inside it: a button can't live in a role="button". */}
         {canRecord && (
           <button
             type="button"
             data-testid="inbox-row-record"
-            aria-label={fill(t(d.status === 'pending' ? 'inbox.scheduleOne' : 'inbox.recordOne'), { c: name })}
+            aria-label={d.status === 'pending' ? fill(t('inbox.scheduleOne'), { c: name }) : fill(t('inbox.recordRow'), { what: name })}
             disabled={review.busy}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => { onReveal(false); review.accept(d); }}
             style={{
-              flex: 'none', width: 44, height: 44, borderRadius: 22, border: 'none', cursor: 'pointer',
-              display: 'grid', placeItems: 'center', background: 'transparent', color: 'var(--positive-text)',
+              flex: 'none', width: 44, height: 44, borderRadius: 22, border: 'none', cursor: 'pointer', padding: 0,
+              display: 'grid', placeItems: 'center', background: 'none',
             }}
           >
-            <span aria-hidden style={{ width: 30, height: 30, borderRadius: 15, display: 'grid', placeItems: 'center', border: '1.5px solid currentColor' }}>
-              <IconCheck size={16} stroke={2.6} />
+            <span aria-hidden style={{ width: 30, height: 30, borderRadius: 15, display: 'grid', placeItems: 'center', background: 'var(--positive-fill)', color: 'var(--on-accent)' }}>
+              <IconCheck size={17} stroke={2.8} />
             </span>
           </button>
         )}

@@ -5,7 +5,7 @@ import { interpretText } from '@/domain/nlp/interpret';
 import type { InboxEntry } from '@/data/supabase/inbox';
 import { LanguageProvider } from '@/i18n/language';
 import { InboxSheet } from './InboxSheet';
-import { ago, arrivalDay, bankFromText, bulkable, buildDraft, flagDuplicates, moveIndex, queueTone, receivedCopy, scheduledCopyOf, sourceOf, toTransaction, type Draft, type Edits } from './review';
+import { ago, arrivalDay, bankFromText, bulkable, buildDraft, flagDuplicates, moveIndex, queueTone, receivedCopy, scheduledCopyOf, sourceOf, toTransaction, transferTwin, type Draft, type Edits } from './review';
 import type { Transaction } from '@/domain/types';
 import { keepScheduledPeriod, resolveChargePeriod } from '@/domain/period/resolve';
 import type { InboxReview } from './useInboxReview';
@@ -140,7 +140,7 @@ describe('InboxSheet', () => {
       doneCount: 0, recorded: 0, discarded: 0, bulkCount, busy: false, canAccept: current.complete,
       fx: { status: 'same' }, toast: null, fresh: new Set(), mainCurrency: 'COP', quickCurrencies: undefined,
       payDays: [10, 25], categories: [], methods: [], today: TODAY,
-      openAt: noop, close: noop, move: noop, goTo: noop, patch: noop, accept: noop, canAcceptItem: () => false, discard: noop, acceptAll: noop,
+      openAt: noop, close: noop, move: noop, goTo: noop, patch: noop, accept: noop, canAcceptItem: () => false, discard: noop, acceptAll: noop, twinOf: () => null, betweenAccounts: noop,
       reload: async () => {}, undo: async () => {},
     };
   }
@@ -227,6 +227,23 @@ describe('the salary SMS is its repeat\'s pending copy (audit N1)', () => {
     const saved = keepScheduledPeriod(copy, receivedCopy(copy, sms), payDays);
     expect(saved).toMatchObject({ id: copy.id, status: 'paid', date: '2026-10-23', amount: 2_980_000, source: 'sms' });
     expect(resolveChargePeriod(saved, payDays)).toBe(resolveChargePeriod(copy, payDays));
+  });
+});
+
+describe('transferTwin (A-3)', () => {
+  const SENT = entry('s', 'Bancolombia: Enviaste $1.000.000 a NEQUI desde tu cuenta *4521.');
+  const GOT = entry('r', 'Nequi: Recibiste $1.000.000 de BANCOLOMBIA.');
+
+  it('the send and the receipt of the same amount are two halves of one move', () => {
+    const all = [draft(SENT), draft(GOT), draft(LUNCH)];
+    expect(transferTwin(all[0]!, all, 'COP')?.entry.id).toBe('r');
+    expect(transferTwin(all[1]!, all, 'COP')?.entry.id).toBe('s');
+  });
+
+  it('not a different amount, nor two of the same type', () => {
+    const other = draft(INCOME);
+    expect(transferTwin(draft(SENT), [draft(SENT), other], 'COP')).toBeNull();
+    expect(transferTwin(draft(LUNCH), [draft(LUNCH), draft(SENT)], 'COP')).toBeNull();
   });
 });
 

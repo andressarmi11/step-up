@@ -3,6 +3,7 @@ import { useDialogo } from '@/components/ui/useDialogo';
 import { useVisualViewport } from '@/app/useVisualViewport';
 import { InboxReviewed, InboxTabs } from './InboxReviewed';
 import { InboxList } from './InboxList';
+import { BetweenAccountsButton } from './BetweenAccounts';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { AllDone, InboxFields, NavPill, Segments, useSwipe } from './InboxFields';
@@ -143,6 +144,7 @@ export function InboxSheet({ review, initialView = 'list' }: {
                 {t(d.status === 'pending' ? 'inbox.schedule' : 'inbox.record')}
               </button>
             </div>
+            <BetweenAccountsButton review={review} d={d} height={40} />
             {review.bulkCount >= 2 && (
               <button
                 type="button"

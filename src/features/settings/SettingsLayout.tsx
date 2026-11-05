@@ -1,4 +1,4 @@
-import { LegalDocScreen, LegalIndexScreen } from '@/features/legal/LegalScreen';
+import { Suspense, lazy } from 'react';
 import { Link, Navigate, Outlet, useLocation, useParams } from 'react-router-dom';
 import {
   IconBell, IconBolt, IconCalendar, IconCash, IconClock, IconCreditCard, IconDatabase, IconFileText, IconRepeat, IconTag, IconUser, IconWorld,
@@ -7,11 +7,12 @@ import type { TextKey } from '@/i18n/texts';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { Screen, SettingsPanelContext } from '@/components/ui/Screen';
+import { SpinnerScreen } from '@/components/ui/Skeleton';
 import { localRepository } from '@/data/local/localRepository';
 import { useT } from '@/i18n/language';
 import { SettingsScreen } from './SettingsScreen';
 import { LanguageOptions } from './LanguageSheet';
-import { ThemeOptions } from './themeParts';
+import { ThemeOptions } from './ThemeSheet';
 import { card } from './ui';
 
 /**
@@ -80,12 +81,16 @@ export function PreferencesScreen() {
   );
 }
 
+// The legal texts (both languages) load with these screens, not with the app (audit F-8).
+const LegalDocScreen = lazy(() => import('@/features/legal/LegalScreen').then((m) => ({ default: m.LegalDocScreen })));
+const LegalIndexScreen = lazy(() => import('@/features/legal/LegalScreen').then((m) => ({ default: m.LegalIndexScreen })));
+
 /** /ajustes/legal: on a phone the documents live at /legal, outside the app. */
 export function LegalRedirect({ children }: { children: React.ReactNode }) {
   const desktop = useBreakpoint() === 'desktop';
   const { slug } = useParams<{ slug: string }>();
   // On a phone or tablet Legal is a pushed sub-screen of Ajustes, like the others.
-  if (!desktop) return slug ? <LegalDocScreen inApp /> : <LegalIndexScreen inApp />;
+  if (!desktop) return <Suspense fallback={<SpinnerScreen />}>{slug ? <LegalDocScreen inApp /> : <LegalIndexScreen inApp />}</Suspense>;
   return <>{children}</>;
 }
 

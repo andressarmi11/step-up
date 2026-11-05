@@ -1,7 +1,7 @@
 import { IconCheck } from '@tabler/icons-react';
 import { useLanguage, type Language } from '@/i18n/language';
 import { BottomSheet, SettingsGroup, noteStyle, rowStyle } from './ui';
-import { DoneButton } from './themeParts';
+import { DoneButton } from './ThemeSheet';
 
 const LANGUAGES: Array<{ code: Language; badge: string; name: string; region: string }> = [
   { code: 'es', badge: 'ES', name: 'Español', region: 'Español (Colombia)' },

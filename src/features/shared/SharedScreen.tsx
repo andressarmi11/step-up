@@ -417,6 +417,3 @@ function EmptyPanel({ pick, onCreate }: { pick: boolean; onCreate: () => void })
     </div>
   );
 }
-
-/** The line under the "Cuentas compartidas" card on Inicio. */
-

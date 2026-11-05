@@ -5,6 +5,7 @@
  */
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { TripCard } from './TripCard';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
@@ -19,7 +20,6 @@ import { dateLabel, fill } from '@/lib/dateLabels';
 import { EMPTY } from '@/lib/empty';
 import { todayISO } from '@/lib/todayISO';
 import { AddEarlierSheet } from './AddEarlierSheet';
-import { TripCard } from './TripCard';
 import { tripSummary } from './funding';
 import { TripSheet } from './TripSheet';
 import { card, mainButton, pill } from './ui';

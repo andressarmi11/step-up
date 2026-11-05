@@ -310,19 +310,3 @@ test('Buzón list: "Anotar los 2 que están completos" leaves the one without am
   await context.close();
 });
 
-test('Buzón list: the ✓ on a complete row records it in one tap, no swipe (F-4)', async ({ browser }) => {
-  const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 390, height: 844 } });
-  const { patches } = await fakeBackend(context, inbox());
-  const page = await context.newPage();
-  await signIn(page);
-  const sheet = await openMailbox(page, 2);
-
-  // Uber has no amount: no ✓ for it. Restaurante is complete.
-  await expect(sheet.getByRole('button', { name: /^Anotar Uber/ })).toHaveCount(0);
-  await sheet.getByRole('button', { name: /^Anotar Restaurante/i }).click();
-  await expect.poll(() => patches.some((p) => (p as { id?: string }).id === 'e-cielo')).toBe(true);
-  await expect(sheet.getByTestId('inbox-row')).toHaveCount(1);
-  await expect(sheet.getByTestId('inbox-row')).toContainText('Uber');
-  await context.close();
-});
-

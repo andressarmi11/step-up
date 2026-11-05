@@ -125,6 +125,13 @@ export default defineConfig({
         background_color: '#000000',
         theme_color: '#000000',
         orientation: 'portrait',
+        // "Compartir a Step up" from Android's share sheet (installed app):
+        // the text of a bank SMS lands in Por revisar (InboxProvider).
+        share_target: {
+          action: base,
+          method: 'GET',
+          params: { title: 'titulo', text: 'compartir' },
+        },
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -158,7 +165,10 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   build: {
-    chunkSizeWarningLimit: 600,
+    // The first chunk is ~1 100 KB raw / ~330 KB gzip at 1.6.1, ~180 KB less since audit F-8 (texts in
+    // English and the legal texts load on demand). Above this, something heavy
+    // slipped back into it: look before raising the number.
+    chunkSizeWarningLimit: 1200,
   },
   test: {
     environment: 'node',
