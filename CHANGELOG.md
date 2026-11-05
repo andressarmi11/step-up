@@ -8,6 +8,13 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.9.2] — 2026-11-05
+
+### Fixed
+- Inicio: a pay period that hasn't ended lists its days from the nearest to
+  the farthest (what's due next on top). Finished periods stay newest first,
+  and search results too.
+
 ## [1.9.1] — 2026-11-05
 
 ### Fixed

@@ -242,11 +242,11 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   // order underneath.
   const nowKey = calculatePeriod(today, schedule).key;
   const groups = useMemo(() => {
-    const all = groupByPeriod(shownRows, schedule, transactions);
+    const all = groupByPeriod(shownRows, schedule, transactions, searching ? undefined : today);
     if (searching) return all;
     const current = all.filter((g) => g.key === nowKey);
     return [...current, ...all.filter((g) => g.key !== nowKey)];
-  }, [shownRows, schedule, transactions, searching, nowKey]);
+  }, [shownRows, schedule, transactions, searching, nowKey, today]);
   const seeMore = hiddenMatches > 0 ? (
     <button
       type="button"

@@ -39,6 +39,18 @@ describe('groupByPeriod', () => {
     expect(q1.balance.remainder).toBe(700_000);
   });
 
+  it('a period not yet over lists the nearest day first; a finished one, the newest first', () => {
+    const groups = groupByPeriod([
+      tx({ date: '2026-11-23' }), tx({ date: '2026-11-10' }), tx({ date: '2026-11-17' }),
+      tx({ date: '2026-10-26' }), tx({ date: '2026-11-08' }),
+    ], [10, 25], undefined, '2026-11-05');
+    const dates = (k: string) => groups.find((g) => g.key === k)!.transactions.map((t) => t.date);
+    expect(dates('2026-11-Q1')).toEqual(['2026-11-10', '2026-11-17', '2026-11-23']);
+    expect(dates('2026-10-Q2')).toEqual(['2026-10-26', '2026-11-08']);
+    expect(groupByPeriod([tx({ date: '2026-09-10' }), tx({ date: '2026-09-20' })], [10, 25], undefined, '2026-11-05')[0]!
+      .transactions.map((t) => t.date)).toEqual(['2026-09-20', '2026-09-10']);
+  });
+
   it('no transactions means no groups', () => {
     expect(groupByPeriod([])).toEqual([]);
   });
