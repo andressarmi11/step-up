@@ -34,6 +34,9 @@ test('tarjeta: una devolución resta del extracto y el pago parcial pasa el rest
 test('cuadre con el banco: el primero fija el punto de partida y el siguiente anota el ajuste', async ({ page }) => {
   await page.goto('ajustes/cuadre');
   const input = page.getByLabel('¿Cuánto tienes hoy en Débito?');
+  // The Cuadrar button fits inside the screen, next to the field (1.11.1).
+  const box = await page.getByRole('button', { name: 'Cuadrar' }).first().boundingBox();
+  expect(box!.x + box!.width).toBeLessThanOrEqual(390 - 16);
   await input.fill('1000000');
   await page.getByRole('button', { name: 'Cuadrar' }).first().click();
   await expect(page.getByText(/desde hoy cuadramos/)).toBeVisible();

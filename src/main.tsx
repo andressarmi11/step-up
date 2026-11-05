@@ -50,6 +50,8 @@ function Root() {
 // when it's the saved language, so nothing flashes in Spanish. Spanish
 // resolves at once.
 void loadLanguage(initialLanguage()).then(() => {
+  // No pinch zoom (Root, 1.11.1): iOS Safari ignores user-scalable=no, so stop its gesture too.
+  document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <LanguageProvider>
