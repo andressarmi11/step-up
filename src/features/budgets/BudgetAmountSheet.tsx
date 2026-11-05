@@ -90,7 +90,8 @@ export function BudgetAmountSheet({ category, viewed, currentAmount, onSave, onR
   return (
     <div
       ref={dialogRef}
-      role="dialog" aria-label={editing ? t('budgets.editTitle') : fill(t('budgets.dialogLabel'), { name: category.name })}
+      role="dialog"
+      aria-modal="true" aria-label={editing ? t('budgets.editTitle') : fill(t('budgets.dialogLabel'), { name: category.name })}
       style={{ position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)', display: 'flex', alignItems: 'flex-end', zIndex: 50 }}
       onClick={() => void requestCancel()}
     >

@@ -24,12 +24,7 @@ import { CURRENCIES, convert, formatMoneyIn, quickCurrencyList } from '@/lib/cur
 import { useFxRate } from '@/lib/fxRates';
 import { FxLine } from '@/features/transactions/TransactionForm';
 
-const EXAMPLES = [
-  'gasté 45 mil en el almuerzo',
-  'pagué 20 dólares de netflix con tarjeta',
-  'uber 18 mil en efectivo',
-  'me entraron 300 mil',
-];
+const EXAMPLES = ['quick.example1', 'quick.example2', 'quick.example3', 'quick.example4'] as const;
 
 /**
  * Telling the app what happened, by speaking or typing, in one line.
@@ -185,6 +180,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
     <div
       ref={dialogRef}
       role="dialog"
+      aria-modal="true"
       aria-label={t('quick.tellTheApp')}
       onClick={onClose}
       style={{
@@ -263,13 +259,13 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
           className="noscroll"
           style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', margin: '8px -16px 0', padding: '0 16px' }}
         >
-          {EXAMPLES.map((e) => (
+          {EXAMPLES.map((k) => t(k)).map((e) => (
             <button
               key={e}
               type="button"
               onClick={() => { setTexto(e); resetCorrections(); }}
               style={{
-                flex: 'none', height: 30, padding: '0 12px', borderRadius: 15, whiteSpace: 'nowrap',
+                flex: 'none', height: 36, padding: '0 14px', borderRadius: 18, whiteSpace: 'nowrap',
                 border: 'none', background: 'var(--surface-sunken)',
                 color: 'var(--text-muted)', fontSize: 12, cursor: 'pointer',
               }}

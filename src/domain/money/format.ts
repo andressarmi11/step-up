@@ -74,6 +74,16 @@ export function formatMoney(amount: number, currency = current.currency): string
 }
 
 /**
+ * An amount with its sign, written one way everywhere (F-19): "+ $ 3.498.300",
+ * "− $ 59.400" (a real minus and a space), nothing for 0. `sign` decides,
+ * so an expense stored as positive can still read "−".
+ */
+export function formatSigned(amount: number, sign: number = Math.sign(amount), currency = current.currency): string {
+  const mark = sign > 0 ? '+ ' : sign < 0 ? '− ' : '';
+  return mark + formatMoney(Math.abs(amount), currency);
+}
+
+/**
  * Like formatMoney, but with cents when there are some ("$6.67", "6,67 €"),
  * with the decimal mark that goes with the thousands one. For amounts that
  * can carry cents: shared-account ones and what they show in Movimientos.

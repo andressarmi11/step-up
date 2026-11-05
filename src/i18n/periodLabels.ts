@@ -27,3 +27,8 @@ export function payPeriodLabel(): string {
 export function monthFromLabel(): string {
   return currentLanguage === 'en' ? 'Month from the' : 'Mes desde el';
 }
+
+/** The language the app is showing, for pure code (exports) that can't use a hook. */
+export function periodLabelLanguage(): 'es' | 'en' {
+  return currentLanguage;
+}

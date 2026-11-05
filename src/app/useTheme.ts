@@ -25,6 +25,11 @@ export function useTheme() {
     if (animate) root.classList.add('theme-switching');
     if (theme === 'system') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', theme);
+    // The status bar follows the chosen theme, not only the system's (F-11).
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      const light = (meta.dataset.scheme ??= meta.media.includes('light') ? 'light' : 'dark') === 'light';
+      meta.content = theme === 'system' ? (light ? '#F2F2F7' : '#000000') : theme === 'dark' ? '#000000' : '#F2F2F7';
+    }
     if (!animate) return;
     const id = window.setTimeout(() => root.classList.remove('theme-switching'), 400);
     return () => {

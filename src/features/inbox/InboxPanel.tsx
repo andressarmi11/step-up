@@ -73,6 +73,7 @@ export function InboxPanel({ review }: { review: InboxReview }) {
   return (
     <div
       role="dialog"
+      aria-modal="true"
       aria-label={t('inbox.navTitle')}
       aria-description={t('inbox.shortcutsHint')}
       className="dialog-wide"

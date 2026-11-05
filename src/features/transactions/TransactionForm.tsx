@@ -661,6 +661,7 @@ export function TransactionForm({
       <div
         ref={dialogRef}
         role="dialog"
+        aria-modal="true"
         aria-label={existing ? t('form.dialogEdit') : t('form.dialogAdd')}
         className="dialog-wide"
         style={{
@@ -780,6 +781,7 @@ export function TransactionForm({
     <div
       ref={dialogRef}
       role="dialog"
+      aria-modal="true"
       aria-label={existing ? t('form.dialogEdit') : t('form.dialogAdd')}
       style={{
         position: 'fixed', inset: 0, ...(box ? { top: box.top, height: box.height, bottom: 'auto' } : {}), background: 'color-mix(in srgb, black 40%, transparent)',

@@ -35,11 +35,12 @@ function download(filename: string, content: BlobPart, mime: string) {
  * PWA that gets installed on the phone.
  */
 export async function exportBackupXLSX(): Promise<void> {
-  const [{ default: writeXlsxFile }, { SHEETS }] = await Promise.all([
+  const [{ default: writeXlsxFile }, { SHEETS }, { exportLabel }] = await Promise.all([
     // '/browser', not the root: the package has no root export, it
     // separates node from browser.
     import('write-excel-file/browser'),
     import('./xlsxRows'),
+    import('./exportLabels'),
   ]);
   const backup = (await localRepository.exportAll()) as unknown as Backup;
   const stamp = new Date().toISOString().slice(0, 10);
@@ -49,7 +50,7 @@ export async function exportBackupXLSX(): Promise<void> {
   const { toBlob } = await writeXlsxFile(
     SHEETS.map((h) => ({
       data: h.rows(backup),
-      sheet: h.name,
+      sheet: exportLabel(h.name),
       stickyRowsCount: 1,
     })),
   );
@@ -107,14 +108,16 @@ export async function exportTransactionsCSV(): Promise<void> {
   const categoryById = new Map(categories.map((c) => [c.id, c.name]));
   const methodById = new Map(methods.map((m) => [m.id, m.name]));
 
-  const header = ['Fecha', 'Tipo', 'Concepto', 'Categoria', 'Metodo', 'Estado', 'Valor'];
+  const [{ exportLabel: L }, { STATUS_LABELS }] = await Promise.all([import('./exportLabels'), import('./xlsxRows')]);
+  // Same names and accents as the Excel, in the app's language (T-3).
+  const header = ['Fecha', 'Tipo', 'Concepto', 'Categoría', 'Método', 'Estado', 'Valor'].map(L);
   const rows = transactions.map((t) => [
     t.date,
-    t.type === 'income' ? 'Ingreso' : 'Gasto',
+    L(t.type === 'income' ? 'Ingreso' : 'Gasto'),
     t.concept,
     t.categoryId ? (categoryById.get(t.categoryId) ?? '') : '',
     t.paymentMethodId ? (methodById.get(t.paymentMethodId) ?? '') : '',
-    t.status,
+    L(STATUS_LABELS[t.status] ?? t.status),
     String(t.amount),
   ]);
   const csv = [header, ...rows].map((row) => row.map(csvEscape).join(',')).join('\n');

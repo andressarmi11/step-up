@@ -26,7 +26,8 @@ export function clampClarity(n: number): number {
 
 /**
  * How much of the surface the sheet keeps: 92 % at Claridad 0, 55 % at 100.
- * Never less than 55 %: the text keeps 4.5:1 over any colour behind.
+ * Never less than 55 %. Inside a glass sheet --text-faint becomes --text-muted
+ * (index.css): at 55 % --text-faint alone gives ~4.2:1, muted keeps 4.5:1.
  */
 export function sheetTint(clarity: number): number {
   return Math.round(92 - clampClarity(clarity) * 0.37);

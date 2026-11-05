@@ -287,10 +287,10 @@ body:has([role="dialog"]:not([data-tour-dialog])) .fab-add {
 .chip-row-inner { display: flex; gap: 6px; width: max-content; margin: 0 auto; }
 .chip {
   flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px;
-  border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: var(--text-muted);
+  border-radius: 18px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-muted);
   font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
 }
-.chip[data-active] { border-color: var(--q10); background: var(--q10-soft); color: var(--text); }
+.chip[data-active] { border-color: var(--text); background: var(--text); color: var(--paper); }
 .chip-more { border-style: dashed; border-color: var(--line-strong); background: none; }
 .chip:focus-visible { outline: 2px solid var(--q10); outline-offset: 2px; }
 
@@ -311,7 +311,30 @@ body:has([role="dialog"]:not([data-tour-dialog])) .fab-add {
   backdrop-filter: blur(24px) saturate(190%);
   border: 1px solid var(--nav-glass-border) !important;
   box-shadow: inset 0 1px 1px var(--nav-glass-highlight), 0 -10px 34px var(--nav-glass-drop);
+  /* --text-faint drops under 4.5:1 on the clearest glass: hints read as muted. */
+  --text-faint: var(--text-muted);
 }
 :root[data-glass-sheets] :has(> [data-sheet]) {
   background: color-mix(in srgb, black 18%, transparent) !important;
+}
+
+/* A 44×44 touch target without changing how a small control looks (F-6):
+   the invisible ::after grows the button to at least 44 px each way. */
+.hit { position: relative; }
+.hit::after {
+  content: '';
+  position: absolute;
+  top: min(0px, calc((100% - 44px) / 2));
+  bottom: min(0px, calc((100% - 44px) / 2));
+  left: min(0px, calc((100% - 44px) / 2));
+  right: min(0px, calc((100% - 44px) / 2));
+}
+
+/* F-20: fields draw outline:none inline (the big amount, the search…). With a
+   keyboard and a pointer (iPad with keyboard, desktop) the focus still shows. */
+@media (hover: hover) and (pointer: fine) {
+  input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid var(--q10) !important;
+    outline-offset: 2px;
+  }
 }

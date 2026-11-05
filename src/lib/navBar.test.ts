@@ -19,7 +19,7 @@ describe('navBarVars (BARRA.md)', () => {
   it('30: Cristal iPhone — light gradient, short blur, white edge, lens on the active tab', () => {
     const v = navBarVars({ opacity: 30, fabGlass: false });
     expect(v['--nav-bg']).toBe('linear-gradient(180deg, color-mix(in srgb, var(--surface) 48%, transparent), color-mix(in srgb, var(--surface) 30%, transparent))');
-    expect(v['--nav-filter']).toBe('blur(12px) saturate(190%)');
+    expect(v['--nav-filter']).toBe('blur(22px) saturate(190%)');
     expect(v['--nav-border']).toBe('var(--nav-glass-border)');
     expect(v['--nav-shadow']).toContain('inset 0 1px 1px var(--nav-glass-highlight)');
     expect(v['--nav-active']).toBe('var(--glass-lens)');
@@ -29,7 +29,7 @@ describe('navBarVars (BARRA.md)', () => {
   });
 
   it('by default the bar is Cristal iPhone with the + in glass too', () => {
-    expect(NAV_BAR_DEFAULT).toEqual({ opacity: 30, fabGlass: true });
+    expect(NAV_BAR_DEFAULT).toEqual({ opacity: 50, fabGlass: true });
     expect(presetOf(NAV_BAR_DEFAULT.opacity)).toBe('glass');
   });
 
@@ -49,7 +49,7 @@ describe('navBarVars (BARRA.md)', () => {
 
 describe('presets and the slider', () => {
   it('a shortcut sets the opacity; Glass turns the + on, Solid off, Translucent keeps it', () => {
-    expect(applyPreset({ opacity: 70, fabGlass: false }, 'glass')).toEqual({ opacity: 30, fabGlass: true });
+    expect(applyPreset({ opacity: 70, fabGlass: false }, 'glass')).toEqual({ opacity: 50, fabGlass: true });
     expect(applyPreset({ opacity: 30, fabGlass: true }, 'solid')).toEqual({ opacity: 100, fabGlass: false });
     expect(applyPreset({ opacity: 30, fabGlass: true }, 'translucent')).toEqual({ opacity: 88, fabGlass: true });
   });
@@ -62,7 +62,7 @@ describe('presets and the slider', () => {
   it('the slider stays within 15–100', () => {
     expect(clampOpacity(3)).toBe(15);
     expect(clampOpacity(140)).toBe(100);
-    expect(clampOpacity(Number.NaN)).toBe(30);
+    expect(clampOpacity(Number.NaN)).toBe(50);
   });
 });
 
@@ -86,6 +86,6 @@ describe('persistence', () => {
     saveNavBar({ opacity: 40, fabGlass: true });
     expect(readNavBar()).toEqual({ opacity: 40, fabGlass: true });
     store.set('stepup.navBar', '{"opacity":"x"}');
-    expect(readNavBar()).toEqual({ opacity: 30, fabGlass: false });
+    expect(readNavBar()).toEqual({ opacity: 50, fabGlass: false });
   });
 });

@@ -158,10 +158,22 @@ export function InboxTabs({ tab, pending, onTab }: { tab: 0 | 1; pending: number
           key={l}
           type="button"
           role="tab"
+          id={`inbox-tab-${i}`}
+          aria-controls={`inbox-panel-${i}`}
           aria-selected={tab === i}
+          tabIndex={tab === i ? 0 : -1}
           onClick={() => onTab(i as 0 | 1)}
+          // Arrows move between the two tabs, as a tablist does (F-18).
+          onKeyDown={(e) => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            e.preventDefault();
+            const next = (1 - i) as 0 | 1;
+            onTab(next);
+            document.getElementById(`inbox-tab-${next}`)?.focus();
+          }}
+          className="hit"
           style={{
-            height: 32, borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600,
+            height: 36, borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600,
             background: tab === i ? 'var(--seg-on)' : 'transparent', color: 'var(--text)',
             boxShadow: tab === i ? 'var(--shadow-1)' : 'none',
           }}
