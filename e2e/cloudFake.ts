@@ -67,6 +67,14 @@ export async function fakeBackend(context: BrowserContext, entries: Entry[], opt
         : [];
       return json(200, req.method() === 'HEAD' ? '' : rows, { 'content-range': `0-${Math.max(rows.length - 1, 0)}/${rows.length}` });
     }
+    if (req.method() === 'POST' && table === 'inbox') {
+      // "Compartir a Step up": the shared text becomes a pending entry.
+      const body = req.postDataJSON() as { texto: string; origen: string };
+      const row = { id: `e-shared-${entries.length}`, texto: body.texto, origen: body.origen, created_at: new Date().toISOString(), status: 'pending' };
+      entries.push(row);
+      const single = (req.headers()['accept'] ?? '').includes('pgrst.object');
+      return json(201, single ? { id: row.id } : [{ id: row.id }]);
+    }
     if (req.method() === 'POST') {
       if (table === 'consents') consents.push(req.postDataJSON() as Record<string, unknown>);
       return route.fulfill({ status: 201, headers: cors, body: '' });

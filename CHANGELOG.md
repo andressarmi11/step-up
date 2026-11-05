@@ -8,7 +8,7 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [1.6.0] — 2026-11-05
+## [1.7.0] — 2026-11-05
 
 Producto II (auditoría 1.3.0, propuestas 5 a 10 y operación).
 
@@ -23,6 +23,19 @@ Producto II (auditoría 1.3.0, propuestas 5 a 10 y operación).
 - Importar el extracto del banco (CSV o Excel .xlsx) al buzón para revisarlo como un SMS.
 - Métricas agregadas sin rastreo: vista `owner_stats.metrics` solo para el dueño (migración 0053).
 - `docs/OPERACION.md`: respaldo y restauración, monitor de disponibilidad, rotación de claves, cupo de Workers AI.
+
+## [1.6.0] — 2026-11-05
+
+### Added
+- Onboarding: a new optional step asks how much comes in each pay (or each month). It saves a repeating income on your pay days, and a pay day already past counts as received, so "Puedes gastar hoy" works from day one (P-1).
+- "Primeros pasos" card on Inicio: your pay, connect your bank, your first transaction. Each one ticks itself, and the card goes away when all three are done or with Ocultar (P-2).
+- Buzón: "Es entre mis cuentas" records nothing and also clears the other half when both SMS are waiting (send and receipt of the same amount, a day apart at most). Such pairs say "Parece un movimiento entre tus cuentas" (A-3).
+- Buzón: a ✓ on each complete row records it without swiping (F-4).
+- The app icon shows how many items are waiting in the buzón (Badging API, on an installed PWA).
+- "Compartir a Step up": on Android (APK and installed PWA) the text of a bank SMS can be shared to the app, and it lands in Por revisar.
+
+### Fixed
+- "Llegó tu pago" no longer shows money moved from another of your accounts (an expense of the same amount a day around it) (A-3).
 
 ## [1.5.1] — 2026-11-05
 
