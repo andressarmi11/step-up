@@ -54,7 +54,7 @@ Workers AI Free da 10.000 neuronas al día. Para enterarse antes de que se acabe
 
 ## 5. Métricas agregadas (sin rastreo)
 
-La vista `owner_stats.metrics` (migración `0052_owner_metrics.sql`) cuenta, sin datos por persona: personas, activas en 7 y 30 días, con buzón, con atajo, meses que cerraron en positivo, uso de IA y de dictado. Solo el dueño la ve, en el SQL Editor:
+La vista `owner_stats.metrics` (migración `0053_owner_metrics.sql`) cuenta, sin datos por persona: personas, activas en 7 y 30 días, con buzón, con atajo, meses que cerraron en positivo, uso de IA y de dictado. Solo el dueño la ve, en el SQL Editor:
 
 ```sql
 select * from owner_stats.metrics;

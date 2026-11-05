@@ -21,7 +21,7 @@ Producto II (auditoría 1.3.0, propuestas 5 a 10 y operación).
 - "Escríbenos" en Ajustes y al final del Cierre de quincena, con versión, plataforma y pantalla prellenadas.
 - Aviso opcional "¿Anotaste lo de hoy?" en Notificaciones (app de Android), apagado por defecto.
 - Importar el extracto del banco (CSV o Excel .xlsx) al buzón para revisarlo como un SMS.
-- Métricas agregadas sin rastreo: vista `owner_stats.metrics` solo para el dueño (migración 0052).
+- Métricas agregadas sin rastreo: vista `owner_stats.metrics` solo para el dueño (migración 0053).
 - `docs/OPERACION.md`: respaldo y restauración, monitor de disponibilidad, rotación de claves, cupo de Workers AI.
 
 ## [1.5.1] — 2026-11-05
