@@ -8,7 +8,7 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [1.5.0] — 2026-11-05
+## [1.6.0] — 2026-11-05
 
 ### Added
 - Onboarding: a new optional step asks how much comes in each pay (or each month). It saves a repeating income on your pay days, and a pay day already past counts as received, so "Puedes gastar hoy" works from day one (P-1).
@@ -20,6 +20,16 @@ when released, moves to its version with the date.
 
 ### Fixed
 - "Llegó tu pago" no longer shows money moved from another of your accounts (an expense of the same amount a day around it) (A-3).
+
+## [1.5.1] — 2026-11-05
+
+### Fixed
+- "Actualizamos los términos" y Crear cuenta: Términos y Política de privacidad se abren encima de la pantalla y "← Volver" regresa a ella con las casillas marcadas, en vez de llevar a Legal o a Ajustes (en la app de inicio del iPhone no había forma de volver).
+
+## [1.5.0] — 2026-11-04
+
+- Claude vuelve a Step up AI para las preguntas complejas (inversiones, deudas, pensión, impuestos, planes a largo plazo), ahora con su propio tope: 3 por persona al día, 10 en total al día y 150 al mes, configurables en Supabase (`claude_limits`, migración 0052). Pasado el tope responde Workers AI gratis. Respuestas más cortas para que rinda el crédito.
+- La política de privacidad y el "Acepto" de Respuestas con IA nombran a Anthropic. Quien ya había aceptado la IA lo ve otra vez (`ai.2`) y todos vuelven a aceptar los textos.
 
 ## [1.4.3] — 2026-11-04
 

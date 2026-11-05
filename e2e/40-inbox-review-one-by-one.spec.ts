@@ -208,3 +208,103 @@ test('an SMS reviewed days later keeps its own date; a plain "Transferencia" off
   await expect(ask.getByRole('button', { name: 'Descartar siempre' })).toHaveCount(0);
   await context.close();
 });
+
+/**
+ * The Buzón list of 1.2.1 (InboxList, audit 1.3.0 Q-5): a row swiped right
+ * records it alone (with Deshacer); swiped left it shows Editar and
+ * Descartar; "Anotar los N que están completos" leaves the incomplete one.
+ */
+
+/** A horizontal mouse drag across a row of the Buzón list. */
+async function swipeRow(page: Page, concept: RegExp, dx: number) {
+  const box = (await page.getByTestId('inbox-row').filter({ hasText: concept }).boundingBox())!;
+  const y = box.y + box.height / 2;
+  const x = box.x + box.width / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 6; i++) await page.mouse.move(x + (dx * i) / 6, y);
+  await page.mouse.up();
+}
+
+/** The Editar and Descartar behind one row. */
+function rowAction(page: Page, concept: RegExp, name: 'Editar' | 'Descartar') {
+  return page.getByTestId('inbox-row').filter({ hasText: concept }).locator('..').getByRole('button', { name, exact: true });
+}
+
+async function openMailbox(page: Page, n: number) {
+  await page.getByRole('button', { name: `Abrir movimientos por revisar: ${n}` }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Por revisar' });
+  await expect(sheet.getByTestId('inbox-list')).toBeVisible();
+  return sheet;
+}
+
+test('Buzón list: swipe a row right records it alone, with Deshacer; one without amount does not', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 390, height: 844 } });
+  const { patches } = await fakeBackend(context, inbox());
+  const page = await context.newPage();
+  await signIn(page);
+  const sheet = await openMailbox(page, 2);
+  const rows = sheet.getByTestId('inbox-row');
+  await expect(rows).toHaveCount(2);
+
+  // Uber has no amount: swiping right can't record it.
+  await swipeRow(page, /Uber/, 140);
+  await expect(rows).toHaveCount(2);
+  expect(patches).toEqual([]);
+
+  await swipeRow(page, /Restaurante/i, 140);
+  await expect.poll(() => patches).toContainEqual({ id: 'e-cielo', status: 'done' });
+  await expect(rows).toHaveCount(1);
+  await expect.poll(async () => (await saved(page)).some((t) => /Restaurante/i.test(t.concept))).toBe(true);
+  const toast = page.getByRole('status').filter({ hasText: /Anotado · /i });
+  await toast.getByRole('button', { name: 'Deshacer' }).click();
+  await expect.poll(() => patches).toContainEqual({ id: 'e-cielo', status: 'pending' });
+  await expect(rows).toHaveCount(2);
+  await expect.poll(async () => (await saved(page)).some((t) => /Restaurante/i.test(t.concept))).toBe(false);
+  await context.close();
+});
+
+test('Buzón list: swipe a row left shows Editar (opens it) and Descartar (asks first)', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 390, height: 844 } });
+  const { patches } = await fakeBackend(context, inbox());
+  const page = await context.newPage();
+  await signIn(page);
+  const sheet = await openMailbox(page, 2);
+
+  await swipeRow(page, /Uber/, -160);
+  await rowAction(page, /Uber/, 'Editar').click();
+  await expect(sheet.getByLabel('Concepto')).toHaveValue('Uber');
+  await sheet.getByRole('button', { name: /Buzón/ }).click();
+  await expect(sheet.getByTestId('inbox-list')).toBeVisible();
+
+  await swipeRow(page, /Restaurante/i, -160);
+  await rowAction(page, /Restaurante/i, 'Descartar').click();
+  const ask = page.getByRole('alertdialog', { name: /¿Descartar .*\?/i });
+  await expect(ask).toBeVisible();
+  expect(patches).toEqual([]);
+  await ask.getByRole('button', { name: 'Solo este movimiento' }).click();
+  await expect.poll(() => patches).toContainEqual({ id: 'e-cielo', status: 'discarded' });
+  await expect(sheet.getByTestId('inbox-row')).toHaveCount(1);
+  await expect(sheet.getByTestId('inbox-row')).toContainText('Uber');
+  await context.close();
+});
+
+test('Buzón list: "Anotar los 2 que están completos" leaves the one without amount', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 390, height: 844 } });
+  const { patches } = await fakeBackend(context, [
+    ...inbox(),
+    { id: 'e-juan', texto: 'Nequi: Recibiste $120.000 de JUAN PEREZ.', origen: 'atajo', created_at: new Date(Date.now() - 6 * 60_000).toISOString(), status: 'pending' },
+  ]);
+  const page = await context.newPage();
+  await signIn(page);
+  const sheet = await openMailbox(page, 3);
+
+  await sheet.getByRole('button', { name: 'Anotar los 2 que están completos' }).click();
+  await expect.poll(() => patches).toContainEqual({ id: 'e-cielo', status: 'done' });
+  await expect.poll(() => patches).toContainEqual({ id: 'e-juan', status: 'done' });
+  expect(patches.some((p) => p.id === 'e-uber')).toBe(false);
+  await expect(sheet.getByTestId('inbox-row')).toHaveCount(1);
+  await expect(sheet.getByTestId('inbox-row')).toContainText('Uber');
+  await expect(page.getByRole('status').filter({ hasText: '2 anotados' })).toBeVisible();
+  await context.close();
+});
