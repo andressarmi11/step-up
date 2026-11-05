@@ -13,6 +13,15 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.4.3] — 2026-11-04
+
+- Un gasto repetido que llega por SMS (Netflix, arriendo, servicios) ya no se cuenta dos veces: el buzón lo une con la copia pendiente del repetido, como ya hacía con el salario.
+- Las compras con tarjeta de crédito que entran por el buzón o el dictado rápido quedan pendientes hasta pagar el extracto: bajan el cupo y salen en "Falta pagar".
+- Con dos tarjetas o dos cuentas, el buzón elige la que nombra el mensaje: los 4 últimos dígitos (si están en el nombre del método) o el banco.
+- Cambiar el día de corte o de pago de una tarjeta mueve sus compras pendientes al nuevo ciclo, con Deshacer.
+- Step up AI cuenta "este mes" con lo libre hoy, igual que "Puedes gastar hoy", y dice aparte lo que entra cuando llegue tu próximo pago. Ya no cuenta lo que te deben en Compartidas.
+- El buzón avisa en ámbar cuando un movimiento parece ya anotado (mismo monto y día) y no lo incluye en "Anotar los N completos".
+
 ## [1.4.2] — 2026-11-04
 
 - Buzón: "Completar" en una fila de Inicio y una notificación abren ese movimiento, no la lista; y en el movimiento abierto ‹ › y deslizar vuelven a pasar al siguiente sin regresar a la lista.
