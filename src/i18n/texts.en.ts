@@ -1140,6 +1140,7 @@ export const EN: Partial<Record<TextKey, string>> = {
     'budgets.statSavings': 'Savings',
     'budgets.statValue': '{spent} of {limit}',
     'budgets.overByAmount': '+{amount} over',
+    'budgets.cardNote': 'Includes {amount} on card: they count here the day you buy and leave your money when you pay the card.',
     'budgets.goalLine': 'Saved {saved} of {goal} · {left} to go',
     'budgets.goalLineDone': 'Saved {saved} of {goal} · goal reached',
     'budgets.edit': 'Edit',

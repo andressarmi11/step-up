@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { budgetColumns, budgetColumnTransactions, budgetMonthOf } from './BudgetColumns';
+import { budgetColumns, budgetColumnTransactions, budgetMonthOf, cardPaidLater } from './BudgetColumns';
 import { budgetMonthsOf } from './periodAggregate';
 import type { Budget, Category, Transaction } from '@/domain/types';
 
@@ -108,5 +108,23 @@ describe('budgetColumnTransactions — the movements a column adds up', () => {
     const list = budgetColumnTransactions('food', budgets, all, payDays);
     const [col] = budgetColumns([food], budgets, all, payDays);
     expect(list.reduce((a, t) => a + t.amount, 0)).toBe(col!.spent);
+  });
+});
+
+describe('a card purchase counts in the budget of the day it was made (A-7)', () => {
+  // Paid on the 10th and 25th; card cut 15, paid 2 Jan: bought 20 Nov.
+  const card = { ...tx('2026-11-20', 380), cyclePaymentDate: '2027-01-02', status: 'pending' as const };
+
+  it('counts in November, not in the month the statement is paid', () => {
+    expect(budgetMonthOf(card, [10, 25])).toBe('2026-11');
+    const [nov] = budgetColumns([food], [budget(11, 400)], [card], [10, 25]);
+    expect(nov!.spent).toBe(380);
+    const dec = budgetColumns([food], [{ ...budget(11, 400), month: 12 }], [card], [10, 25]);
+    expect(dec[0]!.spent).toBe(0);
+  });
+
+  it('the note says how much of it leaves the money later', () => {
+    expect(cardPaidLater([budget(11, 400)], [card, tx('2026-11-21', 50)], [10, 25])).toBe(380);
+    expect(cardPaidLater([budget(12, 400)], [card], [10, 25])).toBe(0);
   });
 });
