@@ -35,6 +35,8 @@ export function snapshotOf(ctx: ChatContext, opts: {
   const lines: string[] = [];
   lines.push(`Moneda: ${opts.currency}. Hoy: ${ctx.today}. Mes de pago: ${opts.monthName(ctx.month.m)} ${ctx.month.y}, quedan ${ctx.daysLeft} días.`);
   lines.push(`Ingresos recibidos: ${n0(ctx.received)}; por recibir: ${n0(ctx.toReceive)}. Gastos pagados: ${n0(ctx.paid)}; por pagar: ${n0(ctx.toPay)}. Le queda este mes (lo que muestra Inicio): ${n0(ctx.left)}.`);
+  // What can be spent or put aside today, as "Puedes gastar hoy" sees it (A-8).
+  lines.push(`Libre hoy, hasta el próximo pago (lo que usa "Puedes gastar hoy"): ${n0(ctx.free)}.${ctx.laterFrom ? ` Libre cuando llegue el pago del ${ctx.laterFrom}: ${n0(ctx.later)}. No cuentes esa plata antes de que llegue.` : ''}`);
   const sv = ctx.savings;
   lines.push(`MIS AHORROS (ahorro total acumulado, la suma de todos los bolsillos; es "mi ahorro" / "mis ahorros" / "lo que tengo ahorrado"): ${n0(sv.total)}${sv.monthPlanned ? ` (incluye ${n0(sv.monthPlanned)} planeado de este mes)` : ''}.`);
   lines.push(`Ahorro de este mes (solo lo que entra a Mis ahorros este mes, NO es el total): ${n0(sv.month)}.`);
@@ -140,6 +142,21 @@ export function llmText(result: unknown): string {
     if (msg) return msg;
   }
   return typeof r.output_text === 'string' ? r.output_text.trim() : '';
+}
+
+/** Topics that need real reasoning: investing, debt, retirement, taxes, long-term plans. */
+const DEEP = /\b(invert\w*|inversion\w*|invest\w*|cdt|fondos? de inversion|acciones|cripto\w*|crypto\w*|etf|bolsa|deuda\w*|debts?|credito\w*|prestamo\w*|loans?|hipoteca\w*|mortgage|pension\w*|jubil\w*|retire\w*|impuesto\w*|taxes|estrategia\w*|strateg\w*|largo plazo|long term|escenario\w*|scenario\w*)\b/;
+
+/**
+ * Step 3 of the three: only a really complex question goes to Claude (when
+ * its key is set): a deep topic AND a worked-out question (long, or several
+ * questions at once). Everything else stays on the free Workers AI models.
+ */
+export function needsClaude(req: LlmRequest): boolean {
+  const last = req.history[req.history.length - 1]!.text;
+  const plain = last.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const worked = plain.length >= 140 || (plain.match(/\?/g) ?? []).length >= 2;
+  return DEEP.test(plain) && worked;
 }
 
 /**

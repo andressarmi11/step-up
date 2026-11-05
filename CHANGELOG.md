@@ -8,7 +8,7 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [1.5.0] — 2026-11-04
+## [1.6.0] — 2026-11-05
 
 Producto II (auditoría 1.3.0, propuestas 5 a 10 y operación).
 
@@ -23,6 +23,25 @@ Producto II (auditoría 1.3.0, propuestas 5 a 10 y operación).
 - Importar el extracto del banco (CSV o Excel .xlsx) al buzón para revisarlo como un SMS.
 - Métricas agregadas sin rastreo: vista `owner_stats.metrics` solo para el dueño (migración 0052).
 - `docs/OPERACION.md`: respaldo y restauración, monitor de disponibilidad, rotación de claves, cupo de Workers AI.
+
+## [1.5.1] — 2026-11-05
+
+### Fixed
+- "Actualizamos los términos" y Crear cuenta: Términos y Política de privacidad se abren encima de la pantalla y "← Volver" regresa a ella con las casillas marcadas, en vez de llevar a Legal o a Ajustes (en la app de inicio del iPhone no había forma de volver).
+
+## [1.5.0] — 2026-11-04
+
+- Claude vuelve a Step up AI para las preguntas complejas (inversiones, deudas, pensión, impuestos, planes a largo plazo), ahora con su propio tope: 3 por persona al día, 10 en total al día y 150 al mes, configurables en Supabase (`claude_limits`, migración 0052). Pasado el tope responde Workers AI gratis. Respuestas más cortas para que rinda el crédito.
+- La política de privacidad y el "Acepto" de Respuestas con IA nombran a Anthropic. Quien ya había aceptado la IA lo ve otra vez (`ai.2`) y todos vuelven a aceptar los textos.
+
+## [1.4.3] — 2026-11-04
+
+- Un gasto repetido que llega por SMS (Netflix, arriendo, servicios) ya no se cuenta dos veces: el buzón lo une con la copia pendiente del repetido, como ya hacía con el salario.
+- Las compras con tarjeta de crédito que entran por el buzón o el dictado rápido quedan pendientes hasta pagar el extracto: bajan el cupo y salen en "Falta pagar".
+- Con dos tarjetas o dos cuentas, el buzón elige la que nombra el mensaje: los 4 últimos dígitos (si están en el nombre del método) o el banco.
+- Cambiar el día de corte o de pago de una tarjeta mueve sus compras pendientes al nuevo ciclo, con Deshacer.
+- Step up AI cuenta "este mes" con lo libre hoy, igual que "Puedes gastar hoy", y dice aparte lo que entra cuando llegue tu próximo pago. Ya no cuenta lo que te deben en Compartidas.
+- El buzón avisa en ámbar cuando un movimiento parece ya anotado (mismo monto y día) y no lo incluye en "Anotar los N completos".
 
 ## [1.4.2] — 2026-11-04
 

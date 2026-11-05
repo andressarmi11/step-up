@@ -1,6 +1,8 @@
-import { useId, type CSSProperties, type ReactNode } from 'react';
+import { useId, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { useT } from '@/i18n/language';
+import { useLanguage } from '@/i18n/language';
+import { documentsFor, type LegalSlug } from './documents';
+import { LegalDocBody } from './LegalDocBody';
 
 /**
  * The two boxes every account accepts (legal plan 2026-10-26): the terms
@@ -13,18 +15,51 @@ export function ConsentChecks({ accepted, adult, onAccepted, onAdult }: {
   onAccepted: (value: boolean) => void;
   onAdult: (value: boolean) => void;
 }) {
-  const t = useT();
+  const { t } = useLanguage();
+  // The document opens on top of this screen, not as a new page: an iPhone
+  // home-screen app opens "new tabs" in place, and its back button then led
+  // to Legal or Ajustes with no way back here. Closing it keeps the boxes.
+  const [doc, setDoc] = useState<LegalSlug | null>(null);
+  const open = (slug: LegalSlug) => (e: MouseEvent) => { e.preventDefault(); setDoc(slug); };
   return (
     <>
       <CheckRow checked={accepted} onChange={onAccepted}>
         {t('login.acceptPrefix')}{' '}
-        {/* A new tab: leaving would throw away what's typed. */}
-        <Link to="/legal/terminos" target="_blank" rel="noopener" style={legalLink}>{t('login.terms')}</Link>
+        <Link to="/legal/terminos" onClick={open('terminos')} style={legalLink}>{t('login.terms')}</Link>
         {' '}{t('login.acceptJoin')}{' '}
-        <Link to="/legal/privacidad" target="_blank" rel="noopener" style={legalLink}>{t('login.privacy')}</Link>
+        <Link to="/legal/privacidad" onClick={open('privacidad')} style={legalLink}>{t('login.privacy')}</Link>
       </CheckRow>
       <CheckRow checked={adult} onChange={onAdult}>{t('login.adult')}</CheckRow>
+      {doc && <LegalOverlay slug={doc} onClose={() => setDoc(null)} />}
     </>
+  );
+}
+
+/** One legal document over the screen, with a back button that only closes it. */
+function LegalOverlay({ slug, onClose }: { slug: LegalSlug; onClose: () => void }) {
+  const { language, t } = useLanguage();
+  return (
+    <div
+      role="dialog" aria-modal="true" aria-label={documentsFor(language)[slug].title}
+      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}
+      style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'var(--paper)', overflowY: 'auto' }}
+    >
+      <div style={{ maxWidth: 640, margin: '0 auto', padding: 'calc(var(--safe-top) + 20px) 20px calc(var(--safe-bottom) + 28px)' }}>
+        <button
+          type="button" onClick={onClose} autoFocus
+          style={{
+            minHeight: 'var(--tap)', background: 'none', border: 'none', padding: 0,
+            color: 'var(--q10)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
+          }}
+        >
+          ← {t('nav.back')}
+        </button>
+        <h1 style={{ margin: '10px 0 10px', fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.15 }}>
+          {documentsFor(language)[slug].title}
+        </h1>
+        <LegalDocBody slug={slug} />
+      </div>
+    </div>
   );
 }
 
