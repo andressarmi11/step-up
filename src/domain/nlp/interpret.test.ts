@@ -91,3 +91,21 @@ describe('income always lands in debit', () => {
     expect(r.paymentMethodId).toBe('pm-debito');
   });
 });
+
+describe('two cards or two accounts: the one the text names (A-5)', () => {
+  const rows = [
+    { id: 'deb', type: 'debit' as const, name: 'Bancolombia', isDefault: true, updatedAt: '' },
+    { id: 'nequi', type: 'debit' as const, name: 'Nequi', isDefault: false, updatedAt: '' },
+    { id: 'visa', type: 'credit' as const, name: 'Visa Bancolombia', isDefault: false, cutoffDay: 15, paymentDay: 2, updatedAt: '' },
+    { id: 'nu', type: 'credit' as const, name: 'Nu 9876', isDefault: false, cutoffDay: 25, paymentDay: 10, updatedAt: '' },
+  ];
+  const read = (text: string) => interpretText(text, '2026-11-20', { conceptIndex: [], categoryIds: [], methodRows: rows, defaultMethodId: null }).paymentMethodId;
+
+  it('by the last four digits, by the bank, else the first of its type', () => {
+    expect(read('Compraste $250.000 en EXITO con tu tarjeta de credito *9876')).toBe('nu');
+    expect(read('Nu: Compraste $250.000 en EXITO con tu tarjeta de credito')).toBe('nu');
+    expect(read('Bancolombia: Compraste $250.000 en EXITO con tu T.Cred *1234')).toBe('visa');
+    expect(read('Nequi: Recibiste $120.000 de JUAN PEREZ.')).toBe('nequi');
+    expect(read('Recibí 400 mil')).toBe('deb');
+  });
+});

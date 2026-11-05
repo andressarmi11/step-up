@@ -23,7 +23,7 @@ import type { SharedExpense, SharedGroup, SharedKind } from '@/domain/shared/typ
 import { sharedCategory } from '@/features/shared/Forms';
 import { SplitSection, useSplit } from '@/features/shared/SplitSection';
 import { useSharedAction, useSharedState } from '@/features/shared/useShared';
-import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
+import { calculateCreditCardCycle, initialStatus } from '@/domain/credit-card/cycle';
 import { inferFromConcept, normalize } from '@/domain/inference/conceptInference';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
 import { interpretText } from '@/domain/nlp/interpret';
@@ -344,7 +344,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     const cycle = isCredit ? calculateCreditCardCycle(date, methodRow?.cutoffDay, methodRow?.paymentDay) : null;
     // A past or today's date already happened; a future one stays pending.
     // A card purchase is owed until its statement is paid (TransactionForm).
-    const paid = prefill?.markPaidNow ?? (date <= today && !isCredit);
+    const paid = prefill?.markPaidNow ?? initialStatus(date <= today, isCredit) === 'paid';
     const tx: Transaction = {
       id: crypto.randomUUID(), type: income ? 'income' : 'expense', concept: name, amount, date,
       categoryId: categoryOf, paymentMethodId: method, ...foreign,

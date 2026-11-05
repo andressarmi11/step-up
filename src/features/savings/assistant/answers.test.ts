@@ -107,6 +107,40 @@ describe('Step up AI replies', () => {
     expect(no.cards).toEqual({ goal: 5_000_000, months: null });
   });
 
+  it('a goal for this month counts only money that already arrived, like Puedes gastar hoy (A-8)', () => {
+    const history: Transaction[] = [];
+    for (const m of ['07', '08', '09', '10']) {
+      history.push(
+        tx({ type: 'income', concept: 'Salario', amount: 2_000_000, date: `2026-${m}-10` }),
+        tx({ type: 'income', concept: 'Salario', amount: 2_000_000, date: `2026-${m}-25` }),
+        tx({ categoryId: 'cat-hogar', concept: 'Arriendo', amount: 1_500_000, date: `2026-${m}-11` }),
+        tx({ categoryId: 'cat-alimentacion', concept: 'Rappi', amount: 300_000, date: `2026-${m}-15` }),
+      );
+    }
+    const now = [
+      tx({ type: 'income', concept: 'Salario', amount: 2_000_000, date: '2026-11-10' }),
+      tx({ categoryId: 'cat-hogar', concept: 'Arriendo', amount: 1_700_000, date: '2026-11-11' }),
+      // What a friend owes you in Compartidas isn't money you have (F-4).
+      tx({ type: 'income', concept: 'Me debe Ana', amount: 100_000, date: '2026-11-11', status: 'pending', sharedKind: 'share' }),
+      tx({ type: 'income', concept: 'Salario', amount: 2_000_000, date: '2026-11-25', status: 'pending' }),
+      tx({ categoryId: 'cat-hogar', concept: 'Fijos', amount: 1_200_000, date: '2026-11-26', status: 'pending' }),
+    ];
+    const all = [...history, ...now];
+    const c = buildChatContext({
+      today: '2026-11-12', transactions: all, analyticsTransactions: all, categories: DEFAULT_CATEGORIES, recurringRules: [],
+      budgets: [], currency: 'COP', payDays: [10, 25], locked: [],
+    });
+    expect(c.free).toBe(300_000);
+    expect(c.later).toBe(800_000);
+    expect(c.laterFrom).toBe('2026-11-25');
+    const r = ask('Quiero ahorrar 500 mil este mes', c);
+    expect(r.text).toMatch(/^Alcanza, pero no hoy/);
+    expect(r.text).toContain('hoy tienes $\u00a0300.000 libres');
+    expect(r.text).toContain('entran $\u00a0800.000 libres más');
+    const small = ask('Quiero ahorrar 100 mil este mes', c);
+    expect(small.text).toContain('te quedan $\u00a0200.000 para 13 días');
+  });
+
   it('"no en 20 meses, este mes" changes the term of the last plan instead of being off-topic', () => {
     const r = ask('No lo quiero en 20 meses si no este mes', ctx(), { goal: 200_000, months: null });
     expect(r.text).toMatch(/^Sí alcanza este mes/);
