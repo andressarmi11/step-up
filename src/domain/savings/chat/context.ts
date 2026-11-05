@@ -141,8 +141,13 @@ export function buildChatContext(input: ChatInput): ChatContext {
     .filter((t) => t.type === 'expense' && t.status !== 'cancelled' && !t.savingsOut && counted.has(t.id))
     .sort((a, b) => b.amount - a.amount);
 
+  // Budgets count a card purchase the day it was made (A-7), like the
+  // Presupuestos screen; the money above still goes by when it's paid.
   const spentBy = new Map<string, number>();
-  for (const t of expenses) if (t.categoryId) spentBy.set(t.categoryId, (spentBy.get(t.categoryId) ?? 0) + t.amount);
+  for (const t of resolved) {
+    if (t.type !== 'expense' || t.status === 'cancelled' || t.savingsOut || !t.categoryId || !counted.has(t.id)) continue;
+    if (keys.includes(t.recordPeriodKey)) spentBy.set(t.categoryId, (spentBy.get(t.categoryId) ?? 0) + t.amount);
+  }
   const budgets = input.budgets
     .filter((b) => b.year === shown.y && b.month === shown.m && b.amount > 0)
     .map((b) => ({ categoryId: b.categoryId, kind: budgetKind(b), spent: spentBy.get(b.categoryId) ?? 0, limit: b.amount }))

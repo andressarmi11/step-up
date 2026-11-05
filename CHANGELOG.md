@@ -8,6 +8,18 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-11-05
+
+### Changed
+- Presupuestos: una compra con tarjeta de crédito cuenta en el presupuesto
+  de su categoría y en la alerta del 80 % / 100 % el día que se hizo, no en
+  el mes en que se paga el extracto (auditoría A-7, decisión de Root).
+  "Te queda", "Puedes gastar hoy", el flujo de caja de Inicio y Análisis
+  siguen por fecha de pago, así que nada se cuenta doble.
+- Bajo las columnas de presupuesto (Presupuestos, Inicio, Análisis) una nota
+  dice cuánto de lo contado es con tarjeta y que sale de tu plata al pagarla.
+- Step up AI mide los presupuestos con la misma regla.
+
 ## [1.6.1] — 2026-11-05
 
 - La app abre más rápido: el primer archivo que descarga pesa unos 180 KB menos (unos 55 KB menos comprimido). Los textos en inglés solo se descargan si la app está en inglés, los textos legales al abrir Legal, y Viajes, Compartidas, Tema y Legal ya cargan aparte de verdad (auditoría F-8).

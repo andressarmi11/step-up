@@ -1145,6 +1145,7 @@ export const ES = {
     'budgets.statSavings': 'Ahorro',
     'budgets.statValue': '{spent} de {limit}',
     'budgets.overByAmount': '+{amount} de más',
+    'budgets.cardNote': 'Incluye {amount} con tarjeta: cuentan aquí el día de la compra y salen de tu plata cuando pagas la tarjeta.',
     'budgets.goalLine': 'Ahorrado {saved} de {goal} · faltan {left}',
     'budgets.goalLineDone': 'Ahorrado {saved} de {goal} · meta cumplida',
     'budgets.edit': 'Editar',
