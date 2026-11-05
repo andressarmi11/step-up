@@ -14,6 +14,10 @@ test('the + opens Nuevo gasto and saves an expense', async ({ page }) => {
   await expect(amount).toHaveAttribute('inputmode', 'numeric');
   await expect(sheet.getByPlaceholder('¿En qué fue? ej. Almuerzo')).not.toHaveAttribute('inputmode', /./);
   await expect(sheet.getByRole('group', { name: 'Teclado numérico' })).toHaveCount(0);
+  // The category chips scroll only sideways: holding one and dragging doesn't wobble the row (1.11.2).
+  const chips = sheet.locator('.chip-row').first();
+  await expect(chips).toHaveCSS('overflow-y', 'hidden');
+  await expect(chips).toHaveCSS('touch-action', 'pan-x');
 
   await amount.fill('23000');
   await sheet.getByPlaceholder('¿En qué fue? ej. Almuerzo').fill('Pan del barrio');

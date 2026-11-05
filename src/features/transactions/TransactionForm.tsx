@@ -435,7 +435,7 @@ export function TransactionForm({
 
   // Recent-concept chips — only when NOT editing and there's history
   const recentChips = !existing && recents.length > 0 && (
-    <FieldGroup label={t('form.useRecent')} id="tx-recientes" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4, marginBottom: 12 }}>
+    <FieldGroup label={t('form.useRecent')} id="tx-recientes" style={{ display: 'flex', gap: 8, overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', paddingBottom: 4, marginBottom: 12 }}>
       {recents.map((r) => {
         const cat = r.categoryId ? categories.find((c) => c.id === r.categoryId) : null;
         return (
@@ -495,7 +495,7 @@ export function TransactionForm({
       role="group"
       aria-label={t('form.category')}
       className="noscroll"
-      style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', margin: '0 -16px 12px', padding: '0 16px' }}
+      style={{ display: 'flex', gap: 6, overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', scrollbarWidth: 'none', margin: '0 -16px 12px', padding: '0 16px' }}
     >
       {categoryButtons}
     </div>

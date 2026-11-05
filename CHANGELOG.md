@@ -8,6 +8,15 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.11.2] — 2026-11-05
+
+### Fixed
+- Nuevo gasto / ingreso: al dejar presionada una categoría y mover el dedo,
+  la fila ya no se mueve de arriba a abajo ni se corta; solo se desliza de
+  lado. Igual en las demás filas de opciones (monedas, bolsillos, recientes).
+  Las opciones tampoco se seleccionan ni abren el menú de copiar al
+  mantenerlas presionadas.
+
 ## [1.11.1] — 2026-11-05
 
 ### Fixed

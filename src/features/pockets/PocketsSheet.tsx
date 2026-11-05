@@ -65,7 +65,7 @@ export function PocketChips({ entries, value, onChange, label }: {
   entries: PocketEntry[]; value: string | null; onChange: (id: string | null) => void; label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollbarWidth: 'none', paddingBottom: 2 }}>
+    <div role="radiogroup" aria-label={label} style={{ display: 'flex', gap: 8, overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', scrollbarWidth: 'none', paddingBottom: 2 }}>
       {entries.map((e) => {
         const on = e.id === value;
         return (
