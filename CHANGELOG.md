@@ -8,6 +8,21 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.9.1] — 2026-11-05
+
+### Fixed
+- Accessibility leftovers from audit 1.3.0 (F-5, F-6, F-8):
+  - The last bottom sheets (the "+", Buzón, Por pagar, presupuesto,
+    recurrente, editar movimiento, Cuéntale a la app, acciones rápidas,
+    Análisis and its chart editor) now use the one `Sheet` frame: same veil,
+    aria-modal, and sized to what's visible so the keyboard never covers
+    the button.
+  - Category chips are 44 px to the finger (36 px to the eye).
+  - The legal texts load only when a document is opened from Crear cuenta
+    or the consent screen.
+- New e2e `76-tap-targets`: fails if Inicio, Movimientos or Nuevo
+  movimiento show a button under 44×44.
+
 ## [1.9.0] — 2026-11-05
 
 Producto II (auditoría 1.3.0, propuestas 5 a 10 y operación).

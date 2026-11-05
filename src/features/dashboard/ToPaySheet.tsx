@@ -1,8 +1,8 @@
 import { IconX } from '@tabler/icons-react';
+import { Sheet } from '@/components/ui/Sheet';
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
-import { useDialogo } from '@/components/ui/useDialogo';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { localRepository } from '@/data/local/localRepository';
 import { balanceAmount, type Transaction } from '@/domain/types';
@@ -45,39 +45,8 @@ export function ToPaySheet({
 
   const go = (to: string) => { navigate(to); onClose(); };
 
-  const dialogRef = useDialogo(onClose);
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('toPay.dialog')}
-      onClick={onClose}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'color-mix(in srgb, black 40%, transparent)',
-        display: 'flex',
-        alignItems: 'flex-end',
-        zIndex: 60,
-        animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
-      }}
-    >
-      <div data-sheet
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: '100%',
-          maxWidth: 560,
-          margin: '0 auto',
-          background: 'var(--surface)',
-          borderRadius: '28px 28px 0 0',
-          padding: '10px 20px calc(var(--safe-bottom) + 30px)',
-          maxHeight: 'calc(100% - 54px)',
-          overflowY: 'auto',
-          animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
-        }}
-      >
-        <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 14px' }} />
+    <Sheet label={t('toPay.dialog')} onClose={onClose} handleGap={14} padding="10px 20px calc(var(--safe-bottom) + 30px)">
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <h2 style={{ margin: 0, fontSize: 13, fontWeight: 400, color: 'var(--text-muted)' }}>{t('toPay.thisMonth')}</h2>
@@ -130,8 +99,7 @@ export function ToPaySheet({
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </Sheet>
   );
 }
 

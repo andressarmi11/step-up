@@ -1,10 +1,10 @@
 import { useT } from '@/i18n/language';
+import { Sheet } from '@/components/ui/Sheet';
 import { useRef, useState, type ReactNode } from 'react';
 import {
   IconAdjustmentsHorizontal, IconArrowDown, IconArrowUp, IconCheck, IconEye, IconEyeOff, IconGripVertical, IconPlus, IconX,
 } from '@tabler/icons-react';
 import { Segmented } from '@/components/ui/Segmented';
-import { useDialogo } from '@/components/ui/useDialogo';
 import { fill } from '@/lib/dateLabels';
 import {
   toggleHidden, originalLayout, reorderWithin, OPTIONAL_CHARTS,
@@ -42,7 +42,6 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
   const t = useT();
   const [abierto, setAbierto] = useState(false);
   const [view, setView] = useState<View>('list');
-  const dialogRef = useDialogo(() => setAbierto(false), abierto);
   const visible = new Set<ChartId>(ids ?? layout.order);
   const order = layout.order.filter((id) => visible.has(id));
 
@@ -100,26 +99,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
   return (<>
     {opener}
     {abierto && (
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('analytics.organize')}
-        style={{
-          position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)',
-          display: 'flex', alignItems: 'flex-end', zIndex: 60,
-        }}
-        onClick={() => setAbierto(false)}
-      >
-        <div data-sheet
-          onClick={(e) => e.stopPropagation()}
-          style={{
-            width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)', boxSizing: 'border-box',
-            borderRadius: '28px 28px 0 0', padding: '10px 20px calc(var(--safe-bottom) + 20px)',
-            maxHeight: '85vh', overflowY: 'auto', textAlign: 'left',
-          }}
-        >
-          <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 12px' }} />
+      <Sheet label={t('analytics.organize')} onClose={() => setAbierto(false)} padding="10px 20px calc(var(--safe-bottom) + 20px)" panelStyle={{ textAlign: 'left' }}>
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ fontWeight: 700, fontSize: 19, color: 'var(--text)' }}>{t('analytics.organize')}</span>
@@ -223,8 +203,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
           >
             {t('analytics.originalOrder')}
           </button>
-        </div>
-      </div>
+      </Sheet>
     )}
   </>);
 }

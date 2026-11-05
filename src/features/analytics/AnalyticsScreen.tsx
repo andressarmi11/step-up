@@ -1,4 +1,5 @@
 import { gmfEstimate } from '@/domain/totals/gmf';
+import { Sheet } from '@/components/ui/Sheet';
 import { gmfOn } from '@/features/recurring/gmfSetting';
 import { payDaysOf } from '@/domain/period/period';
 import { useT } from '@/i18n/language';
@@ -11,7 +12,6 @@ import { heroRangeLabel, RANGE_KEY, rangeDays, shortRangeLabel, widestShortRange
 import { isMonthly } from '@/domain/period/period';
 import { displayMonthOf } from '@/domain/period/display';
 import { materializeRecurringRules } from '@/data/local/materialize';
-import { useDialogo } from '@/components/ui/useDialogo';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { AnalyticsSkeleton } from '@/components/ui/Skeleton';
 import { useMatch, useNavigate } from 'react-router-dom';
@@ -750,34 +750,17 @@ function CategoryDetailSheet({
   const avg = transactions.length ? Math.round(total / transactions.length) : 0;
 
   const t = useT();
-  const dialogRef = useDialogo(onClose);
   // "Ver N más" opens the whole list in place.
   const [all, setAll] = useState(false);
   const shown = all ? transactions : transactions.slice(0, 20);
   const name = title ?? category?.name ?? t('analytics.noCategory');
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={title ?? category?.name ?? t('analytics.categoryDetail')}
-      onClick={onClose}
-      style={{
-        position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)',
-        display: 'flex', alignItems: 'flex-end', zIndex: 60,
-        animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
-      }}
+    <Sheet
+      label={title ?? category?.name ?? t('analytics.categoryDetail')}
+      onClose={onClose}
+      handleGap={14}
+      padding="10px 20px calc(var(--safe-bottom) + 20px)"
     >
-      <div data-sheet
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)',
-          borderRadius: '28px 28px 0 0', padding: '10px 20px calc(var(--safe-bottom) + 20px)',
-          maxHeight: '80vh', overflowY: 'auto',
-          animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
-        }}
-      >
-        <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 14px' }} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
           <CategoryAvatar
             icon={category?.icon ?? 'other'}
@@ -853,8 +836,7 @@ function CategoryDetailSheet({
         >
           {t('action.close')}
         </button>
-      </div>
-    </div>
+    </Sheet>
   );
 }
 

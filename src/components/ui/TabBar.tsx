@@ -1,7 +1,7 @@
 import { useNavBarStyle } from '@/lib/navBar';
+import { Sheet } from '@/components/ui/Sheet';
 import { useT } from '@/i18n/language';
 import { useEffect, useState } from 'react';
-import { useDialogo } from '@/components/ui/useDialogo';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { QuickEntrySheet } from '@/features/quick/QuickEntrySheet';
 import { haptic } from '@/lib/haptic';
@@ -290,37 +290,8 @@ function QuickActionSheet({
   onSelect: (action: 'hablar' | 'gasto' | 'ingreso' | 'compartido' | 'recurrente') => void;
 }) {
   const t = useT();
-  const dialogRef = useDialogo(onClose);
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('action.quickAction')}
-      onClick={onClose}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'color-mix(in srgb, black 40%, transparent)',
-        display: 'flex',
-        alignItems: 'flex-end',
-        zIndex: 60,
-        animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
-      }}
-    >
-      <div data-sheet
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: '100%',
-          maxWidth: 560,
-          margin: '0 auto',
-          background: 'var(--surface)',
-          borderRadius: '28px 28px 0 0',
-          padding: '10px 16px calc(var(--safe-bottom) + 20px)',
-          animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
-        }}
-      >
-        <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 12px' }} />
+    <Sheet label={t('action.quickAction')} onClose={onClose} padding="10px 16px calc(var(--safe-bottom) + 20px)">
         {/* Prototype 1a: each action in its own colour, the same paths. */}
         <ActionRow
           icon="M9 5a3 3 0 0 1 3 -3a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3a3 3 0 0 1 -3 -3z M5 10a7 7 0 0 0 14 0 M8 21l8 0 M12 17l0 4"
@@ -379,8 +350,7 @@ function QuickActionSheet({
         >
           {t('action.cancel')}
         </button>
-      </div>
-    </div>
+    </Sheet>
   );
 }
 

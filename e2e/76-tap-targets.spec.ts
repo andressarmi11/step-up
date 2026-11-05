@@ -1,0 +1,54 @@
+import type { Page } from '@playwright/test';
+import { test, expect } from './fixtures';
+
+// Audit 1.3.0 F-6: every button on the everyday screens is at least 44×44
+// to the finger (Apple's 44 pt). A small-looking control gets there with
+// the `.hit` class, whose invisible ::after grows the touch area.
+test.use({ viewport: { width: 390, height: 844 } });
+
+const MIN = 44;
+
+/** Visible buttons whose touch area (box, or .hit's ::after) is under 44 px. */
+function smallButtons(page: Page, scope: string) {
+  return page.evaluate(({ scope, MIN }) => {
+    const root = document.querySelector(scope) ?? document.body;
+    const out: string[] = [];
+    for (const el of root.querySelectorAll<HTMLElement>('button, [role="button"], a[href]')) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height || el.closest('[aria-hidden="true"], [inert]')) continue;
+      const style = getComputedStyle(el);
+      if (style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
+      // Links inside running text (the legal ones) are exempt, as WCAG 2.5.8 allows.
+      if (el.tagName === 'A' && style.display === 'inline') continue;
+      let w = r.width, h = r.height;
+      const after = getComputedStyle(el, '::after');
+      if (after.content !== 'none' && after.position === 'absolute') {
+        w -= parseFloat(after.left) + parseFloat(after.right);
+        h -= parseFloat(after.top) + parseFloat(after.bottom);
+      }
+      if (Math.round(w) < MIN || Math.round(h) < MIN) {
+        out.push(`${Math.round(w)}×${Math.round(h)} ${el.getAttribute('aria-label') ?? el.textContent?.trim().slice(0, 30)}`);
+      }
+    }
+    return out;
+  }, { scope, MIN });
+}
+
+test('Inicio: no button under 44 px', async ({ page }) => {
+  await page.goto('');
+  await expect(page.getByRole('button', { name: 'Agregar movimiento' })).toBeVisible();
+  expect(await smallButtons(page, 'main')).toEqual([]);
+});
+
+test('Movimientos: no button under 44 px', async ({ page }) => {
+  await page.goto('movimientos');
+  await expect(page.getByRole('heading').first()).toBeVisible();
+  expect(await smallButtons(page, 'main')).toEqual([]);
+});
+
+test('Nuevo movimiento: no button under 44 px', async ({ page }) => {
+  await page.goto('');
+  await page.getByRole('button', { name: 'Agregar movimiento' }).click();
+  await expect(page.getByRole('dialog', { name: 'Nuevo gasto' })).toBeVisible();
+  expect(await smallButtons(page, '[role="dialog"]')).toEqual([]);
+});

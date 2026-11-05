@@ -1,10 +1,10 @@
 import { CategoryAvatar, CategoryIcon } from '@/components/ui/CategoryIcon';
+import { Sheet } from '@/components/ui/Sheet';
 import { relativeDayLabel } from '@/components/ui/MiniCalendar';
 import { fill } from '@/lib/dateLabels';
 import { UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { IconMicrophone, IconPlayerStopFilled } from '@tabler/icons-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useDialogo } from '@/components/ui/useDialogo';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
@@ -175,30 +175,8 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
   const visibleMethods = methodRows.filter((m) => parsed.type !== 'income' || m.type !== 'credit');
   const understood = text.trim().length > 0;
 
-  const dialogRef = useDialogo(onClose);
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('quick.tellTheApp')}
-      onClick={onClose}
-      style={{
-        position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)',
-        display: 'flex', alignItems: 'flex-end', zIndex: 60,
-        animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
-      }}
-    >
-      <div data-sheet
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)',
-          borderRadius: '28px 28px 0 0', padding: '10px 16px calc(var(--safe-bottom) + 26px)',
-          maxHeight: '92vh', overflowY: 'auto',
-          animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
-        }}
-      >
-        <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 8px' }} />
+    <Sheet label={t('quick.tellTheApp')} onClose={onClose} handleGap={8} padding="10px 16px calc(var(--safe-bottom) + 26px)">
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center' }}>
           <button type="button" onClick={onClose} style={{ ...textButton, justifySelf: 'start' }}>{t('action.cancel')}</button>
@@ -373,8 +351,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
           </button>
         </div>
         )}
-      </div>
-    </div>
+    </Sheet>
   );
 }
 

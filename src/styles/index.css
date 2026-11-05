@@ -284,12 +284,15 @@ body:has([role="dialog"]:not([data-tour-dialog])) .fab-add {
    box centres itself when it fits without clipping the start when it doesn't. */
 .chip-row { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px; }
 .chip-row::-webkit-scrollbar { display: none; }
-.chip-row-inner { display: flex; gap: 6px; width: max-content; margin: 0 auto; }
+.chip-row-inner { display: flex; gap: 6px; width: max-content; margin: -4px auto; padding: 4px 0; }
 .chip {
   flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px;
   border-radius: 18px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-muted);
   font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  position: relative;
 }
+/* 36 px to the eye, 44 to the finger (F-6); the row pads 4 px so it isn't clipped. */
+.chip::after { content: ''; position: absolute; top: -4px; bottom: -4px; left: 0; right: 0; }
 .chip[data-active] { border-color: var(--text); background: var(--text); color: var(--paper); }
 .chip-more { border-style: dashed; border-color: var(--line-strong); background: none; }
 .chip:focus-visible { outline: 2px solid var(--q10); outline-offset: 2px; }
