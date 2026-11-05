@@ -51,7 +51,7 @@ test('a shared SMS (?compartir=) lands in Por revisar and opens on it', async ({
   await signIn(page);
   await page.goto(`?compartir=${encodeURIComponent('Bancolombia: Compraste $20.000,00 en EXITO con tu T.Deb')}`);
   const sheet = page.getByRole('dialog', { name: 'Por revisar' });
-  await expect(sheet.getByTestId('inbox-row').filter({ hasText: /Exito/i })).toBeVisible();
+  await expect(sheet.getByLabel('Concepto')).toHaveValue(/Exito/i);
   expect(entries).toHaveLength(1);
   await expect(page).not.toHaveURL(/compartir=/);
 });

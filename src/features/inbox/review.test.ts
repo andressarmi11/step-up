@@ -244,6 +244,8 @@ describe('transferTwin (A-3)', () => {
     const other = draft(INCOME);
     expect(transferTwin(draft(SENT), [draft(SENT), other], 'COP')).toBeNull();
     expect(transferTwin(draft(LUNCH), [draft(LUNCH), draft(SENT)], 'COP')).toBeNull();
+  });
+});
 
 describe('a repeating expense by SMS is its pending copy (A-1)', () => {
   const base = { categoryId: 'cat-suscripciones', paymentMethodId: null, quincenaKey: null, createdAt: 'c', updatedAt: 'u' };
