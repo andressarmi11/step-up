@@ -47,3 +47,32 @@ export function calculateCreditCardCycle(
     paymentDate: toISO({ ...payYM, d: paymentDayClamped }),
   };
 }
+
+/**
+ * How a new movement starts (A-2): what already happened is paid, except a
+ * card purchase, which is owed until its statement is paid. One rule for the
+ * +, the inbox and quick dictation, so they can't drift apart again.
+ */
+export function initialStatus(happened: boolean, isCredit: boolean): 'paid' | 'pending' {
+  return happened && !isCredit ? 'paid' : 'pending';
+}
+
+/**
+ * The card's purchases still owed, on its new cut and pay days (A-6): each
+ * one's cycle comes again from its own date, instalments included. Paid or
+ * cancelled ones, and those placed in a period by hand (quincenaKey), stay.
+ * Returns only the ones that change.
+ */
+export function moveToNewCycle<T extends {
+  paymentMethodId: string | null; status: string; date: string; quincenaKey?: string | null;
+  cycleCutoffDate?: string; cyclePaymentDate?: string;
+}>(txs: readonly T[], card: { id: string; cutoffDay?: number; paymentDay?: number }): T[] {
+  const out: T[] = [];
+  for (const tx of txs) {
+    if (tx.paymentMethodId !== card.id || tx.status === 'paid' || tx.status === 'cancelled' || tx.quincenaKey) continue;
+    const cycle = calculateCreditCardCycle(tx.date, card.cutoffDay, card.paymentDay);
+    if (cycle.cycleCutoff === tx.cycleCutoffDate && cycle.paymentDate === tx.cyclePaymentDate) continue;
+    out.push({ ...tx, cycleCutoffDate: cycle.cycleCutoff, cyclePaymentDate: cycle.paymentDate });
+  }
+  return out;
+}

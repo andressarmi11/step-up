@@ -6,6 +6,23 @@ for fixes only. `package.json` holds the version; the app shows it in
 Ajustes and the legal pages. Each change goes under `[Unreleased]` and,
 when released, moves to its version with the date.
 
+## [Unreleased]
+
+## [1.4.3] — 2026-11-04
+
+- Un gasto repetido que llega por SMS (Netflix, arriendo, servicios) ya no se cuenta dos veces: el buzón lo une con la copia pendiente del repetido, como ya hacía con el salario.
+- Las compras con tarjeta de crédito que entran por el buzón o el dictado rápido quedan pendientes hasta pagar el extracto: bajan el cupo y salen en "Falta pagar".
+- Con dos tarjetas o dos cuentas, el buzón elige la que nombra el mensaje: los 4 últimos dígitos (si están en el nombre del método) o el banco.
+- Cambiar el día de corte o de pago de una tarjeta mueve sus compras pendientes al nuevo ciclo, con Deshacer.
+- Step up AI cuenta "este mes" con lo libre hoy, igual que "Puedes gastar hoy", y dice aparte lo que entra cuando llegue tu próximo pago. Ya no cuenta lo que te deben en Compartidas.
+- El buzón avisa en ámbar cuando un movimiento parece ya anotado (mismo monto y día) y no lo incluye en "Anotar los N completos".
+
+## [1.4.2] — 2026-11-04
+
+- Buzón: "Completar" en una fila de Inicio y una notificación abren ese movimiento, no la lista; y en el movimiento abierto ‹ › y deslizar vuelven a pasar al siguiente sin regresar a la lista.
+- Main limpio: sin marcas de conflicto en el CHANGELOG ni en el grafo, y los e2e al día con el rediseño Esencial.
+- CI solo en los PR (no en cada push a main ni para docs o el grafo) y el APK solo a mano: menos minutos de Actions. Un paso del CI rechaza marcas de conflicto.
+
 ## [1.4.1] — 2026-11-04
 
 - Inicio ya no muestra "Tienes N movimientos por confirmar": el buzón junto a Compartidas, con su número rojo, ya lo dice. La franja solo aparece de ejemplo en el recorrido de bienvenida cuando no hay buzón.
@@ -24,6 +41,11 @@ when released, moves to its version with the date.
 ## [1.2.3] — 2026-11-04
 
 - Las hojas con muchos datos (por ejemplo el detalle de una categoría en Análisis) abren mostrando el principio, no el final: el foco inicial ya no desplaza la hoja hasta "Ver N más".
+
+## [1.2.2] — 2026-11-04
+
+- Recorrido de bienvenida al día con el Inicio Esencial: el paso 3 ahora es "Tu buzón" y resalta el buzón junto a Compartidas (desliza para anotar uno, o anota todos los completos); sin nube resalta la franja por confirmar. El saldo de ejemplo y las tarjetas del recorrido usan el estilo Esencial.
+
 ## [1.2.2] — 2026-11-04
 
 - Recorrido de bienvenida al día con el Inicio Esencial: el paso 3 ahora es "Tu buzón" y resalta el buzón junto a Compartidas (desliza para anotar uno, o anota todos los completos); sin nube resalta la franja por confirmar. El saldo de ejemplo y las tarjetas del recorrido usan el estilo Esencial.

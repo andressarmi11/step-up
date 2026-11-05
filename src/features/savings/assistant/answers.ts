@@ -12,6 +12,7 @@ import type { CategoryPlan, PlanResult } from '@/domain/savings/types';
 import { SAVINGS_CATEGORY_ID, type SavingsIntensity, type Transaction } from '@/domain/types';
 import type { TextKey } from '@/i18n/texts';
 import { fill } from '@/lib/dateLabels';
+import { shortDay } from '@/lib/formatShortDate';
 import { money, reasonText, short } from '../text';
 
 type T = (k: TextKey) => string;
@@ -95,22 +96,33 @@ function hotLead(t: T, catName: (id: string) => string, p: PlanResult): string {
 }
 
 /**
- * A goal for this very month: it comes out of what's left this month
- * (Inicio's "Te queda"), not out of next months' cuts.
+ * A goal for this very month. It comes out of what's free in the period
+ * running now, the same money as "Puedes gastar hoy", and then what the
+ * month's later periods free once their pay arrives (A-8): never out of
+ * pay that hasn't come or what others owe you.
  */
 function thisMonthGoal(goal: number, ctx: ChatContext, plans: Record<SavingsIntensity, PlanResult>, d: ReplyDeps): Reply {
   const { t, catName } = d;
   const b = plans.balanced;
-  const left = Math.max(0, ctx.left);
+  const now = Math.max(0, ctx.free);
+  const later = ctx.laterFrom ? Math.max(0, ctx.later) : 0;
+  const left = now + later;
   const hot = b.hot.slice(0, 2).map((h) => catName(h.categoryId));
-  if (goal <= left) {
-    const rest = left - goal;
-    const days = Math.max(1, ctx.daysLeft);
+  const when = ctx.laterFrom ? shortDay(ctx.laterFrom) : '';
+  if (goal <= now) {
+    const rest = now - goal;
+    const days = Math.max(1, ctx.daysNow);
     const perDay = Math.floor(rest / days);
     // The usual day-to-day (non-fixed) spending, per day.
     const usual = Math.round((b.dailyTotal + b.total) / 30);
-    let text = fill(t('ai.thisMonthYes'), { left: money(left), goal: money(goal), rest: money(rest), days, perDay: money(perDay) });
+    let text = fill(t('ai.thisMonthYes'), { left: money(now), goal: money(goal), rest: money(rest), days, perDay: money(perDay) });
+    if (later > 0) text += fill(t('ai.thisMonthLaterToo'), { date: when, later: money(later) });
     if (usual > 0) text += fill(t(usual > perDay ? 'ai.thisMonthTight' : 'ai.thisMonthEasy'), { usual: money(usual) });
+    if (hot.length) text += fill(t('ai.thisMonthHot'), { list: joinList(t, hot) });
+    return { text };
+  }
+  if (goal <= left) {
+    let text = fill(t('ai.thisMonthLater'), { now: money(now), date: when, later: money(later), goal: money(goal) });
     if (hot.length) text += fill(t('ai.thisMonthHot'), { list: joinList(t, hot) });
     return { text };
   }

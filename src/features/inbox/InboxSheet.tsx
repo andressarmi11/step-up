@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDialogo } from '@/components/ui/useDialogo';
 import { InboxReviewed, InboxTabs } from './InboxReviewed';
 import { InboxList } from './InboxList';
@@ -25,9 +25,16 @@ export function InboxSheet({ review, initialView = 'list' }: {
   const d = review.current;
   const [tab, setTab] = useState<0 | 1>(0);
   // Esencial option A: Por revisar is a list; a tap opens that entry here to
-  // correct it. Once it's recorded or discarded (current moves on), back to the list.
-  const [detailId, setDetailId] = useState<string | null>(initialView === 'detail' ? d?.entry.id ?? null : null);
-  const inDetail = tab === 0 && !!d && detailId === d.entry.id;
+  // correct it; ‹ › and a swipe move between entries there. Once one is
+  // recorded or discarded (the queue shrinks), back to the list.
+  const [detail, setDetail] = useState(initialView === 'detail' && !!d);
+  const count = review.items.length;
+  const lastCount = useRef(count);
+  useEffect(() => {
+    if (count < lastCount.current) setDetail(false);
+    lastCount.current = count;
+  }, [count]);
+  const inDetail = tab === 0 && !!d && detail;
   const tabs = <InboxTabs tab={tab} pending={review.items.length} onTab={setTab} />;
 
   return (
@@ -60,7 +67,7 @@ export function InboxSheet({ review, initialView = 'list' }: {
           {inDetail ? (
             <button
               type="button"
-              onClick={() => setDetailId(null)}
+              onClick={() => setDetail(false)}
               style={{ flex: 1, textAlign: 'left', background: 'none', border: 'none', padding: 0, color: 'var(--q10-text)', fontSize: 16, cursor: 'pointer' }}
             >
               ‹ {t('inbox.mailboxTitle')}
@@ -91,7 +98,7 @@ export function InboxSheet({ review, initialView = 'list' }: {
             {tabs}
             <InboxList
               review={review}
-              onOpen={(x) => { review.goTo(review.items.indexOf(x)); setDetailId(x.entry.id); }}
+              onOpen={(x) => { review.goTo(review.items.indexOf(x)); setDetail(true); }}
             />
           </>
         ) : (

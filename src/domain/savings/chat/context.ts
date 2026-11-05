@@ -9,6 +9,8 @@ import { calculateMonthBalance } from '../../period/balance';
 import { daysLeft, displayMonth, periodMonthSpan } from '../../period/display';
 import { calculatePeriod, periodMonthOf, periodsOfMonth, type PayDays } from '../../period/period';
 import { withResolvedPeriods } from '../../period/resolve';
+import { dailyAllowance } from '../../period/today';
+import { addDays, parseISO, toISO } from '../../dates';
 import { calculateMonthFlow } from '../../totals/available';
 import { calculateOutstanding } from '../../totals/outstanding';
 import { carriedFrom, type Budget, type Category, type ISODate, type RecurringRule, type SavingsIntensity, type Transaction } from '../../types';
@@ -72,6 +74,18 @@ export interface ChatContext {
   toPay: number;
   /** Inicio's "Te queda": income − expenses of the month, pending included. */
   left: number;
+  /**
+   * What's free now, in the period running today: "Puedes gastar hoy"'s
+   * money (dailyAllowance.free), without pay still to come or what others
+   * owe you (A-8).
+   */
+  free: number;
+  /** Days of the period running now, today included. */
+  daysNow: number;
+  /** Free in this month's periods still ahead, once their pay arrives. */
+  later: number;
+  /** When the next of those periods starts (its pay). null when none is left. */
+  laterFrom: ISODate | null;
   /** This month's expenses, biggest first. */
   expenses: Transaction[];
   pending: Transaction[];
@@ -107,6 +121,21 @@ export function buildChatContext(input: ChatInput): ChatContext {
   const flow = calculateMonthFlow(monthTxs);
   const balance = calculateMonthBalance(resolved, y, m, input.payDays);
   const out = calculateOutstanding(monthTxs);
+  // "Este mes" the way Inicio sees today (A-8): what's free in the period
+  // running now, then what the month's later periods free once paid.
+  const nowPeriod = calculatePeriod(input.today, input.payDays);
+  const nowKey = nowPeriod.key;
+  const at = keys.indexOf(nowKey);
+  const owed = (key: string) => resolved
+    .filter((t) => t.type === 'income' && t.sharedKind && t.status !== 'paid' && t.status !== 'cancelled' && t.chargePeriodKey === key)
+    .reduce((a, t) => a + t.amount, 0);
+  const nowBalance = balance.periods.find((p) => p.key === nowKey);
+  const free = nowBalance
+    ? dailyAllowance(resolved, nowKey, nowBalance.remainder, input.today, nowPeriod.end).free
+    : balance.leftover;
+  const ahead = at >= 0 ? balance.periods.slice(at + 1) : [];
+  const later = ahead.reduce((a, p) => a + p.remainder - owed(p.key), 0);
+  const laterFrom = ahead.length ? toISO(addDays(parseISO(nowPeriod.end), 1)) : null;
   const counted = new Set(input.analyticsTransactions.map((t) => t.id));
   const expenses = monthTxs
     .filter((t) => t.type === 'expense' && t.status !== 'cancelled' && !t.savingsOut && counted.has(t.id))
@@ -130,7 +159,6 @@ export function buildChatContext(input: ChatInput): ChatContext {
   const opening = since && since > span.end ? 0 : input.savingsOpening ?? 0;
   const month = savingsPlannedChange(input.transactions, span.start, span.end);
   const monthPlanned = month - savingsChange(input.transactions, span.start, span.end, input.today);
-  const nowKey = calculatePeriod(input.today, input.payDays).key;
   const carry = resolved
     .filter((t) => t.type === 'income' && t.status !== 'cancelled' && carriedFrom(t) !== null && t.chargePeriodKey === nowKey)
     .reduce((a, t) => a + t.amount, 0);
@@ -148,6 +176,10 @@ export function buildChatContext(input: ChatInput): ChatContext {
     paid: flow.paid,
     toPay: flow.toPay,
     left: balance.leftover,
+    free,
+    daysNow: daysLeft(input.today, nowPeriod.end) + 1,
+    later,
+    laterFrom,
     expenses,
     pending: [...out.pending, ...out.scheduled, ...out.onCard].sort((a, b) => a.date.localeCompare(b.date)),
     budgets,
