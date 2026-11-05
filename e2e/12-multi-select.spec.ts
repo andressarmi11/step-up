@@ -6,6 +6,13 @@ import { test, expect, verTodos } from './fixtures';
 // 46-desktop-layout; this spec keeps checking the phone.
 test.use({ viewport: { width: 390, height: 844 } });
 
+// The sample data is relative to today, and which pay period is "Ahora" (and
+// where Mercado or Cine land) depends on the day: from the 25th to the 9th
+// these tests failed. A fixed mid-month day keeps the whole file stable.
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-10-15T12:00:00'));
+});
+
 /** Seeds the sample data FROM Transactions and waits for it to show. */
 async function conDatos(page: import('@playwright/test').Page) {
   await page.goto('movimientos');
@@ -87,8 +94,7 @@ test('with nothing selected, the actions are disabled', async ({ page }) => {
 test('the 10th pay period reads before the 25th', async ({ page }) => {
   // In the period of the 10th: from the 25th to the 9th the running period
   // of the 25th is listed first ("Ahora"), so the order depended on the day
-  // the suite ran.
-  await page.clock.setFixedTime(new Date('2026-10-15T12:00:00'));
+  // the suite ran. The clock is fixed for the whole file (beforeEach).
   await conDatos(page);
   const titles = await page.getByText(/^Quincena del \d+$/).allInnerTexts();
   expect(titles.length).toBeGreaterThan(0);
