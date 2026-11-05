@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.4.4] — 2026-11-05
+
+### Fixed
+- "Actualizamos los términos" y Crear cuenta: Términos y Política de privacidad se abren encima de la pantalla y "← Volver" regresa a ella con las casillas marcadas, en vez de llevar a Legal o a Ajustes (en la app de inicio del iPhone no había forma de volver).
+
 ## [1.4.3] — 2026-11-04
 
 - Un gasto repetido que llega por SMS (Netflix, arriendo, servicios) ya no se cuenta dos veces: el buzón lo une con la copia pendiente del repetido, como ya hacía con el salario.
