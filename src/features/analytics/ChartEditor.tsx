@@ -5,9 +5,9 @@
  * the app, "Eliminar gráfico" on one's own.
  */
 import type { ReactNode } from 'react';
+import { Sheet } from '@/components/ui/Sheet';
 import { IconX } from '@tabler/icons-react';
 import { Segmented } from '@/components/ui/Segmented';
-import { useDialogo } from '@/components/ui/useDialogo';
 import { useT } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
 import { fill } from '@/lib/dateLabels';
@@ -110,28 +110,8 @@ export function BottomSheet({ label, title, subtitle, onClose, children }: {
   label: string; title: string; subtitle?: string; onClose: () => void; children: ReactNode;
 }) {
   const t = useT();
-  const ref = useDialogo<HTMLDivElement>(onClose);
   return (
-    <div
-      ref={ref}
-      role="dialog"
-      aria-modal="true"
-      aria-label={label}
-      onClick={onClose}
-      style={{
-        position: 'fixed', inset: 0, zIndex: 70, background: 'color-mix(in srgb, black 40%, transparent)',
-        display: 'flex', alignItems: 'flex-end', animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
-      }}
-    >
-      <div data-sheet
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)', borderRadius: '28px 28px 0 0',
-          padding: '10px 20px calc(var(--safe-bottom) + 20px)', maxHeight: '90dvh', overflowY: 'auto', boxSizing: 'border-box',
-          animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
-        }}
-      >
-        <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 12px' }} />
+    <Sheet label={label} onClose={onClose} zIndex={70} padding="10px 20px calc(var(--safe-bottom) + 20px)">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: 'block', fontWeight: 700, fontSize: 19 }}>{title}</span>
@@ -147,8 +127,7 @@ export function BottomSheet({ label, title, subtitle, onClose, children }: {
           </button>
         </div>
         {children}
-      </div>
-    </div>
+    </Sheet>
   );
 }
 

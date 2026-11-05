@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Sheet } from '@/components/ui/Sheet';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { IconBell, IconBellOff, IconCalendar, IconMicrophone, IconPlayerStopFilled } from '@tabler/icons-react';
-import { useDialogo } from '@/components/ui/useDialogo';
 import { choose, confirmAction } from '@/components/ui/ConfirmSheet';
 import { useVisualViewport } from '@/app/useVisualViewport';
 import { ChipRow } from '@/components/ui/ChipRow';
@@ -453,8 +453,6 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     onClose();
   }
 
-  const dialogRef = useDialogo(() => void requestClose());
-
   const summary = [
     ...(saving && !group ? [] : [cur]),
     repeat ? t('move.monthly') : asOpening ? fill(t('move.alreadySince'), { date: relativeDayLabel(date, today, t) }) : relativeDayLabel(date, today, t),
@@ -463,27 +461,14 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
 
   return (
     <>
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onClick={() => void requestClose()}
-        style={{
-          position: 'fixed', inset: 0, ...(box ? { top: box.top, height: box.height, bottom: 'auto' } : {}),
-          background: 'color-mix(in srgb, black 40%, transparent)',
-          display: 'flex', alignItems: 'flex-end', zIndex: 50, animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
-        }}
+      <Sheet
+        label={title}
+        onClose={() => void requestClose()}
+        zIndex={50}
+        handle={null}
+        padding="0"
+        panelStyle={{ display: 'flex', flexDirection: 'column', overflowY: 'hidden' }}
       >
-        <div data-sheet
-          onClick={(e) => e.stopPropagation()}
-          style={{
-            width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)',
-            borderRadius: '28px 28px 0 0', display: 'flex', flexDirection: 'column',
-            maxHeight: 'calc(100% - 54px)', overflow: 'hidden',
-            animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
-          }}
-        >
           <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', scrollbarWidth: 'none', padding: '10px 16px 0' }}>
           <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 10px' }} />
 
@@ -861,8 +846,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
             {saveLabel}
           </button>
           </div>
-        </div>
-      </div>
+      </Sheet>
     </>
   );
 }

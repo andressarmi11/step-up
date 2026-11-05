@@ -1,8 +1,7 @@
-import { useVisualViewport } from '@/app/useVisualViewport';
+import { Sheet } from '@/components/ui/Sheet';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { useT } from '@/i18n/language';
 import { useEffect, useState } from 'react';
-import { useDialogo } from '@/components/ui/useDialogo';
 import { SAVINGS_CATEGORY_ID, type Category, type Frequency, type PaymentMethod, type RecurringRule, type TransactionType } from '@/domain/types';
 import { PocketChips, usePocketEntries } from '@/features/pockets/PocketsSheet';
 import { parseMoney } from '@/domain/money/format';
@@ -146,8 +145,6 @@ export function RecurringRuleForm({
     onSave(buildRule());
   }
 
-  const dialogRef = useDialogo(onCancel);
-  const box = useVisualViewport();
   // The currency's own symbol, small and grey beside the figure.
   const symbol = formatMoney(0, currency).replace(/[\d\s.,]/g, '');
   const digits = amountText.replace(/[^0-9]/g, '');
@@ -155,23 +152,13 @@ export function RecurringRuleForm({
   const saveLabel = impact.affected > 0 ? fill(t('recurring.saveAndUpdate'), { n: impact.affected }) : t('action.save');
 
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={existing ? t('action.edit') : t('action.newRecurring')}
-      style={{ position: 'fixed', inset: 0, ...(box ? { top: box.top, height: box.height, bottom: 'auto' } : {}), background: 'color-mix(in srgb, black 40%, transparent)', display: 'flex', alignItems: 'flex-end', zIndex: 50 }}
-      onClick={onCancel}
+    <Sheet
+      label={existing ? t('action.edit') : t('action.newRecurring')}
+      onClose={onCancel}
+      zIndex={50}
+      handleGap={10}
+      padding="10px 16px calc(var(--safe-bottom) + 24px)"
     >
-      {/* The same sheet as a new expense (redesign §9b, prototype 1a
-          "Recurrente"): Gasto | Ingreso on top, "Cada mes, el día" instead
-          of the date. The rest of the schedule lives in
-          "Más opciones". */}
-      <div data-sheet
-        onClick={(e) => e.stopPropagation()}
-        style={{ width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)', borderRadius: '28px 28px 0 0', padding: '10px 16px calc(var(--safe-bottom) + 24px)', maxHeight: 'calc(100% - 54px)', overflowY: 'auto' }}
-      >
-        <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 10px' }} />
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 8 }}>
           <button type="button" onClick={onCancel} style={{ justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 16, cursor: 'pointer' }}>
@@ -418,8 +405,7 @@ export function RecurringRuleForm({
             {t('recurring.deleteOne')}
           </button>
         )}
-      </div>
-    </div>
+    </Sheet>
   );
 }
 

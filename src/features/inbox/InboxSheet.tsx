@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useDialogo } from '@/components/ui/useDialogo';
-import { useVisualViewport } from '@/app/useVisualViewport';
+import { Sheet } from '@/components/ui/Sheet';
 import { InboxReviewed, InboxTabs } from './InboxReviewed';
 import { InboxList } from './InboxList';
 import { BetweenAccountsButton } from './BetweenAccounts';
@@ -22,9 +21,6 @@ export function InboxSheet({ review, initialView = 'list' }: {
   initialView?: 'list' | 'detail';
 }) {
   const t = useT();
-  const dialogRef = useDialogo(review.close);
-  // Sized to what's visible: correcting the amount, the keyboard doesn't cover Anotar (F-5).
-  const box = useVisualViewport();
   const swipe = useSwipe((dir) => review.move(dir));
   const d = review.current;
   const [tab, setTab] = useState<0 | 1>(0);
@@ -42,32 +38,14 @@ export function InboxSheet({ review, initialView = 'list' }: {
   const tabs = <InboxTabs tab={tab} pending={review.items.length} onTab={setTab} />;
 
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('inbox.navTitle')}
-      onClick={review.close}
-      style={{
-        position: 'fixed', inset: 0, ...(box ? { top: box.top, height: box.height, bottom: 'auto' } : {}),
-        zIndex: 60, background: 'color-mix(in srgb, black 45%, transparent)',
-        display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
-        animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
-      }}
+    <Sheet
+      label={t('inbox.navTitle')}
+      onClose={review.close}
+      // While the undo toast shows it sits over the bottom of the sheet,
+      // so the sheet makes room for it and the buttons stay above it.
+      padding={`10px 18px calc(var(--safe-bottom) + ${review.toast ? 88 : 30}px)`}
+      panelStyle={{ transition: 'padding-bottom .3s cubic-bezier(.22,1,.36,1)' }}
     >
-      <div data-sheet
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: '100%', maxWidth: 560, background: 'var(--surface)', borderRadius: '28px 28px 0 0',
-          // While the undo toast shows it sits over the bottom of the sheet,
-          // so the sheet makes room for it and the buttons stay above it.
-          padding: `10px 18px calc(var(--safe-bottom) + ${review.toast ? 88 : 30}px)`,
-          maxHeight: box ? box.height - 54 : 'calc(100dvh - 54px)', overflowY: 'auto',
-          transition: 'padding-bottom .3s cubic-bezier(.22,1,.36,1)',
-          animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
-        }}
-      >
-        <div aria-hidden style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 12px' }} />
         {/* Title and ✕ on every tab: Revisados and "nothing to review" had no way to close. */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {inDetail ? (
@@ -160,7 +138,6 @@ export function InboxSheet({ review, initialView = 'list' }: {
             )}
           </>
         )}
-      </div>
-    </div>
+    </Sheet>
   );
 }

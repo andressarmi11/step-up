@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Sheet } from '@/components/ui/Sheet';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
-import { useDialogo } from '@/components/ui/useDialogo';
 import { Field, FieldGroup } from '@/components/ui/Field';
 import { MoreOptions } from '@/components/ui/MoreOptions';
 import { MonthChipGrid } from '@/components/ui/MonthChipGrid';
@@ -86,17 +86,14 @@ export function BudgetAmountSheet({ category, viewed, currentAmount, onSave, onR
     onCancel();
   }
 
-  const dialogRef = useDialogo(() => void requestCancel());
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true" aria-label={editing ? t('budgets.editTitle') : fill(t('budgets.dialogLabel'), { name: category.name })}
-      style={{ position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)', display: 'flex', alignItems: 'flex-end', zIndex: 50 }}
-      onClick={() => void requestCancel()}
+    <Sheet
+      label={editing ? t('budgets.editTitle') : fill(t('budgets.dialogLabel'), { name: category.name })}
+      onClose={() => void requestCancel()}
+      zIndex={50}
+      handleGap={16}
+      padding="10px 20px calc(var(--safe-bottom) + 20px)"
     >
-      <div data-sheet onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)', borderRadius: '28px 28px 0 0', padding: '10px 20px calc(var(--safe-bottom) + 20px)', maxHeight: '90vh', overflowY: 'auto' }}>
-        <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 16px' }} />
         <p style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, margin: '0 0 14px' }}>
           <CategoryAvatar icon={category.icon} color={categoryColor(category)} size={28} />
           {editing ? `${t('budgets.editTitle')} · ${category.name}` : category.name}
@@ -152,8 +149,7 @@ export function BudgetAmountSheet({ category, viewed, currentAmount, onSave, onR
             {t('budgets.remove')}
           </button>
         )}
-      </div>
-    </div>
+    </Sheet>
   );
 }
 

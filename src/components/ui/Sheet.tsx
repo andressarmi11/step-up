@@ -1,20 +1,29 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useVisualViewport } from '@/app/useVisualViewport';
 import { useDialogo } from './useDialogo';
 
 /**
- * The one bottom-sheet frame (audit C-6): Ajustes, trips and pockets used to
- * carry a copy each. Focus kept inside and Escape (useDialogo), aria-modal,
+ * The one bottom-sheet frame (audit C-6, F-5): every bottom sheet in the app
+ * uses it. Focus kept inside and Escape (useDialogo), aria-modal, one veil,
  * and sized to what's visible so the button stays above the keyboard (C-4).
+ * `padding`/`panelStyle` cover the sheets that lay out their own inside
+ * (the "+" scrolls one part and pins its button); `handle={null}` for a
+ * sheet that draws its handle inside that part.
  */
-export function Sheet({ label, onClose, children, zIndex = 60, maxHeight, handle = 'var(--handle)' }: {
+export function Sheet({
+  label, onClose, children, zIndex = 60, maxHeight, handle = 'var(--handle)', handleGap = 12,
+  padding = '10px 20px calc(var(--safe-bottom) + 24px)', panelStyle,
+}: {
   label: string;
   onClose: () => void;
   children: ReactNode;
   zIndex?: number;
   /** Defaults to the visible height minus 54 px. */
-  maxHeight?: string;
-  handle?: string;
+  maxHeight?: string | number;
+  handle?: string | null;
+  handleGap?: number;
+  padding?: string;
+  panelStyle?: CSSProperties;
 }) {
   const ref = useDialogo(onClose);
   const box = useVisualViewport();
@@ -35,12 +44,13 @@ export function Sheet({ label, onClose, children, zIndex = 60, maxHeight, handle
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)', borderRadius: '28px 28px 0 0',
-          padding: '10px 20px calc(var(--safe-bottom) + 24px)', overflowY: 'auto', overflowX: 'hidden', boxSizing: 'border-box',
+          padding, overflowY: 'auto', overflowX: 'hidden', boxSizing: 'border-box',
           maxHeight: maxHeight ?? (box ? box.height - 54 : 'calc(100dvh - 54px)'),
           animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
+          ...panelStyle,
         }}
       >
-        <div aria-hidden style={{ width: 36, height: 5, borderRadius: 3, background: handle, margin: '0 auto 12px' }} />
+        {handle && <div aria-hidden style={{ width: 36, height: 5, borderRadius: 3, background: handle, margin: `0 auto ${handleGap}px` }} />}
         {children}
       </div>
     </div>

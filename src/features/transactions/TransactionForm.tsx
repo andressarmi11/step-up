@@ -1,4 +1,4 @@
-import { useVisualViewport } from '@/app/useVisualViewport';
+import { Sheet } from '@/components/ui/Sheet';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { ArrivedAloneMark } from './TransactionRow';
 import { useT } from '@/i18n/language';
@@ -352,7 +352,6 @@ export function TransactionForm({
   const quick = quickCurrencyList(mainCurrency, quickCurrencies);
 
   const dialogRef = useDialogo(onCancel);
-  const box = useVisualViewport();
 
   // The pieces, shared by the phone sheet and the desktop dialog.
   const amountInput = (
@@ -775,30 +774,13 @@ export function TransactionForm({
   }
 
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={existing ? t('form.dialogEdit') : t('form.dialogAdd')}
-      style={{
-        position: 'fixed', inset: 0, ...(box ? { top: box.top, height: box.height, bottom: 'auto' } : {}), background: 'color-mix(in srgb, black 40%, transparent)',
-        display: 'flex', alignItems: 'flex-end', zIndex: 50,
-        animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)',
-      }}
-      onClick={onCancel}
+    <Sheet
+      label={existing ? t('form.dialogEdit') : t('form.dialogAdd')}
+      onClose={onCancel}
+      zIndex={50}
+      handleGap={8}
+      padding="10px 18px calc(var(--safe-bottom) + 20px)"
     >
-      {/* Compact sheet: as tall as its content, never taller than the
-          screen minus 54px, scrolling inside. No flexible spacer. */}
-      <div data-sheet
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: '100%', maxWidth: 560, margin: '0 auto', background: 'var(--surface)',
-          borderRadius: '28px 28px 0 0', padding: '10px 18px calc(var(--safe-bottom) + 20px)',
-          maxHeight: 'calc(100% - 54px)', overflowY: 'auto',
-          animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
-        }}
-      >
-        <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 8px' }} />
 
         {/* 1. Cancelar · title · Guardar */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center' }}>
@@ -886,8 +868,7 @@ export function TransactionForm({
 
         {originLine}
         {editActions}
-      </div>
-    </div>
+    </Sheet>
   );
 }
 
