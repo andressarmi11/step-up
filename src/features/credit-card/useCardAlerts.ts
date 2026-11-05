@@ -1,11 +1,10 @@
 import { useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '@/data/db';
+import { useAllTransactionsIf } from '@/data/local/allTransactions';
 import { localRepository } from '@/data/local/localRepository';
 import { levelOf, type BudgetAlertLevel } from '@/domain/budget/alerts';
 import { calculateAvailableCredit } from '@/domain/credit-card/availableCredit';
 import { formatMoney } from '@/domain/money/format';
-import type { Transaction } from '@/domain/types';
 import { canNotify, notifyLocal, readAlertMode } from '@/features/budgets/useBudgetAlerts';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
@@ -25,7 +24,8 @@ export function useCardAlerts(ready: boolean): void {
   const t = useT();
   const cards = useLiveQuery(async () => (await localRepository.listPaymentMethods()).filter((m) => m.type === 'credit' && m.creditLimit), []);
   const watching = (cards?.length ?? 0) > 0;
-  const transactions = useLiveQuery(() => (watching ? db.transactions.toArray() : Promise.resolve<Transaction[]>([])), [watching]);
+  // The shared read (F-9): no extra pass over every movement.
+  const transactions = useAllTransactionsIf(watching);
 
   useEffect(() => {
     if (!ready || !cards || !transactions || cards.length === 0) return;

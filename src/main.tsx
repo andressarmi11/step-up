@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 import { router } from './app/router';
 import { useBreakpoint } from './app/useBreakpoint';
-import { LanguageProvider } from './i18n/language';
+import { LanguageProvider, initialLanguage, loadLanguage } from './i18n/language';
 import { ensureSeedData } from './data/local/seed';
 import { materializeRecurringRules } from './data/local/materialize';
 import './styles/index.css';
@@ -46,10 +46,15 @@ function Root() {
   return <RouterProvider router={router} />;
 }
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <LanguageProvider>
-      <Root />
-    </LanguageProvider>
-  </React.StrictMode>,
-);
+// English is its own chunk (language.tsx): fetched before the first paint
+// when it's the saved language, so nothing flashes in Spanish. Spanish
+// resolves at once.
+void loadLanguage(initialLanguage()).then(() => {
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <LanguageProvider>
+        <Root />
+      </LanguageProvider>
+    </React.StrictMode>,
+  );
+});

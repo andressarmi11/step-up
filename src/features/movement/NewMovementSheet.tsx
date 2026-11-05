@@ -28,7 +28,7 @@ import { inferFromConcept, normalize } from '@/domain/inference/conceptInference
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
 import { interpretText } from '@/domain/nlp/interpret';
 import { categoryColor } from '@/domain/seed/categoryColor';
-import { isSavingsRow, savingsTotal } from '@/domain/savings/total';
+import { savingsTotal } from '@/domain/savings/total';
 import { SAVINGS_CATEGORY_ID, type Category, type RecurringRule, type Transaction } from '@/domain/types';
 import { FxLine, type Prefill } from '@/features/transactions/TransactionForm';
 import { PocketChips, usePocketEntries } from '@/features/pockets/PocketsSheet';
@@ -46,6 +46,7 @@ import { shortDay } from '@/lib/formatShortDate';
 import { EMPTY } from '@/lib/empty';
 import { haptic } from '@/lib/haptic';
 import { nowISO, todayISO } from '@/lib/todayISO';
+import { useSavingsRows } from '@/data/local/allTransactions';
 
 export type MovementKind = 'expense' | 'income' | 'saving';
 
@@ -99,7 +100,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const methods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   const conceptIndex = useLiveQuery(() => db.conceptIndex.toArray(), []) ?? EMPTY;
-  const savingsRows = useLiveQuery(() => db.transactions.filter(isSavingsRow).toArray(), []) ?? EMPTY;
+  const savingsRows = useSavingsRows() ?? EMPTY;
 
   const mainCurrency = settings.currency;
   const defaultMethodId = settings.defaultPaymentMethodId ?? methods.find((m) => m.isDefault)?.id ?? null;

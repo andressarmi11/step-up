@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { budgetAlerts, type BudgetAlert, type BudgetAlertMode, type SeenLevels } from '@/domain/budget/alerts';
 import { budgetColumns, budgetMonthOf } from '@/features/analytics/BudgetColumns';
@@ -13,6 +12,7 @@ import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
 import { IS_NATIVE } from '@/lib/native';
+import { useAllTransactionsIf } from '@/data/local/allTransactions';
 
 const MODE_KEY = 'stepup.budgetAlerts';
 const SEEN_KEY = 'stepup.budgetAlertsSeen';
@@ -78,7 +78,7 @@ export function useBudgetAlerts(ready: boolean): void {
   // Without a budget this month there's nothing to watch: no second read of
   // every movement on each change (audit G-4).
   const watching = (budgets?.length ?? 0) > 0;
-  const transactions = useLiveQuery(() => (watching ? db.transactions.toArray() : Promise.resolve<Transaction[]>([])), [watching]);
+  const transactions = useAllTransactionsIf(watching);
   const categories = useLiveQuery(() => localRepository.listCategories(), []);
 
   useEffect(() => {

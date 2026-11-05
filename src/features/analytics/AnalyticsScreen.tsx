@@ -16,14 +16,12 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { AnalyticsSkeleton } from '@/components/ui/Skeleton';
 import { useMatch, useNavigate } from 'react-router-dom';
 import { useBreakpoint } from '@/app/useBreakpoint';
-import { isSavingsRow } from '@/domain/savings/total';
 import { HelpMeSaveScreen } from '@/features/savings/HelpMeSaveScreen';
 import { PlanCard } from '@/features/savings/PlanCard';
 import { SubscriptionsEntry, SubscriptionsScreen } from './SubscriptionsScreen';
 import { AssistantBubble } from '@/features/savings/assistant/AssistantBubble';
 import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { formatMoney } from '@/domain/money/format';
 import { calculateFixedVsVariable } from '@/domain/analytics/series';
@@ -57,6 +55,7 @@ import {
 /** The four cards desktop draws (AnalyticsDesktopLayout); the rest are the phone's for now. */
 const DESKTOP_CHARTS: ChartId[] = ['budgets', 'spend-by-category', 'fixed-vs-variable', 'by-method'];
 import { EMPTY } from '@/lib/empty';
+import { useAllTransactions, useSavingsRows } from '@/data/local/allTransactions';
 
 export function AnalyticsScreen() {
   const t = useT();
@@ -88,10 +87,11 @@ export function AnalyticsScreen() {
 
   // Shared accounts' "lent" and "reimbursement" rows aren't spending or income.
   // Kept raw too: undefined (still loading) draws the skeleton, [] the empty state.
-  const loadedTransactions = useLiveQuery(() => db.transactions.filter(countsInAnalytics).toArray(), []);
+  const allTransactions = useAllTransactions();
+  const loadedTransactions = useMemo(() => allTransactions?.filter(countsInAnalytics), [allTransactions]);
   const transactions = loadedTransactions ?? EMPTY;
   // Every Ahorro row, "Sacar" included, for Ahorro acumulado.
-  const savingsRows = useLiveQuery(() => db.transactions.filter(isSavingsRow).toArray(), []) ?? EMPTY;
+  const savingsRows = useSavingsRows() ?? EMPTY;
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const paymentMethods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   // Needed for 'quincena': it's the only range that isn't a calendar one.

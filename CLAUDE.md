@@ -16,7 +16,7 @@
 
 - Its own branch and PR to `main`; merge when CI is green.
 - `npm run typecheck && npm run lint && npm test && npm run test:e2e` green.
-- New text goes in `src/i18n/texts.ts`, Spanish and English.
+- New text goes in `src/i18n/texts.es.ts` and `src/i18n/texts.en.ts` (English loads on demand; `texts.ts` joins both).
 - Update the e2e when behaviour changes; never delete tests.
 - If `src/features/inbox/pushText.ts` or the `inbox.push*` texts change,
   regenerate `supabase/functions/ingest/pushText.gen.js`

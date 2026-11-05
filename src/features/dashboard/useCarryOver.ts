@@ -1,8 +1,8 @@
 import { payDaysOf } from '@/domain/period/period';
 import { useEffect } from 'react';
-import { liveQuery } from 'dexie';
 import { db } from '@/data/db';
 import { localRepository } from '@/data/local/localRepository';
+import { allTransactionsNow, subscribeAllTransactions } from '@/data/local/allTransactions';
 import { deletedIdsOf } from '@/data/sync/tombstones';
 import { planCarries } from '@/domain/period/carry';
 import { translate } from '@/i18n/language';
@@ -24,16 +24,21 @@ export function useCarryOver(ready: boolean) {
     const onVisible = () => { if (document.visibilityState === 'visible') run(); };
     document.addEventListener('visibilitychange', onVisible);
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let first = true;
-    const subscription = liveQuery(() => db.transactions.toArray())
-      .subscribe(() => {
-        if (first) { first = false; return; }
-        clearTimeout(timer);
-        timer = setTimeout(run, 800);
-      });
+    // Rides the shared read of the table (allTransactions.ts) instead of a
+    // read of its own: it only needs to know that something changed (F-9).
+    let last = allTransactionsNow();
+    const unsubscribe = subscribeAllTransactions(() => {
+      const now = allTransactionsNow();
+      if (now === last) return;
+      const loadedBefore = last !== undefined;
+      last = now;
+      if (!loadedBefore) return; // the first load isn't a change
+      clearTimeout(timer);
+      timer = setTimeout(run, 800);
+    });
     return () => {
       document.removeEventListener('visibilitychange', onVisible);
-      subscription.unsubscribe();
+      unsubscribe();
       clearTimeout(timer);
     };
   }, [ready]);

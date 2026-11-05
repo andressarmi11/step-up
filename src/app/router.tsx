@@ -14,7 +14,7 @@ import { JoinScreen } from '@/features/shared/JoinScreen';
 // Secondary screens load on first visit, not with the app (audit C-14).
 const named = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) =>
   lazy(() => load().then((m) => ({ default: m[name] })));
-const ThemeScreen = named(() => import('@/features/settings/ThemeSheet'), 'ThemeScreen');
+const ThemeScreen = named(() => import('@/features/settings/ThemeScreen'), 'ThemeScreen');
 const ProfileScreen = named(() => import('@/features/settings/ProfileScreen'), 'ProfileScreen');
 const ChangePasswordScreen = named(() => import('@/features/settings/ChangePasswordScreen'), 'ChangePasswordScreen');
 const DeleteAccountScreen = named(() => import('@/features/settings/DeleteAccountScreen'), 'DeleteAccountScreen');
