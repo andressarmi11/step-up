@@ -1,3 +1,4 @@
+import { IconTile } from '@/components/ui/IconTile';
 import { payDaysOf } from '@/domain/period/period';
 import { useLanguage, useT } from '@/i18n/language';
 import { periodLabel } from './periodName';
@@ -366,12 +367,12 @@ export function DashboardScreen() {
         {/* An empty Inicio has no balance to point at: the tour shows one
             marked "Ejemplo", gone when it ends. */}
         {tourOn && (
-          <section data-tour="saldo" style={{ textAlign: 'left', padding: '14px 4px 18px' }}>
+          <section data-tour="saldo" style={{ textAlign: 'center', padding: '14px 4px 18px' }}>
             <ExampleTag />
             <p style={{ margin: '10px 0 0', fontSize: 15, color: 'var(--text-muted)' }}>
               {fill(t('home.heroLineNoName'), { month: monthInSentence })}
             </p>
-            <div style={{ marginTop: 2 }}>
+            <div style={{ marginTop: 2, display: 'flex', justifyContent: 'center' }}>
               <BigAmount value={settings.currency === 'COP' ? 1_240_000 : 1_240} size={50} color="var(--text)" />
             </div>
           </section>
@@ -425,7 +426,7 @@ export function DashboardScreen() {
   );
 
   const periodLine = linePeriod && (
-    <p style={{ margin: desktop ? '12px 0 0' : '14px 0 0', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 7, fontSize: 14 }}>
+    <p style={{ margin: desktop ? '12px 0 0' : '14px 0 0', display: 'flex', alignItems: 'center', justifyContent: desktop ? 'flex-start' : 'center', flexWrap: 'wrap', gap: 7, fontSize: 14 }}>
       <span aria-hidden style={{ width: 7, height: 7, borderRadius: 4, background: `var(${lineColorVar})` }} />
       <span style={{ color: `var(${lineColorVar})`, fontWeight: 600 }}>
         {periodLabel(schedule, linePeriodIdx, month)}
@@ -438,7 +439,7 @@ export function DashboardScreen() {
   const periodDays = lineRange && (
     <p
       data-testid="period-days"
-      style={{ margin: '4px 0 0', textAlign: 'left', fontSize: 12, color: 'var(--text-faint)' }}
+      style={{ margin: '4px 0 0', textAlign: desktop ? 'left' : 'center', fontSize: 12, color: 'var(--text-faint)' }}
     >
       {activePeriodIdx >= 0 && <b style={{ fontWeight: 600, color: 'var(--text-muted)' }}>{t('period.now')}: </b>}
       {shortRange(lineRange.start, lineRange.end)}
@@ -723,22 +724,24 @@ export function DashboardScreen() {
 
       {overdueBanner}
 
-      {/* Hero (Esencial lámina 1): the quincena on top, then "Te queda en
-          …", the one big number and the saldo a favor. Left aligned. */}
-      <section data-tour="saldo" style={{ textAlign: 'left', padding: '14px 4px 18px' }}>
-        {periodLine}
-        {periodDays}
-        <h1 style={{ margin: '12px 0 0', fontSize: 15, fontWeight: 400, color: 'var(--text-muted)' }}>
-          {fill(t('home.heroLineNoName'), { month: monthInSentence })}
+      {/* Hero: the greeting and "Te queda en …" centred over the one big
+          number, then the quincena and the saldo a favor under it. */}
+      <section data-tour="saldo" style={{ textAlign: 'center', padding: '14px 4px 18px' }}>
+        <h1 style={{ margin: 0, fontSize: 15, fontWeight: 400, color: 'var(--text-muted)' }}>
+          {settings.displayName.trim()
+            ? fill(t('home.heroLine'), { name: settings.displayName.trim(), month: monthInSentence })
+            : fill(t('home.heroLineNoName'), { month: monthInSentence })}
         </h1>
-        <div style={{ marginTop: 2 }}>
+        <div style={{ marginTop: 2, display: 'flex', justifyContent: 'center' }}>
           <BigAmount
             value={monthBalance.leftover}
             size={50}
             color={monthBalance.leftover >= 0 ? 'var(--text)' : 'var(--danger-text)'}
           />
         </div>
-        <p data-testid="home-carry" style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        {periodLine}
+        {periodDays}
+        <p data-testid="home-carry" style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           <span className="figures" style={{ fontWeight: 600, color: carryAmount > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>
             {carryAmount > 0 ? '+ ' : ''}{formatMoney(carryAmount)}
           </span>
@@ -770,7 +773,7 @@ export function DashboardScreen() {
 
       <CurrentTripCard />
 
-      {/* Entró, Salió and Mis ahorros: one iOS grouped list. What's still to
+      {/* Ingresos, Egresos and Mis ahorros: one iOS grouped list. What's still to
           come rides under each as its second line. */}
       <div style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden', marginBottom: 8 }}>
         <SummaryRow
@@ -802,9 +805,9 @@ export function DashboardScreen() {
             padding: '9px 16px', minHeight: 56, border: 'none', background: 'var(--surface)', color: 'var(--text)', font: 'inherit',
           }}
         >
-          <span aria-hidden style={{ width: 29, height: 29, borderRadius: 7, flex: 'none', display: 'grid', placeItems: 'center', background: 'var(--q10)', color: 'var(--knob)' }}>
+          <IconTile tint="var(--q10)">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={PIGGY_ICON} /></svg>
-          </span>
+          </IconTile>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: 'block', fontSize: 16 }}>{t('home.mySavings')}</span>
             {noSavingsYet ? (
@@ -941,9 +944,9 @@ function SummaryRow({ icon, tint, title, subLabel, sub, value, valueColor, onCli
 }) {
   const body = (
     <>
-      <span aria-hidden style={{ width: 29, height: 29, borderRadius: 7, flex: 'none', display: 'grid', placeItems: 'center', background: tint, color: 'var(--knob)' }}>
+      <IconTile tint={tint}>
         {icon}
-      </span>
+      </IconTile>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontSize: 16 }}>{title}</span>
         <span style={{ display: 'flex', gap: 4, fontSize: 12, color: 'var(--text-muted)' }}>

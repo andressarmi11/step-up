@@ -8,6 +8,20 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.10.0] — 2026-11-05
+
+### Changed
+- Inicio vuelve al estilo de antes con lo nuevo: saludo con tu nombre y
+  "Te queda en …" centrados sobre el monto, la quincena y el saldo a favor
+  debajo, también centrados. Se quedan las barras de Puedes gastar hoy y el
+  bloque de tres filas.
+- "Entró" y "Salió" ahora se llaman "Ingresos" y "Egresos" ("Income" y
+  "Expenses" en inglés).
+- Vuelven los íconos de antes: dibujo de color sobre un cuadro oscuro suave,
+  con un solo componente (`IconTile`) en Ajustes, Inicio, el buzón,
+  Categorías, Recurrentes y Presupuestos. Los títulos de grupo de Ajustes
+  vuelven a como eran.
+
 ## [1.9.2] — 2026-11-05
 
 ### Fixed

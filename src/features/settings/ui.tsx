@@ -1,4 +1,5 @@
 import { Children, isValidElement, useContext, useEffect, useState, type ReactNode } from 'react';
+import { IconTile } from '@/components/ui/IconTile';
 import { Link, useLocation } from 'react-router-dom';
 import { SettingsPanelContext } from '@/components/ui/Screen';
 import { Sheet } from '@/components/ui/Sheet';
@@ -56,10 +57,9 @@ export function SettingsGroup({ title, right, children, note, style, cardClassNa
   );
 }
 
-/** Esencial (iOS inset grouped list): small caps-like title, borderless white card, 12px corners. */
+/** Esencial (iOS inset grouped list): titles as before 1.6.1, borderless white card, 12px corners. */
 export const groupTitle: React.CSSProperties = {
-  margin: 0, fontSize: 'var(--text-xs)', fontWeight: 500, color: 'var(--text-faint)',
-  textTransform: 'uppercase', letterSpacing: '.04em',
+  margin: 0, fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-faint)',
 };
 export const card: React.CSSProperties = {
   background: 'var(--surface)', border: 'none',
@@ -88,13 +88,7 @@ export function SettingsRow({ icon, tint = 'var(--text-muted)', label, value, to
   const inner = (
     <>
       {icon && (
-        // Esencial: a solid iOS-style color square with a white glyph.
-        <span aria-hidden style={{
-          width: 29, height: 29, borderRadius: 7, flex: 'none', display: 'grid', placeItems: 'center',
-          background: tint, color: 'var(--on-accent)',
-        }}>
-          {icon}
-        </span>
+        <IconTile tint={tint}>{icon}</IconTile>
       )}
       <span style={{ flex: '1 0 auto', maxWidth: '100%', minWidth: 0, padding: sub ? '8px 0' : 0 }}>
         <span style={{ display: 'block', fontSize: 16, color: danger ? 'var(--danger-text)' : 'var(--text)', whiteSpace: value ? 'nowrap' : undefined }}>{label}</span>
