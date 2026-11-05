@@ -1,9 +1,11 @@
 name: CI
 
+# Only on pull requests (every change reaches main through one), and not for
+# docs or the graph alone: Actions minutes are limited (audit 1.3.0 D-4).
 on:
-  push:
-    branches: [main]
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'graphify-out/**']
+  workflow_dispatch:
 
 # A newer push to the same branch makes the running check pointless.
 concurrency:
@@ -27,6 +29,9 @@ jobs:
         with:
           node-version: 20
           cache: npm
+      # A merge left conflict markers in main once (audit 1.3.0 Q-1).
+      - name: No conflict markers
+        run: "! git grep -nE '^(<<<<<<< |>>>>>>> )' -- . ':!node_modules'"
       - run: npm ci
       - run: npm run typecheck
       - run: npm run typecheck:e2e

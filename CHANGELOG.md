@@ -6,11 +6,19 @@ for fixes only. `package.json` holds the version; the app shows it in
 Ajustes and the legal pages. Each change goes under `[Unreleased]` and,
 when released, moves to its version with the date.
 
-## [1.4.2] — 2026-11-04
+## [Unreleased]
+
+## [1.4.4] — 2026-11-05
 
 - La app abre más rápido: el primer archivo que descarga baja de 1 223 KB a unos 1 040 KB (366 → ~310 KB comprimido). Los textos en inglés solo se descargan si la app está en inglés, los textos legales al abrir Legal, y Viajes, Compartidas, Tema y Legal ya cargan aparte de verdad (auditoría F-8).
 - Con Inicio abierto, cada cambio (marcar pagado, sincronizar) lee la tabla de movimientos una sola vez en lugar de 4 o 5: Inicio, el saldo a favor, los avisos de presupuesto, los bolsillos y el + comparten la misma lectura (F-9).
 - Buscar en Movimientos empieza desde 2 letras, no frena al escribir y muestra los 200 resultados más recientes con "Ver más" para el resto (F-9).
+
+## [1.4.2] — 2026-11-04
+
+- Buzón: "Completar" en una fila de Inicio y una notificación abren ese movimiento, no la lista; y en el movimiento abierto ‹ › y deslizar vuelven a pasar al siguiente sin regresar a la lista.
+- Main limpio: sin marcas de conflicto en el CHANGELOG ni en el grafo, y los e2e al día con el rediseño Esencial.
+- CI solo en los PR (no en cada push a main ni para docs o el grafo) y el APK solo a mano: menos minutos de Actions. Un paso del CI rechaza marcas de conflicto.
 
 ## [1.4.1] — 2026-11-04
 
@@ -30,6 +38,11 @@ when released, moves to its version with the date.
 ## [1.2.3] — 2026-11-04
 
 - Las hojas con muchos datos (por ejemplo el detalle de una categoría en Análisis) abren mostrando el principio, no el final: el foco inicial ya no desplaza la hoja hasta "Ver N más".
+
+## [1.2.2] — 2026-11-04
+
+- Recorrido de bienvenida al día con el Inicio Esencial: el paso 3 ahora es "Tu buzón" y resalta el buzón junto a Compartidas (desliza para anotar uno, o anota todos los completos); sin nube resalta la franja por confirmar. El saldo de ejemplo y las tarjetas del recorrido usan el estilo Esencial.
+
 ## [1.2.2] — 2026-11-04
 
 - Recorrido de bienvenida al día con el Inicio Esencial: el paso 3 ahora es "Tu buzón" y resalta el buzón junto a Compartidas (desliza para anotar uno, o anota todos los completos); sin nube resalta la franja por confirmar. El saldo de ejemplo y las tarjetas del recorrido usan el estilo Esencial.

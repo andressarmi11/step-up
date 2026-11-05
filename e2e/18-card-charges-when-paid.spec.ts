@@ -83,5 +83,5 @@ test('the card purchase still appears in the list for the month it was made', as
 
   await page.goto('movimientos');
   await expect(page.getByText('Compra con TC')).toBeVisible();
-  await expect(page.getByText(/se paga el/)).toBeVisible();
+  await expect(page.getByText(/se paga el/i)).toBeVisible();
 });
