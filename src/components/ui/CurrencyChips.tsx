@@ -67,7 +67,7 @@ function CurrencyWrap({ value, quick, onChange }: { value: string; quick: string
       role="group"
       aria-label={t('form.currency')}
       style={{
-        display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', marginBottom: 12,
+        display: 'flex', gap: 6, overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', scrollbarWidth: 'none', marginBottom: 12,
         justifyContent: align === 'start' ? 'flex-start' : 'safe center',
         flexWrap: align === 'start' ? 'wrap' : 'nowrap',
       }}

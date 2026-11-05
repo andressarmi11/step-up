@@ -235,7 +235,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
           role="group"
           aria-label={t('quick.forExample')}
           className="noscroll"
-          style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', margin: '8px -16px 0', padding: '0 16px' }}
+          style={{ display: 'flex', gap: 6, overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', scrollbarWidth: 'none', margin: '8px -16px 0', padding: '0 16px' }}
         >
           {EXAMPLES.map((k) => t(k)).map((e) => (
             <button
@@ -299,7 +299,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
               quick={quickCurrencyList(mainCurrency, settings.quickCurrencies)}
               onChange={setChosenCurrency}
             />
-            <div className="noscroll" style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', margin: '0 -16px 12px', padding: '0 16px' }}>
+            <div className="noscroll" style={{ display: 'flex', gap: 6, overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', scrollbarWidth: 'none', margin: '0 -16px 12px', padding: '0 16px' }}>
               {visibleCategories.map((c) => (
                 <button
                   key={c.id}
