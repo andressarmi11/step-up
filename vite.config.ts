@@ -119,11 +119,11 @@ export default defineConfig({
         start_url: base,
         scope: base,
         display: 'standalone',
-        // El splash usa el --paper oscuro; el ícono índigo se ve bien encima.
+        // El splash usa el --paper oscuro de Esencial (negro puro).
         // El color real de cada tema lo define la app en runtime via
         // prefers-color-scheme (ver index.html).
-        background_color: '#0B0D12',
-        theme_color: '#0B0D12',
+        background_color: '#000000',
+        theme_color: '#000000',
         orientation: 'portrait',
         // "Compartir a Step up" from Android's share sheet (installed app):
         // the text of a bank SMS lands in Por revisar (InboxProvider).

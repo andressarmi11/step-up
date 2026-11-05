@@ -50,7 +50,7 @@ base('complete: every step points at its element, then "Registrar mi primer movi
   await t.getByRole('button', { name: 'Siguiente' }).click();
   // Signed out of the cloud there's no buzón button: it lights the example row.
   await expect(t.getByRole('heading', { name: 'Tu buzón' })).toBeVisible();
-  await expect(t.getByText(/Desliza uno a la derecha para anotarlo/)).toBeVisible();
+  await expect(t.getByText(/deslízalo a la derecha para anotarlo/)).toBeVisible();
   await expect(page.getByTestId('arrived-strip')).toContainText('Ejemplo');
   await t.getByRole('button', { name: 'Siguiente' }).click();
   await expect(t.getByRole('heading', { name: 'Todos tus movimientos' })).toBeVisible();

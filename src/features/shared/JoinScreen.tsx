@@ -79,7 +79,12 @@ export function JoinScreen() {
 
   let body;
   if (!sharedEnabled()) {
-    body = <p style={{ color: 'var(--text-muted)' }}>{t('shared.needsAccount')}</p>;
+    body = (
+      <>
+        <p style={{ color: 'var(--text-muted)' }}>{t('shared.needsAccount')}</p>
+        <button type="button" onClick={() => navigate('/', { replace: true })} style={{ ...ghostButton, marginTop: 8 }}>{t('nav.home')}</button>
+      </>
+    );
   } else if (preview === 'loading') {
     body = <p role="status" style={{ color: 'var(--text-muted)' }}>{t('shared.loading')}</p>;
   } else if (preview === 'error' || preview === null) {

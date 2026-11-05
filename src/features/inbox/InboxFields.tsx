@@ -77,11 +77,11 @@ export function NavPill({ review, radius = 15 }: { review: InboxReview; radius?:
   });
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap: 2, background: 'var(--paper)', borderRadius: radius, padding: 2 }}>
-      <button type="button" onClick={() => review.move(-1)} disabled={!canPrev} aria-label={t('inbox.prev')} aria-keyshortcuts="ArrowUp" style={arrow(canPrev)}>‹</button>
+      <button type="button" onClick={() => review.move(-1)} disabled={!canPrev} aria-label={t('inbox.prev')} aria-keyshortcuts="ArrowUp" className="hit" style={arrow(canPrev)}>‹</button>
       <span className="figures" style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600, minWidth: 44, textAlign: 'center' }}>
         {fill(t('inbox.position'), { n: idx + 1, total: items.length })}
       </span>
-      <button type="button" onClick={() => review.move(1)} disabled={!canNext} aria-label={t('inbox.next')} aria-keyshortcuts="ArrowDown" style={arrow(canNext)}>›</button>
+      <button type="button" onClick={() => review.move(1)} disabled={!canNext} aria-label={t('inbox.next')} aria-keyshortcuts="ArrowDown" className="hit" style={arrow(canNext)}>›</button>
     </span>
   );
 }
@@ -173,7 +173,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
   return (
     <div {...swipe} data-testid="inbox-card" style={{ background: 'var(--paper)', borderRadius: 20, padding, touchAction: 'pan-y' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
-        <span style={{ display: 'flex', color: 'var(--q25)' }}><SourceIcon size={14} stroke={2} aria-hidden /></span>
+        <span style={{ display: 'flex', color: 'var(--q10)' }}><SourceIcon size={14} stroke={2} aria-hidden /></span>
         {sourceLine(d)}
       </div>
 
@@ -198,8 +198,9 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
                 const fits = !cat || cat.kind === 'both' || cat.kind === k;
                 onPatch({ type: k, ...(fits ? {} : { categoryId: null }) });
               }}
+              className="hit"
               style={{
-                height: 28, border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 12,
+                height: 32, border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 12,
                 background: on ? 'var(--line-strong)' : 'transparent', color: on ? 'var(--text)' : 'var(--text-faint)',
               }}
             >

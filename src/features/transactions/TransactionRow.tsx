@@ -16,7 +16,7 @@ import { formatRate } from '@/lib/currencies';
 export function ArrivedAloneMark() {
   const t = useT();
   return (
-    <span role="img" aria-label={t('inbox.arrivedAlone')} title={t('inbox.arrivedAlone')} style={{ display: 'inline-flex', flex: 'none', color: 'var(--q25)' }}>
+    <span role="img" aria-label={t('inbox.arrivedAlone')} title={t('inbox.arrivedAlone')} style={{ display: 'inline-flex', flex: 'none', color: 'var(--q10)' }}>
       <IconBolt size={13} stroke={2.2} aria-hidden />
     </span>
   );
@@ -112,7 +112,8 @@ export function TransactionRow({
     isPaid ? (isIncome ? 'var(--positive-text)' : 'var(--text-faint)')
     : tx.status === 'cancelled' ? 'var(--text-faint)'
     : tx.status === 'scheduled' ? 'var(--q10-text)'
-    : 'var(--q25-text)';
+    // Amber is only the quincena del 25 and Hoy (Esencial, F-12).
+    : 'var(--text-muted)';
 
   return (
     <div
@@ -125,6 +126,7 @@ export function TransactionRow({
       <button
         type="button"
         onClick={inSelection ? onSeleccionar : onTogglePaid}
+        className="hit"
         aria-pressed={inSelection ? Boolean(selected) : isPaid}
         aria-label={inSelection
           ? t(selected ? 'transactions.removeFrom' : 'transactions.selectOne').replace('{c}', tx.concept)
@@ -184,7 +186,7 @@ export function TransactionRow({
               className="figures"
               style={{ flex: 'none', fontWeight: 600, fontSize: 16, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}
             >
-              {isIncome ? '+' : ''}{formatMoney(tx.amount)}
+              {isIncome ? '+ ' : ''}{formatMoney(tx.amount)}
             </span>
           </span>
 
@@ -215,7 +217,7 @@ export function TransactionRow({
           )}
 
           {isCredit && tx.cyclePaymentDate && (
-            <span style={{ display: 'block', fontSize: 12, color: 'var(--q25-text)', marginTop: 1 }}>
+            <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>
               {capitalize(t('transactions.paidOnShort'))} {shortDate(tx.cyclePaymentDate)}
             </span>
           )}
@@ -269,7 +271,7 @@ export function TransactionTableRow({
       style={{
         display: 'grid', gridTemplateColumns: TABLE_COLUMNS, gap: 12, alignItems: 'center',
         padding: 8, borderRadius: 12,
-        background: selected ? 'var(--q10-soft)' : fresh ? 'color-mix(in srgb, var(--q25) 5%, transparent)' : 'transparent',
+        background: selected ? 'var(--q10-soft)' : fresh ? 'color-mix(in srgb, var(--q10) 5%, transparent)' : 'transparent',
         transition: 'background 1s ease',
       }}
     >

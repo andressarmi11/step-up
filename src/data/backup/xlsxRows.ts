@@ -17,6 +17,7 @@
 import type { CellObject, SheetData } from 'write-excel-file/browser';
 import type { Backup } from './schema';
 import type { Transaction } from '@/domain/types';
+import { exportLabel as L } from './exportLabels';
 
 export const STATUS_LABELS: Record<string, string> = {
   paid: 'Pagado',
@@ -46,6 +47,10 @@ const DATE_FORMAT = 'dd/mm/yyyy';
 function text(value: string | null | undefined): Cell {
   return { value: value ?? undefined, type: String };
 }
+/** A column name or a fixed value (not user data): follows the app's language. */
+function label(value: string | undefined): Cell {
+  return text(value === undefined ? undefined : L(value));
+}
 function toNumber(value: number | null | undefined): Cell {
   return { value: value ?? undefined, type: Number, format: MONEY_FORMAT };
 }
@@ -69,23 +74,23 @@ export function transactionRows(backup: Backup): SheetData {
   const header = [
     'Fecha', 'Tipo', 'Concepto', 'Categoría', 'Método', 'Estado', 'Valor',
     'Se paga el', 'Cuota', 'Notas',
-  ].map(text);
+  ].map(label);
 
   const rows = backup.transactions
     .slice()
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((t: Transaction) => [
       date(t.date),
-      text(t.type === 'income' ? 'Ingreso' : 'Gasto'),
+      label(t.type === 'income' ? 'Ingreso' : 'Gasto'),
       text(t.concept),
       text(nameOf(cats, t.categoryId)),
       text(nameOf(methodRows, t.paymentMethodId)),
-      text(STATUS_LABELS[t.status] ?? t.status),
+      label(STATUS_LABELS[t.status] ?? t.status),
       toNumber(t.amount),
       date(t.cyclePaymentDate),
       // The installment number goes in its own column, not glued to the concept.
       text(t.installmentCount && t.installmentCount > 1
-        ? `${t.installmentNumber} de ${t.installmentCount}`
+        ? `${t.installmentNumber} ${L('de')} ${t.installmentCount}`
         : undefined),
       text(t.notes),
     ]);
@@ -96,19 +101,19 @@ export function transactionRows(backup: Backup): SheetData {
 export function categoryRows(backup: Backup): SheetData {
   const applies: Record<string, string> = { expense: 'Gastos', income: 'Ingresos', both: 'Ambos' };
   return [
-    ['Nombre', 'Ícono', 'Aplica a', 'Archivada'].map(text),
+    ['Nombre', 'Ícono', 'Aplica a', 'Archivada'].map(label),
     ...backup.categories.map((c) => [
-      text(c.name), text(c.icon), text(applies[c.kind] ?? c.kind),
-      text(c.isArchived ? 'Sí' : 'No'),
+      text(c.name), text(c.icon), label(applies[c.kind] ?? c.kind),
+      label(c.isArchived ? 'Sí' : 'No'),
     ]),
   ];
 }
 
 export function paymentMethodRows(backup: Backup): SheetData {
   return [
-    ['Nombre', 'Tipo', 'Día de corte', 'Día de pago', 'Cupo'].map(text),
+    ['Nombre', 'Tipo', 'Día de corte', 'Día de pago', 'Cupo'].map(label),
     ...backup.paymentMethods.map((m) => [
-      text(m.name), text(METHOD_TYPE_LABELS[m.type] ?? m.type),
+      text(m.name), label(METHOD_TYPE_LABELS[m.type] ?? m.type),
       integer(m.cutoffDay),
       integer(m.paymentDay),
       toNumber(m.creditLimit),
@@ -119,7 +124,7 @@ export function paymentMethodRows(backup: Backup): SheetData {
 export function budgetRows(backup: Backup): SheetData {
   const cats = new Map(backup.categories.map((c) => [c.id, c.name]));
   return [
-    ['Año', 'Mes', 'Categoría', 'Monto'].map(text),
+    ['Año', 'Mes', 'Categoría', 'Monto'].map(label),
     ...backup.budgets.filter((b) => b.amount > 0).map((b) => [
       integer(b.year),
       integer(b.month),
@@ -143,16 +148,16 @@ export function recurringRows(backup: Backup): SheetData {
     monthly: 'Mensual', biweekly: 'Quincenal', weekly: 'Semanal', yearly: 'Anual', custom: 'Personalizada',
   };
   return [
-    ['Nombre', 'Tipo', 'Valor', 'Frecuencia', 'Día', 'Categoría', 'Método', 'Activa', 'Desde', 'Hasta', 'Patrón'].map(text),
+    ['Nombre', 'Tipo', 'Valor', 'Frecuencia', 'Día', 'Categoría', 'Método', 'Activa', 'Desde', 'Hasta', 'Patrón'].map(label),
     ...backup.recurringRules.map((r) => [
       text(r.name),
-      text(r.type === 'income' ? 'Ingreso' : 'Gasto'),
+      label(r.type === 'income' ? 'Ingreso' : 'Gasto'),
       toNumber(r.amount),
-      text(frequencies[r.frequency] ?? r.frequency),
+      label(frequencies[r.frequency] ?? r.frequency),
       integer(r.dayOfMonth),
       text(nameOf(cats, r.categoryId)),
       text(nameOf(methodRows, r.paymentMethodId)),
-      text(r.isActive ? 'Sí' : 'No'),
+      label(r.isActive ? 'Sí' : 'No'),
       date(r.startDate),
       date(r.endDate),
       text(patternLabel(r)),
@@ -163,7 +168,7 @@ export function recurringRows(backup: Backup): SheetData {
 export function reminderRows(backup: Backup): SheetData {
   const concepts = new Map(backup.transactions.map((t) => [t.id, t.concept]));
   return [
-    ['Movimiento', 'Cuándo', 'Estado'].map(text),
+    ['Movimiento', 'Cuándo', 'Estado'].map(label),
     ...backup.reminders.map((r) => [
       text(nameOf(concepts, r.transactionId)),
       text(r.remindAt),
@@ -175,15 +180,16 @@ export function reminderRows(backup: Backup): SheetData {
 export function settingsRows(backup: Backup): SheetData {
   const s = backup.settings[0];
   return [
-    ['Ajuste', 'Valor'].map(text),
-    [text('Nombre'), text(s?.displayName ?? '')],
-    [text('Moneda'), text(s?.currency ?? '')],
-    [text('Días de pago'), text((s?.payDays ?? []).join(', '))],
-    [text('Tema'), text(s?.theme ?? '')],
-    [text('Exportado'), text(backup.exportedAt)],
+    ['Ajuste', 'Valor'].map(label),
+    [label('Nombre'), text(s?.displayName ?? '')],
+    [label('Moneda'), text(s?.currency ?? '')],
+    [label('Días de pago'), text((s?.payDays ?? []).join(', '))],
+    [label('Tema'), text(s?.theme ?? '')],
+    [label('Exportado'), text(backup.exportedAt)],
   ];
 }
 
+/** Sheet names follow the app's language too (read when exporting). */
 export const SHEETS = [
   { name: 'Movimientos', rows: transactionRows },
   { name: 'Categorías', rows: categoryRows },

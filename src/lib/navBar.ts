@@ -19,11 +19,11 @@ export interface NavBarSettings {
 }
 
 /** Cristal iPhone by default (plan-asistente-y-glass 3a): light, clear glass, the + too. */
-export const NAV_BAR_DEFAULT: NavBarSettings = { opacity: 30, fabGlass: true };
+export const NAV_BAR_DEFAULT: NavBarSettings = { opacity: 50, fabGlass: true };
 export const NAV_BAR_MIN = 15;
 
 /** The three shortcuts: they set the opacity (and Glass/Solid the +). */
-export const NAV_PRESETS = { solid: 100, translucent: 88, glass: 30 } as const;
+export const NAV_PRESETS = { solid: 100, translucent: 88, glass: 50 } as const;
 export type NavPreset = keyof typeof NAV_PRESETS;
 
 /** At or below this it's Cristal iPhone: short blur, high saturation, light edge, lens on the active tab. */
@@ -74,7 +74,7 @@ export function saveNavBar(next: NavBarSettings): void {
  *
  *  100      solid surface, no backdrop-filter
  *  56–99    translucent: blur(20px) saturate(140%)
- *  ≤55      Cristal iPhone: a light gradient, blur(12px) saturate(190%) so
+ *  ≤55      Cristal iPhone: a light gradient, blur(22px) saturate(190%) so
  *           what's behind reads as colour, white edge and top highlight,
  *           the active tab as a lighter lens with the accent ink
  *
@@ -87,7 +87,7 @@ export function navBarVars(s: NavBarSettings, opts: { reducedTransparency?: bool
   const glass = o <= GLASS_MAX;
   const tint = (n: number) => `color-mix(in srgb, var(--surface) ${n}%, transparent)`;
   const bg = solid ? 'var(--surface)' : glass ? `linear-gradient(180deg, ${tint(o + 18)}, ${tint(o)})` : tint(o);
-  const filter = solid ? 'none' : glass ? 'blur(12px) saturate(190%)' : 'blur(20px) saturate(140%)';
+  const filter = solid ? 'none' : glass ? 'blur(22px) saturate(190%)' : 'blur(20px) saturate(140%)';
   const border = glass ? 'var(--nav-glass-border)' : 'var(--line-strong)';
   const shadow = glass
     ? 'inset 0 1px 1px var(--nav-glass-highlight), 0 12px 34px var(--nav-glass-drop)'

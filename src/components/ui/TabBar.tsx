@@ -71,7 +71,7 @@ export function TabBar() {
       data-tour={`tab-${tab.to.slice(1) || 'inicio'}`}
       end={tab.to === '/'}
       onClick={() => {
-        if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }}
       style={({ isActive }) => {
         // Movimientos hangs from Inicio: it keeps Inicio lit.
@@ -295,6 +295,7 @@ function QuickActionSheet({
     <div
       ref={dialogRef}
       role="dialog"
+      aria-modal="true"
       aria-label={t('action.quickAction')}
       onClick={onClose}
       style={{

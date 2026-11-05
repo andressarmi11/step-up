@@ -8,7 +8,7 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [1.7.0] — 2026-11-05
+## [1.8.0] — 2026-11-05
 
 ### Changed
 - Presupuestos: una compra con tarjeta de crédito cuenta en el presupuesto
@@ -19,6 +19,27 @@ when released, moves to its version with the date.
 - Bajo las columnas de presupuesto (Presupuestos, Inicio, Análisis) una nota
   dice cuánto de lo contado es con tarjeta y que sale de tu plata al pagarla.
 - Step up AI mide los presupuestos con la misma regla.
+
+## [1.7.0] — 2026-11-05
+
+### Added
+- Buzón: el ✓ de cada fila queda al lado de la fila (no dentro), con contraste AA; Editar y Descartar dicen de qué movimiento son y solo existen para el lector de pantalla cuando se deslizan; la fila se abre también con Espacio y anuncia el importe con signo y moneda.
+- Excel y CSV salen en el idioma de la app (columnas, estados, hojas); el CSV usa los mismos nombres con tilde que el Excel.
+- Ejemplos del dictado rápido traducidos y con mayúscula inicial.
+
+### Changed
+- Barra "Cristal" por defecto más legible: 50 % y desenfoque de 22 px (antes 30 % y 12 px). Los dos deslizadores (barra y hojas) usan la misma escala "Transparencia", 0 = sólida; la nota de "Reducir transparencia" también sale en la barra. "Cristal iPhone" y "Liquid Glass" pasan a "Cristal" y "Hojas en cristal".
+- Esencial sin restos de Índigo: splash, barra de estado (sigue el tema elegido, no solo el del sistema) y miniaturas del tema en #F2F2F7/#000. El ámbar queda para la quincena del 25, Hoy y avisos; "Pendiente", el buzón y el recordatorio usan gris o índigo.
+- Un solo estilo de chip (activo en negro, como Esencial) y botón de estado vacío en índigo.
+- Signo de importes igual en toda la app ("+ $ 3.498.300", "− $ 59.400").
+- "Buzón" en todos los textos (antes también "bandeja"); en inglés "Inbox" en vez de "Mailbox".
+- Viajes y Tema y barra fuera del paquete inicial (se cargan al abrirlos).
+
+### Fixed
+- Accesibilidad: se puede ampliar con dos dedos (sin maximum-scale); botones de marcar pagado en Inicio dicen el concepto; zonas de toque de 44 px en círculos de pagado, flechas de mes, chips, segmentados, buzón y Nuevo movimiento; hojas con aria-modal; el Buzón se ajusta al teclado de iOS; pestañas del Buzón con flechas y tabpanel; foco visible con teclado en los campos; subir al tope respeta "reducir movimiento".
+- Contraste: texto sobre verde y rojo (deslizar en el buzón, Marcar pagados, planes) y gris claro en oscuro y en hojas en cristal llegan a 4.5:1; los dos bloques de modo oscuro ya no difieren.
+- Compartidas sin nube: botón para volver al Inicio.
+- Textos: "Tasa de hoy", "Solo la cuenta", "Les debes", "Te toca", "Martes, 4 de Noviembre" en escritorio, "Step up", "tu Inicio con datos" y "{pct}% less than" con mayúscula y bien escritos; se quitó el texto viejo "El dictado entiende español".
 
 ## [1.6.1] — 2026-11-05
 

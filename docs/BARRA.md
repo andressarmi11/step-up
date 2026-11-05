@@ -6,16 +6,16 @@
 
 - **Ajustes → "Tema y barra"** (antes "Tema"). El valor a la derecha muestra, por ejemplo, "Oscuro · Cristal". Debajo de los 3 temas va la sección **"Barra de navegación"**:
   - Vista previa de 150 px con filas de ejemplo y la barra encima, que cambia en vivo.
-  - Segmentado **Sólida / Translúcida / Cristal**. Son atajos que ponen la opacidad en 100 / 88 / 40.
+  - Segmentado **Sólida / Translúcida / Cristal**. Son atajos que ponen la opacidad en 100 / 88 / 50 (actualizado en 1.4.x).
   - Slider **Opacidad** de 15 a 100 %. Si se mueve a un valor que no es de un atajo, ningún segmento queda activo.
   - Toggle **"Botón + también transparente"**. Cristal lo enciende y Sólida lo apaga.
   - Una nota de una línea según el modo.
-- `Settings.navBar = { opacity: number; fabGlass: boolean }`, por defecto `{ opacity: 88, fabGlass: false }`. Se guarda en `localStorage` como el tema: se aplica antes de pintar y no se sincroniza.
+- `Settings.navBar = { opacity: number; fabGlass: boolean }`, por defecto `{ opacity: 50, fabGlass: true }` (Cristal iPhone; antes 30, subido para que el texto de debajo no se cruce con las pestañas). Se guarda en `localStorage` como el tema: se aplica antes de pintar y no se sincroniza.
 - CSS (TabBar):
   - `background: color-mix(in srgb, var(--surface) <opacity>%, transparent)`.
   - Opacidad 100 → sin `backdrop-filter`.
   - Entre 56 y 99 → `blur(20px) saturate(140%)`.
-  - 55 o menos (**Cristal**) → `blur(26px) saturate(180%)`, borde `rgba(255,255,255,.14)` (claro: `rgba(0,0,0,.08)`) y `box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 10px 30px rgba(0,0,0,.35)`.
+  - 55 o menos (**Cristal**) → `blur(22px) saturate(190%)`, borde `rgba(255,255,255,.14)` (claro: `rgba(0,0,0,.08)`) y `box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 10px 30px rgba(0,0,0,.35)`.
   - La pestaña activa usa `color-mix(--line-strong, max(opacity,60)%)`.
   - FAB con `fabGlass`: el mismo fondo y borde que la barra y el ícono en `--q10`. Sin `fabGlass`: `--q10` sólido.
 - Se exponen como variables en `:root` (`--nav-bg`, `--nav-filter`, `--nav-border`, `--nav-shadow`) para que el sidebar de escritorio no se vea afectado (allí no aplica).
@@ -52,7 +52,7 @@ Todas las claves van en `src/i18n/texts.ts`. No debe quedar ningún texto suelto
 4. En la pantalla de tema: la sección "Barra de navegación" con vista previa, segmentado, slider, toggle y nota. Cambiar la fila de Ajustes a "Tema y barra" con el valor "Oscuro · Cristal".
 5. i18n: las claves de la tabla anterior.
 6. Tests:
-   - Unitario del hook: 100 → sin filtro, 88 → blur 20, 40 → cristal; con reduced-transparency → 100.
+   - Unitario del hook: 100 → sin filtro, 88 → blur 20, 50 → cristal; con reduced-transparency → 100.
    - e2e `42-navbar-transparency`: elegir Cristal → la barra tiene `backdrop-filter` → recargar y sigue igual.
 
 ## Checklist
