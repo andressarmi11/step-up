@@ -9,7 +9,7 @@ import { fill } from '@/lib/dateLabels';
 import { shortAmount } from './shortAmount';
 import { DEFAULT_PAY_DAYS, type PayDays } from '@/domain/period/period';
 import { displayMonth } from '@/domain/period/display';
-import { resolveChargePeriod } from '@/domain/period/resolve';
+import { resolveChargePeriod, resolveRecordPeriod } from '@/domain/period/resolve';
 
 /** Column heights (redesign §9c): the dashed limit grows with the budget. */
 const MIN_H = 96;
@@ -42,16 +42,43 @@ export function summarizeColumns(columns: BudgetColumn[]): BudgetSummary {
 
 /**
  * The budget month a transaction counts in ('YYYY-MM'): the pay-cycle month
- * of its charge period, by the name the screens show, like Inicio and
+ * of its RECORD period (the day it was made), by the name the screens show, like Inicio and
  * Análisis. Paid on the 10th, a saving on 3 October is September's money
  * ("Septiembre" = 10 Sep – 9 Oct), so it counts against September's
  * budget. By its calendar date it went to October, and Análisis showed
  * September (and the quarter holding it) with Ahorro $0.
+ *
+ * A card purchase counts the day it was made, not when the statement is
+ * paid (audit A-7, Root 2026-11-05): a budget measures what you consumed
+ * that month, and its 80 % alert has to ring then. "Te queda", "Puedes
+ * gastar hoy" and Análisis' cash flow still go by the payment date, so
+ * nothing counts twice.
  */
 export function budgetMonthOf(tx: Transaction, payDays: PayDays = DEFAULT_PAY_DAYS): string {
-  const [y, m] = resolveChargePeriod(tx, payDays).split('-').map(Number) as [number, number];
+  return shownMonth(resolveRecordPeriod(tx, payDays), payDays);
+}
+
+function shownMonth(key: string, payDays: PayDays): string {
+  const [y, m] = key.split('-').map(Number) as [number, number];
   const shown = displayMonth({ y, m }, payDays);
   return `${String(shown.y).padStart(4, '0')}-${String(shown.m).padStart(2, '0')}`;
+}
+
+/**
+ * What the budgets hold in card purchases paid in a later month: they
+ * count against the budget of the month they were made, but leave your
+ * money ("Te queda") when the card is paid. The columns say so under them.
+ */
+export function cardPaidLater(budgets: Budget[], transactions: Transaction[], payDays: PayDays = DEFAULT_PAY_DAYS): number {
+  const keys = new Set(budgets.filter((b) => b.amount > 0)
+    .map((b) => `${b.categoryId}|${String(b.year).padStart(4, '0')}-${String(b.month).padStart(2, '0')}`));
+  let total = 0;
+  for (const tx of transactions) {
+    if (tx.type !== 'expense' || tx.status === 'cancelled' || !tx.categoryId || !tx.cyclePaymentDate) continue;
+    const month = budgetMonthOf(tx, payDays);
+    if (keys.has(`${tx.categoryId}|${month}`) && shownMonth(resolveChargePeriod(tx, payDays), payDays) !== month) total += tx.amount;
+  }
+  return total;
 }
 
 /**
@@ -189,8 +216,10 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
   }
 
   const maxLimit = Math.max(...columns.map((c) => c.limit));
+  const onCard = payDays ? cardPaidLater(budgets, transactions, payDays) : 0;
 
   return (
+    <>
     <div
       className={wide ? undefined : 'noscroll'}
       data-testid={wide ? 'budget-columns-wide' : undefined}
@@ -296,5 +325,11 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
         );
       })}
     </div>
+    {onCard > 0 && (
+      <p data-testid="budget-card-note" style={{ margin: '10px 0 0', fontSize: 'var(--text-xs)', lineHeight: 1.4, color: 'var(--text-muted)' }}>
+        {fill(t('budgets.cardNote'), { amount: formatMoney(onCard) })}
+      </p>
+    )}
+    </>
   );
 }
