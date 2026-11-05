@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, verTodos } from './fixtures';
 
 // Audit F-9: the Movimientos search starts at two letters (one letter keeps
 // the month's list instead of matching the whole history) and still finds a
@@ -20,8 +20,9 @@ test('one letter does not search yet; two letters find by any part of the concep
   await agregar(page, 'Mercado', '200000');
   await agregar(page, 'Taxi', '15000');
   await page.goto('movimientos');
+  await verTodos(page);
 
-  const search = page.getByRole('searchbox', { name: 'Buscar movimientos' });
+  const search = page.getByRole('searchbox', { name: 'Buscar en todo el historial' });
   await search.fill('x');
   // Still the month's list: both rows, no "no results".
   await expect(page.getByText('Mercado')).toBeVisible();
