@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.11.1] — 2026-11-05
+
+### Fixed
+- Cuadre con el banco: el botón Cuadrar ya no se sale de la tarjeta en el
+  iPhone (el campo se encoge para dejarle sitio).
+- La app ya no hace zoom al pellizcar ni con doble toque (viewport sin
+  zoom, `touch-action` y el gesto de iOS bloqueado).
+- Nuevo gasto / ingreso y las hojas: el contenido ya no se arrastra de lado
+  ni rebota sacando la hoja de su sitio.
+
 ## [1.11.0] — 2026-11-05
 
 ### Added

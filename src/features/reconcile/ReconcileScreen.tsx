@@ -85,7 +85,7 @@ function AccountRow({ method, mark, transactions, onSquare }: {
         ? fill(t('reconcile.last'), { date: dateLabel(mark.date, t), amount: formatMoney(mark.balance) })
         : t('reconcile.never')}
     >
-      <div style={{ padding: '12px 14px', display: 'grid', gap: 10 }}>
+      <div style={{ padding: '12px 14px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
         <label htmlFor={id} style={{ fontSize: 'var(--text-md)' }}>{fill(t('reconcile.question'), { name: method.name })}</label>
         <div style={{ display: 'flex', gap: 8 }}>
           <input
@@ -94,14 +94,15 @@ function AccountRow({ method, mark, transactions, onSquare }: {
             inputMode="numeric"
             value={text}
             onChange={(e) => setText(e.target.value.replace(/[^\d.,]/g, ''))}
-            style={{ flex: 1, minWidth: 0, height: 46, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', padding: '0 12px', fontSize: 18, fontFamily: 'inherit' }}
+            size={1}
+            style={{ flex: 1, minWidth: 0, width: '100%', height: 46, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', padding: '0 12px', fontSize: 18, fontFamily: 'inherit' }}
           />
           <button
             type="button"
             disabled={real === null || busy}
             onClick={() => { setBusy(true); void onSquare(method, real!).finally(() => { setBusy(false); setText(''); }); }}
             style={{
-              height: 46, padding: '0 18px', borderRadius: 23, border: 'none', fontWeight: 600, fontSize: 'var(--text-md)', cursor: 'pointer',
+              flex: 'none', height: 46, padding: '0 18px', borderRadius: 23, border: 'none', fontWeight: 600, fontSize: 'var(--text-md)', cursor: 'pointer',
               background: real === null ? 'var(--surface-sunken)' : 'var(--q10)', color: real === null ? 'var(--text-faint)' : 'var(--on-accent)',
             }}
           >

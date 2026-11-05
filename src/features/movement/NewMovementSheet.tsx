@@ -469,7 +469,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
         padding="0"
         panelStyle={{ display: 'flex', flexDirection: 'column', overflowY: 'hidden' }}
       >
-          <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', scrollbarWidth: 'none', padding: '10px 16px 0' }}>
+          <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', scrollbarWidth: 'none', padding: '10px 16px 0' }}>
           <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 10px' }} />
 
           {/* Cancelar · title · bell + mic */}
