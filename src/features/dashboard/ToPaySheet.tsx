@@ -50,6 +50,7 @@ export function ToPaySheet({
     <div
       ref={dialogRef}
       role="dialog"
+      aria-modal="true"
       aria-label={t('toPay.dialog')}
       onClick={onClose}
       style={{

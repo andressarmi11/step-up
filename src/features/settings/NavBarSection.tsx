@@ -30,7 +30,7 @@ export function useNavBarLabel(): string {
   const t = useT();
   const [nav] = useNavBar();
   const preset = presetOf(nav.opacity);
-  return preset ? t(PRESETS.find((p) => p.key === preset)!.label) : `${nav.opacity}%`;
+  return preset ? t(PRESETS.find((p) => p.key === preset)!.label) : `${100 - nav.opacity}%`;
 }
 
 /**
@@ -141,21 +141,22 @@ export function NavBarSection() {
           })}
         </div>
 
+        {/* One scale for the bar and the sheets (F-16): Transparencia, 0 = solid. */}
         <label style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 16 }}>
           <span style={{ fontSize: 14, flex: 'none' }}>{t('navBar.opacity')}</span>
           <input
             type="range"
-            min={NAV_BAR_MIN}
-            max={100}
+            min={0}
+            max={100 - NAV_BAR_MIN}
             step={1}
-            value={nav.opacity}
-            onChange={(e) => setNav({ ...nav, opacity: clampOpacity(Number(e.target.value)) })}
-            aria-label={t('navBar.opacity')}
-            aria-valuetext={`${nav.opacity}%`}
+            value={100 - nav.opacity}
+            onChange={(e) => setNav({ ...nav, opacity: clampOpacity(100 - Number(e.target.value)) })}
+            aria-label={t('navBar.opacityAria')}
+            aria-valuetext={`${100 - nav.opacity}%`}
             style={{ flex: 1, minWidth: 0, accentColor: 'var(--q10)' }}
           />
           <span className="figures" style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-muted)', width: 42, textAlign: 'right' }}>
-            {nav.opacity}%
+            {100 - nav.opacity}%
           </span>
         </label>
 
@@ -168,7 +169,7 @@ export function NavBarSection() {
         </div>
 
         <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '12px 0 0', lineHeight: 1.45 }}>
-          {t(navBarNote(nav.opacity))}
+          {t(navBarNote(nav.opacity))} {t('glassSheets.note')}
         </p>
       </div>
     </section>

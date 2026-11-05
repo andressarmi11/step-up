@@ -14,7 +14,7 @@ import { MonthNav, monthName, widestMonthLabel } from '@/components/ui/MonthNav'
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { seedDemoTransactions } from '@/data/local/demoData';
 import { ensureMonthMaterialized } from '@/data/local/materialize';
-import { formatMoney } from '@/domain/money/format';
+import { formatMoney, formatSigned } from '@/domain/money/format';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { calculateMonthBalance } from '@/domain/period/balance';
@@ -381,7 +381,7 @@ export function DashboardScreen() {
         {tourOn && (
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '6px 4px 8px' }}>
             <h2 style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>{t('home.leftThisMonth')}</h2>
-            <button type="button" data-tour="movimientos" onClick={() => navigate('/movimientos')} style={{ background: 'none', border: 'none', padding: '8px 0', color: 'var(--q10-text)', fontSize: 15, cursor: 'pointer' }}>
+            <button type="button" data-tour="movimientos" onClick={() => navigate('/movimientos')} style={{ background: 'none', border: 'none', padding: '12px 0', minHeight: 44, color: 'var(--q10-text)', fontSize: 15, cursor: 'pointer' }}>
               {t('home.seeAllShort')}
             </button>
           </div>
@@ -511,7 +511,13 @@ export function DashboardScreen() {
               type="button"
               onClick={() => toggleTxPaid(tx)}
               aria-pressed={isPaid}
-              aria-label={isIncome ? t('home.markAsReceived') : t('home.markAsPaid')}
+              className="hit"
+              aria-label={fill(t('transactions.markAs'), {
+                c: tx.concept,
+                state: isPaid
+                  ? t(isIncome ? 'transactions.stateNotReceived' : 'transactions.statePending')
+                  : t(isIncome ? 'transactions.stateReceived' : 'transactions.statePaid'),
+              })}
               style={{
                 width: desktop ? 24 : 26, height: desktop ? 24 : 26, minWidth: desktop ? 24 : 26, borderRadius: 13, flex: 'none',
                 border: `1.5px solid ${isPaid ? 'var(--positive)' : 'var(--line-strong)'}`,
@@ -568,7 +574,10 @@ export function DashboardScreen() {
     const name = settings.displayName.trim();
     const dateLine = new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'es-CO', {
       weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC',
-    }).format(new Date(`${today}T12:00:00Z`));
+    }).formatToParts(new Date(`${today}T12:00:00Z`))
+      // Weekday and month start uppercase ("Martes, 4 de Noviembre"), Root's rule.
+      .map((p) => (p.type === 'weekday' || p.type === 'month' ? p.value.charAt(0).toUpperCase() + p.value.slice(1) : p.value))
+      .join('');
     const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
     const card: React.CSSProperties = {
       background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 22,
@@ -805,7 +814,7 @@ export function DashboardScreen() {
             ) : (
               <>
                 <span className="figures" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
-                  {fill(t(savingsAhead ? 'home.savedPlannedMonth' : 'home.savedThisMonth'), { amount: `${savedMonth >= 0 ? '+' : '−'} ${formatMoney(Math.abs(savedMonth))}` })}
+                  {fill(t(savingsAhead ? 'home.savedPlannedMonth' : 'home.savedThisMonth'), { amount: formatSigned(savedMonth, savedMonth >= 0 ? 1 : -1) })}
                 </span>
                 {/* One colour per pocket (BOLSILLOS.md §2), today's split. */}
                 {pocketEntries.pockets.length > 0 && <span style={{ display: 'block', marginTop: 6, maxWidth: 160 }}><PocketBar entries={pocketEntries.entries} height={3} /></span>}
@@ -827,7 +836,7 @@ export function DashboardScreen() {
           type="button"
           data-tour="movimientos"
           onClick={() => navigate('/movimientos')}
-          style={{ background: 'none', border: 'none', padding: '8px 0', color: 'var(--q10-text)', fontSize: 15, cursor: 'pointer' }}
+          style={{ background: 'none', border: 'none', padding: '12px 0', minHeight: 44, color: 'var(--q10-text)', fontSize: 15, cursor: 'pointer' }}
         >
           {t('home.seeAllShort')}
         </button>

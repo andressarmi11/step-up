@@ -132,6 +132,7 @@ export function MonthNav({
   const todayButton = (
     <button
       type="button"
+      className="hit"
       onClick={() => { if (onToday && !busy) { haptic('light'); onToday(); } }}
       aria-label={unit === 'period' ? t('nav.backToCurrentPeriod') : t('nav.backToCurrentMonth')}
       aria-hidden={!onToday}
@@ -260,6 +261,7 @@ export function MonthNav({
     const todayArrow = (
         <button
             type="button"
+            className="hit"
             onClick={() => { if (onToday && !busy) { haptic('light'); onToday(); } }}
             aria-label={unit === 'period' ? t('nav.backToCurrentPeriod') : t('nav.backToCurrentMonth')}
             aria-hidden={!onToday}
@@ -337,6 +339,7 @@ function Arrow({ dir, unit, disabled = false, onClick, compact = false, large = 
   return (
     <button
       type="button"
+      className="hit"
       onClick={() => { if (!disabled) { haptic('light'); onClick(); } }}
       aria-label={label}
       // aria-disabled keeps focus on the arrow just pressed; `disabled` threw

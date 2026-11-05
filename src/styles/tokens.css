@@ -1,10 +1,12 @@
 /* ---------------------------------------------------------------
-   Step up — Esencial (1.5.0)
+   Step up — Esencial (el estilo vigente)
 
    Fondo y tarjetas del iPhone (grupos de iOS: #F2F2F7 con tarjetas
    blancas; en oscuro negro puro con #1C1C1E), letra del sistema (SF Pro
-   en iPhone y Mac) y el indigo/ambar de Step up como unicos acentos.
+   en iPhone y Mac; Instrument Sans ya no se usa) y el indigo de Step up
+   como acento. El ambar (--q25) es solo para la quincena del 25 y Hoy.
    Las cifras de contraste de -muted y -faint siguen pasando 4.5:1.
+   Lo que sigue es historia de estilos anteriores (v3, v2).
    -----------------------------------------------------------------
    Step up — sistema visual v3
 
@@ -239,6 +241,10 @@
   --on-accent: #FFFFFF;
   /* Perilla de un switch: blanca en los dos temas, como iOS. */
   --knob: #FFFFFF;
+  /* Fills that carry text (swipe actions, "Marcar pagados"): --on-accent on
+     them keeps 4.5:1. Light: darker than --positive/--danger; dark: the same. */
+  --positive-fill: #0C7A3E;      /* blanco 5.3:1 */
+  --danger-fill: #C0392B;        /* blanco 5.4:1 */
   /* The selected segment of a segmented control (iOS: white in light, #636366 in dark). */
   --seg-on: #FFFFFF;
   /* Tile del logo 1c: indigo solido en claro, casi negro en oscuro. */
@@ -253,14 +259,14 @@
 
   /* Miniaturas del selector de Tema (§9e): muestran cada tema tal cual,
      sea cual sea el activo, asi que NO se redefinen en oscuro. */
-  --thumb-light-paper: #F2F4F7;
+  --thumb-light-paper: #F2F2F7;
   --thumb-light-card: #FFFFFF;
-  --thumb-light-ink: #151B28;
-  --thumb-dark-paper: #0B0D12;
-  --thumb-dark-card: #1D222C;
-  --thumb-dark-ink: #F4F6FA;
-  --thumb-mid-card: #8A93A3;
-  --thumb-mid-ink: #5B6475;
+  --thumb-light-ink: #0B0B0F;
+  --thumb-dark-paper: #000000;
+  --thumb-dark-card: #1C1C1E;
+  --thumb-dark-ink: #FFFFFF;
+  --thumb-mid-card: #8E8E93;
+  --thumb-mid-ink: #636366;
 
   /* ────────────── Misc ────────────── */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -294,7 +300,7 @@
     --text: #FFFFFF;
     --text-2: #F2F2F7;
     --text-muted: #AEAEB2;
-    --text-faint: #8E8E93;
+    --text-faint: #98989D;          /* 4.9:1 sobre --surface-sunken #2C2C2E (F-15) */
 
     /* Líneas */
     --line: #38383A;
@@ -352,6 +358,8 @@
     --cat-boost-c: 0.2;
 
     --on-accent: var(--paper);
+    --positive-fill: var(--positive);
+    --danger-fill: var(--danger);
     --seg-on: #636366;
     --brand-tile: #2F4FE0;
     /* Logo D1 en oscuro: tile casi negro, cara azul y punto ambar. */
@@ -392,7 +400,7 @@
   --text: #FFFFFF;
   --text-2: #F2F2F7;
   --text-muted: #AEAEB2;
-  --text-faint: #8E8E93;
+  --text-faint: #98989D;
 
   --line: #38383A;
   --line-strong: #48484A;
@@ -412,10 +420,10 @@
   --q25-soft: #35280F;
 
   --positive: #3DD16B;
-  --positive-soft: #0D2F1C;
+  --positive-soft: #0D2F17;
   --committed: #BF5AF2;
   --danger: #FF7A70;
-  --danger-soft: #35130F;
+  --danger-soft: #3A0F0C;
   --warning: #FFD60A;
   --warning-soft: #3A2E00;
 
@@ -442,6 +450,8 @@
   --cat-boost-c: 0.2;
 
   --on-accent: var(--paper);
+  --positive-fill: var(--positive);
+  --danger-fill: var(--danger);
   --seg-on: #636366;
   --brand-tile: #2F4FE0;
 

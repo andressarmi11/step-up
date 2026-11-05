@@ -7,10 +7,10 @@
     "androidScheme": "https"
   },
   "android": {
-    "backgroundColor": "#0B0D12"
+    "backgroundColor": "#000000"
   },
   "ios": {
-    "backgroundColor": "#0B0D12",
+    "backgroundColor": "#000000",
     "contentInset": "never"
   },
   "plugins": {

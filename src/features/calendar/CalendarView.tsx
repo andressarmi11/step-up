@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/data/db';
 import { localRepository } from '@/data/local/localRepository';
-import { formatMoney } from '@/domain/money/format';
+import { formatMoney, formatSigned } from '@/domain/money/format';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
 import { buildCalendarGrid } from './calendarGrid';
@@ -198,7 +198,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
         </h2>
         {dayTransactions.length > 0 && (
           <span className="figures" style={{ fontSize: 13, color: dayNet > 0 ? 'var(--positive-text)' : 'var(--text-muted)' }}>
-            {dayNet > 0 ? '+ ' : dayNet < 0 ? '− ' : ''}{formatMoney(Math.abs(dayNet))}
+            {formatSigned(dayNet)}
           </span>
         )}
       </div>

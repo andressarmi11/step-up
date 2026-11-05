@@ -103,6 +103,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
       <div
         ref={dialogRef}
         role="dialog"
+        aria-modal="true"
         aria-label={t('analytics.organize')}
         style={{
           position: 'fixed', inset: 0, background: 'color-mix(in srgb, black 40%, transparent)',

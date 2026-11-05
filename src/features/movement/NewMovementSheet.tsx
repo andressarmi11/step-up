@@ -466,6 +466,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
       <div
         ref={dialogRef}
         role="dialog"
+        aria-modal="true"
         aria-label={title}
         onClick={() => void requestClose()}
         style={{
@@ -502,10 +503,10 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                   aria-label={t('move.reminder')}
                   aria-pressed={reminderOn}
                   onClick={toggleReminder}
-                  style={{
+                  className="hit" style={{
                     ...roundButton,
-                    background: reminderOn ? 'color-mix(in srgb, var(--q25) 18%, var(--surface))' : 'var(--surface-sunken)',
-                    color: reminderOn ? 'var(--q25-text)' : 'var(--text-muted)',
+                    background: reminderOn ? 'color-mix(in srgb, var(--q10) 18%, var(--surface))' : 'var(--surface-sunken)',
+                    color: reminderOn ? 'var(--q10-text)' : 'var(--text-muted)',
                   }}
                 >
                   {reminderOn ? <IconBell size={17} stroke={1.9} aria-hidden /> : <IconBellOff size={17} stroke={1.9} aria-hidden />}
@@ -516,7 +517,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                 aria-label={t(listening ? 'move.stopDictating' : 'move.dictate')}
                 aria-pressed={listening}
                 onClick={dictate}
-                style={{
+                className="hit" style={{
                   ...roundButton,
                   background: listening ? 'var(--danger)' : 'var(--surface-sunken)',
                   color: listening ? 'var(--on-accent)' : 'var(--q10-text)',
@@ -601,7 +602,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               placeholder={t('form.conceptPlaceholder')}
               aria-label={t('form.concept')}
               enterKeyHint="done"
-              style={{ width: '100%', margin: '4px 0 0', padding: '6px 0', border: 'none', outline: 'none', background: 'none', color: 'var(--text)', fontSize: 16, textAlign: 'center' }}
+              style={{ width: '100%', margin: '4px 0 0', padding: '12px 0', border: 'none', outline: 'none', background: 'none', color: 'var(--text)', fontSize: 16, textAlign: 'center' }}
             />
           </div>
 
@@ -722,7 +723,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
             )}
 
             {/* "COP · Hoy · Débito ▾" */}
-            <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} style={{ alignSelf: 'center', ...linkButton, color: 'var(--text-faint)', fontSize: 13 }}>
+            <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} className="hit" style={{ alignSelf: 'center', ...linkButton, color: 'var(--text-faint)', fontSize: 13 }}>
               {summary} {moreOpen ? '▴' : '▾'}
             </button>
 
@@ -766,7 +767,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                 )}
                 {(!saving || group) && (
                   <>
-                    <button type="button" aria-expanded={curOpen} onClick={() => setCurOpen((o) => !o)} style={{ alignSelf: 'center', ...linkButton, color: 'var(--text-faint)', fontSize: 13 }}>
+                    <button type="button" aria-expanded={curOpen} onClick={() => setCurOpen((o) => !o)} className="hit" style={{ alignSelf: 'center', ...linkButton, color: 'var(--text-faint)', fontSize: 13 }}>
                       {cur} ▾
                     </button>
                     {curOpen && <CurrencyChips value={cur} quick={quick} onChange={setCurrency} />}
@@ -875,7 +876,7 @@ const roundButton: React.CSSProperties = {
   width: 34, height: 34, borderRadius: 17, border: 'none', cursor: 'pointer', display: 'grid', placeItems: 'center',
 };
 const linkButton: React.CSSProperties = {
-  border: 'none', background: 'none', padding: '2px 4px', cursor: 'pointer', fontWeight: 600, color: 'var(--q10-text)', fontSize: 13,
+  border: 'none', background: 'none', padding: '8px 6px', cursor: 'pointer', fontWeight: 600, color: 'var(--q10-text)', fontSize: 13,
 };
 const smallInput: React.CSSProperties = {
   width: 64, height: 38, borderRadius: 10, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)',

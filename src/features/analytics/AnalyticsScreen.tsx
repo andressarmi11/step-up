@@ -281,13 +281,13 @@ export function AnalyticsScreen() {
 
   const methods = [
     { key: 'debit', label: t('analytics.debit'), value: byMethod.debit, color: 'var(--q10)' },
-    { key: 'credit', label: t('analytics.credit'), value: byMethod.credit, color: 'var(--q25)' },
+    { key: 'credit', label: t('analytics.credit'), value: byMethod.credit, color: 'var(--cat-servicios)' },
     { key: 'cash', label: t('analytics.cash'), value: byMethod.cash, color: 'var(--positive)' },
   ];
   const topMethod = methods.reduce((a, b) => (b.value > a.value ? b : a));
   const fixedParts = [
     { key: 'fixed', label: t('analytics.fixed'), value: fixedVsVariable.fixed, color: 'var(--committed)' },
-    { key: 'variable', label: t('analytics.variable'), value: fixedVsVariable.variable, color: 'var(--q25)' },
+    { key: 'variable', label: t('analytics.variable'), value: fixedVsVariable.variable, color: 'var(--cat-suscripciones)' },
   ];
   // Same rules as spendByMethod and calculateFixedVsVariable, to list each slice.
   const methodTypeById = new Map(paymentMethods.map((m) => [m.id, m.type]));
@@ -759,6 +759,7 @@ function CategoryDetailSheet({
     <div
       ref={dialogRef}
       role="dialog"
+      aria-modal="true"
       aria-label={title ?? category?.name ?? t('analytics.categoryDetail')}
       onClick={onClose}
       style={{

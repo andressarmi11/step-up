@@ -40,6 +40,7 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
           <button
             key={o.value}
             type="button"
+            className="hit"
             aria-pressed={active}
             onClick={() => onChange(o.value)}
             style={{

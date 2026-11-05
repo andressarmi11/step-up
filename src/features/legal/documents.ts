@@ -155,7 +155,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
       {
         h: 'Quién los procesa (encargados)',
         ul: [
-          'Supabase, Inc. — base de datos, autenticación, bandeja de atajos y recordatorios. Servidores en Estados Unidos (región us-west-2).',
+          'Supabase, Inc. — base de datos, autenticación, Buzón de atajos y avisos, y recordatorios. Servidores en Estados Unidos (región us-west-2).',
           'Cloudflare, Inc. — aloja la aplicación en stepup-finance.com y hace la verificación anti-bots (Turnstile) al crear la cuenta, iniciar sesión, recuperar o cambiar la contraseña y eliminar la cuenta. Recibe tu dirección IP y datos técnicos del navegador.',
           'Cloudflare, Inc. (Workers AI) — solo si activas "Respuestas con IA" en Step up AI: recibe un resumen de tus finanzas (totales, categorías, conceptos, presupuestos y metas) y tus preguntas para generar la respuesta. No recibe tu nombre, correo ni cuentas, no guarda el contenido después de responder y no lo usa para entrenar modelos. Es una transferencia internacional que autorizas con "Acepto" (Ley 1581 de 2012) y puedes revocar en Ajustes › Tus datos. Step up AI orienta y no es asesoría de inversión.',
           'Anthropic, PBC (Claude) — solo con "Respuestas con IA" activas y solo para preguntas complejas (inversiones, deudas, pensión, impuestos o planes a largo plazo, bien desarrolladas), con un cupo diario: recibe el mismo resumen de tus finanzas y tus preguntas para generar la respuesta. Servidores en Estados Unidos. No entrena modelos con ellos y los conserva por un tiempo limitado por seguridad, según su propia política. Es una transferencia internacional que autorizas con el mismo "Acepto" y puedes revocar en Ajustes › Tus datos.',
@@ -178,7 +178,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
       {
         h: 'Cuánto tiempo',
         p: [
-          `Mientras tengas la cuenta. Al eliminarla se borran tu cuenta y todos sus datos de la base de datos, y lo guardado en ese dispositivo. Los textos de la bandeja de atajos y los recordatorios vencidos se borran solos a los 15 días. Cómo eliminar la cuenta, con o sin la app: ${DELETE_URL}`,
+          `Mientras tengas la cuenta. Al eliminarla se borran tu cuenta y todos sus datos de la base de datos, y lo guardado en ese dispositivo. Los textos del Buzón de atajos y avisos y los recordatorios vencidos se borran solos a los 15 días. Cómo eliminar la cuenta, con o sin la app: ${DELETE_URL}`,
         ],
       },
       {
@@ -403,7 +403,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
         h: 'Qué se borra',
         ul: [
           'Tu cuenta: correo y contraseña.',
-          'Tus movimientos, categorías, presupuestos, ahorros, bolsillos, viajes, métodos de pago, reglas recurrentes, recordatorios, atajos y su bandeja, suscripciones de notificaciones y el registro de tus aceptaciones.',
+          'Tus movimientos, categorías, presupuestos, ahorros, bolsillos, viajes, métodos de pago, reglas recurrentes, recordatorios, atajos y su Buzón, suscripciones de notificaciones y el registro de tus aceptaciones.',
           'Tu lugar en cada cuenta compartida, incluido tu correo.',
         ],
       },

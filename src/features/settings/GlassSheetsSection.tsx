@@ -61,7 +61,7 @@ export function GlassSheetsSection() {
               step={1}
               value={glass.clarity}
               onChange={(e) => setGlass({ ...glass, clarity: clampClarity(Number(e.target.value)) })}
-              aria-label={t('glassSheets.clarity')}
+              aria-label={t('glassSheets.clarityAria')}
               aria-valuetext={`${glass.clarity}%`}
               style={{ width: '100%', marginTop: 8, accentColor: 'var(--q10)' }}
             />

@@ -228,7 +228,8 @@ async function swipeRow(page: Page, concept: RegExp, dx: number) {
 
 /** The Editar and Descartar behind one row. */
 function rowAction(page: Page, concept: RegExp, name: 'Editar' | 'Descartar') {
-  return page.getByTestId('inbox-row').filter({ hasText: concept }).locator('..').getByRole('button', { name, exact: true });
+  // Each action names its movement ("Editar Uber", F-4), and it's in the tree only once swiped.
+  return page.getByTestId('inbox-row').filter({ hasText: concept }).locator('../..').getByRole('button', { name: new RegExp(`^${name} `) });
 }
 
 async function openMailbox(page: Page, n: number) {
@@ -308,3 +309,4 @@ test('Buzón list: "Anotar los 2 que están completos" leaves the one without am
   await expect(page.getByRole('status').filter({ hasText: '2 anotados' })).toBeVisible();
   await context.close();
 });
+
