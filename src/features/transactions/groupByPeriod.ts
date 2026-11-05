@@ -74,6 +74,12 @@ export function groupByPeriod(
    * and the dashboard another for the same pay period.
    */
   paraBalance: Transaction[] = transactions,
+  /**
+   * With today, a period that hasn't ended lists its days from the
+   * nearest to the farthest (what's due next on top); a finished one stays
+   * as history, newest first. Without it (search), always newest first.
+   */
+  today?: string,
 ): PeriodGroup[] {
   // The schedule (with its weekend/holiday rule) for the dates; the plain days for the names.
   const payments = normalizePayDays(payDays);
@@ -93,7 +99,9 @@ export function groupByPeriod(
   for (const key of byKey.keys()) {
     const range = rangeFromKey(key, payDays);
     const i = range.index;
-    const txs = (byKey.get(key) ?? []).slice().sort((x, y) => compareISO(y.date, x.date));
+    const ascending = today !== undefined && range.end >= today;
+    const txs = (byKey.get(key) ?? []).slice()
+      .sort((x, y) => (ascending ? compareISO(x.date, y.date) : compareISO(y.date, x.date)));
     groups.push({
       key,
       label: periodGroupLabel(payments, i, key),
