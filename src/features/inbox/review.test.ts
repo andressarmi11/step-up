@@ -5,7 +5,7 @@ import { interpretText } from '@/domain/nlp/interpret';
 import type { InboxEntry } from '@/data/supabase/inbox';
 import { LanguageProvider } from '@/i18n/language';
 import { InboxSheet } from './InboxSheet';
-import { ago, arrivalDay, bankFromText, bulkable, buildDraft, flagDuplicates, isWithdrawal, moveIndex, queueTone, toCashMove, receivedCopy, scheduledCopyOf, sourceOf, toTransaction, transferTwin, type Draft, type Edits } from './review';
+import { ago, arrivalDay, bankFromText, bulkable, buildDraft, flagDuplicates, isWithdrawal, moveIndex, payFromPocket, queueTone, toCashMove, receivedCopy, scheduledCopyOf, sourceOf, toTransaction, transferTwin, type Draft, type Edits } from './review';
 import type { Transaction } from '@/domain/types';
 import { keepScheduledPeriod, resolveChargePeriod } from '@/domain/period/resolve';
 import type { InboxReview } from './useInboxReview';
@@ -133,22 +133,22 @@ describe('small helpers', () => {
 describe('InboxSheet', () => {
   beforeAll(() => { vi.stubGlobal('navigator', { language: 'es-CO' }); });
 
-  function fakeReview(current: Draft, items: Draft[] = [current], bulkCount = 0): InboxReview {
+  function fakeReview(current: Draft, items: Draft[] = [current], bulkCount = 0, fundingPockets: InboxReview['fundingPockets'] = []): InboxReview {
     const noop = () => {};
     return {
       enabled: true, loaded: true, open: true, openOnEntry: false, items, idx: Math.max(0, items.indexOf(current)), current,
       doneCount: 0, recorded: 0, discarded: 0, bulkCount, busy: false, canAccept: current.complete,
       fx: { status: 'same' }, toast: null, fresh: new Set(), mainCurrency: 'COP', quickCurrencies: undefined,
       payDays: [10, 25], categories: [], methods: [], today: TODAY,
-      openAt: noop, close: noop, move: noop, goTo: noop, patch: noop, accept: noop, canAcceptItem: () => false, discard: noop, acceptAll: noop, twinOf: () => null, betweenAccounts: noop, withdrawal: () => false, toCash: noop,
+      openAt: noop, close: noop, move: noop, goTo: noop, patch: noop, accept: noop, canAcceptItem: () => false, discard: noop, acceptAll: noop, twinOf: () => null, betweenAccounts: noop, withdrawal: () => false, toCash: noop, fundingPockets,
       reload: async () => {}, undo: async () => {},
     };
   }
-  function render(edits: Edits = {}, e = NO_AMOUNT, bulkCount = 0, total = 4): string {
+  function render(edits: Edits = {}, e = NO_AMOUNT, bulkCount = 0, total = 4, pockets: InboxReview['fundingPockets'] = []): string {
     const current = draft(e, edits);
     const items = [current, ...[LUNCH, INCOME, FUTURE].slice(0, total - 1).map((x) => draft(x))];
     return renderToStaticMarkup(createElement(LanguageProvider, null, createElement(InboxSheet, {
-      review: fakeReview(current, items, bulkCount),
+      review: fakeReview(current, items, bulkCount, pockets),
       initialView: 'detail',
     })));
   }
@@ -159,6 +159,15 @@ describe('InboxSheet', () => {
     expect(render()).toContain('No pude leer el monto');
     expect(acceptButton(render({ amount: 18_000 }))).not.toContain('disabled');
     expect(render({ amount: 18_000 })).toContain('Monto escrito por ti');
+  });
+
+  it('"Sale de un bolsillo" only with pockets that have money, and says what comes out', () => {
+    const pockets = [{ id: 'p1', name: 'Coomeva', color: 'red', balance: 300_000 }];
+    expect(render({}, LUNCH)).not.toContain('Sale de un bolsillo');
+    expect(render({}, LUNCH, 0, 4, pockets)).toContain('Sale de un bolsillo');
+    expect(render({}, INCOME, 0, 4, pockets)).not.toContain('Sale de un bolsillo');
+    const html = render({ fromPocket: 'p1' }, LUNCH, 0, 4, pockets);
+    expect(html).toContain('300.000 de Coomeva. No baja lo que te queda');
   });
 
   it('a future one says "Programar" and why it does not count today', () => {
@@ -329,5 +338,24 @@ describe('retiro a efectivo', () => {
   it('is saved as a move into the wallet, not a spend', () => {
     const tx = toTransaction(draft(ATM), { id: 'x', now: 'n', methods: [], mainCurrency: 'COP', fxRate: 1 })!;
     expect(toCashMove({ ...tx, categoryId: 'cat-alimentacion' })).toMatchObject({ amount: 200_000, categoryId: null, status: 'paid', savingsOut: true });
+  });
+});
+
+describe('sale de un bolsillo', () => {
+  const tx = (): Transaction => toTransaction(draft(LUNCH), { id: 'x', now: 'n', methods: [], mainCurrency: 'COP', fxRate: 1 })!;
+
+  it('a pocket pays the spend, up to what it holds', () => {
+    expect(payFromPocket(tx(), 'p1', 900_000)).toMatchObject({ amount: 500_000, pocketId: 'p1', fundedAmount: 500_000 });
+    expect(payFromPocket(tx(), null, 200_000)).toMatchObject({ pocketId: null, fundedAmount: 200_000 });
+    expect(payFromPocket(tx(), 'p1', 0).fundedAmount).toBeUndefined();
+  });
+
+  it('a retiro from a pocket lowers it and goes to the wallet', () => {
+    expect(payFromPocket(toCashMove(tx()), 'p1', 900_000)).toMatchObject({ savingsOut: true, categoryId: null, pocketId: 'p1', fundedAmount: 500_000 });
+  });
+
+  it('never an income or an Ahorro row', () => {
+    expect(payFromPocket({ ...tx(), type: 'income' }, 'p1', 900_000).fundedAmount).toBeUndefined();
+    expect(payFromPocket({ ...tx(), categoryId: 'cat-ahorro' }, 'p1', 900_000).fundedAmount).toBeUndefined();
   });
 });

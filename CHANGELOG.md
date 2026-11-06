@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.13.0] — 2026-11-06
+
+### Added
+- Buzón: "Sale de un bolsillo" al revisar un gasto o un retiro. Si pagaste o
+  retiraste con plata de un bolsillo de ahorros, eliges el bolsillo y se
+  descuenta de él y de Mis ahorros (como paga un viaje, VIAJES.md). Un pago
+  sigue contando en Análisis pero no baja lo que te queda; un retiro con
+  "Pasar a efectivo" baja el bolsillo y sube el efectivo de la billetera.
+  Nunca se descuenta más de lo que tiene el bolsillo: el resto es del mes.
+
 ## [1.12.1] — 2026-11-06
 
 ### Fixed

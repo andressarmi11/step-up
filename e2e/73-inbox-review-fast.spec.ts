@@ -72,6 +72,64 @@ test('a retiro del cajero passes to efectivo: recorded as a move, not a spend', 
   expect(saved).toMatchObject({ savingsOut: true, categoryId: null });
 });
 
+test('a retiro and a payment out of a savings pocket lower the pocket, not the month', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 390, height: 844 } });
+  const entries: Entry[] = [
+    { id: 'e-atm', texto: 'Bancolombia: Retiraste $200.000 en ATM PARQUE LLERAS de tu cuenta *4521.', origen: 'sms', created_at: at(3), status: 'pending' },
+    { id: 'e-buy', texto: 'Bancolombia: Compraste $100.000,00 en RESTAURANTE EL CIELO con tu T.Deb *4521', origen: 'sms', created_at: at(2), status: 'pending' },
+  ];
+  const { patches } = await fakeBackend(context, entries);
+  const page = await context.newPage();
+  await signIn(page);
+  // A pocket "Coomeva" holding 500.000.
+  await page.evaluate(async () => {
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const now = new Date().toISOString();
+    await new Promise<void>((resolve) => {
+      const open = indexedDB.open('myfinance_v1');
+      open.onsuccess = () => {
+        const tx = open.result.transaction(['savingsPockets', 'transactions'], 'readwrite');
+        tx.objectStore('savingsPockets').put({ id: 'p-coomeva', name: 'Coomeva', color: 'q10', createdAt: now, updatedAt: now });
+        tx.objectStore('transactions').put({
+          id: 's-1', type: 'expense', concept: 'Ahorro', amount: 500_000, date: today, categoryId: 'cat-ahorro', paymentMethodId: null,
+          status: 'paid', quincenaKey: null, pocketId: 'p-coomeva', source: 'manual', createdAt: now, updatedAt: now,
+        });
+        tx.oncomplete = () => resolve();
+      };
+    });
+  });
+  // Written behind Dexie's back: a reload makes the app read it.
+  await page.reload();
+  await page.getByRole('button', { name: /^Abrir movimientos por revisar/ }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Por revisar' });
+  await sheet.getByTestId('inbox-row').filter({ hasText: 'Retiro' }).click();
+  const pocket = sheet.getByTestId('inbox-pocket');
+  await pocket.getByRole('radio', { name: 'Coomeva' }).click();
+  await expect(sheet.getByTestId('inbox-pocket-note')).toContainText('200.000 de Coomeva');
+  await sheet.getByRole('button', { name: 'Pasar a efectivo' }).click();
+  await expect.poll(() => patches).toContainEqual({ id: 'e-atm', status: 'done' });
+  // Mis ahorros already lost the 200.000 that went to the wallet.
+  await expect(page.getByTestId('home-savings')).toContainText('$ 300.000');
+  await sheet.getByTestId('inbox-row').filter({ hasText: 'Restaurante el Cielo' }).click();
+  await sheet.getByTestId('inbox-pocket').getByRole('radio', { name: 'Coomeva' }).click();
+  await sheet.getByRole('button', { name: 'Anotar', exact: true }).click();
+  await expect.poll(() => patches).toContainEqual({ id: 'e-buy', status: 'done' });
+  const saved = await page.evaluate(async () => {
+    const all = await new Promise<Array<{ id: string; savingsOut?: boolean; categoryId: string | null; pocketId?: string | null; fundedAmount?: number }>>((resolve) => {
+      const open = indexedDB.open('myfinance_v1');
+      open.onsuccess = () => {
+        const req = open.result.transaction('transactions').objectStore('transactions').getAll();
+        req.onsuccess = () => resolve(req.result);
+      };
+    });
+    return all.filter((t) => t.id !== 's-1' && t.fundedAmount);
+  });
+  expect(saved).toHaveLength(2);
+  expect(saved.find((t) => t.savingsOut)).toMatchObject({ categoryId: null, pocketId: 'p-coomeva', fundedAmount: 200_000 });
+  expect(saved.find((t) => !t.savingsOut)).toMatchObject({ pocketId: 'p-coomeva', fundedAmount: 100_000 });
+});
+
 test('a shared SMS (?compartir=) lands in Por revisar and opens on it', async ({ browser }) => {
   const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 390, height: 844 } });
   const entries: Entry[] = [];
