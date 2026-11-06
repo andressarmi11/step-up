@@ -32,6 +32,7 @@ var OUT = [
   "enviaste",
   "transferiste",
   "retiraste",
+  "sacaste",
   "giraste",
   "debitamos",
   "se debito",
@@ -117,7 +118,7 @@ function parseBankSms(text) {
     const card = cardPayment(text);
     if (card) concept = card;
     else if (/codigo\s+qr|\bqr\b/.test(text) && verb.word === "pagaste") concept = "Pago QR";
-    else if (verb.word === "retiraste") concept = "Retiro";
+    else if (verb.word === "retiraste" || verb.word === "sacaste") concept = "Retiro";
     else if (verb.word === "enviaste" || verb.word === "transferiste" || verb.word === "realizaste una transferencia") {
       const to = counterpart(text, from, "to") ?? (/\sa la llave\s/.test(text) && text.indexOf(" desde ", from) > 0 ? counterpart(text, text.indexOf(" desde ", from) + 1, "to") : null);
       concept = to ? cleanMerchant(to) : "Transferencia";
@@ -1429,9 +1430,9 @@ var ES = {
   "inbox.recordRow": "Anotar {what}",
   "inbox.betweenAccounts": "Es entre mis cuentas",
   "inbox.betweenHint": "Parece un movimiento entre tus cuentas",
-  "inbox.cashRow": "Retiro del cajero: p\xE1salo a efectivo",
+  "inbox.cashRow": "Retiro: \xBFpasarlo a efectivo?",
   "inbox.toCash": "Pasar a efectivo",
-  "inbox.cashHint": "Parece un retiro del cajero: no es un gasto, va a tu efectivo",
+  "inbox.cashHint": "Parece un retiro (cajero o corresponsal). Si qued\xF3 en tu billetera, p\xE1salo a efectivo; si fue un pago, an\xF3talo",
   "inbox.toastCash": "Pasado a efectivo: {what}",
   "methods.inWallet": "En la billetera {amount}",
   "inbox.toastBetween": "Entre tus cuentas, no se anota: {what}",
@@ -3819,9 +3820,9 @@ var EN = {
   "inbox.recordRow": "Record {what}",
   "inbox.betweenAccounts": "It is between my accounts",
   "inbox.betweenHint": "Looks like a move between your accounts",
-  "inbox.cashRow": "Cash withdrawal: move it to cash",
+  "inbox.cashRow": "Withdrawal: move it to cash?",
   "inbox.toCash": "Move to cash",
-  "inbox.cashHint": "Looks like a cash withdrawal: not a spend, it goes to your cash",
+  "inbox.cashHint": "Looks like a withdrawal (ATM or agent). If it went to your wallet, move it to cash; if it paid something, record it",
   "inbox.toastCash": "Moved to cash: {what}",
   "methods.inWallet": "In the wallet {amount}",
   "inbox.toastBetween": "Between your accounts, not recorded: {what}",

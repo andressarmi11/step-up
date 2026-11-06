@@ -176,14 +176,15 @@ export function toTransaction(d: Draft, ctx: {
 }
 
 /**
- * A retiro del cajero (bankSms.ts reads "retiraste" as "Retiro"): the Buzón
- * suggests "Pasar a efectivo". Not from a credit card: an avance is a debt.
+ * A retiro, at a cajero or a corresponsal (bankSms.ts reads "retiraste" and
+ * "sacaste" as "Retiro"): the Buzón suggests "Pasar a efectivo". Only a
+ * suggestion: Anotar still records it as a spend when the money went out. Not from a credit card: an avance is a debt.
  */
 export function isWithdrawal(d: Pick<Draft, 'type' | 'concept' | 'entry' | 'paymentMethodId'>, methods: readonly PaymentMethod[]): boolean {
   if (d.type !== 'expense') return false;
   if (methods.find((m) => m.id === d.paymentMethodId)?.type === 'credit') return false;
   const text = `${d.concept} ${d.entry.text}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  return /\bretir(o|aste|ada|ado)\b|\bcajero\b|\batm\b/.test(text);
+  return /\bretir(o|os|aste|ada|ado)\b|\bsacaste\b|\bcajero\b|\batm\b/.test(text);
 }
 
 /**

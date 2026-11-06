@@ -315,6 +315,12 @@ describe('retiro a efectivo', () => {
     expect(isWithdrawal(draft(INCOME), [])).toBe(false);
   });
 
+  it('a retiro at a corresponsal too, and a corresponsal deposit is not one', () => {
+    expect(isWithdrawal(draft(entry('k', 'Bancolombia: Retiraste $100.000 en Corresponsal TIENDA LA 10 de tu cuenta *4521.')), [])).toBe(true);
+    expect(isWithdrawal(draft(entry('n', 'Nequi: Sacaste $50.000 de tu Nequi en un corresponsal.')), [])).toBe(true);
+    expect(isWithdrawal(draft(entry('m', 'Bancolombia: Recibiste una consignacion por $80.000 en corresponsal TIENDA LA 10.')), [])).toBe(false);
+  });
+
   it('not from a credit card: an avance is a debt', () => {
     const d = { ...draft(ATM), paymentMethodId: 'pm-visa' };
     expect(isWithdrawal(d, [{ id: 'pm-visa', type: 'credit' } as never])).toBe(false);
