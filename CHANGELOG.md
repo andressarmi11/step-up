@@ -8,6 +8,14 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.12.1] — 2026-11-06
+
+### Fixed
+- Buzón: los retiros en corresponsal ("Retiraste … en Corresponsal",
+  "Sacaste … en un corresponsal") también sugieren "Pasar a efectivo". La
+  sugerencia ahora pregunta y aclara que, si el retiro fue para pagar algo,
+  se anota como gasto.
+
 ## [1.12.0] — 2026-11-06
 
 ### Added

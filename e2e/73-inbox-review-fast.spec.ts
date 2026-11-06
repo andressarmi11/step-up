@@ -53,7 +53,7 @@ test('a retiro del cajero passes to efectivo: recorded as a move, not a spend', 
   await signIn(page);
   await page.getByRole('button', { name: /^Abrir movimientos por revisar/ }).first().click();
   const sheet = page.getByRole('dialog', { name: 'Por revisar' });
-  await expect(sheet.getByText('Retiro del cajero: pásalo a efectivo')).toBeVisible();
+  await expect(sheet.getByText('Retiro: ¿pasarlo a efectivo?')).toBeVisible();
   await sheet.getByTestId('inbox-row').first().click();
   await expect(sheet.getByTestId('inbox-cash-hint')).toBeVisible();
   await sheet.getByRole('button', { name: 'Pasar a efectivo' }).click();

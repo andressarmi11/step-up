@@ -27,7 +27,7 @@ export interface BankSms {
 }
 
 const OUT = [
-  'compraste', 'pagaste', 'enviaste', 'transferiste', 'retiraste', 'giraste', 'debitamos',
+  'compraste', 'pagaste', 'enviaste', 'transferiste', 'retiraste', 'sacaste', 'giraste', 'debitamos',
   'se debito', 'realizaste un pago', 'realizaste una compra', 'realizaste una transferencia', 'compra aprobada', 'pago aprobado',
 ];
 const IN = [
@@ -128,7 +128,7 @@ export function parseBankSms(text: string): BankSms | null {
     const card = cardPayment(text);
     if (card) concept = card;
     else if (/codigo\s+qr|\bqr\b/.test(text) && verb.word === 'pagaste') concept = 'Pago QR';
-    else if (verb.word === 'retiraste') concept = 'Retiro';
+    else if (verb.word === 'retiraste' || verb.word === 'sacaste') concept = 'Retiro';
     else if (verb.word === 'enviaste' || verb.word === 'transferiste' || verb.word === 'realizaste una transferencia') {
       // "a la llave 318… desde tu cuenta *7145 a NOMBRE": the person comes last.
       const to = counterpart(text, from, 'to')
