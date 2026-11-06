@@ -70,3 +70,9 @@ Al terminar corre: npm run typecheck && npm run lint && npm test && npm run test
 - Colores: `--q10`, `--positive`, `--q25`, `--cat-educacion`, `--cat-hogar`, `--cat-salud`, `--cat-alimentacion`, `--cat-entretenimiento`; Sin asignar `--text-faint`.
 - En el +, la fila de bolsillos solo aparece si hay bolsillos, no con "¿Ya lo tenías ahorrado?" (eso va a Sin asignar) ni en cuentas compartidas. Un ahorro que se repite guarda su bolsillo y sus copias caen ahí.
 - Los respaldos (exportar/importar) aún no incluyen los bolsillos.
+
+## 8. Desde el Buzón (1.13.0)
+
+- Al revisar un gasto (o un retiro) en el Buzón aparece "Sale de un bolsillo" con "No" y los bolsillos con saldo. Elegir uno guarda el movimiento con `pocketId` y `fundedAmount` (lo mismo que usa un viaje): baja el bolsillo y Mis ahorros, no "Te queda", y el gasto cuenta en Análisis.
+- Con "Pasar a efectivo" el retiro queda como movimiento a la billetera (`isCashMove`) que además baja el bolsillo. Lo que se gaste luego en efectivo se anota como cualquier gasto del mes.
+- Tope: el saldo del bolsillo; lo que pase de ahí es del mes. No aparece en ingresos, en Ahorro ni cuando un viaje ya paga con su bolsillo.

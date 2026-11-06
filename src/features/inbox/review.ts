@@ -9,7 +9,7 @@
 import { calculateCreditCardCycle, initialStatus } from '@/domain/credit-card/cycle';
 import { merchantKey, canRemember } from '@/domain/nlp/merchant';
 import type { Interpretation } from '@/domain/nlp/interpret';
-import type { Id, ISODate, PaymentMethod, Transaction, TransactionSource, TransactionType } from '@/domain/types';
+import { SAVINGS_CATEGORY_ID, type Id, type ISODate, type PaymentMethod, type Transaction, type TransactionSource, type TransactionType } from '@/domain/types';
 import type { InboxEntry } from '@/data/supabase/inbox';
 import { convert } from '@/lib/currencies';
 
@@ -24,6 +24,8 @@ export interface Edits {
   currency?: string;
   /** An expense during a trip goes to it unless the user says it's from the month (VIAJES.md). */
   inTrip?: boolean;
+  /** "Sale de un bolsillo": the savings pocket that paid it (null = Sin asignar); false = not from savings. */
+  fromPocket?: Id | null | false;
 }
 
 /**
@@ -68,6 +70,8 @@ export interface Draft {
   inTrip: boolean;
   /** Looks like something already recorded or waiting (A-4): amber, never in the bulk. */
   duplicateOf?: Twin | null;
+  /** The savings pocket it comes out of (null = Sin asignar); false = from the month. */
+  fromPocket: Id | null | false;
 }
 
 /** The inbox stores 'dictado' (the Edge Function's word); the app says 'dictation'. */
@@ -128,6 +132,7 @@ export function buildDraft(entry: InboxEntry, read: Interpretation, edits: Edits
     complete: missing === null,
     hint,
     inTrip: edits.inTrip ?? true,
+    fromPocket: edits.fromPocket ?? false,
   };
 }
 
@@ -193,6 +198,18 @@ export function isWithdrawal(d: Pick<Draft, 'type' | 'concept' | 'entry' | 'paym
  */
 export function toCashMove(tx: Transaction): Transaction {
   return { ...tx, categoryId: null, status: 'paid', savingsOut: true, cycleCutoffDate: undefined, cyclePaymentDate: undefined };
+}
+
+/**
+ * "Sale de un bolsillo": a pocket paid it, as on a trip (VIAJES.md). A spend
+ * still counts in Análisis but lowers the pocket and Mis ahorros instead of
+ * "Te queda"; a cash move lowers the pocket and fills the wallet. Never more
+ * than the pocket holds: the rest is the month's, as with a trip's pocket.
+ */
+export function payFromPocket(tx: Transaction, pocketId: Id | null, balance: number): Transaction {
+  const funded = Math.min(tx.amount, Math.max(0, balance));
+  if (tx.type !== 'expense' || tx.categoryId === SAVINGS_CATEGORY_ID || funded <= 0) return tx;
+  return { ...tx, pocketId, fundedAmount: funded };
 }
 
 /**

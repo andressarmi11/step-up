@@ -18,11 +18,12 @@ import { nowISO, todayISO } from '@/lib/todayISO';
 import { addDays, parseISO, toISO } from '@/domain/dates';
 import { useT } from '@/i18n/language';
 import { choose, confirmAction } from '@/components/ui/ConfirmSheet';
-import { arrivalDay, bulkable, buildDraft, flagDuplicates, moveIndex, isWithdrawal, receivedCopy, scheduledCopyOf, toCashMove, toTransaction, transferTwin, type Draft, type Edits } from './review';
+import { arrivalDay, bulkable, buildDraft, flagDuplicates, moveIndex, isWithdrawal, payFromPocket, receivedCopy, scheduledCopyOf, toCashMove, toTransaction, transferTwin, type Draft, type Edits } from './review';
 import { useInbox } from './useInbox';
 import { putInTrip } from '@/data/local/trips';
 import { tripOn } from '@/features/trips/funding';
 import { SAVINGS_CATEGORY_ID } from '@/domain/types';
+import { usePocketEntries } from '@/features/pockets/PocketsSheet';
 
 export interface InboxToastState {
   message: string;
@@ -56,6 +57,15 @@ export function useInboxReview() {
   const cats = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const methods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   const conceptIndex = useLiveQuery(() => db.conceptIndex.toArray(), []) ?? EMPTY;
+  // "Sale de un bolsillo": the pockets with money, and what each holds today.
+  const { entries: pocketEntries, pockets } = usePocketEntries();
+  const fundingPockets = pockets.length > 0 ? pocketEntries.filter((e) => e.balance > 0) : EMPTY;
+  /** The draft's transaction paid by its pocket, when it says one did. */
+  const funded = (d: Draft, tx: Transaction): Transaction => {
+    if (d.fromPocket === false) return tx;
+    const pocket = pocketEntries.find((e) => e.id === d.fromPocket);
+    return pocket ? payFromPocket(tx, pocket.id, pocket.balance) : tx;
+  };
 
   const [edits, setEdits] = useState<Record<string, Edits>>({});
   // Resolved here and not yet gone from the server's list: hidden meanwhile.
@@ -201,14 +211,15 @@ export function useInboxReview() {
     await closeEntry(d.entry.id, 'done');
     if (copy) {
       linked.current.set(copy.id, copy);
-      await localRepository.saveTransaction(keepScheduledPeriod(copy, receivedCopy(copy, tx), schedule));
+      await localRepository.saveTransaction(keepScheduledPeriod(copy, funded(d, receivedCopy(copy, tx)), schedule));
       return copy.id;
     }
     // An SMS during a trip goes to it, paid as the trip says, unless the user
     // said it's from the month (a subscription, say).
     const trip = tx.type === 'expense' && d.inTrip && tx.categoryId !== SAVINGS_CATEGORY_ID
       ? tripOn(await db.trips.toArray(), tx.date) : null;
-    await localRepository.saveTransaction(trip ? await putInTrip(tx, trip, 'pocket') : tx);
+    // A trip pays with its own pocket; otherwise the one the user picked, if any.
+    await localRepository.saveTransaction(trip ? await putInTrip(tx, trip, 'pocket') : funded(d, tx));
     return tx.id;
   }
 
@@ -323,7 +334,7 @@ export function useInboxReview() {
     if (!tx) return;
     void run(async () => {
       await closeEntry(d.entry.id, 'done');
-      await localRepository.saveTransaction(toCashMove(tx));
+      await localRepository.saveTransaction(funded(d, toCashMove(tx)));
       haptic('medium');
       advanceFrom(d.entry.id);
       markResolved([d.entry.id], 'done');
@@ -379,7 +390,7 @@ export function useInboxReview() {
     mainCurrency: main, quickCurrencies: settings.quickCurrencies, payDays: schedule,
     categories: cats, methods, today,
     openOnEntry, openAt, close, move, goTo, patch, accept, canAcceptItem, discard, acceptAll, undo, reload,
-    twinOf, betweenAccounts, withdrawal, toCash,
+    twinOf, betweenAccounts, withdrawal, toCash, fundingPockets,
   };
 }
 

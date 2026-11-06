@@ -18,6 +18,7 @@ import { shortDay } from '@/lib/formatShortDate';
 import { useTrips } from '@/data/local/trips';
 import { tripOn } from '@/features/trips/funding';
 import { SAVINGS_CATEGORY_ID } from '@/domain/types';
+import { PocketChips } from '@/features/pockets/PocketsSheet';
 import { ago, queueTone, type Draft } from './review';
 import type { InboxReview } from './useInboxReview';
 
@@ -27,6 +28,9 @@ import type { InboxReview } from './useInboxReview';
  * segments and the "Todo revisado" end. They read everything from
  * useInboxReview, so both draw the same state.
  */
+
+/** The "No" chip of "Sale de un bolsillo" (a pocket id is a uuid, Sin asignar is null). */
+const NO_POCKET = 'no-pocket';
 
 export const SOURCE_ICON: Record<TransactionSource, ComponentType<IconProps>> = {
   sms: IconMessage,
@@ -162,6 +166,9 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
   const onPatch = review.patch;
   const trips = useTrips();
   const trip = d.type === 'expense' && d.categoryId !== SAVINGS_CATEGORY_ID ? tripOn(trips, d.date) : null;
+  // "Sale de un bolsillo": a payment or a retiro out of savings. A trip pays with its own pocket.
+  const pocketRow = d.type === 'expense' && d.categoryId !== SAVINGS_CATEGORY_ID && !(trip && d.inTrip) && review.fundingPockets.length > 0;
+  const fromPocket = pocketRow && d.fromPocket !== false ? review.fundingPockets.find((e) => e.id === d.fromPocket) : undefined;
 
   const chip: CSSProperties = {
     height: 32, padding: '0 11px', borderRadius: 16, border: '1px solid var(--line-strong)',
@@ -355,6 +362,23 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
               { value: 'month', label: t('trips.inboxMonth') },
             ]}
           />
+        </div>
+      )}
+
+      {pocketRow && (
+        <div data-testid="inbox-pocket" style={{ display: 'grid', gap: 6, marginTop: 12 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{t('inbox.fromPocket')}</span>
+          <PocketChips
+            entries={[{ id: NO_POCKET, name: t('inbox.pocketNone'), color: 'var(--line-strong)', balance: 0 }, ...review.fundingPockets]}
+            value={fromPocket ? fromPocket.id : NO_POCKET}
+            onChange={(id) => onPatch({ fromPocket: id === NO_POCKET ? false : id })}
+            label={t('inbox.fromPocket')}
+          />
+          {fromPocket && d.amount != null && (
+            <span data-testid="inbox-pocket-note" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+              {fill(t('inbox.pocketNote'), { amount: formatMoney(Math.min(d.amount, fromPocket.balance), mainCurrency), pocket: fromPocket.name })}
+            </span>
+          )}
         </div>
       )}
 
