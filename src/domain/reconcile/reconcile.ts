@@ -8,7 +8,7 @@
  * The app keeps no account balance, so the first cuadre only sets the
  * starting point.
  */
-import type { Id, ISODate, Transaction } from '../types';
+import { isCashMove, type Id, type ISODate, type Transaction } from '../types';
 
 export interface ReconcileMark {
   /** The day of the cuadre. */
@@ -25,7 +25,7 @@ export interface ReconcileMark {
 export function movedSince(txs: readonly Transaction[], methodId: Id, mark: ReconcileMark, today: ISODate): number {
   let net = 0;
   for (const t of txs) {
-    if (t.paymentMethodId !== methodId || t.status !== 'paid' || t.savingsOut || t.id === mark.adjustId) continue;
+    if (t.paymentMethodId !== methodId || t.status !== 'paid' || (t.savingsOut && !isCashMove(t)) || t.id === mark.adjustId) continue;
     if (t.date > today || t.date < mark.date || (t.date === mark.date && t.createdAt <= mark.at)) continue;
     net += t.type === 'income' ? t.amount : -t.amount;
   }

@@ -69,6 +69,7 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
   const isIncome = d.type === 'income';
   const name = d.concept || t('inbox.missingConceptRow');
   const twin = review.twinOf(d) !== null;
+  const cash = !twin && review.withdrawal(d);
 
   function down(e: React.PointerEvent) {
     start.current = { x: e.clientX, y: e.clientY, base: revealed ? -REVEAL : 0 };
@@ -148,7 +149,7 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
             {d.concept || t('inbox.missingConceptRow')}
           </span>
           <span style={{ display: 'block', fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: d.missing ? 'var(--danger-text)' : 'var(--text-muted)' }}>
-            {d.missing === 'amount' ? `${t('inbox.missingAmountRow')} · ${sourceLine(d)}` : twin ? t('inbox.betweenHint') : sourceLine(d)}
+            {d.missing === 'amount' ? `${t('inbox.missingAmountRow')} · ${sourceLine(d)}` : twin ? t('inbox.betweenHint') : cash ? t('inbox.cashRow') : sourceLine(d)}
           </span>
         </span>
         {d.amount == null || d.missing ? (

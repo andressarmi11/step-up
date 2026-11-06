@@ -5,7 +5,7 @@ import { interpretText } from '@/domain/nlp/interpret';
 import type { InboxEntry } from '@/data/supabase/inbox';
 import { LanguageProvider } from '@/i18n/language';
 import { InboxSheet } from './InboxSheet';
-import { ago, arrivalDay, bankFromText, bulkable, buildDraft, flagDuplicates, moveIndex, queueTone, receivedCopy, scheduledCopyOf, sourceOf, toTransaction, transferTwin, type Draft, type Edits } from './review';
+import { ago, arrivalDay, bankFromText, bulkable, buildDraft, flagDuplicates, isWithdrawal, moveIndex, queueTone, toCashMove, receivedCopy, scheduledCopyOf, sourceOf, toTransaction, transferTwin, type Draft, type Edits } from './review';
 import type { Transaction } from '@/domain/types';
 import { keepScheduledPeriod, resolveChargePeriod } from '@/domain/period/resolve';
 import type { InboxReview } from './useInboxReview';
@@ -140,7 +140,7 @@ describe('InboxSheet', () => {
       doneCount: 0, recorded: 0, discarded: 0, bulkCount, busy: false, canAccept: current.complete,
       fx: { status: 'same' }, toast: null, fresh: new Set(), mainCurrency: 'COP', quickCurrencies: undefined,
       payDays: [10, 25], categories: [], methods: [], today: TODAY,
-      openAt: noop, close: noop, move: noop, goTo: noop, patch: noop, accept: noop, canAcceptItem: () => false, discard: noop, acceptAll: noop, twinOf: () => null, betweenAccounts: noop,
+      openAt: noop, close: noop, move: noop, goTo: noop, patch: noop, accept: noop, canAcceptItem: () => false, discard: noop, acceptAll: noop, twinOf: () => null, betweenAccounts: noop, withdrawal: () => false, toCash: noop,
       reload: async () => {}, undo: async () => {},
     };
   }
@@ -304,5 +304,24 @@ describe('the same money twice is flagged (A-4)', () => {
     expect(flagDuplicates([draft(LUNCH)], [{ ...recorded, amount: 450_000 }], 'COP')[0]!.duplicateOf).toBeFalsy();
     expect(flagDuplicates([draft(LUNCH)], [{ ...recorded, date: '2026-09-27' }], 'COP')[0]!.duplicateOf).toBeFalsy();
     expect(flagDuplicates([draft(LUNCH)], [{ ...recorded, status: 'pending', recurringRuleId: 'r1' }], 'COP')[0]!.duplicateOf).toBeFalsy();
+  });
+});
+
+describe('retiro a efectivo', () => {
+  const ATM = entry('w', 'Bancolombia: Retiraste $200.000 en ATM PARQUE LLERAS de tu cuenta *4521.');
+  it('a retiro del cajero is suggested as cash, a purchase is not', () => {
+    expect(isWithdrawal(draft(ATM), [])).toBe(true);
+    expect(isWithdrawal(draft(LUNCH), [])).toBe(false);
+    expect(isWithdrawal(draft(INCOME), [])).toBe(false);
+  });
+
+  it('not from a credit card: an avance is a debt', () => {
+    const d = { ...draft(ATM), paymentMethodId: 'pm-visa' };
+    expect(isWithdrawal(d, [{ id: 'pm-visa', type: 'credit' } as never])).toBe(false);
+  });
+
+  it('is saved as a move into the wallet, not a spend', () => {
+    const tx = toTransaction(draft(ATM), { id: 'x', now: 'n', methods: [], mainCurrency: 'COP', fxRate: 1 })!;
+    expect(toCashMove({ ...tx, categoryId: 'cat-alimentacion' })).toMatchObject({ amount: 200_000, categoryId: null, status: 'paid', savingsOut: true });
   });
 });

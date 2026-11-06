@@ -18,7 +18,7 @@ import { nowISO, todayISO } from '@/lib/todayISO';
 import { addDays, parseISO, toISO } from '@/domain/dates';
 import { useT } from '@/i18n/language';
 import { choose, confirmAction } from '@/components/ui/ConfirmSheet';
-import { arrivalDay, bulkable, buildDraft, flagDuplicates, moveIndex, receivedCopy, scheduledCopyOf, toTransaction, transferTwin, type Draft, type Edits } from './review';
+import { arrivalDay, bulkable, buildDraft, flagDuplicates, moveIndex, isWithdrawal, receivedCopy, scheduledCopyOf, toCashMove, toTransaction, transferTwin, type Draft, type Edits } from './review';
 import { useInbox } from './useInbox';
 import { putInTrip } from '@/data/local/trips';
 import { tripOn } from '@/features/trips/funding';
@@ -309,6 +309,29 @@ export function useInboxReview() {
     });
   };
 
+  /** A retiro del cajero: "Pasar a efectivo" is suggested. */
+  const withdrawal = (d: Draft) => isWithdrawal(d, methods);
+
+  /**
+   * "Pasar a efectivo": a retiro isn't a spend, the money goes to the wallet.
+   * Recorded as a cash move (isCashMove): out of the account, into Efectivo.
+   */
+  const toCash = (target?: Draft) => {
+    const d = target ?? current;
+    if (!d || busy || d.currency !== main) return;
+    const tx = toTransaction(d, { id: crypto.randomUUID(), now: nowISO(), methods, mainCurrency: main, fxRate: 1 });
+    if (!tx) return;
+    void run(async () => {
+      await closeEntry(d.entry.id, 'done');
+      await localRepository.saveTransaction(toCashMove(tx));
+      haptic('medium');
+      advanceFrom(d.entry.id);
+      markResolved([d.entry.id], 'done');
+      markFresh([tx.id]);
+      flash({ message: fill(t('inbox.toastCash'), { what: what(d) }), undo: () => restore([d.entry.id], [tx.id]) });
+    });
+  };
+
   const complete = bulkable(items, main);
   const acceptAll = () => {
     if (complete.length < 2 || busy) return;
@@ -356,7 +379,7 @@ export function useInboxReview() {
     mainCurrency: main, quickCurrencies: settings.quickCurrencies, payDays: schedule,
     categories: cats, methods, today,
     openOnEntry, openAt, close, move, goTo, patch, accept, canAcceptItem, discard, acceptAll, undo, reload,
-    twinOf, betweenAccounts,
+    twinOf, betweenAccounts, withdrawal, toCash,
   };
 }
 

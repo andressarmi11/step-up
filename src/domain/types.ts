@@ -234,6 +234,15 @@ export function affectsBalance(t: Pick<Transaction, 'savingsOut'>): boolean {
   return !t.savingsOut;
 }
 
+/**
+ * "Pasar a efectivo" (retiro del cajero): `savingsOut` outside Ahorro. Not a
+ * spend and not what's left this month (the money is still yours, in the
+ * wallet), but it did leave the account: the cuadre and the 4×1000 count it.
+ */
+export function isCashMove(t: Pick<Transaction, 'savingsOut' | 'categoryId'>): boolean {
+  return !!t.savingsOut && t.categoryId !== SAVINGS_CATEGORY_ID;
+}
+
 /** What a savings pocket paid of an expense (VIAJES.md); 0 for anything else. */
 export function fundedPart(t: Pick<Transaction, 'type' | 'amount' | 'categoryId' | 'fundedAmount'>): number {
   if (t.type !== 'expense' || t.categoryId === SAVINGS_CATEGORY_ID || !t.fundedAmount) return 0;

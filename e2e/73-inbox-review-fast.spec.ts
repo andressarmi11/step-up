@@ -43,6 +43,35 @@ test('"Es entre mis cuentas" records nothing and takes both halves away', async 
   await expect(page.getByText(/Entre tus cuentas, no se anota/)).toBeVisible();
 });
 
+test('a retiro del cajero passes to efectivo: recorded as a move, not a spend', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 390, height: 844 } });
+  const entries: Entry[] = [
+    { id: 'e-atm', texto: 'Bancolombia: Retiraste $200.000 en ATM PARQUE LLERAS de tu cuenta *4521.', origen: 'sms', created_at: at(2), status: 'pending' },
+  ];
+  const { patches } = await fakeBackend(context, entries);
+  const page = await context.newPage();
+  await signIn(page);
+  await page.getByRole('button', { name: /^Abrir movimientos por revisar/ }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Por revisar' });
+  await expect(sheet.getByText('Retiro del cajero: pásalo a efectivo')).toBeVisible();
+  await sheet.getByTestId('inbox-row').first().click();
+  await expect(sheet.getByTestId('inbox-cash-hint')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Pasar a efectivo' }).click();
+  await expect.poll(() => patches).toContainEqual({ id: 'e-atm', status: 'done' });
+  await expect(page.getByText(/Pasado a efectivo/)).toBeVisible();
+  const saved = await page.evaluate(async () => {
+    const all = await new Promise<Array<{ concept: string; savingsOut?: boolean; categoryId: string | null }>>((resolve) => {
+      const open = indexedDB.open('myfinance_v1');
+      open.onsuccess = () => {
+        const req = open.result.transaction('transactions').objectStore('transactions').getAll();
+        req.onsuccess = () => resolve(req.result);
+      };
+    });
+    return all.find((t) => t.savingsOut);
+  });
+  expect(saved).toMatchObject({ savingsOut: true, categoryId: null });
+});
+
 test('a shared SMS (?compartir=) lands in Por revisar and opens on it', async ({ browser }) => {
   const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 390, height: 844 } });
   const entries: Entry[] = [];
