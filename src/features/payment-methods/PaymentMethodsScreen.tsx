@@ -7,8 +7,9 @@ import { localRepository } from '@/data/local/localRepository';
 import { db } from '@/data/db';
 import { formatMoney } from '@/domain/money/format';
 import { calculateAvailableCredit } from '@/domain/credit-card/availableCredit';
+import { cashInWallet } from '@/domain/totals/cashWallet';
 import { moveToNewCycle } from '@/domain/credit-card/cycle';
-import type { PaymentMethod, Transaction } from '@/domain/types';
+import { isCashMove, type PaymentMethod, type Transaction } from '@/domain/types';
 import { DashedButton, useSettingsBack } from '@/features/settings/ui';
 import { showToast } from '@/components/ui/Toast';
 import { CardNetworkLogo } from './CardNetworkLogo';
@@ -58,6 +59,8 @@ export function PaymentMethodsScreen() {
   );
   // Only the ones with a method: the wallet counts uses and what each card has used (audit C-13).
   const transactions = useLiveQuery(() => db.transactions.where('paymentMethodId').above('').toArray(), []) ?? EMPTY;
+  // A retiro whose account wasn't recognized still fills the wallet.
+  const looseCash = useLiveQuery(() => db.transactions.filter((t) => !t.paymentMethodId && isCashMove(t)).toArray(), []) ?? EMPTY;
   const settings = useLiveQuery(() => localRepository.getSettings(), []);
   const [editing, setEditing] = useState<PaymentMethod | null>(null);
   const [creating, setCreating] = useState(false);
@@ -146,7 +149,7 @@ export function PaymentMethodsScreen() {
                 open={m.id === selected}
                 isDefault={m.id === defaultId}
                 holder={holder}
-                transactions={transactions}
+                transactions={m.type === 'cash' && looseCash.length ? [...transactions, ...looseCash] : transactions}
                 today={today}
                 language={language}
                 onTap={() => (m.id === selected ? setEditing(m) : setOpenId(m.id))}
@@ -200,6 +203,8 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
   const usedPct = credit && credit.cupo > 0 ? Math.min(100, Math.max(0, (credit.used / credit.cupo) * 100)) : 0;
   const hasNetwork = m.type === 'debit' || m.type === 'credit';
   const isCash = m.type === 'cash';
+  // Retiros passed to efectivo minus what was paid in cash (cashWallet.ts).
+  const wallet = isCash ? cashInWallet(transactions, new Set([m.id]), today) : null;
   // Cash needs no sub-line: the bill says what it is.
   const sub = isCash ? '' : `${t(TYPE_LABEL[m.type])} · ${m.type === 'credit'
     ? (m.cutoffDay && m.paymentDay
@@ -266,6 +271,11 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
               <span>{credit.cupo > 0 ? fill(t('set.limitAmount'), { amount: formatMoney(credit.cupo) }) : t('methods.noLimit')}</span>
             </span>
           </>
+        )}
+        {wallet !== null && (
+          <span data-testid="cash-in-wallet" className="figures" style={{ fontSize: 13, fontWeight: 700 }}>
+            {fill(t('methods.inWallet'), { amount: formatMoney(wallet) })}
+          </span>
         )}
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10, minHeight: 30 }}>
           <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '.16em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{holder}</span>

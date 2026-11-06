@@ -8,6 +8,17 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.12.0] — 2026-11-06
+
+### Added
+- Retiros del cajero: el Buzón los reconoce ("Retiro del cajero: pásalo a
+  efectivo") y ofrece "Pasar a efectivo". Se guarda como movimiento interno:
+  aparece en Movimientos, no cuenta como gasto (Te queda, presupuestos,
+  Análisis) y sí cuenta como salida de la cuenta en el cuadre y en el 4×1000.
+  No aplica a tarjetas de crédito (un avance es deuda).
+- Métodos de pago: la tarjeta de Efectivo muestra "En la billetera", lo que
+  pasaste a efectivo menos lo que pagaste en efectivo desde el primer retiro.
+
 ## [1.11.2] — 2026-11-05
 
 ### Fixed

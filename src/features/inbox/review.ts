@@ -176,6 +176,25 @@ export function toTransaction(d: Draft, ctx: {
 }
 
 /**
+ * A retiro del cajero (bankSms.ts reads "retiraste" as "Retiro"): the Buzón
+ * suggests "Pasar a efectivo". Not from a credit card: an avance is a debt.
+ */
+export function isWithdrawal(d: Pick<Draft, 'type' | 'concept' | 'entry' | 'paymentMethodId'>, methods: readonly PaymentMethod[]): boolean {
+  if (d.type !== 'expense') return false;
+  if (methods.find((m) => m.id === d.paymentMethodId)?.type === 'credit') return false;
+  const text = `${d.concept} ${d.entry.text}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return /\bretir(o|aste|ada|ado)\b|\bcajero\b|\batm\b/.test(text);
+}
+
+/**
+ * "Pasar a efectivo": the retiro as a move into the wallet, not a spend
+ * (isCashMove): paid, without category, outside trips and budgets.
+ */
+export function toCashMove(tx: Transaction): Transaction {
+  return { ...tx, categoryId: null, status: 'paid', savingsOut: true, cycleCutoffDate: undefined, cyclePaymentDate: undefined };
+}
+
+/**
  * The pending copy of a repeat this SMS is (audit N1 for income, A-1 for
  * expenses): the salary of the 25th that arrived on Friday the 23rd, or
  * Netflix's charge on the 5th. Recording it apart counted it twice. Same
