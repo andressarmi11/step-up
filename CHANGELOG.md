@@ -12,6 +12,16 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.26.1] — 2026-11-10
+
+### Fixed
+- "Puedes gastar hoy" no longer jumps when you tick paid an expense that was
+  already in Movimientos for today. A row written on an earlier day is a
+  planned bill, already out of what's left, so paid or not it never counts
+  in "Hoy llevas". Something written today for today counts in "Hoy llevas"
+  as soon as it's written, ticked or not, so ticking it doesn't move the
+  figure either.
+
 ## [1.26.0] — 2026-11-10
 
 ### Changed

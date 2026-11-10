@@ -124,6 +124,26 @@ describe('dailyAllowance after the 1.4.0 audit', () => {
     expect(repeat.perDay).toBe(50_000);
   });
 
+  it('ticking paid a bill written on an earlier day keeps "Puedes gastar hoy" still (1.26.1)', () => {
+    const earlier = new Date(2026, 9, 3, 12).toISOString(); // 3 Oct, local
+    const bill = tx({ amount: 500_000, date: today, status: 'pending', categoryId: 'cat-hogar', createdAt: earlier });
+    const before = allowance([income, bill]);
+    const after = allowance([income, { ...bill, status: 'paid' }]);
+    expect(after.spentToday).toBe(0);
+    expect(after.perDay).toBe(before.perDay);
+    expect(after.perDay).toBe(50_000);
+  });
+
+  it('something written today for today counts as spent today, ticked or not (1.26.1)', () => {
+    const now = new Date(2026, 9, 15, 9).toISOString(); // today, local
+    const lunch = tx({ amount: 30_000, date: today, status: 'pending', createdAt: now });
+    const before = allowance([income, lunch]);
+    const after = allowance([income, { ...lunch, status: 'paid' }]);
+    expect(before.spentToday).toBe(30_000);
+    expect(after.spentToday).toBe(30_000);
+    expect(after.perDay).toBe(before.perDay);
+  });
+
   it('a repeating shared expense written today is a bill, not spending (1.21.0)', () => {
     const share = tx({ id: 'shared:e1:me', amount: 97_306, date: today, categoryId: 'cat-otros', sharedKind: 'share', sharedExpenseId: 'e1' });
     expect(allowance([income, share], new Set(['e1'])).spentToday).toBe(0);

@@ -29,20 +29,34 @@ export interface DailyAllowance {
 const NONE: ReadonlySet<string> = new Set();
 
 /**
- * Counts in "Hoy llevas": an everyday expense, paid, dated today. Not a bill
- * that falls due today (a repeat or a pending one: it already came out of the
- * remainder, audit F-1), not a shared payment or a carry (they aren't
- * spending, F-2/F-3), not savings. A repeating shared expense written on its
- * day (`repeating`: the ids of those shared expenses) is a bill too, like a
- * repeating one of your own (1.21.0: the GitHub of a shared account showed
- * up as "Hoy llevas").
+ * Counts in "Hoy llevas": an everyday expense dated today and written today.
+ * Not a bill that falls due today (a repeat, or one written on an earlier
+ * day, paid or not: it already came out of the remainder, audit F-1), not
+ * a shared payment or a carry (they aren't spending, F-2/F-3), not savings.
+ * A repeating shared expense written on its day (`repeating`: the ids of
+ * those shared expenses) is a bill too, like a repeating one of your own
+ * (1.21.0: the GitHub of a shared account showed up as "Hoy llevas").
  */
 export function everyday(tx: Transaction, day: ISODate, repeating: ReadonlySet<string> = NONE): boolean {
-  // A card purchase stays pending until its statement is paid: still bought today.
-  const done = tx.status === 'paid' || (!!tx.cyclePaymentDate && tx.status === 'pending');
-  return tx.type === 'expense' && done && tx.date === day && countsInAnalytics(tx)
+  const made = createdDay(tx);
+  // A card purchase stays pending until its statement is paid: still bought
+  // today. So is anything written today for today, paid or not yet ticked:
+  // ticking it later doesn't move "Puedes gastar hoy" (1.26.1).
+  const done = tx.status === 'paid' || (tx.status === 'pending' && (!!tx.cyclePaymentDate || made === tx.date));
+  // Written on an earlier day: a planned bill, already out of the remainder
+  // since then. Ticked paid on its day it used to count as "Hoy llevas" and
+  // lift "Puedes gastar hoy" by its whole amount (Root, 2026-11-10).
+  const planned = made !== null && made < tx.date;
+  return tx.type === 'expense' && done && !planned && tx.date === day && countsInAnalytics(tx)
     && !tx.recurringRuleId && tx.categoryId !== SAVINGS_CATEGORY_ID
     && !(tx.sharedExpenseId && repeating.has(tx.sharedExpenseId));
+}
+
+/** The device's local day a row was written, or null when unknown. */
+function createdDay(tx: Transaction): ISODate | null {
+  const c = new Date(tx.createdAt);
+  if (Number.isNaN(c.getTime())) return null;
+  return `${c.getFullYear()}-${String(c.getMonth() + 1).padStart(2, '0')}-${String(c.getDate()).padStart(2, '0')}`;
 }
 
 /**
