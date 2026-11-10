@@ -16,10 +16,10 @@ const today = '2026-10-15';
 const key = calculatePeriod(today).key; // 10 – 24 Oct with the default pay days
 const end = '2026-10-24';
 
-function allowance(list: Transaction[]) {
+function allowance(list: Transaction[], repeating?: ReadonlySet<string>) {
   const resolved = withResolvedPeriods(list);
   const { remainder } = calculatePeriodBalance(resolved, key);
-  return dailyAllowance(resolved, key, remainder, today, end);
+  return dailyAllowance(resolved, key, remainder, today, end, repeating);
 }
 
 describe('dailyAllowance', () => {
@@ -122,6 +122,13 @@ describe('dailyAllowance after the 1.4.0 audit', () => {
     const repeat = allowance([income, tx({ amount: 500_000, date: today, recurringRuleId: 'r1', categoryId: 'cat-hogar' })]);
     expect(repeat.spentToday).toBe(0);
     expect(repeat.perDay).toBe(50_000);
+  });
+
+  it('a repeating shared expense written today is a bill, not spending (1.21.0)', () => {
+    const share = tx({ id: 'shared:e1:me', amount: 97_306, date: today, categoryId: 'cat-otros', sharedKind: 'share', sharedExpenseId: 'e1' });
+    expect(allowance([income, share], new Set(['e1'])).spentToday).toBe(0);
+    // A one-off shared expense paid today still is.
+    expect(allowance([income, share]).spentToday).toBe(97_306);
   });
 
   it('paying a shared debt or a carry is not spending (F-2, F-3)', () => {

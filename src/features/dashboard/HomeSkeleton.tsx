@@ -1,28 +1,26 @@
 import type { CSSProperties } from 'react';
-import { Logo, TradeMark } from '@/components/ui/Logo';
 import { useT } from '@/i18n/language';
 import { Block, SkeletonArea } from '@/components/ui/Skeleton';
 
 /**
  * Inicio drawn as grey blocks while the data comes down, with one light
  * sweeping across (.skeleton-block in index.css; still under reduced motion).
- * Same sizes as DashboardScreen, so each block turns into its number without
- * the page jumping. `HomeSkeleton` is the whole screen (OnboardingGate);
- * `HomeSkeletonBody` goes under Inicio's real header while its queries load.
+ * Same shapes as today's Esencial Inicio (1.21.0): month and the two round
+ * buttons, the centred hero with its pills, "Puedes gastar hoy", the grouped
+ * list (Ingresos, Egresos, Mis ahorros) and "Falta este mes". `HomeSkeleton`
+ * is the whole screen (OnboardingGate); `HomeSkeletonBody` goes under
+ * Inicio's real header while its queries load.
  */
 export function HomeSkeleton() {
   const t = useT();
   return (
     <div style={{ minHeight: '100dvh', paddingTop: 'calc(var(--safe-top) + var(--gap-l))' }}>
       <div style={{ maxWidth: 560, margin: '0 auto', padding: '0 var(--gap-l)' }}>
-        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, height: 44 }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Logo size={22} />
-            <span style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-0.015em', whiteSpace: 'nowrap' }}>Step up<TradeMark /></span>
-          </span>
+        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, height: 44 }}>
+          <Block w={170} h={20} r={8} />
           <span style={{ display: 'flex', gap: 8 }}>
-            <span style={{ ...pill, width: 40 }} />
-            <span style={{ ...pill, width: 136 }} />
+            <span style={circle} />
+            <span style={circle} />
           </span>
         </header>
         <HomeSkeletonBody label={t('home.loadingYourData')} />
@@ -35,38 +33,42 @@ export function HomeSkeletonBody({ label }: { label?: string }) {
   const t = useT();
   return (
     <SkeletonArea label={label}>
-      <section style={{ padding: '34px 0 30px', display: 'grid', justifyItems: 'center' }}>
+      <section style={{ padding: '14px 4px 18px', display: 'grid', justifyItems: 'center' }}>
         <Block w={250} h={14} m="3px 0 10px" />
-        <Block w={230} h={52} r={12} />
-        <Block w={200} h={12} m="14px 0 0" />
-        <Block w={160} h={10} m="8px 0 0" />
+        <Block w={230} h={50} r={12} />
+        <span style={{ ...heroPill, width: 280, marginTop: 12 }}><Block w="80%" h={11} /></span>
+        <span style={{ ...heroPill, width: 190, marginTop: 6 }}><Block w="75%" h={11} /></span>
       </section>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
-        <div style={{ ...card, border: '1px solid color-mix(in srgb, var(--q10) 28%, var(--line))', background: 'color-mix(in srgb, var(--q10) 9%, var(--surface))' }}>
-          <Block w="60%" h={12} /><Block w="85%" h={22} m="10px 0 0" /><Block w="70%" h={10} m="8px 0 0" />
-        </div>
-        <div style={{ ...card, border: '1px solid color-mix(in srgb, var(--q25) 30%, var(--line))', background: 'color-mix(in srgb, var(--q25) 8%, var(--surface))' }}>
-          <Block w="55%" h={12} /><Block w="75%" h={22} m="10px 0 0" /><Block w="80%" h={10} m="8px 0 0" />
-        </div>
+      <div style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', padding: '14px 16px 12px', marginBottom: 12 }}>
+        <Block w={130} h={14} />
+        <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 8 }}>
+          <Block w={96} h={22} /><Block w={110} h={11} />
+        </span>
+        <Block w="100%" h={6} r={3} m="12px 0 0" />
+        <Block w={70} h={10} m="14px 0 4px" />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, borderRadius: 'var(--radius-card)', overflow: 'hidden', background: 'var(--line)', border: '1px solid var(--line)' }}>
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} style={{ background: 'var(--surface)', padding: '14px 16px' }}>
-            <Block w="55%" h={10} m="2px 0 0" /><Block w="75%" h={18} m="8px 0 0" />
+      <div style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden', marginBottom: 8 }}>
+        {[90, 80, 110].map((w) => (
+          <div key={w} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 16px', minHeight: 56, boxShadow: 'inset 0 -0.5px 0 var(--line)' }}>
+            <Block w={30} h={30} r={9} />
+            <span style={{ flex: 1, minWidth: 0 }}><Block w={w} h={14} /><Block w={130} h={9} m="7px 0 0" /></span>
+            <Block w={84} h={15} />
           </div>
         ))}
       </div>
 
-      <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.015em', margin: '30px 0 10px', padding: '8px 0' }}>
-        {t('home.leftThisMonth')}
-      </h2>
-      <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-card)', overflow: 'hidden' }} className="divided">
-        {[140, 110, 160].map((w) => (
-          <div key={w} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '22px 4px 8px' }}>
+        <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.015em', margin: 0, padding: '12px 0' }}>
+          {t('home.leftThisMonth')}
+        </h2>
+      </div>
+      <div style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden' }}>
+        {[140, 110, 160].map((w, i) => (
+          <div key={w} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderBottom: i < 2 ? '0.5px solid var(--line)' : 'none' }}>
             <Block w={26} h={26} r={13} />
-            <Block w={38} h={38} r={12} />
+            <Block w={30} h={30} r={9} />
             <span style={{ flex: 1, minWidth: 0 }}><Block w={w} h={12} /><Block w={70} h={9} m="8px 0 0" /></span>
             <Block w={72} h={14} />
           </div>
@@ -76,5 +78,5 @@ export function HomeSkeletonBody({ label }: { label?: string }) {
   );
 }
 
-const pill: CSSProperties = { height: 34, borderRadius: 999, border: '1px solid var(--line)', background: 'var(--surface)' };
-const card: CSSProperties = { padding: 14, borderRadius: 20, minWidth: 0, minHeight: 104 };
+const circle: CSSProperties = { width: 34, height: 34, borderRadius: 999, background: 'var(--surface)' };
+const heroPill: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', maxWidth: '100%', height: 32, borderRadius: 999, background: 'var(--surface)' };

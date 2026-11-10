@@ -1996,6 +1996,7 @@ export const EN: Partial<Record<TextKey, string>> = {
     'home.arrivedCta': 'Confirm',
     'today.title': 'You can spend today',
     'today.spent': 'Spent today',
+    'today.nothing': 'Nothing spent today',
     'today.short': 'Better not to spend today',
     'today.note': 'For today and the {n} days after. What you still have to pay {period} is already taken out; spend less today and the next days get more.',
     'today.noteOne': 'For today and tomorrow. What you still have to pay {period} is already taken out.',

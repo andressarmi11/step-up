@@ -26,17 +26,23 @@ export interface DailyAllowance {
   short: boolean;
 }
 
+const NONE: ReadonlySet<string> = new Set();
+
 /**
  * Counts in "Hoy llevas": an everyday expense, paid, dated today. Not a bill
  * that falls due today (a repeat or a pending one: it already came out of the
  * remainder, audit F-1), not a shared payment or a carry (they aren't
- * spending, F-2/F-3), not savings.
+ * spending, F-2/F-3), not savings. A repeating shared expense written on its
+ * day (`repeating`: the ids of those shared expenses) is a bill too, like a
+ * repeating one of your own (1.21.0: the GitHub of a shared account showed
+ * up as "Hoy llevas").
  */
-function everyday(tx: Transaction, day: ISODate): boolean {
+export function everyday(tx: Transaction, day: ISODate, repeating: ReadonlySet<string> = NONE): boolean {
   // A card purchase stays pending until its statement is paid: still bought today.
   const done = tx.status === 'paid' || (!!tx.cyclePaymentDate && tx.status === 'pending');
   return tx.type === 'expense' && done && tx.date === day && countsInAnalytics(tx)
-    && !tx.recurringRuleId && tx.categoryId !== SAVINGS_CATEGORY_ID;
+    && !tx.recurringRuleId && tx.categoryId !== SAVINGS_CATEGORY_ID
+    && !(tx.sharedExpenseId && repeating.has(tx.sharedExpenseId));
 }
 
 /**
@@ -53,6 +59,7 @@ export function dailyAllowance(
   remainder: number,
   today: ISODate,
   periodEnd: ISODate,
+  repeating: ReadonlySet<string> = NONE,
 ): DailyAllowance {
   let spentToday = 0;
   let cardToday = 0;
@@ -61,7 +68,7 @@ export function dailyAllowance(
     if (tx.type === 'income' && tx.sharedKind && tx.status !== 'paid' && tx.status !== 'cancelled' && tx.chargePeriodKey === key) {
       owedToYou += tx.amount;
     }
-    if (!everyday(tx, today)) continue;
+    if (!everyday(tx, today, repeating)) continue;
     if (tx.chargePeriodKey === key) spentToday += balanceAmount(tx);
     else if (tx.cyclePaymentDate) cardToday += balanceAmount(tx);
   }
@@ -86,11 +93,12 @@ export function dailySpending(
   transactions: Transaction[],
   start: ISODate,
   end: ISODate,
+  repeating: ReadonlySet<string> = NONE,
 ): Array<{ date: ISODate; amount: number }> {
   const out: Array<{ date: ISODate; amount: number }> = [];
   const byDay = new Map<ISODate, number>();
   for (const tx of transactions) {
-    if (tx.date < start || tx.date > end || !everyday(tx, tx.date)) continue;
+    if (tx.date < start || tx.date > end || !everyday(tx, tx.date, repeating)) continue;
     byDay.set(tx.date, (byDay.get(tx.date) ?? 0) + balanceAmount(tx));
   }
   const d = new Date(`${start}T12:00:00Z`);
