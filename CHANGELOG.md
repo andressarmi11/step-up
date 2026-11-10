@@ -12,6 +12,23 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.27.1] — 2026-11-10
+
+### Fixed
+Shared accounts in Inicio and Movimientos (council audit,
+docs/consejo/audits/2026-11-10/compartidas-auditoria.md):
+- With a settle day, every expense and payment goes into the first
+  settle day on or after its date (that same day included), the same for
+  every member whatever their pay days. Muxi Org: 10 Dec now reads "Muxi Org
+  te deberá US$15.96" (December's GitHub included), not "Le deberás US$4.04".
+- Not simplified, the month's rows are per person ("Mateo te debe", "Le debes
+  a Sofía"), so a debt with one person no longer hides another's.
+- The category of your row follows the account's (an expense renamed or moved)
+  until you pick your own.
+- Copies of a repeat that was stopped stay pending instead of turning paid.
+- A coming month that runs past the horizon is left out instead of shown
+  short or with the wrong sign.
+
 ## [1.27.0] — 2026-11-10
 
 ### Added
