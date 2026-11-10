@@ -79,6 +79,10 @@ describe('smsIsMovement (Root, 2026-10-19: only movements from the bank go on)',
   it('audit 2026-10-26: dollars and a cut "recibiste una transferencia" go on, paying the card off does not', () => {
     expect(smsIsMovement('Bancolombia: Compraste USD29,00 en SENTRY con tu T.Cred *3333, el 17/10')).toBe(true);
     expect(smsIsMovement('Bancolombia: Juan, recibiste una transferencia')).toBe(true);
+    // Cut anywhere after the verb (2026-11-10), not only right after it.
+    expect(smsIsMovement('Bancolombia: Andrés, recibiste una')).toBe(true);
+    expect(smsIsMovement('Bancolombia: Andrés, recibiste una transferencia de LAURA GOMEZ')).toBe(true);
+    expect(pushText('Bancolombia: Andrés, recibiste una', { today: '2026-11-09', language: 'es', currency: 'COP', pending: 1 }).body).toMatch(/Transferencia recibida/i);
     expect(smsIsMovement('Bancolombia: Pagaste $22,000 en la tarjeta de credito *3195 desde la cuenta *2222, el 14/10')).toBe(false);
     expect(pushText('Bancolombia: Compraste USD29,00 en SENTRY con tu T.Cred *3333, el 17/10', { today: '2026-10-17', language: 'es', currency: 'COP', pending: 1 }).body)
       .toMatch(/29.*Sentry/);

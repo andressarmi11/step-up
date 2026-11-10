@@ -147,6 +147,7 @@ function cardPayment(text) {
 }
 function cutAtMovementVerb(text) {
   if (text.includes("$")) return false;
+  if (!/[.!?]\s*$/.test(text) && firstIndex(text, [...OUT, ...IN]) !== null) return true;
   return [...OUT, ...IN, "recibiste una transferencia"].some((w) => new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, "\\s+")}[\\s,:;.]{0,3}$`).test(text));
 }
 
@@ -898,7 +899,7 @@ function bankConcept(text) {
   if (/\scodigo qr\s/.test(text)) return "pago qr";
   if (/\sconsignacion\s/.test(text)) return "consignacion";
   if (/\spagaste[\s.,]{0,3}$/.test(text)) return "pago qr";
-  if (/\srecibiste una transferencia[\s.,]{0,3}$/.test(text)) return "transferencia recibida";
+  if (/\srecibiste( una( transferencia)?)?[\s.,]{0,3}$/.test(text)) return "transferencia recibida";
   return null;
 }
 function pretty(s) {

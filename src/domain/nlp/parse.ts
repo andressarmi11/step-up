@@ -288,7 +288,7 @@ function bankConcept(text: string): string | null {
   // SMS that iOS cut right after the verb: "NAME pagaste" is the QR
   // template (the only one with the name first), not a purchase at NAME.
   if (/\spagaste[\s.,]{0,3}$/.test(text)) return 'pago qr';
-  if (/\srecibiste una transferencia[\s.,]{0,3}$/.test(text)) return 'transferencia recibida';
+  if (/\srecibiste( una( transferencia)?)?[\s.,]{0,3}$/.test(text)) return 'transferencia recibida';
   return null;
 }
 
