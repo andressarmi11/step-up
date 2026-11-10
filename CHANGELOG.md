@@ -8,6 +8,13 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.14.2] — 2026-11-10
+
+### Fixed
+- The SMS Shortcut waits 4 seconds before reading the message: a long bank
+  SMS arrives in parts and iOS started the automation before the part with
+  the amount was in. Replaces the diagnostic Shortcut of 1.14.1.
+
 ## [1.14.1] — 2026-11-10
 
 ### Changed

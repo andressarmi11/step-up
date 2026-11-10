@@ -177,7 +177,11 @@ const smsKey = uuid(), smsText = uuid(), smsJoined = uuid(), smsEncoded = uuid()
 // (split before "$30,000.00" or after "recibiste una transferencia"), and
 // a list in the URL sent only the first one, without the amount. Joined
 // with spaces it is one text again; a single piece passes as it was.
+// Wait first (2026-11-10): the same SMS arrived whole one time and cut the
+// next, so iOS seems to start the automation before a long SMS (several
+// parts) is fully in. A few seconds let the rest of the message land.
 const sms = shortcut([
+  { WFWorkflowActionIdentifier: 'is.workflow.actions.delay', WFWorkflowActionParameters: { WFDelayTime: 4 } },
   { WFWorkflowActionIdentifier: 'is.workflow.actions.detect.text', WFWorkflowActionParameters: { UUID: smsText, WFInput: shortcutInput() } },
   {
     WFWorkflowActionIdentifier: 'is.workflow.actions.text.combine',
@@ -186,7 +190,7 @@ const sms = shortcut([
   urlEncode(smsEncoded, { uuid: smsJoined, name: 'Combined Text' }),
   keyText(smsKey),
   send(smsKey, smsEncoded, 'sms'),
-], 3, { acceptsInput: true });
+], 4, { acceptsInput: true });
 
 // Dictation: dictate, encoded, key, sent.
 const dictated = uuid(), dictationKey = uuid(), dictationEncoded = uuid();
