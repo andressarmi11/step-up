@@ -324,7 +324,7 @@ function History({ entries, focus }: { entries: PocketEntry[]; focus?: string | 
           </div>
           <div className="divided" style={{ background: 'var(--paper)', borderRadius: 14, overflow: 'hidden' }}>
             {g.items.map((i) => {
-              const tint = i.kind === 'move' ? 'var(--q10)' : i.kind === 'in' ? 'var(--positive)' : i.kind === 'paid' ? 'var(--q25)' : 'var(--danger)';
+              const tint = i.kind === 'move' ? 'var(--q10)' : i.kind === 'in' ? 'var(--positive)' : i.kind === 'paid' ? 'var(--text-muted)' : 'var(--danger)';
               const Icon = i.kind === 'move' ? IconArrowsExchange : i.kind === 'in' ? IconPlus : i.kind === 'paid' ? IconReceipt : IconMinus;
               return (
                 <div key={i.key} data-testid="history-row" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px' }}>

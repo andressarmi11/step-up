@@ -8,6 +8,30 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.15.0] — 2026-11-10
+
+### Changed
+- Buzón, one by one (design review 2026-11-10, option A): the green box
+  ("Gasto de hoy. Cuenta en la quincena del 10.") is gone. The pay period
+  rides on the date chip ("● Hoy · Quincena del 10"); a line shows only when
+  there is something to tell (a likely duplicate, a pocket that falls short,
+  a missing concept), as plain text and never as a coloured box.
+- Buzón, one by one: always two buttons and a "⋯" menu. The blue button is
+  the likeliest answer for that message (a retiro: "Pasar a efectivo" beside
+  "Fue un gasto"; one half of a move between your accounts: "Es entre mis
+  cuentas"; anything else: "Anotar"). "Descartar" and "Es entre mis cuentas"
+  wait in "⋯" when they are not one of the two. "Anotar los N que están
+  completos" stays on the list only, and the progress segments left the
+  sheet (the ‹ N de M › control already moves between entries).
+- Buzón, list: plain rows, the ✓ with a neutral outline (green is for income
+  amounts), "Completar" as a blue link, a shorter second line so the name
+  fits, and the swipe help shows on the first three visits only.
+- /revisar uses the same names as the Buzón ("Por revisar · N", "Revisados")
+  and a blue "Anotar"; the category chip lost its dashed coloured border.
+
+### Fixed
+- Mis ahorros: a payment out of a pocket no longer uses the amber reserved
+  for the pay period (the `amberOnlyForQuincena` test was red on main).
 ## [1.14.3] — 2026-11-10
 
 ### Fixed

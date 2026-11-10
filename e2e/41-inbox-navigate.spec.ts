@@ -53,10 +53,10 @@ test('phone: › and a swipe move without deciding, and typed values survive', a
   await expect(sheet.getByRole('button', { name: 'Siguiente' })).toBeDisabled();
   await sheet.getByLabel('Monto').fill('18000');
 
-  // Swipe right, then back with a tap on the last segment: still 18.000.
+  // Swipe right, then back with ›: still 18.000 (the segments left the sheet, design review 2026-11-10).
   await swipe(page, 160);
   await expect(sheet).toContainText('2 de 3');
-  await sheet.getByRole('group', { name: 'Progreso de la revisión' }).getByRole('button', { name: '3 de 3' }).click();
+  await sheet.getByRole('button', { name: 'Siguiente' }).click();
   await expect(concept).toHaveValue('Uber');
   await expect(sheet.getByLabel('Monto')).toHaveValue('18.000');
 

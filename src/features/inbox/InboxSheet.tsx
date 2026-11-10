@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Sheet } from '@/components/ui/Sheet';
 import { InboxReviewed, InboxTabs } from './InboxReviewed';
 import { InboxList } from './InboxList';
-import { BetweenAccountsButton } from './BetweenAccounts';
+import { InboxActions } from './BetweenAccounts';
 import { useT } from '@/i18n/language';
-import { fill } from '@/lib/dateLabels';
-import { AllDone, InboxFields, NavPill, Segments, useSwipe } from './InboxFields';
+import { AllDone, InboxFields, NavPill, useSwipe } from './InboxFields';
 import type { InboxReview } from './useInboxReview';
 
 /**
@@ -92,50 +91,9 @@ export function InboxSheet({ review, initialView = 'list' }: {
           </>
         ) : (
           <>
-            <Segments review={review} />
-
+            <div style={{ height: 10 }} />
             <InboxFields review={review} d={d} swipe={swipe} />
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: 8, marginTop: 14 }}>
-              <button
-                type="button"
-                onClick={() => review.discard()}
-                disabled={review.busy}
-                style={{
-                  height: 50, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none',
-                  fontWeight: 600, fontSize: 15, cursor: 'pointer', color: 'var(--text-muted)',
-                }}
-              >
-                {t('inbox.discard')}
-              </button>
-              <button
-                type="button"
-                onClick={() => review.accept()}
-                disabled={!review.canAccept}
-                style={{
-                  height: 50, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 15,
-                  cursor: review.canAccept ? 'pointer' : 'not-allowed',
-                  background: review.canAccept ? 'var(--q10)' : 'var(--surface-sunken)',
-                  color: review.canAccept ? 'var(--on-accent)' : 'var(--text-dim)',
-                }}
-              >
-                {t(d.status === 'pending' ? 'inbox.schedule' : 'inbox.record')}
-              </button>
-            </div>
-            <BetweenAccountsButton review={review} d={d} height={40} />
-            {review.bulkCount >= 2 && (
-              <button
-                type="button"
-                onClick={review.acceptAll}
-                disabled={review.busy}
-                style={{
-                  width: '100%', marginTop: 6, height: 40, border: 'none', background: 'none',
-                  color: 'var(--q10-text)', fontWeight: 600, fontSize: 14, cursor: 'pointer',
-                }}
-              >
-                {fill(t('inbox.recordAllComplete'), { n: review.bulkCount })}
-              </button>
-            )}
+            <InboxActions review={review} d={d} />
           </>
         )}
     </Sheet>

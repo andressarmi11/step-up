@@ -160,7 +160,9 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
   const visibleCats = categories.filter((c) => !c.isArchived && (c.kind === 'both' || c.kind === d.type));
   const flag = CURRENCIES.find((c) => c.code === d.currency)?.flag ?? '';
   const foreign = d.currency !== mainCurrency;
-  const dayWord = d.date === today ? `${t('date.today')}, ${shortDay(d.date)}` : relativeDayLabel(d.date, today, t);
+  const dayWord = d.date === today ? t('date.today') : relativeDayLabel(d.date, today, t);
+  // The pay period it lands in rides on the date chip (design review 2026-11-10, option A).
+  const where = periodLabel(d.date, review.payDays, t);
   const toggle = (p: Exclude<Picker, null>) => setPicker((cur) => (cur === p ? null : p));
   const onPatch = review.patch;
   const trips = useTrips();
@@ -294,7 +296,11 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
           aria-label={fill(t('form.chooseDate'), { date: dateLabel(d.date, t, 'long') })}
           style={{ ...chip, ...open('date') }}
         >
+          <span aria-hidden style={{ width: 6, height: 6, borderRadius: 3, background: 'var(--q10)', flex: 'none' }} />
           {dayWord}
+          <span data-testid="inbox-period" style={{ fontWeight: 500, color: 'var(--text-muted)' }}>
+            · {d.status === 'pending' ? `${where} · ${t('status.pending')}` : where}
+          </span>
         </button>
         <button
           type="button"
@@ -387,17 +393,20 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
         </div>
       )}
 
-      {/* A missing amount says so under the field (design C, 2026-11-10): no red box. */}
-      {!(d.hint === 'missing' && d.missing === 'amount') && <div
-        data-hint={d.hint}
-        style={{
-          display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 12, padding: '9px 11px', borderRadius: 12,
-          background: HINT_STYLE[hint.tone].bg, color: HINT_STYLE[hint.tone].color, fontSize: 13, fontWeight: 500,
-        }}
-      >
-        <span aria-hidden style={{ flex: 'none', marginTop: 1 }}>{HINT_STYLE[hint.tone].mark}</span>
-        <span>{hint.text}</span>
-      </div>}
+      {/* No coloured box (design review 2026-11-10, option A): the normal case says nothing,
+          the pay period is on the date chip; a line only when there is something to tell. */}
+      {hint && !(d.hint === 'missing' && d.missing === 'amount') && (
+        <div
+          data-hint={d.hint}
+          style={{
+            display: 'flex', gap: 6, alignItems: 'flex-start', marginTop: 12, fontSize: 13, lineHeight: 1.35,
+            fontWeight: hint.tone === 'muted' ? 400 : 500, color: HINT_COLOR[hint.tone],
+          }}
+        >
+          {hint.tone !== 'muted' && <span aria-hidden style={{ flex: 'none', fontWeight: 700 }}>!</span>}
+          <span>{hint.text}</span>
+        </div>
+      )}
 
       {originalAlwaysOpen ? (
         <div style={{ marginTop: 12, fontSize: 12, color: 'var(--text-faint)' }}>{t('inbox.originalMessage')}</div>
@@ -461,25 +470,32 @@ export function AllDone({ review, compact = false }: { review: InboxReview; comp
   );
 }
 
-type Tone = 'green' | 'blue' | 'red' | 'amber';
-const HINT_STYLE: Record<Tone, { bg: string; color: string; mark: string }> = {
-  green: { bg: 'color-mix(in srgb, var(--positive) 10%, transparent)', color: 'var(--positive-text)', mark: '✓' },
-  blue: { bg: 'var(--q10-soft)', color: 'var(--q10-text)', mark: '◷' },
-  red: { bg: 'color-mix(in srgb, var(--danger) 12%, transparent)', color: 'var(--danger-text)', mark: '!' },
-  amber: { bg: 'var(--q25-soft)', color: 'var(--q25-text)', mark: '!' },
+type Tone = 'muted' | 'red' | 'amber';
+const HINT_COLOR: Record<Tone, string> = {
+  muted: 'var(--text-muted)',
+  red: 'var(--danger-text)',
+  amber: 'var(--q25-text)',
 };
 
-/** The coloured line under the fields: what it understood and how sure it is. */
+/** "Quincena del 10", or the month's name when pay comes once a month. */
+function periodLabel(date: string, payDays: number[], t: ReturnType<typeof useT>, key: 'inbox.periodChip' | 'inbox.periodPay' = 'inbox.periodChip'): string {
+  const period = calculatePeriod(date, payDays);
+  return isMonthly(payDays)
+    ? capitalize(monthName(Number(period.start.slice(5, 7))))
+    : fill(t(key), { day: Number(period.start.slice(8, 10)) });
+}
+
+/** The line under the fields, only when there is something to tell: amber and red ask for a decision. */
 function hintFor(
   d: Draft,
   ctx: { cat: Category | undefined; today: string; payDays: number[]; t: ReturnType<typeof useT>; pocket?: { name: string; balance: number }; currency: string },
-): { tone: Tone; text: string } {
+): { tone: Tone; text: string } | null {
   const { t } = ctx;
   switch (d.hint) {
     case 'missing':
       return { tone: 'red', text: t(d.missing === 'concept' ? 'inbox.hintMissingConcept' : 'inbox.hintMissingAmount') };
     case 'typed':
-      return { tone: 'green', text: t(d.originallyMissing === 'concept' ? 'inbox.hintTypedConcept' : 'inbox.hintTypedAmount') };
+      return { tone: 'muted', text: t(d.originallyMissing === 'concept' ? 'inbox.hintTypedConcept' : 'inbox.hintTypedAmount') };
     case 'duplicate':
       if (d.duplicateOf) {
         const twin = d.duplicateOf;
@@ -490,31 +506,23 @@ function hintFor(
       }
       break;
     case 'future':
-      return { tone: 'blue', text: fill(t('inbox.hintFuture'), { date: shortDay(d.date) }) };
+      return { tone: 'muted', text: fill(t('inbox.hintFuture'), { date: shortDay(d.date) }) };
     case 'learned':
-      if (ctx.cat) return { tone: 'green', text: fill(t('inbox.hintLearned'), { category: ctx.cat.name }) };
+      if (ctx.cat) return { tone: 'muted', text: fill(t('inbox.hintLearned'), { category: ctx.cat.name }) };
       break;
     default:
       break;
   }
-  const period = calculatePeriod(d.date, ctx.payDays);
-  const where = isMonthly(ctx.payDays)
-    ? capitalize(monthName(Number(period.start.slice(5, 7))))
-    : fill(t('inbox.periodPay'), { day: Number(period.start.slice(8, 10)) });
-  // Out of a savings pocket it doesn't lower the pay period; only what the pocket can't cover does.
+  // Out of a savings pocket: only what the pocket can't cover is worth a line.
   if (ctx.pocket && d.amount != null) {
     const rest = d.amount - ctx.pocket.balance;
-    return rest > 0
-      ? { tone: 'amber', text: fill(t('inbox.hintPocketRest'), { amount: formatMoney(rest, ctx.currency), period: where }) }
-      : { tone: 'green', text: fill(t('inbox.hintPocket'), { pocket: ctx.pocket.name, period: where }) };
+    if (rest > 0) {
+      return { tone: 'amber', text: fill(t('inbox.hintPocketRest'), {
+        amount: formatMoney(rest, ctx.currency), period: periodLabel(d.date, ctx.payDays, t, 'inbox.periodPay'),
+      }) };
+    }
   }
-  const kind = t(d.type === 'income' ? 'inbox.kindIncome' : 'inbox.kindExpense');
-  return {
-    tone: 'green',
-    text: d.date === ctx.today
-      ? fill(t('inbox.hintOkToday'), { kind, period: where })
-      : fill(t('inbox.hintOkDay'), { kind, date: shortDay(d.date), period: where }),
-  };
+  return null;
 }
 
 function capitalize(s: string): string {

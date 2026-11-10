@@ -18,9 +18,11 @@ import type { InboxReview } from './useInboxReview';
 export function InboxList({ review, onOpen }: { review: InboxReview; onOpen: (d: Draft) => void }) {
   const t = useT();
   const [opened, setOpened] = useState<string | null>(null);
+  // The swipe is taught the first times only, not on every visit (design review 2026-11-10).
+  const [hintSeen] = useState(listHintSeen);
   return (
     <>
-      <div data-testid="inbox-list" style={{ background: 'var(--surface-sunken)', borderRadius: 14, overflow: 'hidden', marginTop: 12 }}>
+      <div data-testid="inbox-list" style={{ overflow: 'hidden', marginTop: 8 }}>
         {review.items.map((d, i) => (
           <SwipeRow
             key={d.entry.id}
@@ -33,7 +35,7 @@ export function InboxList({ review, onOpen }: { review: InboxReview; onOpen: (d:
           />
         ))}
       </div>
-      <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '8px 4px 0', lineHeight: 1.4 }}>{t('inbox.listHint')}</p>
+      {!hintSeen && <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '8px 4px 0', lineHeight: 1.4 }}>{t('inbox.listHint')}</p>}
       {review.bulkCount >= 2 && (
         <button
           type="button"
@@ -49,6 +51,16 @@ export function InboxList({ review, onOpen }: { review: InboxReview; onOpen: (d:
       )}
     </>
   );
+}
+
+/** Shown on the first three visits to the list, then never again on this phone. */
+function listHintSeen(): boolean {
+  try {
+    const n = Number(localStorage.getItem('stepup.inboxListHint') ?? 0);
+    if (n >= 3) return true;
+    localStorage.setItem('stepup.inboxListHint', String(n + 1));
+  } catch { /* private mode: keep showing it */ }
+  return false;
 }
 
 const REVEAL = 150;
@@ -129,7 +141,7 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
         onPointerCancel={up}
         style={{
           position: 'relative', display: 'flex', alignItems: 'center', gap: 4, padding: '0 6px 0 0', minHeight: 62,
-          background: 'var(--surface-sunken)', transform: `translateX(${offset}px)`, touchAction: 'pan-y',
+          background: 'var(--surface)', transform: `translateX(${offset}px)`, touchAction: 'pan-y',
           transition: dx === null ? 'transform var(--dur-med) var(--ease-spring-out)' : 'none', userSelect: 'none',
         }}
       >
@@ -141,7 +153,7 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
           aria-description={t('inbox.rowHint')}
           onClick={tap}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}
-          style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12, padding: '10px 8px 10px 14px', minHeight: 62, boxSizing: 'border-box', cursor: 'pointer' }}
+          style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12, padding: '10px 8px 10px 2px', minHeight: 62, boxSizing: 'border-box', cursor: 'pointer' }}
         >
         <MovementAvatar concept={d.concept} icon={cat?.icon ?? (isIncome ? 'salary' : 'other')} color={cat ? categoryColor(cat) : UNCATEGORIZED_COLOR} size={38} />
         <span style={{ flex: 1, minWidth: 0 }}>
@@ -149,11 +161,11 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
             {d.concept || t('inbox.missingConceptRow')}
           </span>
           <span style={{ display: 'block', fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: d.missing ? 'var(--danger-text)' : 'var(--text-muted)' }}>
-            {d.missing === 'amount' ? `${t('inbox.missingAmountRow')} · ${sourceLine(d)}` : twin ? t('inbox.betweenHint') : cash ? t('inbox.cashRow') : sourceLine(d)}
+            {d.missing === 'amount' ? t('inbox.missingAmountRow') : twin ? t('inbox.betweenHint') : cash ? t('inbox.cashRow') : sourceLine(d, false)}
           </span>
         </span>
         {d.amount == null || d.missing ? (
-          <span style={{ flex: 'none', height: 30, padding: '0 12px', borderRadius: 15, display: 'grid', placeItems: 'center', background: 'var(--surface)', fontSize: 13, fontWeight: 600 }}>
+          <span style={{ flex: 'none', padding: '0 8px', fontSize: 14, fontWeight: 600, color: 'var(--q10-text)' }}>
             {t('inbox.complete')}
           </span>
         ) : (
@@ -177,8 +189,8 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
               display: 'grid', placeItems: 'center', background: 'none',
             }}
           >
-            <span aria-hidden style={{ width: 30, height: 30, borderRadius: 15, display: 'grid', placeItems: 'center', background: 'var(--positive-fill)', color: 'var(--on-accent)' }}>
-              <IconCheck size={17} stroke={2.8} />
+            <span aria-hidden style={{ width: 30, height: 30, borderRadius: 15, display: 'grid', placeItems: 'center', border: '1.5px solid var(--line-strong)', color: 'var(--text-muted)' }}>
+              <IconCheck size={16} stroke={2.4} />
             </span>
           </button>
         )}
