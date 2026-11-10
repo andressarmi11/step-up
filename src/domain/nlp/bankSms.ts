@@ -107,10 +107,18 @@ function counterpart(text: string, after: number, kind: 'merchant' | 'from' | 't
  * Reads a bank SMS. null when the text isn't one (no "$" amount, or no verb
  * that says which way the money went): the generic reader handles it.
  */
+// "$30,000.00", "COP272.007,00" (credit card purchases), or a foreign
+// one: "USD12,00" (purchases abroad, on any card).
+const DOLLAR = /(us\$|\busd|\beur|\$|\bcop)\s{0,2}(\d[\d.,]{0,20})/;
+
+/** Is there an amount after "$" (or COP/USD)? Root's rule: what comes after "$" is always read. */
+export function hasBankAmount(text: string): boolean {
+  const m = DOLLAR.exec(text);
+  return !!m && (moneyAfterDollar(m[2]!) ?? 0) > 0;
+}
+
 export function parseBankSms(text: string): BankSms | null {
-  // "$30,000.00", "COP272.007,00" (credit card purchases), or a foreign
-  // one: "USD12,00" (purchases abroad, on any card).
-  const dollar = /(us\$|\busd|\beur|\$|\bcop)\s{0,2}(\d[\d.,]{0,20})/.exec(text);
+  const dollar = DOLLAR.exec(text);
   if (!dollar) return null;
   const currency = FOREIGN[dollar[1]!];
   const amount = moneyAfterDollar(dollar[2]!, currency !== undefined);

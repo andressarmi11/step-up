@@ -48,6 +48,13 @@ const p = (s: string) => parseUtterance(s, TODAY);
 
 /** Real Bancolombia messages (the user's own, amounts and names as they came). */
 describe('bank SMS, as they really come', () => {
+  it('2026-11-10: a QR payment and a transfer received, word for word', () => {
+    expect(p('Bancolombia: ANDRES FELIPE PALACIOS SARMIENTO pagaste $30,000.00 por codigo QR desde tu cuenta *7145 a la llave 0092274079 el 05/11/2026 a las 20:11. Con codigo QR es facil y de una. Dudas al 018000912345'))
+      .toMatchObject({ type: 'expense', amount: 30_000, concept: 'Pago QR', date: '2026-11-05' });
+    expect(p('Bancolombia: Andrés, recibiste una transferencia de PABLO VELASQUEZ MARIN por $105,000.00 en tu cuenta *7145 conectada a la llave 1003969191 el 05/11/2026 a las 18:40'))
+      .toMatchObject({ type: 'income', amount: 105_000, concept: 'Pablo Velasquez Marin', date: '2026-11-05' });
+  });
+
   it('a transfer received: the amount after "$", not "una" (was $1)', () => {
     const r = p('Bancolombia: Andrés, recibiste una transferencia de SANDRA MILENA PALACIOS SARMIENTO por $300,000.00 en tu cuenta *7145 conectada a la llave 0052549599');
     expect(r).toMatchObject({ type: 'income', amount: 300_000, concept: 'Sandra Milena Palacios Sarmiento' });

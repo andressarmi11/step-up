@@ -8,7 +8,7 @@
  * Hence no React and nothing that needs the browser here.
  */
 import { formatMoney } from '@/domain/money/format';
-import { cardPayment, cutAtMovementVerb, parseBankSms } from '@/domain/nlp/bankSms';
+import { cardPayment, cutAtMovementVerb, hasBankAmount, parseBankSms } from '@/domain/nlp/bankSms';
 import { canRemember, merchantKey } from '@/domain/nlp/merchant';
 import { normalizeText } from '@/domain/nlp/numbers';
 import { parseUtterance } from '@/domain/nlp/parse';
@@ -32,7 +32,9 @@ export function smsIsMovement(text: string): boolean {
   // Paying the card off moves money between your own products: its
   // purchases already came in one by one (audit C5, 2026-10-26).
   if (cardPayment(normalized)) return false;
-  return parseBankSms(normalized) !== null || cutAtMovementVerb(normalized);
+  // Any amount after "$" goes on too, even with a verb we don't know yet
+  // (Root, 2026-11-10): a movement is never lost; an ad is one tap away.
+  return parseBankSms(normalized) !== null || hasBankAmount(normalized) || cutAtMovementVerb(normalized);
 }
 
 /**

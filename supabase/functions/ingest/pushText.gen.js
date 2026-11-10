@@ -101,8 +101,13 @@ function counterpart(text, after, kind) {
   if (/^(tu|su|la|el)\s+(cuenta|tarjeta|producto|llave|t\.|bolsillo|nequi|daviplata)|^(la|el)\s|^\d/.test(got) || /^(cuenta|llave|corresponsal)$/.test(got)) return null;
   return got;
 }
+var DOLLAR = /(us\$|\busd|\beur|\$|\bcop)\s{0,2}(\d[\d.,]{0,20})/;
+function hasBankAmount(text) {
+  const m = DOLLAR.exec(text);
+  return !!m && (moneyAfterDollar(m[2]) ?? 0) > 0;
+}
 function parseBankSms(text) {
-  const dollar = /(us\$|\busd|\beur|\$|\bcop)\s{0,2}(\d[\d.,]{0,20})/.exec(text);
+  const dollar = DOLLAR.exec(text);
   if (!dollar) return null;
   const currency = FOREIGN[dollar[1]];
   const amount = moneyAfterDollar(dollar[2], currency !== void 0);
@@ -5791,7 +5796,7 @@ var TEXTS = { es: ES, en: EN };
 function smsIsMovement(text) {
   const normalized = normalizeText(text);
   if (cardPayment(normalized)) return false;
-  return parseBankSms(normalized) !== null || cutAtMovementVerb(normalized);
+  return parseBankSms(normalized) !== null || hasBankAmount(normalized) || cutAtMovementVerb(normalized);
 }
 function ignoredMerchant(text, today, ignored) {
   if (ignored.length === 0) return false;
