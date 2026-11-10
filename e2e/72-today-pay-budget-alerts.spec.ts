@@ -179,6 +179,20 @@ test('audit 1.4.0: a bill due today does not raise today, and with no income it 
   await expect(page.getByTestId('today-amount')).toHaveText(/100\.000/);
   await expect(page.getByTestId('today-spent')).toHaveText(/40\.000/);
 
+  // Ticked paid on its day, the rent (written days ago) still doesn't raise
+  // today nor count as spent today (1.26.1, Root 2026-11-10).
+  await page.evaluate(() => new Promise<void>((resolve) => {
+    const open = indexedDB.open('myfinance_v1');
+    open.onsuccess = () => {
+      const store = open.result.transaction('transactions', 'readwrite').objectStore('transactions');
+      const get = store.get('rent');
+      get.onsuccess = () => { store.put({ ...get.result, status: 'paid' }); store.transaction.oncomplete = () => resolve(); };
+    };
+  }));
+  await page.reload();
+  await expect(page.getByTestId('today-amount')).toHaveText(/100\.000/);
+  await expect(page.getByTestId('today-spent')).toHaveText(/40\.000/);
+
   // No income in the period at all (C-5).
   await page.evaluate(() => new Promise<void>((resolve) => {
     const open = indexedDB.open('myfinance_v1');
