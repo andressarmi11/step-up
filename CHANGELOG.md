@@ -12,6 +12,17 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.24.0] — 2026-11-10
+
+### Changed
+- Cuadre con el banco: what you type is your balance from today. The app
+  no longer creates an "Ajuste de cuadre" movement; it starts from your
+  number. The button is now "Guardar saldo de hoy", the preview says what
+  the app had and what it counts from now on, and the old adjustments
+  already saved stay out of the quincena.
+- "Falta por marcar": the screen lists income still pending (like a salary
+  not received yet) with "Ya lo recibí".
+
 ## [1.23.0] — 2026-11-10
 
 Lot 7 of the design review (council "después" items C1 to C3).
