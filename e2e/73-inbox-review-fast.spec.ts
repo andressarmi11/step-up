@@ -108,7 +108,8 @@ test('a retiro and a payment out of a savings pocket lower the pocket, not the m
   await pocket.getByRole('radio', { name: 'Coomeva' }).click();
   await expect(sheet.getByTestId('inbox-pocket-note')).toContainText('200.000 de Coomeva');
   // The green line no longer says it counts in the pay period.
-  await expect(sheet.locator('[data-hint]')).toContainText('Sale de Coomeva. No cuenta en');
+  await expect(sheet.getByTestId('inbox-pocket-note')).toContainText('de Coomeva. No baja lo que te queda');
+  await expect(sheet.locator('[data-hint]')).toHaveCount(0);
   await sheet.getByRole('button', { name: 'Pasar a efectivo' }).click();
   await expect.poll(() => patches).toContainEqual({ id: 'e-atm', status: 'done' });
   // Mis ahorros already lost the 200.000 that went to the wallet.

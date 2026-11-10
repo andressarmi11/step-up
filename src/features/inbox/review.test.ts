@@ -177,9 +177,9 @@ describe('InboxSheet', () => {
     expect(html).toContain('Se agenda como pendiente y no cuenta hoy');
   });
 
-  it('offers "Anotar los N" only with two or more complete', () => {
-    expect(render({}, LUNCH, 1)).not.toContain('que están completos');
-    expect(render({}, LUNCH, 3)).toContain('Anotar los 3 que están completos');
+  it('one by one never offers "Anotar los N"', () => {
+    // One by one it is never offered (design review 2026-11-10): the list decides that.
+    expect(render({}, LUNCH, 3)).not.toContain('que están completos');
   });
 
   it('shows the position and the source line', () => {

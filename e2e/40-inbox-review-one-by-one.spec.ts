@@ -174,8 +174,8 @@ test('Por revisar: pick a category and record from the list, discard the other, 
   await expect(card).toContainText('Todo al día');
   await expect(page.getByText(/Step up recuerda el comercio/)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Anotados' }).click();
-  await expect(page.getByRole('region', { name: 'Anotados' })).toContainText(/Restaurante/i);
+  await page.getByRole('button', { name: 'Revisados' }).click();
+  await expect(page.getByRole('region', { name: 'Revisados' })).toContainText(/Restaurante/i);
 
   // Back on Inicio the strip is gone.
   await page.getByRole('button', { name: /Inicio/ }).first().click();

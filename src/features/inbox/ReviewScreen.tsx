@@ -118,8 +118,8 @@ export function ReviewScreen() {
                       aria-expanded={open}
                       onClick={() => setCatOpen(open ? null : d.entry.id)}
                       style={{
-                        flex: 1, minWidth: 0, height: 36, borderRadius: 12, border: '1px dashed var(--line-strong)', background: 'none',
-                        color: cat ? categoryColor(cat) : 'var(--text-muted)', fontWeight: 600, fontSize: 13, cursor: 'pointer',
+                        flex: 1, minWidth: 0, height: 36, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'none',
+                        color: cat ? 'var(--text)' : 'var(--text-muted)', fontWeight: 600, fontSize: 13, cursor: 'pointer',
                         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                       }}
                     >
@@ -139,7 +139,7 @@ export function ReviewScreen() {
                       disabled={review.busy}
                       style={{
                         height: 36, padding: '0 16px', borderRadius: 12, border: 'none', fontWeight: 700, fontSize: 13, cursor: 'pointer',
-                        background: ready ? 'var(--positive)' : 'var(--q10)', color: ready ? 'var(--paper)' : 'var(--on-accent)',
+                        background: 'var(--q10)', color: 'var(--on-accent)',
                       }}
                     >
                       {ready ? t(d.status === 'pending' ? 'inbox.schedule' : 'inbox.record') : t('review.complete')}
