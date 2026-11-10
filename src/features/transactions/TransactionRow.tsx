@@ -70,8 +70,10 @@ function shortDate(iso: string): string {
  * concept and subtitle came out truncated ("Zapatos (…)", "Débi…").
  */
 export function TransactionRow({
-  tx, category, paymentMethod, onTogglePaid, onOpen, selected, onSeleccionar, hasReminder = false,
+  tx, category, paymentMethod, onTogglePaid, onOpen, selected, onSeleccionar, hasReminder = false, hideStatus = false,
 }: {
+  /** Under the Pendientes filter every row is pending: the word isn't repeated. */
+  hideStatus?: boolean;
   tx: Transaction;
   /** Its reminder is still to fire: shows the bell. */
   hasReminder?: boolean;
@@ -199,9 +201,11 @@ export function TransactionRow({
             >
               {meta}
             </span>
-            <span style={{ flex: 'none', fontSize: 12, color: statusColor, fontWeight: 600 }}>
-              {statusLabel}
-            </span>
+            {!hideStatus && (
+              <span style={{ flex: 'none', fontSize: 12, color: statusColor, fontWeight: 600 }}>
+                {statusLabel}
+              </span>
+            )}
           </span>
 
           {/* Entered in another currency: the original, as a note. */}
