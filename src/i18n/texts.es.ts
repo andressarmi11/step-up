@@ -592,6 +592,7 @@ export const ES = {
     'reminder.label': 'Aviso',
     'reminder.general': 'General',
     'reminder.none': 'Sin aviso',
+    'reminder.own': 'Propio',
     'reminder.dayBefore': '1 día antes',
     'reminder.hourBefore': 'Mismo día · 1 h antes',
     'reminder.sameDayAt8': 'Mismo día · 8:00 a. m.',

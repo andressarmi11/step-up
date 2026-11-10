@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { test, expect, openEditMenu } from './fixtures';
 
 // Written against the phone layout (the + and its sheets, the Movimientos
 // screen, the grouped Ajustes list). The default project is Desktop Chrome,
@@ -77,6 +77,7 @@ test('deleting one instalment deletes the whole plan', async ({ page }) => {
   await page.goto('movimientos');
   await page.getByText('Nevera').click();
   const editar = page.getByRole('dialog', { name: 'Editar movimiento' });
+  await openEditMenu(editar);
   await editar.getByRole('button', { name: 'Eliminar' }).click();
   // The confirmation says the whole plan goes.
   const confirm = page.getByRole('alertdialog', { name: '¿Eliminar este movimiento?' });
@@ -104,6 +105,7 @@ test('editing one instalment keeps it in its plan', async ({ page }) => {
   // Still "cuota 1 de 3", and deleting it still takes the whole plan.
   await expect(page.getByText(/cuota 1 de 3/)).toBeVisible();
   await page.getByText('Nevera LG').click();
+  await openEditMenu(editar);
   await editar.getByRole('button', { name: 'Eliminar' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Eliminar' }).click();
   await page.getByRole('button', { name: 'Mes siguiente' }).click();
@@ -117,6 +119,7 @@ test('duplicating an instalment makes a plain copy, outside the plan', async ({ 
   await page.goto('movimientos');
   await page.getByText('Nevera').click();
   const editar = page.getByRole('dialog', { name: 'Editar movimiento' });
+  await openEditMenu(editar);
   await editar.getByRole('button', { name: 'Duplicar' }).click();
   await expect(editar).toBeHidden();
 

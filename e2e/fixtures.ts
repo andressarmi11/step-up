@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * Every Playwright test already runs in its own isolated browser context
@@ -94,4 +94,14 @@ export { expect };
  */
 export async function verTodos(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Todos', exact: true }).first().click();
+}
+
+/**
+ * Editing on the phone, Duplicar and Eliminar wait behind "⋯" (design review
+ * 2026-11-10); the desktop dialog still shows them. Opens the menu when there is one.
+ */
+export async function openEditMenu(dialog: Locator): Promise<void> {
+  await dialog.waitFor();
+  const more = dialog.getByRole('button', { name: 'Más acciones' });
+  if (await more.isVisible() && (await more.getAttribute('aria-expanded')) !== 'true') await more.click();
 }

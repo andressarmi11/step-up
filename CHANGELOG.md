@@ -8,6 +8,12 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.17.0] — 2026-11-10
+
+### Cambiado
+- **Editar un movimiento se ve igual que crearlo.** En el teléfono, "Guardar" queda abajo, grande, como en Nuevo gasto. Duplicar y Eliminar pasan al botón "⋯" del encabezado, y el aviso y la moneda quedan plegados en dos fichas ("Aviso · General", "COP") que se abren al tocarlas. En pantallas anchas el diálogo sigue como estaba.
+- La nota de la fecha pendiente deja de ir en ámbar: ese color queda solo para la quincena.
+
 ## [1.16.0] — 2026-11-10
 
 ### Changed
