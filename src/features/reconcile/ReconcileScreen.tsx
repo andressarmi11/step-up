@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { showToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
@@ -17,8 +18,8 @@ import { readMarks, writeMark } from './marks';
 /**
  * Cuadre con el banco (auditoría 1.3.0, propuesta 6): "¿Cuánto tienes hoy en
  * Bancolombia?". The difference with what the app expects becomes a visible
- * "Ajuste" in Movimientos (domain/reconcile/reconcile.ts). Cards have their
- * own screen (Tarjeta), so only accounts and cash are here.
+ * balance FROM TODAY: nothing is added to Movimientos (domain/reconcile/reconcile.ts).
+ * Cards have their own screen (Tarjeta), so only accounts and cash are here.
  */
 export function ReconcileScreen() {
   const t = useT();
@@ -28,32 +29,29 @@ export function ReconcileScreen() {
   const [marks, setMarks] = useState(readMarks);
   const accounts = methods.filter((m) => m.type !== 'credit');
 
-  async function square(method: PaymentMethod, real: number) {
+  /** Option A (Root, 2026-11-10): what you type is your balance from today. No Ajuste is created. */
+  function square(method: PaymentMethod, real: number) {
     const today = todayISO();
-    const now = nowISO();
-    const { diff } = reconcile(transactions, method.id, marks[method.id] ?? null, real, today);
-    let adjust: Transaction | null = null;
-    if (diff !== 0) {
-      adjust = {
-        id: crypto.randomUUID(), type: diff > 0 ? 'income' : 'expense', concept: t('reconcile.concept'),
-        amount: Math.abs(diff), date: today, categoryId: null, paymentMethodId: method.id, status: 'paid',
-        quincenaKey: null, notes: t('reconcile.note'), createdAt: now, updatedAt: now,
-      };
-      await localRepository.saveTransaction(adjust);
-    }
     const previous = marks[method.id] ?? null;
-    const mark: ReconcileMark = { date: today, at: now, balance: real, ...(adjust ? { adjustId: adjust.id } : {}) };
-    writeMark(method.id, mark);
+    writeMark(method.id, { date: today, at: nowISO(), balance: real });
     setMarks(readMarks());
-    const message = !previous ? fill(t('reconcile.first'), { amount: formatMoney(real) })
-      : diff === 0 ? t('reconcile.exact')
-      : fill(t(diff > 0 ? 'reconcile.adjustUp' : 'reconcile.adjustDown'), { amount: formatMoney(Math.abs(diff)) });
-    // Deshacer puts back the previous cuadre and deletes the Ajuste.
-    showToast(message, () => {
+    // Deshacer puts back the previous saldo.
+    showToast(fill(t('reconcile.saved'), { amount: formatMoney(real) }), () => {
       writeMark(method.id, previous);
       setMarks(readMarks());
-      if (adjust) void localRepository.deleteTransaction(adjust.id);
     });
+  }
+
+  // Money still on its way in: the usual reason the app's number is off.
+  const today = todayISO();
+  const waiting = transactions
+    .filter((x) => x.type === 'income' && x.status === 'pending' && x.date <= today && !x.savingsOut)
+    .sort((x, y) => x.date.localeCompare(y.date))
+    .slice(0, 5);
+
+  async function received(tx: Transaction) {
+    await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: nowISO() });
+    showToast(t('cf.receivedOne'), () => { void localRepository.saveTransaction({ ...tx, updatedAt: nowISO() }); });
   }
 
   return (
@@ -62,6 +60,19 @@ export function ReconcileScreen() {
       {accounts.map((m) => (
         <AccountRow key={m.id} method={m} mark={marks[m.id] ?? null} transactions={transactions} onSquare={square} />
       ))}
+      {accounts.length > 0 && waiting.length > 0 && (
+        <SettingsGroup title={t('reconcile.missing')} note={t('reconcile.missingNote')}>
+          {waiting.map((tx) => (
+            <div key={tx.id} style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: 'block', fontSize: 'var(--text-md)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx.concept}</span>
+                <span className="figures" style={{ display: 'block', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>{formatMoney(tx.amount)} · {dateLabel(tx.date, t)}</span>
+              </span>
+              <Button variant="secondary" onClick={() => void received(tx)}>{t('reconcile.received')}</Button>
+            </div>
+          ))}
+        </SettingsGroup>
+      )}
     </Screen>
   );
 }
@@ -70,11 +81,10 @@ function AccountRow({ method, mark, transactions, onSquare }: {
   method: PaymentMethod;
   mark: ReconcileMark | null;
   transactions: readonly Transaction[];
-  onSquare: (m: PaymentMethod, real: number) => Promise<void>;
+  onSquare: (m: PaymentMethod, real: number) => void;
 }) {
   const t = useT();
   const [text, setText] = useState('');
-  const [busy, setBusy] = useState(false);
   const real = parseMoney(text);
   const preview = real !== null && mark ? reconcile(transactions, method.id, mark, real, todayISO()) : null;
   const id = `reconcile-${method.id}`;
@@ -99,8 +109,8 @@ function AccountRow({ method, mark, transactions, onSquare }: {
           />
           <button
             type="button"
-            disabled={real === null || busy}
-            onClick={() => { setBusy(true); void onSquare(method, real!).finally(() => { setBusy(false); setText(''); }); }}
+            disabled={real === null}
+            onClick={() => { onSquare(method, real!); setText(''); }}
             style={{
               flex: 'none', height: 46, padding: '0 18px', borderRadius: 999, border: 'none', fontWeight: 600, fontSize: 'var(--text-md)', cursor: 'pointer',
               background: real === null ? 'var(--surface-sunken)' : 'var(--q10)', color: real === null ? 'var(--text-faint)' : 'var(--on-accent)',
@@ -113,7 +123,7 @@ function AccountRow({ method, mark, transactions, onSquare }: {
           <p role="status" className="figures" style={{ margin: 0, fontSize: 'var(--text-sm)', color: preview.diff === 0 ? 'var(--positive-text)' : 'var(--text-muted)', lineHeight: 1.4 }}>
             {preview.diff === 0
               ? t('reconcile.previewExact')
-              : fill(t('reconcile.preview'), { expected: formatMoney(preview.expected), diff: `${preview.diff > 0 ? '+' : '−'} ${formatMoney(Math.abs(preview.diff))}` })}
+              : fill(t('reconcile.preview'), { expected: formatMoney(preview.expected), real: formatMoney(real!) })}
           </p>
         )}
       </div>

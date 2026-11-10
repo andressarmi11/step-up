@@ -31,26 +31,26 @@ test('tarjeta: una devolución resta del extracto y el pago parcial pasa el rest
   await expect(page.getByText(/\$\s?250\.000/).first()).toBeVisible();
 });
 
-test('cuadre con el banco: el primero fija el punto de partida y el siguiente anota el ajuste', async ({ page }) => {
+test('cuadre con el banco: lo que escribes es tu saldo de hoy y no crea ningún ajuste', async ({ page }) => {
   await page.goto('ajustes/cuadre');
   const input = page.getByLabel('¿Cuánto tienes hoy en Débito?');
   // The Cuadrar button fits inside the screen, next to the field (1.11.1).
-  const box = await page.getByRole('button', { name: 'Cuadrar' }).first().boundingBox();
+  const box = await page.getByRole('button', { name: 'Guardar saldo de hoy' }).first().boundingBox();
   expect(box!.x + box!.width).toBeLessThanOrEqual(390 - 16);
   await input.fill('1000000');
-  await page.getByRole('button', { name: 'Cuadrar' }).first().click();
-  await expect(page.getByText(/desde hoy cuadramos/)).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar saldo de hoy' }).first().click();
+  await expect(page.getByText(/tu saldo de hoy es \$\s?1\.000\.000/)).toBeVisible();
 
   await add(page, 'Mercado', '120000', 'Débito');
   await page.goto('ajustes/cuadre');
   await page.getByLabel('¿Cuánto tienes hoy en Débito?').fill('850000');
-  await expect(page.getByText(/La app calculaba \$\s?880\.000/)).toBeVisible();
-  await page.getByRole('button', { name: 'Cuadrar' }).first().click();
-  await expect(page.getByText(/Ajuste de − \$\s?30\.000 anotado/)).toBeVisible();
+  await expect(page.getByText(/La app tenía \$\s?880\.000\. Desde hoy cuenta \$\s?850\.000/)).toBeVisible();
+  await page.getByRole('button', { name: 'Guardar saldo de hoy' }).first().click();
+  await expect(page.getByText(/tu saldo de hoy es \$\s?850\.000/)).toBeVisible();
 
   await page.goto('movimientos');
   await page.getByRole('button', { name: 'Pagados', exact: true }).click();
-  await expect(page.getByText('Ajuste de cuadre').first()).toBeVisible();
+  await expect(page.getByText('Ajuste de cuadre')).toHaveCount(0);
 });
 
 test('repetidos: sugeridos para Colombia abren el formulario lleno', async ({ page }) => {
