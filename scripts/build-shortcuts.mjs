@@ -170,7 +170,7 @@ const ANY_INPUT = [
 const uuid = () => randomUUID().toUpperCase();
 
 // SMS: key, the message text (Get Text from Input), joined, encoded, sent.
-const smsKey = uuid(), smsText = uuid(), smsJoined = uuid(), smsEncoded = uuid();
+const smsKey = uuid(), smsText = uuid(), smsJoined = uuid(), smsClean = uuid(), smsEncoded = uuid();
 // The message's text first, the key after: nothing before the text can
 // leak into it.
 // Combine Text (2026-11-10): iOS can hand the message over in pieces
@@ -187,10 +187,25 @@ const sms = shortcut([
     WFWorkflowActionIdentifier: 'is.workflow.actions.text.combine',
     WFWorkflowActionParameters: { UUID: smsJoined, WFTextSeparator: 'Spaces', text: attachment({ Type: 'ActionOutput', OutputUUID: smsText, OutputName: 'Text' }) },
   },
-  urlEncode(smsEncoded, { uuid: smsJoined, name: 'Combined Text' }),
+  // Replace anything that isn't a letter, digit, punctuation, symbol or a
+  // plain space (2026-11-10): the server got "…recibiste una" and nothing
+  // after it, not even the rest of the diagnostic text, so some invisible
+  // character in the message cut the whole URL there.
+  {
+    WFWorkflowActionIdentifier: 'is.workflow.actions.text.replace',
+    WFWorkflowActionParameters: {
+      UUID: smsClean,
+      WFInput: variable({ Type: 'ActionOutput', OutputUUID: smsJoined, OutputName: 'Combined Text' }),
+      WFReplaceTextRegularExpression: true,
+      WFReplaceTextCaseSensitive: false,
+      WFReplaceTextFind: '[^\\p{L}\\p{N}\\p{P}\\p{S} ]',
+      WFReplaceTextReplace: ' ',
+    },
+  },
+  urlEncode(smsEncoded, { uuid: smsClean, name: 'Updated Text' }),
   keyText(smsKey),
   send(smsKey, smsEncoded, 'sms'),
-], 4, { acceptsInput: true });
+], 5, { acceptsInput: true });
 
 // Dictation: dictate, encoded, key, sent.
 const dictated = uuid(), dictationKey = uuid(), dictationEncoded = uuid();

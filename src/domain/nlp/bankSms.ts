@@ -176,6 +176,10 @@ export function cardPayment(text: string): string | null {
  */
 export function cutAtMovementVerb(text: string): boolean {
   if (text.includes('$')) return false;
+  // Cut anywhere after the verb (2026-11-10): "Andrés, recibiste una",
+  // "…transferencia de LAURA". A notice ends its sentence ("Compra aprobada
+  // en UBER con tu tarjeta."); a message iOS cut doesn't.
+  if (!/[.!?]\s*$/.test(text) && firstIndex(text, [...OUT, ...IN]) !== null) return true;
   // Also "Andrés, recibiste una transferencia": cut right after the object.
   return [...OUT, ...IN, 'recibiste una transferencia'].some((w) => new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, '\\s+')}[\\s,:;.]{0,3}$`).test(text));
 }
