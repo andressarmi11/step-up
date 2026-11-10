@@ -8,6 +8,14 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.16.1] — 2026-11-10
+
+### Fixed
+- SMS Shortcut: reads the bank message three ways (Get Text, the Shortcut
+  Input and its Content) and sends each one; ingest keeps the longest
+  reading in the same Buzón entry, since iOS can hand one of them over cut
+  (amount missing). One SMS still makes one entry and one notification.
+
 ## [1.16.0] — 2026-11-10
 
 ### Changed

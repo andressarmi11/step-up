@@ -224,6 +224,32 @@ Deno.serve(async (req) => {
     return responder(200, { ok: true, ignored: true });
   }
 
+  // One SMS, several readings (2026-11-10): the Shortcut sends the message
+  // read two or three ways, since iOS can hand one of them over cut. A
+  // reading that the pending entry of the last 2 minutes already contains
+  // is the same SMS; a longer one that starts like it completes that entry.
+  if (origen === 'sms') {
+    const { data: cercanas } = await admin.from('inbox').select('id, texto')
+      .eq('user_id', fila.user_id).eq('status', 'pending').eq('origen', 'sms')
+      .gte('created_at', new Date(Date.now() - 2 * 60_000).toISOString()).limit(20);
+    // Compare letters and digits only: one reading keeps line breaks and
+    // symbols the other cleaned up.
+    const clave = (s: string) => s.replace(/[^\p{L}\p{N}]+/gu, '');
+    const nueva = clave(texto);
+    for (const fila2 of cercanas ?? []) {
+      const previo = clave(String(fila2.texto ?? ''));
+      if (previo.startsWith(nueva)) {
+        console.log('ingest reading already in');
+        return responder(200, { ok: true, duplicate: true });
+      }
+      if (nueva.startsWith(previo)) {
+        await admin.from('inbox').update({ texto: texto.replace(/\s+/g, ' ') }).eq('id', fila2.id);
+        console.log('ingest longer reading', previo.length, '->', texto.length);
+        return responder(200, { ok: true, completed: true });
+      }
+    }
+  }
+
   // Same text from the same user a moment ago: already in the inbox (audit C4).
   const { count: twin } = await admin.from('inbox').select('id', { count: 'exact', head: true })
     .eq('user_id', fila.user_id).eq('texto', texto)
