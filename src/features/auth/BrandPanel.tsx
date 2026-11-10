@@ -55,7 +55,7 @@ export function BrandPanel() {
             <span
               aria-hidden
               style={{
-                width: 22, height: 22, borderRadius: 11, flex: 'none', marginTop: 1,
+                width: 22, height: 22, borderRadius: 999, flex: 'none', marginTop: 1,
                 display: 'grid', placeItems: 'center', background: 'var(--q10-soft)', color: 'var(--q10)',
               }}
             >
@@ -178,7 +178,7 @@ function DemoCard() {
         <span style={{ flex: 1 }}>{t('login.leftIn').replace('{month}', month)}</span>
         <span
           style={{
-            fontSize: 11, fontWeight: 600, color: 'var(--text-faint)',
+            fontSize: 12, fontWeight: 600, color: 'var(--text-faint)',
             border: '1px solid var(--line-strong)', borderRadius: 8, padding: '1px 7px',
           }}
         >
@@ -205,8 +205,8 @@ function DemoCard() {
 
 function Stat({ label, value, color }: { label: string; value: number; color: string }) {
   return (
-    <span style={{ flex: 1, background: 'var(--paper)', borderRadius: 12, padding: '10px 12px' }}>
-      <span style={{ display: 'block', fontSize: 11, color: 'var(--text-muted)' }}>{label}</span>
+    <span style={{ flex: 1, background: 'var(--paper)', borderRadius: 14, padding: '10px 12px' }}>
+      <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{label}</span>
       <span className="figures" style={{ display: 'block', fontWeight: 700, color }}>$ {figure(value)}</span>
     </span>
   );

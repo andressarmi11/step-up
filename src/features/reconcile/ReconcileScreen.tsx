@@ -95,14 +95,14 @@ function AccountRow({ method, mark, transactions, onSquare }: {
             value={text}
             onChange={(e) => setText(e.target.value.replace(/[^\d.,]/g, ''))}
             size={1}
-            style={{ flex: 1, minWidth: 0, width: '100%', height: 46, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', padding: '0 12px', fontSize: 18, fontFamily: 'inherit' }}
+            style={{ flex: 1, minWidth: 0, width: '100%', height: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', padding: '0 12px', fontSize: 17, fontFamily: 'inherit' }}
           />
           <button
             type="button"
             disabled={real === null || busy}
             onClick={() => { setBusy(true); void onSquare(method, real!).finally(() => { setBusy(false); setText(''); }); }}
             style={{
-              flex: 'none', height: 46, padding: '0 18px', borderRadius: 23, border: 'none', fontWeight: 600, fontSize: 'var(--text-md)', cursor: 'pointer',
+              flex: 'none', height: 46, padding: '0 18px', borderRadius: 999, border: 'none', fontWeight: 600, fontSize: 'var(--text-md)', cursor: 'pointer',
               background: real === null ? 'var(--surface-sunken)' : 'var(--q10)', color: real === null ? 'var(--text-faint)' : 'var(--on-accent)',
             }}
           >

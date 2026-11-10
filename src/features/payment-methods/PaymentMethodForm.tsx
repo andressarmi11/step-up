@@ -120,7 +120,7 @@ export function PaymentMethodForm({
             // Tapping the chosen one again goes back to the type's color.
             onClick={() => setColor(color === c ? null : c)}
             style={{
-              width: 36, height: 36, borderRadius: 18, border: 'none', cursor: 'pointer', background: CARD_COLORS[c][0],
+              width: 36, height: 36, borderRadius: 999, border: 'none', cursor: 'pointer', background: CARD_COLORS[c][0],
               boxShadow: color === c ? '0 0 0 2px var(--surface), 0 0 0 4px var(--q25)' : 'inset 0 0 0 1px rgba(255,255,255,.18)',
             }}
           />
@@ -141,7 +141,7 @@ export function PaymentMethodForm({
 
       {isCredit && (
         <>
-          <div style={{ background: 'var(--paper)', borderRadius: 16, marginTop: 10 }}>
+          <div style={{ background: 'var(--paper)', borderRadius: 14, marginTop: 10 }}>
             <ControlRow label={t('methods.cutoffDay')}>
               <Stepper label={t('methods.cutoffDay')} value={cutoff} min={1} max={31} onChange={setCutoff} />
             </ControlRow>
@@ -214,7 +214,7 @@ function CycleExplanation({ cutoff, payment }: { cutoff: number; payment: number
 const visuallyHidden: React.CSSProperties = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' };
 const fieldStyle: React.CSSProperties = {
   width: '100%', height: 52, marginTop: 14, padding: '0 14px', borderRadius: 14, border: 'none',
-  background: 'var(--paper)', color: 'var(--text)', fontSize: 16, outline: 'none',
+  background: 'var(--paper)', color: 'var(--text)', fontSize: 17, outline: 'none',
 };
 const errorStyle: React.CSSProperties = { margin: '6px 2px 0', fontSize: 12, color: 'var(--danger-text)' };
 const hintStyle: React.CSSProperties = { margin: '6px 2px 0', fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.45 };

@@ -55,7 +55,7 @@ export function AddEarlierSheet({ trip, onClose }: { trip: Trip; onClose: () => 
       {list.length === 0 ? (
         <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--text-muted)' }}>{t('trips.nothingToAdd')}</p>
       ) : (
-        <div className="divided" style={{ background: 'var(--paper)', borderRadius: 18, overflow: 'hidden', marginBottom: 14 }}>
+        <div className="divided" style={{ background: 'var(--paper)', borderRadius: 20, overflow: 'hidden', marginBottom: 14 }}>
           {list.map((r) => {
             const on = picked.has(r.id);
             return (
@@ -68,14 +68,14 @@ export function AddEarlierSheet({ trip, onClose }: { trip: Trip; onClose: () => 
                 style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '11px 14px', border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', textAlign: 'left' }}
               >
                 <span aria-hidden style={{
-                  width: 22, height: 22, borderRadius: 7, flex: 'none', display: 'grid', placeItems: 'center', fontSize: 14, fontWeight: 700,
+                  width: 22, height: 22, borderRadius: 7, flex: 'none', display: 'grid', placeItems: 'center', fontSize: 15, fontWeight: 700,
                   border: `2px solid ${on ? 'var(--q10)' : 'var(--line-strong)'}`, background: on ? 'var(--q10)' : 'transparent', color: 'var(--on-accent)',
                 }}>{on ? '✓' : ''}</span>
                 <span style={{ flex: 1, minWidth: 0, display: 'grid', gap: 1 }}>
-                  <span style={{ fontSize: 14, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.concept}</span>
+                  <span style={{ fontSize: 15, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.concept}</span>
                   <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{dateLabel(r.date, t)}</span>
                 </span>
-                <b className="figures" style={{ fontSize: 14 }}>{formatMoney(r.amount)}</b>
+                <b className="figures" style={{ fontSize: 15 }}>{formatMoney(r.amount)}</b>
               </button>
             );
           })}

@@ -25,8 +25,8 @@ export function BetweenAccountsButton({ review, d, height = 40 }: { review: Inbo
             onClick={() => review.toCash()}
             disabled={review.busy}
             style={{
-              width: '100%', marginTop: 6, height, border: 'none', borderRadius: 12, cursor: 'pointer',
-              background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 14,
+              width: '100%', marginTop: 6, height, border: 'none', borderRadius: 14, cursor: 'pointer',
+              background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 15,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
             }}
           >
@@ -44,8 +44,8 @@ export function BetweenAccountsButton({ review, d, height = 40 }: { review: Inbo
         onClick={() => review.betweenAccounts()}
         disabled={review.busy}
         style={{
-          width: '100%', marginTop: 6, height, border: 'none', borderRadius: 12, cursor: 'pointer',
-          background: twin ? 'var(--surface-sunken)' : 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 14,
+          width: '100%', marginTop: 6, height, border: 'none', borderRadius: 14, cursor: 'pointer',
+          background: twin ? 'var(--surface-sunken)' : 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 15,
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
         }}
       >

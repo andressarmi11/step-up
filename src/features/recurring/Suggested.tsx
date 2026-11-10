@@ -53,7 +53,7 @@ export function SuggestedRules({ rules, fixedPerMonth, onPick }: {
           style={{ ...rowStyle, padding: '12px 14px' }}
         >
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 16, fontWeight: 500 }}>{t(x.name)}</span>
+            <span style={{ display: 'block', fontSize: 17, fontWeight: 500 }}>{t(x.name)}</span>
             <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>
               {x.months.map((m) => monthName(m)).join(t('tpl.and'))} · {t(x.sub)}
             </span>
@@ -64,7 +64,7 @@ export function SuggestedRules({ rules, fixedPerMonth, onPick }: {
       {fixedPerMonth > 0 && (
         <div style={{ ...rowStyle, padding: '12px 14px', cursor: 'default' }}>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 16, fontWeight: 500 }}>{fundName}</span>
+            <span style={{ display: 'block', fontSize: 17, fontWeight: 500 }}>{fundName}</span>
             <span className="figures" style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', lineHeight: 1.4 }}>
               {fill(t('tpl.fundSub'), { min: formatMoney(fixedPerMonth * 3), max: formatMoney(fixedPerMonth * 6) })}
             </span>

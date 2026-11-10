@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 const ALLOWED = [
     '/src/app/Sidebar.tsx',
     '/src/components/ui/ConfirmSheet.tsx',
+    '/src/components/ui/Notice.tsx',
     '/src/components/ui/PasswordStrength.tsx',
     '/src/components/ui/TabBar.tsx',
     '/src/features/analytics/ChartManager.tsx',

@@ -82,7 +82,7 @@ function CurrencyWrap({ value, quick, onChange }: { value: string; quick: string
             onClick={() => onChange(code)}
             style={{
               flex: 'none', display: 'flex', alignItems: 'center', gap: 6,
-              height: 36, padding: '0 12px 0 8px', borderRadius: 18, cursor: 'pointer',
+              height: 36, padding: '0 12px 0 8px', borderRadius: 999, cursor: 'pointer',
               border: `1px solid ${active ? 'var(--q10)' : 'var(--line)'}`,
               background: active ? 'var(--q10-soft)' : 'var(--paper)',
               color: active ? 'var(--text)' : 'var(--text-muted)',
@@ -99,7 +99,7 @@ function CurrencyWrap({ value, quick, onChange }: { value: string; quick: string
           aria-expanded={false}
           onClick={() => setExpanded(true)}
           style={{
-            flex: 'none', height: 36, padding: '0 12px', borderRadius: 18, cursor: 'pointer',
+            flex: 'none', height: 36, padding: '0 12px', borderRadius: 999, cursor: 'pointer',
             border: '1px dashed var(--line-strong)', background: 'none', color: 'var(--text-muted)',
             fontSize: 13, fontWeight: 600,
           }}

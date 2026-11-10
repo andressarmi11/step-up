@@ -180,7 +180,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center' }}>
           <button type="button" onClick={onClose} style={{ ...textButton, justifySelf: 'start' }}>{t('action.cancel')}</button>
-          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('quick.tellTheApp')}</h2>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t('quick.tellTheApp')}</h2>
           <span />
         </div>
 
@@ -195,7 +195,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
               aria-label={escuchando ? t('quick.stopListening') : t('quick.dictate')}
               aria-pressed={escuchando}
               style={{
-                width: 72, height: 72, borderRadius: 36, border: 'none', display: 'grid', placeItems: 'center',
+                width: 72, height: 72, borderRadius: 999, border: 'none', display: 'grid', placeItems: 'center',
                 background: escuchando ? 'var(--danger)' : 'var(--q10)',
                 color: 'var(--on-accent)', cursor: 'pointer',
                 boxShadow: escuchando
@@ -226,7 +226,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
           style={{
             width: '100%', height: 46, padding: '0 14px', marginTop: hasDictation() ? 0 : 14,
             borderRadius: 14, border: '1px solid var(--line-strong)', outline: 'none',
-            background: 'var(--paper)', color: 'var(--text)', fontSize: 16,
+            background: 'var(--paper)', color: 'var(--text)', fontSize: 17,
           }}
         />
 
@@ -243,7 +243,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
               type="button"
               onClick={() => { setTexto(e); resetCorrections(); }}
               style={{
-                flex: 'none', height: 36, padding: '0 14px', borderRadius: 18, whiteSpace: 'nowrap',
+                flex: 'none', height: 36, padding: '0 14px', borderRadius: 999, whiteSpace: 'nowrap',
                 border: 'none', background: 'var(--surface-sunken)',
                 color: 'var(--text-muted)', fontSize: 12, cursor: 'pointer',
               }}
@@ -258,7 +258,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
         {understood && (
           <section
             aria-label={t('quick.understood')}
-            style={{ marginTop: 14, background: 'var(--paper)', borderRadius: 18, padding: '12px 14px' }}
+            style={{ marginTop: 14, background: 'var(--paper)', borderRadius: 20, padding: '12px 14px' }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <CategoryAvatar
@@ -267,7 +267,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
                 size={38}
               />
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'block', fontSize: 16, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span style={{ display: 'block', fontSize: 17, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {parsed.concept || chosenCat?.name || (parsed.type === 'income' ? t('quick.income') : t('quick.expense'))}
                 </span>
                 <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -276,7 +276,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
                 </span>
               </span>
               {parsed.amount != null && (
-                <span className="figures" style={{ flex: 'none', fontWeight: 700, fontSize: 16, color: parsed.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
+                <span className="figures" style={{ flex: 'none', fontWeight: 700, fontSize: 17, color: parsed.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
                   {parsed.type === 'income' ? '+ ' : ''}{formatMoneyIn(parsed.amount, currency)}
                 </span>
               )}
@@ -308,7 +308,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
                   aria-pressed={categoryId === c.id}
                   style={{
                     flex: 'none', display: 'flex', alignItems: 'center', gap: 6,
-                    height: 36, padding: '0 12px 0 8px', borderRadius: 18,
+                    height: 36, padding: '0 12px 0 8px', borderRadius: 999,
                     border: `1px solid ${categoryId === c.id ? categoryColor(c) : 'var(--line)'}`,
                     background: categoryId === c.id ? `color-mix(in srgb, ${categoryColor(c)} 18%, var(--surface))` : 'var(--paper)',
                     color: 'var(--text)',
@@ -357,7 +357,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
 
 const textButton: React.CSSProperties = {
   minHeight: 'var(--tap)', padding: '0 2px', border: 'none', background: 'none',
-  color: 'var(--q10-text)', fontSize: 16, cursor: 'pointer',
+  color: 'var(--q10-text)', fontSize: 17, cursor: 'pointer',
 };
 
 const secondary: React.CSSProperties = {

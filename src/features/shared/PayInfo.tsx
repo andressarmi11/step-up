@@ -204,7 +204,7 @@ export function MyPayInfo({ background = 'var(--surface)' }: { background?: stri
           type="button"
           disabled={!next}
           onClick={commit}
-          style={{ ...primaryButton(!!next), minHeight: 40, padding: '0 18px', fontSize: 14, borderRadius: 12 }}
+          style={{ ...primaryButton(!!next), minHeight: 40, padding: '0 18px', fontSize: 15, borderRadius: 14 }}
         >
           {t('shared.pay.save')}
         </button>

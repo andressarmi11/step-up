@@ -65,7 +65,7 @@ export function NavBarSection() {
       <h2 id="navbar-title" style={{ margin: '26px 16px 7px', fontSize: 12, fontWeight: 500, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '.04em' }}>
         {t('navBar.title')}
       </h2>
-      <div style={{ background: 'var(--surface)', borderRadius: 12, padding: 14 }}>
+      <div style={{ background: 'var(--surface)', borderRadius: 14, padding: 14 }}>
         <div
           role="img"
           aria-label={t('navBar.preview')}
@@ -76,15 +76,15 @@ export function NavBarSection() {
             {rows.map((r) => (
               <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <CategoryAvatar icon={r.icon} color={r.color} size={30} />
-                <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.name}</span>
-                <span className="figures" style={{ fontSize: 14, fontWeight: 700, color: r.income ? 'var(--positive-text)' : 'var(--text)' }}>{r.amount}</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.name}</span>
+                <span className="figures" style={{ fontSize: 15, fontWeight: 700, color: r.income ? 'var(--positive-text)' : 'var(--text)' }}>{r.amount}</span>
               </div>
             ))}
           </div>
           <div aria-hidden style={{ position: 'absolute', left: 10, right: 10, bottom: 10, display: 'flex', gap: 8 }}>
             <div
               style={{
-                flex: 1, height: 46, borderRadius: 23, padding: 3, boxSizing: 'border-box',
+                flex: 1, height: 46, borderRadius: 999, padding: 3, boxSizing: 'border-box',
                 display: 'grid', gridTemplateColumns: `repeat(${TABS.length}, 1fr)`,
                 background: 'var(--nav-bg)', backdropFilter: 'var(--nav-filter)', WebkitBackdropFilter: 'var(--nav-filter)',
                 border: '1px solid var(--nav-border)', boxShadow: 'var(--nav-shadow)',
@@ -94,7 +94,7 @@ export function NavBarSection() {
                 <span
                   key={tab.to}
                   style={{
-                    borderRadius: 20, display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 600,
+                    borderRadius: 20, display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 600,
                     background: i === 0 ? 'var(--nav-active)' : 'transparent',
                     color: i === 0 ? 'var(--text)' : 'var(--nav-ink)',
                   }}
@@ -105,7 +105,7 @@ export function NavBarSection() {
             </div>
             <span
               style={{
-                width: 46, height: 46, borderRadius: 23, flex: 'none', display: 'grid', placeItems: 'center', boxSizing: 'border-box',
+                width: 46, height: 46, borderRadius: 999, flex: 'none', display: 'grid', placeItems: 'center', boxSizing: 'border-box',
                 background: 'var(--fab-bg)', color: 'var(--fab-color)', border: '1px solid var(--fab-border)',
                 backdropFilter: 'var(--fab-filter)', WebkitBackdropFilter: 'var(--fab-filter)',
               }}
@@ -120,7 +120,7 @@ export function NavBarSection() {
         <div
           role="group"
           aria-label={t('navBar.style')}
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', background: 'var(--paper)', borderRadius: 12, padding: 3, marginTop: 14 }}
+          style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', background: 'var(--paper)', borderRadius: 14, padding: 3, marginTop: 14 }}
         >
           {PRESETS.map((p) => {
             const on = preset === p.key;
@@ -143,7 +143,7 @@ export function NavBarSection() {
 
         {/* One scale for the bar and the sheets (F-16): Transparencia, 0 = solid. */}
         <label style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 16 }}>
-          <span style={{ fontSize: 14, flex: 'none' }}>{t('navBar.opacity')}</span>
+          <span style={{ fontSize: 15, flex: 'none' }}>{t('navBar.opacity')}</span>
           <input
             type="range"
             min={0}
@@ -155,14 +155,14 @@ export function NavBarSection() {
             aria-valuetext={`${100 - nav.opacity}%`}
             style={{ flex: 1, minWidth: 0, accentColor: 'var(--q10)' }}
           />
-          <span className="figures" style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-muted)', width: 42, textAlign: 'right' }}>
+          <span className="figures" style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-muted)', width: 42, textAlign: 'right' }}>
             {100 - nav.opacity}%
           </span>
         </label>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 14 }}>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 14 }}>{t('navBar.fabGlass')}</span>
+            <span style={{ display: 'block', fontSize: 15 }}>{t('navBar.fabGlass')}</span>
             <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{t('navBar.fabGlassSub')}</span>
           </span>
           <Switch on={nav.fabGlass} onChange={(fabGlass) => setNav({ ...nav, fabGlass })} label={t('navBar.fabGlass')} />

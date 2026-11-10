@@ -100,18 +100,18 @@ export function HelpMeSaveScreen() {
       <div>
         <button type="button" onClick={close} style={linkButton}>‹ {t(fromBudgets ? 'save.backBudgets' : 'save.backAnalysis')}</button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 6, flexWrap: 'wrap' }}>
-          <h1 style={{ margin: 0, fontSize: 32, fontWeight: 700, letterSpacing: '-.025em' }}>{t('save.title')}</h1>
+          <h1 style={{ margin: 0, fontSize: 34, fontWeight: 700, letterSpacing: '-.025em' }}>{t('save.title')}</h1>
           {/* Beside the title, so the open panel never covers "Cerrar AI". */}
           {aiOn && (
             <button type="button" aria-pressed={chatOpen} onClick={() => setChatOpen((o) => !o)} style={{
-              height: 36, padding: '0 14px', borderRadius: 12, border: '1px solid var(--line-strong)', fontWeight: 700, fontSize: 14, cursor: 'pointer',
+              height: 36, padding: '0 14px', borderRadius: 14, border: '1px solid var(--line-strong)', fontWeight: 700, fontSize: 15, cursor: 'pointer',
               background: chatOpen ? 'var(--surface-sunken)' : 'color-mix(in srgb, var(--positive) 12%, var(--surface))',
               color: chatOpen ? 'var(--text)' : 'var(--positive-text)',
             }}>
               {t(chatOpen ? 'ai.toggleClose' : 'ai.toggleOpen')}
             </button>
           )}
-          <span style={{ flex: 1, textAlign: 'right', fontSize: 14, color: 'var(--text-muted)' }}>{basedOn(t, d.plan)}</span>
+          <span style={{ flex: 1, textAlign: 'right', fontSize: 15, color: 'var(--text-muted)' }}>{basedOn(t, d.plan)}</span>
         </div>
         {!d.loading && !d.plan.enoughHistory ? <NotEnough /> : (
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 420px', gap: 24, marginTop: 22, alignItems: 'start' }}>
@@ -127,15 +127,15 @@ export function HelpMeSaveScreen() {
               </div>
               <Feasibility d={d} />
               <section aria-label={t('save.whereToCut')} style={{ ...card, overflow: 'hidden' }}>
-                <div style={{ padding: '16px 20px 6px', fontWeight: 700, fontSize: 16 }}>{t('save.whereToCut')}</div>
+                <div style={{ padding: '16px 20px 6px', fontWeight: 700, fontSize: 17 }}>{t('save.whereToCut')}</div>
                 {cutsOf(d).map((c) => <CutRowDesktop key={c.categoryId} c={c} d={d} {...cuts} />)}
-                {cutsOf(d).length === 0 && <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 14 }}>{t('save.noCuts')}</div>}
+                {cutsOf(d).length === 0 && <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 15 }}>{t('save.noCuts')}</div>}
                 <ResetCuts d={d} style={{ padding: '10px 20px' }} />
                 <NotTouched d={d} style={{ padding: '12px 20px', borderTop: '1px solid var(--line)', margin: 0 }} />
               </section>
               {othersOf(d).length > 0 && (
                 <section aria-label={t('save.otherCats')} style={{ ...card, overflow: 'hidden' }}>
-                  <div style={{ padding: '16px 20px 6px', fontWeight: 700, fontSize: 16 }}>{t('save.otherCats')}</div>
+                  <div style={{ padding: '16px 20px 6px', fontWeight: 700, fontSize: 17 }}>{t('save.otherCats')}</div>
                   {othersOf(d).map((c) => <CutRowDesktop key={c.categoryId} c={c} d={d} testId="other" />)}
                 </section>
               )}
@@ -144,8 +144,8 @@ export function HelpMeSaveScreen() {
               <div style={{ fontWeight: 700, fontSize: 17 }}>{t('save.customize')}</div>
               <Customize d={d} compact />
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 20, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
-                <span style={{ fontSize: 14, color: 'var(--text-muted)' }}>{t(d.mode === 'goal' ? 'save.footGoal' : 'save.footMonthly')}</span>
-                <span className="figures" style={{ fontSize: 20, fontWeight: 700, color: 'var(--positive-text)' }}>{money(d.perMonth)}</span>
+                <span style={{ fontSize: 15, color: 'var(--text-muted)' }}>{t(d.mode === 'goal' ? 'save.footGoal' : 'save.footMonthly')}</span>
+                <span className="figures" style={{ fontSize: 22, fontWeight: 700, color: 'var(--positive-text)' }}>{money(d.perMonth)}</span>
               </div>
               <Cta d={d} onClick={() => void create()} style={{ marginTop: 12, width: '100%', height: 48, fontSize: 15 }} />
               {d.active && (
@@ -171,7 +171,7 @@ export function HelpMeSaveScreen() {
       <ViewportOverlay label={t('ai.name')}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 44, flex: 'none' }}>
           <button type="button" onClick={() => go('main')} style={linkButton}>
-            <span aria-hidden style={{ fontSize: 24, lineHeight: 1 }}>‹</span>{t('ai.back')}
+            <span aria-hidden style={{ fontSize: 22, lineHeight: 1 }}>‹</span>{t('ai.back')}
           </button>
           <span style={{ fontSize: 12, color: 'var(--text-faint)', fontWeight: 600 }}>{t('ai.step')}</span>
         </div>
@@ -193,14 +193,14 @@ export function HelpMeSaveScreen() {
       <div id="plan-scroll" className="noscroll" style={{ position: 'absolute', inset: 0, overflowY: 'auto', padding: 'calc(var(--safe-top) + 12px) 20px 230px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 44 }}>
           <button type="button" onClick={() => (step === 'custom' ? go('main') : close())} style={linkButton}>
-            <span aria-hidden style={{ fontSize: 24, lineHeight: 1 }}>‹</span>{backLabel}
+            <span aria-hidden style={{ fontSize: 22, lineHeight: 1 }}>‹</span>{backLabel}
           </button>
           <span style={{ fontSize: 12, color: 'var(--text-faint)', fontWeight: 600 }}>{stepLabel}</span>
         </div>
 
         {step === 'main' && (<>
           <h1 style={titleStyle}>{t('save.title')}</h1>
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>{basedOn(t, d.plan)}</p>
+          <p style={{ margin: 0, fontSize: 15, color: 'var(--text-muted)' }}>{basedOn(t, d.plan)}</p>
           {aiOn && <AskEntry onClick={() => go('assistant')} />}
           {!d.loading && !d.plan.enoughHistory ? <NotEnough /> : (<>
             <div style={{ textAlign: 'center', padding: '26px 0 18px' }}>
@@ -209,7 +209,7 @@ export function HelpMeSaveScreen() {
                 type="button"
                 onClick={() => go('custom')}
                 style={{
-                  marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 12px', borderRadius: 15,
+                  marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 12px', borderRadius: 999,
                   border: '1px solid var(--line-strong)', background: 'var(--surface)', fontSize: 12, fontWeight: 600, color: 'var(--text)', cursor: 'pointer',
                 }}
               >
@@ -222,7 +222,7 @@ export function HelpMeSaveScreen() {
             <div style={sectionLabel}>{t('save.whereToCut')}</div>
             <div role="list" aria-label={t('save.whereToCut')} style={{ ...card, overflow: 'hidden' }}>
               {cutsOf(d).map((c, i) => <CutRow key={c.categoryId} c={c} d={d} first={i === 0} {...cuts} />)}
-              {cutsOf(d).length === 0 && <div style={{ padding: 18, textAlign: 'center', fontSize: 14, color: 'var(--text-muted)' }}>{t('save.noCuts')}</div>}
+              {cutsOf(d).length === 0 && <div style={{ padding: 18, textAlign: 'center', fontSize: 15, color: 'var(--text-muted)' }}>{t('save.noCuts')}</div>}
             </div>
             <div style={{ fontSize: 12, color: 'var(--text-faint)', margin: '8px 4px 0', lineHeight: 1.45 }}>{t('save.tapToAdjust')}</div>
             <ResetCuts d={d} />
@@ -238,7 +238,7 @@ export function HelpMeSaveScreen() {
 
         {step === 'custom' && (<>
           <h1 style={titleStyle}>{t('save.customizeTitle')}</h1>
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>{t('save.recalcs')}</p>
+          <p style={{ margin: 0, fontSize: 15, color: 'var(--text-muted)' }}>{t('save.recalcs')}</p>
           <Customize d={d} />
         </>)}
 
@@ -250,7 +250,7 @@ export function HelpMeSaveScreen() {
         background: 'linear-gradient(transparent, var(--paper) 26%)', display: 'flex', flexDirection: 'column', gap: 8,
       }}>
         {step === 'main' && d.plan.enoughHistory && (<>
-          <Cta d={d} onClick={() => void create()} style={{ height: 52, fontSize: 16 }} />
+          <Cta d={d} onClick={() => void create()} style={{ height: 52, fontSize: 17 }} />
           <button type="button" onClick={() => go('custom')} style={secondaryButton}>{t('save.customize')}</button>
           {d.active && <button type="button" onClick={() => setConfirming(true)} style={{ ...dangerLink, height: 36 }}>{t('save.delete')}</button>}
         </>)}
@@ -258,7 +258,7 @@ export function HelpMeSaveScreen() {
           <button type="button" onClick={close} style={secondaryButton}>{backLabel}</button>
         )}
         {step === 'custom' && (<>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '0 4px', fontSize: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '0 4px', fontSize: 15 }}>
             <span style={{ color: 'var(--text-muted)' }}>{t(d.mode === 'goal' ? 'save.footGoal' : 'save.footMonthly')}</span>
             <span className="figures" data-testid="plan-foot-amount" style={{ fontWeight: 700, color: 'var(--positive-text)' }}>{money(d.perMonth)}</span>
           </div>
@@ -275,18 +275,18 @@ export function HelpMeSaveScreen() {
 }
 
 const linkButton: CSSProperties = {
-  border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 16, fontWeight: 500, cursor: 'pointer', padding: 0,
+  border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 17, fontWeight: 500, cursor: 'pointer', padding: 0,
   display: 'flex', alignItems: 'center', gap: 4,
 };
-const titleStyle: CSSProperties = { margin: '4px 0 4px', fontSize: 30, fontWeight: 700, letterSpacing: '-.025em' };
+const titleStyle: CSSProperties = { margin: '4px 0 4px', fontSize: 34, fontWeight: 700, letterSpacing: '-.025em' };
 const primaryButton: CSSProperties = {
-  height: 52, borderRadius: 16, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 16, cursor: 'pointer',
+  height: 52, borderRadius: 14, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 17, cursor: 'pointer',
 };
 const secondaryButton: CSSProperties = {
   height: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--paper)', fontWeight: 600, fontSize: 15,
   cursor: 'pointer', color: 'var(--text)',
 };
-const dangerLink: CSSProperties = { border: 'none', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 14, cursor: 'pointer' };
+const dangerLink: CSSProperties = { border: 'none', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer' };
 
 function basedOn(t: T, plan: { historyMonths: number; partial: boolean }): string {
   if (plan.partial) return t('save.basedOnPartial');
@@ -308,7 +308,7 @@ function catOf(d: PlanDraftState, id: string): { name: string; icon: string; col
 function NotEnough() {
   const { t } = useLanguage();
   return (
-    <div style={{ ...card, padding: 20, marginTop: 22, fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.5 }}>{t('save.notEnough')}</div>
+    <div style={{ ...card, padding: 20, marginTop: 22, fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.5 }}>{t('save.notEnough')}</div>
   );
 }
 
@@ -322,11 +322,11 @@ function Hero({ d, desktop = false }: { d: PlanDraftState; desktop?: boolean }) 
     : d.plan.alreadySaving > 0 ? fill(t('save.heroSubMonthly'), { saved: short(d.plan.alreadySaving) }) : t('save.heroSubMonthlyNone');
   return (
     <div>
-      <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>{label}</div>
+      <div style={{ fontSize: 15, color: 'var(--text-muted)' }}>{label}</div>
       <div className="figures" data-testid="plan-hero-amount" style={{ fontSize: 48, fontWeight: 700, letterSpacing: '-.035em', color: 'var(--positive-text)', marginTop: desktop ? 0 : 4 }}>
         {money(d.perMonth)}
       </div>
-      <div style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: desktop ? 4 : 6 }}>{sub}</div>
+      <div style={{ fontSize: 15, color: 'var(--text-muted)', marginTop: desktop ? 4 : 6 }}>{sub}</div>
     </div>
   );
 }
@@ -342,7 +342,7 @@ function Feasibility({ d }: { d: PlanDraftState }) {
   const key: Record<typeof p.level, TextKey> = { ok: 'save.levelOk', stretch: 'save.levelStretch', hard: 'save.levelHard', short: 'save.levelShort' };
   return (
     <div role="note" data-testid="plan-feasibility" data-level={p.level} style={{
-      display: 'flex', gap: 8, padding: '10px 12px', borderRadius: 12, marginBottom: 12, fontSize: 13, lineHeight: 1.45,
+      display: 'flex', gap: 8, padding: '10px 12px', borderRadius: 14, marginBottom: 12, fontSize: 13, lineHeight: 1.45,
       background: `color-mix(in srgb, ${tone} 12%, transparent)`, color,
     }}>
       <span aria-hidden style={{ fontWeight: 700 }}>{p.level === 'ok' ? '✓' : '!'}</span>
@@ -398,7 +398,7 @@ function EffortTag({ c }: { c: CategoryPlan }) {
   const hard = c.effort === 'hard';
   return (
     <span style={{
-      fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 7, flex: 'none',
+      fontSize: 12, fontWeight: 700, padding: '2px 7px', borderRadius: 7, flex: 'none',
       background: `color-mix(in srgb, ${hard ? 'var(--danger)' : 'var(--q25)'} 14%, transparent)`,
       color: hard ? 'var(--danger-text)' : 'var(--q25-text, var(--q25))',
     }}>
@@ -554,7 +554,7 @@ function AskEntry({ onClick }: { onClick: () => void }) {
   const { t } = useLanguage();
   return (
     <button type="button" onClick={onClick} style={{
-      width: '100%', marginTop: 14, display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 18,
+      width: '100%', marginTop: 14, display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 20,
       border: 'none', background: 'var(--surface)', cursor: 'pointer', textAlign: 'left', color: 'var(--text)',
     }}>
       <AiIcon size={36} />
@@ -562,7 +562,7 @@ function AskEntry({ onClick }: { onClick: () => void }) {
         <span style={{ display: 'block', fontWeight: 700, fontSize: 15 }}>{t('ai.entryTitle')}</span>
         <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>{t('ai.entrySub')}</span>
       </span>
-      <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 20 }}>›</span>
+      <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 22 }}>›</span>
     </button>
   );
 }
@@ -634,7 +634,7 @@ function Cta({ d, onClick, style }: { d: PlanDraftState; onClick: () => void; st
       onClick={onClick}
       disabled={!on}
       style={{
-        borderRadius: 16, border: 'none', fontWeight: 700, cursor: on ? 'pointer' : 'default',
+        borderRadius: 14, border: 'none', fontWeight: 700, cursor: on ? 'pointer' : 'default',
         background: on ? 'var(--q10)' : 'var(--surface-sunken)', color: on ? 'var(--on-accent)' : 'var(--text-faint)', ...style,
       }}
     >
@@ -648,7 +648,7 @@ function Seg<V extends string>({ label, options, value, onChange, small = false 
   label: string; options: Array<[V, string]>; value: V | null; onChange: (v: V) => void; small?: boolean;
 }) {
   return (
-    <div role="group" aria-label={label} style={{ display: 'grid', gridAutoFlow: 'column', gridAutoColumns: '1fr', background: 'var(--paper)', borderRadius: 12, padding: 3 }}>
+    <div role="group" aria-label={label} style={{ display: 'grid', gridAutoFlow: 'column', gridAutoColumns: '1fr', background: 'var(--paper)', borderRadius: 14, padding: 3 }}>
       {options.map(([v, l]) => {
         const on = v === value;
         return (
@@ -675,11 +675,11 @@ function MiniStepper({ label, text, onDec, onInc, dec = '−', inc = '+', width 
   label: string; text: string; onDec: () => void; onInc: () => void; dec?: string; inc?: string; width?: number;
 }) {
   const { t } = useLanguage();
-  const btn: CSSProperties = { width: 32, height: 32, border: 'none', borderRadius: 9, background: 'var(--surface-sunken)', cursor: 'pointer', fontSize: 18, color: 'var(--text)' };
+  const btn: CSSProperties = { width: 32, height: 32, border: 'none', borderRadius: 9, background: 'var(--surface-sunken)', cursor: 'pointer', fontSize: 17, color: 'var(--text)' };
   return (
-    <span style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'var(--paper)', borderRadius: 12, padding: 3, flex: 'none' }}>
+    <span style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'var(--paper)', borderRadius: 14, padding: 3, flex: 'none' }}>
       <button type="button" aria-label={fill(t('set.stepLess'), { label })} onClick={onDec} style={btn}>{dec}</button>
-      <span aria-live="polite" aria-label={label} className="figures" style={{ minWidth: width, textAlign: 'center', fontWeight: 700, fontSize: 14 }}>{text}</span>
+      <span aria-live="polite" aria-label={label} className="figures" style={{ minWidth: width, textAlign: 'center', fontWeight: 700, fontSize: 15 }}>{text}</span>
       <button type="button" aria-label={fill(t('set.stepMore'), { label })} onClick={onInc} style={btn}>{inc}</button>
     </span>
   );
@@ -724,7 +724,7 @@ function Customize({ d, compact = false }: { d: PlanDraftState; compact?: boolea
         {d.mode === 'monthly' ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: compact ? 12 : 0 }}>
             <span style={{ flex: 1 }}>
-              <span style={{ display: 'block', fontSize: 14 }}>{t('save.wantMonthly')}</span>
+              <span style={{ display: 'block', fontSize: 15 }}>{t('save.wantMonthly')}</span>
               <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{fill(t('save.maxSensible'), { max: money(d.plan.maxCut) })}</span>
             </span>
             <MiniStepper label={t('save.wantMonthly')} text={short(d.target)} width={compact ? 84 : 74}
@@ -740,12 +740,12 @@ function Customize({ d, compact = false }: { d: PlanDraftState; compact?: boolea
                 aria-label={t('save.goalName')}
                 maxLength={80}
                 style={{
-                  flex: 1, minWidth: 0, width: '100%', boxSizing: 'border-box', height: 44, borderRadius: 12, border: '1px solid var(--line-strong)',
+                  flex: 1, minWidth: 0, width: '100%', boxSizing: 'border-box', height: 44, borderRadius: 14, border: '1px solid var(--line-strong)',
                   background: 'var(--paper)', color: 'var(--text)', fontSize: compact ? 14 : 15, padding: '0 12px', outline: 'none',
                 }}
               />
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                {!compact && <span style={{ flex: 1, fontSize: 14 }}>{t('save.goalHowMuch')}</span>}
+                {!compact && <span style={{ flex: 1, fontSize: 15 }}>{t('save.goalHowMuch')}</span>}
                 <MiniStepper label={t('save.goalHowMuch')} text={short(d.goalAmount)} width={compact ? 84 : 74}
                   onDec={() => d.setGoalAmount(d.goalAmount - d.goalStep)} onInc={() => d.setGoalAmount(d.goalAmount + d.goalStep)} />
               </div>
@@ -770,7 +770,7 @@ function Customize({ d, compact = false }: { d: PlanDraftState; compact?: boolea
         <Seg label={t('save.whenStarts')} value={d.start === 'keep' ? null : d.start} onChange={d.setStart} options={startOptions} small />
         {d.start === 'other' && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: compact ? 10 : 0 }}>
-            <span style={{ fontSize: 14 }}>{t('save.startMonth')}</span>
+            <span style={{ fontSize: 15 }}>{t('save.startMonth')}</span>
             <MiniStepper label={t('save.startMonth')} text={monthYear(`${d.startMonthShown.y}-${String(d.startMonthShown.m).padStart(2, '0')}-01`)} dec="‹" inc="›" width={84}
               onDec={() => d.setStartOffset(d.startOffset - 1)} onInc={() => d.setStartOffset(d.startOffset + 1)} />
           </div>
@@ -795,7 +795,7 @@ function Customize({ d, compact = false }: { d: PlanDraftState; compact?: boolea
       <div style={box}>
         {d.mode === 'goal' && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: compact ? 10 : 0 }}>
-            <span style={{ flex: 1, fontSize: 14 }}>{t('save.untilGoal')}</span>
+            <span style={{ flex: 1, fontSize: 15 }}>{t('save.untilGoal')}</span>
             <Switch on={d.untilGoal} onChange={d.setUntilGoal} label={t('save.untilGoal')} />
           </div>
         )}
@@ -806,7 +806,7 @@ function Customize({ d, compact = false }: { d: PlanDraftState; compact?: boolea
                 options={(['days', 'weeks', 'months', 'year'] as const).map((u) => [u, unitNames[u]])} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: compact ? 0 : 12 }}>
-              {!compact && <span style={{ flex: 1, fontSize: 14 }}>{t('save.howMany')}</span>}
+              {!compact && <span style={{ flex: 1, fontSize: 15 }}>{t('save.howMany')}</span>}
               <MiniStepper label={t('save.howMany')} text={durationText(t, d.unit, d.n)} width={compact ? 84 : 74}
                 onDec={() => d.setN(d.n - 1)} onInc={() => d.setN(d.n + 1)} />
             </div>
@@ -839,7 +839,7 @@ function Customize({ d, compact = false }: { d: PlanDraftState; compact?: boolea
                 aria-label={fill(t('save.catToggle'), { name: cat.name, state: state(c) })}
                 onClick={() => d.toggleLocked(c.categoryId)}
                 style={{
-                  height: 32, padding: '0 11px 0 8px', borderRadius: 16, border: '1px solid var(--line-strong)', cursor: c.fixed ? 'default' : 'pointer',
+                  height: 32, padding: '0 11px 0 8px', borderRadius: 999, border: '1px solid var(--line-strong)', cursor: c.fixed ? 'default' : 'pointer',
                   background: off ? 'var(--surface-sunken)' : 'color-mix(in srgb, var(--positive) 14%, transparent)',
                   color: off ? 'var(--text-muted)' : 'var(--positive-text)', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600,
                 }}
@@ -874,7 +874,7 @@ function Customize({ d, compact = false }: { d: PlanDraftState; compact?: boolea
                   <span className="figures" style={{ display: 'block', fontSize: 12, color: c.fixed ? 'var(--text-faint)' : 'var(--text-muted)' }}>{subOf(t, c)}</span>
                 </span>
                 <span style={{
-                  display: 'flex', alignItems: 'center', height: 30, padding: '0 11px', borderRadius: 15, fontSize: 12, fontWeight: 700, flex: 'none',
+                  display: 'flex', alignItems: 'center', height: 30, padding: '0 11px', borderRadius: 999, fontSize: 12, fontWeight: 700, flex: 'none',
                   background: off ? 'var(--surface-sunken)' : 'color-mix(in srgb, var(--positive) 14%, transparent)',
                   color: off ? 'var(--text-muted)' : 'var(--positive-text)',
                 }}>
@@ -922,13 +922,13 @@ function Done({ plan, d }: { plan: SavingsPlan; d: PlanDraftState }) {
     <div>
       <div style={{ textAlign: 'center', padding: '30px 0 8px' }}>
         <span style={{
-          width: 64, height: 64, borderRadius: 32, display: 'inline-grid', placeItems: 'center',
+          width: 64, height: 64, borderRadius: 999, display: 'inline-grid', placeItems: 'center',
           background: 'color-mix(in srgb, var(--positive) 16%, transparent)', color: 'var(--positive-text)',
         }}>
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12l5 5l10 -10" /></svg>
         </span>
-        <h1 style={{ margin: '14px 0 4px', fontSize: 26, fontWeight: 700, letterSpacing: '-.02em' }}>{t('save.doneTitle')}</h1>
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>{sub}</p>
+        <h1 style={{ margin: '14px 0 4px', fontSize: 22, fontWeight: 700, letterSpacing: '-.02em' }}>{t('save.doneTitle')}</h1>
+        <p style={{ margin: 0, fontSize: 15, color: 'var(--text-muted)' }}>{sub}</p>
       </div>
       <div style={{ ...card, overflow: 'hidden', marginTop: 18 }}>
         {rows.map((r, i) => (
@@ -942,7 +942,7 @@ function Done({ plan, d }: { plan: SavingsPlan; d: PlanDraftState }) {
             }}>
               {t(r.kind === 'goal' ? 'budgets.goal' : 'budgets.limit')}
             </span>
-            <span className="figures" style={{ fontWeight: 700, fontSize: 14, width: 70, textAlign: 'right' }}>{short(r.amount)}</span>
+            <span className="figures" style={{ fontWeight: 700, fontSize: 15, width: 70, textAlign: 'right' }}>{short(r.amount)}</span>
           </div>
         ))}
       </div>

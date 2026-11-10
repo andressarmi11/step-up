@@ -131,7 +131,7 @@ function NudgeGroup() {
               aria-label={t('nudge.setTime')}
               value={time}
               onChange={(e) => { if (/^\d{2}:\d{2}$/.test(e.target.value)) change(e.target.value); }}
-              style={{ border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)', borderRadius: 8, padding: '6px 10px', fontSize: 16, fontFamily: 'inherit' }}
+              style={{ border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)', borderRadius: 8, padding: '6px 10px', fontSize: 17, fontFamily: 'inherit' }}
             />
           </ControlRow>
         )}

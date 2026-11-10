@@ -114,14 +114,14 @@ export function BottomSheet({ label, title, subtitle, onClose, children }: {
     <Sheet label={label} onClose={onClose} zIndex={70} padding="10px 20px calc(var(--safe-bottom) + 20px)">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontWeight: 700, fontSize: 19 }}>{title}</span>
+            <span style={{ display: 'block', fontWeight: 700, fontSize: 22 }}>{title}</span>
             {subtitle && <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{subtitle}</span>}
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label={t('action.close')}
-            style={{ width: 30, height: 30, borderRadius: 15, border: 'none', display: 'grid', placeItems: 'center', background: 'var(--surface-sunken)', color: 'var(--text-muted)', cursor: 'pointer', flex: 'none' }}
+            style={{ width: 30, height: 30, borderRadius: 999, border: 'none', display: 'grid', placeItems: 'center', background: 'var(--surface-sunken)', color: 'var(--text-muted)', cursor: 'pointer', flex: 'none' }}
           >
             <IconX size={15} stroke={2} aria-hidden />
           </button>
@@ -134,7 +134,7 @@ export function BottomSheet({ label, title, subtitle, onClose, children }: {
 export function PreviewBox({ children }: { children: ReactNode }) {
   const t = useT();
   return (
-    <div aria-label={t('chart.preview')} role="group" style={{ marginTop: 14, padding: '14px 12px 8px', borderRadius: 16, background: 'var(--paper)' }}>
+    <div aria-label={t('chart.preview')} role="group" style={{ marginTop: 14, padding: '14px 12px 8px', borderRadius: 14, background: 'var(--paper)' }}>
       {children}
     </div>
   );
@@ -151,7 +151,7 @@ function SheetButton({ onClick, danger = false, children }: { onClick: () => voi
       onClick={onClick}
       style={{
         width: '100%', height: 44, marginTop: 16, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none',
-        color: danger ? 'var(--danger-text)' : 'var(--text-muted)', fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit',
+        color: danger ? 'var(--danger-text)' : 'var(--text-muted)', fontWeight: 600, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit',
       }}
     >
       {children}
@@ -160,8 +160,8 @@ function SheetButton({ onClick, danger = false, children }: { onClick: () => voi
 }
 
 export const primary: React.CSSProperties = {
-  width: '100%', height: 50, borderRadius: 16, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)',
-  fontWeight: 700, fontSize: 16, cursor: 'pointer', fontFamily: 'inherit',
+  width: '100%', height: 50, borderRadius: 14, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)',
+  fontWeight: 700, fontSize: 17, cursor: 'pointer', fontFamily: 'inherit',
 };
 
 export const inputLabel: React.CSSProperties = { display: 'block', margin: '0 2px', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' };

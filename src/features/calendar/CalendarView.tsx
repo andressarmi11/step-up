@@ -107,7 +107,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
               aria-pressed={isSelected}
               aria-label={dateLabel(cell.date, t, 'long')}
               style={{
-                minHeight: 88, minWidth: 0, borderRadius: 12, padding: '6px 7px', cursor: 'pointer',
+                minHeight: 88, minWidth: 0, borderRadius: 14, padding: '6px 7px', cursor: 'pointer',
                 display: 'flex', flexDirection: 'column', gap: 3, textAlign: 'left',
                 border: `1.5px solid ${isSelected ? 'var(--q10)' : 'var(--line)'}`,
                 background: cell.inMonth ? 'var(--paper)' : 'transparent',
@@ -120,7 +120,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
               {shown.map((tx) => {
                 const cat = tx.categoryId ? categoryById.get(tx.categoryId) : undefined;
                 return (
-                  <span key={tx.id} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, minWidth: 0, width: '100%' }}>
+                  <span key={tx.id} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, minWidth: 0, width: '100%' }}>
                     <span aria-hidden style={{
                       width: 5, height: 5, borderRadius: 3, flex: 'none',
                       background: tx.type === 'income' ? 'var(--positive)' : cat ? categoryColor(cat) : UNCATEGORIZED_COLOR,
@@ -132,7 +132,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
                 );
               })}
               {items.length > 2 && (
-                <span style={{ fontSize: 11, color: 'var(--text-faint)' }}>{fill(t('desk.nMore'), { n: items.length - 2 })}</span>
+                <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>{fill(t('desk.nMore'), { n: items.length - 2 })}</span>
               )}
             </button>
           );
@@ -148,7 +148,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
       <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, padding: '12px 10px 8px' }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', paddingBottom: 6 }}>
         {weekdays.map((w, i) => (
-          <div key={i} style={{ textAlign: 'center', fontSize: 11, color: 'var(--text-faint)', fontWeight: 600 }}>{w}</div>
+          <div key={i} style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-faint)', fontWeight: 600 }}>{w}</div>
         ))}
       </div>
 
@@ -171,7 +171,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
             >
               <span
                 style={{
-                  width: 34, height: 34, borderRadius: 17, display: 'grid', placeItems: 'center',
+                  width: 34, height: 34, borderRadius: 999, display: 'grid', placeItems: 'center',
                   background: isSelected ? 'var(--text)' : 'transparent',
                   color: isSelected ? 'var(--paper)' : isToday ? 'var(--q10-text)' : (cell.inMonth ? 'var(--text)' : 'var(--text-dim)'),
                   fontSize: 15, fontWeight: isToday || isSelected ? 700 : 500,
@@ -206,7 +206,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
       {dayTransactions.length === 0 && dayPayments.length === 0 ? (
         <div
           style={{
-            padding: 22, textAlign: 'center', color: 'var(--text-faint)', fontSize: 14,
+            padding: 22, textAlign: 'center', color: 'var(--text-faint)', fontSize: 15,
             background: 'var(--surface)', border: '1px dashed var(--line-strong)', borderRadius: 20,
           }}
         >
@@ -225,12 +225,12 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
                 />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                    <span style={{ minWidth: 0, fontSize: 16, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx.concept}</span>
+                    <span style={{ minWidth: 0, fontSize: 17, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx.concept}</span>
                     {tx.source && <ArrivedAloneMark />}
                   </span>
                   {cat && <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{cat.name}</span>}
                 </span>
-                <span className="figures" style={{ fontWeight: 700, fontSize: 16, color: tx.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
+                <span className="figures" style={{ fontWeight: 700, fontSize: 17, color: tx.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
                   {tx.type === 'income' ? '+ ' : ''}{formatMoney(tx.amount)}
                 </span>
               </div>
@@ -241,7 +241,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
               <span
                 aria-hidden
                 style={{
-                  flex: 'none', width: 38, height: 38, borderRadius: 12, display: 'grid',
+                  flex: 'none', width: 38, height: 38, borderRadius: 14, display: 'grid',
                   placeItems: 'center', background: 'var(--q25-soft)', color: 'var(--q25-text)',
                 }}
               >

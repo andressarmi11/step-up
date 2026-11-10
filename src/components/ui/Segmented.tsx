@@ -29,7 +29,7 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
         display: 'grid',
         gridTemplateColumns: `repeat(${options.length}, 1fr)`,
         padding: 3,
-        borderRadius: 12,
+        borderRadius: 14,
         background: inset ? 'var(--paper)' : 'var(--surface)',
         border: inset ? 'none' : '1px solid var(--line)',
       }}

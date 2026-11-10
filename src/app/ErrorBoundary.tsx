@@ -70,7 +70,7 @@ export class ErrorBoundary extends Component<Props, State> {
           }}
           style={{
             width: '100%', minHeight: 48, borderRadius: 'var(--radius-s)', border: 'none',
-            background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 16, cursor: 'pointer',
+            background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 17, cursor: 'pointer',
           }}
         >
           {translate('error.reload')}
@@ -80,7 +80,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <summary style={{ fontSize: 'var(--text-xs)', color: 'var(--text-faint)', cursor: 'pointer' }}>
               {translate('error.technicalDetail')}
             </summary>
-            <pre style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'pre-wrap', wordBreak: 'break-word', marginTop: 8 }}>
+            <pre style={{ fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'pre-wrap', wordBreak: 'break-word', marginTop: 8 }}>
               {error.message}
             </pre>
           </details>

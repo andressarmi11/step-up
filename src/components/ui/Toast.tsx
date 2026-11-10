@@ -46,8 +46,8 @@ export function ToastHost() {
         bottom: `calc(var(--safe-bottom) + ${desktop ? 24 : 100}px)`,
         opacity: shown ? 1 : 0, pointerEvents: undo ? 'auto' : 'none', transition: 'opacity .3s',
         display: 'flex', alignItems: 'center', gap: 12,
-        background: 'var(--text)', color: 'var(--paper)', borderRadius: 16, padding: '13px 16px',
-        fontSize: 14, fontWeight: 600, lineHeight: 1.35,
+        background: 'var(--text)', color: 'var(--paper)', borderRadius: 14, padding: '13px 16px',
+        fontSize: 15, fontWeight: 600, lineHeight: 1.35,
       }}
     >
       <span style={{ flex: 1 }}>{toast?.message}</span>
@@ -55,7 +55,7 @@ export function ToastHost() {
         <button
           type="button"
           onClick={() => { hideToast(); undo(); }}
-          style={{ border: 'none', background: 'none', padding: '0 4px', minHeight: 32, color: 'var(--toast-action)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
+          style={{ border: 'none', background: 'none', padding: '0 4px', minHeight: 32, color: 'var(--toast-action)', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}
         >
           {t('inbox.undo')}
         </button>

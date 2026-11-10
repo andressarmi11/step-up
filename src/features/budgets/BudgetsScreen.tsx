@@ -138,9 +138,9 @@ export function BudgetsScreen() {
         type="button"
         onClick={() => navigate('/analisis/ahorrar?desde=presupuestos')}
         style={{
-          width: '100%', margin: '0 0 12px', height: 48, borderRadius: 12, cursor: 'pointer', border: 'none',
+          width: '100%', margin: '0 0 12px', height: 48, borderRadius: 14, cursor: 'pointer', border: 'none',
           background: 'var(--surface)', color: 'var(--positive-text)',
-          fontWeight: 600, fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+          fontWeight: 600, fontSize: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
         }}
       >
         <Sparkle size={17} />
@@ -150,7 +150,7 @@ export function BudgetsScreen() {
       {budgeted.length > 0 && (
         <div style={{ ...card, padding: 16, marginBottom: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ fontWeight: 700, fontSize: 16 }}>{`${monthName(month).slice(0, 3)} ${year}`}</span>
+            <span style={{ fontWeight: 700, fontSize: 17 }}>{`${monthName(month).slice(0, 3)} ${year}`}</span>
             <span style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'right' }}>{budgetSubtitle(t, summary)}</span>
           </div>
           <div style={{ marginTop: 12 }}><BudgetStats summary={summary} /></div>
@@ -187,7 +187,7 @@ export function BudgetsScreen() {
                 <button
                   type="button"
                   onClick={() => setEditing(c)}
-                  style={{ display: 'block', maxWidth: '100%', padding: 0, border: 'none', background: 'none', color: 'var(--text)', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: 16, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                  style={{ display: 'block', maxWidth: '100%', padding: 0, border: 'none', background: 'none', color: 'var(--text)', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: 17, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                 >
                   {c.name}
                 </button>
@@ -308,7 +308,7 @@ function KindToggle({ name, kind, onChange }: { name: string; kind: BudgetKind; 
             aria-pressed={on}
             onClick={() => { if (!on) onChange(k); }}
             style={{
-              height: 22, padding: '0 9px', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600, fontSize: 11,
+              height: 22, padding: '0 9px', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600, fontSize: 12,
               background: on ? 'var(--line-strong)' : 'transparent',
               color: on ? (k === 'goal' ? 'var(--positive-text)' : 'var(--text)') : 'var(--text-faint)',
             }}

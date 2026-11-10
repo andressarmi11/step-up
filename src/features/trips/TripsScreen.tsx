@@ -98,7 +98,7 @@ function TripDetail({ id }: { id: string }) {
     >
       <section style={{ ...card, display: 'grid', gap: 10 }} data-testid="trip-summary">
         <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t('trips.spentOnTrip')}</span>
-        <span className="figures" style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em' }}>{formatMoney(s.total)}</span>
+        <span className="figures" style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-0.02em' }}>{formatMoney(s.total)}</span>
         {trip.budget ? (
           <span className="figures" style={{ fontSize: 13, color: s.total > trip.budget ? 'var(--danger-text)' : 'var(--text-muted)' }}>
             {fill(t(s.total > trip.budget ? 'trips.overBudget' : 'trips.leftOver'), { amount: formatMoney(Math.abs(trip.budget - s.total)) })}
@@ -116,7 +116,7 @@ function TripDetail({ id }: { id: string }) {
 
       {s.byCategory.length > 0 && (
         <section style={{ ...card, marginTop: 12, display: 'grid', gap: 8 }}>
-          <h2 style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>{t('trips.byCategory')}</h2>
+          <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>{t('trips.byCategory')}</h2>
           {s.byCategory.map((c) => {
             const cat = c.categoryId ? byId.get(c.categoryId) : undefined;
             return (
@@ -141,13 +141,13 @@ function TripDetail({ id }: { id: string }) {
           {list.map((r) => (
             <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 14px' }}>
               <span style={{ flex: 1, minWidth: 0, display: 'grid', gap: 1 }}>
-                <span style={{ fontSize: 14, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.concept}</span>
+                <span style={{ fontSize: 15, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.concept}</span>
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                   {dateLabel(r.date, t)}{r.categoryId && byId.get(r.categoryId) ? ` · ${byId.get(r.categoryId)!.name}` : ''}
                   {r.fundedAmount ? ` · ${fill(t('trips.fromSavings'), { pocket: pocket?.name ?? t('pk.unassigned') })}` : ''}
                 </span>
               </span>
-              <b className="figures" style={{ fontSize: 14, flex: 'none' }}>{formatMoney(r.amount)}</b>
+              <b className="figures" style={{ fontSize: 15, flex: 'none' }}>{formatMoney(r.amount)}</b>
             </div>
           ))}
         </div>
@@ -163,7 +163,7 @@ function TripDetail({ id }: { id: string }) {
 function Line({ color, label, amount, hidden }: { color: string; label: string; amount: number; hidden?: boolean }) {
   if (hidden) return null;
   return (
-    <span className="figures" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
+    <span className="figures" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15 }}>
       <span aria-hidden style={{ width: 10, height: 10, borderRadius: 5, background: color, flex: 'none' }} />
       <span style={{ flex: 1, minWidth: 0 }}>{label}</span>
       <b style={{ flex: 'none' }}>{formatMoney(amount)}</b>

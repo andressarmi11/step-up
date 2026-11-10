@@ -58,7 +58,8 @@ base('the initial setup asks for name, currency, pay periods and categories', as
   await expect(page.getByText(/^Quincena del (5|25)$/).first()).toBeVisible();
   await expect(page.getByText(/^Quincena del 10$/)).toHaveCount(0);
   await page.goto('movimientos?nuevo=1');
-  await expect(page.getByRole('button', { name: /Viajes/ })).toBeHidden();
+  // Inside the sheet: Movimientos has its own "Viajes" button in the header now.
+  await expect(page.getByRole('dialog', { name: 'Agregar movimiento' }).getByRole('button', { name: /Viajes/ })).toHaveCount(0);
 });
 
 base('the pay asked in the setup fills "Puedes gastar hoy" from the first day', async ({ page }) => {

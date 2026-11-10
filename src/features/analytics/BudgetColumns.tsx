@@ -194,7 +194,7 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
       <div
         style={{
           display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
-          border: '1.5px dashed var(--line-strong)', borderRadius: 16,
+          border: '1.5px dashed var(--line-strong)', borderRadius: 14,
         }}
       >
         <p style={{ flex: 1, margin: 0, fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>
@@ -224,9 +224,9 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
       className={wide ? undefined : 'noscroll'}
       data-testid={wide ? 'budget-columns-wide' : undefined}
       style={wide ? {
-        display: 'flex', alignItems: 'flex-end', gap: 20, overflowX: 'auto', paddingTop: 24, paddingBottom: 2,
+        display: 'flex', alignItems: 'flex-end', gap: 20, overflowX: 'auto', overflowY: 'hidden', overscrollBehaviorX: 'contain', paddingTop: 24, paddingBottom: 2,
       } : {
-        display: 'flex', alignItems: 'flex-end', gap: 12, overflowX: 'auto', scrollbarWidth: 'none', paddingTop: 24,
+        display: 'flex', alignItems: 'flex-end', gap: 12, overflowX: 'auto', overflowY: 'hidden', overscrollBehaviorX: 'contain', scrollbarWidth: 'none', paddingTop: 24,
         margin: bleed ? `0 -${bleed}px` : undefined, paddingLeft: bleed || undefined, paddingRight: bleed || undefined,
       }}
     >
@@ -273,7 +273,7 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
                   data-testid="goal-tag"
                   style={{
                     position: 'absolute', top: -9, left: '50%', transform: 'translateX(-50%)', zIndex: 1,
-                    height: 18, padding: '0 7px', borderRadius: 9, fontSize: 10, fontWeight: 700,
+                    height: 18, padding: '0 7px', borderRadius: 9, fontSize: 12, fontWeight: 700,
                     display: 'flex', alignItems: 'center', whiteSpace: 'nowrap',
                     background: done ? 'var(--positive)' : 'color-mix(in srgb, var(--positive) 18%, var(--surface))',
                     color: done ? 'var(--paper)' : 'var(--positive-text)',
@@ -288,7 +288,7 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
                   position: 'absolute', left: 3, right: 3, bottom: 3,
                   height: fillPct > 0 ? `calc(${fillPct}% - 6px)` : 0,
                   minHeight: fillPct > 0 ? 6 : 0,
-                  borderRadius: 16,
+                  borderRadius: 14,
                   background: fillBg,
                   transition: 'height .5s var(--ease-spring-out)',
                 }}

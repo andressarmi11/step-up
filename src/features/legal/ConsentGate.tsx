@@ -76,7 +76,7 @@ function ConsentCover({ uid, onDone }: { uid: string; onDone: () => void }) {
         padding: 'calc(var(--safe-top) + 56px) 24px calc(var(--safe-bottom) + 28px)',
       }}>
         <Logo size={60} />
-        <h1 id="consent-title" style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.15, margin: '22px 0 10px' }}>
+        <h1 id="consent-title" style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.15, margin: '22px 0 10px' }}>
           {t('consent.title')}
         </h1>
         <p style={{ margin: '0 0 8px', fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.5 }}>{t('consent.body')}</p>
@@ -86,10 +86,10 @@ function ConsentCover({ uid, onDone }: { uid: string; onDone: () => void }) {
         <button
           type="button" disabled={disabled} onClick={() => void accept()}
           style={{
-            marginTop: 22, width: '100%', minHeight: 54, borderRadius: 16, border: 'none',
+            marginTop: 22, width: '100%', minHeight: 54, borderRadius: 14, border: 'none',
             background: disabled ? 'var(--surface-sunken)' : 'var(--q10)',
             color: disabled ? 'var(--text-dim)' : 'var(--on-accent)',
-            fontWeight: 700, fontSize: 16, cursor: disabled ? 'default' : 'pointer',
+            fontWeight: 700, fontSize: 17, cursor: disabled ? 'default' : 'pointer',
           }}
         >
           {busy ? t('auth.oneMoment') : t('consent.accept')}
@@ -100,7 +100,7 @@ function ConsentCover({ uid, onDone }: { uid: string; onDone: () => void }) {
           type="button" onClick={() => void signOut()}
           style={{
             marginTop: 14, alignSelf: 'center', border: 'none', background: 'none', padding: '6px 0',
-            minHeight: 'var(--tap)', color: 'var(--q10)', fontWeight: 600, fontSize: 14, cursor: 'pointer',
+            minHeight: 'var(--tap)', color: 'var(--q10)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
           }}
         >
           {t('consent.signOut')}

@@ -55,7 +55,7 @@ export function ToPaySheet({
             onClick={onClose}
             aria-label={t('action.close')}
             style={{
-              width: 30, height: 30, borderRadius: 15, border: 'none', cursor: 'pointer',
+              width: 30, height: 30, borderRadius: 999, border: 'none', cursor: 'pointer',
               background: 'var(--surface-sunken)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center',
             }}
           >
@@ -64,7 +64,7 @@ export function ToPaySheet({
         </div>
         <div
           className="figures"
-          style={{ fontSize: 36, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--danger-text)', marginTop: 2 }}
+          style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--danger-text)', marginTop: 2 }}
         >
           {formatMoney(toPay.amount)}
         </div>
@@ -91,10 +91,10 @@ export function ToPaySheet({
           />
         </div>
 
-        <div className="divided" style={{ background: 'var(--paper)', borderRadius: 18, overflow: 'hidden' }}>
+        <div className="divided" style={{ background: 'var(--paper)', borderRadius: 20, overflow: 'hidden' }}>
           {rows.map((tx) => <Row key={tx.id} tx={tx} category={tx.categoryId ? categoryById.get(tx.categoryId) : undefined} />)}
           {rows.length === 0 && (
-            <div style={{ padding: 18, textAlign: 'center', color: 'var(--positive-text)', fontSize: 14, fontWeight: 600 }}>
+            <div style={{ padding: 18, textAlign: 'center', color: 'var(--positive-text)', fontSize: 15, fontWeight: 600 }}>
               {t('toPay.allPaid')}
             </div>
           )}
@@ -115,7 +115,7 @@ function Stat({ count, label, title, onClick }: { count: number; label: string; 
         background: 'var(--surface-sunken)', color: 'var(--text)',
       }}
     >
-      <span className="figures" style={{ display: 'block', fontSize: 20, fontWeight: 700, color: count === 0 ? 'var(--text-faint)' : 'var(--text)' }}>
+      <span className="figures" style={{ display: 'block', fontSize: 22, fontWeight: 700, color: count === 0 ? 'var(--text-faint)' : 'var(--text)' }}>
         {count}
       </span>
       <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{label}</span>

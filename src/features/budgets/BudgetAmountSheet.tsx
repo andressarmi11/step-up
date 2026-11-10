@@ -102,7 +102,7 @@ export function BudgetAmountSheet({ category, viewed, currentAmount, onSave, onR
           <input
             id="presupuesto-monto"
             autoFocus value={text} onChange={(e) => setText(groupTyped(e.target.value))} placeholder="$ 0" inputMode="numeric" className="figures"
-            style={{ width: '100%', minHeight: 'var(--tap)', padding: '0 12px', marginBottom: 6, borderRadius: 'var(--radius-s)', border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', fontSize: 18 }}
+            style={{ width: '100%', minHeight: 'var(--tap)', padding: '0 12px', marginBottom: 6, borderRadius: 'var(--radius-s)', border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', fontSize: 17 }}
           />
         </Field>
         {preset === 'this' && (
@@ -140,7 +140,7 @@ export function BudgetAmountSheet({ category, viewed, currentAmount, onSave, onR
             if (amount === 0) onRemove(); else onSave(months, amount);
           }}
           disabled={!canSave}
-          style={{ width: '100%', minHeight: 48, borderRadius: 'var(--radius-s)', border: 'none', background: canSave ? 'var(--text)' : 'var(--surface-sunken)', color: canSave ? 'var(--surface)' : 'var(--text-faint)', fontWeight: 700, fontSize: 16, cursor: canSave ? 'pointer' : 'not-allowed' }}
+          style={{ width: '100%', minHeight: 48, borderRadius: 'var(--radius-s)', border: 'none', background: canSave ? 'var(--text)' : 'var(--surface-sunken)', color: canSave ? 'var(--surface)' : 'var(--text-faint)', fontWeight: 700, fontSize: 17, cursor: canSave ? 'pointer' : 'not-allowed' }}
         >
           {saveLabel}
         </button>

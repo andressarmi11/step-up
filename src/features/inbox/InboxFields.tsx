@@ -173,7 +173,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
   const hint = hintFor(d, { cat, today, payDays: review.payDays, t, pocket: fromPocket, currency: mainCurrency });
 
   const chip: CSSProperties = {
-    height: 32, padding: '0 11px', borderRadius: 16, border: '1px solid var(--line-strong)',
+    height: 32, padding: '0 11px', borderRadius: 999, border: '1px solid var(--line-strong)',
     background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer',
     fontWeight: 600, fontSize: 13, color: 'var(--text)', whiteSpace: 'nowrap',
   };
@@ -225,7 +225,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
           borderBottom: `1.5px solid ${d.missing === 'amount' ? 'var(--danger)' : 'var(--line-strong)'}`,
         }}
       >
-        <span style={{ fontSize: 26, fontWeight: 700, color: 'var(--text-faint)' }}>
+        <span style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-faint)' }}>
           {CURRENCY_SYMBOL[d.currency] ?? '$'}
         </span>
         <input
@@ -263,7 +263,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
         placeholder={t('inbox.conceptPlaceholder')}
         style={{
           width: '100%', marginTop: 8, border: 'none', background: 'none', outline: 'none', padding: 0,
-          fontSize: 16, fontWeight: 500, color: 'var(--text)',
+          fontSize: 17, fontWeight: 500, color: 'var(--text)',
         }}
       />
 
@@ -423,7 +423,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
       {(originalAlwaysOpen || showOrig) && (
         <div
           style={{
-            marginTop: 6, padding: '10px 12px', borderRadius: 12, background: 'var(--surface)',
+            marginTop: 6, padding: '10px 12px', borderRadius: 14, background: 'var(--surface)',
             font: '12px/1.45 ui-monospace, Menlo, monospace', color: 'var(--text-muted)', wordBreak: 'break-word',
           }}
         >
@@ -442,14 +442,14 @@ export function AllDone({ review, compact = false }: { review: InboxReview; comp
       <span
         aria-hidden
         style={{
-          width: 56, height: 56, borderRadius: 28, display: 'inline-grid', placeItems: 'center',
+          width: 56, height: 56, borderRadius: 999, display: 'inline-grid', placeItems: 'center',
           background: 'color-mix(in srgb, var(--positive) 14%, transparent)', color: 'var(--positive)',
         }}
       >
         <IconCheck size={26} stroke={2.6} />
       </span>
-      <h2 style={{ fontSize: 20, fontWeight: 700, margin: '12px 0 0' }}>{t('inbox.allReviewed')}</h2>
-      <div style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.4 }}>
+      <h2 style={{ fontSize: 22, fontWeight: 700, margin: '12px 0 0' }}>{t('inbox.allReviewed')}</h2>
+      <div style={{ fontSize: 15, color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.4 }}>
         {review.doneCount === 0 ? t('inbox.nothingToReview') : fill(t('inbox.doneSummary'), {
           done: fill(t(review.recorded === 1 ? 'inbox.doneRecordedOne' : 'inbox.doneRecorded'), { n: review.recorded }),
           discarded: fill(t(review.discarded === 1 ? 'inbox.doneDiscardedOne' : 'inbox.doneDiscarded'), { n: review.discarded }),

@@ -161,10 +161,10 @@ export function RecurringRuleForm({
     >
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 8 }}>
-          <button type="button" onClick={onCancel} style={{ justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 16, cursor: 'pointer' }}>
+          <button type="button" onClick={onCancel} style={{ justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 17, cursor: 'pointer' }}>
             {t('action.cancel')}
           </button>
-          <span style={{ fontWeight: 700, fontSize: 16 }}>
+          <span style={{ fontWeight: 700, fontSize: 17 }}>
             {existing ? t('recurring.editOne') : t('action.newRecurring')}
           </span>
           <button
@@ -172,9 +172,9 @@ export function RecurringRuleForm({
             onClick={handleSubmit}
             disabled={!canSave}
             style={{
-              justifySelf: 'end', height: 34, padding: '0 16px', borderRadius: 17, border: 'none', whiteSpace: 'nowrap',
+              justifySelf: 'end', height: 34, padding: '0 16px', borderRadius: 999, border: 'none', whiteSpace: 'nowrap',
               background: canSave ? 'var(--q10)' : 'var(--surface-sunken)', color: canSave ? 'var(--on-accent)' : 'var(--text-dim)',
-              fontWeight: 700, fontSize: 14, cursor: canSave ? 'pointer' : 'not-allowed',
+              fontWeight: 700, fontSize: 15, cursor: canSave ? 'pointer' : 'not-allowed',
             }}
           >
             {saveLabel}
@@ -202,7 +202,7 @@ export function RecurringRuleForm({
         {/* The amount, big and centred, sized to its figure; the name under it. */}
         <div style={{ textAlign: 'center', padding: '26px 0 8px' }}>
           <label style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'center', gap: 4 }}>
-            <span aria-hidden className="figures" style={{ fontSize: 24, fontWeight: 700, color: 'var(--text-faint)', marginTop: 7, lineHeight: 'normal' }}>{symbol}</span>
+            <span aria-hidden className="figures" style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-faint)', marginTop: 7, lineHeight: 'normal' }}>{symbol}</span>
             <span style={{ position: 'relative', display: 'inline-block', maxWidth: '100%' }}>
               <span aria-hidden className="figures" style={{ display: 'block', visibility: 'hidden', whiteSpace: 'pre', fontSize: 48, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1, padding: '0 1px' }}>
                 {figure || '0'}
@@ -234,7 +234,7 @@ export function RecurringRuleForm({
             onChange={(e) => setName(e.target.value)}
             placeholder={t('form.conceptPlaceholder')}
             aria-label={t('form.name')}
-            style={{ width: '100%', margin: '4px 0 0', padding: '6px 0', border: 'none', outline: 'none', background: 'none', color: 'var(--text)', fontSize: 16, textAlign: 'center' }}
+            style={{ width: '100%', margin: '4px 0 0', padding: '6px 0', border: 'none', outline: 'none', background: 'none', color: 'var(--text)', fontSize: 17, textAlign: 'center' }}
           />
         </div>
         {touched && !name.trim() && <p style={errorText}>{t('recurring.giveItAName')}</p>}
@@ -247,7 +247,7 @@ export function RecurringRuleForm({
             role="group"
             aria-label={t('form.category')}
             className="noscroll"
-            style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', margin: '0 -16px 12px', padding: '0 16px' }}
+            style={{ display: 'flex', gap: 6, overflowX: 'auto', overflowY: 'hidden', overscrollBehaviorX: 'contain', scrollbarWidth: 'none', margin: '0 -16px 12px', padding: '0 16px' }}
           >
             {categories.filter((c) => c.kind === 'both' || c.kind === type).map((c) => {
               const on = categoryId === c.id;
@@ -256,7 +256,7 @@ export function RecurringRuleForm({
                 <button
                   key={c.id} type="button" onClick={() => setCategoryId(c.id)} aria-pressed={on}
                   style={{
-                    flex: 'none', display: 'flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px 0 8px', borderRadius: 18,
+                    flex: 'none', display: 'flex', alignItems: 'center', gap: 6, height: 36, padding: '0 12px 0 8px', borderRadius: 999,
                     border: `1px solid ${on ? color : 'var(--line)'}`,
                     background: on ? `color-mix(in srgb, ${color} 18%, var(--surface))` : 'var(--paper)',
                     color: 'var(--text)', fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
@@ -281,8 +281,8 @@ export function RecurringRuleForm({
           {/* The day, where a one-off expense has its date. Other
               frequencies and schedules are in "Más opciones". */}
           {repeat === 'none' && frequency === 'monthly' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--paper)', borderRadius: 12, padding: '4px 4px 4px 12px' }}>
-              <label htmlFor="rr-dia" style={{ flex: 1, fontSize: 14, color: 'var(--text-muted)' }}>{t('recurring.everyMonthOnDay')}</label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--paper)', borderRadius: 14, padding: '4px 4px 4px 12px' }}>
+              <label htmlFor="rr-dia" style={{ flex: 1, fontSize: 15, color: 'var(--text-muted)' }}>{t('recurring.everyMonthOnDay')}</label>
               <span style={{ display: 'flex', alignItems: 'center', gap: 4, padding: 3 }}>
                 <button type="button" aria-label={t('recurring.dayLess')} disabled={dayOfMonth <= 1} onClick={() => setDayOfMonth((d) => Math.max(1, d - 1))} style={dayButton}>−</button>
                 <input
@@ -290,7 +290,7 @@ export function RecurringRuleForm({
                   type="number" inputMode="numeric" min={1} max={31} value={dayOfMonth}
                   onChange={(e) => setDayOfMonth(Math.min(31, Math.max(1, Number(e.target.value) || 1)))}
                   className="figures stepper-input"
-                  style={{ width: 32, border: 'none', background: 'none', textAlign: 'center', color: 'var(--text)', fontWeight: 700, fontSize: 16, padding: 0 }}
+                  style={{ width: 32, border: 'none', background: 'none', textAlign: 'center', color: 'var(--text)', fontWeight: 700, fontSize: 17, padding: 0 }}
                 />
                 <button type="button" aria-label={t('recurring.dayMore')} disabled={dayOfMonth >= 31} onClick={() => setDayOfMonth((d) => Math.min(31, d + 1))} style={dayButton}>+</button>
               </span>
@@ -334,7 +334,7 @@ export function RecurringRuleForm({
             <div style={{ marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
                 <button type="button" aria-label={t('recurring.less')} disabled={every <= 1} onClick={() => setEvery((n) => Math.max(1, n - 1))} style={dayButton}>−</button>
-                <span aria-live="polite" className="figures" style={{ minWidth: 44, textAlign: 'center', fontSize: 18, fontWeight: 700 }}>{every}</span>
+                <span aria-live="polite" className="figures" style={{ minWidth: 44, textAlign: 'center', fontSize: 17, fontWeight: 700 }}>{every}</span>
                 <button type="button" aria-label={t('recurring.more')} disabled={every >= maxEvery} onClick={() => setEvery((n) => Math.min(maxEvery, n + 1))} style={dayButton}>+</button>
                 <div role="group" aria-label={t('recurring.everySoOften')} style={{ flex: 1, display: 'flex', gap: 6, marginLeft: 6 }}>
                   {(['weeks', 'months'] as const).map((u) => (
@@ -411,14 +411,14 @@ export function RecurringRuleForm({
 
 function ToggleDot({ on, activeColor = 'var(--text)' }: { on: boolean; activeColor?: string }) {
   return (
-    <span aria-hidden style={{ width: 44, height: 26, borderRadius: 13, background: on ? activeColor : 'var(--surface-sunken)', border: '1px solid var(--line)', position: 'relative' }}>
+    <span aria-hidden style={{ width: 44, height: 26, borderRadius: 999, background: on ? activeColor : 'var(--surface-sunken)', border: '1px solid var(--line)', position: 'relative' }}>
       <span style={{ position: 'absolute', top: 2, left: on ? 21 : 2, width: 20, height: 20, borderRadius: 10, background: 'var(--knob)', boxShadow: '0 1px 3px rgb(0 0 0/.3)' }} />
     </span>
   );
 }
 
-const inputStyle: React.CSSProperties = { width: '100%', minHeight: 'var(--tap)', padding: '0 12px', marginBottom: 14, borderRadius: 'var(--radius-s)', border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', fontSize: 16 };
-const dayButton: React.CSSProperties = { width: 32, height: 32, flex: 'none', borderRadius: 9, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)', fontSize: 18, cursor: 'pointer' };
+const inputStyle: React.CSSProperties = { width: '100%', minHeight: 'var(--tap)', padding: '0 12px', marginBottom: 14, borderRadius: 'var(--radius-s)', border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', fontSize: 17 };
+const dayButton: React.CSSProperties = { width: 32, height: 32, flex: 'none', borderRadius: 9, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)', fontSize: 17, cursor: 'pointer' };
 const errorText: React.CSSProperties = { margin: '0 0 8px', fontSize: 12, color: 'var(--danger-text)', textAlign: 'center' };
 function segmentStyle(active: boolean): React.CSSProperties {
   return { flex: 1, minHeight: 'var(--tap)', borderRadius: 'var(--radius-s)', border: '1px solid var(--line-strong)', background: active ? 'var(--text)' : 'var(--surface)', color: active ? 'var(--surface)' : 'var(--text)', fontWeight: 600, cursor: 'pointer', fontSize: 13 };

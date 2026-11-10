@@ -62,7 +62,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
       className="row-hover"
       style={{
         position: 'relative', width: 38, height: 38, flex: 'none', display: 'grid', placeItems: 'center',
-        borderRadius: 12, border: '1px solid var(--line)', background: 'var(--surface)',
+        borderRadius: 14, border: '1px solid var(--line)', background: 'var(--surface)',
         color: 'var(--text-muted)', cursor: 'pointer', padding: 0,
       }}
     >
@@ -73,7 +73,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
           className="figures"
           style={{
             position: 'absolute', top: -6, right: -6, minWidth: 18, height: 18, padding: '0 5px', boxSizing: 'border-box',
-            borderRadius: 9, background: 'var(--q10)', color: 'var(--on-accent)', fontSize: 10, fontWeight: 700,
+            borderRadius: 9, background: 'var(--q10)', color: 'var(--on-accent)', fontSize: 12, fontWeight: 700,
             display: 'grid', placeItems: 'center',
           }}
         >
@@ -88,7 +88,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
       onClick={() => setAbierto(true)}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, padding: '0 2px', border: 'none', background: 'none',
-        color: 'var(--q10-text)', fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit',
+        color: 'var(--q10-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit',
       }}
     >
       <IconAdjustmentsHorizontal size={16} stroke={2} aria-hidden />
@@ -102,13 +102,13 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
       <Sheet label={t('analytics.organize')} onClose={() => setAbierto(false)} padding="10px 20px calc(var(--safe-bottom) + 20px)" panelStyle={{ textAlign: 'left' }}>
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <span style={{ fontWeight: 700, fontSize: 19, color: 'var(--text)' }}>{t('analytics.organize')}</span>
+            <span style={{ fontWeight: 700, fontSize: 22, color: 'var(--text)' }}>{t('analytics.organize')}</span>
             <button
               type="button"
               onClick={() => setAbierto(false)}
               aria-label={t('action.close')}
               style={{
-                width: 30, height: 30, borderRadius: 15, border: 'none', display: 'grid',
+                width: 30, height: 30, borderRadius: 999, border: 'none', display: 'grid',
                 placeItems: 'center', background: 'var(--surface-sunken)',
                 color: 'var(--text-muted)', cursor: 'pointer', flex: 'none',
               }}
@@ -145,7 +145,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
                     aria-label={fill(t(on ? 'analytics.remove' : 'analytics.add'), { title: titles[id] ?? '' })}
                     onClick={() => toggle(id)}
                     style={{
-                      position: 'relative', display: 'flex', flexDirection: 'column', gap: 8, padding: 10, borderRadius: 16, cursor: 'pointer',
+                      position: 'relative', display: 'flex', flexDirection: 'column', gap: 8, padding: 10, borderRadius: 14, cursor: 'pointer',
                       textAlign: 'left', fontFamily: 'inherit', color: 'var(--text)', minWidth: 0,
                       border: `1px solid ${on ? 'var(--q10)' : 'var(--line)'}`, background: on ? 'var(--q10-soft)' : 'var(--paper)',
                     }}
@@ -157,7 +157,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
                     <span
                       aria-hidden
                       style={{
-                        position: 'absolute', right: 8, bottom: 8, width: 22, height: 22, borderRadius: 11, display: 'grid', placeItems: 'center',
+                        position: 'absolute', right: 8, bottom: 8, width: 22, height: 22, borderRadius: 999, display: 'grid', placeItems: 'center',
                         background: on ? 'var(--q10)' : 'var(--surface-sunken)', color: on ? 'var(--on-accent)' : 'var(--text-muted)',
                       }}
                     >
@@ -185,7 +185,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
               onClick={() => { setAbierto(false); onCreate(); }}
               style={{
                 width: '100%', height: 46, marginTop: 14, borderRadius: 14, border: '1px dashed var(--line-strong)',
-                background: 'none', color: 'var(--q10-text)', fontWeight: 700, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit',
+                background: 'none', color: 'var(--q10-text)', fontWeight: 700, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit',
               }}
             >
               {t('analytics.createOwn')}
@@ -198,7 +198,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
               width: '100%', height: 46, marginTop: 10,
               borderRadius: 14, border: '1px solid var(--line-strong)',
               background: 'none', color: 'var(--text-muted)',
-              fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit',
+              fontWeight: 600, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit',
             }}
           >
             {t('analytics.originalOrder')}
@@ -232,7 +232,7 @@ function Rows({ order, layout, titles, kinds, drag, onMove, onToggle }: {
       style={{
         listStyle: 'none', margin: 0, padding: 0, ...(compact
           ? { display: 'grid', gap: 8 }
-          : { background: 'var(--paper)', borderRadius: 16, overflow: 'hidden' }),
+          : { background: 'var(--paper)', borderRadius: 14, overflow: 'hidden' }),
       }}
     >
       {order.map((id, i) => {
@@ -249,7 +249,7 @@ function Rows({ order, layout, titles, kinds, drag, onMove, onToggle }: {
               ...(compact ? { borderRadius: 14, border: '1px solid var(--line)', background: 'var(--paper)' } : {}),
               ...(isDragged ? {
                 transform: `translateY(${dragging.dy}px)`, zIndex: 2, background: 'var(--surface)',
-                boxShadow: 'var(--shadow-3)', borderRadius: 12,
+                boxShadow: 'var(--shadow-3)', borderRadius: 14,
               } : {}),
             }}
           >
@@ -285,7 +285,7 @@ function Rows({ order, layout, titles, kinds, drag, onMove, onToggle }: {
               </button>
             ) : <span style={{ width: 10 }} />}
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', fontWeight: 600, fontSize: 14, color: 'var(--text)' }}>{titles[id]}</span>
+              <span style={{ display: 'block', fontWeight: 600, fontSize: 15, color: 'var(--text)' }}>{titles[id]}</span>
               {compact && kinds[id] && <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{kinds[id]}</span>}
             </span>
 

@@ -85,7 +85,7 @@ export function Sidebar({ status }: { status: SyncStatus }) {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 10px 22px' }}>
         <Logo size={26} />
-        <span className="figures" style={{ fontWeight: 700, fontSize: 19, letterSpacing: '-0.02em' }}>Step up<TradeMark /></span>
+        <span className="figures" style={{ fontWeight: 700, fontSize: 22, letterSpacing: '-0.02em' }}>Step up<TradeMark /></span>
       </div>
 
       <nav aria-label={t('nav.mainNavigation')} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -99,7 +99,7 @@ export function Sidebar({ status }: { status: SyncStatus }) {
               const active = isActive || (tab.to === '/' && pathname.startsWith('/movimientos'));
               return {
                 display: 'flex', alignItems: 'center', gap: 12, height: 44, padding: '0 14px',
-                borderRadius: 12, textDecoration: 'none', fontWeight: 600, fontSize: 15,
+                borderRadius: 14, textDecoration: 'none', fontWeight: 600, fontSize: 15,
                 background: active ? 'var(--surface-sunken)' : 'transparent',
                 color: active ? 'var(--text)' : 'var(--text-muted)',
               };
@@ -119,7 +119,7 @@ export function Sidebar({ status }: { status: SyncStatus }) {
       {/* The pay period you're in, and how far along it is. */}
       <section
         aria-label={t('desk.activePeriod')}
-        style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 16, padding: 14 }}
+        style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 14, padding: 14 }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: `var(${period.colorVar})` }} />
@@ -145,12 +145,12 @@ export function Sidebar({ status }: { status: SyncStatus }) {
         className="row-hover"
         style={{
           display: 'flex', alignItems: 'center', gap: 10, padding: '10px 8px', marginTop: 8,
-          borderRadius: 12, textDecoration: 'none', color: 'var(--text)',
+          borderRadius: 14, textDecoration: 'none', color: 'var(--text)',
         }}
       >
         <Avatar name={name} size={36} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontWeight: 600, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <span style={{ display: 'block', fontWeight: 600, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {name || t('set.profile')}
           </span>
           <span style={{ display: 'block', fontSize: 12, color: statusColor }}>{statusText}</span>

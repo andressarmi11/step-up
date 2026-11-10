@@ -102,7 +102,7 @@ export function CategoryForm({
           maxLength={40}
           style={{
             width: '100%', textAlign: 'center', border: 'none', background: 'none', outline: 'none',
-            color: 'var(--text)', fontSize: 20, fontWeight: 700, minHeight: 'var(--tap)',
+            color: 'var(--text)', fontSize: 22, fontWeight: 700, minHeight: 'var(--tap)',
           }}
         />
         {touched && !name.trim() && <p style={{ margin: 0, fontSize: 12, color: 'var(--danger-text)' }}>{t('categories.giveItAName')}</p>}
@@ -120,7 +120,7 @@ export function CategoryForm({
             aria-pressed={color.toUpperCase() === c.toUpperCase()}
             aria-label={fill(t('set.colorN'), { n: i + 1 })}
             style={{
-              width: 32, height: 32, borderRadius: 16, padding: 0, cursor: 'pointer', background: withIntensity(paint(c), intensity),
+              width: 32, height: 32, borderRadius: 999, padding: 0, cursor: 'pointer', background: withIntensity(paint(c), intensity),
               border: `3px solid ${color.toUpperCase() === c.toUpperCase() ? 'var(--text)' : 'transparent'}`,
             }}
           />
@@ -157,7 +157,7 @@ export function CategoryForm({
           return (
             <button key={i} type="button" onClick={() => setIcon(i)} aria-pressed={active} aria-label={i}
               style={{
-                height: 42, borderRadius: 12, display: 'grid', placeItems: 'center', cursor: 'pointer',
+                height: 42, borderRadius: 14, display: 'grid', placeItems: 'center', cursor: 'pointer',
                 border: `1.5px solid ${active ? painted : 'var(--line)'}`,
                 background: active ? `color-mix(in srgb, ${painted} 18%, var(--surface))` : 'var(--paper)',
                 color: active ? painted : 'var(--text-muted)',

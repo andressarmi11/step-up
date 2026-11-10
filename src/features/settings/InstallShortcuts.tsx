@@ -184,7 +184,7 @@ export function InstallShortcuts() {
               <div style={{ marginTop: 12 }}>
                 <label style={{ display: 'block', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', marginBottom: 10 }}>
                   {t('shortcutInstall.bankLabel')}
-                  <select value={bank} onChange={(e) => setBank(e.target.value)} style={field}>
+                  <select className="app-select" value={bank} onChange={(e) => setBank(e.target.value)} style={{ display: 'block', width: '100%', marginTop: 4 }}>
                     {SMS_BANKS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                     <option value="other">{t('shortcutInstall.bankOther')}</option>
                   </select>
@@ -207,7 +207,7 @@ export function InstallShortcuts() {
                 ) : (
                   <>
                     <p style={{ margin: '0 0 6px', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>{t('shortcutInstall.copyByHand')}</p>
-                    <code style={{ display: 'block', fontSize: 11, wordBreak: 'break-all', marginBottom: 10, userSelect: 'all' }}>{s.key}</code>
+                    <code style={{ display: 'block', fontSize: 12, wordBreak: 'break-all', marginBottom: 10, userSelect: 'all' }}>{s.key}</code>
                   </>
                 )}
                 <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 14 }}>
@@ -260,7 +260,7 @@ export function InstallShortcuts() {
 function Step({ n, text, children }: { n: number; text: string; children?: React.ReactNode }) {
   return (
     <li style={{ display: 'grid', gridTemplateColumns: '24px 1fr', gap: 10 }}>
-      <span aria-hidden style={{ width: 24, height: 24, borderRadius: 12, background: 'var(--q10-soft)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 13, display: 'grid', placeItems: 'center' }}>{n}</span>
+      <span aria-hidden style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--q10-soft)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 13, display: 'grid', placeItems: 'center' }}>{n}</span>
       <div style={{ minWidth: 0 }}>
         <p style={{ margin: '2px 0 8px', fontSize: 'var(--text-sm)', lineHeight: 1.45 }}>{text}</p>
         {children}
@@ -276,16 +276,16 @@ function Step({ n, text, children }: { n: number; text: string; children?: React
 function Shot({ name, narrow }: { name: string; narrow?: boolean }) {
   return (
     <img src={`${import.meta.env.BASE_URL}atajos/guia/${name}.webp`} alt="" aria-hidden data-testid="guide-shot" loading="lazy"
-      style={{ display: 'block', width: narrow ? 150 : 280, maxWidth: '100%', borderRadius: 12, border: '1px solid var(--line-strong)' }} />
+      style={{ display: 'block', width: narrow ? 150 : 280, maxWidth: '100%', borderRadius: 14, border: '1px solid var(--line-strong)' }} />
   );
 }
 
 const field: React.CSSProperties = {
   display: 'block', width: '100%', marginTop: 4, minHeight: 40, padding: '0 10px', borderRadius: 10,
-  border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontSize: 16,
+  border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontSize: 17,
 };
 
 const pill: React.CSSProperties = {
   border: 'none', background: 'var(--q10-soft)', color: 'var(--q10-text)', height: 36, padding: '0 16px',
-  borderRadius: 18, fontWeight: 600, fontSize: 'var(--text-sm)', cursor: 'pointer', flex: 'none',
+  borderRadius: 999, fontWeight: 600, fontSize: 'var(--text-sm)', cursor: 'pointer', flex: 'none',
 };

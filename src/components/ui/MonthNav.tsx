@@ -41,7 +41,11 @@ export function monthName(m: number): string {
  * point is that nothing under the user's thumb ever moves.
  */
 export function widestMonthLabel(short = false): string {
-  const candidates = [...MONTHS_ES, ...MONTHS_EN].map((m) => (short ? m.slice(0, 3) : m));
+  // Three letters all count the same, so "longest" picked "Ene" and "Nov"
+  // could draw wider than the space reserved: the arrows moved 1 px when
+  // paging from Nov to Oct (e2e 52). "Mmm" is wider than any of them.
+  if (short) return 'Mmm 0000';
+  const candidates = [...MONTHS_ES, ...MONTHS_EN];
   const longest = candidates.reduce((a, b) => (b.length > a.length ? b : a));
   return `${longest} 0000`;
 }

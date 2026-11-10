@@ -334,7 +334,7 @@ export function DashboardScreen() {
       ) : (
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Logo size={22} />
-          <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.015em', whiteSpace: 'nowrap' }}>
+          <span style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-0.015em', whiteSpace: 'nowrap' }}>
             Step up<TradeMark />
           </span>
         </span>
@@ -368,7 +368,7 @@ export function DashboardScreen() {
     return (
       <HomeFrame>
         {header}
-        <h1 style={{ margin: '0 0 16px', fontSize: 32, fontWeight: 700, letterSpacing: '-0.025em' }}>
+        <h1 style={{ margin: '0 0 16px', fontSize: 34, fontWeight: 700, letterSpacing: '-0.025em' }}>
           {settings.displayName ? `${t('home.hello')}, ${settings.displayName}` : t('home.title')}
         </h1>
         {/* An empty Inicio has no balance to point at: the tour shows one
@@ -388,7 +388,7 @@ export function DashboardScreen() {
         {/* Where "Ver todos" will be, for the tour's Movimientos step. */}
         {tourOn && (
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '6px 4px 8px' }}>
-            <h2 style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>{t('home.leftThisMonth')}</h2>
+            <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>{t('home.leftThisMonth')}</h2>
             <button type="button" data-tour="movimientos" onClick={() => navigate('/movimientos')} style={{ background: 'none', border: 'none', padding: '12px 0', minHeight: 44, color: 'var(--q10-text)', fontSize: 15, cursor: 'pointer' }}>
               {t('home.seeAllShort')}
             </button>
@@ -542,11 +542,11 @@ export function DashboardScreen() {
                   : t(isIncome ? 'transactions.stateReceived' : 'transactions.statePaid'),
               })}
               style={{
-                width: desktop ? 24 : 26, height: desktop ? 24 : 26, minWidth: desktop ? 24 : 26, borderRadius: 13, flex: 'none',
+                width: desktop ? 24 : 26, height: desktop ? 24 : 26, minWidth: desktop ? 24 : 26, borderRadius: 14, flex: 'none',
                 border: `1.5px solid ${isPaid ? 'var(--positive)' : 'var(--line-strong)'}`,
                 background: isPaid ? 'var(--positive)' : 'transparent',
                 color: isPaid ? 'var(--on-accent)' : 'transparent',
-                display: 'grid', placeItems: 'center', cursor: 'pointer', fontSize: 14,
+                display: 'grid', placeItems: 'center', cursor: 'pointer', fontSize: 15,
                 transition: 'all var(--dur-fast) var(--ease-spring-out)',
               }}
             >
@@ -580,7 +580,7 @@ export function DashboardScreen() {
             <span
               className="figures"
               style={{
-                fontWeight: 700, fontSize: 16,
+                fontWeight: 700, fontSize: 17,
                 color: isPaid ? 'var(--text-faint)' : isIncome ? 'var(--positive-text)' : 'var(--text)',
                 textDecoration: isPaid ? 'line-through' : 'none',
               }}
@@ -603,16 +603,16 @@ export function DashboardScreen() {
       .join('');
     const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
     const card: React.CSSProperties = {
-      background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 22,
+      background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20,
     };
     return (
       <div className="screen screen-wide">
         <header style={{ display: 'flex', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap' }}>
           <div style={{ flex: '1 1 220px', minWidth: 0 }}>
-            <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>
+            <div style={{ fontSize: 15, color: 'var(--text-muted)' }}>
               {dateLine.charAt(0).toUpperCase() + dateLine.slice(1)}
             </div>
-            <h1 style={{ margin: '2px 0 0', fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em', lineHeight: 1.2 }}>
+            <h1 style={{ margin: '2px 0 0', fontSize: 34, fontWeight: 700, letterSpacing: '-0.025em', lineHeight: 1.2 }}>
               {name ? `${t('home.hello')}, ${name}` : t('home.title')}
             </h1>
           </div>
@@ -620,7 +620,7 @@ export function DashboardScreen() {
           <label
             style={{
               display: 'flex', alignItems: 'center', gap: 8, width: 300, height: 40, padding: '0 10px 0 14px',
-              borderRadius: 12, background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--text-faint)',
+              borderRadius: 14, background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--text-faint)',
             }}
           >
             <IconSearch size={17} stroke={1.9} aria-hidden style={{ flex: 'none' }} />
@@ -636,13 +636,13 @@ export function DashboardScreen() {
               aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
               style={{
                 flex: 1, minWidth: 0, height: '100%', border: 'none', outline: 'none', background: 'none',
-                color: 'var(--text)', fontSize: 14,
+                color: 'var(--text)', fontSize: 15,
               }}
             />
             <kbd
               aria-hidden
               style={{
-                flex: 'none', fontFamily: 'inherit', fontSize: 11, border: '1px solid var(--line-strong)',
+                flex: 'none', fontFamily: 'inherit', fontSize: 12, border: '1px solid var(--line-strong)',
                 borderRadius: 5, padding: '1px 6px', color: 'var(--text-faint)',
               }}
             >
@@ -657,8 +657,8 @@ export function DashboardScreen() {
               // A fixed width: "New transaction" and "Nuevo movimiento" differ,
               // and the month arrows beside it must not move with the language.
               width: 196, justifyContent: 'center',
-              height: 40, padding: '0 16px', borderRadius: 12, border: 'none', cursor: 'pointer',
-              background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 14,
+              height: 40, padding: '0 16px', borderRadius: 14, border: 'none', cursor: 'pointer',
+              background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 15,
               display: 'flex', alignItems: 'center', gap: 6,
             }}
           >
@@ -680,7 +680,7 @@ export function DashboardScreen() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0 }}>
             {overdueBanner}
             <section style={{ ...card, padding: 24 }}>
-              <h2 style={{ margin: 0, fontSize: 14, fontWeight: 400, color: 'var(--text-muted)' }}>
+              <h2 style={{ margin: 0, fontSize: 15, fontWeight: 400, color: 'var(--text-muted)' }}>
                 {fill(t('home.heroLineNoName'), { month: monthInSentence })}
               </h2>
               <div style={{ marginTop: 8 }}>
@@ -698,13 +698,13 @@ export function DashboardScreen() {
             <InboxCard />
 
             <section style={{ ...card, padding: '18px 18px 8px' }}>
-              <h2 style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 700 }}>{t('home.leftThisMonth')}</h2>
+              <h2 style={{ margin: '0 0 6px', fontSize: 17, fontWeight: 700 }}>{t('home.leftThisMonth')}</h2>
               {upcomingList}
             </section>
 
             <section style={{ ...card, padding: 18 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('budgets.title')}</h2>
+                <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t('budgets.title')}</h2>
                 <button
                   type="button"
                   onClick={() => navigate('/ajustes/presupuestos')}
@@ -842,7 +842,7 @@ export function DashboardScreen() {
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={PIGGY_ICON} /></svg>
           </IconTile>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 16 }}>{t('home.mySavings')}</span>
+            <span style={{ display: 'block', fontSize: 17 }}>{t('home.mySavings')}</span>
             {noSavingsYet ? (
               <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.35 }}>
                 {t('home.noSavingsYet')}
@@ -858,14 +858,14 @@ export function DashboardScreen() {
             )}
           </span>
           {!noSavingsYet && (
-            <span className="figures" style={{ fontSize: 16, flex: 'none', color: 'var(--text-muted)' }}>{formatMoney(savedReal)}</span>
+            <span className="figures" style={{ fontSize: 17, flex: 'none', color: 'var(--text-muted)' }}>{formatMoney(savedReal)}</span>
           )}
-          <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 20, flex: 'none' }}>›</span>
+          <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 22, flex: 'none' }}>›</span>
         </button>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '22px 4px 8px' }}>
-        <h2 style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>
+        <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>
           {t('home.leftThisMonth')}
         </h2>
         <button
@@ -920,7 +920,7 @@ export function DashboardScreen() {
 /** The pills under Inicio's big number: the period and the saldo a favor. */
 const heroPill: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', columnGap: 5, maxWidth: '100%', minHeight: 32, padding: '6px 14px',
-  border: 'none', borderRadius: 16, background: 'var(--surface)', color: 'var(--text)', font: 'inherit', fontSize: 13, cursor: 'pointer',
+  border: 'none', borderRadius: 999, background: 'var(--surface)', color: 'var(--text)', font: 'inherit', fontSize: 13, cursor: 'pointer',
 };
 
 /** Same width and gutter as Screen, without its title row: Inicio has its own header. */
@@ -942,8 +942,8 @@ function FlowCell({ label, value, tone, onClick, inset = false, row = false }: {
     : 'var(--text)';
   const body = row ? (
     <>
-      <span style={{ flex: 1, fontSize: 16, color: 'var(--text)' }}>{label}</span>
-      <span className="figures" style={{ fontSize: 16, fontWeight: 600, color, letterSpacing: 'normal' }}>
+      <span style={{ flex: 1, fontSize: 17, color: 'var(--text)' }}>{label}</span>
+      <span className="figures" style={{ fontSize: 17, fontWeight: 600, color, letterSpacing: 'normal' }}>
         {formatMoney(value)}
       </span>
     </>
@@ -967,7 +967,7 @@ function FlowCell({ label, value, tone, onClick, inset = false, row = false }: {
       style={{ ...cell, width: '100%', border: 'none', cursor: 'pointer', color: 'inherit', font: 'inherit', display: 'flex', alignItems: 'center', gap: row ? 10 : 6 }}
     >
       {row ? body : <span style={{ flex: 1, minWidth: 0 }}>{body}</span>}
-      <span aria-hidden style={{ color: row ? 'var(--text-dim)' : 'var(--text-faint)', fontSize: 20, flex: 'none' }}>›</span>
+      <span aria-hidden style={{ color: row ? 'var(--text-dim)' : 'var(--text-faint)', fontSize: 22, flex: 'none' }}>›</span>
     </button>
   );
 }
@@ -987,14 +987,14 @@ function SummaryRow({ icon, tint, title, subLabel, sub, value, valueColor, onCli
         {icon}
       </IconTile>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: 16 }}>{title}</span>
+        <span style={{ display: 'block', fontSize: 17 }}>{title}</span>
         <span style={{ display: 'flex', gap: 4, fontSize: 12, color: 'var(--text-muted)' }}>
           <span>{subLabel}</span>
           <span className="figures">{formatMoney(sub)}</span>
         </span>
       </span>
-      <span className="figures" style={{ fontSize: 16, flex: 'none', color: valueColor }}>{formatMoney(value)}</span>
-      {onClick && <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 20, flex: 'none' }}>›</span>}
+      <span className="figures" style={{ fontSize: 17, flex: 'none', color: valueColor }}>{formatMoney(value)}</span>
+      {onClick && <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 22, flex: 'none' }}>›</span>}
     </>
   );
   const style: React.CSSProperties = {
@@ -1038,7 +1038,7 @@ function ArrivedStrip({ example = false }: { example?: boolean }) {
 function ExampleTag() {
   const t = useT();
   return (
-    <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 10, color: 'var(--q10-text)', background: 'color-mix(in srgb, var(--q10) 14%, transparent)' }}>
+    <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 10, color: 'var(--q10-text)', background: 'color-mix(in srgb, var(--q10) 14%, transparent)' }}>
       {t('home.example')}
     </span>
   );

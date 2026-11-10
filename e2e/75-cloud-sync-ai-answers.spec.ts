@@ -43,9 +43,9 @@ async function ask(chat: ReturnType<Page['getByRole']>, text: string) {
   await chat.getByRole('button', { name: 'Enviar' }).click();
 }
 
-const aiConsents = (consents: Array<Record<string, unknown>>) => consents.filter((c) => c.version === 'ai.1');
+const aiConsents = (consents: Array<Record<string, unknown>>) => consents.filter((c) => c.version === 'ai.2');
 
-test('"Acepto": consent ai.1, the model answers with its footer, and a 429 falls back to the rules', async ({ browser }) => {
+test('"Acepto": consent ai.2, the model answers with its footer, and a 429 falls back to the rules', async ({ browser }) => {
   const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 390, height: 844 } });
   const { consents } = await fakeBackend(context, []);
   const page = await context.newPage();

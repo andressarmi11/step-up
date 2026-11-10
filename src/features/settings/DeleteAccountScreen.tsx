@@ -131,7 +131,7 @@ function DeleteAccountForm({ email }: { email: string }) {
           type="submit"
           disabled={!canDelete}
           style={{
-            marginTop: 18, width: '100%', height: 52, borderRadius: 16, border: 'none', fontWeight: 700,
+            marginTop: 18, width: '100%', height: 52, borderRadius: 14, border: 'none', fontWeight: 700,
             fontSize: 'var(--text-md)', cursor: canDelete ? 'pointer' : 'not-allowed',
             background: canDelete ? 'var(--danger)' : 'var(--surface-sunken)',
             color: canDelete ? 'var(--on-accent)' : 'var(--text-faint)',

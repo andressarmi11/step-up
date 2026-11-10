@@ -29,7 +29,7 @@ export function TripRows({ trip, on, onToggle, payWith, onPayWith, pocketName, l
           aria-pressed={on}
           onClick={onToggle}
           style={{
-            minHeight: 32, padding: '0 12px', borderRadius: 16, cursor: 'pointer', fontSize: 13, fontWeight: 600,
+            minHeight: 32, padding: '0 12px', borderRadius: 999, cursor: 'pointer', fontSize: 13, fontWeight: 600,
             border: `1.5px solid ${on ? 'var(--q10)' : 'var(--line)'}`,
             background: on ? 'color-mix(in srgb, var(--q10) 14%, var(--surface))' : 'transparent',
             color: on ? 'var(--q10-text)' : 'var(--text-muted)',

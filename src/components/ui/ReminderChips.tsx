@@ -39,7 +39,7 @@ export function ReminderChips({ value, onChange, wrap = false }: {
     // Prototype 1a: one bell in front of the row, plain chips after it.
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
     {!wrap && <IconBell size={17} stroke={1.9} aria-hidden style={{ flex: 'none', color: 'var(--text-faint)' }} />}
-    <div role="group" aria-label={t('reminder.label')} className="noscroll" style={{ display: 'flex', gap: 6, overflowX: wrap ? 'visible' : 'auto', flexWrap: wrap ? 'wrap' : 'nowrap', scrollbarWidth: 'none', minWidth: 0 }}>
+    <div role="group" aria-label={t('reminder.label')} className="noscroll" style={{ display: 'flex', gap: 6, overflowX: wrap ? 'visible' : 'auto', overflowY: wrap ? 'visible' : 'hidden', flexWrap: wrap ? 'wrap' : 'nowrap', scrollbarWidth: 'none', minWidth: 0 }}>
       {PRESETS.map((p) => {
         const active = same(value, p.value);
         return (
@@ -50,7 +50,7 @@ export function ReminderChips({ value, onChange, wrap = false }: {
             onClick={() => onChange(p.value)}
             style={{
               flex: 'none', display: 'flex', alignItems: 'center',
-              height: 30, padding: '0 11px', borderRadius: 15, cursor: 'pointer', whiteSpace: 'nowrap',
+              height: 30, padding: '0 11px', borderRadius: 999, cursor: 'pointer', whiteSpace: 'nowrap',
               border: `1px solid ${active ? 'var(--q10)' : 'var(--line)'}`,
               background: active ? 'var(--q10-soft)' : 'var(--paper)',
               color: active ? 'var(--text)' : 'var(--text-muted)',

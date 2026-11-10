@@ -45,7 +45,7 @@ export function InboxReviewed({ onRestored }: { onRestored: () => void }) {
 
   if (rows === null) return <div style={{ height: 120 }} />;
   if (rows.length === 0) {
-    return <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: 14, padding: '28px 8px' }}>{t('inbox.reviewedEmpty')}</p>;
+    return <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: 15, padding: '28px 8px' }}>{t('inbox.reviewedEmpty')}</p>;
   }
   const shown = rows.filter((r) => filter === 'all' || (filter === 'done' ? r.status === 'done' : r.status === 'discarded'));
   // By the day it arrived, newest first (the query already sorts them).
@@ -67,7 +67,7 @@ export function InboxReviewed({ onRestored }: { onRestored: () => void }) {
             aria-pressed={filter === f}
             onClick={() => setFilter(f)}
             style={{
-              height: 30, padding: '0 12px', borderRadius: 15, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 500,
+              height: 30, padding: '0 12px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 500,
               background: filter === f ? 'var(--text)' : 'var(--surface-sunken)', color: filter === f ? 'var(--paper)' : 'var(--text)',
             }}
           >

@@ -1,4 +1,4 @@
-import { Children, isValidElement, useContext, useEffect, useState, type ReactNode } from 'react';
+import { Children, isValidElement, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { IconTile } from '@/components/ui/IconTile';
 import { Link, useLocation } from 'react-router-dom';
 import { SettingsPanelContext } from '@/components/ui/Screen';
@@ -12,6 +12,26 @@ import { fill } from '@/lib/dateLabels';
  * a bottom sheet. One look for every Settings screen, so each sub-screen is
  * a thin layer over the logic it already had.
  */
+
+/**
+ * The grey explanation under a group. A long one shows two lines and
+ * "Saber más" (design review 2026-11-10, less help text): nothing is removed.
+ */
+function GroupNote({ children }: { children: ReactNode }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const long = typeof children === 'string' && children.length > 130;
+  if (!long) return <p style={noteStyle}>{children}</p>;
+  return (
+    <p style={noteStyle}>
+      <span id={id} style={open ? undefined : { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{children}</span>
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)} style={{ display: 'block', minHeight: 44, border: 'none', background: 'none', padding: 0, font: 'inherit', fontWeight: 600, color: 'var(--q10-text)', cursor: 'pointer' }}>
+        {t(open ? 'action.showLess' : 'action.learnMore')}
+      </button>
+    </p>
+  );
+}
 
 /** "Preferencias", "Cuenta"…: 13px/600 in --text-faint, then the card. */
 export function SettingsGroup({ title, right, children, note, style, cardClassName }: {
@@ -52,7 +72,7 @@ export function SettingsGroup({ title, right, children, note, style, cardClassNa
           </div>
         ))}
       </div>
-      {note && <p style={noteStyle}>{note}</p>}
+      {note && <GroupNote>{note}</GroupNote>}
     </section>
   );
 }
@@ -63,7 +83,7 @@ export const groupTitle: React.CSSProperties = {
 };
 export const card: React.CSSProperties = {
   background: 'var(--surface)', border: 'none',
-  borderRadius: 12, overflow: 'hidden',
+  borderRadius: 14, overflow: 'hidden',
 };
 export const noteStyle: React.CSSProperties = {
   margin: '7px 16px 0', fontSize: 'var(--text-xs)', color: 'var(--text-faint)', lineHeight: 1.45,
@@ -91,7 +111,7 @@ export function SettingsRow({ icon, tint = 'var(--text-muted)', label, value, to
         <IconTile tint={tint}>{icon}</IconTile>
       )}
       <span style={{ flex: '1 0 auto', maxWidth: '100%', minWidth: 0, padding: sub ? '8px 0' : 0 }}>
-        <span style={{ display: 'block', fontSize: 16, color: danger ? 'var(--danger-text)' : 'var(--text)', whiteSpace: value ? 'nowrap' : undefined }}>{label}</span>
+        <span style={{ display: 'block', fontSize: 17, color: danger ? 'var(--danger-text)' : 'var(--text)', whiteSpace: value ? 'nowrap' : undefined }}>{label}</span>
         {sub && <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{sub}</span>}
       </span>
       {value && (
@@ -120,7 +140,7 @@ export function SettingsRow({ icon, tint = 'var(--text-muted)', label, value, to
 
 /** The row's "›" (prototype: an 18px glyph in --text-dim). */
 export function RowChevron() {
-  return <span aria-hidden style={{ flex: 'none', color: 'var(--text-dim)', fontSize: 18, lineHeight: 1 }}>›</span>;
+  return <span aria-hidden style={{ flex: 'none', color: 'var(--text-dim)', fontSize: 17, lineHeight: 1 }}>›</span>;
 }
 
 export const rowStyle: React.CSSProperties = {
@@ -160,7 +180,7 @@ export function Stepper({ value, onChange, label, min, max, step = 1, format, on
   }
 
   return (
-    <span style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'var(--paper)', borderRadius: 12, padding: 3, flex: 'none' }}>
+    <span style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'var(--paper)', borderRadius: 14, padding: 3, flex: 'none' }}>
       <button
         type="button"
         aria-label={fill(t('set.stepLess'), { label })}
@@ -202,7 +222,7 @@ export function Stepper({ value, onChange, label, min, max, step = 1, format, on
           className="figures stepper-input"
           style={{
             width, minWidth: width, border: 'none', background: 'none', textAlign: 'center',
-            color: 'var(--text)', fontWeight: 700, fontSize: 16, padding: 0,
+            color: 'var(--text)', fontWeight: 700, fontSize: 17, padding: 0,
           }}
         />
       )}
@@ -222,7 +242,7 @@ export function Stepper({ value, onChange, label, min, max, step = 1, format, on
 function stepButton(disabled: boolean): React.CSSProperties {
   return {
     width: 32, height: 32, border: 'none', borderRadius: 9, background: 'var(--surface-sunken)',
-    color: 'var(--text)', fontSize: 18, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.4 : 1,
+    color: 'var(--text)', fontSize: 17, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.4 : 1,
   };
 }
 
@@ -242,7 +262,7 @@ export function Switch({ on, onChange, label, disabled }: {
       disabled={disabled}
       onClick={() => onChange(!on)}
       style={{
-        position: 'relative', width: 51, height: 31, borderRadius: 16, border: 'none', padding: 0, flex: 'none',
+        position: 'relative', width: 51, height: 31, borderRadius: 14, border: 'none', padding: 0, flex: 'none',
         background: on ? 'var(--positive)' : 'var(--line-strong)', cursor: disabled ? 'default' : 'pointer',
         opacity: disabled ? 0.5 : 1, transition: 'background var(--dur-fast) var(--ease-spring-out)',
       }}
@@ -274,7 +294,7 @@ export function ControlRow({ label, children, dot, badge }: {
           {badge}
         </span>
       )}
-      <span style={{ flex: 1, fontSize: 16 }}>{label}</span>
+      <span style={{ flex: 1, fontSize: 17 }}>{label}</span>
       {children}
     </div>
   );
@@ -313,7 +333,7 @@ export function SheetTopBar({ title, onCancel, onSave, canSave }: {
         disabled={!canSave}
         style={{
           // 34 px to the eye, 44 px to the finger (audit C-7): a clear border.
-          border: '5px solid transparent', backgroundClip: 'padding-box', height: 44, padding: '0 16px', borderRadius: 22, fontWeight: 700,
+          border: '5px solid transparent', backgroundClip: 'padding-box', height: 44, padding: '0 16px', borderRadius: 999, fontWeight: 700,
           fontSize: 'var(--text-base)', cursor: canSave ? 'pointer' : 'not-allowed',
           background: canSave ? 'var(--q10)' : 'var(--surface-sunken)',
           color: canSave ? 'var(--on-accent)' : 'var(--text-faint)',
@@ -333,8 +353,8 @@ export function DashedButton({ children, onClick }: { children: ReactNode; onCli
       className="row-hover"
       onClick={onClick}
       style={{
-        marginTop: 14, width: '100%', minHeight: 48, borderRadius: 12, border: 'none', padding: '0 16px',
-        background: 'var(--surface)', fontWeight: 500, fontSize: 16, cursor: 'pointer', color: 'var(--q10-text)',
+        marginTop: 14, width: '100%', minHeight: 48, borderRadius: 14, border: 'none', padding: '0 16px',
+        background: 'var(--surface)', fontWeight: 500, fontSize: 17, cursor: 'pointer', color: 'var(--q10-text)',
         textAlign: 'left', fontFamily: 'inherit',
       }}
     >

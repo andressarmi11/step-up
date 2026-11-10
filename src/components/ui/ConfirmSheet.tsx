@@ -127,17 +127,17 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
         {!center && <div aria-hidden style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--line-strong)', margin: '0 auto 18px' }} />}
         {icon && (
           <div aria-hidden style={{
-            width: 44, height: 44, borderRadius: 22, display: 'grid', placeItems: 'center', marginBottom: 14,
+            width: 44, height: 44, borderRadius: 999, display: 'grid', placeItems: 'center', marginBottom: 14,
             background: `color-mix(in srgb, ${TONE[iconTone]} 14%, var(--surface))`, color: TONE[iconTone],
-            fontSize: 20, fontWeight: 700,
+            fontSize: 22, fontWeight: 700,
           }}>{icon}</div>
         )}
         <h2 id={titleId} style={{ margin: 0, fontSize: center ? 19 : 20, fontWeight: 700, letterSpacing: '-.02em' }}>{title}</h2>
-        {body && <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.45, color: 'var(--text-muted)' }}>{body}</p>}
+        {body && <p style={{ margin: '6px 0 0', fontSize: 15, lineHeight: 1.45, color: 'var(--text-muted)' }}>{body}</p>}
         {!!rows?.length && (
           <div style={{
-            marginTop: 14, border: '1px solid var(--line)', background: 'var(--surface-sunken)', borderRadius: 16,
-            overflow: 'hidden', fontSize: 14, fontVariantNumeric: 'tabular-nums', textAlign: 'left',
+            marginTop: 14, border: '1px solid var(--line)', background: 'var(--surface-sunken)', borderRadius: 14,
+            overflow: 'hidden', fontSize: 15, fontVariantNumeric: 'tabular-nums', textAlign: 'left',
           }}>
             {rows.map((r, i) => (
               <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '11px 14px', borderTop: i ? '1px solid var(--line)' : 'none' }}>
@@ -154,7 +154,7 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
             {extraActions!.map((a) => (
               <button key={a.key} type="button" disabled={busy} onClick={() => onResult(a.key)} style={cancelStyle}>{a.label}</button>
             ))}
-            <button ref={cancelRef} type="button" onClick={() => onResult(null)} style={{ flex: 'none', height: 44, border: 'none', background: 'none', color: 'var(--text-muted)', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>
+            <button ref={cancelRef} type="button" onClick={() => onResult(null)} style={{ flex: 'none', height: 44, border: 'none', background: 'none', color: 'var(--text-muted)', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}>
               {cancelLabel}
             </button>
           </div>
