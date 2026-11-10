@@ -168,7 +168,8 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
         <button type="button" onClick={() => onMode('out')} style={pill}>{t('move.takeOut')}</button>
         <button type="button" onClick={() => onMode('move')} style={pill}>{t('pk.move')}</button>
       </div>
-      <PocketBar entries={entries} height={8} />
+      {/* With no pockets it was one grey bar that said nothing (design review 2026-11-10). */}
+      {entries.length > 1 && <PocketBar entries={entries} height={8} />}
       <h3 style={{ margin: '18px 0 8px', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>{t('pk.list')}</h3>
       <div className="divided" style={{ background: 'var(--paper)', borderRadius: 18, overflow: 'hidden' }}>
         {entries.map((e) => {

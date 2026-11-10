@@ -76,6 +76,8 @@ export function DashboardScreen() {
   const [loadingDemo, setLoadingDemo] = useState(false);
   const [porPagarOpen, setPorPagarOpen] = useState(false);
   const [savingOpen, setSavingOpen] = useState(false);
+  const [datesOpen, setDatesOpen] = useState(false);
+  const [carryOpen, setCarryOpen] = useState(false);
   // "Llegó tu pago": the pays already split or skipped on this device.
   const [handledPays, setHandledPays] = useState(readHandledPays);
   const [payOpen, setPayOpen] = useState(false);
@@ -284,6 +286,11 @@ export function DashboardScreen() {
   const saved = shownRange
     ? savingsPlannedTotal(transactions, opening, shownRange.to)
     : savingsTotal(transactions, settings.savingsOpening ?? 0, today);
+  // Design review 2026-11-10: the row shows what is really there today, the
+  // same number the sheet opens with; what's planned rides in the small line.
+  const savedReal = shownRange
+    ? savingsTotal(transactions, opening, shownRange.to < today ? shownRange.to : today)
+    : saved;
   const savedMonth = shownRange ? savingsPlannedChange(transactions, shownRange.from, shownRange.to) : 0;
   // "planeado" when some of it hasn't happened yet.
   const savingsAhead = shownRange !== null && savedMonth !== savingsChange(transactions, shownRange.from, shownRange.to, today);
@@ -425,23 +432,38 @@ export function DashboardScreen() {
     </button>
   );
 
+  // Design review 2026-11-10 (lot 4): two pills instead of three small lines.
+  // The first one is the period; tapping it shows its dates.
   const periodLine = linePeriod && (
-    <p style={{ margin: desktop ? '12px 0 0' : '14px 0 0', display: 'flex', alignItems: 'center', justifyContent: desktop ? 'flex-start' : 'center', flexWrap: 'wrap', gap: 7, fontSize: 14 }}>
-      <span aria-hidden style={{ width: 7, height: 7, borderRadius: 4, background: `var(${lineColorVar})` }} />
-      <span style={{ color: `var(${lineColorVar})`, fontWeight: 600 }}>
-        {periodLabel(schedule, linePeriodIdx, month)}
-      </span>
-      <span className="figures" style={{ color: 'var(--text-muted)' }}>
-        · {fill(t('home.periodLeft'), { amount: formatMoney(linePeriod.remainder) })}
-      </span>
-    </p>
+    <div style={{ marginTop: desktop ? 12 : 14, display: 'flex', justifyContent: desktop ? 'flex-start' : 'center' }}>
+      <button
+        type="button"
+        data-testid="home-period"
+        aria-expanded={datesOpen}
+        onClick={() => setDatesOpen((v) => !v)}
+        style={heroPill}
+      >
+        <span aria-hidden style={{ width: 7, height: 7, borderRadius: 4, flex: 'none', background: `var(${lineColorVar})` }} />
+        <span style={{ color: `var(${lineColorVar})`, fontWeight: 600, whiteSpace: 'nowrap' }}>
+          {periodLabel(schedule, linePeriodIdx, month)}
+        </span>
+        <span className="figures" style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+          · {fill(t('home.periodLeft'), { amount: formatMoney(linePeriod.remainder) })}
+        </span>
+        {lineRange && activePeriodIdx >= 0 && daysLeft(today, lineRange.end) > 0 && (
+          <span className="figures" style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+            · {fill(t(daysLeft(today, lineRange.end) === 1 ? 'home.pillDay' : 'home.pillDays'), { n: daysLeft(today, lineRange.end) })}
+          </span>
+        )}
+      </button>
+    </div>
   );
-  const periodDays = lineRange && (
+  const periodDays = lineRange && datesOpen && (
     <p
       data-testid="period-days"
-      style={{ margin: '4px 0 0', textAlign: desktop ? 'left' : 'center', fontSize: 12, color: 'var(--text-faint)' }}
+      style={{ margin: '6px 0 0', textAlign: desktop ? 'left' : 'center', fontSize: 12, color: 'var(--text-muted)' }}
     >
-      {activePeriodIdx >= 0 && <b style={{ fontWeight: 600, color: 'var(--text-muted)' }}>{t('period.now')}: </b>}
+      {activePeriodIdx >= 0 && <b style={{ fontWeight: 600 }}>{t('period.now')}: </b>}
       {shortRange(lineRange.start, lineRange.end)}
       {activePeriodIdx >= 0 && ` · ${daysLeftText(t, daysLeft(today, lineRange.end))}`}
     </p>
@@ -741,13 +763,24 @@ export function DashboardScreen() {
         </div>
         {periodLine}
         {periodDays}
-        <p data-testid="home-carry" style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          <span className="figures" style={{ fontWeight: 600, color: carryAmount > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>
-            {carryAmount > 0 ? '+ ' : ''}{formatMoney(carryAmount)}
-          </span>
-          {' '}{t('home.carryInline')}
-          {carryLine && <span style={{ color: 'var(--text-faint)' }}>{' · '}{carryLine}</span>}
-        </p>
+        <div style={{ marginTop: 6, display: 'flex', justifyContent: 'center' }}>
+          <button
+            type="button"
+            data-testid="home-carry"
+            aria-expanded={carryLine ? carryOpen : undefined}
+            onClick={() => setCarryOpen((v) => !v)}
+            style={heroPill}
+          >
+            <span className="figures" style={{ fontWeight: 600, color: carryAmount > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>
+              {carryAmount > 0 ? '+ ' : ''}{formatMoney(carryAmount)}
+            </span>
+            <span style={{ color: 'var(--text-muted)' }}>{t('home.carryInline')}</span>
+            {carryLine && <span aria-hidden style={{ color: 'var(--text-dim)' }}>›</span>}
+          </button>
+        </div>
+        {carryOpen && carryLine && (
+          <p data-testid="home-carry-from" style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>{carryLine}</p>
+        )}
       </section>
 
       {allowance && running && lineRange && (
@@ -825,7 +858,7 @@ export function DashboardScreen() {
             )}
           </span>
           {!noSavingsYet && (
-            <span className="figures" style={{ fontSize: 16, flex: 'none', color: 'var(--text-muted)' }}>{formatMoney(saved)}</span>
+            <span className="figures" style={{ fontSize: 16, flex: 'none', color: 'var(--text-muted)' }}>{formatMoney(savedReal)}</span>
           )}
           <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 20, flex: 'none' }}>›</span>
         </button>
@@ -883,6 +916,12 @@ export function DashboardScreen() {
     </HomeFrame>
   );
 }
+
+/** The pills under Inicio's big number: the period and the saldo a favor. */
+const heroPill: React.CSSProperties = {
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', columnGap: 5, maxWidth: '100%', minHeight: 32, padding: '6px 14px',
+  border: 'none', borderRadius: 16, background: 'var(--surface)', color: 'var(--text)', font: 'inherit', fontSize: 13, cursor: 'pointer',
+};
 
 /** Same width and gutter as Screen, without its title row: Inicio has its own header. */
 function HomeFrame({ children }: { children: React.ReactNode }) {
