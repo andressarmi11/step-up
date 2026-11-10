@@ -197,6 +197,41 @@ const dictation = shortcut([
   send(dictationKey, dictationEncoded, 'dictado'),
 ], 2, { acceptsInput: false });
 
+// DIAG=1 (2026-11-10): a diagnostic SMS Shortcut that sends the message
+// two ways in one text, "A: <Get Text from Input> ||| B: <Shortcut Input>",
+// to see which one iOS doesn't cut (bank SMS lose their end when they carry
+// a date with time). Not shipped: signed on the Mac and installed by hand.
+if (process.env.DIAG) {
+  const k = uuid(), a = uuid(), both = uuid(), enc = uuid();
+  const head = 'A: ', mid = ' ||| B: ';
+  const diag = shortcut([
+    { WFWorkflowActionIdentifier: 'is.workflow.actions.detect.text', WFWorkflowActionParameters: { UUID: a, WFInput: shortcutInput() } },
+    {
+      WFWorkflowActionIdentifier: 'is.workflow.actions.gettext',
+      WFWorkflowActionParameters: {
+        UUID: both,
+        WFTextActionText: {
+          Value: {
+            string: `${head}\uFFFC${mid}\uFFFC`,
+            attachmentsByRange: {
+              [`{${head.length}, 1}`]: { Type: 'ActionOutput', OutputUUID: a, OutputName: 'Text' },
+              [`{${head.length + 1 + mid.length}, 1}`]: { Type: 'ExtensionInput' },
+            },
+          },
+          WFSerializationType: 'WFTextTokenString',
+        },
+      },
+    },
+    urlEncode(enc, { uuid: both, name: 'Text' }),
+    keyText(k),
+    send(k, enc, 'sms'),
+  ], 3, { acceptsInput: true });
+  mkdirSync('shortcuts/out', { recursive: true });
+  writeFileSync('shortcuts/out/Step Up SMS.shortcut', document(diag));
+  console.log('Diagnóstico: shortcuts/out/Step Up SMS.shortcut');
+  process.exit(0);
+}
+
 mkdirSync('shortcuts/out', { recursive: true });
 writeFileSync('shortcuts/out/Step Up SMS.shortcut', document(sms));
 writeFileSync('shortcuts/out/Step Up Dictado.shortcut', document(dictation));
