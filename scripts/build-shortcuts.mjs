@@ -169,16 +169,24 @@ const ANY_INPUT = [
 
 const uuid = () => randomUUID().toUpperCase();
 
-// SMS: key, the message text (Get Text from Input), encoded, sent.
-const smsKey = uuid(), smsText = uuid(), smsEncoded = uuid();
+// SMS: key, the message text (Get Text from Input), joined, encoded, sent.
+const smsKey = uuid(), smsText = uuid(), smsJoined = uuid(), smsEncoded = uuid();
 // The message's text first, the key after: nothing before the text can
 // leak into it.
+// Combine Text (2026-11-10): iOS can hand the message over in pieces
+// (split before "$30,000.00" or after "recibiste una transferencia"), and
+// a list in the URL sent only the first one, without the amount. Joined
+// with spaces it is one text again; a single piece passes as it was.
 const sms = shortcut([
   { WFWorkflowActionIdentifier: 'is.workflow.actions.detect.text', WFWorkflowActionParameters: { UUID: smsText, WFInput: shortcutInput() } },
-  urlEncode(smsEncoded, { uuid: smsText, name: 'Text' }),
+  {
+    WFWorkflowActionIdentifier: 'is.workflow.actions.text.combine',
+    WFWorkflowActionParameters: { UUID: smsJoined, WFTextSeparator: 'Spaces', text: attachment({ Type: 'ActionOutput', OutputUUID: smsText, OutputName: 'Text' }) },
+  },
+  urlEncode(smsEncoded, { uuid: smsJoined, name: 'Combined Text' }),
   keyText(smsKey),
   send(smsKey, smsEncoded, 'sms'),
-], 2, { acceptsInput: true });
+], 3, { acceptsInput: true });
 
 // Dictation: dictate, encoded, key, sent.
 const dictated = uuid(), dictationKey = uuid(), dictationEncoded = uuid();

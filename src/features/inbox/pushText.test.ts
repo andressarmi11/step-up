@@ -66,8 +66,14 @@ describe('smsIsMovement (Root, 2026-10-19: only movements from the bank go on)',
   it('drops codes, notices and ads', () => {
     expect(smsIsMovement('Bancolombia: Tu clave dinamica es 482913. No la compartas con nadie.')).toBe(false);
     expect(smsIsMovement('Bancolombia: Ingresaste a la App Bancolombia el 19/10/2026 a las 08:12. Si no fuiste tu llama al 018000931987.')).toBe(false);
-    expect(smsIsMovement('Bancolombia te presta hasta $20.000.000 con tasa preferencial. Solicitalo en la App.')).toBe(false);
     expect(smsIsMovement('Bancolombia: Compra aprobada en UBER con tu tarjeta.')).toBe(false);
+  });
+
+  it('2026-11-10: whatever comes after "$" is always read, even with a verb we don\'t know', () => {
+    expect(smsIsMovement('Bancolombia: movimiento en tu cuenta *7145 por $45,500.00 el 05/11/2026')).toBe(true);
+    // An ad with "$" reaches the inbox too now (Root's rule): discarded there with one tap.
+    expect(smsIsMovement('Bancolombia te presta hasta $20.000.000 con tasa preferencial. Solicitalo en la App.')).toBe(true);
+    expect(smsIsMovement('Bancolombia: ANDRES FELIPE PALACIOS SARMIENTO pagaste $30,000.00 por codigo QR desde tu cuenta *7145 a la llave 0092274079 el 05/11/2026 a las 20:11. Con codigo QR es facil y de una. Dudas al 018000912345')).toBe(true);
   });
 
   it('audit 2026-10-26: dollars and a cut "recibiste una transferencia" go on, paying the card off does not', () => {
