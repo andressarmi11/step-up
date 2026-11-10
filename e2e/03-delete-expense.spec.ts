@@ -1,4 +1,4 @@
-import { test, expect, verTodos } from './fixtures';
+import { test, expect, verTodos, openEditMenu } from './fixtures';
 
 // Written against the phone layout (the + and its sheets, the Movimientos
 // screen, the grouped Ajustes list). The default project is Desktop Chrome,
@@ -19,6 +19,7 @@ test('deletes an expense', async ({ page }) => {
 
   await page.getByText('Gasto a borrar').click();
   const editDialog = page.getByRole('dialog', { name: 'Editar movimiento' });
+  await openEditMenu(editDialog);
   await editDialog.getByRole('button', { name: 'Eliminar' }).click();
   // It asks first (DIALOGOS.md 1a): Cancelar leaves it alone.
   const confirm = page.getByRole('alertdialog', { name: '¿Eliminar este movimiento?' });
@@ -27,6 +28,7 @@ test('deletes an expense', async ({ page }) => {
   await confirm.getByRole('button', { name: 'Cancelar' }).click();
   await expect(confirm).toBeHidden();
   await expect(editDialog).toBeVisible();
+  await openEditMenu(editDialog);
   await editDialog.getByRole('button', { name: 'Eliminar' }).click();
   await confirm.getByRole('button', { name: 'Eliminar' }).click();
 

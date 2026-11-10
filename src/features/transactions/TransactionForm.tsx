@@ -2,7 +2,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { ArrivedAloneMark } from './TransactionRow';
 import { useT } from '@/i18n/language';
-import { IconCalendar } from '@tabler/icons-react';
+import { IconBell, IconCalendar, IconDots } from '@tabler/icons-react';
 import { MiniCalendar, relativeDayLabel } from '@/components/ui/MiniCalendar';
 import { MoreOptions } from '@/components/ui/MoreOptions';
 import { CurrencyChips } from '@/components/ui/CurrencyChips';
@@ -153,6 +153,10 @@ export function TransactionForm({
   );
   const [touched, setTouched] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
+  // Editing on the phone (design review 2026-11-10): the reminder and the currency fold
+  // into two chips, and Duplicar / Eliminar wait behind ⋯.
+  const [fold, setFold] = useState<'reminder' | 'currency' | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [inferredKey, setInferredKey] = useState<string | null>(null);
   const debounceRef = useRef<number | null>(null);
 
@@ -510,7 +514,7 @@ export function TransactionForm({
 
   const pickDate = (iso: string) => setValue((v) => ({ ...v, date: iso, markPaidNow: iso <= todayISO() }));
   const datePendingNote = value.date > todayISO() && !value.markPaidNow && (
-    <p style={{ margin: '0 0 10px', fontSize: wide ? 'var(--text-sm)' : 12, color: 'var(--q25-text)', fontWeight: wide ? 600 : 400, textAlign: wide ? 'left' : 'center' }}>
+    <p style={{ margin: '0 0 10px', fontSize: wide ? 'var(--text-sm)' : 12, color: 'var(--text-muted)', fontWeight: wide ? 600 : 400, textAlign: wide ? 'left' : 'center' }}>
       {t('form.datePendingNote')}
     </p>
   );
@@ -797,18 +801,24 @@ export function TransactionForm({
           <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>
             {headerLabel}
           </span>
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={!canSave}
-            style={{
-              ...saveButtonStyle,
-              justifySelf: 'end', height: 34, padding: '0 16px', borderRadius: 17, fontSize: 14,
-            }}
-          >
-            {t('action.save')}
-          </button>
+          {editActions ? (
+            <button
+              type="button"
+              aria-label={t('inbox.more')}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((o) => !o)}
+              className="hit"
+              style={{
+                justifySelf: 'end', width: 34, height: 34, borderRadius: 17, border: 'none', cursor: 'pointer',
+                background: 'var(--surface-sunken)', color: 'var(--text)', display: 'grid', placeItems: 'center',
+              }}
+            >
+              <IconDots size={18} stroke={2} aria-hidden />
+            </button>
+          ) : <span />}
         </div>
+        {menuOpen && editActions}
 
         {/* 2. The big amount IS the field, its currency's symbol small and
             grey beside it; under it the equivalence and the concept. */}
@@ -822,8 +832,8 @@ export function TransactionForm({
         {recentChips}
 
         <div style={{ marginTop: 6 }}>
-          {/* 3. Currency, 4. category. */}
-          <CurrencyChips value={value.currency} quick={quick} onChange={pickCurrency} />
+          {/* 3. Currency (a chip further down when editing), 4. category. */}
+          {!existing && <CurrencyChips value={value.currency} quick={quick} onChange={pickCurrency} />}
           {categoryChips}
 
           {/* 5. Method and date on one row. The date is a chip ("Hoy",
@@ -860,14 +870,40 @@ export function TransactionForm({
           {datePendingNote}
         </div>
 
-        {/* 6. This transaction's reminder. */}
-        <div style={{ marginTop: 18 }}>{reminderField}</div>
+        {/* 6. This transaction's reminder; editing, it and the currency are two chips. */}
+        {existing ? (
+          <>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 14 }}>
+              <button type="button" aria-expanded={fold === 'reminder'} onClick={() => setFold(fold === 'reminder' ? null : 'reminder')} style={foldChip(fold === 'reminder')}>
+                <IconBell size={15} stroke={2} aria-hidden style={{ color: 'var(--text-faint)' }} />
+                {t('form.reminder')}
+                <span style={{ fontWeight: 500, color: 'var(--text-muted)' }}>
+                  · {t(value.reminder == null ? 'reminder.general' : value.reminder === 'none' ? 'reminder.none' : 'reminder.own')}
+                </span>
+              </button>
+              <button type="button" aria-expanded={fold === 'currency'} aria-label={`${t('form.currency')}: ${value.currency}`} onClick={() => setFold(fold === 'currency' ? null : 'currency')} style={foldChip(fold === 'currency')}>
+                <span aria-hidden>{CURRENCIES.find((c) => c.code === value.currency)?.flag}</span>{value.currency}
+              </button>
+            </div>
+            {fold === 'reminder' && <div style={{ marginTop: 10 }}>{reminderField}</div>}
+            {fold === 'currency' && <div style={{ marginTop: 10 }}><CurrencyChips value={value.currency} quick={quick} onChange={pickCurrency} align="start" /></div>}
+          </>
+        ) : <div style={{ marginTop: 18 }}>{reminderField}</div>}
 
         {/* 8. Advanced options, folded. */}
         <div style={{ marginTop: 12 }}>{moreOptions}</div>
 
         {originLine}
-        {editActions}
+
+        {/* Guardar always at the bottom, under the thumb, creating or editing. */}
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={!canSave}
+          style={{ ...saveButtonStyle, width: '100%', height: 50, borderRadius: 14, fontSize: 16, marginTop: 14 }}
+        >
+          {t('action.save')}
+        </button>
     </Sheet>
   );
 }
@@ -878,6 +914,14 @@ const inputStyle: React.CSSProperties = {
   background: 'var(--surface)', color: 'var(--text)', fontSize: 16,
 };
 const errorText: React.CSSProperties = { margin: '-10px 0 10px', fontSize: 'var(--text-xs)', color: 'var(--danger-text)' };
+
+function foldChip(open: boolean): React.CSSProperties {
+  return {
+    height: 32, padding: '0 11px', borderRadius: 16, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer',
+    border: `1px solid ${open ? 'var(--q10)' : 'var(--line-strong)'}`, background: open ? 'var(--q10-soft)' : 'var(--surface)',
+    fontWeight: 600, fontSize: 13, color: 'var(--text)', whiteSpace: 'nowrap',
+  };
+}
 
 const secondaryButtonStyle: React.CSSProperties = {
   flex: 1, minHeight: 44, borderRadius: 'var(--radius-s)', border: '1px solid var(--line-strong)',

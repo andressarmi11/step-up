@@ -577,6 +577,7 @@ export const EN: Partial<Record<TextKey, string>> = {
     'reminder.label': 'Reminder',
     'reminder.general': 'Default',
     'reminder.none': 'No alert',
+    'reminder.own': 'Custom',
     'reminder.dayBefore': '1 day before',
     'reminder.hourBefore': 'Same day · 1 h before',
     'reminder.sameDayAt8': 'Same day · 8:00 AM',
