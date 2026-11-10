@@ -48,6 +48,7 @@ interface Group {
   members: Member[]; expenses: Expense[]; settlements: Settlement[]; recurring: Recurring[];
   simplify_debts?: boolean;
   settle_currency?: string | null; settle_rates?: Record<string, number>; settle_since?: string | null;
+  settle_day?: number | null;
 }
 
 class FakeShared {
@@ -162,6 +163,11 @@ class FakeShared {
           return { status: 400, body: { code: '22023', message: 'shared:simplified_payments' } };
         }
         group(a.p_group).simplify_debts = a.p_on === true;
+        return { status: 204, body: null };
+      }
+      // Migration 0055: any active member sets the day the account settles up.
+      case 'shared_set_settle_day': {
+        group(a.p_group).settle_day = (a.p_day as number | null) ?? null;
         return { status: 204, body: null };
       }
       case 'shared_materialize': return { status: 200, body: 0 };
@@ -337,12 +343,18 @@ test('desktop, Spanish: create, split 40/30/30, settle and leave', async ({ page
   const rows = page.getByTestId('tx-table-row');
   await expect(rows.filter({ hasText: 'Hotel' })).toHaveCount(1);
   await expect(rows.filter({ hasText: 'Hotel' })).toContainText('120.000');
-  await expect(rows.filter({ hasText: 'Viaje a Cartagena te debe' })).toContainText('60.000');
   await expect(rows.filter({ hasText: 'Hotel' }).first().getByRole('img', { name: 'Compartido' })).toBeVisible();
   await expect.poll(() => pushed.filter((r) => r.shared_kind).map((r) => `${r.shared_kind}:${r.amount}:${r.status}`).sort())
     .toEqual(['reimbursement:60000:pending', 'share:120000:paid']);
+  // What the account owes me falls due on my next pay day after this month
+  // (1.27.0), so it's in a coming period, not this one.
+  const due = String(pushed.find((r) => r.shared_kind === 'reimbursement')!.date);
+  expect(due > new Date().toISOString().slice(0, 10)).toBe(true);
+  const owed = rows.filter({ hasText: 'Viaje a Cartagena te debe' });
+  for (let i = 0; i < 4 && !(await owed.count()); i++) await page.getByRole('button', { name: /siguiente/i }).first().click();
+  await expect(owed).toContainText('60.000');
   // Tapping that row opens the account.
-  await rows.filter({ hasText: 'Viaje a Cartagena te debe' }).click();
+  await owed.click();
   await expect(page).toHaveURL(/compartidas\/.+/);
 
   // Settle with Sofía: she paid her 30.000.
@@ -919,4 +931,41 @@ test('phone: fixing the name of a repeat just created fixes the next ones too, w
   await expect(page).toHaveURL(new RegExp(`/compartidas/${g.id}$`));
   await expect.poll(() => g.recurring[0]!.concept).toBe('GitHub');
   expect(g.expenses[0]!.concept).toBe('GitHub');
+});
+
+test('phone: the account settles on the 10th, and what I owe it falls on that day', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  await signIn(page, false);
+  shared.call('shared_create_group', { p_name: 'Org', p_type: 'otro', p_currency: 'COP', p_display_name: 'Andrés' });
+  shared.join('ABCD2345', 'Vale');
+  const g = shared.groups[0]!;
+  const [me, vale] = g.members.map((m) => m.id) as [string, string];
+  const date = new Date().toISOString().slice(0, 10);
+  g.expenses.push({
+    id: 'e-vale', concept: 'Hosting', category_key: 'servicios', amount: 60_000, currency: 'COP', paid_by: vale,
+    split_mode: 'equal', date, created_at: new Date().toISOString(), mine: false, created_by: 'other', recurring_id: null,
+    splits: [{ member_id: me, amount: 30_000 }, { member_id: vale, amount: 30_000 }],
+  });
+
+  await page.goto(`compartidas/${g.id}`);
+  await page.getByRole('tab', { name: 'Saldos' }).click();
+  const day = page.getByTestId('shared-settle-day');
+  await expect(day).toContainText('Lo que debes o te deben cae en tus finanzas en tu próximo día de pago');
+  await day.getByRole('combobox').selectOption('10');
+  await expect(page.getByText('Ahora se saldan el día 10')).toBeVisible();
+  expect(g.settle_day).toBe(10);
+  await expect(day).toContainText('cae el día 10 en tus finanzas');
+
+  // My month's row with the account falls on a 10th, on or after the expense.
+  const owe = () => page.evaluate(async () => {
+    const open = indexedDB.open('myfinance_v1');
+    const dbh: IDBDatabase = await new Promise((ok, ko) => { open.onsuccess = () => ok(open.result); open.onerror = () => ko(open.error); });
+    const req = dbh.transaction('transactions').objectStore('transactions').getAll();
+    const all: Array<{ id: string; date: string; amount: number }> = await new Promise((ok) => { req.onsuccess = () => ok(req.result); });
+    return all.filter((t) => t.id.startsWith('shared-month:')).map((t) => `${t.date.slice(8)}:${t.amount}`);
+  });
+  await page.goto(`compartidas/${g.id}`);
+  await expect.poll(owe).toEqual(['10:30000']);
 });

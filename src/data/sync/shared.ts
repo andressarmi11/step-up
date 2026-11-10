@@ -23,7 +23,7 @@ import { loadRates, loadRatesOn } from '@/lib/fxRates';
 import { translate } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
-import { displayMonthOf } from '@/domain/period/display';
+import { displayMonthOf, periodMonthOfDisplay, periodMonthSpan } from '@/domain/period/display';
 
 export const EMPTY_SNAPSHOT: SharedSnapshot = { groups: [], invites: [] };
 
@@ -125,6 +125,8 @@ export async function materializeShared(snapshot: SharedSnapshot, now = new Date
       paidConcept: (n) => fill(translate('shared.tx.paidConcept'), { name: n }),
       monthOwedConcept: (g) => fill(translate('shared.tx.monthOwedConcept'), { group: g }),
       monthOweConcept: (g) => fill(translate('shared.tx.monthOweConcept'), { group: g }),
+      monthWillBeOwedConcept: (g) => fill(translate('shared.tx.monthWillBeOwedConcept'), { group: g }),
+      monthWillOweConcept: (g) => fill(translate('shared.tx.monthWillOweConcept'), { group: g }),
       monthNote: (g) => fill(translate('shared.tx.monthNote'), { group: g }),
     },
     money: sharedMoney,
@@ -135,6 +137,11 @@ export async function materializeShared(snapshot: SharedSnapshot, now = new Date
     monthOf: (d) => {
       const { y, m } = displayMonthOf(d, payDaysOf(settings));
       return `${y}-${String(m).padStart(2, '0')}`;
+    },
+    monthEndsBefore: (month) => {
+      const pay = payDaysOf(settings);
+      const end = periodMonthSpan(periodMonthOfDisplay({ y: Number(month.slice(0, 4)), m: Number(month.slice(5, 7)) }, pay), pay).end;
+      return toISO(addDays(parseISO(end), 1));
     },
   };
   const { put, del } = reconcileShared(snapshot.groups, existing.filter((t) => t.sharedKind), ctx, readStatuses(last?.value));

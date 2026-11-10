@@ -12,6 +12,22 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.27.0] — 2026-11-10
+
+### Added
+- Shared accounts › Saldos › "Se saldan": the day of the month the account
+  settles up, for everyone in it (migration 0055, `shared_groups.settle_day`;
+  "Cuando sea" by default). What you owe the account, or it owes you, falls on
+  that day in your finances; an expense on that same day goes into that
+  payment. Design chosen by the council (option A, docs/consejo/audits/2026-11-10).
+
+### Changed
+- With no settle day, the month's row with an account ("Le debes a…",
+  "… te debe") falls on your next pay day after that month, not on the
+  month's last expense, so it no longer weighs on the period still running.
+- A month with only repeats still to come reads as a forecast: "Le deberás
+  a {cuenta}" / "{cuenta} te deberá". Amounts don't change.
+
 ## [1.26.2] — 2026-11-10
 
 ### Fixed

@@ -11,7 +11,7 @@ import { fundBalances, myBalances, timeline } from '@/domain/shared/balance';
 import { canLeaveGroup, missingRates, oneCurrency, passedDebts, simplifiedTransfers } from '@/domain/shared/simplify';
 import { groupCurrencies } from '@/domain/shared/balance';
 import { kindSign, type SharedExpense, type SharedGroup } from '@/domain/shared/types';
-import { deleteExpense, leaveGroup, setSettleCurrency, setSimplifyDebts, stopRecurring } from '@/data/supabase/shared';
+import { deleteExpense, leaveGroup, setSettleCurrency, setSettleDay, setSimplifyDebts, stopRecurring } from '@/data/supabase/shared';
 import { db } from '@/data/db';
 import { memberName } from '@/data/sync/shared';
 import { useT } from '@/i18n/language';
@@ -413,6 +413,7 @@ export function Balances({ group, onSettle, size = 'phone' }: {
         <Hero group={group} size="desktop" />
         <div style={{ height: 1, background: 'var(--line)', margin: '14px 0 4px' }} />
         <SimplifySwitch group={group} desk />
+        <SettleDaySwitch group={group} />
         {list}
         {empty}
         {note}
@@ -421,7 +422,7 @@ export function Balances({ group, onSettle, size = 'phone' }: {
   }
   return (
     <>
-      <div style={{ ...card, marginTop: 14, padding: '12px 14px' }}><SimplifySwitch group={group} /></div>
+      <div style={{ ...card, marginTop: 14, padding: '12px 14px' }}><SimplifySwitch group={group} /><SettleDaySwitch group={group} /></div>
       <div style={{ ...card, marginTop: 10 }}>{list}{empty}</div>
       {note}
     </>
@@ -535,6 +536,46 @@ function SimplifySwitch({ group, desk = false }: { group: SharedGroup; desk?: bo
         {t(locked ? 'shared.simplifyLocked' : on ? 'shared.simplifyOnHint' : 'shared.simplifyOffHint')}
       </p>
       {on && <OneCurrencySwitch group={group} desk={desk} />}
+    </div>
+  );
+}
+
+/**
+ * "Se saldan" (migration 0055, council 2026-11-10, option A): the day of
+ * the month the account settles up, for everyone in it. What's owed with
+ * it falls on that day in each member's finances; "Cuando sea" (null),
+ * on each one's next pay day.
+ */
+function SettleDaySwitch({ group }: { group: SharedGroup }) {
+  const t = useT();
+  const { busy, run } = useSharedAction();
+  const day = group.settleDay ?? null;
+  const pick = (next: number | null) => {
+    if (busy || next === day) return;
+    void run(() => setSettleDay(group.id, next)).then((r) => {
+      if (r !== null) showToast(next ? fill(t('shared.settleDaySet'), { day: String(next) }) : t('shared.settleDayCleared'));
+    });
+  };
+  return (
+    <div data-testid="shared-settle-day" style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--line)' }}>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 44, fontSize: 15, fontWeight: 600 }}>
+        <span style={{ flex: 1 }}>{t('shared.settleDay')}</span>
+        <select
+          className="app-select"
+          value={day ?? ''}
+          disabled={busy}
+          onChange={(e) => pick(e.target.value ? Number(e.target.value) : null)}
+          style={{ flex: 'none', width: 'auto', minHeight: 44 }}
+        >
+          <option value="">{t('shared.settleDayAny')}</option>
+          {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+            <option key={d} value={d}>{fill(t('shared.settleDayN'), { day: String(d) })}</option>
+          ))}
+        </select>
+      </label>
+      <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+        {day ? fill(t('shared.settleDayHint'), { day: String(day) }) : t('shared.settleDayAnyHint')}
+      </p>
     </div>
   );
 }
