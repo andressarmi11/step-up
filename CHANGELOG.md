@@ -8,6 +8,13 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.14.1] — 2026-11-10
+
+### Changed
+- Temporary: Ajustes > Atajos de iOS installs a diagnostic SMS Shortcut that
+  sends the message read two ways ("A: … ||| B: …"), to find which one iOS
+  doesn't cut when the SMS carries a date with time.
+
 ## [1.14.0] — 2026-11-10
 
 ### Changed
