@@ -21,6 +21,8 @@ Fixes decided by the council in the final audit of the design review
   Presupuestos, reminder chips).
 - "Saber más" (AI consent and long notes in Ajustes) can be closed again
   ("Ver menos"), announces its state and is 44 px tall.
+- The month arrows in Movimientos no longer shift a pixel when paging
+  between some months (Nov to Oct).
 - AI consent: says the summary includes concepts, how to turn it off and
   links the Política de privacidad, all in sight.
 
