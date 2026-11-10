@@ -118,7 +118,7 @@ export function ReconcileScreen() {
             {waiting.map((x) => (
               <div key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px' }}>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.concept}</span>
+                  <span style={{ display: 'block', fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.concept}</span>
                   <span className="figures" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                     {x.type === 'income' ? '+' : '−'} {formatMoney(x.amount)} · {dateLabel(x.date, t)}
                   </span>
@@ -132,7 +132,7 @@ export function ReconcileScreen() {
         </div>
       )}
       {!negative && diff !== 0 && (
-        <p style={{ margin: '14px 0 0', fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+        <p style={{ margin: '14px 0 0', fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.4 }}>
           {fill(t(short ? 'reconcile.willExpense' : 'reconcile.willIncome'), { amount })}
         </p>
       )}
