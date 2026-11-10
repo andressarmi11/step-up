@@ -247,7 +247,7 @@ export function RecurringRuleForm({
             role="group"
             aria-label={t('form.category')}
             className="noscroll"
-            style={{ display: 'flex', gap: 6, overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', scrollbarWidth: 'none', margin: '0 -16px 12px', padding: '0 16px' }}
+            style={{ display: 'flex', gap: 6, overflowX: 'auto', overflowY: 'hidden', overscrollBehaviorX: 'contain', scrollbarWidth: 'none', margin: '0 -16px 12px', padding: '0 16px' }}
           >
             {categories.filter((c) => c.kind === 'both' || c.kind === type).map((c) => {
               const on = categoryId === c.id;

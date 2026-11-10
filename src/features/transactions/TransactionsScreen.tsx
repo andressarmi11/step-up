@@ -393,7 +393,10 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     if (!ok) return;
     setApplying(true);
     try {
-      for (const tx of deletable) await localRepository.deleteTransaction(tx.id);
+      // All or nothing: a reload half way must not leave part of the selection behind.
+      await db.transaction('rw', [db.transactions, db.reminders, db.deletions], async () => {
+        for (const tx of deletable) await localRepository.deleteTransaction(tx.id);
+      });
       setSelection(null);
     } finally {
       setApplying(false);
@@ -802,7 +805,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       )}
 
       {transactions.length > 0 && (
-        <div className="noscroll" style={{ display: 'flex', gap: 8, margin: '12px calc(-1 * var(--gap-l)) 0', padding: '0 var(--gap-l)', overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', scrollbarWidth: 'none' }}>
+        <div className="noscroll" style={{ display: 'flex', gap: 8, margin: '12px calc(-1 * var(--gap-l)) 0', padding: '0 var(--gap-l)', overflowX: 'auto', overflowY: 'hidden', overscrollBehaviorX: 'contain', scrollbarWidth: 'none' }}>
           <Chip activeRecognizer={statusFilter === 'pendientes'} onClick={() => setStatusFilter(statusFilter === 'pendientes' ? 'todos' : 'pendientes')}>{t('filter.pending')}</Chip>
           <Chip activeRecognizer={typeFilter === 'todos' && statusFilter === 'todos' && !cardOnly && !inboxOnly}
             onClick={() => { setTypeFilter('todos'); setStatusFilter('todos'); setCardOnly(false); setInboxOnly(false); }}>{t('filter.all')}</Chip>

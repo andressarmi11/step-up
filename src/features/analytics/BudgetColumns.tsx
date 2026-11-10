@@ -224,9 +224,9 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
       className={wide ? undefined : 'noscroll'}
       data-testid={wide ? 'budget-columns-wide' : undefined}
       style={wide ? {
-        display: 'flex', alignItems: 'flex-end', gap: 20, overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', paddingTop: 24, paddingBottom: 2,
+        display: 'flex', alignItems: 'flex-end', gap: 20, overflowX: 'auto', overflowY: 'hidden', overscrollBehaviorX: 'contain', paddingTop: 24, paddingBottom: 2,
       } : {
-        display: 'flex', alignItems: 'flex-end', gap: 12, overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', scrollbarWidth: 'none', paddingTop: 24,
+        display: 'flex', alignItems: 'flex-end', gap: 12, overflowX: 'auto', overflowY: 'hidden', overscrollBehaviorX: 'contain', scrollbarWidth: 'none', paddingTop: 24,
         margin: bleed ? `0 -${bleed}px` : undefined, paddingLeft: bleed || undefined, paddingRight: bleed || undefined,
       }}
     >

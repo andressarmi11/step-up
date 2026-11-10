@@ -82,11 +82,16 @@ const baseRepository: Repository = {
 
   listCategories: () => db.categories.orderBy('sortOrder').toArray(),
   saveCategory: async (category) => { await db.categories.put(seal(category)); },
-  deleteCategory: async (id) => { await db.categories.delete(id); await deleteWithTombstone('categories', id); },
+  // One transaction, the tombstone first (audit 2026-11-10, QA-1): a reload
+  // between loose writes left the row gone but no tombstone, and it came back.
+  deleteCategory: (id) => db.transaction('rw', [db.categories, db.deletions], async () => {
+    await deleteWithTombstone('categories', id);
+    await db.categories.delete(id);
+  }),
 
   listPaymentMethods: () => db.paymentMethods.toArray(),
   savePaymentMethod: async (method) => { await db.paymentMethods.put(seal(method)); },
-  deletePaymentMethod: async (id) => {
+  deletePaymentMethod: (id) => db.transaction('rw', [db.transactions, db.recurringRules, db.paymentMethods, db.deletions], async () => {
     // References are released BEFORE deleting the card. In Postgres this
     // is the FK's ON DELETE SET NULL; here it has to be done by hand, or
     // transactions are left pointing at a card that no longer exists until
@@ -105,7 +110,7 @@ const baseRepository: Repository = {
     }
     await db.paymentMethods.delete(id);
     await deleteWithTombstone('paymentMethods', id);
-  },
+  }),
 
   listTransactions: (range) =>
     range
@@ -132,14 +137,17 @@ const baseRepository: Repository = {
       }
     }
   },
-  deleteTransaction: async (id) => {
+  // Atomic, the tombstone first (audit 2026-11-10, QA-1): with three loose
+  // writes a reload right after deleting aborted the tombstone, and
+  // materializeRecurringRules() brought a deleted recurring back (e2e 14).
+  deleteTransaction: (id) => db.transaction('rw', [db.transactions, db.reminders, db.deletions], async () => {
+    await deleteWithTombstone('transactions', id);
     await db.transactions.delete(id);
     // Its reminder goes with it. In Postgres this is the ON DELETE
     // CASCADE; here it has to be done by hand, or orphans are left behind
     // that push would also try to upload against an FK that no longer exists.
     await db.reminders.where('transactionId').equals(id).delete();
-    await deleteWithTombstone('transactions', id);
-  },
+  }),
 
   listRecurringRules: () => db.recurringRules.toArray(),
   saveRecurringRule: async (rule) => { await db.recurringRules.put(seal(rule)); },

@@ -8,6 +8,22 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.20.1] — 2026-11-10
+
+Fixes decided by the council in the final audit of the design review
+(`docs/consejo/audits/2026-11-10/`).
+
+- Deleting a movement, a category or a payment method is now one atomic
+  write with its tombstone first; deleting a selection is all or nothing. A
+  reload right after deleting could bring a deleted recurring back.
+- Filter chip rows no longer move up and down when dragged, and a vertical
+  swipe that starts on them scrolls the page (Movimientos, Recurrentes,
+  Presupuestos, reminder chips).
+- "Saber más" (AI consent and long notes in Ajustes) can be closed again
+  ("Ver menos"), announces its state and is 44 px tall.
+- AI consent: says the summary includes concepts, how to turn it off and
+  links the Política de privacidad, all in sight.
+
 ## [1.20.0] — 2026-11-10
 
 ### Cambiado

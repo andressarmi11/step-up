@@ -1,4 +1,4 @@
-import { Children, isValidElement, useContext, useEffect, useState, type ReactNode } from 'react';
+import { Children, isValidElement, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { IconTile } from '@/components/ui/IconTile';
 import { Link, useLocation } from 'react-router-dom';
 import { SettingsPanelContext } from '@/components/ui/Screen';
@@ -20,16 +20,15 @@ import { fill } from '@/lib/dateLabels';
 function GroupNote({ children }: { children: ReactNode }) {
   const t = useT();
   const [open, setOpen] = useState(false);
+  const id = useId();
   const long = typeof children === 'string' && children.length > 130;
   if (!long) return <p style={noteStyle}>{children}</p>;
   return (
     <p style={noteStyle}>
-      <span style={open ? undefined : { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{children}</span>
-      {!open && (
-        <button type="button" aria-expanded={false} onClick={() => setOpen(true)} style={{ border: 'none', background: 'none', padding: '6px 0', font: 'inherit', fontWeight: 600, color: 'var(--q10-text)', cursor: 'pointer' }}>
-          {t('action.learnMore')}
-        </button>
-      )}
+      <span id={id} style={open ? undefined : { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{children}</span>
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)} style={{ display: 'block', minHeight: 44, border: 'none', background: 'none', padding: 0, font: 'inherit', fontWeight: 600, color: 'var(--q10-text)', cursor: 'pointer' }}>
+        {t(open ? 'action.showLess' : 'action.learnMore')}
+      </button>
     </p>
   );
 }

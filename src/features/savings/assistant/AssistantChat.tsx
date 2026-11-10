@@ -156,8 +156,8 @@ function withBold(text: string) {
 
 /**
  * "Un Step up AI más listo" (plan §1, mockup 3): asked once, in the chat,
- * to signed-in users. "Acepto" records consent ai.1; the summary only goes
- * out after it. "Ahora no" keeps the rules; Ajustes › Tus datos changes it.
+ * to signed-in users. "Acepto" records the consent (AI_CONSENT); the summary only goes
+ * out after it. "Ahora no" keeps the rules; Ajustes › Step up AI changes it.
  */
 function CloudConsent({ onAnswer }: { onAnswer: (on: boolean) => void }) {
   const { t } = useLanguage();
@@ -169,16 +169,20 @@ function CloudConsent({ onAnswer }: { onAnswer: (on: boolean) => void }) {
     }}>
       <div style={{ fontWeight: 700, fontSize: 17 }}>{t('ai.cloudTitle')}</div>
       <div style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('ai.cloudBody')}</div>
-      {/* Two lines first; the four points open in place (design review 2026-11-10). */}
-      {more ? (
-        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.45, display: 'flex', flexDirection: 'column', gap: 4 }}>
+      {/* Short first; the four points open in place (design review 2026-11-10).
+          What stays in sight says how to turn it off and links the policy (audit LG-1). */}
+      <div style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+        {t('ai.cloudOff')}{' '}
+        <a href={`${import.meta.env.BASE_URL}legal/privacidad`} target="_blank" rel="noreferrer" style={{ color: 'var(--q10-text)', fontWeight: 600 }}>{t('ai.cloudPolicy')}</a>
+      </div>
+      {more && (
+        <ul id="ai-cloud-points" style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.45, display: 'flex', flexDirection: 'column', gap: 4 }}>
           {points.map((k) => <li key={k}>{t(k)}</li>)}
         </ul>
-      ) : (
-        <button type="button" aria-expanded={false} onClick={() => setMore(true)} style={{
-          alignSelf: 'flex-start', minHeight: 36, padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer',
-        }}>{t('ai.cloudMore')}</button>
       )}
+      <button type="button" aria-expanded={more} aria-controls="ai-cloud-points" onClick={() => setMore((v) => !v)} style={{
+        alignSelf: 'flex-start', minHeight: 44, padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer',
+      }}>{t(more ? 'action.showLess' : 'ai.cloudMore')}</button>
       <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
         <button type="button" onClick={() => onAnswer(false)} style={{
           flex: 1, height: 44, borderRadius: 999, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
