@@ -45,6 +45,7 @@ test('paid on the 30th, Inicio, Análisis and Movimientos show the same month, n
   // and how many are left.
   await expect(page.getByText(/^Oct(ubre)? 2026$/)).toBeVisible();
   await expect(page.getByText(/Te queda en Octubre/)).toBeVisible();
+  await page.getByTestId('home-period').click();
   await expect(page.getByTestId('period-days')).toHaveText('Ahora: 30 Sep – 29 Oct · faltan 25 días');
 
   // Análisis: the same month, so the salary of the 30th is there.

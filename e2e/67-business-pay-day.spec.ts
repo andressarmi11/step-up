@@ -38,6 +38,7 @@ test('a salary that arrives early counts in the period it pays, the periods stay
   await seed(page);
 
   // Without the setting the salary of the 23rd counts where its date falls.
+  await page.getByTestId('home-period').click();
   await expect(page.getByTestId('period-days')).toHaveText(/10 – 24 Oct/);
   await expect(page.getByText(/Quedan \$\s?4\.500\.000/)).toBeVisible();
 
@@ -52,6 +53,7 @@ test('a salary that arrives early counts in the period it pays, the periods stay
   // Still the period of the 10th, without the salary of the 25th; the
   // expense of the 24th stays in it.
   await page.getByRole('link', { name: 'Inicio' }).click();
+  await page.getByTestId('home-period').click();
   await expect(page.getByTestId('period-days')).toHaveText(/^Ahora: 10 – 24 Oct/);
   await expect(page.getByText(/Quedan \$\s?1\.500\.000/)).toBeVisible();
 

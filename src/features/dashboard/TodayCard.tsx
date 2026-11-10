@@ -1,5 +1,6 @@
 import { formatMoney } from '@/domain/money/format';
 import type { DailyAllowance } from '@/domain/period/today';
+import { useState } from 'react';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { shortDay } from '@/lib/formatShortDate';
@@ -22,6 +23,8 @@ export function TodayCard({ allowance, period, noIncome = false, bars, today, co
   noIncome?: boolean;
 }) {
   const t = useT();
+  // Design review 2026-11-10: one thin bar for today; the days open on tap.
+  const [days14, setDays14] = useState(false);
   const { perDay, spentToday, cardToday, short, days } = allowance;
   const ratio = perDay > 0 ? spentToday / perDay : spentToday > 0 ? 2 : 0;
   const tone = short || ratio > 1 ? 'danger' : ratio > 0.7 ? 'q25' : 'positive';
@@ -61,23 +64,33 @@ export function TodayCard({ allowance, period, noIncome = false, bars, today, co
           )}
         </span>
       </div>
-      {bars && bars.length > 1 ? (
-        <DayBars bars={bars} today={today} color={short || ratio > 1 ? '--danger' : color.replace('-text', '')} />
-      ) : (
-        <div
-          role="meter"
-          aria-label={t('today.spent')}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.min(100, Math.round(ratio * 100))}
-          aria-valuetext={`${formatMoney(spentToday)} / ${formatMoney(perDay)}`}
-          style={{ height: 6, borderRadius: 3, background: 'var(--surface-sunken)', overflow: 'hidden', marginTop: 10 }}
-        >
-          <span style={{
-            display: 'block', height: '100%', borderRadius: 3, width: `${Math.min(100, ratio * 100)}%`,
-            background: `var(--${tone})`, transition: 'width var(--dur-med) var(--ease-spring-out)',
-          }} />
-        </div>
+      <div
+        role="meter"
+        aria-label={t('today.spent')}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.min(100, Math.round(ratio * 100))}
+        aria-valuetext={`${formatMoney(spentToday)} / ${formatMoney(perDay)}`}
+        style={{ height: 6, borderRadius: 3, background: 'var(--surface-sunken)', overflow: 'hidden', marginTop: 10 }}
+      >
+        <span style={{
+          display: 'block', height: '100%', borderRadius: 3, width: `${Math.min(100, ratio * 100)}%`,
+          background: `var(--${tone})`, transition: 'width var(--dur-med) var(--ease-spring-out)',
+        }} />
+      </div>
+      {bars && bars.length > 1 && (
+        <>
+          <button
+            type="button"
+            data-testid="today-days"
+            aria-expanded={days14}
+            onClick={() => setDays14((v) => !v)}
+            style={{ display: 'block', margin: '4px 0 -8px', padding: '8px 0', minHeight: 36, border: 'none', background: 'none', font: 'inherit', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', cursor: 'pointer' }}
+          >
+            {t(days14 ? 'today.hideDays' : 'today.seeDays')}
+          </button>
+          {days14 && <DayBars bars={bars} today={today} color={short || ratio > 1 ? '--danger' : color.replace('-text', '')} />}
+        </>
       )}
       {short && <p style={{ margin: '8px 0 0', fontSize: 12, lineHeight: 1.4, color: 'var(--text-muted)' }}>{note}</p>}
       </>)}

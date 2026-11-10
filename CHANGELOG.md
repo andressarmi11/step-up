@@ -8,6 +8,14 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.18.0] — 2026-11-10
+
+### Cambiado
+- **Inicio, encabezado más simple.** Bajo el número grande quedan dos pastillas: la quincena ("Quincena del 10 · Quedan $ 570.100 · 14 días", al tocarla muestra sus fechas) y el saldo a favor (al tocarlo dice de dónde viene).
+- **"Puedes gastar hoy" ocupa menos.** Una barra delgada muestra lo que llevas hoy; las barras por día se abren con "Ver por día".
+- **Mis ahorros muestra el mismo número en Inicio y en su hoja:** lo que de verdad tienes hoy. Lo planeado sigue en la línea pequeña.
+- En la hoja de Mis ahorros, la barra de colores solo aparece cuando hay bolsillos.
+
 ## [1.17.0] — 2026-11-10
 
 ### Cambiado
