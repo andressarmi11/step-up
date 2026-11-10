@@ -5,7 +5,6 @@ import { useMemo, useState } from 'react';
 import { BottomSheet, SheetTopBar } from '@/features/settings/ui';
 import { partialPayment } from '@/domain/credit-card/partialPayment';
 import { parseMoney } from '@/domain/money/format';
-import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -32,7 +31,6 @@ import { EMPTY } from '@/lib/empty';
  */
 export function CreditCardScreen() {
   const t = useT();
-  const navigate = useNavigate();
   const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? EMPTY;
   const paymentMethods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
@@ -80,19 +78,7 @@ export function CreditCardScreen() {
   const noPurchases = cards.every((c) => c.cycles.length === 0);
 
   return (
-    <Screen title={t('cards.title')} subtitle={t('cards.subtitle')}>
-      <button
-        type="button"
-        onClick={() => navigate(-1)}
-        style={{
-          marginBottom: 14, background: 'none', border: 'none', color: 'var(--q10-text)', fontWeight: 500, cursor: 'pointer',
-          padding: 0, minHeight: 'var(--tap)', fontSize: 'var(--text-md)', display: 'inline-flex', alignItems: 'center', gap: 2,
-        }}
-      >
-        <span aria-hidden style={{ fontSize: 24, lineHeight: 1, marginTop: -2 }}>‹</span>
-        {t('nav.back')}
-      </button>
-
+    <Screen title={t('cards.title')} subtitle={t('cards.subtitle')} back={{ label: t('nav.home'), to: '/' }}>
       {noCards ? (
         <EmptyState
           title={t('cards.noCards')}
@@ -155,6 +141,19 @@ function CardSection({ card, available, cycles, today, categoryById, onMarkPaid,
   onPartial: (cycle: CreditCycleGroup) => void;
 }) {
   const t = useT();
+  // When the open cycle closes: what's bought after it is paid a month later.
+  const cut = (() => {
+    const day = card.cutoffDay;
+    if (!day) return null;
+    const [y, m, d] = today.split('-').map(Number) as [number, number, number];
+    const at = (yy: number, mm: number) => {
+      const last = new Date(yy, mm, 0).getDate();
+      return `${yy}-${String(mm).padStart(2, '0')}-${String(Math.min(day, last)).padStart(2, '0')}`;
+    };
+    const date = d <= Math.min(day, new Date(y, m, 0).getDate()) ? at(y, m) : m === 12 ? at(y + 1, 1) : at(y, m + 1);
+    const days = Math.round((Date.parse(date) - Date.parse(today)) / 86400000);
+    return { date, days };
+  })();
   const usedPct = available && available.cupo > 0 ? Math.min(100, Math.max(0, (available.used / available.cupo) * 100)) : 0;
   return (
     // Esencial (Tarjeta de crédito): the card's name and cupo, then one white
@@ -171,6 +170,13 @@ function CardSection({ card, available, cycles, today, categoryById, onMarkPaid,
           </span>
         )}
       </header>
+      {cut && (
+        <p data-testid="card-cut" className="figures" style={{ margin: '-4px 4px 10px', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>
+          {fill(t('cards.cutsOn'), { date: shortDay(cut.date) })}
+          {' · '}
+          {cut.days === 0 ? t('today.todayShort') : fill(t(cut.days === 1 ? 'home.pillDay' : 'home.pillDays'), { n: cut.days })}
+        </p>
+      )}
       {available && available.cupo > 0 && (
         <span aria-hidden style={{ display: 'block', height: 5, borderRadius: 3, background: 'var(--surface-sunken)', overflow: 'hidden', margin: '0 4px 12px' }}>
           <span style={{ display: 'block', height: '100%', width: `${usedPct}%`, borderRadius: 3, background: available.available < 0 ? 'var(--danger)' : 'var(--q10)' }} />
@@ -188,7 +194,7 @@ function CardSection({ card, available, cycles, today, categoryById, onMarkPaid,
             <div key={cycle.paymentDate} style={{
               background: overdue ? 'var(--danger-soft)' : 'var(--surface)', borderRadius: 12, padding: '14px 16px 12px', marginBottom: 12,
             }}>
-              <span style={{ display: 'block', fontSize: 'var(--text-sm)', fontWeight: 500, color: overdue ? 'var(--danger-text)' : isNext ? 'var(--q25-text)' : 'var(--text-muted)' }}>
+              <span style={{ display: 'block', fontSize: 'var(--text-sm)', fontWeight: 500, color: overdue ? 'var(--danger-text)' : isNext ? 'var(--text)' : 'var(--text-muted)' }}>
                 {overdue ? t('cards.overdueOn') : t('cards.dueOn')} {shortDay(cycle.paymentDate)}
               </span>
               <span className="figures" style={{ display: 'block', fontWeight: 700, fontSize: 30, letterSpacing: '-.02em', lineHeight: 1.15, margin: '2px 0 8px' }}>

@@ -605,7 +605,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                 type="button"
                 onClick={markSelectedPaid}
                 disabled={selectedIds.length === 0 || applying}
-                style={{ ...actionStyle(selectedIds.length > 0 && !applying, 'var(--positive)', 'var(--positive-text)'), minHeight: 32 }}
+                style={{ ...actionStyle(selectedIds.length > 0 && !applying, 'var(--q10)', 'var(--q10-text)'), minHeight: 32 }}
               >
                 {t('desk.markPaid')}
               </button>

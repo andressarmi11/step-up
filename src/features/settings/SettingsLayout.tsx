@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react';
 import { Link, Navigate, Outlet, useLocation, useParams } from 'react-router-dom';
 import {
   IconBell, IconBolt, IconCalendar, IconCash, IconClock, IconCreditCard, IconDatabase, IconFileText, IconRepeat, IconTag, IconUser, IconWorld,
+  IconSparkles,
 } from '@tabler/icons-react';
 import type { TextKey } from '@/i18n/texts';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -110,6 +111,7 @@ const NAV: Array<{ to: string; label: TextKey; icon: React.ReactNode; tint: stri
     icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden><path d="M5 20V11M12 20V4M19 20v-7" /></svg>,
   },
   { to: '/ajustes/atajos', label: 'set.shortcuts', icon: <IconBolt {...NAV_ICON} />, tint: 'var(--q10)', group: 'set.advanced' },
+  { to: '/ajustes/ai', label: 'ai.privacyTitle', icon: <IconSparkles {...NAV_ICON} />, tint: 'var(--q10)' },
   { to: '/ajustes/datos', label: 'settings.yourData', icon: <IconDatabase {...NAV_ICON} />, tint: 'var(--gray-500)' },
   { to: '/ajustes/legal', label: 'settings.legal', icon: <IconFileText {...NAV_ICON} />, tint: 'var(--gray-500)' },
 ];

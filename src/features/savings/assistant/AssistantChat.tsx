@@ -161,6 +161,7 @@ function withBold(text: string) {
  */
 function CloudConsent({ onAnswer }: { onAnswer: (on: boolean) => void }) {
   const { t } = useLanguage();
+  const [more, setMore] = useState(false);
   const points: TextKey[] = ['ai.cloudPoint1', 'ai.cloudPoint2', 'ai.cloudPoint3', 'ai.cloudPoint4'];
   return (
     <section aria-label={t('ai.cloudTitle')} data-testid="ai-cloud-consent" style={{
@@ -168,9 +169,16 @@ function CloudConsent({ onAnswer }: { onAnswer: (on: boolean) => void }) {
     }}>
       <div style={{ fontWeight: 700, fontSize: 16 }}>{t('ai.cloudTitle')}</div>
       <div style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('ai.cloudBody')}</div>
-      <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, lineHeight: 1.45, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {points.map((k) => <li key={k}>{t(k)}</li>)}
-      </ul>
+      {/* Two lines first; the four points open in place (design review 2026-11-10). */}
+      {more ? (
+        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.45, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {points.map((k) => <li key={k}>{t(k)}</li>)}
+        </ul>
+      ) : (
+        <button type="button" aria-expanded={false} onClick={() => setMore(true)} style={{
+          alignSelf: 'flex-start', minHeight: 36, padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer',
+        }}>{t('ai.cloudMore')}</button>
+      )}
       <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
         <button type="button" onClick={() => onAnswer(false)} style={{
           flex: 1, height: 44, borderRadius: 22, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600, fontSize: 14, cursor: 'pointer',
@@ -309,7 +317,7 @@ function PlanOption({ c, goal, months, catName, creates, onUse }: {
       <div data-testid="ai-verdict" data-kind={v.kind} style={{ fontSize: 12.5, fontWeight: 600, marginTop: 8, color }}>{note}</div>
       <button type="button" onClick={() => void use()} disabled={c.total <= 0} style={{
         marginTop: 10, width: '100%', height: 40, borderRadius: 12, border: 'none', fontWeight: 700, fontSize: 14, cursor: 'pointer',
-        background: c.recommended ? 'var(--positive)' : 'var(--surface-sunken)', color: c.recommended ? 'var(--paper)' : 'var(--text)',
+        background: c.recommended ? 'var(--q10)' : 'var(--surface-sunken)', color: c.recommended ? 'var(--on-accent)' : 'var(--text)',
       }}>
         {t(creates ? 'ai.createPlan' : 'ai.usePlan')}
       </button>

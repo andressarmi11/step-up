@@ -8,6 +8,17 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.19.0] — 2026-11-10
+
+### Cambiado
+- **Un solo color para el botón principal:** azul. El rojo queda solo para borrar; el verde, para montos de ingreso y estados terminados.
+- **Suscripciones:** la tarjeta de cobros encontrados es una tarjeta normal, sin borde punteado ni etiqueta, y "Al año" ya no va en rojo.
+- **Cierre de quincena:** encabezado neutro con el número grande, como Inicio. La comparación dice "20% más gasto" (sin espacio) y, cuando pasa del doble, "Más del doble de gasto".
+- **Tarjetas:** "‹ Inicio" arriba del título, y bajo el nombre de la tarjeta cuándo corta ("Corta el 15 Nov · 5 días").
+- **Step up AI:** sus interruptores pasan a una fila propia en Ajustes › Preferencias. El aviso para activar las respuestas con IA es corto, con "Saber más".
+- **Compartidas:** el estado vacío usa la misma caja que Viajes y Recurrentes, con el botón de crear adentro.
+- **/revisar:** las filas se ven igual que en el Buzón.
+
 ## [1.18.0] — 2026-11-10
 
 ### Cambiado

@@ -1,7 +1,8 @@
+import { MovementAvatar } from '@/components/ui/BrandIcon';
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { CategoryAvatar, CategoryIcon } from '@/components/ui/CategoryIcon';
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { ChipRow } from '@/components/ui/ChipRow';
 import { Segmented } from '@/components/ui/Segmented';
 import { db } from '@/data/db';
@@ -54,7 +55,7 @@ export function ReviewScreen() {
   }
 
   const card: React.CSSProperties = {
-    marginTop: 14, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, overflow: 'hidden',
+    marginTop: 14, background: 'var(--surface)', borderRadius: 20, overflow: 'hidden',
   };
 
   return (
@@ -99,16 +100,16 @@ export function ReviewScreen() {
                     onClick={() => review.openAt(d.entry.id)}
                     style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: 0, border: 'none', background: 'none', color: 'var(--text)', textAlign: 'left', cursor: 'pointer' }}
                   >
-                    <CategoryAvatar icon={cat?.icon ?? (income ? 'salary' : 'other')} color={cat ? categoryColor(cat) : UNCATEGORIZED_COLOR} size={40} />
+                    <MovementAvatar concept={d.concept} icon={cat?.icon ?? (income ? 'salary' : 'other')} color={cat ? categoryColor(cat) : UNCATEGORIZED_COLOR} size={38} />
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: 'block', fontSize: 16, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <span style={{ display: 'block', fontSize: 16, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {d.concept || '—'}
                       </span>
                       <span style={{ display: 'block', fontSize: 12, color: d.missing ? 'var(--danger-text)' : 'var(--text-muted)' }}>
                         {d.missing === 'amount' ? t('inbox.missingAmountRow') : d.missing === 'concept' ? t('inbox.missingConceptRow') : sourceLine(d, false)}
                       </span>
                     </span>
-                    <b className="figures" style={{ fontSize: 16, color: d.amount == null ? 'var(--danger-text)' : income ? 'var(--positive-text)' : 'var(--text)' }}>
+                    <b className="figures" style={{ fontSize: 16, fontWeight: 600, color: d.amount == null ? 'var(--danger-text)' : income ? 'var(--positive-text)' : 'var(--text)' }}>
                       {d.amount == null ? t('inbox.noAmount') : `${income ? '+ ' : ''}${formatMoney(d.amount, d.currency)}`}
                     </b>
                   </button>
@@ -118,7 +119,7 @@ export function ReviewScreen() {
                       aria-expanded={open}
                       onClick={() => setCatOpen(open ? null : d.entry.id)}
                       style={{
-                        flex: 1, minWidth: 0, height: 36, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'none',
+                        flex: 1, minWidth: 0, height: 36, borderRadius: 18, border: '1px solid var(--line-strong)', background: 'none',
                         color: cat ? 'var(--text)' : 'var(--text-muted)', fontWeight: 600, fontSize: 13, cursor: 'pointer',
                         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                       }}
@@ -129,7 +130,7 @@ export function ReviewScreen() {
                       type="button"
                       onClick={() => review.discard(d)}
                       disabled={review.busy}
-                      style={{ height: 36, padding: '0 14px', borderRadius: 12, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text-muted)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
+                      style={{ height: 36, padding: '0 14px', borderRadius: 18, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text-muted)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
                     >
                       {t('inbox.discard')}
                     </button>
@@ -138,7 +139,7 @@ export function ReviewScreen() {
                       onClick={() => record(d)}
                       disabled={review.busy}
                       style={{
-                        height: 36, padding: '0 16px', borderRadius: 12, border: 'none', fontWeight: 700, fontSize: 13, cursor: 'pointer',
+                        height: 36, padding: '0 16px', borderRadius: 18, border: 'none', fontWeight: 600, fontSize: 13, cursor: 'pointer',
                         background: 'var(--q10)', color: 'var(--on-accent)',
                       }}
                     >
@@ -163,7 +164,7 @@ export function ReviewScreen() {
               );
             })}
             {items.length === 0 && (
-              <p style={{ margin: 0, padding: 22, textAlign: 'center', fontSize: 14, fontWeight: 600, color: 'var(--positive-text)' }}>{t('review.allClear')}</p>
+              <p style={{ margin: 0, padding: 22, textAlign: 'center', fontSize: 14, color: 'var(--text-muted)' }}>{t('review.allClear')}</p>
             )}
           </section>
           <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '10px 4px 0', lineHeight: 1.45 }}>{t('review.footNote')}</p>
@@ -186,14 +187,14 @@ function DoneRow({ tx, first, categories }: { tx: Transaction; first: boolean; c
   const income = tx.type === 'income';
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderTop: first ? 'none' : '1px solid var(--line)' }}>
-      <CategoryAvatar icon={cat?.icon ?? (income ? 'salary' : 'other')} color={cat ? categoryColor(cat) : UNCATEGORIZED_COLOR} size={40} />
+      <MovementAvatar concept={tx.concept} icon={cat?.icon ?? (income ? 'salary' : 'other')} color={cat ? categoryColor(cat) : UNCATEGORIZED_COLOR} size={38} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: 16, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{tx.concept}</span>
+        <span style={{ display: 'block', fontSize: 16, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{tx.concept}</span>
         <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
           {[t(`inbox.src.${tx.source!}`), tx.sourceLabel, shortDay(tx.date)].filter(Boolean).join(' · ')}
         </span>
       </span>
-      <b className="figures" style={{ fontSize: 16, color: income ? 'var(--positive-text)' : 'var(--text)' }}>
+      <b className="figures" style={{ fontSize: 16, fontWeight: 600, color: income ? 'var(--positive-text)' : 'var(--text)' }}>
         {income ? '+ ' : ''}{formatMoney(tx.amount)}
       </b>
     </div>

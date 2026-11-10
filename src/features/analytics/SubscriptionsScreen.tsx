@@ -56,7 +56,7 @@ export function SubscriptionsEntry() {
       <span aria-hidden style={tileStyle}>↻</span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontWeight: 700, fontSize: 16 }}>{t('subs.title')}</span>
-        <span style={{ display: 'block', fontSize: 13, color: s.found.length ? 'var(--warning)' : 'var(--text-muted)', marginTop: 1 }}>{sub}</span>
+        <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)', marginTop: 1 }}>{sub}</span>
       </span>
       <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 22 }}>›</span>
     </button>
@@ -128,15 +128,12 @@ export function SubscriptionsScreen() {
               </div>
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t('subs.perYear')}</div>
-                <div data-testid="subs-year" style={{ ...figure, color: 'var(--danger-text)' }}>{formatMoney(s.monthly * 12)}</div>
+                <div data-testid="subs-year" style={figure}>{formatMoney(s.monthly * 12)}</div>
               </div>
             </div>
 
             {s.found.length > 0 && (
-              <section aria-label={t('subs.newBadge')} style={{ position: 'relative', marginTop: 22, padding: '18px 16px 16px', borderRadius: 20, border: '2px dashed var(--warning)', background: 'var(--warning-soft)' }}>
-                <span style={{ position: 'absolute', top: -11, right: 14, padding: '2px 10px', borderRadius: 10, background: 'var(--warning)', color: 'var(--on-accent)', fontSize: 11, fontWeight: 700, letterSpacing: '.04em' }}>
-                  {t('subs.newBadge').toUpperCase()}
-                </span>
+              <section aria-label={t('subs.newBadge')} style={{ ...card, marginTop: 22, padding: '16px 16px 16px' }}>
                 <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>
                   {s.found.length === 1 ? t('subs.foundOne') : fill(t('subs.foundN'), { n: s.found.length })}
                 </h2>

@@ -23,6 +23,7 @@ const PayDaysScreen = named(() => import('@/features/settings/PayDaysScreen'), '
 const RemindersScreen = named(() => import('@/features/settings/RemindersScreen'), 'RemindersScreen');
 const NotificationsScreen = named(() => import('@/features/settings/NotificationsScreen'), 'NotificationsScreen');
 const ShortcutsScreen = named(() => import('@/features/settings/ShortcutsScreen'), 'ShortcutsScreen');
+const AssistantSettingsScreen = named(() => import('@/features/settings/AssistantSettingsScreen'), 'AssistantSettingsScreen');
 const DataScreen = named(() => import('@/features/settings/DataScreen'), 'DataScreen');
 const CategoriesScreen = named(() => import('@/features/categories/CategoriesScreen'), 'CategoriesScreen');
 const PaymentMethodsScreen = named(() => import('@/features/payment-methods/PaymentMethodsScreen'), 'PaymentMethodsScreen');
@@ -98,6 +99,7 @@ export const router = createBrowserRouter(
             { path: 'notificaciones', element: <Suspense fallback={<LazyFallback />}><NotificationsScreen /></Suspense> },
             { path: 'recordatorios', element: <Suspense fallback={<LazyFallback />}><RemindersScreen /></Suspense> },
             { path: 'atajos', element: <Suspense fallback={<LazyFallback />}><ShortcutsScreen /></Suspense> },
+            { path: 'ai', element: <Suspense fallback={<LazyFallback />}><AssistantSettingsScreen /></Suspense> },
             { path: 'datos', element: <Suspense fallback={<LazyFallback />}><DataScreen /></Suspense> },
             { path: 'categorias', element: <Suspense fallback={<LazyFallback />}><CategoriesScreen /></Suspense> },
             { path: 'metodos', element: <Suspense fallback={<LazyFallback />}><PaymentMethodsScreen /></Suspense> },

@@ -96,7 +96,8 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
     height: h, borderRadius: h / 2, fontSize: center ? 14 : 15, cursor: 'pointer', padding: '0 14px',
   });
   const cancelStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? 1, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600 };
-  const actionStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? 1.3, border: 'none', background: TONE[tone], color: 'var(--on-accent)', fontWeight: 700 };
+  const actionStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? 1.3, border: 'none', background: tone === 'neg' ? TONE.neg : TONE.q10, color: 'var(--on-accent)', fontWeight: 700 };
+  // One colour for the main button (design review 2026-11-10): blue, red only to delete. The icon keeps its tone.
 
   return (
     <div
