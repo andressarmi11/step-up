@@ -1031,6 +1031,8 @@ export const EN: Partial<Record<TextKey, string>> = {
     'inbox.hintLearned': 'I put it in {category} because you recorded it that way before.',
     'inbox.hintOkToday': '{kind} from today. It counts in {period}.',
     'inbox.hintOkDay': '{kind} from {date}. It counts in {period}.',
+    'inbox.hintPocket': 'It comes out of {pocket}. It doesn\'t count in {period}.',
+    'inbox.hintPocketRest': 'The pocket falls short: the rest ({amount}) counts in {period}.',
     'inbox.periodPay': 'pay period {day}',
     'inbox.hintFuture': 'It\'s for {date}. It\'s scheduled as pending and doesn\'t count today.',
     'inbox.hintMissingAmount': 'I couldn\'t read the amount. Type it to record it.',

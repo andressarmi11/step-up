@@ -8,10 +8,9 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
-## [1.13.1] — 2026-11-10
+## [1.13.2] — 2026-11-10
 
 ### Fixed
-
 - A bank SMS with an amount after "$" always reaches the inbox with that
   amount, even when its wording isn't one we know yet. Bank ads with "$"
   arrive too and are discarded there with one tap.
@@ -20,6 +19,11 @@ when released, moves to its version with the date.
   amount, arrived ("Transferencia recibida · Falta el monto" for a
   Bancolombia QR payment or transfer received). Needs the new signed
   Shortcut installed again from Ajustes.
+
+## [1.13.1] — 2026-11-10
+
+### Fixed
+- Buzón: when a payment or retiro comes out of a savings pocket, the green line no longer says it counts in the pay period. It now says it comes out of the pocket and doesn't count; if the pocket falls short, it says how much of the rest does count.
 
 ## [1.13.0] — 2026-11-06
 

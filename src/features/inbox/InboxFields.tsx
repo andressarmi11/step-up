@@ -162,13 +162,13 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
   const foreign = d.currency !== mainCurrency;
   const dayWord = d.date === today ? `${t('date.today')}, ${shortDay(d.date)}` : relativeDayLabel(d.date, today, t);
   const toggle = (p: Exclude<Picker, null>) => setPicker((cur) => (cur === p ? null : p));
-  const hint = hintFor(d, { cat, today, payDays: review.payDays, t });
   const onPatch = review.patch;
   const trips = useTrips();
   const trip = d.type === 'expense' && d.categoryId !== SAVINGS_CATEGORY_ID ? tripOn(trips, d.date) : null;
   // "Sale de un bolsillo": a payment or a retiro out of savings. A trip pays with its own pocket.
   const pocketRow = d.type === 'expense' && d.categoryId !== SAVINGS_CATEGORY_ID && !(trip && d.inTrip) && review.fundingPockets.length > 0;
   const fromPocket = pocketRow && d.fromPocket !== false ? review.fundingPockets.find((e) => e.id === d.fromPocket) : undefined;
+  const hint = hintFor(d, { cat, today, payDays: review.payDays, t, pocket: fromPocket, currency: mainCurrency });
 
   const chip: CSSProperties = {
     height: 32, padding: '0 11px', borderRadius: 16, border: '1px solid var(--line-strong)',
@@ -464,7 +464,10 @@ const HINT_STYLE: Record<Tone, { bg: string; color: string; mark: string }> = {
 };
 
 /** The coloured line under the fields: what it understood and how sure it is. */
-function hintFor(d: Draft, ctx: { cat: Category | undefined; today: string; payDays: number[]; t: ReturnType<typeof useT> }): { tone: Tone; text: string } {
+function hintFor(
+  d: Draft,
+  ctx: { cat: Category | undefined; today: string; payDays: number[]; t: ReturnType<typeof useT>; pocket?: { name: string; balance: number }; currency: string },
+): { tone: Tone; text: string } {
   const { t } = ctx;
   switch (d.hint) {
     case 'missing':
@@ -492,6 +495,13 @@ function hintFor(d: Draft, ctx: { cat: Category | undefined; today: string; payD
   const where = isMonthly(ctx.payDays)
     ? capitalize(monthName(Number(period.start.slice(5, 7))))
     : fill(t('inbox.periodPay'), { day: Number(period.start.slice(8, 10)) });
+  // Out of a savings pocket it doesn't lower the pay period; only what the pocket can't cover does.
+  if (ctx.pocket && d.amount != null) {
+    const rest = d.amount - ctx.pocket.balance;
+    return rest > 0
+      ? { tone: 'amber', text: fill(t('inbox.hintPocketRest'), { amount: formatMoney(rest, ctx.currency), period: where }) }
+      : { tone: 'green', text: fill(t('inbox.hintPocket'), { pocket: ctx.pocket.name, period: where }) };
+  }
   const kind = t(d.type === 'income' ? 'inbox.kindIncome' : 'inbox.kindExpense');
   return {
     tone: 'green',
