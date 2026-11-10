@@ -101,7 +101,7 @@ function keyText(uuid) {
  * token: an attachment there left it unset on iOS 26 (grey "Text").
  */
 function urlEncode(uuid, from) {
-  const input = variable({ Type: 'ActionOutput', OutputUUID: from.uuid, OutputName: from.name });
+  const input = variable(from.attachment ?? { Type: 'ActionOutput', OutputUUID: from.uuid, OutputName: from.name });
   return {
     WFWorkflowActionIdentifier: 'is.workflow.actions.urlencode',
     WFWorkflowActionParameters: { UUID: uuid, WFInput: input },
@@ -112,8 +112,8 @@ function urlEncode(uuid, from) {
  * The same GET the hand-built Shortcuts use (and that works on a real
  * iPhone): ingest?origen=…&token=[key]&texto=[URL-encoded text].
  */
-function send(keyUuid, encodedUuid, origen) {
-  const head = `${INGEST_URL}?origen=${origen}&token=`;
+function send(keyUuid, encodedUuid, origen, via = '') {
+  const head = `${INGEST_URL}?origen=${origen}${via ? `&via=${via}` : ''}&token=`;
   const middle = '&texto=';
   const string = `${head}\uFFFC${middle}\uFFFC`;
   return {
@@ -171,6 +171,7 @@ const uuid = () => randomUUID().toUpperCase();
 
 // SMS: key, the message text (Get Text from Input), joined, encoded, sent.
 const smsKey = uuid(), smsText = uuid(), smsJoined = uuid(), smsClean = uuid(), smsEncoded = uuid();
+const smsEncodedInput = uuid(), smsEncodedContent = uuid();
 // The message's text first, the key after: nothing before the text can
 // leak into it.
 // Combine Text (2026-11-10): iOS can hand the message over in pieces
@@ -203,9 +204,16 @@ const sms = shortcut([
     },
   },
   urlEncode(smsEncoded, { uuid: smsClean, name: 'Updated Text' }),
+  // Two more readings of the same message (2026-11-10): the Shortcut Input
+  // itself and its Content property. Each goes in its own request; ingest
+  // keeps the longest and drops the rest (one SMS, one inbox entry).
+  urlEncode(smsEncodedInput, { attachment: { Type: 'ExtensionInput' } }),
+  urlEncode(smsEncodedContent, { attachment: { Type: 'ExtensionInput', Aggrandizements: [{ Type: 'WFPropertyVariableAggrandizement', PropertyName: 'Content' }] } }),
   keyText(smsKey),
-  send(smsKey, smsEncoded, 'sms'),
-], 5, { acceptsInput: true });
+  send(smsKey, smsEncoded, 'sms', 'texto'),
+  send(smsKey, smsEncodedInput, 'sms', 'entrada'),
+  send(smsKey, smsEncodedContent, 'sms', 'contenido'),
+], 7, { acceptsInput: true });
 
 // Dictation: dictate, encoded, key, sent.
 const dictated = uuid(), dictationKey = uuid(), dictationEncoded = uuid();

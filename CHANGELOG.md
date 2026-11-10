@@ -13,6 +13,13 @@ when released, moves to its version with the date.
 ### Cambiado
 - **Editar un movimiento se ve igual que crearlo.** En el teléfono, "Guardar" queda abajo, grande, como en Nuevo gasto. Duplicar y Eliminar pasan al botón "⋯" del encabezado, y el aviso y la moneda quedan plegados en dos fichas ("Aviso · General", "COP") que se abren al tocarlas. En pantallas anchas el diálogo sigue como estaba.
 - La nota de la fecha pendiente deja de ir en ámbar: ese color queda solo para la quincena.
+## [1.16.1] — 2026-11-10
+
+### Fixed
+- SMS Shortcut: reads the bank message three ways (Get Text, the Shortcut
+  Input and its Content) and sends each one; ingest keeps the longest
+  reading in the same Buzón entry, since iOS can hand one of them over cut
+  (amount missing). One SMS still makes one entry and one notification.
 
 ## [1.16.0] — 2026-11-10
 
