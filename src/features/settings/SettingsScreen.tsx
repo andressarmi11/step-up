@@ -201,7 +201,7 @@ export function Avatar({ name, size }: { name: string; size: number }) {
     <span aria-hidden style={{
       width: size, height: size, borderRadius: size / 2, flex: 'none', display: 'grid', placeItems: 'center',
       background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 600, letterSpacing: '.01em',
-      fontSize: size <= 36 ? 14 : Math.round(size * 0.36),
+      fontSize: size <= 36 ? 15 : Math.round(size * 0.36),
     }}>
       {initial}
     </span>

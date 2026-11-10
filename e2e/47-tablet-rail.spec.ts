@@ -38,7 +38,7 @@ test('the tabs are a 72px rail on the left, the + on top of it', async ({ page }
   await expect(page).toHaveURL(/\/analisis$/);
 });
 
-test('sheets open as a centred 480px dialog with 24px corners', async ({ page }) => {
+test('sheets open as a centred 480px dialog with 20px corners', async ({ page }) => {
   await page.goto('');
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();
   const menu = page.getByRole('dialog', { name: 'Acción rápida' });
@@ -51,8 +51,8 @@ test('sheets open as a centred 480px dialog with 24px corners', async ({ page })
   // Centred both ways, not stuck to the bottom edge.
   expect(Math.abs(box.x + box.width / 2 - 450)).toBeLessThan(2);
   expect(Math.abs(box.y + box.height / 2 - 450)).toBeLessThan(2);
-  await expect(panel).toHaveCSS('border-top-left-radius', '24px');
-  await expect(panel).toHaveCSS('border-bottom-left-radius', '24px');
+  await expect(panel).toHaveCSS('border-top-left-radius', '20px');
+  await expect(panel).toHaveCSS('border-bottom-left-radius', '20px');
 
   // The new-transaction form too, and it still saves.
   await menu.getByRole('button', { name: /Nuevo gasto/ }).click();

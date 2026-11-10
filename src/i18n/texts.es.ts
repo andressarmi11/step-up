@@ -2239,6 +2239,8 @@ export const ES = {
     'transactions.nothingPendingBody': 'Todo lo de este mes ya está pagado.',
     'transactions.seeAll': 'Ver todos',
     'move.openingSave': 'Guardar lo que ya tenías',
+    'home.savedInMonth': '{amount} ahorrado en {month}',
+    'home.savedPlannedTo': '{amount} planeado · {total} al {date}',
     'home.savedPlannedMonth': '{amount} planeado este mes',
     'shared.oneCurrency': 'Todo en una moneda',
     'shared.oneCurrencyPick': 'Moneda para saldar',

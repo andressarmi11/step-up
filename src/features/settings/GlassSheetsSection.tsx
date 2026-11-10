@@ -29,7 +29,7 @@ export function GlassSheetsSection() {
           <div
             aria-hidden
             style={{
-              position: 'absolute', left: 14, right: 14, bottom: -1, height: 70, borderRadius: '22px 22px 0 0',
+              position: 'absolute', left: 14, right: 14, bottom: -1, height: 70, borderRadius: '20px 20px 0 0',
               display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 15, color: 'var(--text)',
               ...(glass.on
                 ? {

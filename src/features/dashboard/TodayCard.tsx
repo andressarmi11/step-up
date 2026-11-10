@@ -53,7 +53,7 @@ export function TodayCard({ allowance, period, noIncome = false, bars, today, co
         <span
           className="figures"
           data-testid="today-amount"
-          style={{ fontSize: short ? 17 : 26, fontWeight: 700, letterSpacing: '-0.02em', color: short || ratio > 1 ? 'var(--danger-text)' : `var(${color})` }}
+          style={{ fontSize: short ? 17 : 22, fontWeight: 700, letterSpacing: '-0.02em', color: short || ratio > 1 ? 'var(--danger-text)' : `var(${color})` }}
         >
           {short ? t('today.short') : formatMoney(perDay)}
         </span>

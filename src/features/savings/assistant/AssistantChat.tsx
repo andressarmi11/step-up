@@ -119,7 +119,7 @@ export function AssistantChat({ a, desktop, onUsePlan, creates = false, onViewBu
         {/* Esencial: one pill, like Mensajes, with the round send button inside it. */}
         <form onSubmit={submit} style={{
           display: 'flex', gap: 8, alignItems: 'center', height: desktop ? 46 : 48, padding: '0 6px 0 0',
-          borderRadius: desktop ? 23 : 24, border: '1px solid var(--line-strong)', background: 'var(--surface)',
+          borderRadius: desktop ? 999 : 20, border: '1px solid var(--line-strong)', background: 'var(--surface)',
         }}>
           <input
             value={input}
@@ -129,7 +129,7 @@ export function AssistantChat({ a, desktop, onUsePlan, creates = false, onViewBu
             maxLength={500}
             enterKeyHint="send"
             style={{
-              flex: 1, minWidth: 0, height: '100%', borderRadius: desktop ? 23 : 24, border: 'none',
+              flex: 1, minWidth: 0, height: '100%', borderRadius: desktop ? 999 : 20, border: 'none',
               background: 'transparent', color: 'var(--text)', fontSize: 17, padding: '0 0 0 18px', outline: 'none',
             }}
           />

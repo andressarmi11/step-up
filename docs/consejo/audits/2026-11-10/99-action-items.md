@@ -51,3 +51,5 @@ cambia datos ni sync.
 ## Nota de ejecución (2026-11-10)
 
 A2 se aplicó a las filas de filtros de página (Movimientos, Recurrentes, Presupuestos, `ReminderChips`). `.chip-row` (fichas dentro de las hojas) conserva `touch-action: pan-x`: es una decisión de 1.11.2 (#207) que la e2e 60 protege, y dentro de una hoja el gesto vertical no debe mover la fila.
+
+B1 a B5 hechos en 1.20.2. B3: fotos a 320×568 y 375×667 en español e inglés con montos de más de $ 10.000.000 en Inicio, Movimientos, Nuevo, Análisis, Calendario, Ajustes, Step up AI, Tarjetas, Viajes y Compartidas: ningún elemento se sale de la pantalla. Único detalle: a 320 px y en inglés la píldora de la quincena de Inicio parte "· 14 days" a un segundo renglón cuando el monto es de siete cifras; se deja así.

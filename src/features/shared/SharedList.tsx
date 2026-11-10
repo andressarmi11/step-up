@@ -86,14 +86,14 @@ export function Totals({ owed, owe, compact = false }: { owed: number; owe: numb
   const cell = (label: string, value: number, color: string) => (
     <div style={{ background: 'var(--surface)', padding: compact ? '12px 14px' : '14px 16px' }}>
       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{label}</div>
-      <div className="figures" style={{ fontSize: compact ? 18 : 19, fontWeight: 700, color, marginTop: 2 }}>{formatMoney(value)}</div>
+      <div className="figures" style={{ fontSize: compact ? 17 : 22, fontWeight: 700, color, marginTop: 2 }}>{formatMoney(value)}</div>
     </div>
   );
   return (
     <div
       data-testid="shared-totals"
       style={{
-        display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, background: 'var(--line)', borderRadius: compact ? 16 : 20,
+        display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, background: 'var(--line)', borderRadius: compact ? 14 : 20,
         overflow: 'hidden', border: 'none',
       }}
     >
@@ -116,13 +116,13 @@ export function Invites({ invites, myName, compact = false }: { invites: SharedI
             key={iv.memberId}
             style={{
               ...card, padding: compact ? 12 : 14, display: 'flex', flexDirection: 'column', gap: compact ? 10 : 12,
-              borderRadius: compact ? 16 : 20, borderColor: 'color-mix(in srgb, var(--q25) 40%, var(--line))',
+              borderRadius: compact ? 14 : 20, borderColor: 'color-mix(in srgb, var(--q25) 40%, var(--line))',
             }}
           >
             <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
               <Avatar name={iv.inviterName || iv.groupName} color="var(--q25)" size={compact ? 32 : 38} />
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'block', fontSize: compact ? 14 : 15, fontWeight: 600 }}>
+                <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>
                   {iv.inviterName
                     ? fill(t('shared.invitedYou'), { name: iv.inviterName, group: iv.groupName })
                     : fill(t('shared.invitedYouNoName'), { group: iv.groupName })}
@@ -182,14 +182,14 @@ export function GroupCard({ group, selected = false, compact = false, toMain, on
       className="row-hover"
       style={{
         width: '100%', padding: compact ? 12 : 14, display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer',
-        textAlign: 'left', color: 'var(--text)', borderRadius: compact ? 16 : 20,
+        textAlign: 'left', color: 'var(--text)', borderRadius: compact ? 14 : 20,
         border: `1px solid ${selected ? 'var(--q10)' : 'var(--line)'}`,
         background: selected ? 'var(--q10-soft)' : 'var(--surface)',
       }}
     >
       <Tile icon={look.icon} color={look.color} size={compact ? 40 : 44} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: compact ? 15 : 16, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <span style={{ display: 'block', fontSize: compact ? 15 : 17, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {group.name}
         </span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: compact ? 2 : 5 }}>
@@ -206,8 +206,8 @@ export function GroupCard({ group, selected = false, compact = false, toMain, on
         </span>
       </span>
       <span style={{ textAlign: 'right', flex: 'none' }}>
-        <span style={{ display: 'block', fontSize: compact ? 11 : 12, color: b.color, fontWeight: 600 }}>{b.text}</span>
-        <span className="figures" style={{ display: 'block', fontSize: compact ? 14 : 15, fontWeight: 700, color: b.color }}>
+        <span style={{ display: 'block', fontSize: 12, color: b.color, fontWeight: 600 }}>{b.text}</span>
+        <span className="figures" style={{ display: 'block', fontSize: 15, fontWeight: 700, color: b.color }}>
           <NetParts parts={b.parts} />
         </span>
       </span>

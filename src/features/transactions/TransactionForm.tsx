@@ -382,7 +382,7 @@ export function TransactionForm({
     />
   );
   const symbolMark = (
-    <span aria-hidden className="figures" style={{ fontSize: wide ? 30 : 24, fontWeight: 700, color: 'var(--text-faint)', marginTop: wide ? 0 : 7, lineHeight: 'normal', letterSpacing: '-0.035em' }}>{symbol}</span>
+    <span aria-hidden className="figures" style={{ fontSize: wide ? 34 : 22, fontWeight: 700, color: 'var(--text-faint)', marginTop: wide ? 0 : 7, lineHeight: 'normal', letterSpacing: '-0.035em' }}>{symbol}</span>
   );
   const amountField = (
     <label style={{ display: 'flex', alignItems: wide ? 'baseline' : 'flex-start', justifyContent: wide ? 'flex-start' : 'center', gap: wide ? 6 : 4, margin: wide ? 0 : '26px 0 0' }}>

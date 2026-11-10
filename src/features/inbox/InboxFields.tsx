@@ -460,8 +460,8 @@ export function AllDone({ review, compact = false }: { review: InboxReview; comp
         onClick={review.close}
         style={{
           marginTop: 20, width: compact ? 'auto' : '100%', height: compact ? 44 : 50, padding: compact ? '0 28px' : 0,
-          borderRadius: compact ? 12 : 14, border: 'none', background: 'var(--surface-sunken)',
-          fontWeight: 600, fontSize: compact ? 14 : 15, cursor: 'pointer', color: 'var(--text)',
+          borderRadius: 14, border: 'none', background: 'var(--surface-sunken)',
+          fontWeight: 600, fontSize: 15, cursor: 'pointer', color: 'var(--text)',
         }}
       >
         {t('action.close')}

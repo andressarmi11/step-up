@@ -184,7 +184,7 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
   let body: React.ReactNode;
   if (!p.covers) {
     body = (
-      <div style={{ marginTop: desktop ? 16 : 12, padding: desktop ? 14 : 12, borderRadius: 14, background: 'var(--paper)', fontSize: desktop ? 14 : 13, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+      <div style={{ marginTop: desktop ? 16 : 12, padding: desktop ? 14 : 12, borderRadius: 14, background: 'var(--paper)', fontSize: desktop ? 15 : 13, color: 'var(--text-muted)', lineHeight: 1.45 }}>
         {p.reason === 'notStarted'
           ? fill(t('save.planStartsLater'), { date: fullDate(plan.startDate, language), period })
           : fill(t('save.planEnded'), { period })}
@@ -208,11 +208,11 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
     const paceX = `calc(${(p.pace * 100).toFixed(1)}% - 1px)`;
     const months = (n: number) => (Math.round(n * 10) / 10).toString().replace('.', language === 'en' ? '.' : ',');
     body = (<>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: desktop ? 20 : 14, fontSize: desktop ? 14 : 13, color: 'var(--text-muted)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: desktop ? 20 : 14, fontSize: desktop ? 15 : 13, color: 'var(--text-muted)' }}>
         <span>{fill(t(p.started ? 'save.savedIn' : 'save.notYetIn'), { period })}</span>
         <span className="figures">{fill(t('save.goalOf'), { amount: money(p.goal) })}</span>
       </div>
-      <div className="figures" data-testid="plan-saved" style={{ fontSize: desktop ? 40 : 28, fontWeight: 700, letterSpacing: '-.03em', color: 'var(--positive-text)', marginTop: 2 }}>
+      <div className="figures" data-testid="plan-saved" style={{ fontSize: desktop ? 40 : 34, fontWeight: 700, letterSpacing: '-.03em', color: 'var(--positive-text)', marginTop: 2 }}>
         {money(p.saved)}
       </div>
       <div
@@ -253,7 +253,7 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
         })}
       </div>
       {(range === 'año' || range === 'trimestre') && (
-        <div style={{ marginTop: desktop ? 12 : 8, padding: desktop ? '12px 14px' : '10px 12px', borderRadius: 14, background: 'var(--paper)', fontSize: desktop ? 14 : 13 }}>
+        <div style={{ marginTop: desktop ? 12 : 8, padding: desktop ? '12px 14px' : '10px 12px', borderRadius: 14, background: 'var(--paper)', fontSize: desktop ? 15 : 13 }}>
           {range === 'año'
             ? fill(t(months(p.monthsToDecember) === '1' ? 'save.projectionOne' : 'save.projection'), { amount: money(p.projection), n: months(p.monthsToDecember) })
             : fill(t('save.quarterCover'), { n: months(p.planMonths) })}
@@ -267,7 +267,7 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
       <div style={{ display: 'flex', alignItems: 'center', gap: desktop ? 12 : 10 }}>
         <SparkleTile size={desktop ? 38 : 32} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontWeight: 700, fontSize: desktop ? 18 : 16 }}>{title}</span>
+          <span style={{ display: 'block', fontWeight: 700, fontSize: 17 }}>{title}</span>
           <span className="figures" style={{ display: 'block', fontSize: desktop ? 13 : 12, color: 'var(--text-muted)' }}>{windowTxt}</span>
         </span>
         {desktop ? (<>

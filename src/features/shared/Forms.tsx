@@ -207,7 +207,7 @@ export function NewGroupForm({ layout, snapshot, currency, myName, onClose, onCr
               >
                 <Avatar name={c.name} color={c.color} size={desk ? 28 : 34} />
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: desk ? 14 : 15, fontWeight: 500 }}>{c.name}</span>
+                  <span style={{ display: 'block', fontSize: 15, fontWeight: 500 }}>{c.name}</span>
                   {!desk && <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{t('shared.usesStepUp')}</span>}
                 </span>
                 <CheckCircle on={on} label={c.name} />
@@ -271,7 +271,7 @@ export function InviteForm({ layout, group, onClose, onDone }: {
         {pending.map((m, i) => (
           <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', borderTop: i ? '1px solid var(--line)' : 'none' }}>
             <Avatar name={m.displayName} color={memberColor(group, m.id)} size={desk ? 30 : 34} />
-            <span style={{ flex: 1, minWidth: 0, fontSize: desk ? 14 : 15, overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.displayName}</span>
+            <span style={{ flex: 1, minWidth: 0, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.displayName}</span>
             <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--q25-text)' }}>{t('shared.pendingOne')}</span>
             <TextButton onClick={() => copyInviteLink(group, t)}>{t('shared.copyLink')}</TextButton>
           </div>

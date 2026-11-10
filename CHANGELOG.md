@@ -8,6 +8,25 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.20.2] — 2026-11-10
+
+The council's "pronto" items from the final audit
+(`docs/consejo/audits/2026-11-10/99-action-items.md`, B1 to B5).
+
+- Mis ahorros on Inicio shows what is really there today in every month, the
+  same number the sheet opens with. The small line tells the month's part:
+  "+ $ X ahorrado en Oct", or "+ $ X planeado · $ Y al 31 Dic" when some of
+  it hasn't happened yet. Replaces the rule of 2026-10-19 (see
+  `docs/CONTEXT.md`).
+- The size and corner scale now also covers both sides of a ternary, sizes
+  in the stylesheets and corners written as text: 60-odd leftovers fixed.
+  Sheets and dialogs have 20 px corners; `--radius-l` and `--radius-xl` are
+  gone.
+- New e2e: a vertical swipe that starts on the Movimientos filters scrolls
+  the page and the row stays put.
+- Checked at 320×568 and 375×667, in Spanish and English with amounts over
+  $ 10.000.000: nothing runs off the screen.
+
 ## [1.20.1] — 2026-11-10
 
 Fixes decided by the council in the final audit of the design review
