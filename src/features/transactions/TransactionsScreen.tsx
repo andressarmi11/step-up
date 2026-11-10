@@ -10,7 +10,7 @@ import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { MonthNav, monthName, widestMonthLabel } from '@/components/ui/MonthNav';
 import { Segmented } from '@/components/ui/Segmented';
-import { IconCalendar, IconCheck, IconChevronDown, IconPlane, IconSearch, IconTrash } from '@tabler/icons-react';
+import { IconCalendar, IconCheck, IconChevronDown, IconListCheck, IconPlane, IconSearch, IconTrash } from '@tabler/icons-react';
 import { relativeDayLabel } from '@/components/ui/MiniCalendar';
 import { useTrips } from '@/data/local/trips';
 import { tripOn } from '@/features/trips/funding';
@@ -695,7 +695,8 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                       category={tx.categoryId ? categoryById.get(tx.categoryId) : undefined}
                       paymentMethod={tx.paymentMethodId ? methodById.get(tx.paymentMethodId) : undefined}
                       onTogglePaid={() => togglePaid(tx)}
-                      hasReminder={reminderIds.has(tx.id)}
+                      hasReminder={reminderIds.has(tx.id) && ownReminder(tx)}
+                    hideStatus={statusFilter === 'pendientes' && tx.status === 'pending'}
                       onOpen={() => openTx(tx)}
                       selected={selection?.has(tx.id)}
                       onSeleccionar={inSelection ? () => toggleSelection(tx.id) : undefined}
@@ -730,7 +731,10 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
           <button type="button" onClick={selectAllVisible} style={buttonText}>{t('transactions.selectAll')}</button>
           <button type="button" onClick={() => setSelection(null)} style={buttonText}>{t('transactions.done')}</button>
         </span>
-      ) : (
+      ) : searching ? undefined : nav}
+      right={inSelection ? undefined : (
+        // Design review 2026-11-10: the month rides beside "‹ Inicio" and these three
+        // round buttons beside the title, so the list starts a row and a half higher.
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {/* Lista | Calendario: one round button; pressed, the calendar shows. */}
           <button
@@ -740,19 +744,34 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
             aria-pressed={calendarView}
             onClick={() => setView(calendarView ? 'lista' : 'calendario')}
             style={{
-              ...pillButton, width: 36, padding: 0, display: 'grid', placeItems: 'center',
+              ...roundButton,
               background: calendarView ? 'var(--text)' : 'var(--surface)',
               color: calendarView ? 'var(--paper)' : 'var(--text)',
             }}
           >
             <IconCalendar size={17} stroke={1.9} aria-hidden />
           </button>
+          {/* Viajes (VIAJES.md). While a trip runs it is filled and reads "En viaje". */}
+          <button
+            type="button"
+            className="hit"
+            aria-label={tripNow ? t('trips.onTrip') : t('trips.title')}
+            onClick={() => navigate(tripNow ? `/viajes/${tripNow.id}` : '/viajes')}
+            style={{
+              ...roundButton,
+              background: tripNow ? 'var(--q10)' : 'var(--surface)',
+              color: tripNow ? 'var(--on-accent)' : 'var(--text)',
+            }}
+          >
+            <IconPlane size={17} stroke={1.9} aria-hidden />
+          </button>
           {!calendarView && transactions.length > 0 && (
-            <button type="button" className="hit" onClick={() => setSelection(new Set())} style={pillButton}>{t('action.select')}</button>
+            <button type="button" className="hit" aria-label={t('action.select')} onClick={() => setSelection(new Set())} style={roundButton}>
+              <IconListCheck size={17} stroke={1.9} aria-hidden />
+            </button>
           )}
         </span>
       )}
-      right={inSelection || searching ? undefined : nav}
     >
 
       {calendarView ? <div style={{ marginTop: 18 }}><CalendarView year={shown.y} month={shown.m} /></div> : (<>
@@ -779,30 +798,16 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
             }}
           />
         </label>
-        {/* Viajes (VIAJES.md): beside the search. While a trip runs it reads "En viaje". */}
-        <button
-          type="button"
-          onClick={() => navigate(tripNow ? `/viajes/${tripNow.id}` : '/viajes')}
-          style={{
-            flex: 'none', display: 'flex', alignItems: 'center', gap: 6, height: 42, padding: '0 14px', borderRadius: 12, cursor: 'pointer',
-            border: 'none', fontWeight: 600, fontSize: 15,
-            background: tripNow ? 'var(--q10)' : 'var(--surface)',
-            color: tripNow ? 'var(--on-accent)' : 'var(--text)',
-          }}
-        >
-          <IconPlane size={17} stroke={2} aria-hidden />
-          {tripNow ? t('trips.onTrip') : t('trips.title')}
-        </button>
         </div>
       )}
 
       {transactions.length > 0 && (
         <div className="noscroll" style={{ display: 'flex', gap: 8, margin: '12px calc(-1 * var(--gap-l)) 0', padding: '0 var(--gap-l)', overflowX: 'auto', scrollbarWidth: 'none' }}>
+          <Chip activeRecognizer={statusFilter === 'pendientes'} onClick={() => setStatusFilter(statusFilter === 'pendientes' ? 'todos' : 'pendientes')}>{t('filter.pending')}</Chip>
           <Chip activeRecognizer={typeFilter === 'todos' && statusFilter === 'todos' && !cardOnly && !inboxOnly}
             onClick={() => { setTypeFilter('todos'); setStatusFilter('todos'); setCardOnly(false); setInboxOnly(false); }}>{t('filter.all')}</Chip>
           <Chip activeRecognizer={typeFilter === 'expense'} onClick={() => setTypeFilter(typeFilter === 'expense' ? 'todos' : 'expense')}>{t('filter.expenses')}</Chip>
           <Chip activeRecognizer={typeFilter === 'income'} onClick={() => setTypeFilter(typeFilter === 'income' ? 'todos' : 'income')}>{t('filter.income')}</Chip>
-          <Chip activeRecognizer={statusFilter === 'pendientes'} onClick={() => setStatusFilter(statusFilter === 'pendientes' ? 'todos' : 'pendientes')}>{t('filter.pending')}</Chip>
           <Chip activeRecognizer={statusFilter === 'pagados'} onClick={() => setStatusFilter(statusFilter === 'pagados' ? 'todos' : 'pagados')}>{t('filter.paid')}</Chip>
           <Chip activeRecognizer={cardOnly} onClick={() => setCardOnly(!cardOnly)}>{t('filter.card')}</Chip>
           <Chip activeRecognizer={inboxOnly} onClick={() => setInboxOnly(!inboxOnly)}>{t('filter.inbox')}</Chip>
@@ -823,7 +828,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       {!searching && transactions.length > 0 && (
         <div
           className="figures"
-          style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, margin: '18px 2px 8px', fontSize: 13 }}
+          style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, margin: '12px 2px 4px', fontSize: 13 }}
         >
           <span style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
             {monthTotal.count} {monthTotal.count === 1 ? t('transactions.transaction') : t('transactions.transactionsPl')}
@@ -946,7 +951,8 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                     category={tx.categoryId ? categoryById.get(tx.categoryId) : undefined}
                     paymentMethod={tx.paymentMethodId ? methodById.get(tx.paymentMethodId) : undefined}
                     onTogglePaid={() => togglePaid(tx)}
-                    hasReminder={reminderIds.has(tx.id)}
+                    hasReminder={reminderIds.has(tx.id) && ownReminder(tx)}
+                    hideStatus={statusFilter === 'pendientes' && tx.status === 'pending'}
                     onOpen={() => openTx(tx)}
                     selected={selection?.has(tx.id)}
                     onSeleccionar={inSelection ? () => toggleSelection(tx.id) : undefined}
@@ -969,35 +975,37 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       </>)}
 
       {inSelection && !embedded && (
-        // Esencial: two big buttons right above the tab bar, as in Fotos.
+        // Design review 2026-11-10: while selecting, the bar at the bottom is the
+        // actions bar. It covers the tab bar and its +: one blue button, red only as text.
         <div
           role="toolbar"
           aria-label={t('transactions.selectionActions')}
           style={{
-            position: 'fixed', left: 14, right: 14,
-            bottom: 'calc(var(--tabbar-bottom) + var(--tabbar-h) + 10px)',
-            maxWidth: 560, marginInline: 'auto',
-            zIndex: 45, display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 10,
+            position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 45,
+            padding: '12px 14px calc(var(--safe-bottom) + 12px)',
+            background: 'var(--surface)', borderTop: '1px solid var(--line)',
           }}
         >
-          <button
-            type="button"
-            onClick={() => void markSelectedPaid()}
-            disabled={selectedIds.length === 0 || applying}
-            style={bigAction(selectedIds.length > 0 && !applying, 'var(--positive-fill)', 'var(--on-accent)')}
-          >
-            <IconCheck size={17} stroke={2.4} aria-hidden />
-            {t('transactions.markPaidMany')}
-          </button>
-          <button
-            type="button"
-            onClick={() => void deleteSelected()}
-            disabled={selectedIds.length === 0 || applying}
-            style={bigAction(selectedIds.length > 0 && !applying, 'var(--danger-soft)', 'var(--danger-text)')}
-          >
-            <IconTrash size={17} stroke={2} aria-hidden />
-            {t('action.delete')}
-          </button>
+          <div style={{ maxWidth: 560, marginInline: 'auto', display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: 10 }}>
+            <button
+              type="button"
+              onClick={() => void deleteSelected()}
+              disabled={selectedIds.length === 0 || applying}
+              style={barAction(selectedIds.length > 0 && !applying, false)}
+            >
+              <IconTrash size={17} stroke={2} aria-hidden />
+              {t('action.delete')}
+            </button>
+            <button
+              type="button"
+              onClick={() => void markSelectedPaid()}
+              disabled={selectedIds.length === 0 || applying}
+              style={barAction(selectedIds.length > 0 && !applying, true)}
+            >
+              <IconCheck size={17} stroke={2.4} aria-hidden />
+              {t('transactions.markPaidMany')}
+            </button>
+          </div>
         </div>
       )}
 
@@ -1006,19 +1014,25 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   );
 }
 
-const pillButton: React.CSSProperties = {
-  height: 36, padding: '0 14px', borderRadius: 18, border: 'none', cursor: 'pointer',
-  background: 'var(--surface)', color: 'var(--text)', fontSize: 15, fontWeight: 600,
+const roundButton: React.CSSProperties = {
+  width: 36, height: 36, padding: 0, borderRadius: 18, border: 'none', cursor: 'pointer',
+  display: 'grid', placeItems: 'center', background: 'var(--surface)', color: 'var(--text)',
   boxShadow: 'var(--shadow-1)',
 };
 
-/** Esencial's selection buttons: filled, 50px, icon + word. */
-function bigAction(on: boolean, bg: string, ink: string): React.CSSProperties {
+/** A movement with a reminder of its own (not the general one): only those show the bell. */
+function ownReminder(tx: Transaction): boolean {
+  return typeof tx.reminder === 'object' && tx.reminder !== null;
+}
+
+/** The selection bar's buttons: the blue one acts, deleting is an outline with red text. */
+function barAction(on: boolean, primary: boolean): React.CSSProperties {
   return {
-    height: 50, borderRadius: 25, border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-    background: on ? bg : 'var(--surface-sunken)', color: on ? ink : 'var(--text-faint)',
-    fontWeight: 700, fontSize: 16, cursor: on ? 'pointer' : 'not-allowed',
-    boxShadow: on ? 'var(--shadow-2)' : 'none',
+    height: 50, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+    border: primary ? 'none' : '1px solid var(--line-strong)',
+    background: primary ? (on ? 'var(--q10)' : 'var(--surface-sunken)') : 'none',
+    color: !on ? 'var(--text-faint)' : primary ? 'var(--on-accent)' : 'var(--danger-text)',
+    fontWeight: 700, fontSize: 15, cursor: on ? 'pointer' : 'not-allowed',
   };
 }
 

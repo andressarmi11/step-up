@@ -8,6 +8,25 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.16.0] — 2026-11-10
+
+### Changed
+- Movimientos on the phone (design review 2026-11-10, lot 2): the list
+  starts higher. The month rides beside "‹ Inicio"; Calendario, Viajes and
+  Seleccionar are three round buttons beside the title (Viajes fills in
+  blue while a trip runs); the search has its row to itself; "Pendientes"
+  is the first filter, so it no longer hangs off the right edge.
+- Movimientos: under the Pendientes filter a row no longer repeats
+  "Pendiente", and the bell shows only on a movement with a reminder of its
+  own, not on every one that follows the general reminder.
+- Movimientos, selecting: the bottom bar becomes the actions bar and covers
+  the tab bar and its +. "Marcar pagados" is the one blue button; "Eliminar"
+  is an outline with red text. No more green and pink buttons floating.
+
+### Fixed
+- Análisis, a category's movements: the date reads "12 Nov", not
+  "2026-11-12".
+
 ## [1.15.0] — 2026-11-10
 
 ### Changed

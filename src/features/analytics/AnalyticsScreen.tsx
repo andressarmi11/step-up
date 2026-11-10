@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/formatShortDate';
 import { gmfEstimate } from '@/domain/totals/gmf';
 import { Sheet } from '@/components/ui/Sheet';
 import { gmfOn } from '@/features/recurring/gmfSetting';
@@ -802,7 +803,7 @@ function CategoryDetailSheet({
               <div key={tx.id} data-testid="detail-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 4px', borderBottom: idx < shown.length - 1 ? '1px solid var(--line)' : 'none' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 'var(--text-md)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx.concept}</div>
-                  <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{tx.date}</div>
+                  <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{shortDay(tx.date)}</div>
                 </div>
                 <span className="figures" style={{ fontWeight: 600 }}>{formatMoney(tx.amount)}</span>
               </div>
