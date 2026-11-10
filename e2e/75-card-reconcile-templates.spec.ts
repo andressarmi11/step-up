@@ -31,26 +31,66 @@ test('tarjeta: una devolución resta del extracto y el pago parcial pasa el rest
   await expect(page.getByText(/\$\s?250\.000/).first()).toBeVisible();
 });
 
-test('cuadre con el banco: lo que escribes es tu saldo de hoy y no crea ningún ajuste', async ({ page }) => {
+const QUESTION = '¿Cuánto tienes hoy entre cuentas y efectivo?';
+
+test('cuadre con el banco: el diálogo muestra la diferencia y solo Guardar anota el ajuste', async ({ page }) => {
   await page.goto('ajustes/cuadre');
-  const input = page.getByLabel('¿Cuánto tienes hoy en Débito?');
-  // The Cuadrar button fits inside the screen, next to the field (1.11.1).
-  const box = await page.getByRole('button', { name: 'Guardar saldo de hoy' }).first().boundingBox();
+  // The button fits inside the screen.
+  const box = await page.getByRole('button', { name: 'Cuadrar saldo' }).boundingBox();
   expect(box!.x + box!.width).toBeLessThanOrEqual(390 - 16);
-  await input.fill('1000000');
-  await page.getByRole('button', { name: 'Guardar saldo de hoy' }).first().click();
-  await expect(page.getByText(/tu saldo de hoy es \$\s?1\.000\.000/)).toBeVisible();
+  await page.getByLabel(QUESTION).fill('1000000');
+  await page.getByRole('button', { name: 'Cuadrar saldo' }).click();
+  await expect(page.getByText(/desde hoy cuadramos/)).toBeVisible();
 
   await add(page, 'Mercado', '120000', 'Débito');
   await page.goto('ajustes/cuadre');
-  await page.getByLabel('¿Cuánto tienes hoy en Débito?').fill('850000');
-  await expect(page.getByText(/La app tenía \$\s?880\.000\. Desde hoy cuenta \$\s?850\.000/)).toBeVisible();
-  await page.getByRole('button', { name: 'Guardar saldo de hoy' }).first().click();
-  await expect(page.getByText(/tu saldo de hoy es \$\s?850\.000/)).toBeVisible();
+  await page.getByLabel(QUESTION).fill('850000');
+  await page.getByRole('button', { name: 'Cuadrar saldo' }).click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog.getByText('Se esperaba')).toBeVisible();
+  await expect(dialog.getByText(/\$\s?880\.000/)).toBeVisible();
+  await expect(dialog.getByText('Faltante')).toBeVisible();
+  await expect(dialog.getByText(/− \$\s?30\.000/).first()).toBeVisible();
+  await expect(dialog.getByText(/Se anotará un gasto de \$\s?30\.000/)).toBeVisible();
 
+  // Cancelar writes nothing.
+  await dialog.getByRole('button', { name: 'Cancelar' }).click();
   await page.goto('movimientos');
   await page.getByRole('button', { name: 'Pagados', exact: true }).click();
   await expect(page.getByText('Ajuste de cuadre')).toHaveCount(0);
+
+  await page.goto('ajustes/cuadre');
+  await page.getByLabel(QUESTION).fill('850000');
+  await page.getByRole('button', { name: 'Cuadrar saldo' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText(/Ajuste de − \$\s?30\.000 anotado/)).toBeVisible();
+
+  await page.goto('movimientos');
+  await page.getByRole('button', { name: 'Pagados', exact: true }).click();
+  await expect(page.getByText('Ajuste de cuadre').first()).toBeVisible();
+});
+
+test('cuadre con el banco: marcar un pendiente en el diálogo cambia lo esperado', async ({ page }) => {
+  // A rent that was paid in real life but is still pending in the app.
+  await page.goto('movimientos?nuevo=1');
+  const form = page.getByRole('dialog', { name: 'Agregar movimiento' });
+  await form.getByPlaceholder('¿En qué fue? ej. Almuerzo').fill('Arriendo');
+  await form.getByLabel('Valor', { exact: true }).fill('800000');
+  await form.getByRole('button', { name: /Más opciones/ }).click();
+  await form.getByRole('button', { name: /Ya está pagado/ }).click();
+  await form.getByRole('button', { name: 'Guardar' }).click();
+  await expect(form).toBeHidden();
+
+  await page.goto('ajustes/cuadre');
+  await page.getByLabel(QUESTION).fill('2000000');
+  await page.getByRole('button', { name: 'Cuadrar saldo' }).click();
+  await page.getByLabel(QUESTION).fill('1000000');
+  await page.getByRole('button', { name: 'Cuadrar saldo' }).click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog.getByText(/− \$\s?1\.000\.000/).first()).toBeVisible();
+  await dialog.getByRole('button', { name: 'Ya lo pagué' }).click();
+  await expect(dialog.getByText(/\$\s?1\.200\.000/)).toBeVisible();
+  await expect(dialog.getByText(/− \$\s?200\.000/).first()).toBeVisible();
 });
 
 test('repetidos: sugeridos para Colombia abren el formulario lleno', async ({ page }) => {

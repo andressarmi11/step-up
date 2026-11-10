@@ -12,6 +12,26 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.25.0] — 2026-11-10
+
+### Changed
+- Cuadre con el banco, redone with the council's review. One question,
+  "¿Cuánto tienes hoy entre cuentas y efectivo?": accounts and cash are one
+  pot (a cash withdrawal is neutral; credit cards and savings are out). If
+  it differs from what the movements say, a dialog shows "Se esperaba / Tienes /
+  Faltante (rojo) o Sobrante (verde)" and asks to match. Guardar writes an
+  "Ajuste de cuadre" dated today that now DOES count in the quincena and the
+  month (it still stays out of Análisis, budgets and "Hoy llevas");
+  Cancelar writes nothing.
+- The expected balance is the balance of the last cuadre plus the change in
+  what is paid since (a running total), so marking an old pending row as
+  paid moves it. The dialog lists pending rows already due with "Ya lo
+  recibí" / "Ya lo pagué".
+- If the movements imply a negative balance, no adjustment is made: only
+  the balance is saved and the dialog says something is missing.
+- The last cuadre is now one for the whole device (cuadres from 1.24.0 are
+  ignored and the next one is the starting point).
+
 ## [1.24.0] — 2026-11-10
 
 ### Changed

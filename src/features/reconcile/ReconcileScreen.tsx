@@ -1,132 +1,165 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Button } from '@/components/ui/Button';
+import { ConfirmSheet } from '@/components/ui/ConfirmSheet';
 import { Screen } from '@/components/ui/Screen';
 import { showToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
 import { localRepository } from '@/data/local/localRepository';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
-import { reconcile, type ReconcileMark } from '@/domain/reconcile/reconcile';
-import type { PaymentMethod, Transaction } from '@/domain/types';
+import { expectedBalance, impliedBalance } from '@/domain/reconcile/reconcile';
+import type { Transaction } from '@/domain/types';
 import { useT } from '@/i18n/language';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { EMPTY } from '@/lib/empty';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { SettingsGroup, useSettingsBack } from '@/features/settings/ui';
-import { readMarks, writeMark } from './marks';
+import { readMarks, TOTAL, writeMark } from './marks';
 
 /**
- * Cuadre con el banco (auditoría 1.3.0, propuesta 6): "¿Cuánto tienes hoy en
- * Bancolombia?". The difference with what the app expects becomes a visible
- * balance FROM TODAY: nothing is added to Movimientos (domain/reconcile/reconcile.ts).
- * Cards have their own screen (Tarjeta), so only accounts and cash are here.
+ * Cuadre con el banco: ONE question, "¿Cuánto tienes hoy entre cuentas y
+ * efectivo?". If it differs from what the movements say, a dialog shows
+ * what was expected, what the person has and the difference (red when
+ * short, green when over). Guardar writes an "Ajuste de cuadre" that counts
+ * in the quincena and the month; Cancelar writes nothing. Pending rows
+ * already due can be marked from the dialog, because most differences are
+ * something that happened but wasn't marked. See docs/consejo/audits/2026-11-10/.
  */
 export function ReconcileScreen() {
   const t = useT();
   const back = useSettingsBack();
   const methods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? EMPTY;
-  const [marks, setMarks] = useState(readMarks);
-  const accounts = methods.filter((m) => m.type !== 'credit');
-
-  /** Option A (Root, 2026-11-10): what you type is your balance from today. No Ajuste is created. */
-  function square(method: PaymentMethod, real: number) {
-    const today = todayISO();
-    const previous = marks[method.id] ?? null;
-    writeMark(method.id, { date: today, at: nowISO(), balance: real });
-    setMarks(readMarks());
-    // Deshacer puts back the previous saldo.
-    showToast(fill(t('reconcile.saved'), { amount: formatMoney(real) }), () => {
-      writeMark(method.id, previous);
-      setMarks(readMarks());
-    });
-  }
-
-  // Money still on its way in: the usual reason the app's number is off.
+  const [mark, setMark] = useState(() => readMarks()[TOTAL] ?? null);
+  const [text, setText] = useState('');
+  const [asked, setAsked] = useState<number | null>(null);
   const today = todayISO();
+  const real = parseMoney(text);
+  const creditIds = useMemo(() => new Set(methods.filter((m) => m.type === 'credit').map((m) => m.id)), [methods]);
+  const expected = mark ? expectedBalance(transactions, creditIds, mark, today) : 0;
   const waiting = transactions
-    .filter((x) => x.type === 'income' && x.status === 'pending' && x.date <= today && !x.savingsOut)
+    .filter((x) => x.status === 'pending' && x.date <= today && !x.savingsOut && !(x.paymentMethodId && creditIds.has(x.paymentMethodId)))
     .sort((x, y) => x.date.localeCompare(y.date))
-    .slice(0, 5);
+    .slice(0, 4);
 
-  async function received(tx: Transaction) {
-    await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: nowISO() });
-    showToast(t('cf.receivedOne'), () => { void localRepository.saveTransaction({ ...tx, updatedAt: nowISO() }); });
+  function remember(next: typeof mark) {
+    writeMark(TOTAL, next);
+    setMark(next);
+    setText('');
   }
+
+  /** The tap on "Cuadrar saldo": the first one, or an exact one, saves at once; the rest ask. */
+  function square() {
+    if (real === null) return;
+    if (mark && real !== expected) { setAsked(real); return; }
+    const previous = mark;
+    remember({ date: today, at: nowISO(), balance: real, implied: impliedBalance(transactions, creditIds, today) });
+    showToast(previous ? t('reconcile.exact') : fill(t('reconcile.first'), { amount: formatMoney(real) }), () => remember(previous));
+  }
+
+  async function save() {
+    if (asked === null || !mark) return;
+    const previous = mark;
+    const diff = asked - expected;
+    const now = nowISO();
+    let adjust: Transaction | null = null;
+    // A negative expected figure means something is missing from the app, not that money appeared: no adjustment.
+    if (expected >= 0 && diff !== 0) {
+      adjust = {
+        id: crypto.randomUUID(), type: diff < 0 ? 'expense' : 'income', concept: t('reconcile.concept'),
+        amount: Math.abs(diff), date: today, categoryId: null, paymentMethodId: null, status: 'paid',
+        quincenaKey: null, notes: t('reconcile.note'), createdAt: now, updatedAt: now,
+      };
+      await localRepository.saveTransaction(adjust);
+    }
+    // The adjustment is saved first: it is inside `implied`, so the next cuadre never counts it twice.
+    const implied = impliedBalance(adjust ? [...transactions, adjust] : transactions, creditIds, today);
+    remember({ date: today, at: now, balance: asked, implied, ...(adjust ? { adjustId: adjust.id } : {}) });
+    setAsked(null);
+    showToast(
+      adjust ? fill(t(diff < 0 ? 'reconcile.adjustDown' : 'reconcile.adjustUp'), { amount: formatMoney(Math.abs(diff)) }) : t('reconcile.savedOnly'),
+      () => { remember(previous); if (adjust) void localRepository.deleteTransaction(adjust.id); },
+    );
+  }
+
+  async function settle(tx: Transaction) {
+    await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: nowISO() });
+  }
+
+  const diff = asked === null ? 0 : asked - expected;
+  const short = diff < 0;
+  const negative = expected < 0;
+  const amount = formatMoney(Math.abs(diff));
+  const dialog = asked !== null && mark && (
+    <ConfirmSheet
+      onResult={(choice) => { if (choice === 'confirm') void save(); else setAsked(null); }}
+      options={{
+        tone: 'q10',
+        title: t('reconcile.dialogTitle'),
+        body: negative
+          ? fill(t('reconcile.negative'), { expected: formatMoney(expected), real: formatMoney(asked) })
+          : fill(t('reconcile.since'), { date: dateLabel(mark.date, t) }),
+        rows: [
+          { label: t('reconcile.expected'), value: formatMoney(expected), ...(negative ? { tone: 'neg' as const } : {}) },
+          { label: t('reconcile.have'), value: formatMoney(asked) },
+          ...(negative || diff === 0 ? [] : [{
+            label: t(short ? 'reconcile.short' : 'reconcile.over'),
+            value: `${short ? '−' : '+'} ${amount}`,
+            tone: short ? 'neg' as const : 'pos' as const,
+          }]),
+        ],
+        confirmLabel: t('action.save'),
+      }}
+    >
+      {waiting.length > 0 && (
+        <div style={{ marginTop: 14 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>{t('reconcile.didItHappen')}</div>
+          <div style={{ background: 'var(--surface-sunken)', borderRadius: 14 }}>
+            {waiting.map((x) => (
+              <div key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px' }}>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: 'block', fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.concept}</span>
+                  <span className="figures" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                    {x.type === 'income' ? '+' : '−'} {formatMoney(x.amount)} · {dateLabel(x.date, t)}
+                  </span>
+                </span>
+                <Button variant="secondary" onClick={() => void settle(x)}>
+                  {t(x.type === 'income' ? 'reconcile.gotIt' : 'reconcile.paidIt')}
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {!negative && diff !== 0 && (
+        <p style={{ margin: '14px 0 0', fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+          {fill(t(short ? 'reconcile.willExpense' : 'reconcile.willIncome'), { amount })}
+        </p>
+      )}
+    </ConfirmSheet>
+  );
 
   return (
     <Screen title={t('reconcile.title')} subtitle={t('reconcile.subtitle')} back={back}>
-      {accounts.length === 0 && <p style={{ color: 'var(--text-muted)' }}>{t('reconcile.noAccounts')}</p>}
-      {accounts.map((m) => (
-        <AccountRow key={m.id} method={m} mark={marks[m.id] ?? null} transactions={transactions} onSquare={square} />
-      ))}
-      {accounts.length > 0 && waiting.length > 0 && (
-        <SettingsGroup title={t('reconcile.missing')} note={t('reconcile.missingNote')}>
-          {waiting.map((tx) => (
-            <div key={tx.id} style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'block', fontSize: 'var(--text-md)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx.concept}</span>
-                <span className="figures" style={{ display: 'block', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>{formatMoney(tx.amount)} · {dateLabel(tx.date, t)}</span>
-              </span>
-              <Button variant="secondary" onClick={() => void received(tx)}>{t('reconcile.received')}</Button>
-            </div>
-          ))}
-        </SettingsGroup>
-      )}
-    </Screen>
-  );
-}
-
-function AccountRow({ method, mark, transactions, onSquare }: {
-  method: PaymentMethod;
-  mark: ReconcileMark | null;
-  transactions: readonly Transaction[];
-  onSquare: (m: PaymentMethod, real: number) => void;
-}) {
-  const t = useT();
-  const [text, setText] = useState('');
-  const real = parseMoney(text);
-  const preview = real !== null && mark ? reconcile(transactions, method.id, mark, real, todayISO()) : null;
-  const id = `reconcile-${method.id}`;
-  return (
-    <SettingsGroup
-      title={method.name}
-      note={mark
-        ? fill(t('reconcile.last'), { date: dateLabel(mark.date, t), amount: formatMoney(mark.balance) })
-        : t('reconcile.never')}
-    >
-      <div style={{ padding: '12px 14px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
-        <label htmlFor={id} style={{ fontSize: 'var(--text-md)' }}>{fill(t('reconcile.question'), { name: method.name })}</label>
-        <div style={{ display: 'flex', gap: 8 }}>
+      <SettingsGroup
+        title={t('reconcile.today')}
+        note={mark ? fill(t('reconcile.last'), { date: dateLabel(mark.date, t), amount: formatMoney(mark.balance) }) : t('reconcile.never')}
+      >
+        <div style={{ padding: '12px 14px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
+          <label htmlFor="reconcile-total" style={{ fontSize: 'var(--text-md)' }}>{t('reconcile.question')}</label>
           <input
-            id={id}
-            data-testid={id}
+            id="reconcile-total"
+            data-testid="reconcile-total"
             inputMode="numeric"
             value={text}
             onChange={(e) => setText(groupTyped(e.target.value))}
             size={1}
-            style={{ flex: 1, minWidth: 0, width: '100%', height: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', padding: '0 12px', fontSize: 17, fontFamily: 'inherit' }}
+            style={{ width: '100%', height: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', padding: '0 12px', fontSize: 17, fontFamily: 'inherit' }}
           />
-          <button
-            type="button"
-            disabled={real === null}
-            onClick={() => { onSquare(method, real!); setText(''); }}
-            style={{
-              flex: 'none', height: 46, padding: '0 18px', borderRadius: 999, border: 'none', fontWeight: 600, fontSize: 'var(--text-md)', cursor: 'pointer',
-              background: real === null ? 'var(--surface-sunken)' : 'var(--q10)', color: real === null ? 'var(--text-faint)' : 'var(--on-accent)',
-            }}
-          >
-            {t('reconcile.button')}
-          </button>
+          <Button full disabled={real === null} onClick={square}>{t('reconcile.button')}</Button>
         </div>
-        {preview && preview.expected !== null && (
-          <p role="status" className="figures" style={{ margin: 0, fontSize: 'var(--text-sm)', color: preview.diff === 0 ? 'var(--positive-text)' : 'var(--text-muted)', lineHeight: 1.4 }}>
-            {preview.diff === 0
-              ? t('reconcile.previewExact')
-              : fill(t('reconcile.preview'), { expected: formatMoney(preview.expected), real: formatMoney(real!) })}
-          </p>
-        )}
-      </div>
-    </SettingsGroup>
+      </SettingsGroup>
+      {dialog}
+    </Screen>
   );
 }

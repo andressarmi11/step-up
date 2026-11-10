@@ -1,42 +1,48 @@
 /**
- * Cuadre con el banco (auditoría 1.3.0, propuesta 6). Once a month the person
- * types what the bank says they have in an account; the app compares it with
- * the last cuadre plus everything paid in or out of that account since then.
- * The difference becomes a visible "Ajuste" movement: it surfaces what was
- * forgotten or entered twice instead of letting the numbers drift.
+ * Cuadre con el banco (auditoría 1.3.0, propuesta 6; rehecho en 1.25.0).
+ * Once in a while the person types what they really have between accounts
+ * and cash. The app compares it with what the movements say they should
+ * have: the balance of the last cuadre plus what moved since.
  *
- * The app keeps no account balance, so the first cuadre only sets the
- * starting point.
+ * "What moved since" is a difference of two running totals, not a list of
+ * rows dated after the cuadre: `implied` is the net of everything paid when
+ * the cuadre was saved, so marking an old pending row as paid later, or
+ * editing a row, moves the expected figure by exactly that much.
+ *
+ * Accounts and cash are ONE pot: a cash withdrawal leaves an account and
+ * enters the wallet, net zero. Credit cards and savings pockets are not in
+ * it (cards have their own screen; pockets are Mis ahorros).
  */
-import { isCashMove, type Id, type ISODate, type Transaction } from '../types';
+import { balanceAmount, carriedFrom, CARD_REST_PREFIX, type Id, type ISODate, type Transaction } from '../types';
 
 export interface ReconcileMark {
   /** The day of the cuadre. */
   date: ISODate;
-  /** When it was made (ISO datetime): rows typed later that same day still count. */
+  /** When it was made (ISO datetime). */
   at: string;
-  /** What the bank said that day, in whole units of the main currency. */
+  /** What the person said they had, in whole units of the main currency. */
   balance: number;
-  /** The Ajuste row it created, if any: never counted again. */
+  /** What the movements added up to (`impliedBalance`) at that moment. */
+  implied: number;
+  /** The Ajuste row it created, if any (already inside `implied`). */
   adjustId?: Id;
 }
 
-/** Money in minus money out of `methodId` since `mark`, from what was paid up to `today`. */
-export function movedSince(txs: readonly Transaction[], methodId: Id, mark: ReconcileMark, today: ISODate): number {
+/** Paid income minus paid expenses up to `today`, outside credit cards and savings moves. */
+export function impliedBalance(txs: readonly Transaction[], creditIds: ReadonlySet<Id>, today: ISODate): number {
   let net = 0;
   for (const t of txs) {
-    if (t.paymentMethodId !== methodId || t.status !== 'paid' || (t.savingsOut && !isCashMove(t)) || t.id === mark.adjustId) continue;
-    if (t.date > today || t.date < mark.date || (t.date === mark.date && t.createdAt <= mark.at)) continue;
-    net += t.type === 'income' ? t.amount : -t.amount;
+    if (t.status !== 'paid' || t.savingsOut || t.date > today) continue;
+    if (t.paymentMethodId && creditIds.has(t.paymentMethodId)) continue;
+    if (carriedFrom(t) !== null || t.id.startsWith(CARD_REST_PREFIX)) continue;
+    net += t.type === 'income' ? t.amount : -balanceAmount(t);
   }
   return net;
 }
 
-/** What the app expects the account to hold today, and how far the bank is from it (positive = more in the bank). */
-export function reconcile(
-  txs: readonly Transaction[], methodId: Id, mark: ReconcileMark | null, real: number, today: ISODate,
-): { expected: number | null; diff: number } {
-  if (!mark) return { expected: null, diff: 0 };
-  const expected = mark.balance + movedSince(txs, methodId, mark, today);
-  return { expected, diff: real - expected };
+/** What the app expects the person to hold today. */
+export function expectedBalance(
+  txs: readonly Transaction[], creditIds: ReadonlySet<Id>, mark: ReconcileMark, today: ISODate,
+): number {
+  return mark.balance + impliedBalance(txs, creditIds, today) - mark.implied;
 }

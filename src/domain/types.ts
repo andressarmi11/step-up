@@ -198,10 +198,11 @@ export function countsInAnalytics(t: Pick<Transaction, 'id' | 'sharedKind' | 'sa
 }
 
 /**
- * The "Ajuste de cuadre" Cuadre con el banco writes (1.22.1): it brings the
- * app's account in line with the bank, it isn't money that came in or went
- * out, so it never counts in a period's leftover, Análisis or budgets. It
- * stays visible in Movimientos. Matched by its concept in both languages.
+ * The "Ajuste de cuadre" Cuadre con el banco writes, after the person
+ * confirms the difference: it counts in the period's leftover and the
+ * month's flow (1.25.0, Root's choice: "Te queda" follows what they really
+ * have) but never in Análisis, budgets or "Hoy llevas": it isn't spending
+ * or income. Matched by its concept in both languages.
  */
 export function isReconcileAdjust(t: Partial<Pick<Transaction, 'concept' | 'categoryId'>>): boolean {
   return !t.categoryId && (t.concept === SYSTEM_CONCEPTS.reconcile.es || t.concept === SYSTEM_CONCEPTS.reconcile.en);

@@ -69,14 +69,14 @@ describe('calculateMonthBalance', () => {
   });
 });
 
-describe('Ajuste de cuadre (1.22.1)', () => {
-  it('never counts in the period remainder', async () => {
+describe('Ajuste de cuadre (1.25.0)', () => {
+  it('counts in the period remainder: Te queda follows what the person really has', async () => {
     const { withResolvedPeriods } = await import('./resolve');
     const base = { type: 'income' as const, concept: 'Salario', amount: 1_000_000, date: '2026-10-12', categoryId: null, paymentMethodId: null, status: 'paid' as const, quincenaKey: null, createdAt: '', updatedAt: '' };
     const list = withResolvedPeriods([
       { ...base, id: 'a' },
       { ...base, id: 'b', concept: 'Ajuste de cuadre', amount: 3_000_000 },
     ]);
-    expect(calculatePeriodBalance(list, list[0]!.chargePeriodKey).remainder).toBe(1_000_000);
+    expect(calculatePeriodBalance(list, list[0]!.chargePeriodKey).remainder).toBe(4_000_000);
   });
 });
