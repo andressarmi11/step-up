@@ -888,7 +888,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                   folded, the dot goes and the remainder shows on the right. */}
               {!isCollapsed && <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, flex: 'none', background: `var(${group.colorVar})` }} />}
               <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '2px 8px' }}>
                   <span style={{ fontWeight: 700, fontSize: 15, color: `var(${group.colorVar}-text)`, whiteSpace: 'nowrap' }}>{group.label}</span>
                   {group.key === nowKey && <NowBadge text={`${t('period.now')} · ${nowDaysLeft(group.end)}`} />}
                 </span>

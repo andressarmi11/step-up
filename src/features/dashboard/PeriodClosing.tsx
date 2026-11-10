@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { IconCalendarCheck, IconX } from '@tabler/icons-react';
 import { Sheet } from '@/components/ui/Sheet';
+import { Button } from '@/components/ui/Button';
 import { showToast } from '@/components/ui/Toast';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { db } from '@/data/db';
@@ -219,8 +220,10 @@ export function ClosingSheet({ closing, name, payDays, categories, onClose }: {
         <div style={card}>
           {leftover > 0 ? (<>
             <h3 className="figures" style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{fill(t('closing.what'), { amount: formatMoney(leftover) })}</h3>
+            <Button full onClick={keep} style={{ marginTop: 14 }}>{t('closing.keep')}</Button>
+            <p style={{ margin: '18px 0 0', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>{t('closing.orPocket')}</p>
             {entries.length > 2 && (
-              <div role="group" aria-label={t('closing.pocket')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
+              <div role="group" aria-label={t('closing.pocket')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
                 {entries.filter((e) => e.id).map((e) => (
                   <button
                     key={e.id}
@@ -228,7 +231,7 @@ export function ClosingSheet({ closing, name, payDays, categories, onClose }: {
                     aria-pressed={e.id === chosen?.id}
                     onClick={() => setPocketKey(e.id)}
                     style={{
-                      display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 14, cursor: 'pointer', fontSize: 15,
+                      display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 999, cursor: 'pointer', fontSize: 15,
                       border: `1px solid ${e.id === chosen?.id ? 'var(--q10)' : 'var(--line)'}`, color: 'var(--text)',
                       background: e.id === chosen?.id ? 'color-mix(in srgb, var(--q10) 10%, var(--surface))' : 'var(--surface)',
                     }}
@@ -238,25 +241,9 @@ export function ClosingSheet({ closing, name, payDays, categories, onClose }: {
                 ))}
               </div>
             )}
-            <button
-              type="button"
-              data-testid="closing-move"
-              onClick={() => void move()}
-              disabled={busy}
-              style={{
-                width: '100%', marginTop: 14, height: 52, borderRadius: 14, border: 'none', fontSize: 17, fontWeight: 700,
-                background: 'var(--q10)', color: 'var(--on-accent)', cursor: busy ? 'default' : 'pointer', opacity: busy ? 0.45 : 1,
-              }}
-            >
+            <Button full variant="secondary" data-testid="closing-move" onClick={() => void move()} disabled={busy} style={{ marginTop: 10 }}>
               {fill(t('closing.move'), { name: chosenName })}
-            </button>
-            <button
-              type="button"
-              onClick={keep}
-              style={{ width: '100%', marginTop: 6, height: 44, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}
-            >
-              {t('closing.keep')}
-            </button>
+            </Button>
           </>) : (<>
             <p style={{ margin: 0, fontSize: 15, lineHeight: 1.45 }}>{t('closing.nothing')}</p>
             <button

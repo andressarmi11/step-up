@@ -31,25 +31,21 @@ describe('ReminderRuleEditor', () => {
     expect(html).not.toMatch(/#[0-9a-fA-F]{6}/);
   });
 
-  it('same-day mode: the four radios, the chosen one checked', () => {
-    const html = render({ ...base, mode: 'sameDay', sameDay: { kind: 'minutes', value: 30 } });
-    expect(html.match(/type="radio"/g)).toHaveLength(4);
-    expect(html).toContain('Minutos antes');
-    expect(html).toContain('A una hora exacta');
-    expect(html).toContain('8:00 a. m.'); // the "at" stepper's default
-    expect(html).toContain('GYM vence en 30 min');
-    expect(html.match(/checked=""/g)).toHaveLength(1);
+  it('same-day mode: only a time, no hours or minutes before', () => {
+    const html = render({ ...base, mode: 'sameDay', sameDay: { kind: 'at', value: '07:00' } });
+    expect(html).not.toContain('type="radio"');
+    expect(html).not.toContain('Minutos antes');
+    expect(html).not.toContain('Horas antes');
+    expect(html).toContain('7:00 a. m.');
+    expect(html).toContain('GYM vence hoy');
   });
 
-  it('the selected stepper shows the value it was given', () => {
-    expect(render({ ...base, mode: 'sameDay', sameDay: { kind: 'minutes', value: 45 } })).toContain('>45<');
-    expect(render({ ...base, mode: 'sameDay', sameDay: { kind: 'hours', value: 5 } })).toContain('>5<');
+  it('the time shows the value it was given', () => {
     expect(render({ ...base, mode: 'sameDay', sameDay: { kind: 'at', value: '06:30' } })).toContain('6:30 a. m.');
   });
 
   it('preview follows the rule', () => {
     expect(render({ ...base, days: 3, time: '18:30' })).toContain('GYM vence en 3 días');
     expect(render({ ...base, mode: 'sameDay', sameDay: { kind: 'at', value: '07:00' } })).toContain('GYM vence hoy');
-    expect(render({ ...base, mode: 'sameDay', sameDay: { kind: 'hours', value: 2 } })).toContain('GYM vence en 2 horas');
   });
 });

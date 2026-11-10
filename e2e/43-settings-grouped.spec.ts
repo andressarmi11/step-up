@@ -149,11 +149,12 @@ test('reminders: days before or the same day, with a live preview', async ({ pag
   await page.goto('ajustes');
   await expect(page.getByRole('link', { name: 'Recordatorios 3 días antes' })).toBeVisible();
 
-  // Same day, one hour before (§9f "Recordatorios v2").
+  // Same day: just a time, no "x horas antes" (movements have a date, not an hour).
   await page.goto('ajustes/recordatorios');
   await page.getByRole('button', { name: 'El mismo día' }).click();
-  await page.getByRole('radio', { name: '1 hora antes' }).check();
-  await expect(page.getByText('GYM vence en 1 hora')).toBeVisible();
+  await expect(page.getByText('GYM vence hoy')).toBeVisible();
+  await expect(page.getByRole('radio')).toHaveCount(0);
+  await expect(page.getByText('Minutos antes')).toHaveCount(0);
   await page.goto('ajustes');
   await expect(page.getByRole('link', { name: /^Recordatorios El mismo día/ })).toBeVisible();
 });
@@ -173,13 +174,12 @@ test('reminders: the time is typed in a small panel under its row, with a. m. | 
 
   // The same at an exact time on the same day.
   await page.getByRole('button', { name: 'El mismo día' }).click();
-  await page.getByRole('button', { name: /^A una hora exacta: .*, cambiar$/ }).click();
-  await expect(page.getByRole('radio', { name: 'A una hora exacta' })).toBeChecked();
+  await page.getByRole('button', { name: /^A las: .*, cambiar$/ }).click();
   await page.getByLabel('Escribe la hora').fill('6');
   await page.getByLabel('Escribe la hora').press('Enter');
-  await expect(page.getByRole('button', { name: /^A una hora exacta: 6:00 a\. m\., cambiar$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^A las: 6:00 a\. m\., cambiar$/ })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('button', { name: /^A una hora exacta: 6:00 a\. m\., cambiar$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^A las: 6:00 a\. m\., cambiar$/ })).toBeVisible();
 });
 
 test('your data: three exports with what each is for, and the restore', async ({ page }) => {

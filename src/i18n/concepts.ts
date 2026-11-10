@@ -7,4 +7,5 @@
 export const SYSTEM_CONCEPTS = {
   pay: { es: 'Reparto de tu pago', en: 'Pay split' },
   closing: { es: 'Lo que sobró del cierre', en: 'Left over at close' },
+  reconcile: { es: 'Ajuste de cuadre', en: 'Bank match adjustment' },
 } as const;
