@@ -841,6 +841,11 @@ test('phone: a repeating expense changed only this time, then from now on; leavi
     id: 'e-arriendo', concept: 'Arriendo', category_key: 'hogar', amount: 90_000, currency: 'COP', paid_by: me,
     split_mode: 'equal', date, created_at, mine: true, created_by: USER_ID, recurring_id: 'r-arriendo', splits,
   });
+  // An earlier time, renamed only then: with more than one written, editing asks.
+  g.expenses.push({
+    id: 'e-renta', concept: 'Renta', category_key: 'hogar', amount: 90_000, currency: 'COP', paid_by: me,
+    split_mode: 'equal', date: '2020-01-01', created_at, mine: true, created_by: USER_ID, recurring_id: 'r-arriendo', splits,
+  });
 
   const edit = async (value: string, answer: 'Solo esta' | 'Esta y las siguientes') => {
     await page.goto(`compartidas/${g.id}`);
@@ -873,8 +878,8 @@ test('phone: a repeating expense changed only this time, then from now on; leavi
   await expect.poll(async () => (await coming()).filter((x) => x.startsWith('shared:')).every((x) => x === 'shared:120000')).toBe(true);
   expect((await coming()).length).toBeGreaterThan(0);
 
-  // Vale pays her part; I leave: what was still to come goes, what happened stays.
-  g.settlements.push({ id: 's-1', from: vale, to: me, amount: 60_000, currency: 'COP', method: 'cash', date, created_at });
+  // Vale pays her part (this time and the earlier one); I leave: what was still to come goes, what happened stays.
+  g.settlements.push({ id: 's-1', from: vale, to: me, amount: 105_000, currency: 'COP', method: 'cash', date, created_at });
   await page.goto(`compartidas/${g.id}`);
   await page.getByRole('tab', { name: 'Miembros' }).click();
   await page.getByRole('button', { name: 'Salir de la cuenta' }).click();
@@ -883,4 +888,35 @@ test('phone: a repeating expense changed only this time, then from now on; leavi
   await sure.getByRole('button', { name: 'Salir' }).click();
   await expect(page.getByText('Saliste de Casa')).toBeVisible();
   await expect.poll(coming).toEqual([]);
+});
+
+test('phone: fixing the name of a repeat just created fixes the next ones too, without asking', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  await signIn(page, false);
+  shared.call('shared_create_group', { p_name: 'Org', p_type: 'otro', p_currency: 'USD', p_display_name: 'Andrés' });
+  shared.join('ABCD2345', 'Vale');
+  const g = shared.groups[0]!;
+  const [me, vale] = g.members.map((m) => m.id) as [string, string];
+  const date = new Date().toISOString().slice(0, 10);
+  const splits = [{ member_id: me, amount: 1_500 }, { member_id: vale, amount: 1_500 }];
+  g.recurring.push({
+    id: 'r-gh', concept: 'Gasto', frequency: 'monthly', start_date: date, next_date: '2099-01-01',
+    amount: 3_000, currency: 'USD', paid_by: me, split_mode: 'equal', kind: 'expense', category_key: 'otros', category_name: null,
+    splits, mine: true,
+  });
+  g.expenses.push({
+    id: 'e-gh', concept: 'Gasto', category_key: 'otros', amount: 3_000, currency: 'USD', paid_by: me,
+    split_mode: 'equal', date, created_at: new Date().toISOString(), mine: true, created_by: USER_ID, recurring_id: 'r-gh', splits,
+  });
+
+  await page.goto(`compartidas/${g.id}`);
+  await page.getByRole('button', { name: /Gasto/ }).click();
+  await page.getByRole('button', { name: 'Editar gasto' }).click();
+  await page.getByLabel('Concepto').fill('GitHub');
+  await page.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(page).toHaveURL(new RegExp(`/compartidas/${g.id}$`));
+  await expect.poll(() => g.recurring[0]!.concept).toBe('GitHub');
+  expect(g.expenses[0]!.concept).toBe('GitHub');
 });

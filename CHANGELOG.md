@@ -12,6 +12,19 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.26.2] — 2026-11-10
+
+### Fixed
+- Shared accounts: a repeating expense the server writes on its day (not
+  the first one, which you wrote down yourself) shows up pending in your own
+  finances when you pay it, until you tick it paid, like your own repeating
+  ones. Before, it showed up already paid on its day, so "GitHub" looked paid
+  when it still had to be paid. What the others owe you doesn't change.
+- Fixing the name or category of a repeating shared expense right after
+  creating it (before any other time was written) now fixes the next times
+  too, without asking. Before, the rule kept the first name, so the next
+  month came back as "Gasto" in Otros.
+
 ## [1.26.1] — 2026-11-10
 
 ### Fixed

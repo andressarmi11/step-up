@@ -268,8 +268,12 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     };
     // One of a repeating movement I created: this one, or from now on (migration 0039).
     const rule = editing?.recurringId ? g.recurring.find((r) => r.id === editing.recurringId && r.mine) : undefined;
-    let fromNowOn = false;
-    if (rule) {
+    // Fixing the one it was born with, before any other was written, fixes
+    // the rule too: otherwise the next ones keep the old name (GitHub came
+    // back as "Gasto"/Otros).
+    const alone = !!rule && !g.expenses.some((e) => e.recurringId === rule.id && e.id !== editing?.id);
+    let fromNowOn = alone;
+    if (rule && !alone) {
       const choice = await choose({
         tone: 'q10', title: t('shared.editRepeatTitle'), body: fill(t('shared.editRepeatBody'), { concept: base.concept }),
         confirmLabel: t('shared.editRepeatAll'), extraActions: [{ key: 'one', label: t('shared.editRepeatOne') }],
