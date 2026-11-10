@@ -84,6 +84,11 @@ describe('bank SMS, as they really come', () => {
     expect(dep).toMatchObject({ type: 'income', amount: 72_000, concept: 'Consignación' });
   });
 
+  it('payroll with US-style figure (2026-11-10, read whole; iOS cut it before "de NEOSTELLA")', () => {
+    const r = p('Bancolombia: Recibiste un pago de Nomina de NEOSTELLA COLOM por $4,370,000.00 en tu cuenta de Ahorros el 10/11/2026 a las 10:36');
+    expect(r).toMatchObject({ type: 'income', amount: 4_370_000, concept: 'Nomina de Neostella Colom' });
+  });
+
   it('money sent to someone', () => {
     const r = p('Bancolombia: Enviaste $50.000 a JUAN PEREZ desde tu cuenta *7145 el 10/09/2026.');
     expect(r).toMatchObject({ type: 'expense', amount: 50_000, concept: 'Juan Perez' });
