@@ -193,6 +193,12 @@ export interface SharedGroup {
   settleCurrency?: string | null;
   settleRates?: Record<string, number>;
   settleSince?: string | null;
+  /**
+   * The day of the month the account settles up (migration 0055): what's
+   * owed with it falls on that day in each member's finances. Null: any
+   * time (it falls on the member's next pay day).
+   */
+  settleDay?: number | null;
 }
 
 /** An invitation waiting for this user (by e-mail or as a contact). */

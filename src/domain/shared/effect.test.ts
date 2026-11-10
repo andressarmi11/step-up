@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { countsInAnalytics, type Transaction } from '../types';
 import { calculateMonthFlow } from '../totals/available';
 import {
-  accountStatuses, drafts, isSharedMonth, monthTxId, reconcileShared, reimbursementTxId, ruleDate, settle, shareTxId, upcomingExpenseId,
+  accountStatuses, drafts, nextSettleDay, isSharedMonth, monthTxId, reconcileShared, reimbursementTxId, ruleDate, settle, shareTxId, upcomingExpenseId,
   type EffectContext,
 } from './effect';
 import { expense, group, member, payment } from './fixtures';
@@ -20,6 +20,8 @@ const ctx = (extra: Partial<EffectContext> = {}): EffectContext => ({
     paidConcept: (n) => `Le pagaste a ${n}`,
     monthOwedConcept: (g) => `${g} te debe`,
     monthOweConcept: (g) => `Le debes a ${g}`,
+    monthWillBeOwedConcept: (g) => `${g} te deberá`,
+    monthWillOweConcept: (g) => `Le deberás a ${g}`,
     monthNote: (g) => `Compartido · ${g} · por saldar`,
   },
   money: (a) => `$ ${a}`,
@@ -370,6 +372,62 @@ describe('a repeat the server writes on its day', () => {
     expect(fixed.get(shareTxId('gh-2', 'me'))).toMatchObject({ status: 'pending' });
     const marked = byId(reconcileShared([g], wasPaid, ctx({ today: '2026-11-10' }), accountStatuses([g], ctx({ today: '2026-11-10' }))).put);
     expect(marked.has(shareTxId('gh-2', 'me'))).toBe(false);
+  });
+});
+
+describe('a coming month with nothing real in it yet', () => {
+  it('reads as a forecast ("Le deberás"), not as a debt Saldos does not show', () => {
+    // Root, 2026-11-10: all settled; November only has repeats still to come,
+    // where the others' ones weigh more than mine.
+    const mine = { id: 'r-mine', concept: 'Sentry', frequency: 'monthly' as const, startDate: '2026-10-17', nextDate: '2026-11-17' };
+    const theirs = { id: 'r-theirs', concept: 'Vercel', frequency: 'monthly' as const, startDate: '2026-10-15', nextDate: '2026-11-15' };
+    const sentry = expense('sentry', 'me', 300, { me: 100, sofia: 100, pablo: 100 }, '2026-10-17', { recurringId: 'r-mine' });
+    const vercel = expense('vercel', 'sofia', 900, { me: 300, sofia: 300, pablo: 300 }, '2026-10-15', { recurringId: 'r-theirs' });
+    const g = group({ expenses: [sentry, vercel], recurring: [mine, theirs], settlements: [] });
+    const m = byId(reconcileShared([g], [], ctx({ today: '2026-11-10' })).put);
+    expect(m.get(monthTxId('g2', '2026-11', 'COP'))).toMatchObject({ type: 'expense', concept: 'Le deberás a Viaje a Cartagena' });
+    // October is real (nothing paid yet): it stays "Le debes".
+    expect(m.get(monthTxId('g2', '2026-10', 'COP'))!.concept).toBe('Le debes a Viaje a Cartagena');
+  });
+});
+
+describe('when the month\'s row falls due', () => {
+  const mine = { id: 'r-mine', concept: 'Sentry', frequency: 'monthly' as const, startDate: '2026-10-17', nextDate: '2026-11-17' };
+  const theirs = { id: 'r-theirs', concept: 'Vercel', frequency: 'monthly' as const, startDate: '2026-10-15', nextDate: '2026-11-15' };
+  const sentry = expense('sentry', 'me', 300, { me: 100, sofia: 100, pablo: 100 }, '2026-10-17', { recurringId: 'r-mine' });
+  const vercel = expense('vercel', 'sofia', 900, { me: 300, sofia: 300, pablo: 300 }, '2026-10-15', { recurringId: 'r-theirs' });
+  const today = '2026-11-10';
+  const nov = monthTxId('g2', '2026-11', 'COP');
+
+  it('the settle day: the first one on or after a date, on the last day of shorter months', () => {
+    expect(nextSettleDay('2026-11-17', 10)).toBe('2026-12-10');
+    expect(nextSettleDay('2026-11-10', 10)).toBe('2026-11-10');
+    expect(nextSettleDay('2026-02-01', 31)).toBe('2026-02-28');
+    expect(nextSettleDay('2026-12-20', 10)).toBe('2027-01-10');
+  });
+
+  it('Muxi Org settles on the 10th: November\'s row falls on 10 Dec, not on its last expense', () => {
+    const g = group({ expenses: [sentry, vercel], recurring: [mine, theirs], settlements: [], settleDay: 10 });
+    const m = byId(reconcileShared([g], [], ctx({ today })).put);
+    expect(m.get(nov)).toMatchObject({ date: '2026-12-10', amount: 100, concept: 'Le deberás a Viaje a Cartagena' });
+    expect(m.get(monthTxId('g2', '2026-10', 'COP'))).toMatchObject({ date: '2026-11-10' });
+    // An expense later in the month, before the 10th, doesn't move it.
+    const later = expense('late', 'sofia', 30, { me: 10, sofia: 10, pablo: 10 }, '2026-11-28');
+    const m2 = byId(reconcileShared([{ ...g, expenses: [...g.expenses, later] }], [], ctx({ today })).put);
+    expect(m2.get(nov)).toMatchObject({ date: '2026-12-10', amount: 110 });
+  });
+
+  it('with no settle day it falls on my next pay day after the month, so it doesn\'t weigh on this one', () => {
+    const g = group({ expenses: [sentry, vercel], recurring: [mine, theirs], settlements: [] });
+    const m = byId(reconcileShared([g], [], ctx({ today, monthEndsBefore: (month) => (month === '2026-11' ? '2026-12-10' : '2026-11-10') })).put);
+    expect(m.get(nov)).toMatchObject({ date: '2026-12-10', amount: 100 });
+  });
+
+  it('the amounts don\'t change, only the day', () => {
+    const g = group({ expenses: [sentry, vercel], recurring: [mine, theirs], settlements: [] });
+    const before = reconcileShared([g], [], ctx({ today })).put.filter((t) => t.id.startsWith('shared-month:')).map((t) => [t.id, t.amount]);
+    const after = reconcileShared([{ ...g, settleDay: 10 }], [], ctx({ today })).put.filter((t) => t.id.startsWith('shared-month:')).map((t) => [t.id, t.amount]);
+    expect(after).toEqual(before);
   });
 });
 

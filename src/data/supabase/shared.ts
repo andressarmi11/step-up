@@ -167,6 +167,7 @@ export function snapshotFromJson(json: unknown): SharedSnapshot {
     settleCurrency: str(g.settle_currency) || null,
     settleRates: rates(g.settle_rates),
     settleSince: str(g.settle_since).slice(0, 10) || null,
+    settleDay: typeof g.settle_day === 'number' && g.settle_day >= 1 && g.settle_day <= 31 ? g.settle_day : null,
   }));
   const invites: SharedInvite[] = arr(root.invites).map((i) => ({
     memberId: str(i.member_id), groupId: str(i.group_id), groupName: str(i.group_name), groupType: asType(i.group_type),
@@ -271,6 +272,12 @@ export function editRecurring(input: {
 
 export async function setSimplifyDebts(groupId: string, on: boolean): Promise<true> {
   await rpc<void>('shared_set_simplify', { p_group: groupId, p_on: on });
+  return true;
+}
+
+/** The day of the month the account settles up, or null for any time (migration 0055). */
+export async function setSettleDay(groupId: string, day: number | null): Promise<true> {
+  await rpc<void>('shared_set_settle_day', { p_group: groupId, p_day: day });
   return true;
 }
 

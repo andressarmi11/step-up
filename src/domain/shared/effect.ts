@@ -46,6 +46,9 @@ export interface EffectContext {
     /** The month's row: the account owes me / I owe the account. */
     monthOwedConcept: (groupName: string) => string;
     monthOweConcept: (groupName: string) => string;
+    /** The same, for a month where nothing happened yet: only coming repeats in it, a forecast. */
+    monthWillBeOwedConcept: (groupName: string) => string;
+    monthWillOweConcept: (groupName: string) => string;
     monthNote: (groupName: string) => string;
   };
   /** Formats a shared amount (smallest units, shared/money.ts) in its currency, for the notes. */
@@ -57,6 +60,24 @@ export interface EffectContext {
   monthOf?: (date: ISODate) => string;
   /** How far ahead repeating movements show up; `today` + UPCOMING_DAYS by default. */
   until?: ISODate;
+  /**
+   * The day after a month (as monthOf names it) ends: the user's next pay
+   * day, when an account with no settle day has its month's row fall due.
+   * Without it, the row falls on the month's last movement, as before.
+   */
+  monthEndsBefore?: (month: string) => ISODate;
+}
+
+/** The first `day` of a month (or that month's last day, when shorter) on or after `from`. */
+export function nextSettleDay(from: ISODate, day: number): ISODate {
+  let { y, m } = { y: Number(from.slice(0, 4)), m: Number(from.slice(5, 7)) };
+  for (;;) {
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const d = `${y}-${String(m).padStart(2, '0')}-${String(Math.min(day, last)).padStart(2, '0')}`;
+    if (d >= from) return d;
+    m += 1;
+    if (m > 12) { m = 1; y += 1; }
+  }
 }
 
 export const shareTxId = (expenseId: string, memberId: string) => `shared:${expenseId}:${memberId}`;
@@ -143,7 +164,7 @@ function personal(e: SharedExpense): Pick<Draft, 'type' | 'savings' | 'savingsOu
 /** What the account says this user's transactions should be (before currency and merging). */
 export function drafts(
   group: SharedGroup,
-  ctx: Pick<EffectContext, 'nameOf' | 'texts' | 'money'> & Partial<Pick<EffectContext, 'now' | 'today' | 'monthOf' | 'until'>>,
+  ctx: Pick<EffectContext, 'nameOf' | 'texts' | 'money'> & Partial<Pick<EffectContext, 'now' | 'today' | 'monthOf' | 'until' | 'monthEndsBefore'>>,
 ): Draft[] {
   const me = group.meId;
   // Like the + sheet: what's dated later stays pending until its day comes.
@@ -259,16 +280,29 @@ export function drafts(
       .map((v, i) => [list[i]!.month, { value: v, last: list[i]!.last }]));
     // Then what the upcoming copies will leave in their months (Root, 1.1.1):
     // a coming month shows what they'll owe too, like its expenses show.
+    // A month with nothing real left in it is only a forecast: it says so
+    // ("Le deberás"), so it doesn't read like a debt Saldos doesn't show.
+    const forecast = new Set<string>();
     for (const [month, m] of ahead.get(b) ?? []) {
       const l = left.get(month);
+      if (!l || l.value === 0) forecast.add(month);
       left.set(month, l ? { value: l.value + m.value, last: m.last > l.last ? m.last : l.last } : { ...m });
     }
+    // When the month's row falls due (Root, 2026-11-10): on the account's
+    // settle day once the month's last movement is in (Muxi Org pays
+    // everything on the 10th), else on the user's next pay day after the
+    // month, so it never weighs on the period still running.
+    const dueOf = (month: string, last: ISODate) => (group.settleDay
+      ? nextSettleDay(last, group.settleDay)
+      : ctx.monthEndsBefore ? ctx.monthEndsBefore(month) : last);
     for (const [month, m] of left) {
       if (m.value === 0) continue;
       out.push({
         id: monthTxId(group.id, month, b), type: m.value > 0 ? 'income' : 'expense',
-        concept: m.value > 0 ? ctx.texts.monthOwedConcept(group.name) : ctx.texts.monthOweConcept(group.name),
-        date: m.last, status: 'pending', notes: ctx.texts.monthNote(group.name), sharedKind: 'reimbursement',
+        concept: forecast.has(month)
+          ? (m.value > 0 ? ctx.texts.monthWillBeOwedConcept(group.name) : ctx.texts.monthWillOweConcept(group.name))
+          : (m.value > 0 ? ctx.texts.monthOwedConcept(group.name) : ctx.texts.monthOweConcept(group.name)),
+        date: dueOf(month, m.last), status: 'pending', notes: ctx.texts.monthNote(group.name), sharedKind: 'reimbursement',
         sharedGroupId: group.id, sharedExpenseId: undefined, sharedSettlementId: undefined, categoryKey: null,
         original: Math.abs(m.value), currency: b,
       });
