@@ -8,7 +8,7 @@
  * still to come in, what went out, what's still to go out. None of the four
  * can be negative, and the net is shown labelled, not as "available".
  */
-import { balanceAmount, type Transaction } from '../types';
+import { balanceAmount, isReconcileAdjust, type Transaction } from '../types';
 
 export interface MonthFlow {
   /** Income already received (status 'paid'). */
@@ -32,7 +32,7 @@ export function calculateMonthFlow(transactions: Transaction[]): MonthFlow {
   let toPay = 0;
 
   for (const tx of transactions) {
-    if (tx.status === 'cancelled' || tx.savingsOut) continue;
+    if (tx.status === 'cancelled' || tx.savingsOut || isReconcileAdjust(tx)) continue;
     const isPaid = tx.status === 'paid';
     if (tx.type === 'income') {
       if (isPaid) received += tx.amount;

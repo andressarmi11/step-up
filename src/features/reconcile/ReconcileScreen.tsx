@@ -4,7 +4,7 @@ import { Screen } from '@/components/ui/Screen';
 import { showToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
 import { localRepository } from '@/data/local/localRepository';
-import { formatMoney, parseMoney } from '@/domain/money/format';
+import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
 import { reconcile, type ReconcileMark } from '@/domain/reconcile/reconcile';
 import type { PaymentMethod, Transaction } from '@/domain/types';
 import { useT } from '@/i18n/language';
@@ -93,7 +93,7 @@ function AccountRow({ method, mark, transactions, onSquare }: {
             data-testid={id}
             inputMode="numeric"
             value={text}
-            onChange={(e) => setText(e.target.value.replace(/[^\d.,]/g, ''))}
+            onChange={(e) => setText(groupTyped(e.target.value))}
             size={1}
             style={{ flex: 1, minWidth: 0, width: '100%', height: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', padding: '0 12px', fontSize: 17, fontFamily: 'inherit' }}
           />

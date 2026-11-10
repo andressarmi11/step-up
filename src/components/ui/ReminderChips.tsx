@@ -10,7 +10,6 @@ const PRESETS: Array<{ key: TextKey; value: TxReminder }> = [
   { key: 'reminder.general', value: null },
   { key: 'reminder.none', value: 'none' },
   { key: 'reminder.dayBefore', value: { mode: 'days', days: 1, time: '09:00', sameDay: { kind: 'hours', value: 1 } } },
-  { key: 'reminder.hourBefore', value: { mode: 'sameDay', days: 1, time: '09:00', sameDay: { kind: 'hours', value: 1 } } },
   { key: 'reminder.sameDayAt8', value: { mode: 'sameDay', days: 1, time: '09:00', sameDay: { kind: 'at', value: '08:00' } } },
 ];
 

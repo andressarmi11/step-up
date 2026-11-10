@@ -56,3 +56,15 @@ describe('calculateMonthFlow', () => {
     for (const n of [f.received, f.toReceive, f.paid, f.toPay]) expect(n).toBeGreaterThanOrEqual(0);
   });
 });
+
+describe('Ajuste de cuadre (1.22.1)', () => {
+  it('is not income or expense of the month', () => {
+    const f = calculateMonthFlow([
+      tx({ type: 'income', amount: 1_000_000, status: 'paid' }),
+      tx({ type: 'income', concept: 'Ajuste de cuadre', amount: 3_000_000, status: 'paid' }),
+      tx({ type: 'expense', concept: 'Bank match adjustment', amount: 50_000, status: 'paid' }),
+    ]);
+    expect(f.received).toBe(1_000_000);
+    expect(f.paid).toBe(0);
+  });
+});

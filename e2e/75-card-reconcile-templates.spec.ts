@@ -44,7 +44,7 @@ test('cuadre con el banco: el primero fija el punto de partida y el siguiente an
   await add(page, 'Mercado', '120000', 'Débito');
   await page.goto('ajustes/cuadre');
   await page.getByLabel('¿Cuánto tienes hoy en Débito?').fill('850000');
-  await expect(page.getByText(/La app esperaba \$\s?880\.000/)).toBeVisible();
+  await expect(page.getByText(/La app calculaba \$\s?880\.000/)).toBeVisible();
   await page.getByRole('button', { name: 'Cuadrar' }).first().click();
   await expect(page.getByText(/Ajuste de − \$\s?30\.000 anotado/)).toBeVisible();
 

@@ -3,8 +3,8 @@
  *
  * Controlled and switch-less: the on/off switch for this device is
  * NotificationsSection; this only says WHEN. The segmented control picks
- * "Días antes" (stepper 1-7 + a time in half-hour steps) or "El mismo día"
- * (1 hora antes · Horas antes · Minutos antes · A una hora exacta), and a
+ * "Días antes" (stepper 1-7 + a time) or "El mismo día" (just a time):
+ * movements have a date, not an hour, so there is no "x horas antes", and a
  * notification preview under it follows every change.
  *
  * Not mounted here: Ajustes → Recordatorios mounts it and persists `value`
@@ -14,17 +14,14 @@
  * never loses a choice. Same for the same-day radios: each remembers its
  * own number/time while another is selected.
  */
-import { useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Segmented } from '@/components/ui/Segmented';
 import { Logo } from '@/components/ui/Logo';
 import { formatMoney } from '@/domain/money/format';
 import type { ReminderRule } from '@/domain/types';
 import { useLanguage } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
-import {
-  DAYS_RANGE, HOURS_RANGE, MINUTES_RANGE, clamp, clockParts, formatClock, reminderPreview, sameDayOption, typedClock,
-  type SameDayOption,
-} from './reminderRuleText';
+import { DAYS_RANGE, clamp, clockParts, formatClock, reminderPreview, typedClock } from './reminderRuleText';
 
 export interface ReminderRuleEditorProps {
   value: ReminderRule;
@@ -132,31 +129,16 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
   const fmt = (key: TextKey, vars: Record<string, string | number>) =>
     Object.entries(vars).reduce((s, [k, v]) => s.split(`{${k}}`).join(String(v)), t(key));
   const clock = (time: string) => formatClock(time, language);
-  const groupName = useId();
-  // Which time is being typed: the "A las" of Días antes, or "A una hora exacta".
+  // Which time is being typed: the "A las" of Días antes or of El mismo día.
   const [editingTime, setEditingTime] = useState<'days' | 'at' | null>(null);
 
-  // The selected radio shows what `value` says (it can change from outside,
-  // e.g. settings loading after mount); the others show what they held the
-  // last time they were chosen, or the §9f defaults.
-  const option = sameDayOption(value);
-  const { kind: currentKind, value: currentValue } = value.sameDay;
-  const [heldHours, setHours] = useState(2);
-  const [heldMinutes, setMinutes] = useState(30);
-  const [heldAt, setAtTime] = useState('08:00');
-  const hours = option === 'hours' && typeof currentValue === 'number'
-    ? clamp(currentValue, HOURS_RANGE.min, HOURS_RANGE.max) : heldHours;
-  const minutes = currentKind === 'minutes' && typeof currentValue === 'number'
-    ? clamp(currentValue, MINUTES_RANGE.min, MINUTES_RANGE.max) : heldMinutes;
-  const atTime = currentKind === 'at' && typeof currentValue === 'string' ? currentValue : heldAt;
-
-  const setSameDay = (sameDay: ReminderRule['sameDay']) => onChange({ ...value, mode: 'sameDay', sameDay });
-  const choose = (o: SameDayOption) => {
-    if (o === 'oneHour') setSameDay({ kind: 'hours', value: 1 });
-    if (o === 'hours') setSameDay({ kind: 'hours', value: hours });
-    if (o === 'minutes') setSameDay({ kind: 'minutes', value: minutes });
-    if (o === 'at') setSameDay({ kind: 'at', value: atTime });
-  };
+  // El mismo día is only a time. A rule saved with "1 hora antes" or "minutos
+  // antes" (older versions) becomes the time it started counting from.
+  const atTime = value.sameDay.kind === 'at' && typeof value.sameDay.value === 'string' ? value.sameDay.value : '09:00';
+  useEffect(() => {
+    if (value.mode === 'sameDay' && value.sameDay.kind !== 'at') onChange({ ...value, sameDay: { kind: 'at', value: '09:00' } });
+  }, [value, onChange]);
+  const setAt = (time: string) => onChange({ ...value, mode: 'sameDay', sameDay: { kind: 'at', value: time } });
 
   const days = Number.isFinite(value.days) ? value.days : DAYS_RANGE.min;
   const preview = reminderPreview(value);
@@ -174,36 +156,6 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
   })();
   const previewBody = [formatMoney(100_000), t('reminderRule.previewCategory'), t('reminderRule.previewMethod')].join(' · ');
   const previewLine = `${headline} · ${previewBody}`;
-
-  const radio = (o: SameDayOption, label: string, control?: ReactNode) => {
-    const id = `${groupName}-${o}`;
-    const on = value.mode === 'sameDay' && option === o;
-    return (
-      <div key={o} style={{ ...row, borderTop: o === 'oneHour' ? 'none' : row.borderTop }}>
-        {/* A real radio, drawn as the prototype's ring (22px, 10px dot). */}
-        <span style={{ position: 'relative', width: 22, height: 22, flex: 'none' }}>
-          <input
-            id={id} type="radio" name={groupName} checked={on}
-            onChange={() => choose(o)}
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', margin: 0, opacity: 0, cursor: 'pointer' }}
-          />
-          <span
-            aria-hidden
-            style={{
-              width: 22, height: 22, borderRadius: 999, display: 'grid', placeItems: 'center', pointerEvents: 'none',
-              border: `2px solid ${on ? 'var(--q10)' : 'var(--handle)'}`,
-            }}
-          >
-            <span style={{ width: 10, height: 10, borderRadius: 5, background: on ? 'var(--q10)' : 'transparent' }} />
-          </span>
-        </span>
-        <label htmlFor={id} style={{ flex: 1, fontSize: 17, color: 'var(--text)', cursor: 'pointer', padding: '6px 0' }}>
-          {label}
-        </label>
-        {control}
-      </div>
-    );
-  };
 
   return (
     <div>
@@ -245,40 +197,18 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
             )}
           </>
         ) : (
-          <div role="radiogroup" aria-label={t('reminderRule.sameDayOptions')}>
-            {radio('oneHour', t('reminderRule.oneHour'))}
-            {radio('hours', t('reminderRule.hoursBefore'), (
-              <Stepper
-                value={hours} width={64}
-                lessLabel={t('reminderRule.fewerHours')} moreLabel={t('reminderRule.moreHours')}
-                canLess={hours > HOURS_RANGE.min} canMore={hours < HOURS_RANGE.max}
-                onLess={() => { const n = clamp(hours - 1, HOURS_RANGE.min, HOURS_RANGE.max); setHours(n); setSameDay({ kind: 'hours', value: n }); }}
-                onMore={() => { const n = clamp(hours + 1, HOURS_RANGE.min, HOURS_RANGE.max); setHours(n); setSameDay({ kind: 'hours', value: n }); }}
-              />
-            ))}
-            {radio('minutes', t('reminderRule.minutesBefore'), (
-              <Stepper
-                value={minutes} width={64}
-                lessLabel={t('reminderRule.fewerMinutes')} moreLabel={t('reminderRule.moreMinutes')}
-                canLess={minutes > MINUTES_RANGE.min} canMore={minutes < MINUTES_RANGE.max}
-                onLess={() => { const n = clamp(minutes - MINUTES_RANGE.step, MINUTES_RANGE.min, MINUTES_RANGE.max); setMinutes(n); setSameDay({ kind: 'minutes', value: n }); }}
-                onMore={() => { const n = clamp(minutes + MINUTES_RANGE.step, MINUTES_RANGE.min, MINUTES_RANGE.max); setMinutes(n); setSameDay({ kind: 'minutes', value: n }); }}
-              />
-            ))}
-            {radio('at', t('reminderRule.atTime'), (
+          <>
+            <div style={{ ...row, borderTop: 'none' }}>
+              <span style={{ flex: 1, fontSize: 17, color: 'var(--text)' }}>{t('reminderRule.sameDayAt')}</span>
               <TimeButton
-                label={t('reminderRule.atTime')} time={atTime} open={editingTime === 'at'}
-                onToggle={() => { if (option !== 'at' || value.mode !== 'sameDay') choose('at'); setEditingTime(editingTime === 'at' ? null : 'at'); }}
+                label={t('reminderRule.sameDayAt')} time={atTime} open={editingTime === 'at'}
+                onToggle={() => setEditingTime(editingTime === 'at' ? null : 'at')}
               />
-            ))}
+            </div>
             {editingTime === 'at' && (
-              <TimePanel
-                time={atTime}
-                onChange={(v) => { setAtTime(v); setSameDay({ kind: 'at', value: v }); }}
-                onDone={() => setEditingTime(null)}
-              />
+              <TimePanel time={atTime} onChange={setAt} onDone={() => setEditingTime(null)} />
             )}
-          </div>
+          </>
         )}
       </div>
 

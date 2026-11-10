@@ -1,3 +1,4 @@
+import { SYSTEM_CONCEPTS } from '../i18n/concepts';
 /**
  * Domain types. This folder does NOT import React or Supabase.
  *
@@ -191,9 +192,19 @@ export type SharedTxKind = 'share' | 'lent' | 'reimbursement';
  * Money lent in a shared account and money paid back aren't expenses or
  * income: they only move what's left this month (COMPARTIDAS.md).
  */
-export function countsInAnalytics(t: Pick<Transaction, 'id' | 'sharedKind' | 'savingsOut'>): boolean {
+export function countsInAnalytics(t: Pick<Transaction, 'id' | 'sharedKind' | 'savingsOut'> & Partial<Pick<Transaction, 'concept' | 'categoryId'>>): boolean {
   return t.sharedKind !== 'lent' && t.sharedKind !== 'reimbursement' && !t.savingsOut && carriedFrom(t) === null
-    && !t.id.startsWith(CARD_REST_PREFIX);
+    && !t.id.startsWith(CARD_REST_PREFIX) && !isReconcileAdjust(t);
+}
+
+/**
+ * The "Ajuste de cuadre" Cuadre con el banco writes (1.22.1): it brings the
+ * app's account in line with the bank, it isn't money that came in or went
+ * out, so it never counts in a period's leftover, Análisis or budgets. It
+ * stays visible in Movimientos. Matched by its concept in both languages.
+ */
+export function isReconcileAdjust(t: Partial<Pick<Transaction, 'concept' | 'categoryId'>>): boolean {
+  return !t.categoryId && (t.concept === SYSTEM_CONCEPTS.reconcile.es || t.concept === SYSTEM_CONCEPTS.reconcile.en);
 }
 
 /**
