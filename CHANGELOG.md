@@ -8,6 +8,11 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.13.1] — 2026-11-10
+
+### Fixed
+- Buzón: when a payment or retiro comes out of a savings pocket, the green line no longer says it counts in the pay period. It now says it comes out of the pocket and doesn't count; if the pocket falls short, it says how much of the rest does count.
+
 ## [1.13.0] — 2026-11-06
 
 ### Added
