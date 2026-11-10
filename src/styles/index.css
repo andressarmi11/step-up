@@ -345,3 +345,9 @@ body:has([role="dialog"]:not([data-tour-dialog])) .fab-add {
     outline-offset: 2px;
   }
 }
+
+/* Empty amount in the inbox (design C, 2026-11-10): a normal-size question,
+   not the 40px figure in the income green. */
+.amount-input::placeholder {
+  font-size: 17px; font-weight: 500; letter-spacing: 0; color: var(--text-faint); opacity: 1;
+}

@@ -8,6 +8,13 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.14.0] — 2026-11-10
+
+### Changed
+- Buzón: a movement without its amount shows "¿Cuánto fue?" in normal-size
+  text in the amount field and a small line under it, "El mensaje llegó sin
+  el monto", instead of a huge green "Escribe el monto" and a red box.
+
 ## [1.13.3] — 2026-11-10
 
 ### Fixed

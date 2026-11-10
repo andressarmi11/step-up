@@ -156,7 +156,8 @@ describe('InboxSheet', () => {
 
   it('a missing amount turns "Anotar" off, and typing it turns it on', () => {
     expect(acceptButton(render())).toContain('disabled');
-    expect(render()).toContain('No pude leer el monto');
+    expect(render()).toContain('El mensaje llegó sin el monto');
+    expect(render()).not.toContain('No pude leer el monto');
     expect(acceptButton(render({ amount: 18_000 }))).not.toContain('disabled');
     expect(render({ amount: 18_000 })).toContain('Monto escrito por ti');
   });
@@ -196,7 +197,7 @@ describe('InboxSheet', () => {
     expect(html.match(/data-testid="inbox-row"/g)).toHaveLength(3);
     expect(html).toContain('Anotar los 2 que están completos');
     expect(html).toContain('Completar');
-    expect(html).not.toContain('No pude leer el monto');
+    expect(html).not.toContain('El mensaje llegó sin el monto');
   });
 });
 
