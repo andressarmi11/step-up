@@ -47,6 +47,10 @@ test('Puedes gastar hoy: what is left after what is still to pay, over the days 
   // goes back in: 1.000.000 / 10 days.
   await expect(page.getByTestId('today-amount')).toHaveText(/100\.000/);
   await expect(page.getByTestId('today-spent')).toHaveText(/40\.000/);
+  // Tapping "Hoy llevas" lists what it adds up (1.20.3).
+  await page.getByTestId('today-spent-button').click();
+  await expect(page.getByTestId('today-items')).toContainText('Almuerzo');
+  await expect(page.getByTestId('today-items')).not.toContainText('Arriendo');
 
   // Another month: no card, it only speaks about today.
   await page.getByRole('button', { name: 'Mes anterior' }).click();

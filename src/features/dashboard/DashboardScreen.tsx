@@ -59,7 +59,8 @@ import { GuidedTour } from '@/features/tour/GuidedTour';
 import { isTourPending } from '@/features/tour/tourFlag';
 import { IS_NATIVE } from '@/lib/native';
 import { HomeSkeletonBody } from './HomeSkeleton';
-import { dailyAllowance, dailySpending, payToSplit } from '@/domain/period/today';
+import { dailyAllowance, dailySpending, everyday, payToSplit } from '@/domain/period/today';
+import { useSharedState } from '@/features/shared/useShared';
 import { SYSTEM_CONCEPTS } from '@/i18n/concepts';
 import { TodayCard } from './TodayCard';
 import { FirstSteps } from './FirstSteps';
@@ -163,6 +164,12 @@ export function DashboardScreen() {
   const resolved = useMemo(
     () => withResolvedPeriods(transactions, schedule),
     [transactions, schedule],
+  );
+  // Shared expenses written by a repeating rule: bills, not "Hoy llevas" (1.21.0).
+  const { snapshot: sharedSnapshot } = useSharedState();
+  const repeatingShared = useMemo(
+    () => new Set(sharedSnapshot.groups.flatMap((g) => g.expenses.filter((e) => e.recurringId).map((e) => e.id))),
+    [sharedSnapshot],
   );
 
   // As many keys as the month has periods: two if you're paid biweekly,
@@ -473,7 +480,9 @@ export function DashboardScreen() {
   // The period running now, only when looking at today's month: what can go
   // on today, and the pay that just arrived (novedades-producto, 1.4.0).
   const running = isCurrentMonth && activePeriodIdx >= 0 && linePeriod && lineRange ? linePeriod : null;
-  const allowance = running && lineRange ? dailyAllowance(resolved, running.key, running.remainder, today, lineRange.end) : null;
+  const allowance = running && lineRange ? dailyAllowance(resolved, running.key, running.remainder, today, lineRange.end, repeatingShared) : null;
+  // What "Hoy llevas" adds up, to show on tap (1.21.0).
+  const todayItems = allowance ? resolved.filter((tx) => everyday(tx, today, repeatingShared)) : [];
   // What "Repartir" wrote syncs, so any device sees a pay already split (audit F-6).
   const splitDates = running
     ? resolved.filter((tx) => tx.chargePeriodKey === running.key && tx.categoryId === SAVINGS_CATEGORY_ID && tx.status !== 'cancelled'
@@ -789,7 +798,8 @@ export function DashboardScreen() {
           allowance={allowance}
           period={periodWord}
           noIncome={running.income === 0}
-          bars={dailySpending(resolved, lineRange.start, lineRange.end)}
+          bars={dailySpending(resolved, lineRange.start, lineRange.end, repeatingShared)}
+          items={todayItems}
           today={today}
           color={lineColorVar}
         />

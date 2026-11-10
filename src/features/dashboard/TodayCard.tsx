@@ -1,4 +1,5 @@
 import { formatMoney } from '@/domain/money/format';
+import { balanceAmount, type Transaction } from '@/domain/types';
 import type { DailyAllowance } from '@/domain/period/today';
 import { useState } from 'react';
 import { useT } from '@/i18n/language';
@@ -10,8 +11,10 @@ import { shortDay } from '@/lib/formatShortDate';
  * the period running now. The bar is what today already took of it: green,
  * ochre past 70 %, red once it's over.
  */
-export function TodayCard({ allowance, period, noIncome = false, bars, today, color = '--q10-text' }: {
+export function TodayCard({ allowance, period, noIncome = false, bars, today, color = '--q10-text', items = [] }: {
   allowance: DailyAllowance;
+  /** What "Hoy llevas" adds up: tapping it lists them (1.21.0). */
+  items?: Transaction[];
   /** Esencial: what went on each day of the period, drawn as bars with today lit. */
   bars?: Array<{ date: string; amount: number }>;
   today?: string;
@@ -25,6 +28,7 @@ export function TodayCard({ allowance, period, noIncome = false, bars, today, co
   const t = useT();
   // Design review 2026-11-10: one thin bar for today; the days open on tap.
   const [days14, setDays14] = useState(false);
+  const [list, setList] = useState(false);
   const { perDay, spentToday, cardToday, short, days } = allowance;
   const ratio = perDay > 0 ? spentToday / perDay : spentToday > 0 ? 2 : 0;
   const tone = short || ratio > 1 ? 'danger' : ratio > 0.7 ? 'q25' : 'positive';
@@ -57,13 +61,33 @@ export function TodayCard({ allowance, period, noIncome = false, bars, today, co
         >
           {short ? t('today.short') : formatMoney(perDay)}
         </span>
-        <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+        <button
+          type="button"
+          data-testid="today-spent-button"
+          aria-expanded={list}
+          onClick={() => setList((v) => !v)}
+          style={{ padding: '6px 0', minHeight: 32, border: 'none', background: 'none', font: 'inherit', fontSize: 13, color: 'var(--text-muted)', cursor: 'pointer', textAlign: 'left' }}
+        >
           {t('today.spent')} <span className="figures" data-testid="today-spent">{formatMoney(spentToday)}</span>
           {cardToday > 0 && (
             <span className="figures" data-testid="today-card">{' · '}{fill(t('today.card'), { amount: formatMoney(cardToday) })}</span>
           )}
-        </span>
+          <span aria-hidden style={{ display: 'inline-block', marginLeft: 4, transform: list ? 'rotate(90deg)' : 'none', transition: 'transform var(--dur-med)' }}>›</span>
+        </button>
       </div>
+      {list && (
+        <ul data-testid="today-items" aria-label={t('today.spent')} style={{ listStyle: 'none', margin: '6px 0 4px', padding: 0 }}>
+          {items.length === 0 && (
+            <li style={{ fontSize: 13, color: 'var(--text-muted)', padding: '4px 0' }}>{t('today.nothing')}</li>
+          )}
+          {items.map((tx) => (
+            <li key={tx.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13, padding: '5px 0', borderTop: '0.5px solid var(--line)' }}>
+              <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx.concept}</span>
+              <span className="figures" style={{ flex: 'none', fontWeight: 600 }}>{formatMoney(balanceAmount(tx))}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       <div
         role="meter"
         aria-label={t('today.spent')}

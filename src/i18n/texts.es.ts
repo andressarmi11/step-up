@@ -2011,6 +2011,7 @@ export const ES = {
     'home.arrivedCta': 'Confirmar',
     'today.title': 'Puedes gastar hoy',
     'today.spent': 'Hoy llevas',
+    'today.nothing': 'Hoy no has gastado nada',
     'today.short': 'Hoy mejor no gastar',
     'today.note': 'Para hoy y los {n} días que siguen. Ya descontamos lo que falta pagar en {period}; si hoy gastas menos, los próximos días tienes más.',
     'today.noteOne': 'Para hoy y mañana. Ya descontamos lo que falta pagar en {period}.',

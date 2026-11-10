@@ -8,6 +8,17 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.21.0] — 2026-11-10
+
+- Inicio, "Puedes gastar hoy": tapping "Hoy llevas" lists the movements it
+  adds up (concept and amount), or "Hoy no has gastado nada".
+- Fix: a repeating shared-account expense written on its day (e.g. a monthly
+  GitHub paid from a shared account) counted as "Hoy llevas". It is a bill,
+  like your own repeating ones, so it no longer fills today's bar.
+- Inicio's loading skeleton follows today's Esencial design: month and the
+  two round buttons, hero with its two pills, "Puedes gastar hoy", the
+  grouped Ingresos/Egresos/Mis ahorros list and "Falta este mes".
+
 ## [1.20.2] — 2026-11-10
 
 The council's "pronto" items from the final audit
