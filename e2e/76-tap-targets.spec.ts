@@ -13,7 +13,7 @@ function smallButtons(page: Page, scope: string) {
   return page.evaluate(({ scope, MIN }) => {
     const root = document.querySelector(scope) ?? document.body;
     const out: string[] = [];
-    for (const el of root.querySelectorAll<HTMLElement>('button, [role="button"], a[href]')) {
+    for (const el of Array.from(root.querySelectorAll<HTMLElement>('button, [role="button"], a[href]'))) {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height || el.closest('[aria-hidden="true"], [inert]')) continue;
       const style = getComputedStyle(el);
