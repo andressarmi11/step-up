@@ -16,7 +16,7 @@ export function GlassSheetsSection() {
       <h2 id="glass-title" style={{ margin: '26px 16px 7px', fontSize: 12, fontWeight: 500, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '.04em' }}>
         {t('glassSheets.title')}
       </h2>
-      <div style={{ background: 'var(--surface)', borderRadius: 12, padding: 14 }}>
+      <div style={{ background: 'var(--surface)', borderRadius: 14, padding: 14 }}>
         <div
           role="img"
           aria-label={t('glassSheets.preview')}
@@ -30,7 +30,7 @@ export function GlassSheetsSection() {
             aria-hidden
             style={{
               position: 'absolute', left: 14, right: 14, bottom: -1, height: 70, borderRadius: '22px 22px 0 0',
-              display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 14, color: 'var(--text)',
+              display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 15, color: 'var(--text)',
               ...(glass.on
                 ? {
                     background: tint, backdropFilter: 'blur(24px) saturate(190%)', WebkitBackdropFilter: 'blur(24px) saturate(190%)',
@@ -45,7 +45,7 @@ export function GlassSheetsSection() {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 14 }}>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 14 }}>{t('glassSheets.on')}</span>
+            <span style={{ display: 'block', fontSize: 15 }}>{t('glassSheets.on')}</span>
             <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{t('glassSheets.onSub')}</span>
           </span>
           <Switch on={glass.on} onChange={(on) => setGlass({ ...glass, on })} label={t('glassSheets.on')} />
@@ -53,7 +53,7 @@ export function GlassSheetsSection() {
 
         {glass.on && (
           <label style={{ display: 'block', marginTop: 16 }}>
-            <span style={{ fontSize: 14 }}>{t('glassSheets.clarity')}</span>
+            <span style={{ fontSize: 15 }}>{t('glassSheets.clarity')}</span>
             <input
               type="range"
               min={0}

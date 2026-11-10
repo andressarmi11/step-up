@@ -141,7 +141,7 @@ export function TransactionRow({
                 ? t(isIncome ? 'transactions.stateNotReceived' : 'transactions.statePending')
                 : t(isIncome ? 'transactions.stateReceived' : 'transactions.statePaid'))}
         style={{
-          width: 22, height: 22, minWidth: 22, borderRadius: 11, flex: 'none', padding: 0,
+          width: 22, height: 22, minWidth: 22, borderRadius: 999, flex: 'none', padding: 0,
           border: `1.5px solid ${marked ? brandColor : 'var(--line-strong)'}`,
           background: marked ? brandColor : 'transparent',
           color: marked ? 'var(--on-accent)' : 'transparent',
@@ -172,7 +172,7 @@ export function TransactionRow({
             <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 5 }}>
               <span
                 style={{
-                  minWidth: 0, fontSize: 16, fontWeight: 500, letterSpacing: '-0.01em',
+                  minWidth: 0, fontSize: 17, fontWeight: 500, letterSpacing: '-0.01em',
                   overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                   textDecoration: tx.status === 'cancelled' ? 'line-through' : undefined,
                 }}
@@ -186,7 +186,7 @@ export function TransactionRow({
             </span>
             <span
               className="figures"
-              style={{ flex: 'none', fontWeight: 600, fontSize: 16, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}
+              style={{ flex: 'none', fontWeight: 600, fontSize: 17, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}
             >
               {isIncome ? '+ ' : ''}{formatMoney(tx.amount)}
             </span>
@@ -274,7 +274,7 @@ export function TransactionTableRow({
       onClick={primary}
       style={{
         display: 'grid', gridTemplateColumns: TABLE_COLUMNS, gap: 12, alignItems: 'center',
-        padding: 8, borderRadius: 12,
+        padding: 8, borderRadius: 14,
         background: selected ? 'var(--q10-soft)' : fresh ? 'color-mix(in srgb, var(--q10) 5%, transparent)' : 'transparent',
         transition: 'background 1s ease',
       }}
@@ -291,7 +291,7 @@ export function TransactionTableRow({
                 ? t(isIncome ? 'transactions.stateNotReceived' : 'transactions.statePending')
                 : t(isIncome ? 'transactions.stateReceived' : 'transactions.statePaid'))}
         style={{
-          width: 24, height: 24, borderRadius: 12, padding: 0,
+          width: 24, height: 24, borderRadius: 999, padding: 0,
           border: `1.5px solid ${marked ? brandColor : 'var(--line-strong)'}`,
           background: marked ? brandColor : 'transparent',
           color: marked ? 'var(--on-accent)' : 'transparent',

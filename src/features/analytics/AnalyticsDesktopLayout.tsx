@@ -165,7 +165,7 @@ function Figure({ label, value, color }: { label: string; value: string; color?:
   return (
     <div style={{ minWidth: 0 }}>
       <dt style={{ fontSize: 12, color: 'var(--text-muted)' }}>{label}</dt>
-      <dd className="figures" style={{ margin: '2px 0 0', fontSize: 18, fontWeight: 700, color: color ?? 'var(--text)', whiteSpace: 'nowrap' }}>{value}</dd>
+      <dd className="figures" style={{ margin: '2px 0 0', fontSize: 17, fontWeight: 700, color: color ?? 'var(--text)', whiteSpace: 'nowrap' }}>{value}</dd>
     </div>
   );
 }
@@ -215,7 +215,7 @@ function BudgetsCard({ title, summary, exceeded, collapsed, onToggle, onEdit, co
             type="button"
             onClick={onEdit}
             aria-label={t('budgets.editAll')}
-            style={{ border: 'none', background: 'none', padding: 0, color: 'var(--q10-text)', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}
+            style={{ border: 'none', background: 'none', padding: 0, color: 'var(--q10-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}
           >
             {t('action.edit')}
           </button>
@@ -280,7 +280,7 @@ function BigSplit({ parts, total }: { parts: SplitPart[]; total: number }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
               <span aria-hidden style={dot(p.color)} />{p.label}
             </div>
-            <div className="figures" style={{ marginTop: 2, fontSize: 18, fontWeight: 700, whiteSpace: 'nowrap' }}>{formatMoney(p.value)}</div>
+            <div className="figures" style={{ marginTop: 2, fontSize: 17, fontWeight: 700, whiteSpace: 'nowrap' }}>{formatMoney(p.value)}</div>
           </div>
         ))}
       </div>
@@ -299,7 +299,7 @@ function MethodSplit({ parts, total }: { parts: SplitPart[]; total: number }) {
             key={p.key}
             data-testid={`method-row-${p.key}`}
             style={{
-              display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', fontSize: 14,
+              display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', fontSize: 15,
               borderTop: i === 0 ? 'none' : '1px solid var(--line)', opacity: p.value > 0 ? 1 : 0.55,
             }}
           >

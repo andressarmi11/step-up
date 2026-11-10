@@ -68,10 +68,10 @@ function PlanEntry({ desktop }: { desktop: boolean }) {
     >
       <SparkleTile size={40} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 700, fontSize: 16 }}>{t('save.title')}</span>
+        <span style={{ display: 'block', fontWeight: 700, fontSize: 17 }}>{t('save.title')}</span>
         <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)', marginTop: 1 }}>{t('save.entrySub')}</span>
       </span>
-      <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 20 }}>›</span>
+      <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 22 }}>›</span>
     </button>
   );
 }
@@ -101,8 +101,8 @@ function DesktopEntry({ onOpen }: { onOpen: () => void }) {
     >
       <SparkleTile size={44} />
       <div>
-        <h2 style={{ margin: 0, fontWeight: 700, fontSize: 20 }}>{t('save.title')}</h2>
-        <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.5, color: 'var(--text-muted)' }}>
+        <h2 style={{ margin: 0, fontWeight: 700, fontSize: 22 }}>{t('save.title')}</h2>
+        <p style={{ margin: '6px 0 0', fontSize: 15, lineHeight: 1.5, color: 'var(--text-muted)' }}>
           {t('save.entrySub')}
           {estimate !== null && (<>
             {' '}{before}<b className="figures" data-testid="plan-estimate" style={{ color: 'var(--positive-text)' }}>{money(estimate)}</b>{after}
@@ -110,11 +110,11 @@ function DesktopEntry({ onOpen }: { onOpen: () => void }) {
         </p>
       </div>
       <div style={{ marginTop: 'auto', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <button type="button" onClick={onOpen} style={{ height: 44, padding: '0 20px', borderRadius: 12, border: 'none', background: 'var(--positive-fill)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
+        <button type="button" onClick={onOpen} style={{ height: 44, padding: '0 20px', borderRadius: 14, border: 'none', background: 'var(--positive-fill)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}>
           {t('save.seeMyPlan')}
         </button>
         {aiOn && (
-          <button type="button" onClick={() => navigate('/analisis/ahorrar?ai=1')} style={{ height: 44, padding: '0 18px', borderRadius: 12, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--positive-text)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
+          <button type="button" onClick={() => navigate('/analisis/ahorrar?ai=1')} style={{ height: 44, padding: '0 18px', borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--positive-text)', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}>
             {t('ai.askButton')}
           </button>
         )}
@@ -136,7 +136,7 @@ function PlanEnded({ plan, desktop }: { plan: SavingsPlan; desktop: boolean }) {
     <section aria-label={t('save.endedTitle')} style={{ ...greenCard, padding: desktop ? 24 : 16, margin: desktop ? 0 : '0 0 12px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <SparkleTile size={32} />
-        <span style={{ flex: 1, fontWeight: 700, fontSize: 16 }}>{t('save.endedTitle')}</span>
+        <span style={{ flex: 1, fontWeight: 700, fontSize: 17 }}>{t('save.endedTitle')}</span>
       </div>
       <p style={{ margin: '10px 0 0', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.45 }}>
         {fill(t('save.endedBody'), { date: fullDate(plan.endDate, language) })}
@@ -149,7 +149,7 @@ function PlanEnded({ plan, desktop }: { plan: SavingsPlan; desktop: boolean }) {
             const renewed = await renewPlan(plan);
             showToast(fill(t('save.renewed'), { date: fullDate(renewed.endDate, language) }));
           })}
-          style={{ height: 42, borderRadius: 12, border: 'none', background: 'var(--positive-fill)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
+          style={{ height: 42, borderRadius: 14, border: 'none', background: 'var(--positive-fill)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}
         >
           {t('save.renew')}
         </button>
@@ -157,7 +157,7 @@ function PlanEnded({ plan, desktop }: { plan: SavingsPlan; desktop: boolean }) {
           type="button"
           disabled={busy}
           onClick={() => void run(async () => { await endPlan(plan); showToast(t('save.ended')); })}
-          style={{ height: 42, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}
+          style={{ height: 42, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}
         >
           {t('save.end')}
         </button>
@@ -184,7 +184,7 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
   let body: React.ReactNode;
   if (!p.covers) {
     body = (
-      <div style={{ marginTop: desktop ? 16 : 12, padding: desktop ? 14 : 12, borderRadius: 12, background: 'var(--paper)', fontSize: desktop ? 14 : 13, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+      <div style={{ marginTop: desktop ? 16 : 12, padding: desktop ? 14 : 12, borderRadius: 14, background: 'var(--paper)', fontSize: desktop ? 14 : 13, color: 'var(--text-muted)', lineHeight: 1.45 }}>
         {p.reason === 'notStarted'
           ? fill(t('save.planStartsLater'), { date: fullDate(plan.startDate, language), period })
           : fill(t('save.planEnded'), { period })}
@@ -253,7 +253,7 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
         })}
       </div>
       {(range === 'año' || range === 'trimestre') && (
-        <div style={{ marginTop: desktop ? 12 : 8, padding: desktop ? '12px 14px' : '10px 12px', borderRadius: 12, background: 'var(--paper)', fontSize: desktop ? 14 : 13 }}>
+        <div style={{ marginTop: desktop ? 12 : 8, padding: desktop ? '12px 14px' : '10px 12px', borderRadius: 14, background: 'var(--paper)', fontSize: desktop ? 14 : 13 }}>
           {range === 'año'
             ? fill(t(months(p.monthsToDecember) === '1' ? 'save.projectionOne' : 'save.projection'), { amount: money(p.projection), n: months(p.monthsToDecember) })
             : fill(t('save.quarterCover'), { n: months(p.planMonths) })}

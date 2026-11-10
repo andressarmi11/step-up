@@ -80,7 +80,7 @@ export function AutomationSection() {
       </div>
 
       {exists && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, background: 'var(--paper)', borderRadius: 12, padding: '10px 12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, background: 'var(--paper)', borderRadius: 14, padding: '10px 12px' }}>
           <span aria-label={t('set.keyMasked')} style={{ flex: 1, minWidth: 0, fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {masked}
           </span>
@@ -90,7 +90,7 @@ export function AutomationSection() {
             onClick={() => copy(smsUrl, 'sms')}
             style={{
               border: 'none', background: 'var(--q10-soft)', color: 'var(--q10-text)', height: 30, padding: '0 12px',
-              borderRadius: 15, fontWeight: 600, fontSize: 'var(--text-sm)', cursor: token ? 'pointer' : 'not-allowed',
+              borderRadius: 999, fontWeight: 600, fontSize: 'var(--text-sm)', cursor: token ? 'pointer' : 'not-allowed',
               opacity: token ? 1 : 0.5, flex: 'none',
             }}
           >
@@ -108,11 +108,11 @@ export function AutomationSection() {
         <details style={{ marginTop: 10 }}>
           <summary style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', cursor: 'pointer' }}>{t('set.moreAddresses')}</summary>
           <p style={{ margin: '8px 0 4px', fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-muted)' }}>{t('automation.forDictationShortcut')}</p>
-          <code style={{ display: 'block', fontSize: 11, wordBreak: 'break-all', marginBottom: 6, color: 'var(--text)' }}>{dictationUrl}</code>
+          <code style={{ display: 'block', fontSize: 12, wordBreak: 'break-all', marginBottom: 6, color: 'var(--text)' }}>{dictationUrl}</code>
           <button type="button" onClick={() => copy(dictationUrl, 'dictado')} style={{ ...btn, marginBottom: 10 }}>
             {copied === 'dictado' ? t('automation.copiedTick') : t('automation.copyDictationAddress')}
           </button>
-          <code style={{ display: 'block', fontSize: 11, wordBreak: 'break-all', margin: '6px 0', color: 'var(--text-muted)' }}>{token}</code>
+          <code style={{ display: 'block', fontSize: 12, wordBreak: 'break-all', margin: '6px 0', color: 'var(--text-muted)' }}>{token}</code>
           <button type="button" onClick={() => copy(token, 'token')} style={btn}>
             {copied === 'token' ? t('automation.copiedTick') : t('automation.copyKeyAlone')}
           </button>
@@ -129,7 +129,7 @@ export function AutomationSection() {
 }
 
 const btn: React.CSSProperties = {
-  minHeight: 44, padding: '0 16px', borderRadius: 12,
+  minHeight: 44, padding: '0 16px', borderRadius: 14,
   border: '1px solid var(--line-strong)', background: 'transparent',
   color: 'var(--text)', fontWeight: 600, cursor: 'pointer', fontSize: 'var(--text-base)',
 };

@@ -220,7 +220,7 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
       data-open={open}
       onClick={onTap}
       style={{
-        position: 'relative', zIndex: z, height: CARD_HEIGHT, marginTop, borderRadius: 22, padding: '16px 18px',
+        position: 'relative', zIndex: z, height: CARD_HEIGHT, marginTop, borderRadius: 20, padding: '16px 18px',
         boxSizing: 'border-box', background, color: ink, cursor: 'pointer', display: 'flex', flexDirection: 'column', overflow: 'hidden',
         boxShadow: '0 -8px 20px rgba(0,0,0,.28), inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.3)',
         transition: 'margin-top .35s cubic-bezier(.3,.8,.3,1)',
@@ -234,9 +234,9 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
         className="hit"
         style={{ all: 'unset', display: 'flex', alignItems: 'center', gap: 10, height: 28, flex: 'none', position: 'relative', cursor: 'pointer' }}
       >
-        <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 600, letterSpacing: '.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</span>
+        <span style={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: 600, letterSpacing: '.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</span>
         {isDefault && (
-          <span style={{ fontSize: 11, fontWeight: 700, background: 'rgba(255,255,255,.16)', padding: '3px 8px', borderRadius: 8, flex: 'none' }}>
+          <span style={{ fontSize: 12, fontWeight: 700, background: 'rgba(255,255,255,.16)', padding: '3px 8px', borderRadius: 8, flex: 'none' }}>
             {t('set.defaultTag')}
           </span>
         )}

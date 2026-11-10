@@ -43,7 +43,7 @@ export function TodayCard({ allowance, period, noIncome = false, bars, today, co
       {noIncome ? (
         <>
           <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{t('today.title')}</span>
-          <p data-testid="today-no-income" style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.4, color: 'var(--text)' }}>
+          <p data-testid="today-no-income" style={{ margin: '6px 0 0', fontSize: 15, lineHeight: 1.4, color: 'var(--text)' }}>
             {fill(t('today.noIncome'), { period })}
           </p>
         </>
@@ -125,7 +125,7 @@ function DayBars({ bars, today, color }: { bars: Array<{ date: string; amount: n
           );
         })}
       </div>
-      <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', marginTop: 5, fontSize: 11, color: 'var(--text-faint)' }}>
+      <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', marginTop: 5, fontSize: 12, color: 'var(--text-faint)' }}>
         <span>{label(bars[0]!.date)}</span>
         {todayIdx > 0 && todayIdx < bars.length - 1 && (
           <span style={{ position: 'absolute', left: `${((todayIdx + 0.5) / bars.length) * 100}%`, transform: 'translateX(-50%)', color: `var(${color})`, fontWeight: 600 }}>

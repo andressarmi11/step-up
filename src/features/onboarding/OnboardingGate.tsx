@@ -90,7 +90,7 @@ function Loading() {
     <div style={{ minHeight: '100dvh', paddingTop: 'calc(var(--safe-top) + var(--gap-l))' }}>
       <div style={{ maxWidth: 560, margin: '0 auto', padding: '0 var(--gap-l)' }}>
         {tab ? (<>
-          <h1 style={{ margin: '8px 0 16px', fontSize: 32, fontWeight: 700, letterSpacing: '-0.025em', lineHeight: 'var(--lh-tight)' }}>{tab.title}</h1>
+          <h1 style={{ margin: '8px 0 16px', fontSize: 34, fontWeight: 700, letterSpacing: '-0.025em', lineHeight: 'var(--lh-tight)' }}>{tab.title}</h1>
           {tab.body}
         </>) : <SpinnerScreen />}
       </div>

@@ -163,7 +163,7 @@ export function TabBar() {
           style={{
             flex: 1,
             height: 'var(--tabbar-h)',
-            borderRadius: 31,
+            borderRadius: 999,
             padding: 4,
             display: 'grid',
             gridTemplateColumns: `repeat(${TABS.length}, 1fr)`,
@@ -339,7 +339,7 @@ function QuickActionSheet({
             width: '100%',
             marginTop: 8,
             minHeight: 50,
-            borderRadius: 16,
+            borderRadius: 14,
             border: 'none',
             background: 'var(--surface-sunken)',
             color: 'var(--text)',
@@ -381,7 +381,7 @@ function ActionRow({ icon, tone, label, sub, onClick, first = false }: {
       <span
         aria-hidden
         style={{
-          flex: 'none', width: 42, height: 42, borderRadius: 13, display: 'grid', placeItems: 'center',
+          flex: 'none', width: 42, height: 42, borderRadius: 14, display: 'grid', placeItems: 'center',
           background: `color-mix(in srgb, ${tone} 13%, transparent)`, color: tone,
         }}
       >
@@ -390,10 +390,10 @@ function ActionRow({ icon, tone, label, sub, onClick, first = false }: {
         </svg>
       </span>
       <span style={{ flex: 1 }}>
-        <span style={{ display: 'block', fontSize: 16, fontWeight: 600 }}>{label}</span>
+        <span style={{ display: 'block', fontSize: 17, fontWeight: 600 }}>{label}</span>
         <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{sub}</span>
       </span>
-      <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 18 }}>›</span>
+      <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 17 }}>›</span>
     </button>
   );
 }

@@ -98,7 +98,7 @@ export function TripSheet({ trip, onClose, onDeleted }: { trip: Trip | null; onC
           />
         </Field>
       ) : (
-        <button type="button" onClick={() => setShowBudget(true)} style={{ background: 'none', border: 'none', padding: '2px 0', margin: '0 0 14px', color: 'var(--q10)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+        <button type="button" onClick={() => setShowBudget(true)} style={{ background: 'none', border: 'none', padding: '2px 0', margin: '0 0 14px', color: 'var(--q10)', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>
           {t('trips.addBudget')}
         </button>
       )}
@@ -184,7 +184,7 @@ function DateInput({ value, min, onChange, label }: { value: string; min?: strin
         type="date" value={value} min={min} aria-label={label} className="trip-date"
         onChange={(e) => { if (e.target.value) onChange(e.target.value); }}
         onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* not supported */ } }}
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', border: 'none', padding: 0, margin: 0, fontSize: 16 }}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', border: 'none', padding: 0, margin: 0, fontSize: 17 }}
       />
     </div>
   );

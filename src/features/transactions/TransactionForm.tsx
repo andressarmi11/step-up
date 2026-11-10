@@ -426,12 +426,12 @@ export function TransactionForm({
       aria-label={t('form.concept')}
       style={wide ? {
         width: '100%', height: 44, padding: '0 12px', margin: '8px 0 0',
-        borderRadius: 12, border: '1px solid var(--line-strong)', outline: 'none',
+        borderRadius: 14, border: '1px solid var(--line-strong)', outline: 'none',
         background: 'var(--paper)', color: 'var(--text)', fontSize: 15, textAlign: 'left',
       } : {
         // Prototype 1a: just text, centred under the amount.
         width: '100%', margin: '4px 0 8px', padding: '6px 0', border: 'none', outline: 'none',
-        background: 'none', color: 'var(--text)', fontSize: 16, textAlign: 'center',
+        background: 'none', color: 'var(--text)', fontSize: 17, textAlign: 'center',
       }}
     />
   );
@@ -474,7 +474,7 @@ export function TransactionForm({
           aria-pressed={value.categoryId === c.id}
           style={{
             flex: 'none', display: 'flex', alignItems: 'center', gap: 6,
-            height: wide ? 34 : 36, padding: '0 12px 0 8px', borderRadius: 18,
+            height: wide ? 34 : 36, padding: '0 12px 0 8px', borderRadius: 20,
             border: `1px solid ${value.categoryId === c.id ? categoryColor(c) : 'var(--line)'}`,
             background: value.categoryId === c.id ? `color-mix(in srgb, ${categoryColor(c)} 18%, var(--surface))` : 'var(--paper)',
             color: 'var(--text)',
@@ -590,7 +590,7 @@ export function TransactionForm({
         <span
           aria-hidden
           style={{
-            width: 44, height: 26, borderRadius: 13, background: value.markPaidNow ? 'var(--positive)' : 'var(--surface-sunken)',
+            width: 44, height: 26, borderRadius: 999, background: value.markPaidNow ? 'var(--positive)' : 'var(--surface-sunken)',
             border: '1px solid var(--line)', position: 'relative', transition: 'background var(--dur-fast)',
           }}
         >
@@ -675,13 +675,13 @@ export function TransactionForm({
           onClick={(e) => e.stopPropagation()}
           style={{
             width: '100%', maxWidth: 780, maxHeight: 'calc(100dvh - 48px)', overflowY: 'auto',
-            background: 'var(--surface)', border: '1px solid var(--line-strong)', borderRadius: 24,
+            background: 'var(--surface)', border: '1px solid var(--line-strong)', borderRadius: 20,
             padding: '24px 26px', boxShadow: 'var(--shadow-3)',
             animation: 'dialogIn var(--dur-med) var(--ease-spring-out)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <h2 style={{ flex: 1, margin: 0, fontSize: 20, fontWeight: 700, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
+            <h2 style={{ flex: 1, margin: 0, fontSize: 22, fontWeight: 700, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
               {headerLabel}
             </h2>
             {!existing && (
@@ -707,7 +707,7 @@ export function TransactionForm({
               onClick={onCancel}
               aria-label={t('action.close')}
               style={{
-                width: 34, height: 34, borderRadius: 17, border: 'none', flex: 'none', cursor: 'pointer',
+                width: 34, height: 34, borderRadius: 999, border: 'none', flex: 'none', cursor: 'pointer',
                 background: 'var(--surface-sunken)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center',
               }}
             >
@@ -757,8 +757,8 @@ export function TransactionForm({
               type="button"
               onClick={onCancel}
               style={{
-                height: 42, padding: '0 18px', borderRadius: 12, border: '1px solid var(--line-strong)',
-                background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: 14, cursor: 'pointer',
+                height: 42, padding: '0 18px', borderRadius: 14, border: '1px solid var(--line-strong)',
+                background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
               }}
             >
               {t('action.cancel')}
@@ -767,7 +767,7 @@ export function TransactionForm({
               type="button"
               onClick={handleSubmit}
               disabled={!canSave}
-              style={{ ...saveButtonStyle, height: 42, padding: '0 22px', borderRadius: 12, fontSize: 14 }}
+              style={{ ...saveButtonStyle, height: 42, padding: '0 22px', borderRadius: 14, fontSize: 15 }}
             >
               {t('action.save')}
             </button>
@@ -793,12 +793,12 @@ export function TransactionForm({
             onClick={onCancel}
             style={{
               justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none',
-              color: 'var(--q10-text)', fontSize: 16, cursor: 'pointer',
+              color: 'var(--q10-text)', fontSize: 17, cursor: 'pointer',
             }}
           >
             {t('action.cancel')}
           </button>
-          <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>
+          <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>
             {headerLabel}
           </span>
           {editActions ? (
@@ -810,7 +810,7 @@ export function TransactionForm({
               onClick={() => setMenuOpen((o) => !o)}
               className="hit"
               style={{
-                justifySelf: 'end', width: 34, height: 34, borderRadius: 17, border: 'none', cursor: 'pointer',
+                justifySelf: 'end', width: 34, height: 34, borderRadius: 999, border: 'none', cursor: 'pointer',
                 background: 'var(--surface-sunken)', color: 'var(--text)', display: 'grid', placeItems: 'center',
               }}
             >
@@ -856,7 +856,7 @@ export function TransactionForm({
               aria-label={fill(t('form.chooseDate'), { date: dateLabel(value.date, t, 'long') })}
               style={{
                 flex: 'none', display: 'flex', alignItems: 'center', gap: 6, minHeight: 40, padding: '0 12px',
-                borderRadius: 12, cursor: 'pointer', fontSize: 13, fontWeight: 600, alignSelf: 'flex-start',
+                borderRadius: 14, cursor: 'pointer', fontSize: 13, fontWeight: 600, alignSelf: 'flex-start',
                 border: `1px solid ${dateOpen ? 'var(--q10)' : 'transparent'}`,
                 background: dateOpen ? 'var(--q10-soft)' : 'var(--paper)', color: 'var(--text)',
               }}
@@ -900,7 +900,7 @@ export function TransactionForm({
           type="button"
           onClick={handleSubmit}
           disabled={!canSave}
-          style={{ ...saveButtonStyle, width: '100%', height: 50, borderRadius: 14, fontSize: 16, marginTop: 14 }}
+          style={{ ...saveButtonStyle, width: '100%', height: 50, borderRadius: 14, fontSize: 17, marginTop: 14 }}
         >
           {t('action.save')}
         </button>
@@ -911,13 +911,13 @@ export function TransactionForm({
 const inputStyle: React.CSSProperties = {
   width: '100%', minHeight: 'var(--tap)', padding: '0 12px', marginBottom: 14,
   borderRadius: 'var(--radius-s)', border: '1px solid var(--line-strong)',
-  background: 'var(--surface)', color: 'var(--text)', fontSize: 16,
+  background: 'var(--surface)', color: 'var(--text)', fontSize: 17,
 };
 const errorText: React.CSSProperties = { margin: '-10px 0 10px', fontSize: 'var(--text-xs)', color: 'var(--danger-text)' };
 
 function foldChip(open: boolean): React.CSSProperties {
   return {
-    height: 32, padding: '0 11px', borderRadius: 16, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer',
+    height: 32, padding: '0 11px', borderRadius: 999, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer',
     border: `1px solid ${open ? 'var(--q10)' : 'var(--line-strong)'}`, background: open ? 'var(--q10-soft)' : 'var(--surface)',
     fontWeight: 600, fontSize: 13, color: 'var(--text)', whiteSpace: 'nowrap',
   };

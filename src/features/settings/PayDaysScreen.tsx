@@ -120,7 +120,7 @@ export function PayDaysScreen() {
             />
           ))}
         </div>
-        <div aria-hidden style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--text-faint)', marginTop: 6 }}>
+        <div aria-hidden style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-faint)', marginTop: 6 }}>
           <span>1</span><span>15</span><span>30</span>
         </div>
         <ul style={{ listStyle: 'none', padding: 0, margin: '14px 0 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -176,7 +176,7 @@ function DayField({ label, value, min, max, onChange }: {
       onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
       className="figures"
       style={{
-        width: 64, height: 38, boxSizing: 'border-box', borderRadius: 12, textAlign: 'center', fontSize: 16, fontWeight: 700,
+        width: 64, height: 38, boxSizing: 'border-box', borderRadius: 14, textAlign: 'center', fontSize: 17, fontWeight: 700,
         border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontFamily: 'inherit', flex: 'none',
       }}
     />

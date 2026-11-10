@@ -105,8 +105,8 @@ export const card: CSSProperties = {
 };
 
 export const inputStyle: CSSProperties = {
-  width: '100%', boxSizing: 'border-box', height: 46, borderRadius: 12, border: '1px solid var(--line-strong)',
-  background: 'var(--surface)', color: 'var(--text)', fontSize: 16, padding: '0 14px', outline: 'none', fontFamily: 'inherit',
+  width: '100%', boxSizing: 'border-box', height: 46, borderRadius: 14, border: '1px solid var(--line-strong)',
+  background: 'var(--surface)', color: 'var(--text)', fontSize: 17, padding: '0 14px', outline: 'none', fontFamily: 'inherit',
 };
 
 export function Chip({ on, onClick, children, label }: { on: boolean; onClick: () => void; children: ReactNode; label?: string }) {
@@ -117,10 +117,10 @@ export function Chip({ on, onClick, children, label }: { on: boolean; onClick: (
       aria-pressed={on}
       aria-label={label}
       style={{
-        minHeight: 38, padding: '0 12px 0 6px', borderRadius: 19, display: 'flex', alignItems: 'center', gap: 7,
+        minHeight: 38, padding: '0 12px 0 6px', borderRadius: 999, display: 'flex', alignItems: 'center', gap: 7,
         border: `1px solid ${on ? 'var(--q10)' : 'var(--line-strong)'}`,
         background: on ? 'var(--q10-soft)' : 'var(--surface)',
-        color: 'var(--text)', fontWeight: 600, fontSize: 14, cursor: 'pointer',
+        color: 'var(--text)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
       }}
     >
       {children}
@@ -137,7 +137,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
       aria-label={label}
       style={{
         display: 'grid', gridTemplateColumns: `repeat(${options.length}, 1fr)`, background: 'var(--surface)',
-        border: '1px solid var(--line)', borderRadius: 12, padding: 3,
+        border: '1px solid var(--line)', borderRadius: 14, padding: 3,
       }}
     >
       {options.map(([k, l]) => {
@@ -170,9 +170,9 @@ export function Stepper({ value, onDec, onInc, minWidth = 86, decLabel, incLabel
     fontSize: 17, color: 'var(--text)',
   };
   return (
-    <span style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'var(--paper)', borderRadius: 12, padding: 3, flex: 'none' }}>
+    <span style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'var(--paper)', borderRadius: 14, padding: 3, flex: 'none' }}>
       <button type="button" aria-label={decLabel} onClick={onDec} style={btn}>−</button>
-      <span className="figures" style={{ minWidth, textAlign: 'center', fontWeight: 700, fontSize: 14 }}>{value}</span>
+      <span className="figures" style={{ minWidth, textAlign: 'center', fontWeight: 700, fontSize: 15 }}>{value}</span>
       <button type="button" aria-label={incLabel} onClick={onInc} style={btn}>+</button>
     </span>
   );
@@ -180,7 +180,7 @@ export function Stepper({ value, onDec, onInc, minWidth = 86, decLabel, incLabel
 
 export function CheckCircle({ on, onClick, label }: { on: boolean; onClick?: () => void; label: string }) {
   const style: CSSProperties = {
-    width: 26, height: 26, borderRadius: 13, flex: 'none', display: 'grid', placeItems: 'center', padding: 0,
+    width: 26, height: 26, borderRadius: 999, flex: 'none', display: 'grid', placeItems: 'center', padding: 0,
     border: `1.5px solid ${on ? 'var(--q10)' : 'var(--handle)'}`,
     background: on ? 'var(--q10)' : 'transparent', color: on ? 'var(--on-accent)' : 'transparent',
     cursor: onClick ? 'pointer' : 'default',
@@ -210,13 +210,13 @@ export function TextButton({ onClick, children, tone = 'q10' }: { onClick: () =>
 }
 
 export const primaryButton = (enabled: boolean): CSSProperties => ({
-  minHeight: 52, borderRadius: 16, border: 'none', fontWeight: 700, fontSize: 16,
+  minHeight: 52, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 17,
   background: enabled ? 'var(--q10)' : 'var(--surface-sunken)',
   color: enabled ? 'var(--on-accent)' : 'var(--text-faint)',
   cursor: enabled ? 'pointer' : 'default',
 });
 
 export const ghostButton: CSSProperties = {
-  minHeight: 42, padding: '0 18px', borderRadius: 12, border: '1px solid var(--line-strong)', background: 'none',
-  fontWeight: 600, fontSize: 14, cursor: 'pointer', color: 'var(--text)',
+  minHeight: 42, padding: '0 18px', borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none',
+  fontWeight: 600, fontSize: 15, cursor: 'pointer', color: 'var(--text)',
 };

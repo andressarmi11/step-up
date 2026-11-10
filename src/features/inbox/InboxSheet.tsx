@@ -51,12 +51,12 @@ export function InboxSheet({ review, initialView = 'list' }: {
             <button
               type="button"
               onClick={() => setDetail(false)}
-              style={{ flex: 1, textAlign: 'left', background: 'none', border: 'none', padding: '12px 0', color: 'var(--q10-text)', fontSize: 16, cursor: 'pointer' }}
+              style={{ flex: 1, textAlign: 'left', background: 'none', border: 'none', padding: '12px 0', color: 'var(--q10-text)', fontSize: 17, cursor: 'pointer' }}
             >
               ‹ {t('inbox.mailboxTitle')}
             </button>
           ) : (
-            <h2 style={{ flex: 1, margin: 0, fontWeight: 700, fontSize: 18 }}>{t('inbox.mailboxTitle')}</h2>
+            <h2 style={{ flex: 1, margin: 0, fontWeight: 700, fontSize: 17 }}>{t('inbox.mailboxTitle')}</h2>
           )}
           {inDetail && <NavPill review={review} />}
           <button
@@ -65,8 +65,8 @@ export function InboxSheet({ review, initialView = 'list' }: {
             aria-label={t('action.close')}
             className="hit"
             style={{
-              width: 30, height: 30, borderRadius: 15, border: 'none', background: 'var(--surface-sunken)',
-              color: 'var(--text-muted)', cursor: 'pointer', fontSize: 14,
+              width: 30, height: 30, borderRadius: 999, border: 'none', background: 'var(--surface-sunken)',
+              color: 'var(--text-muted)', cursor: 'pointer', fontSize: 15,
             }}
           >
             ✕

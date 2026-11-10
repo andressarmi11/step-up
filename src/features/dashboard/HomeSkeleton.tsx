@@ -18,7 +18,7 @@ export function HomeSkeleton() {
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, height: 44 }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Logo size={22} />
-            <span style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.015em', whiteSpace: 'nowrap' }}>Step up<TradeMark /></span>
+            <span style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-0.015em', whiteSpace: 'nowrap' }}>Step up<TradeMark /></span>
           </span>
           <span style={{ display: 'flex', gap: 8 }}>
             <span style={{ ...pill, width: 40 }} />
@@ -59,7 +59,7 @@ export function HomeSkeletonBody({ label }: { label?: string }) {
         ))}
       </div>
 
-      <h2 style={{ fontSize: 19, fontWeight: 700, letterSpacing: '-0.015em', margin: '30px 0 10px', padding: '8px 0' }}>
+      <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.015em', margin: '30px 0 10px', padding: '8px 0' }}>
         {t('home.leftThisMonth')}
       </h2>
       <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-card)', overflow: 'hidden' }} className="divided">

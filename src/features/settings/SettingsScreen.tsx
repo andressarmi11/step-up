@@ -106,7 +106,7 @@ export function SettingsScreen({ asNav = false }: {
         aria-label={fill(t('set.profileOf'), { name: name || t('set.profile') })}
         style={{
           display: 'flex', alignItems: 'center', gap: 12, padding: 14, textDecoration: 'none',
-          background: 'var(--surface)', borderRadius: 12, color: 'var(--text)',
+          background: 'var(--surface)', borderRadius: 14, color: 'var(--text)',
         }}
       >
         <Avatar name={name} size={asNav ? 36 : 50} />

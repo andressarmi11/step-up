@@ -37,7 +37,7 @@ export function MonthChipGrid({ items, selected, onToggle }: {
             }}
           >
             {full.slice(0, 3)}
-            {c.year && <span aria-hidden style={{ fontSize: 10, fontWeight: 500, opacity: 0.7 }}>{c.year}</span>}
+            {c.year && <span aria-hidden style={{ fontSize: 12, fontWeight: 500, opacity: 0.7 }}>{c.year}</span>}
           </button>
         );
       })}

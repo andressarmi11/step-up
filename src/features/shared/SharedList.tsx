@@ -144,7 +144,7 @@ export function Invites({ invites, myName, compact = false }: { invites: SharedI
                   }))) return;
                   if (await run(() => answerInvite(iv.memberId, false, myName))) showToast(t('shared.declined'));
                 })()}
-                style={{ minHeight: 40, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'none', fontWeight: 600, fontSize: 14, cursor: 'pointer', color: 'var(--text)' }}
+                style={{ minHeight: 40, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', fontWeight: 600, fontSize: 15, cursor: 'pointer', color: 'var(--text)' }}
               >
                 {t('shared.decline')}
               </button>
@@ -152,7 +152,7 @@ export function Invites({ invites, myName, compact = false }: { invites: SharedI
                 type="button"
                 disabled={busy}
                 onClick={() => void run(() => answerInvite(iv.memberId, true, myName)).then((r) => { if (r) showToast(fill(t('shared.joined'), { group: iv.groupName })); })}
-                style={{ minHeight: 40, borderRadius: 12, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
+                style={{ minHeight: 40, borderRadius: 14, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}
               >
                 {t('shared.join')}
               </button>

@@ -64,13 +64,13 @@ export function ReviewScreen() {
         <button
           type="button"
           onClick={() => navigate('/')}
-          style={{ border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 16, fontWeight: 500, cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 4 }}
+          style={{ border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 17, fontWeight: 500, cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 4 }}
         >
-          <span aria-hidden style={{ fontSize: 24, lineHeight: 1 }}>‹</span>{t('nav.home')}
+          <span aria-hidden style={{ fontSize: 22, lineHeight: 1 }}>‹</span>{t('nav.home')}
         </button>
       </div>
-      <h1 style={{ margin: '4px 0 2px', fontSize: 32, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('inbox.navTitle')}</h1>
-      <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>{t('review.subtitle')}</p>
+      <h1 style={{ margin: '4px 0 2px', fontSize: 34, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('inbox.navTitle')}</h1>
+      <p style={{ margin: 0, fontSize: 15, color: 'var(--text-muted)' }}>{t('review.subtitle')}</p>
 
       <div style={{ marginTop: 16 }}>
         <Segmented
@@ -102,14 +102,14 @@ export function ReviewScreen() {
                   >
                     <MovementAvatar concept={d.concept} icon={cat?.icon ?? (income ? 'salary' : 'other')} color={cat ? categoryColor(cat) : UNCATEGORIZED_COLOR} size={38} />
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: 'block', fontSize: 16, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <span style={{ display: 'block', fontSize: 17, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {d.concept || '—'}
                       </span>
                       <span style={{ display: 'block', fontSize: 12, color: d.missing ? 'var(--danger-text)' : 'var(--text-muted)' }}>
                         {d.missing === 'amount' ? t('inbox.missingAmountRow') : d.missing === 'concept' ? t('inbox.missingConceptRow') : sourceLine(d, false)}
                       </span>
                     </span>
-                    <b className="figures" style={{ fontSize: 16, fontWeight: 600, color: d.amount == null ? 'var(--danger-text)' : income ? 'var(--positive-text)' : 'var(--text)' }}>
+                    <b className="figures" style={{ fontSize: 17, fontWeight: 600, color: d.amount == null ? 'var(--danger-text)' : income ? 'var(--positive-text)' : 'var(--text)' }}>
                       {d.amount == null ? t('inbox.noAmount') : `${income ? '+ ' : ''}${formatMoney(d.amount, d.currency)}`}
                     </b>
                   </button>
@@ -119,7 +119,7 @@ export function ReviewScreen() {
                       aria-expanded={open}
                       onClick={() => setCatOpen(open ? null : d.entry.id)}
                       style={{
-                        flex: 1, minWidth: 0, height: 36, borderRadius: 18, border: '1px solid var(--line-strong)', background: 'none',
+                        flex: 1, minWidth: 0, height: 36, borderRadius: 999, border: '1px solid var(--line-strong)', background: 'none',
                         color: cat ? 'var(--text)' : 'var(--text-muted)', fontWeight: 600, fontSize: 13, cursor: 'pointer',
                         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                       }}
@@ -130,7 +130,7 @@ export function ReviewScreen() {
                       type="button"
                       onClick={() => review.discard(d)}
                       disabled={review.busy}
-                      style={{ height: 36, padding: '0 14px', borderRadius: 18, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text-muted)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
+                      style={{ height: 36, padding: '0 14px', borderRadius: 999, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text-muted)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
                     >
                       {t('inbox.discard')}
                     </button>
@@ -139,7 +139,7 @@ export function ReviewScreen() {
                       onClick={() => record(d)}
                       disabled={review.busy}
                       style={{
-                        height: 36, padding: '0 16px', borderRadius: 18, border: 'none', fontWeight: 600, fontSize: 13, cursor: 'pointer',
+                        height: 36, padding: '0 16px', borderRadius: 999, border: 'none', fontWeight: 600, fontSize: 13, cursor: 'pointer',
                         background: 'var(--q10)', color: 'var(--on-accent)',
                       }}
                     >
@@ -164,7 +164,7 @@ export function ReviewScreen() {
               );
             })}
             {items.length === 0 && (
-              <p style={{ margin: 0, padding: 22, textAlign: 'center', fontSize: 14, color: 'var(--text-muted)' }}>{t('review.allClear')}</p>
+              <p style={{ margin: 0, padding: 22, textAlign: 'center', fontSize: 15, color: 'var(--text-muted)' }}>{t('review.allClear')}</p>
             )}
           </section>
           <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '10px 4px 0', lineHeight: 1.45 }}>{t('review.footNote')}</p>
@@ -173,7 +173,7 @@ export function ReviewScreen() {
         <section aria-label={t('review.tabDone')} style={card}>
           {done.map((tx, i) => <DoneRow key={tx.id} tx={tx} first={i === 0} categories={categories} />)}
           {done.length === 0 && (
-            <p style={{ margin: 0, padding: 22, textAlign: 'center', fontSize: 14, color: 'var(--text-muted)' }}>{t('review.nothingDone')}</p>
+            <p style={{ margin: 0, padding: 22, textAlign: 'center', fontSize: 15, color: 'var(--text-muted)' }}>{t('review.nothingDone')}</p>
           )}
         </section>
       )}
@@ -189,12 +189,12 @@ function DoneRow({ tx, first, categories }: { tx: Transaction; first: boolean; c
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderTop: first ? 'none' : '1px solid var(--line)' }}>
       <MovementAvatar concept={tx.concept} icon={cat?.icon ?? (income ? 'salary' : 'other')} color={cat ? categoryColor(cat) : UNCATEGORIZED_COLOR} size={38} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: 16, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{tx.concept}</span>
+        <span style={{ display: 'block', fontSize: 17, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{tx.concept}</span>
         <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
           {[t(`inbox.src.${tx.source!}`), tx.sourceLabel, shortDay(tx.date)].filter(Boolean).join(' · ')}
         </span>
       </span>
-      <b className="figures" style={{ fontSize: 16, fontWeight: 600, color: income ? 'var(--positive-text)' : 'var(--text)' }}>
+      <b className="figures" style={{ fontSize: 17, fontWeight: 600, color: income ? 'var(--positive-text)' : 'var(--text)' }}>
         {income ? '+ ' : ''}{formatMoney(tx.amount)}
       </b>
     </div>

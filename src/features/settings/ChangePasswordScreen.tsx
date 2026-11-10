@@ -110,7 +110,7 @@ export function ChangePasswordScreen() {
           type="submit"
           disabled={!canSave}
           style={{
-            marginTop: 18, width: '100%', height: 52, borderRadius: 16, border: 'none', fontWeight: 700,
+            marginTop: 18, width: '100%', height: 52, borderRadius: 14, border: 'none', fontWeight: 700,
             fontSize: 'var(--text-md)', cursor: canSave ? 'pointer' : 'not-allowed',
             background: canSave ? 'var(--q10)' : 'var(--surface-sunken)',
             color: canSave ? 'var(--on-accent)' : 'var(--text-faint)',
@@ -158,7 +158,7 @@ export function PasswordField({ id, label, placeholder, value, onChange, autoCom
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           autoComplete={autoComplete}
-          style={{ flex: 1, minWidth: 0, border: 'none', background: 'none', outline: 'none', color: 'var(--text)', fontSize: 16 }}
+          style={{ flex: 1, minWidth: 0, border: 'none', background: 'none', outline: 'none', color: 'var(--text)', fontSize: 17 }}
         />
       </span>
     </div>

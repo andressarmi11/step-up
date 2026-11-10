@@ -65,12 +65,12 @@ export function CategoriesScreen() {
               // Ahorro is fixed (Índigo §3): shown, never edited or archived.
               <button key={c.id} type="button" aria-disabled={fixed || undefined} onClick={() => { if (!fixed) setEditing(c); }} style={{ ...rowStyle, padding: '10px 14px', cursor: fixed ? 'default' : rowStyle.cursor }}>
                 <IconTile tint={color} size={30}><CategoryIcon icon={c.icon} size={19} /></IconTile>
-                <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
                 {/* Income categories have no spend to add up (prototype: "Ingreso"). */}
                 {c.kind === 'income' ? (
-                  <span style={{ fontSize: 14, color: 'var(--text-faint)' }}>{t('set.kindIncome')}</span>
+                  <span style={{ fontSize: 15, color: 'var(--text-faint)' }}>{t('set.kindIncome')}</span>
                 ) : (
-                  <span style={{ fontSize: 14, color: total ? 'var(--text)' : 'var(--text-faint)' }}>
+                  <span style={{ fontSize: 15, color: total ? 'var(--text)' : 'var(--text-faint)' }}>
                     {formatMoney(total)}
                   </span>
                 )}

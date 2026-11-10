@@ -22,7 +22,7 @@ export function LegalOverlay({ slug, onClose }: { slug: LegalSlug; onClose: () =
         >
           ← {t('nav.back')}
         </button>
-        <h1 style={{ margin: '10px 0 10px', fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.15 }}>
+        <h1 style={{ margin: '10px 0 10px', fontSize: 34, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.15 }}>
           {documentsFor(language)[slug].title}
         </h1>
         <LegalDocBody slug={slug} />

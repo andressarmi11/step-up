@@ -120,13 +120,13 @@ export function RecurringRulesScreen() {
           <IconTile tint={color} size={32}><CategoryIcon icon={category?.icon} size={19} /></IconTile>
         )}
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 16, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
+          <span style={{ display: 'block', fontSize: 17, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
           <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>
             {describe(r)}
           </span>
         </span>
         <span className="figures" style={{ textAlign: 'right', flex: 'none' }}>
-          <span className="figures" style={{ display: 'block', fontSize: 16, fontWeight: 700, color: r.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
+          <span className="figures" style={{ display: 'block', fontSize: 17, fontWeight: 700, color: r.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
             {r.type === 'income' ? '+ ' : ''}{formatMoney(r.amount)}
           </span>
           {r.currency && r.originalAmount != null && r.currency !== settings?.currency && (
@@ -147,7 +147,7 @@ export function RecurringRulesScreen() {
         <>
           <div style={{
             display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, background: 'var(--line)',
-            borderRadius: 12, overflow: 'hidden',
+            borderRadius: 14, overflow: 'hidden',
           }}>
             <div style={{ background: 'var(--surface)', padding: '12px 14px' }}>
               <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{t('set.inPerMonth')}</div>

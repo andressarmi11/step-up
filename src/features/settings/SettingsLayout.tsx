@@ -28,7 +28,7 @@ export function SettingsLayout() {
   if (!desktop) return <Outlet />;
   return (
     <div className="screen screen-wide">
-      <h1 style={{ margin: '0 0 22px', fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('settings.title')}</h1>
+      <h1 style={{ margin: '0 0 22px', fontSize: 34, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('settings.title')}</h1>
       <div
         data-testid="settings-columns"
         style={{ display: 'grid', gridTemplateColumns: '250px minmax(0, 1fr)', gap: 24, alignItems: 'start' }}
@@ -141,7 +141,7 @@ function SettingsNav() {
                 display: 'flex', alignItems: 'center', gap: 10, height: 40, padding: '0 12px', borderRadius: 10,
                 background: active ? 'var(--surface-sunken)' : 'transparent',
                 color: active ? 'var(--text)' : 'var(--text-muted)',
-                fontWeight: 600, fontSize: 14, textDecoration: 'none',
+                fontWeight: 600, fontSize: 15, textDecoration: 'none',
               }}
             >
               <span aria-hidden style={{

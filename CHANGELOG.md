@@ -8,6 +8,20 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.20.0] — 2026-11-10
+
+### Cambiado
+- **Un solo sistema de tamaños:** seis tamaños de letra (12, 13, 15, 17, 22 y 34) y cuatro esquinas (10, 14, 20 y redondo) en toda la app. Una prueba falla si aparece un tamaño fuera de la lista.
+- **Componentes compartidos nuevos:** `Button` (principal, secundario, texto, peligro) y `Notice` (una línea de aviso). El estado vacío ya usa `Button`.
+- **Marcas dentro de la ficha:** Rappi, Uber y demás conservan su color, dentro de la misma ficha suave que los íconos de categoría.
+- **Análisis:** el centro de la dona dice "Egresos", como el resto de la app.
+- **Ajustes:** las notas largas muestran dos renglones y "Saber más". El selector de banco de Atajos usa el estilo de la app.
+
+### Arreglado
+- **Las fichas de filtro ya no se mueven hacia arriba y abajo** al arrastrarlas (Movimientos, Recurrentes y Presupuestos): solo se deslizan de lado.
+- Datos de ejemplo: "Mercado" queda con fecha de hoy, para que aparezca también el día de pago.
+- Pruebas al día con el menú "⋯" de Editar, el botón Viajes de Movimientos y el consentimiento `ai.2`.
+
 ## [1.19.0] — 2026-11-10
 
 ### Cambiado

@@ -50,7 +50,7 @@ export function ReminderChips({ value, onChange, wrap = false }: {
             onClick={() => onChange(p.value)}
             style={{
               flex: 'none', display: 'flex', alignItems: 'center',
-              height: 30, padding: '0 11px', borderRadius: 15, cursor: 'pointer', whiteSpace: 'nowrap',
+              height: 30, padding: '0 11px', borderRadius: 999, cursor: 'pointer', whiteSpace: 'nowrap',
               border: `1px solid ${active ? 'var(--q10)' : 'var(--line)'}`,
               background: active ? 'var(--q10-soft)' : 'var(--paper)',
               color: active ? 'var(--text)' : 'var(--text-muted)',

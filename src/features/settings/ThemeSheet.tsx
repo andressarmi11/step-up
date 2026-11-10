@@ -38,7 +38,7 @@ export function ThemeOptions({ settings }: { settings: Settings }) {
     <>
       <div role="group" aria-label={t('settings.theme')} style={{
         display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, padding: '18px 14px 14px',
-        background: 'var(--surface)', borderRadius: 12,
+        background: 'var(--surface)', borderRadius: 14,
       }}>
         {order.map((value) => THEMES.find((x) => x.value === value)!).map((th) => {
           const active = th.value === settings.theme;
@@ -51,7 +51,7 @@ export function ThemeOptions({ settings }: { settings: Settings }) {
               style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7, color: 'var(--text)' }}
             >
               <span aria-hidden style={{
-                display: 'flex', flexDirection: 'column', gap: 4, width: 58, height: 104, borderRadius: 12,
+                display: 'flex', flexDirection: 'column', gap: 4, width: 58, height: 104, borderRadius: 14,
                 background: th.bg, padding: '12px 7px 8px', boxSizing: 'border-box', overflow: 'hidden',
                 border: '1px solid var(--line-strong)',
                 boxShadow: active ? '0 0 0 2px var(--q10)' : 'none',
@@ -65,7 +65,7 @@ export function ThemeOptions({ settings }: { settings: Settings }) {
                 {t(th.label)}
               </span>
               <span aria-hidden style={{
-                width: 22, height: 22, borderRadius: 11, display: 'grid', placeItems: 'center', boxSizing: 'border-box',
+                width: 22, height: 22, borderRadius: 999, display: 'grid', placeItems: 'center', boxSizing: 'border-box',
                 border: active ? 'none' : '1.5px solid var(--line-strong)',
                 background: active ? 'var(--q10)' : 'transparent', color: 'var(--on-accent)',
               }}>
@@ -90,7 +90,7 @@ export function DoneButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       style={{
-        marginTop: 16, width: '100%', height: 50, borderRadius: 16, border: 'none',
+        marginTop: 16, width: '100%', height: 50, borderRadius: 14, border: 'none',
         background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600,
         fontSize: 'var(--text-md)', cursor: 'pointer',
       }}

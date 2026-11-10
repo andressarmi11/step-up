@@ -474,11 +474,11 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
 
           {/* Cancelar · title · bell + mic */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center' }}>
-            <button type="button" onClick={() => void requestClose()} style={{ justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 16, cursor: 'pointer' }}>
+            <button type="button" onClick={() => void requestClose()} style={{ justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 17, cursor: 'pointer' }}>
               {t('action.cancel')}
             </button>
             <span style={{ textAlign: 'center', minWidth: 0 }}>
-              <span style={{ display: 'block', fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+              <span style={{ display: 'block', fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>{title}</span>
               {group && <span data-testid="move-group" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{group.name}</span>}
             </span>
             <span style={{ justifySelf: 'end', display: 'flex', gap: 6 }}>
@@ -518,7 +518,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               role="status"
               data-testid="move-heard"
               style={{
-                marginTop: 10, padding: '10px 12px', borderRadius: 14, background: 'var(--paper)', fontSize: 14,
+                marginTop: 10, padding: '10px 12px', borderRadius: 14, background: 'var(--paper)', fontSize: 15,
                 color: micError ? 'var(--danger-text)' : heard ? 'var(--text)' : 'var(--text-muted)',
               }}
             >
@@ -545,7 +545,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                     onChange={(e) => setTypedText(e.target.value)}
                     style={{
                       marginTop: 8, width: '100%', boxSizing: 'border-box', padding: '9px 10px', borderRadius: 10,
-                      border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 16,
+                      border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 17,
                     }}
                   />
                 </form>
@@ -556,7 +556,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
           {/* Amount (54px) and concept */}
           <div style={{ textAlign: 'center', padding: '26px 0 8px' }}>
             <label style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-start', gap: 4 }}>
-              <span aria-hidden className="figures" style={{ fontSize: 24, fontWeight: 700, marginTop: 7, color: 'var(--text-faint)', letterSpacing: '-0.035em' }}>{symbol}</span>
+              <span aria-hidden className="figures" style={{ fontSize: 22, fontWeight: 700, marginTop: 7, color: 'var(--text-faint)', letterSpacing: '-0.035em' }}>{symbol}</span>
               <span style={{ position: 'relative', display: 'inline-block', maxWidth: '100%' }}>
                 <span aria-hidden className="figures" style={{ display: 'block', visibility: 'hidden', whiteSpace: 'pre', fontSize: 54, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1, padding: '0 1px' }}>
                   {figure || '0'}
@@ -587,7 +587,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               placeholder={t('form.conceptPlaceholder')}
               aria-label={t('form.concept')}
               enterKeyHint="done"
-              style={{ width: '100%', margin: '4px 0 0', padding: '12px 0', border: 'none', outline: 'none', background: 'none', color: 'var(--text)', fontSize: 16, textAlign: 'center' }}
+              style={{ width: '100%', margin: '4px 0 0', padding: '12px 0', border: 'none', outline: 'none', background: 'none', color: 'var(--text)', fontSize: 17, textAlign: 'center' }}
             />
           </div>
 
@@ -615,7 +615,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                       aria-pressed={on}
                       onClick={() => { setTakeOut(out); if (out) { setRepeat(false); setAlready(false); } }}
                       style={{
-                        height: 38, borderRadius: 12, cursor: 'pointer', fontWeight: 700, fontSize: 14,
+                        height: 38, borderRadius: 14, cursor: 'pointer', fontWeight: 700, fontSize: 15,
                         border: `1.5px solid ${on ? 'var(--q10)' : 'var(--line)'}`,
                         background: on ? 'color-mix(in srgb, var(--q10) 14%, var(--surface))' : 'transparent',
                         color: on ? 'var(--q10-text)' : 'var(--text-muted)',
@@ -628,7 +628,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               </div>
               {showWelcome && (
                 <div data-testid="savings-welcome" style={{ display: 'grid', gap: 8, padding: 12, borderRadius: 14, border: '1px dashed var(--q10)', background: 'color-mix(in srgb, var(--q10) 9%, var(--surface))', textAlign: 'center' }}>
-                  <b style={{ fontSize: 14 }}>{t('move.welcomeAsk')}</b>
+                  <b style={{ fontSize: 15 }}>{t('move.welcomeAsk')}</b>
                   <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('move.welcomeSub')}</span>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                     <button type="button" onClick={() => { setWelcomeDone(true); toggleAlready(true); }} style={welcomeButton}>{t('move.welcomeHad')}</button>
@@ -639,10 +639,10 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               {!takeOut && !group && !editing && !showWelcome && (
                 <button type="button" role="switch" aria-checked={already} onClick={() => toggleAlready(!already)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', borderRadius: 14, border: 'none', background: 'var(--surface-sunken)', cursor: 'pointer', color: 'var(--text)', textAlign: 'left' }}>
                   <span style={{ flex: 1, display: 'grid', gap: 2 }}>
-                    <span style={{ fontSize: 14, fontWeight: 600 }}>{t('move.alreadyToggle')}</span>
+                    <span style={{ fontSize: 15, fontWeight: 600 }}>{t('move.alreadyToggle')}</span>
                     <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('move.alreadyHint')}</span>
                   </span>
-                  <span aria-hidden style={{ width: 42, height: 26, borderRadius: 13, background: already ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
+                  <span aria-hidden style={{ width: 42, height: 26, borderRadius: 999, background: already ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
                     <span style={{ position: 'absolute', top: 3, left: already ? 19 : 3, width: 20, height: 20, borderRadius: 10, background: 'var(--knob)', transition: 'left var(--dur-fast)' }} />
                   </span>
                 </button>
@@ -651,7 +651,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                 <span style={{ flex: 1, fontSize: 13, color: 'var(--text-muted)' }}>{t('move.yourSavings')}</span>
                 <span className="figures" style={{ fontSize: 13, color: 'var(--text-faint)' }}>{money(saved)}</span>
                 <span aria-hidden style={{ color: 'var(--text-faint)' }}>→</span>
-                <b className="figures" style={{ fontSize: 14, color: takeOut ? 'var(--danger-text)' : 'var(--positive-text)' }}>{money(Math.max(0, savedAfter))}</b>
+                <b className="figures" style={{ fontSize: 15, color: takeOut ? 'var(--danger-text)' : 'var(--positive-text)' }}>{money(Math.max(0, savedAfter))}</b>
               </div>}
               {showPockets && (
                 <div style={{ display: 'grid', gap: 6 }}>
@@ -714,14 +714,14 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
 
             {moreOpen && (
               // Esencial: the details as one iOS grouped card (Moneda, Fecha, Método, Se repite).
-              <div data-testid="move-details" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 14, borderRadius: 16, background: 'var(--paper)' }}>
+              <div data-testid="move-details" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 14, borderRadius: 14, background: 'var(--paper)' }}>
                 {/* "Dividir": pick the shared account right here, keeping what's typed. */}
                 {!shared && isSupabaseConfigured() && (
                   <button
                     type="button"
                     aria-expanded={groupsOpen}
                     onClick={() => (snapshot.groups.length ? setGroupsOpen((o) => !o) : (onClose(), navigate('/compartidas?elegir=1')))}
-                    style={{ height: 40, borderRadius: 12, border: '1px dashed var(--line-strong)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
+                    style={{ height: 40, borderRadius: 14, border: '1px dashed var(--line-strong)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
                   >
                     {t('move.split')}
                   </button>
@@ -738,7 +738,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                           aria-checked={on}
                           onClick={() => { setPickedGroup(on ? null : g.id); if (!on) setCurrency(g.currency); }}
                           style={{
-                            minHeight: 36, padding: '0 14px', borderRadius: 18, cursor: 'pointer', fontSize: 13, fontWeight: 600,
+                            minHeight: 36, padding: '0 14px', borderRadius: 999, cursor: 'pointer', fontSize: 13, fontWeight: 600,
                             border: `1.5px solid ${on ? 'var(--q10)' : 'var(--line)'}`,
                             background: on ? 'color-mix(in srgb, var(--q10) 14%, var(--surface))' : 'transparent',
                             color: on ? 'var(--q10-text)' : 'var(--text)',
@@ -772,7 +772,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                       aria-label={fill(t('form.chooseDate'), { date: relativeDayLabel(date, today, t) })}
                       style={{
                         flex: saving || group ? 1 : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40, padding: '0 12px',
-                        borderRadius: 12, cursor: 'pointer', fontSize: 13, fontWeight: 600,
+                        borderRadius: 14, cursor: 'pointer', fontSize: 13, fontWeight: 600,
                         border: `1px solid ${dateOpen ? 'var(--q10)' : 'transparent'}`,
                         background: dateOpen ? 'var(--q10-soft)' : 'var(--surface)', color: 'var(--text)',
                       }}
@@ -792,7 +792,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                       {fill(t(income ? 'card.refundCycle' : 'form.cardCycle'), { cutoff: methodRow?.cutoffDay ?? 15, payment: shortDay(calculateCreditCardCycle(date, methodRow?.cutoffDay, methodRow?.paymentDay).paymentDate) })}
                     </p>
                     {!income && <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                      <label htmlFor="mv-cuotas" style={{ flex: 1, fontSize: 14, color: 'var(--text-muted)' }}>{t('form.installments')}</label>
+                      <label htmlFor="mv-cuotas" style={{ flex: 1, fontSize: 15, color: 'var(--text-muted)' }}>{t('form.installments')}</label>
                       <input id="mv-cuotas" inputMode="numeric" value={installments} onChange={(e) => setInstallments(Math.max(1, Math.min(48, Number(e.target.value.replace(/\D/g, '')) || 1)))} style={smallInput} />
                       {installments > 1 && (
                         <input inputMode="numeric" aria-label={t('form.installmentAmount')} placeholder={t('form.installmentAmount')} value={installmentText} onChange={(e) => setInstallmentText(groupTyped(e.target.value))} style={{ ...smallInput, width: 130 }} />
@@ -801,8 +801,8 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                   </>
                 )}
                 {repeat && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--surface)', borderRadius: 12, padding: '4px 4px 4px 12px' }}>
-                    <label htmlFor="mv-dia" style={{ flex: 1, fontSize: 14, color: 'var(--text-muted)' }}>{t('move.everyMonthDay')}</label>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--surface)', borderRadius: 14, padding: '4px 4px 4px 12px' }}>
+                    <label htmlFor="mv-dia" style={{ flex: 1, fontSize: 15, color: 'var(--text-muted)' }}>{t('move.everyMonthDay')}</label>
                     <input
                       id="mv-dia"
                       value={repeatDay}
@@ -819,9 +819,9 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                 )}
                 {touched && repeat && !dayOk && <p style={errorText}>{t('move.dayInvalid')}</p>}
                 {!(saving && takeOut) && !asOpening && !editing && (
-                  <button type="button" role="switch" aria-checked={repeat} onClick={() => { setRepeat((r) => !r); setDateOpen(false); }} style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 14, textAlign: 'left' }}>
+                  <button type="button" role="switch" aria-checked={repeat} onClick={() => { setRepeat((r) => !r); setDateOpen(false); }} style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 15, textAlign: 'left' }}>
                     <span style={{ flex: 1 }}>{t('move.repeats')}</span>
-                    <span aria-hidden style={{ width: 42, height: 26, borderRadius: 13, background: repeat ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
+                    <span aria-hidden style={{ width: 42, height: 26, borderRadius: 999, background: repeat ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
                       <span style={{ position: 'absolute', top: 3, left: repeat ? 19 : 3, width: 20, height: 20, borderRadius: 10, background: 'var(--knob)', transition: 'left var(--dur-fast)' }} />
                     </span>
                   </button>
@@ -838,7 +838,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
             onClick={() => void handleSave()}
             disabled={!canSave}
             style={{
-              width: '100%', height: 52, border: 'none', borderRadius: 26, fontWeight: 600, fontSize: 17,
+              width: '100%', height: 52, border: 'none', borderRadius: 999, fontWeight: 600, fontSize: 17,
               cursor: canSave ? 'pointer' : 'not-allowed',
               background: canSave ? 'var(--q10)' : 'var(--surface-sunken)', color: canSave ? 'var(--on-accent)' : 'var(--text-faint)',
             }}
@@ -852,18 +852,18 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
 }
 
 const welcomeButton: React.CSSProperties = {
-  minHeight: 40, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'var(--surface)',
+  minHeight: 40, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)',
   color: 'var(--text)', fontWeight: 600, fontSize: 13, cursor: 'pointer',
 };
 
 const roundButton: React.CSSProperties = {
-  width: 34, height: 34, borderRadius: 17, border: 'none', cursor: 'pointer', display: 'grid', placeItems: 'center',
+  width: 34, height: 34, borderRadius: 999, border: 'none', cursor: 'pointer', display: 'grid', placeItems: 'center',
 };
 const linkButton: React.CSSProperties = {
   border: 'none', background: 'none', padding: '8px 6px', cursor: 'pointer', fontWeight: 600, color: 'var(--q10-text)', fontSize: 13,
 };
 const smallInput: React.CSSProperties = {
   width: 64, height: 38, borderRadius: 10, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)',
-  color: 'var(--text)', textAlign: 'center', fontSize: 16, fontWeight: 700, outline: 'none',
+  color: 'var(--text)', textAlign: 'center', fontSize: 17, fontWeight: 700, outline: 'none',
 };
 const errorText: React.CSSProperties = { margin: '4px 0 0', fontSize: 'var(--text-xs)', color: 'var(--danger-text)', textAlign: 'center' };

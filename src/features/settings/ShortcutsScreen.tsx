@@ -39,7 +39,7 @@ export function ShortcutsScreen() {
         {STEPS.map((key, i) => (
           <div key={key} style={{ display: 'flex', gap: 12, padding: '12px 14px' }}>
             <span aria-hidden style={{
-              width: 24, height: 24, borderRadius: 12, background: 'var(--q10-soft)', color: 'var(--q10-text)',
+              width: 24, height: 24, borderRadius: 999, background: 'var(--q10-soft)', color: 'var(--q10-text)',
               fontWeight: 700, fontSize: 'var(--text-sm)', display: 'grid', placeItems: 'center', flex: 'none',
             }}>
               {i + 1}

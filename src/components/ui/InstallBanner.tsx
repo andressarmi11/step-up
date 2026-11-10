@@ -56,7 +56,7 @@ export function InstallBanner() {
       </p>
       <button
         type="button" onClick={dismiss} aria-label={t('action.close')}
-        style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 16, cursor: 'pointer', padding: 0, lineHeight: 1 }}
+        style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 17, cursor: 'pointer', padding: 0, lineHeight: 1 }}
       >
         ×
       </button>

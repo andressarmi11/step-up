@@ -77,7 +77,7 @@ export function ChartWizard({ preview, onCreate, onClose }: {
             onChange={(e) => setName(e.target.value.slice(0, 40))}
             placeholder={t('wizard.namePlaceholder')}
             style={{
-              width: '100%', boxSizing: 'border-box', height: 48, marginTop: 8, padding: '0 14px', borderRadius: 14, fontSize: 16,
+              width: '100%', boxSizing: 'border-box', height: 48, marginTop: 8, padding: '0 14px', borderRadius: 14, fontSize: 17,
               border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontFamily: 'inherit',
             }}
           />

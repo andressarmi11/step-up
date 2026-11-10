@@ -179,7 +179,7 @@ function SignInForm() {
     <>
       {/* Esencial (phone): the app icon, title and line centered, like an Apple sign-in. */}
       {!desktop && <div style={{ display: 'flex', justifyContent: 'center' }}><Logo size={72} /></div>}
-      <h1 style={{ fontSize: 32, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.1, margin: desktop ? '0 0 6px' : '20px 0 6px', textAlign: desktop ? undefined : 'center' }}>
+      <h1 style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.1, margin: desktop ? '0 0 6px' : '20px 0 6px', textAlign: desktop ? undefined : 'center' }}>
         {title}
       </h1>
       <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 15, lineHeight: 1.45, textAlign: desktop ? undefined : 'center' }}>{subtitle}</p>
@@ -262,7 +262,7 @@ function SignInForm() {
               role="status"
               style={{
                 display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px',
-                borderRadius: 12, background: 'var(--surface)', fontSize: 13, color: 'var(--text-muted)',
+                borderRadius: 14, background: 'var(--surface)', fontSize: 13, color: 'var(--text-muted)',
               }}
             >
               <span
@@ -276,7 +276,7 @@ function SignInForm() {
                 {captcha.token && <IconCheck size={12} stroke={3.4} />}
               </span>
               <span style={{ flex: 1 }}>{captcha.token ? t('login.captchaReady') : t('login.captchaPending')}</span>
-              <span style={{ fontSize: 11, color: 'var(--text-faint)' }}>Cloudflare</span>
+              <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>Cloudflare</span>
             </div>
             {/* 'interaction-only': empty unless Cloudflare needs a click. */}
             <div ref={captchaBox} />
@@ -290,10 +290,10 @@ function SignInForm() {
           // stays "Crear mi cuenta" so it can't be confused with the tab.
           aria-label={mode === 'crear' && !busy ? t('login.submitSignUp') : undefined}
           style={{
-            marginTop: 16, width: '100%', minHeight: 50, borderRadius: 25, border: 'none',
+            marginTop: 16, width: '100%', minHeight: 50, borderRadius: 999, border: 'none',
             background: disabled ? 'var(--surface-sunken)' : 'var(--q10)',
             color: disabled ? 'var(--text-dim)' : 'var(--on-accent)',
-            fontWeight: 700, fontSize: 16, cursor: disabled ? 'default' : 'pointer',
+            fontWeight: 700, fontSize: 17, cursor: disabled ? 'default' : 'pointer',
             transition: 'background var(--dur-fast) var(--ease-spring-out), color var(--dur-fast) var(--ease-spring-out)',
           }}
         >
@@ -357,11 +357,11 @@ function FieldBox({ icon, children, divider = false }: { icon: ReactNode; childr
 
 const bareInput: CSSProperties = {
   flex: 1, minWidth: 0, minHeight: 50, border: 'none', background: 'none', outline: 'none',
-  color: 'var(--text)', fontSize: 16, padding: 0,
+  color: 'var(--text)', fontSize: 17, padding: 0,
 };
 
 const textButton: CSSProperties = {
   border: 'none', background: 'none', padding: '6px 0', minHeight: 'var(--tap)',
-  color: 'var(--q10)', fontWeight: 600, fontSize: 14, cursor: 'pointer',
+  color: 'var(--q10)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
 };
 

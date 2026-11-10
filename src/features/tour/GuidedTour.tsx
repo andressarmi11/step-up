@@ -91,15 +91,15 @@ export function GuidedTour({ payDays, onClose }: {
         <div
           style={{
             width: '100%', maxWidth: 560, margin: '0 auto',
-            background: 'var(--surface)', border: 'none', borderRadius: 28,
+            background: 'var(--surface)', border: 'none', borderRadius: 999,
             padding: '10px 20px calc(var(--safe-bottom) + 20px)', color: 'var(--text)',
             animation: 'slideUp var(--dur-med) var(--ease-spring-out)',
           }}
         >
           <div aria-hidden style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--handle)', margin: '0 auto 18px' }} />
           <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>{t('tour.doneTitle')}</h2>
-          <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.45, color: 'var(--text-muted)' }}>{t('tour.doneBody')}</p>
-          <button ref={nextRef} type="button" onClick={() => close(true)} style={{ ...primary, width: '100%', height: 52, marginTop: 20, fontSize: 16 }}>
+          <p style={{ margin: '6px 0 0', fontSize: 15, lineHeight: 1.45, color: 'var(--text-muted)' }}>{t('tour.doneBody')}</p>
+          <button ref={nextRef} type="button" onClick={() => close(true)} style={{ ...primary, width: '100%', height: 52, marginTop: 20, fontSize: 17 }}>
             {t('tour.firstMovement')}
           </button>
           <button type="button" onClick={() => close(false)} style={{ ...quiet, width: '100%', height: 44, marginTop: 6 }}>
@@ -146,8 +146,8 @@ export function GuidedTour({ payDays, onClose }: {
         }}
       >
         <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--q10-text)' }}>{fill(t('tour.counter'), { n, total })}</div>
-        <h2 style={{ margin: '4px 0 0', fontSize: 19, fontWeight: 700, letterSpacing: '-0.02em' }}>{t(s.title)}</h2>
-        <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.45, color: 'var(--text-muted)' }}>{body}</p>
+        <h2 style={{ margin: '4px 0 0', fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>{t(s.title)}</h2>
+        <p style={{ margin: '6px 0 0', fontSize: 15, lineHeight: 1.45, color: 'var(--text-muted)' }}>{body}</p>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 }}>
           <button type="button" onClick={() => close(false)} style={{ ...quiet, padding: '8px 0' }}>{t('tour.skip')}</button>
           <div aria-hidden style={{ display: 'flex', gap: 6 }}>
@@ -155,7 +155,7 @@ export function GuidedTour({ payDays, onClose }: {
               <span key={i} style={{ width: i === step ? 18 : 6, height: 6, borderRadius: 3, background: i === step ? 'var(--q10)' : 'var(--line-strong)', transition: 'all 300ms' }} />
             ))}
           </div>
-          <button ref={nextRef} type="button" onClick={next} style={{ ...primary, height: 44, padding: '0 22px', fontSize: 14 }}>
+          <button ref={nextRef} type="button" onClick={next} style={{ ...primary, height: 44, padding: '0 22px', fontSize: 15 }}>
             {t('tour.next')}
           </button>
         </div>
@@ -173,8 +173,8 @@ function stepOneBody(t: (k: TextKey) => string, payDays: number[]): string {
 }
 
 const primary: CSSProperties = {
-  borderRadius: 26, border: 'none', cursor: 'pointer', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700,
+  borderRadius: 999, border: 'none', cursor: 'pointer', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700,
 };
 const quiet: CSSProperties = {
-  border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontWeight: 600, fontSize: 14,
+  border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontWeight: 600, fontSize: 15,
 };

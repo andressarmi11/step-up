@@ -538,12 +538,12 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       <section
         aria-label={t('transactions.title')}
         style={{
-          background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 22,
+          background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20,
           padding: '20px 22px', minWidth: 0,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <h2 style={{ flex: 1, margin: 0, fontSize: 20, fontWeight: 700 }}>{t('transactions.title')}</h2>
+          <h2 style={{ flex: 1, margin: 0, fontSize: 22, fontWeight: 700 }}>{t('transactions.title')}</h2>
           {!calendarView && transactions.length > 0 && (
             <button
               type="button"
@@ -597,7 +597,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                 background: 'var(--q10-soft)', border: '1px solid var(--q10)',
               }}
             >
-              <span className="figures" style={{ flex: 1, fontSize: 14, fontWeight: 600 }}>{selectedLabel}</span>
+              <span className="figures" style={{ flex: 1, fontSize: 15, fontWeight: 600 }}>{selectedLabel}</span>
               <button type="button" onClick={selectAllVisible} style={{ ...buttonText, minHeight: 32, padding: '0 12px' }}>
                 {t('transactions.selectAll')}
               </button>
@@ -664,7 +664,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                     }}
                   >
                     <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, flex: 'none', background: `var(${group.colorVar})` }} />
-                    <span style={{ fontWeight: 700, fontSize: 14, color: `var(${group.colorVar}-text)` }}>{group.label}</span>
+                    <span style={{ fontWeight: 700, fontSize: 15, color: `var(${group.colorVar}-text)` }}>{group.label}</span>
                     <span style={{ fontSize: 13, color: 'var(--text-faint)' }}>{group.rangeLabel}</span>
                     {group.key === nowKey && <NowBadge text={`${t('period.now')} · ${nowDaysLeft(group.end)}`} />}
                     <span style={{ flex: 1 }} />
@@ -781,7 +781,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
           style={{
             flex: 1, minWidth: 0,
             display: 'flex', alignItems: 'center', gap: 8, height: 42, padding: '0 14px',
-            borderRadius: 12, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text-faint)',
+            borderRadius: 14, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text-faint)',
           }}
         >
           <IconSearch size={17} stroke={2} aria-hidden style={{ flex: 'none' }} />
@@ -794,7 +794,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
             type="search"
             style={{
               flex: 1, minWidth: 0, height: '100%', border: 'none', outline: 'none',
-              background: 'none', color: 'var(--text)', fontSize: 16, padding: 0,
+              background: 'none', color: 'var(--text)', fontSize: 17, padding: 0,
             }}
           />
         </label>
@@ -802,7 +802,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       )}
 
       {transactions.length > 0 && (
-        <div className="noscroll" style={{ display: 'flex', gap: 8, margin: '12px calc(-1 * var(--gap-l)) 0', padding: '0 var(--gap-l)', overflowX: 'auto', scrollbarWidth: 'none' }}>
+        <div className="noscroll" style={{ display: 'flex', gap: 8, margin: '12px calc(-1 * var(--gap-l)) 0', padding: '0 var(--gap-l)', overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', scrollbarWidth: 'none' }}>
           <Chip activeRecognizer={statusFilter === 'pendientes'} onClick={() => setStatusFilter(statusFilter === 'pendientes' ? 'todos' : 'pendientes')}>{t('filter.pending')}</Chip>
           <Chip activeRecognizer={typeFilter === 'todos' && statusFilter === 'todos' && !cardOnly && !inboxOnly}
             onClick={() => { setTypeFilter('todos'); setStatusFilter('todos'); setCardOnly(false); setInboxOnly(false); }}>{t('filter.all')}</Chip>
@@ -893,7 +893,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
               </span>
               {isCollapsed && (
                 <span className="figures" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1, flex: 'none' }}>
-                  <span style={{ fontSize: 14, fontWeight: 700, color: group.balance.remainder >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
+                  <span style={{ fontSize: 15, fontWeight: 700, color: group.balance.remainder >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
                     {formatMoney(group.balance.remainder)}
                   </span>
                   <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>
@@ -960,7 +960,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                 ))}
               </Fragment>))}
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 14px', fontSize: 14 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 14px', fontSize: 15 }}>
                 <span style={{ color: 'var(--text-muted)' }}>{t('transactions.remaining')}</span>
                 <span className="figures" style={{ fontWeight: 700, color: group.balance.remainder >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
                   {formatMoney(group.balance.remainder)}
@@ -1015,7 +1015,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
 }
 
 const roundButton: React.CSSProperties = {
-  width: 36, height: 36, padding: 0, borderRadius: 18, border: 'none', cursor: 'pointer',
+  width: 36, height: 36, padding: 0, borderRadius: 999, border: 'none', cursor: 'pointer',
   display: 'grid', placeItems: 'center', background: 'var(--surface)', color: 'var(--text)',
   boxShadow: 'var(--shadow-1)',
 };
@@ -1049,7 +1049,7 @@ const buttonText: React.CSSProperties = {
  */
 function actionStyle(activeRecognizer: boolean, borde: string, text: string): React.CSSProperties {
   return {
-    flex: 'none', minHeight: 40, padding: '0 14px', borderRadius: 12,
+    flex: 'none', minHeight: 40, padding: '0 14px', borderRadius: 14,
     border: `1px solid ${activeRecognizer ? borde : 'var(--line)'}`,
     background: 'transparent',
     color: activeRecognizer ? text : 'var(--text-faint)',
@@ -1072,7 +1072,7 @@ function Chip({ activeRecognizer, onClick, children, small = false }: {
       // One chip style for the whole app (F-14): .chip in index.css.
       className="chip hit"
       data-active={activeRecognizer || undefined}
-      style={small ? { height: 32, padding: '0 13px' } : { fontSize: 14, padding: '0 14px' }}
+      style={small ? { height: 32, padding: '0 13px' } : { fontSize: 15, padding: '0 14px' }}
     >
       {children}
     </button>
@@ -1116,7 +1116,7 @@ function NowBadge({ text }: { text: string }) {
     <span
       data-testid="period-now"
       style={{
-        fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, whiteSpace: 'nowrap',
+        fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 999, whiteSpace: 'nowrap',
         background: 'var(--q10-soft)', color: 'var(--q10-text)',
       }}
     >

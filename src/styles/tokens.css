@@ -206,8 +206,8 @@
   --gap-xl: 2rem;
 
   /* ────────────── Radios (levemente más grandes, iOS 18) ────────────── */
-  --radius-s:  12px;             /* era 10 */
-  --radius-m:  18px;             /* era 16 */
+  --radius-s:  14px;             /* botones y campos */
+  --radius-m:  20px;             /* como las tarjetas */
   --radius-l:  24px;             /* era 22 */
   --radius-xl: 32px;             /* nuevo */
 

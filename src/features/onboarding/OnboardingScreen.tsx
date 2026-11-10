@@ -117,7 +117,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
                 style={{
                   width: '100%', minHeight: 52, padding: '0 16px', borderRadius: 14,
                   border: 'none', background: 'var(--surface)',
-                  color: 'var(--text)', fontSize: 18,
+                  color: 'var(--text)', fontSize: 17,
                 }}
               />
             </Question>
@@ -350,7 +350,7 @@ function DayInput({ label, value, onChange }: { label: string; value: number; on
         style={{
           width: '100%', minHeight: 52, padding: '0 16px', borderRadius: 'var(--radius-m)',
           border: 'none', background: 'var(--surface)',
-          color: 'var(--text)', fontSize: 20, fontWeight: 700, textAlign: 'center',
+          color: 'var(--text)', fontSize: 22, fontWeight: 700, textAlign: 'center',
         }}
       />
     </label>
@@ -368,6 +368,6 @@ function optionStyle(divider: boolean): React.CSSProperties {
 }
 
 const buttonStyle: React.CSSProperties = {
-  flex: 1, minHeight: 52, borderRadius: 26, border: 'none',
+  flex: 1, minHeight: 52, borderRadius: 999, border: 'none',
   background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 17, cursor: 'pointer',
 };

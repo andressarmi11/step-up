@@ -176,7 +176,7 @@ export function SplitSection({ group, split, kind, amount, currency, categoryNam
       <SectionLabel>{who}</SectionLabel>
       <div role="radiogroup" aria-label={who} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         <Chip on={payer === null} onClick={() => split.setPayer(null)}>
-          <span style={{ width: 26, height: 26, borderRadius: 13, display: 'grid', placeItems: 'center', background: TYPE_LOOK[group.type].color, color: 'var(--on-accent)' }}>
+          <span style={{ width: 26, height: 26, borderRadius: 999, display: 'grid', placeItems: 'center', background: TYPE_LOOK[group.type].color, color: 'var(--on-accent)' }}>
             <SvgIcon d={TYPE_LOOK[group.type].icon} size={15} />
           </span>
           {t('shared.theAccount')}
@@ -210,7 +210,7 @@ export function SplitSection({ group, split, kind, amount, currency, categoryNam
                   <CheckCircle on={on} onClick={() => split.toggle(m.id)} label={fill(t('shared.include'), { name: nameIn(group, m.id, t) })} />
                   <Avatar name={m.displayName} color={memberColor(group, m.id)} size={30} />
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
+                    <span style={{ display: 'block', fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
                     <span className="figures" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{sub}</span>
                   </span>
                   {on && (isP || isE) ? (
@@ -226,7 +226,7 @@ export function SplitSection({ group, split, kind, amount, currency, categoryNam
                         : split.setExact({ ...exact, [m.id]: (exact[m.id] ?? 0) + exactStep }))}
                     />
                   ) : on ? (
-                    <span className="figures" style={{ fontSize: 14, fontWeight: 700 }}>{money(shares[m.id] ?? 0)}</span>
+                    <span className="figures" style={{ fontSize: 15, fontWeight: 700 }}>{money(shares[m.id] ?? 0)}</span>
                   ) : null}
                 </div>
               );
@@ -235,7 +235,7 @@ export function SplitSection({ group, split, kind, amount, currency, categoryNam
           <div role="status" data-testid="split-status" style={{ fontSize: 13, fontWeight: 600, color: statusColor, margin: '10px 4px 0' }}>{statusText}</div>
         </>
       )}
-      <div data-testid="shared-effect" style={{ marginTop: 12, padding: '11px 13px', borderRadius: 12, background: 'var(--paper)', fontSize: 13, color: 'var(--text)', lineHeight: 1.45 }}>{effect}</div>
+      <div data-testid="shared-effect" style={{ marginTop: 12, padding: '11px 13px', borderRadius: 14, background: 'var(--paper)', fontSize: 13, color: 'var(--text)', lineHeight: 1.45 }}>{effect}</div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, openEditMenu } from './fixtures';
 
 test('creates a recurring (fixed) expense and shows its instance in transactions', async ({ page }) => {
   // A fixed mid-month day: from the 29th on, the clicks below ran into the next month (audit F-1).
@@ -42,6 +42,7 @@ test('duplicating a recurring occurrence makes a copy instead of doing nothing',
   await page.goto('movimientos');
   await page.getByText('Gimnasio E2E').first().click();
   const editar = page.getByRole('dialog', { name: 'Editar movimiento' });
+  await openEditMenu(editar);
   await editar.getByRole('button', { name: 'Duplicar' }).click();
   await expect(editar).toBeHidden();
   await expect(page.getByText('Gimnasio E2E')).toHaveCount(2);

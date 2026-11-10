@@ -42,16 +42,16 @@ export function ProfileScreen() {
       placeholder={t('settings.namePlaceholder')}
       maxLength={40}
       style={inPanel ? {
-        width: '100%', height: 44, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'var(--paper)',
+        width: '100%', height: 44, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--paper)',
         color: 'var(--text)', fontSize: 15, padding: '0 12px', outline: 'none',
-      } : { width: '100%', height: 50, border: 'none', background: 'none', outline: 'none', color: 'var(--text)', fontSize: 16 }}
+      } : { width: '100%', height: 50, border: 'none', background: 'none', outline: 'none', color: 'var(--text)', fontSize: 17 }}
     />
   );
 
   // Desktop (prototype 2c): the profile as a card beside the account's, and
   // signing out as a strip under both.
   if (inPanel) {
-    const box: React.CSSProperties = { background: 'var(--surface)', borderRadius: 12, padding: 22 };
+    const box: React.CSSProperties = { background: 'var(--surface)', borderRadius: 14, padding: 22 };
     return (
       <Screen title={t('set.profile')} back={back} hideTitle panelFree>
         <div style={{ display: 'grid', gridTemplateColumns: cloud ? '1fr 1fr' : 'minmax(0, 1fr)', gap: 18, alignItems: 'start' }}>
@@ -59,8 +59,8 @@ export function ProfileScreen() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               <Avatar name={settings.displayName} size={64} />
               <span style={{ minWidth: 0 }}>
-                <span style={{ display: 'block', fontSize: 20, fontWeight: 700 }}>{settings.displayName || '—'}</span>
-                <span style={{ display: 'block', fontSize: 14, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <span style={{ display: 'block', fontSize: 22, fontWeight: 700 }}>{settings.displayName || '—'}</span>
+                <span style={{ display: 'block', fontSize: 15, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {cloud ? email : t('set.localOnlyShort')}
                 </span>
               </span>
@@ -92,8 +92,8 @@ export function ProfileScreen() {
                 type="button"
                 onClick={() => setLogout(true)}
                 style={{
-                  height: 40, padding: '0 18px', borderRadius: 12, border: 'none', cursor: 'pointer',
-                  background: 'color-mix(in srgb, var(--danger) 16%, transparent)', color: 'var(--danger-text)', fontWeight: 700, fontSize: 14,
+                  height: 40, padding: '0 18px', borderRadius: 14, border: 'none', cursor: 'pointer',
+                  background: 'color-mix(in srgb, var(--danger) 16%, transparent)', color: 'var(--danger-text)', fontWeight: 700, fontSize: 15,
                 }}
               >
                 {t('cloud.signOut')}
@@ -135,7 +135,7 @@ export function ProfileScreen() {
             type="button"
             onClick={() => setLogout(true)}
             style={{
-              marginTop: 22, width: '100%', height: 48, borderRadius: 12, border: 'none', background: 'var(--surface)',
+              marginTop: 22, width: '100%', height: 48, borderRadius: 14, border: 'none', background: 'var(--surface)',
               color: 'var(--danger-text)', fontWeight: 600, fontSize: 'var(--text-md)', cursor: 'pointer',
             }}
           >

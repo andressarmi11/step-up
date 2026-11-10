@@ -38,12 +38,12 @@ export function AssistantHeader({ onClose }: { onClose?: () => void }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       <AiIcon />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 700, fontSize: 20, letterSpacing: '-0.01em' }}>{t('ai.name')}</span>
-        <span style={{ display: 'block', fontSize: 12.5, color: 'var(--text-muted)' }}>{t('ai.sub')}</span>
+        <span style={{ display: 'block', fontWeight: 700, fontSize: 22, letterSpacing: '-0.01em' }}>{t('ai.name')}</span>
+        <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{t('ai.sub')}</span>
       </span>
       {onClose && (
         <button type="button" onClick={onClose} aria-label={t('ai.close')} style={{
-          width: 36, height: 36, borderRadius: 18, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)', fontSize: 18, cursor: 'pointer',
+          width: 36, height: 36, borderRadius: 999, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)', fontSize: 17, cursor: 'pointer',
         }}>✕</button>
       )}
     </div>
@@ -111,7 +111,7 @@ export function AssistantChat({ a, desktop, onUsePlan, creates = false, onViewBu
         }}>
           {CHIPS.map((k) => (
             <button key={k} type="button" disabled={a.busy || !a.ready} onClick={() => void a.send(t(k))} style={{
-              flex: 'none', height: 34, padding: '0 13px', borderRadius: 17, border: 'none', background: 'var(--surface-sunken)',
+              flex: 'none', height: 34, padding: '0 13px', borderRadius: 999, border: 'none', background: 'var(--surface-sunken)',
               color: 'var(--text)', fontSize: 13, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap',
             }}>{t(k)}</button>
           ))}
@@ -130,11 +130,11 @@ export function AssistantChat({ a, desktop, onUsePlan, creates = false, onViewBu
             enterKeyHint="send"
             style={{
               flex: 1, minWidth: 0, height: '100%', borderRadius: desktop ? 23 : 24, border: 'none',
-              background: 'transparent', color: 'var(--text)', fontSize: 16, padding: '0 0 0 18px', outline: 'none',
+              background: 'transparent', color: 'var(--text)', fontSize: 17, padding: '0 0 0 18px', outline: 'none',
             }}
           />
           <button type="submit" aria-label={t('ai.send')} disabled={!input.trim() || a.busy || !a.ready} style={{
-            width: 36, height: 36, borderRadius: 18, border: 'none', flex: 'none', cursor: 'pointer',
+            width: 36, height: 36, borderRadius: 999, border: 'none', flex: 'none', cursor: 'pointer',
             background: input.trim() ? 'var(--q10)' : 'var(--surface-sunken)', color: input.trim() ? 'var(--on-accent)' : 'var(--text-faint)',
             display: 'grid', placeItems: 'center',
           }}>
@@ -165,10 +165,10 @@ function CloudConsent({ onAnswer }: { onAnswer: (on: boolean) => void }) {
   const points: TextKey[] = ['ai.cloudPoint1', 'ai.cloudPoint2', 'ai.cloudPoint3', 'ai.cloudPoint4'];
   return (
     <section aria-label={t('ai.cloudTitle')} data-testid="ai-cloud-consent" style={{
-      background: 'var(--surface)', border: '1.5px solid var(--q10)', borderRadius: 18, padding: 16, display: 'flex', flexDirection: 'column', gap: 8,
+      background: 'var(--surface)', border: '1.5px solid var(--q10)', borderRadius: 20, padding: 16, display: 'flex', flexDirection: 'column', gap: 8,
     }}>
-      <div style={{ fontWeight: 700, fontSize: 16 }}>{t('ai.cloudTitle')}</div>
-      <div style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('ai.cloudBody')}</div>
+      <div style={{ fontWeight: 700, fontSize: 17 }}>{t('ai.cloudTitle')}</div>
+      <div style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('ai.cloudBody')}</div>
       {/* Two lines first; the four points open in place (design review 2026-11-10). */}
       {more ? (
         <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.45, display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -181,10 +181,10 @@ function CloudConsent({ onAnswer }: { onAnswer: (on: boolean) => void }) {
       )}
       <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
         <button type="button" onClick={() => onAnswer(false)} style={{
-          flex: 1, height: 44, borderRadius: 22, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600, fontSize: 14, cursor: 'pointer',
+          flex: 1, height: 44, borderRadius: 999, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
         }}>{t('ai.cloudNo')}</button>
         <button type="button" onClick={() => onAnswer(true)} style={{
-          flex: 1.4, height: 44, borderRadius: 22, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 14, cursor: 'pointer',
+          flex: 1.4, height: 44, borderRadius: 999, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 15, cursor: 'pointer',
         }}>{t('ai.cloudYes')}</button>
       </div>
     </section>
@@ -197,7 +197,7 @@ function Bubble({ from, text, testId, llm }: { from: 'user' | 'ai'; text: string
     <div data-testid={testId ?? (user ? 'ai-user' : 'ai-reply')} style={{
       // Esencial: Mensajes-style bubbles, blue for you, a plain card for the AI.
       alignSelf: user ? 'flex-end' : 'flex-start', maxWidth: '86%', padding: '10px 14px', fontSize: 15, lineHeight: 1.42,
-      borderRadius: 18, whiteSpace: 'pre-wrap',
+      borderRadius: 20, whiteSpace: 'pre-wrap',
       background: user ? 'var(--q10)' : 'var(--surface)', color: user ? 'var(--on-accent)' : 'var(--text)',
       border: 'none',
     }}>
@@ -210,7 +210,7 @@ function Typing() {
   const { t } = useLanguage();
   return (
     <div role="status" aria-label={t('ai.typing')} style={{
-      alignSelf: 'flex-start', display: 'flex', gap: 5, padding: '14px 16px', borderRadius: 18,
+      alignSelf: 'flex-start', display: 'flex', gap: 5, padding: '14px 16px', borderRadius: 20,
       background: 'var(--surface)',
     }}>
       {[0, 1, 2].map((i) => (
@@ -226,7 +226,7 @@ function Typing() {
 
 function LlmFooter() {
   const { t } = useLanguage();
-  return <div style={{ alignSelf: 'flex-start', fontSize: 11.5, color: 'var(--text-faint)', marginTop: -4, paddingLeft: 6 }}>{t('ai.llmFooter')}</div>;
+  return <div style={{ alignSelf: 'flex-start', fontSize: 12, color: 'var(--text-faint)', marginTop: -4, paddingLeft: 6 }}>{t('ai.llmFooter')}</div>;
 }
 
 function MessageView({ m, a, onUsePlan, creates, onViewBudgets }: {
@@ -236,13 +236,13 @@ function MessageView({ m, a, onUsePlan, creates, onViewBudgets }: {
   if (m.created) {
     return (
       <section aria-label={t('ai.planCreated')} data-testid="ai-plan-created" style={{
-        alignSelf: 'flex-start', maxWidth: '86%', background: 'var(--surface)', border: '1.5px solid var(--positive)', borderRadius: 16, padding: 14,
+        alignSelf: 'flex-start', maxWidth: '86%', background: 'var(--surface)', border: '1.5px solid var(--positive)', borderRadius: 14, padding: 14,
       }}>
         <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--positive-text)' }}>✓ {t('ai.planCreated')}</div>
-        <div style={{ fontSize: 14, lineHeight: 1.45, marginTop: 6 }}>{m.text}</div>
+        <div style={{ fontSize: 15, lineHeight: 1.45, marginTop: 6 }}>{m.text}</div>
         {onViewBudgets && (
           <button type="button" onClick={onViewBudgets} style={{
-            marginTop: 10, width: '100%', height: 40, borderRadius: 12, border: 'none', fontWeight: 700, fontSize: 14, cursor: 'pointer',
+            marginTop: 10, width: '100%', height: 40, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 15, cursor: 'pointer',
             background: 'var(--surface-sunken)', color: 'var(--q10-text)',
           }}>
             {t('ai.viewBudgets')}
@@ -292,7 +292,7 @@ function PlanOption({ c, goal, months, catName, creates, onUse }: {
     onUse();
   }
   const card: CSSProperties = {
-    background: 'var(--surface)', borderRadius: 16, padding: 14,
+    background: 'var(--surface)', borderRadius: 14, padding: 14,
     border: c.recommended ? '1.5px solid var(--positive)' : '1px solid var(--line)',
   };
   return (
@@ -300,7 +300,7 @@ function PlanOption({ c, goal, months, catName, creates, onUse }: {
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ flex: 1, fontWeight: 700, fontSize: 15 }}>{name}</span>
         {c.recommended && (
-          <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 8, background: 'color-mix(in srgb, var(--positive) 16%, transparent)', color: 'var(--positive-text)' }}>
+          <span style={{ fontSize: 12, fontWeight: 700, padding: '3px 8px', borderRadius: 8, background: 'color-mix(in srgb, var(--positive) 16%, transparent)', color: 'var(--positive-text)' }}>
             {t('ai.recommended')}
           </span>
         )}
@@ -314,9 +314,9 @@ function PlanOption({ c, goal, months, catName, creates, onUse }: {
           {[...c.top.map((x) => `${catName(x.categoryId)} − ${short(x.cut)}`), ...(c.setAside > 0 ? [fill(t('ai.cardAside'), { aside: short(c.setAside) })] : [])].join(' · ')}
         </div>
       )}
-      <div data-testid="ai-verdict" data-kind={v.kind} style={{ fontSize: 12.5, fontWeight: 600, marginTop: 8, color }}>{note}</div>
+      <div data-testid="ai-verdict" data-kind={v.kind} style={{ fontSize: 13, fontWeight: 600, marginTop: 8, color }}>{note}</div>
       <button type="button" onClick={() => void use()} disabled={c.total <= 0} style={{
-        marginTop: 10, width: '100%', height: 40, borderRadius: 12, border: 'none', fontWeight: 700, fontSize: 14, cursor: 'pointer',
+        marginTop: 10, width: '100%', height: 40, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 15, cursor: 'pointer',
         background: c.recommended ? 'var(--q10)' : 'var(--surface-sunken)', color: c.recommended ? 'var(--on-accent)' : 'var(--text)',
       }}>
         {t(creates ? 'ai.createPlan' : 'ai.usePlan')}

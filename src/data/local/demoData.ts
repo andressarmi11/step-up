@@ -37,7 +37,7 @@ export async function seedDemoTransactions(): Promise<void> {
     },
     {
       id: crypto.randomUUID(), type: 'expense', concept: 'Mercado',
-      amount: 145_000, date: relativeDate(-1), categoryId: 'cat-alimentacion', paymentMethodId: 'pm-debito',
+      amount: 145_000, date: relativeDate(0), categoryId: 'cat-alimentacion', paymentMethodId: 'pm-debito',
       status: 'pending', quincenaKey: null, createdAt: now, updatedAt: now,
     },
     {

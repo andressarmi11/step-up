@@ -42,8 +42,8 @@ export function InboxList({ review, onOpen }: { review: InboxReview; onOpen: (d:
           onClick={review.acceptAll}
           disabled={review.busy}
           style={{
-            width: '100%', marginTop: 12, height: 50, borderRadius: 25, border: 'none', cursor: 'pointer',
-            background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 600, fontSize: 16,
+            width: '100%', marginTop: 12, height: 50, borderRadius: 999, border: 'none', cursor: 'pointer',
+            background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 600, fontSize: 17,
           }}
         >
           {fill(t('inbox.recordAllComplete'), { n: review.bulkCount })}
@@ -157,7 +157,7 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
         >
         <MovementAvatar concept={d.concept} icon={cat?.icon ?? (isIncome ? 'salary' : 'other')} color={cat ? categoryColor(cat) : UNCATEGORIZED_COLOR} size={38} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 16, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <span style={{ display: 'block', fontSize: 17, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {d.concept || t('inbox.missingConceptRow')}
           </span>
           <span style={{ display: 'block', fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: d.missing ? 'var(--danger-text)' : 'var(--text-muted)' }}>
@@ -165,11 +165,11 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
           </span>
         </span>
         {d.amount == null || d.missing ? (
-          <span style={{ flex: 'none', padding: '0 8px', fontSize: 14, fontWeight: 600, color: 'var(--q10-text)' }}>
+          <span style={{ flex: 'none', padding: '0 8px', fontSize: 15, fontWeight: 600, color: 'var(--q10-text)' }}>
             {t('inbox.complete')}
           </span>
         ) : (
-          <span className="figures" style={{ flex: 'none', fontSize: 16, fontWeight: 600, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
+          <span className="figures" style={{ flex: 'none', fontSize: 17, fontWeight: 600, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
             {isIncome ? '+ ' : ''}{formatMoney(d.amount)}
           </span>
         )}
@@ -185,11 +185,11 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => { onReveal(false); review.accept(d); }}
             style={{
-              flex: 'none', width: 44, height: 44, borderRadius: 22, border: 'none', cursor: 'pointer', padding: 0,
+              flex: 'none', width: 44, height: 44, borderRadius: 999, border: 'none', cursor: 'pointer', padding: 0,
               display: 'grid', placeItems: 'center', background: 'none',
             }}
           >
-            <span aria-hidden style={{ width: 30, height: 30, borderRadius: 15, display: 'grid', placeItems: 'center', border: '1.5px solid var(--line-strong)', color: 'var(--text-muted)' }}>
+            <span aria-hidden style={{ width: 30, height: 30, borderRadius: 999, display: 'grid', placeItems: 'center', border: '1.5px solid var(--line-strong)', color: 'var(--text-muted)' }}>
               <IconCheck size={16} stroke={2.4} />
             </span>
           </button>

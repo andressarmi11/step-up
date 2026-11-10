@@ -120,7 +120,7 @@ export function CurrencyScreen() {
             >
               <span aria-hidden style={{ fontSize: 22, lineHeight: 1, flex: 'none' }}>{flagOf(c.code)}</span>
               <span style={{ flex: 1, padding: '8px 0' }}>
-                <span style={{ display: 'block', fontSize: 16 }}>
+                <span style={{ display: 'block', fontSize: 17 }}>
                   {nameOf(c.code)}
                 </span>
                 <span className="figures" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
@@ -155,7 +155,7 @@ export function CurrencyScreen() {
               <button key={`${c.code}-${c.en}`} type="button" onClick={() => void addCurrency(c)} style={resultStyle}>
                 <span aria-hidden style={{ fontSize: 22, lineHeight: 1, flex: 'none' }}>{c.flag}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: 14, fontWeight: 600 }}>
+                  <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>
                     {country}{normalizeSearch(country) === normalizeSearch(other) ? '' : ` · ${other}`}
                   </span>
                   <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
@@ -193,7 +193,7 @@ export function CurrencyScreen() {
               aria-disabled={full}
               onClick={() => { quickQueue = quickQueue.then(() => toggleQuick(c.code)).catch(() => {}); }}
               style={{
-                height: 44, padding: '0 14px 0 10px', borderRadius: 22, display: 'flex', alignItems: 'center', gap: 6,
+                height: 44, padding: '0 14px 0 10px', borderRadius: 999, display: 'flex', alignItems: 'center', gap: 6,
                 border: `1px solid ${on ? 'var(--q10)' : 'var(--line-strong)'}`,
                 background: on ? 'var(--q10-soft)' : 'var(--paper)',
                 color: 'var(--text)',
@@ -201,7 +201,7 @@ export function CurrencyScreen() {
                 opacity: full ? 0.45 : 1,
               }}
             >
-              <span aria-hidden style={{ fontSize: 18, lineHeight: 1 }}>{flagOf(c.code)}</span>{c.code}
+              <span aria-hidden style={{ fontSize: 17, lineHeight: 1 }}>{flagOf(c.code)}</span>{c.code}
             </button>
           );
         })}
@@ -216,14 +216,14 @@ const addButtonStyle: React.CSSProperties = {
   background: 'transparent', color: 'var(--q10)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
 };
 const searchBoxStyle: React.CSSProperties = {
-  marginTop: 10, background: 'var(--paper)', border: '1px solid var(--line)', borderRadius: 16, padding: 12,
+  marginTop: 10, background: 'var(--paper)', border: '1px solid var(--line)', borderRadius: 14, padding: 12,
   display: 'flex', flexDirection: 'column', gap: 8,
 };
 const searchInputStyle: React.CSSProperties = {
-  boxSizing: 'border-box', height: 44, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)',
-  color: 'var(--text)', fontSize: 16, padding: '0 12px', outline: 'none', minWidth: 0, width: '100%',
+  boxSizing: 'border-box', height: 44, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)',
+  color: 'var(--text)', fontSize: 17, padding: '0 12px', outline: 'none', minWidth: 0, width: '100%',
 };
 const resultStyle: React.CSSProperties = {
-  display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 12, border: 'none',
+  display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 14, border: 'none',
   background: 'var(--surface)', cursor: 'pointer', textAlign: 'left', color: 'var(--text)',
 };

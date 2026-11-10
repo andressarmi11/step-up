@@ -9,7 +9,7 @@ export function TripSheetFrame({ label, onClose, children }: { label: string; on
   return (
     <Sheet label={label} onClose={onClose} maxHeight="90%">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-        <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>{label}</h2>
+        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{label}</h2>
         <button type="button" onClick={onClose} aria-label={t('action.close')} style={roundButton}>
           <IconX size={15} stroke={2} aria-hidden />
         </button>
@@ -33,10 +33,10 @@ export function SwitchRow({ on, onChange, title, hint }: { on: boolean; onChange
   return (
     <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '10px 14px', borderRadius: 14, border: 'none', background: 'var(--surface-sunken)', cursor: 'pointer', color: 'var(--text)', textAlign: 'left', marginBottom: 12 }}>
       <span style={{ flex: 1, display: 'grid', gap: 2 }}>
-        <span style={{ fontSize: 14, fontWeight: 600 }}>{title}</span>
+        <span style={{ fontSize: 15, fontWeight: 600 }}>{title}</span>
         {hint && <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{hint}</span>}
       </span>
-      <span aria-hidden style={{ width: 42, height: 26, borderRadius: 13, background: on ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
+      <span aria-hidden style={{ width: 42, height: 26, borderRadius: 999, background: on ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
         <span style={{ position: 'absolute', top: 3, left: on ? 19 : 3, width: 20, height: 20, borderRadius: 10, background: 'var(--knob)', transition: 'left var(--dur-fast)' }} />
       </span>
     </button>
@@ -45,15 +45,15 @@ export function SwitchRow({ on, onChange, title, hint }: { on: boolean; onChange
 
 export const roundButton: CSSProperties = {
   // 30 px to the eye, 44 px to the finger (audit C-7): a clear border.
-  width: 44, height: 44, borderRadius: 22, border: '7px solid transparent', backgroundClip: 'padding-box', cursor: 'pointer',
+  width: 44, height: 44, borderRadius: 999, border: '7px solid transparent', backgroundClip: 'padding-box', cursor: 'pointer',
   background: 'var(--surface-sunken)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center', boxSizing: 'border-box', margin: -7,
 };
 export const pill: CSSProperties = {
-  height: 44, borderRadius: 14, cursor: 'pointer', fontWeight: 700, fontSize: 14,
+  height: 44, borderRadius: 14, cursor: 'pointer', fontWeight: 700, fontSize: 15,
   border: '1.5px solid var(--line)', background: 'transparent', color: 'var(--text)',
 };
 export const mainButton: CSSProperties = { ...pill, width: '100%', height: 50, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)' };
 export const input: CSSProperties = {
-  height: 44, borderRadius: 12, border: '1px solid var(--line)', background: 'var(--paper)', color: 'var(--text)', padding: '0 12px', fontSize: 16, minWidth: 0, width: '100%', boxSizing: 'border-box',
+  height: 44, borderRadius: 14, border: '1px solid var(--line)', background: 'var(--paper)', color: 'var(--text)', padding: '0 12px', fontSize: 17, minWidth: 0, width: '100%', boxSizing: 'border-box',
 };
-export const card: CSSProperties = { background: 'var(--surface)', border: 'none', borderRadius: 18, padding: 16 };
+export const card: CSSProperties = { background: 'var(--surface)', border: 'none', borderRadius: 20, padding: 16 };

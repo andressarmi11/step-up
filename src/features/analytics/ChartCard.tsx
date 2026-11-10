@@ -90,7 +90,7 @@ export function CategoryRow({ row: r, first, total, onOpen }: {
         position: 'relative', width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 46, padding: '0 2px',
         border: 'none', borderTop: first ? 'none' : '1px solid var(--line)',
         background: 'none', cursor: disabled ? 'default' : 'pointer',
-        textAlign: 'left', color: 'var(--text)', fontSize: 16,
+        textAlign: 'left', color: 'var(--text)', fontSize: 17,
       }}
     >
       <span aria-hidden style={{ width: 10, height: 10, borderRadius: '50%', flex: 'none', background: r.color }} />
@@ -121,7 +121,7 @@ export function MerchantRow({ name, count, amount, total, first, onOpen }: {
     >
       <span aria-hidden style={{
         width: 34, height: 34, borderRadius: 10, flex: 'none', display: 'grid', placeItems: 'center',
-        background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 14,
+        background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 15,
       }}>{name.charAt(0).toUpperCase()}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 15 }}>
@@ -160,7 +160,7 @@ export function CategoryDonut({ rows, total }: { rows: CategoryRowData[]; total:
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'grid', placeContent: 'center', textAlign: 'center' }}>
         <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('analytics.donutSpent')}</span>
-        <span className="figures" style={{ fontSize: 20, fontWeight: 700 }}>{formatCompact(total)}</span>
+        <span className="figures" style={{ fontSize: 22, fontWeight: 700 }}>{formatCompact(total)}</span>
       </div>
     </div>
   );

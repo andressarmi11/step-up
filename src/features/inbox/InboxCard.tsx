@@ -35,7 +35,7 @@ export function InboxCard({ style }: { style?: React.CSSProperties }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 14px 10px' }}>
         <IconTile tint="var(--q10)"><IconBolt size={17} stroke={2} /></IconTile>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <h2 style={{ margin: 0, fontWeight: 700, fontSize: 16 }}>
+          <h2 style={{ margin: 0, fontWeight: 700, fontSize: 17 }}>
             {n === 1 ? t('inbox.pendingOne') : fill(t('inbox.pendingMany'), { n })}
           </h2>
           <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{t('inbox.cardNote')}</span>
@@ -93,7 +93,7 @@ export function InboxCard({ style }: { style?: React.CSSProperties }) {
         className="row-hover"
         style={{
           width: '100%', height: 46, border: 'none', borderTop: '1px solid var(--line)', background: 'none',
-          color: 'var(--q10-text)', fontWeight: 600, fontSize: 14, cursor: 'pointer',
+          color: 'var(--q10-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
         }}
       >
         {n > 2 ? fill(t('inbox.reviewAll'), { n }) : t('inbox.review')}

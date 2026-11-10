@@ -98,7 +98,7 @@ export function InboxPanel({ review }: { review: InboxReview }) {
       >
         <style>{'@keyframes inboxPanelIn { from { transform: translateX(105%); } to { transform: none; } }'}</style>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '20px 22px 0' }}>
-          <h2 style={{ flex: 1, margin: 0, fontWeight: 700, fontSize: 20 }}>{t('inbox.navTitle')}</h2>
+          <h2 style={{ flex: 1, margin: 0, fontWeight: 700, fontSize: 22 }}>{t('inbox.navTitle')}</h2>
           {d && <NavPill review={review} radius={16} />}
           <button
             type="button"
@@ -106,7 +106,7 @@ export function InboxPanel({ review }: { review: InboxReview }) {
             aria-label={t('action.close')}
             aria-keyshortcuts="Escape"
             style={{
-              width: 32, height: 32, borderRadius: 16, border: 'none', background: 'var(--surface-sunken)',
+              width: 32, height: 32, borderRadius: 999, border: 'none', background: 'var(--surface-sunken)',
               color: 'var(--text-muted)', cursor: 'pointer',
             }}
           >
@@ -165,8 +165,8 @@ export function InboxPanel({ review }: { review: InboxReview }) {
                   disabled={review.busy}
                   aria-keyshortcuts="Backspace"
                   style={{
-                    height: 46, borderRadius: 12, border: '1px solid var(--line-strong)', background: 'none',
-                    fontWeight: 600, fontSize: 14, cursor: 'pointer', color: 'var(--text-muted)',
+                    height: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none',
+                    fontWeight: 600, fontSize: 15, cursor: 'pointer', color: 'var(--text-muted)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                   }}
                 >
@@ -180,7 +180,7 @@ export function InboxPanel({ review }: { review: InboxReview }) {
                   disabled={!review.canAccept}
                   aria-keyshortcuts="Enter"
                   style={{
-                    height: 46, borderRadius: 12, border: 'none', fontWeight: 700, fontSize: 14,
+                    height: 46, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 15,
                     cursor: review.canAccept ? 'pointer' : 'not-allowed',
                     background: review.canAccept ? 'var(--q10)' : 'var(--surface-sunken)',
                     color: review.canAccept ? 'var(--on-accent)' : 'var(--text-dim)',
@@ -214,5 +214,5 @@ export function InboxPanel({ review }: { review: InboxReview }) {
 }
 
 const KBD: React.CSSProperties = {
-  fontFamily: 'inherit', fontSize: 11, border: '1px solid var(--line-strong)', borderRadius: 5, padding: '0 5px',
+  fontFamily: 'inherit', fontSize: 12, border: '1px solid var(--line-strong)', borderRadius: 5, padding: '0 5px',
 };

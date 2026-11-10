@@ -115,9 +115,9 @@ function Overlay({ onBack, backLabel, right, children, bottomSpace = false }: {
             type="button"
             onClick={onBack}
             aria-label={`${t('nav.back')} · ${backLabel}`}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 2, minHeight: 44, border: 'none', background: 'none', padding: 0, color: 'var(--q10-text)', fontSize: 16, fontWeight: 500, cursor: 'pointer' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 2, minHeight: 44, border: 'none', background: 'none', padding: 0, color: 'var(--q10-text)', fontSize: 17, fontWeight: 500, cursor: 'pointer' }}
           >
-            <span aria-hidden="true" style={{ fontSize: 24, lineHeight: 1, marginTop: -2 }}>‹</span>
+            <span aria-hidden="true" style={{ fontSize: 22, lineHeight: 1, marginTop: -2 }}>‹</span>
             {backLabel}
           </button>
           {right}
@@ -138,7 +138,7 @@ function Notice({ text }: { text: string }) {
       <button
         type="button"
         onClick={() => navigate('/')}
-        style={{ marginTop: 16, minHeight: 44, padding: '0 18px', borderRadius: 12, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}
+        style={{ marginTop: 16, minHeight: 44, padding: '0 18px', borderRadius: 14, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}
       >
         {t('nav.home')}
       </button>
@@ -156,7 +156,7 @@ function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedS
   if (notice) {
     return (
       <Overlay onBack={() => nav.back('/')} backLabel={home}>
-        <h1 style={{ margin: '4px 0 0', fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
+        <h1 style={{ margin: '4px 0 0', fontSize: 34, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
         <Notice text={notice} />
       </Overlay>
     );
@@ -285,8 +285,8 @@ function PhoneList({ pick, snapshot, myName }: { pick: boolean; snapshot: Shared
   const empty = snapshot.groups.length === 0;
   return (
     <>
-      <h1 style={{ margin: '4px 0 4px', fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
-      {(pick || !empty) && <p style={{ margin: '0 0 18px', fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.45 }}>{pick ? t('shared.pickBanner') : t('shared.intro')}</p>}
+      <h1 style={{ margin: '4px 0 4px', fontSize: 34, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
+      {(pick || !empty) && <p style={{ margin: '0 0 18px', fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.45 }}>{pick ? t('shared.pickBanner') : t('shared.intro')}</p>}
       {!pick && !empty && <Totals owed={owed} owe={owe} />}
       {!pick && <Invites invites={snapshot.invites} myName={myName} />}
       {!empty && <SectionLabel>{t('shared.yourAccounts')}</SectionLabel>}
@@ -331,7 +331,7 @@ function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: Share
   if (notice) {
     return (
       <div className="screen screen-wide">
-        <h1 style={{ margin: '8px 0 0', fontSize: 32, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
+        <h1 style={{ margin: '8px 0 0', fontSize: 34, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
         <Notice text={notice} />
       </div>
     );
@@ -345,15 +345,15 @@ function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: Share
     <div className="screen screen-wide" data-testid="shared-desktop">
       <div style={{ display: 'grid', gridTemplateColumns: '340px minmax(0, 1fr)', gap: 28, alignItems: 'start' }}>
         <aside style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-          <h1 style={{ margin: '0 0 2px', fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
-          {pick && <p role="status" style={{ margin: 0, fontSize: 14, color: 'var(--q10-text)', fontWeight: 600 }}>{t('shared.pickBanner')}</p>}
+          <h1 style={{ margin: '0 0 2px', fontSize: 34, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
+          {pick && <p role="status" style={{ margin: 0, fontSize: 15, color: 'var(--q10-text)', fontWeight: 600 }}>{t('shared.pickBanner')}</p>}
           {snapshot.groups.length > 0 && <Totals owed={owed} owe={owe} compact />}
           <Invites invites={snapshot.invites} myName={myName} compact />
           <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-faint)', margin: '8px 4px 0', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('shared.accounts')}</div>
           {snapshot.groups.map((g) => (
             <GroupCard key={g.id} group={g} compact selected={g.id === group?.id} toMain={toMain} onOpen={() => open(g)} />
           ))}
-          {snapshot.groups.length === 0 && <p style={{ margin: '0 4px', fontSize: 14, color: 'var(--text-faint)' }}>{t('shared.noAccounts')}</p>}
+          {snapshot.groups.length === 0 && <p style={{ margin: '0 4px', fontSize: 15, color: 'var(--text-faint)' }}>{t('shared.noAccounts')}</p>}
           <button type="button" onClick={() => nav.go(`${BASE}/nueva`)} style={{ ...ghostButton, minHeight: 44, borderStyle: 'dashed', color: 'var(--q10-text)', fontWeight: 700 }}>
             + {t('shared.newAccountShort')}
           </button>
@@ -367,7 +367,7 @@ function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: Share
                 actions={(
                   <span style={{ display: 'flex', gap: 10, flex: 'none' }}>
                     <button type="button" onClick={() => nav.go(`${groupPath}/invitar`)} style={ghostButton}>{t('shared.invite')}</button>
-                    <button type="button" onClick={() => nav.go(`${groupPath}/gasto`)} style={{ ...primaryButton(true), minHeight: 42, padding: '0 18px', fontSize: 14, borderRadius: 12 }}>
+                    <button type="button" onClick={() => nav.go(`${groupPath}/gasto`)} style={{ ...primaryButton(true), minHeight: 42, padding: '0 18px', fontSize: 15, borderRadius: 14 }}>
                       {t('shared.addExpensePlus')}
                     </button>
                   </span>
@@ -416,7 +416,7 @@ function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: Share
 function EmptyPanel({ pick, onCreate }: { pick: boolean; onCreate: () => void }) {
   const t = useT();
   return (
-    <div style={{ display: 'grid', placeItems: 'center', textAlign: 'center', padding: '72px 24px', border: '1px dashed var(--line-strong)', borderRadius: 24 }}>
+    <div style={{ display: 'grid', placeItems: 'center', textAlign: 'center', padding: '72px 24px', border: '1px dashed var(--line-strong)', borderRadius: 20 }}>
       <span style={{ width: 64, height: 64, borderRadius: 20, display: 'grid', placeItems: 'center', background: 'var(--q10-soft)', color: 'var(--q10-text)' }}>
         <SvgIcon d={USERS_ICON} size={30} />
       </span>

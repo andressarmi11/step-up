@@ -76,7 +76,7 @@ export function PocketChips({ entries, value, onChange, label }: {
             aria-checked={on}
             onClick={() => onChange(e.id)}
             style={{
-              flex: 'none', display: 'flex', alignItems: 'center', gap: 7, minHeight: 36, padding: '0 13px', borderRadius: 18,
+              flex: 'none', display: 'flex', alignItems: 'center', gap: 7, minHeight: 36, padding: '0 13px', borderRadius: 999,
               cursor: 'pointer', fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--text)',
               border: `1.5px solid ${on ? 'var(--q10)' : 'var(--line)'}`,
               background: on ? 'color-mix(in srgb, var(--q10) 14%, var(--surface))' : 'transparent',
@@ -152,7 +152,7 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
           <IconX size={15} stroke={2} aria-hidden />
         </button>
       </div>
-      <div className="figures" data-testid="pockets-total" style={{ fontSize: 36, fontWeight: 700, letterSpacing: '-0.03em', marginTop: 2 }}>
+      <div className="figures" data-testid="pockets-total" style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-0.03em', marginTop: 2 }}>
         {formatMoney(total)}
       </div>
       <div className="figures" style={{ fontSize: 13, fontWeight: 600, color: change >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
@@ -171,7 +171,7 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
       {/* With no pockets it was one grey bar that said nothing (design review 2026-11-10). */}
       {entries.length > 1 && <PocketBar entries={entries} height={8} />}
       <h3 style={{ margin: '18px 0 8px', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>{t('pk.list')}</h3>
-      <div className="divided" style={{ background: 'var(--paper)', borderRadius: 18, overflow: 'hidden' }}>
+      <div className="divided" style={{ background: 'var(--paper)', borderRadius: 20, overflow: 'hidden' }}>
         {entries.map((e) => {
           const pocket = e.pocket ?? null;
           const pct = goalPercent(e.balance, pocket?.goal);
@@ -331,10 +331,10 @@ function History({ entries, focus }: { entries: PocketEntry[]; focus?: string | 
                 <div key={i.key} data-testid="history-row" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px' }}>
                   <IconTile tint={tint}><Icon size={17} stroke={2} /></IconTile>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title(i)}</span>
+                    <span style={{ display: 'block', fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title(i)}</span>
                     <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{dateLabel(i.date, t)}</span>
                   </span>
-                  <span className="figures" style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', color: i.sign > 0 ? 'var(--positive-text)' : i.sign < 0 ? 'var(--danger-text)' : 'var(--text)' }}>
+                  <span className="figures" style={{ fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', color: i.sign > 0 ? 'var(--positive-text)' : i.sign < 0 ? 'var(--danger-text)' : 'var(--text)' }}>
                     {i.sign > 0 ? '+ ' : i.sign < 0 ? '− ' : ''}{formatMoney(i.amount)}
                   </span>
                 </div>
@@ -358,7 +358,7 @@ function AmountField({ value, onChange }: { value: string; onChange: (digits: st
   const shown = groupTyped(value);
   return (
     <label style={{ display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 6, margin: '10px 0 16px' }}>
-      <span style={{ fontSize: 30, fontWeight: 700, color: 'var(--text-faint)' }}>{currencySymbol()}</span>
+      <span style={{ fontSize: 34, fontWeight: 700, color: 'var(--text-faint)' }}>{currencySymbol()}</span>
       <input
         value={shown}
         onChange={(e) => onChange(e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12))}
@@ -383,7 +383,7 @@ function BackHeader({ title, onBack }: { title: string; onBack: () => void }) {
       <button type="button" onClick={onBack} style={{ ...roundButton, width: 'auto', padding: '0 10px 0 4px', gap: 2, display: 'flex', fontSize: 13 }}>
         <IconChevronLeft size={16} stroke={2} aria-hidden />{t('pk.list')}
       </button>
-      <h2 style={{ margin: 0, flex: 1, textAlign: 'center', fontSize: 16, fontWeight: 700, paddingRight: 70 }}>{title}</h2>
+      <h2 style={{ margin: 0, flex: 1, textAlign: 'center', fontSize: 17, fontWeight: 700, paddingRight: 70 }}>{title}</h2>
     </div>
   );
 }
@@ -462,7 +462,7 @@ function FormView({ mode, entries, onDone, initialFrom }: { mode: Mode; entries:
         <span style={{ flex: 1, fontSize: 13, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{src.name}</span>
         <span className="figures" style={{ fontSize: 13, color: 'var(--text-faint)' }}>{money(src.balance)}</span>
         <span aria-hidden style={{ color: 'var(--text-faint)' }}>→</span>
-        <b className="figures" style={{ fontSize: 14, color: mode === 'in' ? 'var(--positive-text)' : 'var(--danger-text)' }}>{money(Math.max(0, after))}</b>
+        <b className="figures" style={{ fontSize: 15, color: mode === 'in' ? 'var(--positive-text)' : 'var(--danger-text)' }}>{money(Math.max(0, after))}</b>
       </div>
       <p style={{ margin: '8px 0 14px', fontSize: 12, textAlign: 'center', color: tooMuch ? 'var(--danger-text)' : 'var(--text-muted)' }}>
         {tooMuch
@@ -536,7 +536,7 @@ function EditView({ pocket, entries, onDone }: { pocket: SavingsPocket | null; e
                 aria-label={fill(t('pk.colorN'), { n: String(i + 1) })}
                 onClick={() => setColor(c)}
                 style={{
-                  width: 34, height: 34, borderRadius: 17, cursor: 'pointer', background: pocketColor(c),
+                  width: 34, height: 34, borderRadius: 999, cursor: 'pointer', background: pocketColor(c),
                   border: '3px solid var(--surface)', boxShadow: `0 0 0 2px ${color === c ? 'var(--text)' : 'transparent'}`,
                 }}
               />
@@ -567,11 +567,11 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 // 30 px to the eye, 44 px to the finger (audit C-7): a clear border.
 const roundButton: CSSProperties = {
-  width: 44, height: 44, borderRadius: 22, border: '7px solid transparent', backgroundClip: 'padding-box', boxSizing: 'border-box', margin: -7, cursor: 'pointer',
+  width: 44, height: 44, borderRadius: 999, border: '7px solid transparent', backgroundClip: 'padding-box', boxSizing: 'border-box', margin: -7, cursor: 'pointer',
   background: 'var(--surface-sunken)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center', alignItems: 'center',
 };
 const pill: CSSProperties = {
-  height: 44, borderRadius: 14, cursor: 'pointer', fontWeight: 700, fontSize: 14,
+  height: 44, borderRadius: 14, cursor: 'pointer', fontWeight: 700, fontSize: 15,
   border: '1.5px solid var(--line)', background: 'transparent', color: 'var(--text)',
 };
 const mainButton: CSSProperties = { ...pill, width: '100%', height: 50, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)' };
@@ -579,7 +579,7 @@ const rowStyle: CSSProperties = {
   display: 'block', width: '100%', textAlign: 'left', padding: '13px 14px', border: 'none', background: 'none', color: 'var(--text)', cursor: 'pointer',
 };
 const input: CSSProperties = {
-  height: 44, borderRadius: 12, border: '1px solid var(--line)', background: 'var(--paper)', color: 'var(--text)', padding: '0 12px', fontSize: 16,
+  height: 44, borderRadius: 14, border: '1px solid var(--line)', background: 'var(--paper)', color: 'var(--text)', padding: '0 12px', fontSize: 17,
 };
 const totalBox: CSSProperties = {
   flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '10px 8px', borderRadius: 14,

@@ -129,7 +129,7 @@ export function BankNoticesSection() {
       <div style={{ padding: '12px 14px' }}>
         <label style={labelStyle}>
           {t('shortcutInstall.bankLabel')}
-          <select value={bank} onChange={(e) => changeBank(e.target.value)} style={field}>
+          <select className="app-select" value={bank} onChange={(e) => changeBank(e.target.value)} style={{ display: 'block', width: '100%', marginTop: 4 }}>
             {SMS_BANKS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             <option value="other">{t('shortcutInstall.bankOther')}</option>
           </select>
@@ -168,7 +168,7 @@ const textStyle: React.CSSProperties = { margin: 0, fontSize: 'var(--text-sm)', 
 
 const field: React.CSSProperties = {
   display: 'block', width: '100%', marginTop: 4, minHeight: 44, padding: '0 10px', borderRadius: 10,
-  border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontSize: 16,
+  border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontSize: 17,
 };
 
 const pill: React.CSSProperties = {

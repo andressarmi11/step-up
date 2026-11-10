@@ -339,8 +339,8 @@ export function AnalyticsScreen() {
             type="button"
             onClick={() => navigate('/ajustes/presupuestos')}
             style={{
-              marginTop: 14, width: '100%', height: 40, borderRadius: 12, border: 'none', cursor: 'pointer',
-              background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 600, fontSize: 14,
+              marginTop: 14, width: '100%', height: 40, borderRadius: 14, border: 'none', cursor: 'pointer',
+              background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 600, fontSize: 15,
             }}
           >
             {t('budgets.editAll')}
@@ -662,14 +662,14 @@ function BalanceCard({ heading, days, income, spend, saved, funded, gmf, balance
   );
   return (
     <section style={{ margin: '14px 0 12px', padding: 16, background: 'var(--surface)', border: 'none', borderRadius: 'var(--radius-card)' }}>
-      <h2 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'var(--text-muted)' }}>{heading}</h2>
+      <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--text-muted)' }}>{heading}</h2>
       {/* The real days when they aren't the calendar's: "Octubre" paid on
           the 30th is 30 Sep – 29 Oct, and the screen says so. */}
       {days && <p data-testid="range-days" style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--text-faint)' }}>{days}</p>}
       <p
         data-testid="analytics-balance"
         className="figures"
-        style={{ margin: '8px 0 4px', fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: balance >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}
+        style={{ margin: '8px 0 4px', fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', color: balance >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}
       >
         {formatMoney(balance)}
       </p>

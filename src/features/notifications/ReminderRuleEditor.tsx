@@ -50,9 +50,9 @@ function Stepper({ value, onLess, onMore, lessLabel, moreLabel, canLess, canMore
   canLess: boolean; canMore: boolean; width?: number;
 }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 'none', background: 'var(--paper)', borderRadius: 12, padding: 3 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 'none', background: 'var(--paper)', borderRadius: 14, padding: 3 }}>
       <button type="button" aria-label={lessLabel} disabled={!canLess} onClick={onLess} style={{ ...stepButton, opacity: canLess ? 1 : 0.4 }}>−</button>
-      <span aria-live="polite" className="figures" style={{ minWidth: width, textAlign: 'center', fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>
+      <span aria-live="polite" className="figures" style={{ minWidth: width, textAlign: 'center', fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>
         {value}
       </span>
       <button type="button" aria-label={moreLabel} disabled={!canMore} onClick={onMore} style={{ ...stepButton, opacity: canMore ? 1 : 0.4 }}>+</button>
@@ -72,8 +72,8 @@ function TimeButton({ label, time, open, onToggle }: { label: string; time: stri
       onClick={onToggle}
       className="figures"
       style={{
-        flex: 'none', minWidth: 96, height: 36, padding: '0 12px', borderRadius: 12, cursor: 'pointer', fontFamily: 'inherit',
-        fontSize: 14, fontWeight: 700, color: open ? 'var(--q10-text)' : 'var(--text)',
+        flex: 'none', minWidth: 96, height: 36, padding: '0 12px', borderRadius: 14, cursor: 'pointer', fontFamily: 'inherit',
+        fontSize: 15, fontWeight: 700, color: open ? 'var(--q10-text)' : 'var(--text)',
         border: `1px solid ${open ? 'var(--q10)' : 'transparent'}`, background: open ? 'var(--q10-soft)' : 'var(--paper)',
       }}
     >
@@ -108,7 +108,7 @@ function TimePanel({ time, onChange, onDone }: { time: string; onChange: (time: 
           autoFocus
           className="figures"
           style={{
-            width: 96, height: 40, boxSizing: 'border-box', borderRadius: 12, padding: '0 12px', fontSize: 16, fontWeight: 700,
+            width: 96, height: 40, boxSizing: 'border-box', borderRadius: 14, padding: '0 12px', fontSize: 17, fontWeight: 700,
             border: `1px solid ${bad ? 'var(--danger)' : 'var(--line-strong)'}`, background: 'var(--paper)', color: 'var(--text)', fontFamily: 'inherit',
           }}
         />
@@ -190,14 +190,14 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
           <span
             aria-hidden
             style={{
-              width: 22, height: 22, borderRadius: 11, display: 'grid', placeItems: 'center', pointerEvents: 'none',
+              width: 22, height: 22, borderRadius: 999, display: 'grid', placeItems: 'center', pointerEvents: 'none',
               border: `2px solid ${on ? 'var(--q10)' : 'var(--handle)'}`,
             }}
           >
             <span style={{ width: 10, height: 10, borderRadius: 5, background: on ? 'var(--q10)' : 'transparent' }} />
           </span>
         </span>
-        <label htmlFor={id} style={{ flex: 1, fontSize: 16, color: 'var(--text)', cursor: 'pointer', padding: '6px 0' }}>
+        <label htmlFor={id} style={{ flex: 1, fontSize: 17, color: 'var(--text)', cursor: 'pointer', padding: '6px 0' }}>
           {label}
         </label>
         {control}
@@ -224,7 +224,7 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
         {value.mode === 'days' ? (
           <>
             <div style={{ ...row, borderTop: 'none' }}>
-              <span style={{ flex: 1, fontSize: 16, color: 'var(--text)' }}>{t('reminderRule.daysBefore')}</span>
+              <span style={{ flex: 1, fontSize: 17, color: 'var(--text)' }}>{t('reminderRule.daysBefore')}</span>
               <Stepper
                 value={days}
                 lessLabel={t('reminderRule.fewerDays')} moreLabel={t('reminderRule.moreDays')}
@@ -234,7 +234,7 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
               />
             </div>
             <div style={row}>
-              <span style={{ flex: 1, fontSize: 16, color: 'var(--text)' }}>{t('reminderRule.time')}</span>
+              <span style={{ flex: 1, fontSize: 17, color: 'var(--text)' }}>{t('reminderRule.time')}</span>
               <TimeButton
                 label={t('reminderRule.time')} time={value.time} open={editingTime === 'days'}
                 onToggle={() => setEditingTime(editingTime === 'days' ? null : 'days')}
@@ -291,7 +291,7 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
       <div
         role="img"
         aria-label={`${t('reminderRule.preview')}: ${previewLine}. ${fmt('reminderRule.arrivesAt', { time: clock(preview.at) })}`}
-        style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 14px', borderRadius: 22, background: 'var(--surface-sunken)' }}
+        style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 14px', borderRadius: 20, background: 'var(--surface-sunken)' }}
       >
         <Logo size={38} />
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -300,7 +300,7 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
             <span style={{ whiteSpace: 'nowrap' }}>{clock(preview.at)}</span>
           </div>
           <p style={{ margin: '2px 0 0', fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>{headline}</p>
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)', overflowWrap: 'anywhere' }}>{previewBody}</p>
+          <p style={{ margin: 0, fontSize: 15, color: 'var(--text-muted)', overflowWrap: 'anywhere' }}>{previewBody}</p>
         </div>
       </div>
     </div>

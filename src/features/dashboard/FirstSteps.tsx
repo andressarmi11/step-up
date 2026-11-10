@@ -76,14 +76,14 @@ export function FirstSteps() {
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '12px 16px 4px' }}>
         <span style={{ fontSize: 15, fontWeight: 600 }}>{t('firstSteps.title')}</span>
         <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{fill(t('firstSteps.progress'), { n: doneCount })}</span>
-        <button type="button" onClick={hide} style={{ marginLeft: 'auto', minHeight: 32, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 14, cursor: 'pointer', padding: 0 }}>
+        <button type="button" onClick={hide} style={{ marginLeft: 'auto', minHeight: 32, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 15, cursor: 'pointer', padding: 0 }}>
           {t('firstSteps.hide')}
         </button>
       </div>
       <Step done={state.pay} title={t('firstSteps.pay')} detail={t('firstSteps.payDetail')} onClick={() => setPayOpen((o) => !o)} />
       {payOpen && !state.pay && (
         <div style={{ display: 'flex', gap: 8, padding: '0 16px 12px 54px' }}>
-          <label style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, padding: '0 12px', borderRadius: 12, background: 'var(--surface-sunken)' }}>
+          <label style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, padding: '0 12px', borderRadius: 14, background: 'var(--surface-sunken)' }}>
             <span aria-hidden style={{ fontWeight: 700, color: 'var(--text-faint)' }}>{currencySymbol()}</span>
             <input
               autoFocus
@@ -101,7 +101,7 @@ export function FirstSteps() {
             type="button"
             onClick={() => void savePay()}
             disabled={!Number(digits) || saving}
-            style={{ minHeight: 44, padding: '0 16px', borderRadius: 22, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 600, cursor: 'pointer', opacity: Number(digits) ? 1 : 0.5 }}
+            style={{ minHeight: 44, padding: '0 16px', borderRadius: 999, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 600, cursor: 'pointer', opacity: Number(digits) ? 1 : 0.5 }}
           >
             {t('action.save')}
           </button>
@@ -138,7 +138,7 @@ function Step({ done, title, detail, onClick }: { done: boolean; title: string; 
         {done && <IconCheck size={15} stroke={3} />}
       </span>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: 16, textDecoration: done ? 'line-through' : 'none', color: done ? 'var(--text-muted)' : 'var(--text)' }}>{title}</span>
+        <span style={{ display: 'block', fontSize: 17, textDecoration: done ? 'line-through' : 'none', color: done ? 'var(--text-muted)' : 'var(--text)' }}>{title}</span>
         {!done && <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>{detail}</span>}
       </span>
       {!done && <IconChevronRight size={18} stroke={2} aria-hidden style={{ color: 'var(--text-faint)', flex: 'none' }} />}
