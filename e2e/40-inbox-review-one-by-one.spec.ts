@@ -43,7 +43,7 @@ test('review one by one: type the missing amount, record, undo', async ({ browse
   await card.getByTestId('review-row').filter({ hasText: 'Uber' }).getByRole('button', { name: 'Completar' }).click();
   const sheet = page.getByRole('dialog', { name: 'Por revisar' });
   await expect(sheet).toContainText('2 de 2');
-  await expect(sheet).toContainText('No pude leer el monto');
+  await expect(sheet).toContainText('El mensaje llegó sin el monto');
   const record = sheet.getByRole('button', { name: 'Anotar', exact: true });
   await expect(record).toBeDisabled();
 

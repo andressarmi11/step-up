@@ -236,7 +236,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
           }}
           placeholder={t('inbox.amountPlaceholder')}
           inputMode="numeric"
-          className="figures"
+          className="figures amount-input"
           style={{
             flex: 1, minWidth: 0, border: 'none', background: 'none', outline: 'none', padding: 0,
             fontSize: 40, fontWeight: 700, letterSpacing: '-0.03em',
@@ -244,6 +244,11 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
           }}
         />
       </label>
+      {d.missing === 'amount' && (
+        <div data-testid="inbox-amount-missing" style={{ fontSize: 12, color: 'var(--danger-text)', marginTop: 6 }}>
+          {t('inbox.amountMissingNote')}
+        </div>
+      )}
       {foreign && fx.status === 'ready' && d.amount != null && (
         <div className="figures" style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>
           1 {d.currency} = {formatRate(fx.rate)} {mainCurrency}
@@ -382,7 +387,8 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
         </div>
       )}
 
-      <div
+      {/* A missing amount says so under the field (design C, 2026-11-10): no red box. */}
+      {!(d.hint === 'missing' && d.missing === 'amount') && <div
         data-hint={d.hint}
         style={{
           display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 12, padding: '9px 11px', borderRadius: 12,
@@ -391,7 +397,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
       >
         <span aria-hidden style={{ flex: 'none', marginTop: 1 }}>{HINT_STYLE[hint.tone].mark}</span>
         <span>{hint.text}</span>
-      </div>
+      </div>}
 
       {originalAlwaysOpen ? (
         <div style={{ marginTop: 12, fontSize: 12, color: 'var(--text-faint)' }}>{t('inbox.originalMessage')}</div>
