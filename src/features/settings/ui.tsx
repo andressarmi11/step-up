@@ -3,6 +3,7 @@ import { IconTile } from '@/components/ui/IconTile';
 import { Link, useLocation } from 'react-router-dom';
 import { SettingsPanelContext } from '@/components/ui/Screen';
 import { Sheet } from '@/components/ui/Sheet';
+import { SheetFormHeader } from '@/components/ui/SheetHeader';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 
@@ -313,37 +314,8 @@ export function BottomSheet({ label, onClose, children, zIndex = 60 }: {
   return <Sheet label={label} onClose={onClose} zIndex={zIndex} handle="var(--line-strong)">{children}</Sheet>;
 }
 
-/** Cancelar · title · Guardar pill (grey until the form is valid). */
-export function SheetTopBar({ title, onCancel, onSave, canSave }: {
-  title: string;
-  onCancel: () => void;
-  onSave: () => void;
-  canSave: boolean;
-}) {
-  const t = useT();
-  return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-      <button type="button" onClick={onCancel} style={{ border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--text-md)', cursor: 'pointer', padding: 0, minHeight: 'var(--tap)' }}>
-        {t('action.cancel')}
-      </button>
-      <span style={{ fontWeight: 700, fontSize: 'var(--text-md)', textAlign: 'center' }}>{title}</span>
-      <button
-        type="button"
-        onClick={onSave}
-        disabled={!canSave}
-        style={{
-          // 34 px to the eye, 44 px to the finger (audit C-7): a clear border.
-          border: '5px solid transparent', backgroundClip: 'padding-box', height: 44, padding: '0 16px', borderRadius: 999, fontWeight: 700,
-          fontSize: 'var(--text-base)', cursor: canSave ? 'pointer' : 'not-allowed',
-          background: canSave ? 'var(--q10)' : 'var(--surface-sunken)',
-          color: canSave ? 'var(--on-accent)' : 'var(--text-faint)',
-        }}
-      >
-        {t('action.save')}
-      </button>
-    </div>
-  );
-}
+/** Cancelar · title; the Guardar button goes at the bottom (SheetSave). */
+export const SheetTopBar = SheetFormHeader;
 
 /** "+ Nueva …" under a list. Esencial: its own white row, accent text on the left (iOS). */
 export function DashedButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {

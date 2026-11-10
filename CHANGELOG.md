@@ -6,7 +6,48 @@ for fixes only. `package.json` holds the version; the app shows it in
 Ajustes and the legal pages. Each change goes under `[Unreleased]` and,
 when released, moves to its version with the date.
 
+The numbers repeat in older entries: the project was renumbered more than
+once. Entries from an earlier numbering carry `· series N` after their date,
+so each heading is unique; the dates are the real ones.
+
 ## [Unreleased]
+
+## [1.23.0] — 2026-11-10
+
+Lot 7 of the design review (council "después" items C1 to C3).
+
+- One header for every sheet. A sheet that only shows has the title and ✕
+  (Por pagar, Mis ahorros, Buzón, Viajes, Organizar, chart editor, category
+  detail; the extra "Cerrar" button at the bottom of the category detail is
+  gone). A sheet that saves has "Cancelar" on top and the one blue button at
+  the bottom: Repeating, Categories, Payment methods and the card's partial
+  payment no longer have "Guardar" up in the corner. New `SheetHeader`,
+  `SheetFormHeader` and `SheetSave` in `components/ui/SheetHeader.tsx`.
+- New shared `Chip` and more screens on `Button` (delete and archive buttons,
+  the shared accounts' main and ghost buttons).
+- CHANGELOG: removed a repeated 1.2.2 entry and a second `[Unreleased]`, and
+  the entries from earlier numberings now carry `· series N` so no heading
+  repeats. Added the missing 1.22.1 entry below.
+
+## [1.22.1] — 2026-11-10
+
+Root's fixes of 2026-11-10 (screenshots 8:36 to 8:41).
+
+- Movimientos: the "Ahora · faltan N días" badge no longer overlaps the
+  period's amount; the line wraps.
+- "Ajuste de cuadre" (Cuadre con el banco) is no longer income or expense of
+  the period: it stays visible in Movimientos but doesn't move "Te queda",
+  "Restante", Análisis or budgets. Two cuadres had added $3.1 million to the
+  quincena's leftover (Root's decision).
+- Cuadre con el banco: amounts are typed with thousands separators, and the
+  texts say plainly what it is and what the adjustment would be.
+- Recordatorios: "El mismo día" is just a time. "1 hora antes", "Horas antes"
+  and "Minutos antes" are gone (movements have a date, not an hour), also
+  the "Mismo día · 1 h antes" chip of each movement. Saved rules with hours
+  or minutes become the time they counted from.
+- Cierre de quincena: the first option is "Dejarlos como saldo a favor";
+  below, "O pásalos a un bolsillo de ahorro" with the pockets (Carro,
+  Coomeva…) and a secondary button.
 
 ## [1.21.0] — 2026-11-10
 
@@ -410,12 +451,6 @@ Producto II (auditoría 1.3.0, propuestas 5 a 10 y operación).
 
 - Recorrido de bienvenida al día con el Inicio Esencial: el paso 3 ahora es "Tu buzón" y resalta el buzón junto a Compartidas (desliza para anotar uno, o anota todos los completos); sin nube resalta la franja por confirmar. El saldo de ejemplo y las tarjetas del recorrido usan el estilo Esencial.
 
-## [1.2.2] — 2026-11-04
-
-- Recorrido de bienvenida al día con el Inicio Esencial: el paso 3 ahora es "Tu buzón" y resalta el buzón junto a Compartidas (desliza para anotar uno, o anota todos los completos); sin nube resalta la franja por confirmar. El saldo de ejemplo y las tarjetas del recorrido usan el estilo Esencial.
-
-## [Unreleased]
-
 ## [1.2.1] — 2026-11-04
 
 La numeración vuelve a 1.2.1 por decisión de Root; las versiones siguientes
@@ -428,7 +463,9 @@ suben desde aquí. Viene después de 1.7.2.
   para Editar o Descartar; al tocarla se abre para corregirla. "Anotar los N
   que están completos" anota todos de una vez.
 
-## [1.7.2] — 2026-11-04
+<!-- Numbering restarted here: the entries below belong to an earlier series whose version numbers repeat the ones above (series 1). Dates are the real ones. -->
+
+## [1.7.2] — 2026-11-04 · series 1
 
 ### Fixed
 - Buzón: la pestaña elegida (Por revisar o Revisados) ya se distingue en
@@ -438,7 +475,7 @@ suben desde aquí. Viene después de 1.7.2.
 - Con nada por revisar ya no dice "0 anotados · 0 descartados", sino de
   dónde llegan los movimientos.
 
-## [1.7.1] — 2026-11-04
+## [1.7.1] — 2026-11-04 · series 1
 
 ### Fixed
 - Inicio ahora sí como la lámina Esencial: arriba el mes completo con sus
@@ -453,7 +490,7 @@ suben desde aquí. Viene después de 1.7.2.
   su ícono y un botón.
 - "Venció el 3 Nov" con mayúscula.
 
-## [1.7.0] — 2026-11-04
+## [1.7.0] — 2026-11-04 · series 1
 
 ### Changed
 - Esencial en Análisis: Gastos por categoría vuelve a ser una dona con lo
@@ -469,7 +506,7 @@ suben desde aquí. Viene después de 1.7.2.
 - Bienvenida: moneda y Cada cuánto te pagan como listas agrupadas de iOS
   con el círculo de check a la derecha; botones redondeados.
 - Viajes, Suscripciones y Ayúdame a ahorrar: tarjetas sin borde.
-## [1.6.1] — 2026-11-04
+## [1.6.1] — 2026-11-04 · series 1
 
 ### Changed
 - Rediseño Esencial en Ajustes: lista agrupada como en el iPhone, con
@@ -485,7 +522,7 @@ suben desde aquí. Viene después de 1.7.2.
 - Tarjetas: cada ciclo en su tarjeta blanca con el total grande, la barra
   del cupo y "Marcar como pagada" a todo lo ancho.
 
-## [1.6.0] — 2026-11-04
+## [1.6.0] — 2026-11-04 · series 1
 
 ### Added
 - Esencial · Movimientos: íconos de las marcas conocidas (Netflix, HBO, Uber,
@@ -505,7 +542,7 @@ suben desde aquí. Viene después de 1.7.2.
 - Nuevo movimiento: los detalles (moneda, método, fecha, se repite) en una
   tarjeta agrupada y el botón Guardar redondeado. Mismos campos y el teclado
   del celular de siempre.
-## [1.5.0] — 2026-11-04
+## [1.5.0] — 2026-11-04 · series 1
 
 ### Changed
 - Esencial (base): fondo y tarjetas del iPhone (gris #F2F2F7 con tarjetas
@@ -521,14 +558,14 @@ suben desde aquí. Viene después de 1.7.2.
   descartado se puede recuperar.
 - El buzón mira cada minuto si llegó algo mientras la app está abierta.
 
-## [1.4.2] — 2026-11-04
+## [1.4.2] — 2026-11-04 · series 1
 
 ### Fixed
 - Regenerado `supabase/functions/ingest/pushText.gen.js` con los textos
   nuevos de 1.4.0 (dictado) y 1.4.1 (Step up AI); el CI de main estaba rojo
   por eso. Ningún texto de avisos cambió, así que no hace falta redeploy.
 
-## [1.4.1] — 2026-11-04
+## [1.4.1] — 2026-11-04 · series 1
 
 ### Fixed
 - Step up AI ve Mis ahorros: "el ahorro total", "mis ahorros" o "los bolsillos"
@@ -543,7 +580,7 @@ suben desde aquí. Viene después de 1.7.2.
   Lo que sigue a una respuesta de la IA se queda con la IA.
 - Sin internet ni tasas del día: lo dice en una frase y pide la tasa.
 
-## [1.4.0] — 2026-11-04
+## [1.4.0] — 2026-11-04 · series 1
 
 ### Added
 - Dictado v2: en el iPhone como app de inicio el micrófono ya no depende
@@ -557,7 +594,7 @@ suben desde aquí. Viene después de 1.7.2.
   total, aparte de Step up AI. Mensajes claros sin permiso, sin sesión o sin
   cupo. El audio no se guarda.
 
-## [1.3.0] — 2026-11-04
+## [1.3.0] — 2026-11-04 · series 1
 
 ### Added
 - **Step up AI con modelo de IA, gratis** (Cloudflare Workers AI, plan Free): con "Acepto" y cuenta, responde como experto en finanzas personales, natural y cercano, con un resumen de tus finanzas (nunca nombre, correo ni cuentas). Las cifras siguen saliendo de la app; en inversiones da orientación general con aviso. El Worker `step-up` sirve `POST /api/assistant` (gpt-oss-120b, respaldo Llama 3.3 70B). Tres niveles para no gastar de más: todo lo que las reglas ya responden con tus datos (cuánto queda, pendientes, presupuestos, en qué gastas más, suscripciones, domicilios, plan) y lo que no es de finanzas se queda en el teléfono, sin IA; solo las preguntas abiertas, dónde ahorrar e inversiones van a Workers AI gratis; y solo las muy complejas (inversión, deudas, pensión, impuestos o largo plazo, preguntadas a fondo: largas o con varias preguntas) van a Claude Haiku 5.5, si el Worker tiene el secreto `ANTHROPIC_API_KEY`, con Workers AI de respaldo.
@@ -571,12 +608,12 @@ suben desde aquí. Viene después de 1.7.2.
 
 ### Fixed
 - Un texto en inglés de Cierre de quincena decía "Inicio".
-## [1.2.1] — 2026-11-04
+## [1.2.1] — 2026-11-04 · series 1
 
 ### Fixed
 - Avisos del banco (Atajos/ingest): el texto de los avisos se regeneró con el parser de 1.1.0, que entiende números en inglés; la Edge Function `ingest` tenía la copia vieja y el CI de main fallaba por eso.
 
-## [1.2.0] — 2026-11-04
+## [1.2.0] — 2026-11-04 · series 1
 
 ### Changed
 - Logo nuevo, "Guiño que sube": una carita que guiña con una sonrisa que sube hasta el punto ámbar. Está en toda la app (cabecera, menú, inicio de sesión, Ajustes, tarjetas de Métodos de pago y el billete de Efectivo), la landing, el favicon y los íconos de inicio.
@@ -585,12 +622,12 @@ suben desde aquí. Viene después de 1.7.2.
 - App nativa: iOS trae ícono claro, oscuro y tintado; Android trae ícono adaptativo con monocromo (íconos temáticos de Android 13+), splash claro y oscuro e ícono de notificación con la carita.
 - "Step up™" junto al logo en la cabecera, el menú lateral y el panel de inicio de sesión; el logo también al final de Ajustes.
 
-## [1.1.1] — 2026-11-04
+## [1.1.1] — 2026-11-04 · series 1
 
 ### Changed
 - Marca: "Step up™" en el título de la página de inicio, el final de Ajustes y el pie legal, con la línea "Step up™ es una marca de Andrés Palacios."
 
-## [1.1.0] — 2026-11-04
+## [1.1.0] — 2026-11-04 · series 1
 
 ### Added
 - Dictado en inglés: el parser entiende verbos, fechas, números en palabras, "million", dólares, métodos y categorías en inglés.
@@ -600,7 +637,7 @@ suben desde aquí. Viene después de 1.7.2.
 ### Fixed
 - iPhone: el dictado se rendía ("Se quedó esperando") antes de que el micrófono abriera; ahora la espera cuenta desde que abre.
 
-## [1.0.2] — 2026-11-04
+## [1.0.2] — 2026-11-04 · series 1
 
 ### Added
 
@@ -608,7 +645,9 @@ suben desde aquí. Viene después de 1.7.2.
 - Cierre de quincena: el último día de cada quincena (o mes) Inicio muestra un resumen en 3 pasos (cuánto sobró contra la anterior, en qué se fue la plata, qué hacer con lo que sobró: pasarlo a un bolsillo o dejarlo como saldo a favor), con un aviso por periodo y su interruptor en Ajustes > Notificaciones (#169).
 - Ver todos los movimientos desde Presupuestos y Análisis (categorías, comercios de Dónde más gastas, métodos de pago, fijos/variables) y en Llegó tu pago (#168).
 
-## [1.4.1] — 2026-11-03
+<!-- Numbering restarted here: the entries below belong to an earlier series whose version numbers repeat the ones above (series 2). Dates are the real ones. -->
+
+## [1.4.1] — 2026-11-03 · series 2
 
 Arreglos de la auditoría 1.4.0 (`/mnt/project-files/auditoria-1.4.0/informe.md`).
 
@@ -642,7 +681,7 @@ Arreglos de la auditoría 1.4.0 (`/mnt/project-files/auditoria-1.4.0/informe.md`
 - Avisos del banco: antes del primer encendido, una divulgación con "Acepto" y "Ahora no"; la aceptación se guarda en `consents` (H-1). Textos legales con fecha 2026-11-03 y el párrafo de Avisos del banco al día (H-2), y `docs/DATA_SAFETY.md` con el listener (H-3).
 - Pruebas: JUnit del filtro nativo (`BankNoticeFilterTest`) y unitarias de la palabra del banco (F-2).
 
-## [1.4.0] — 2026-11-03
+## [1.4.0] — 2026-11-03 · series 2
 
 Las tres primeras novedades que recomendó la mesa de sabios (`/mnt/project-files/novedades-producto/plan.md`).
 
@@ -652,19 +691,19 @@ Las tres primeras novedades que recomendó la mesa de sabios (`/mnt/project-file
 - Inicio: "Llegó tu pago". Cuando recibes un ingreso grande en los últimos 3 días (el salario o la prima, que sea al menos la cuarta parte de lo que entra en la quincena), sale una franja que abre una hoja para repartirlo. Muestra lo que ya tiene dueño (lo que falta pagar), cuánto va a cada bolsillo y cuánto queda libre, con lo que da al día. "Repartir" crea los ahorros de una vez y tiene "Deshacer". La próxima vez propone los mismos porcentajes. "Ahora no" la esconde para ese pago.
 - Avisos de presupuesto: una notificación cuando un tope llega al 80 % y otra al 100 %, una vez por categoría y nivel cada mes, si tienes las notificaciones activadas. Se escoge en Ajustes › Presupuestos: "Al 80 % y 100 %", "Solo al 100 %" o "Apagados". Solo avisa por categorías con un gasto reciente, así un teléfono nuevo no suena por todo el historial.
 
-## [1.3.0] — 2026-10-28
+## [1.3.0] — 2026-10-28 · series 2
 
 ### Added
 
 - Android: Ajustes › Avisos del banco. Con un interruptor y el permiso "Acceso a notificaciones", la app lee los avisos que traen la palabra de tu banco (el SMS de Bancolombia o la notificación de la app del banco) y los manda solos a tu bandeja, como el atajo de SMS de iOS. Sin claves que copiar. Los textos legales lo mencionan.
 
-## [1.2.1] — 2026-10-28
+## [1.2.1] — 2026-10-28 · series 2
 
 ### Changed
 
 - El APK de Android en stepup-finance.com/descargas/step-up.apk ahora trae la versión 1.2.1, con los esqueletos de carga y el círculo de sincronización.
 
-## [1.2.0] — 2026-10-28
+## [1.2.0] — 2026-10-28 · series 2
 
 ### Changed
 
@@ -672,26 +711,26 @@ Las tres primeras novedades que recomendó la mesa de sabios (`/mnt/project-file
 - Ajustes, Análisis y Movimientos (lista y calendario) tienen su propio esqueleto cuando aún no hay nada que mostrar, por ejemplo en un equipo nuevo. Se acomoda a cada usuario: Movimientos dibuja tantas filas y días marcados como tuvo la última vez, y Análisis tantos gráficos como tienes visibles.
 - Las demás pantallas muestran el círculo girando en lugar de "Cargando…".
 
-## [1.1.0] — 2026-10-28
+## [1.1.0] — 2026-10-28 · series 2
 
 ### Changed
 
 - La pantalla "Trayendo tus datos…" ahora es un esqueleto de Inicio con una luz que lo cruza de lado a lado. El encabezado sale de una vez y, mientras cargan los movimientos, cada sección queda como bloques del mismo tamaño, así nada salta cuando llegan los números. Con "Reducir movimiento" la luz se queda quieta.
 
-## [1.0.4] — 2026-10-27
+## [1.0.4] — 2026-10-27 · series 2
 
 ### Fixed
 
 - Android: al activar las notificaciones ya no se abre siempre "Alarmas y recordatorios" dejándote atascado. Los recordatorios usan alarmas normales (pueden sonar unos minutos tarde), que no necesitan ese permiso.
 - Descarga pública: el APK del link de siempre queda en 1.0.4.
 
-## [1.0.3] — 2026-10-27
+## [1.0.3] — 2026-10-27 · series 2
 
 ### Fixed
 
 - Métodos de pago: las tarjetas muestran el logo de Step up (el de la app) en vez de la "S" antigua, también como marca de agua del billete de Efectivo.
 
-## [1.0.2] — 2026-10-27
+## [1.0.2] — 2026-10-27 · series 2
 
 Los pendientes 2 a 8 de la auditoría total (`docs/consejo/audits/2026-10-26-total/`).
 
@@ -703,7 +742,7 @@ Los pendientes 2 a 8 de la auditoría total (`docs/consejo/audits/2026-10-26-tot
 - Android: el ícono de notificaciones sin recorte (algunos teléfonos mostraban solo el círculo); sin permiso de alarmas exactas ni ID de publicidad (H-14). `docs/DATA_SAFETY.md` con el formulario de Play y la guía para limitar la key de Firebase (H-13, D-10).
 - QA: e2e de confirmaciones, borrado de método, página pública de borrado y viaje inexistente; reloj fijo en 10, 24, 35 y 49 (F-2).
 
-## [1.0.1] — 2026-10-27
+## [1.0.1] — 2026-10-27 · series 2
 
 Version reset again (Root): the app starts at 1.0.1 from this release. The
 earlier 1.0.1 to 1.0.4 entries below are kept as history. Android's
@@ -727,24 +766,26 @@ versionCode comes from the CI run number, so APK updates still install.
 - Ingest: el error de un servicio de notificaciones ya no vuelve en la respuesta, el tope de tamaño vale aunque falte content-length y el comercio ignorado respeta el límite por minuto.
 - Supabase (0046): consents solo se lee y se inserta, un registro sin versión de términos ya no falla y hay checks para el monto pagado por bolsillo y las monedas extra.
 
-## [1.0.4] — 2026-10-26
+<!-- Numbering restarted here: the entries below belong to an earlier series whose version numbers repeat the ones above (series 3). Dates are the real ones. -->
+
+## [1.0.4] — 2026-10-26 · series 3
 
 ### Fixed
 - Métodos de pago: el ícono y la barra de cupo excedido usan los colores del tema (CI volvía a estar en rojo). Los logos de Visa/Mastercard/Amex conservan sus colores de marca.
 
-## [1.0.3] — 2026-10-26
+## [1.0.3] — 2026-10-26 · series 3
 
 ### Changed
 - Métodos de pago: la tarjeta de Efectivo se ve como billete (líneas finas onduladas, doble marco y un rosetón con la S como marca de agua), siempre en verde.
 - Efectivo ya no tiene selector de color en el editor (un color guardado antes se borra al guardar) y la tarjeta ya no muestra "Efectivo · sin fechas".
 
-## [1.0.2] — 2026-10-26
+## [1.0.2] — 2026-10-26 · series 3
 
 ### Fixed
 - Viajes: Desde y Hasta se ven centrados y del mismo alto que los demás campos en iPhone, Android y escritorio (etiqueta propia sobre el selector nativo).
 - Viajes: el presupuesto opcional se esconde tras "+ Agregar presupuesto" (abierto al editar un viaje que ya lo tiene).
 
-## [1.0.1] — 2026-10-26
+## [1.0.1] — 2026-10-26 · series 3
 
 Version reset (Root): numbering continues from 1.0.1. Android's versionCode
 keeps growing from the CI run number, so the APK still installs over 1.9.x.
@@ -764,12 +805,14 @@ keeps growing from the CI run number, so the APK still installs over 1.9.x.
   purchases up to today, this month's and older ones still owed, with the
   "Cupo" bar when a limit is set and "Sin cupo" when not.
 
-## [1.9.1] — 2026-10-26
+<!-- Numbering restarted here: the entries below belong to an earlier series whose version numbers repeat the ones above (series 4). Dates are the real ones. -->
+
+## [1.9.1] — 2026-10-26 · series 4
 
 ### Fixed
 - Viajes: in Nuevo viaje / Editar viaje, Desde and Hasta no longer overlap or run off the screen on iPhone; the dates sit side by side and stack on narrow screens, and the sheet never scrolls sideways. Trip cards, the summary and the movements list also wrap or trim long text on any width.
 
-## [1.9.0] — 2026-10-26
+## [1.9.0] — 2026-10-26 · series 4
 
 ### Added
 - Viajes (docs/VIAJES.md): a "Viajes" button in Movimientos opens the list
@@ -791,7 +834,7 @@ keeps growing from the CI run number, so the APK still installs over 1.9.x.
 - Migration 0044: `trips` table, `transactions.trip_id` and
   `transactions.funded_amount`.
 
-## [1.8.0] — 2026-10-26
+## [1.8.0] — 2026-10-26 · series 4
 
 ### Added
 - Ajustes → Moneda: real brasileño (BRL, R$) in the base list and "+ Agregar moneda", a country search (Spanish or English, accents and case ignored, also by currency name and code, up to 5 results) over a catalog of ~40 countries. Each result shows flag, country, currency, code, symbol and "1 XXX = {main} {value}"; one already on the list says "Agregada" and isn't duplicated. Added currencies (Settings.extraCurrencies, migration 0043) show in Principal and Monedas rápidas and work in expenses, income, recurring items and dictation.
@@ -799,7 +842,7 @@ keeps growing from the CI run number, so the APK still installs over 1.9.x.
 - Ajustes → Métodos de pago as a wallet: stacked cards showing their top strip; tapping one opens it (350 ms) and pushes the next down, one open at a time, the default one first; tapping the open card edits it. Débito indigo, Crédito graphite/gold (the second one wine), Efectivo green, with the Step up S and the profile name in capitals. "Usar por defecto" on the open card.
 - Optional card network (Visa, Mastercard, American Express) for debit and credit: chosen in "Nuevo método", logo at the card's bottom right, tapping it on the open card cycles the network ("+ Red" when none). PaymentMethod.network (migration 0043, existing methods stay null), included in backups. No card number, expiry or CVV is ever asked.
 
-## [1.7.0] — 2026-10-26
+## [1.7.0] — 2026-10-26 · series 4
 
 ### Added
 - Análisis: optional "Dónde más gastas" card (fixed format, hidden by
@@ -808,12 +851,12 @@ keeps growing from the CI run number, so the APK still installs over 1.9.x.
   into "Exito" when both exist); Pago QR, Transferencia and Retiro are
   left out.
 
-## [1.6.1] — 2026-10-26
+## [1.6.1] — 2026-10-26 · series 4
 
 ### Fixed
 - Legal texts: the owner's domicile is Medellín, and contact is by email only.
 
-## [1.6.0] — 2026-10-26
+## [1.6.0] — 2026-10-26 · series 4
 
 ### Added
 - Step up is for people 18 or older: Crear cuenta asks to confirm it in a
@@ -840,7 +883,7 @@ keeps growing from the CI run number, so the APK still installs over 1.9.x.
 - Location: the plugin and the location permissions on Android and iOS,
   which nothing used.
 
-## [1.5.2] — 2026-10-26
+## [1.5.2] — 2026-10-26 · series 4
 
 ### Fixed
 - A repeating Ahorro keeps its pocket: editing it in Repetidos no longer
@@ -848,11 +891,11 @@ keeps growing from the CI run number, so the APK still installs over 1.9.x.
   form now shows the pocket chips for Ahorro, pending copies follow the
   rule's pocket, and copies written without it go back to it.
 
-## [1.5.1] — 2026-10-26
+## [1.5.1] — 2026-10-26 · series 4
 
 - Android app: native push turned on (Firebase config added).
 
-## [1.5.0] — 2026-10-26
+## [1.5.0] — 2026-10-26 · series 4
 
 - Android app: native push (Firebase Cloud Messaging) for the movements that
   arrive from Atajos/SMS, even with the app closed. Off until the Firebase
@@ -860,7 +903,7 @@ keeps growing from the CI run number, so the APK still installs over 1.9.x.
   secret are in place. Reminders stay local notifications, so they never
   ring twice.
 
-## [1.4.1] — 2026-10-26
+## [1.4.1] — 2026-10-26 · series 4
 
 From the re-audit after 1.4.0 (/mnt/project-files/auditoria-flujos/reauditoria.md).
 
@@ -868,7 +911,7 @@ From the re-audit after 1.4.0 (/mnt/project-files/auditoria-flujos/reauditoria.m
 - Inbox: an income that matches a pending copy of a repeating income (amount within 5 %, date within 5 days), like the salary arriving on the business day before, marks that copy received with the SMS's date and amount instead of recording it again. It keeps counting in the period it was scheduled for; "Deshacer" puts the copy back to pending.
 - The ingest bundle (`pushText.gen.js`) is regenerated with the current texts; the council's 1.4.0 review describes the final pay-day design.
 
-## [1.4.0] — 2026-10-26
+## [1.4.0] — 2026-10-26 · series 4
 
 From the audit of every flow (docs/consejo/audits/2026-10-26/).
 
@@ -888,18 +931,18 @@ From the audit of every flow (docs/consejo/audits/2026-10-26/).
 - On desktop, invite links and password links open the app instead of the landing.
 - Sync reads every page of pocket moves, an old device can't bring back deleted categories, methods or repeats, and sync errors read in plain words.
 
-## [1.3.1] — 2026-10-26
+## [1.3.1] — 2026-10-26 · series 4
 
 ### Fixed
 - iPhone notifications that reached the phone but never showed a banner: each inbox entry now has its own notification tag (one tag per user made iOS replace an older notification in silence), pushes go with high urgency, and inbox pushes live 24 h instead of 1 h.
 
-## [1.3.0] — 2026-10-26
+## [1.3.0] — 2026-10-26 · series 4
 
 ### Added
 - Android/iOS app: reminders arrive as notifications from the phone itself (local notifications), with no server or network. The app asks once on Inicio, after the welcome tour; Ajustes › Notificaciones turns them on or off and sends a test one. Notices made on the server (Atajos, end of a savings plan) still need native push (FCM), coming next.
 - Location permission declared on Android and iOS, with `src/lib/nativeLocation.ts` to ask for it, ready for "where this expense happened".
 
-## [1.2.2] — 2026-10-26
+## [1.2.2] — 2026-10-26 · series 4
 
 ### Security
 - Security audit (docs/consejo/audits/2026-10-25/seguridad.md).
@@ -911,12 +954,12 @@ From the audit of every flow (docs/consejo/audits/2026-10-26/).
 - Dependencies updated within range (vite, zod, vitest and others: `npm audit fix`).
 - docs/NOTIFICATIONS.md: the example VAPID keys are placeholders now.
 
-## [1.2.1] — 2026-10-25
+## [1.2.1] — 2026-10-25 · series 4
 
 ### Added
 - The test Android app can be downloaded at https://stepup-finance.com/descargas/step-up.apk (email providers block .apk attachments). The native builds leave that folder out.
 
-## [1.2.0] — 2026-10-25
+## [1.2.0] — 2026-10-25 · series 4
 
 ### Added
 - Android and iOS app with Capacitor (`android/`, `ios/`, docs/APP_NATIVA.md). The same web app, carried inside and served as https://stepup-finance.com, so sign-in, the captcha and the invite links work as on the web. The "Android" workflow builds a test APK on every change and leaves it as a download.
@@ -925,22 +968,22 @@ From the audit of every flow (docs/consejo/audits/2026-10-26/).
 ### Removed
 - The unfinished Flutter app in `mobile/`.
 
-## [1.1.3] — 2026-10-21
+## [1.1.3] — 2026-10-21 · series 4
 
 ### Fixed
 - Confirmation dialogs with three options ("¿Descartar …?") had squashed buttons; they now keep the 50 px pills of the design, and the discard steps show the amber "!" icon.
 
-## [1.1.2] — 2026-10-20
+## [1.1.2] — 2026-10-20 · series 4
 
 ### Fixed
 - Compartidas: los gastos compartidos que se repiten y la fila "X te debe" / "Le debes a X" ya salen en cualquier mes que mires (hasta 2 años), igual que tus recurrentes. Antes se cortaban a los 95 días y desde febrero no salían. El límite se guarda en el dispositivo y solo crece, para no borrar y volver a escribir filas al reabrir la app.
 
-## [1.1.1] — 2026-10-20
+## [1.1.1] — 2026-10-20 · series 4
 
 ### Fixed
 - Compartidas: los meses que vienen ya muestran la fila "X te debe" / "Le debes a X" con lo que dejarán los gastos compartidos que se repiten (antes solo salía la copia del gasto, sin la deuda, y el Restante de esos meses quedaba por debajo). Los pagos siguen saldando solo los meses reales.
 
-## [1.1.0] — 2026-10-20
+## [1.1.0] — 2026-10-20 · series 4
 
 Version set back to 1.1.0 at Root's request (main was 1.8.0).
 
@@ -960,7 +1003,9 @@ Version set back to 1.1.0 at Root's request (main was 1.8.0).
 ### Changed
 - "Apartar" is now "Ingresar" in Step up AI and the savings plan texts.
 
-## [1.8.0] — 2026-10-20
+<!-- Numbering restarted here: the entries below belong to an earlier series whose version numbers repeat the ones above (series 5). Dates are the real ones. -->
+
+## [1.8.0] — 2026-10-20 · series 5
 
 ### Added
 
@@ -986,7 +1031,7 @@ Version set back to 1.1.0 at Root's request (main was 1.8.0).
   discard remembered it.
 - The browser's own `window.confirm` boxes in Compartidas are gone.
 
-## [1.7.0] — 2026-10-20
+## [1.7.0] — 2026-10-20 · series 5
 
 ### Added
 
@@ -997,18 +1042,18 @@ Version set back to 1.1.0 at Root's request (main was 1.8.0).
   step, step 1 follows "Cómo te pagan". With an empty Inicio it shows a
   balance and a strip marked "Ejemplo". Ajustes → "Ver el recorrido otra vez".
 
-## [1.6.3] — 2026-10-20
+## [1.6.3] — 2026-10-20 · series 5
 
 - The + sheet saves a gasto or ingreso with just the amount: "¿En qué fue?" is optional and an empty one takes the category's name, else "Gasto"/"Ingreso".
 
-## [1.6.2] — 2026-10-20
+## [1.6.2] — 2026-10-20 · series 5
 
 ### Fixed
 
 - Nuevo movimiento › Ahorro: "Ingresar" now goes on the Ingresar/Sacar
   selector, and the bottom button says "Ahorrar" again.
 
-## [1.6.1] — 2026-10-20
+## [1.6.1] — 2026-10-20 · series 5
 
 ### Changed
 
@@ -1017,7 +1062,7 @@ Version set back to 1.1.0 at Root's request (main was 1.8.0).
 - Nuevo movimiento › Ahorro: the bottom button says "Ingresar" instead of
   "Ahorrar" (the Ahorrar/Sacar selector stays the same).
 
-## [1.6.0] — 2026-10-20
+## [1.6.0] — 2026-10-20 · series 5
 
 ### Added
 
@@ -1027,7 +1072,7 @@ Version set back to 1.1.0 at Root's request (main was 1.8.0).
   Saldar show them all. Migration 0036 (`settings.pay_accounts`,
   `shared_pay_accounts`); older versions keep seeing the first national one.
 
-## [1.5.0] — 2026-10-20
+## [1.5.0] — 2026-10-20 · series 5
 
 ### Changed
 
@@ -1044,7 +1089,7 @@ Version set back to 1.1.0 at Root's request (main was 1.8.0).
 - "Todo en una moneda" shows the rate the readable way round ("1 USD = 3.183
   COP" instead of "1 COP = 0 USD").
 
-## [1.4.1] — 2026-10-19
+## [1.4.1] — 2026-10-19 · series 5
 
 ### Fixed
 
@@ -1055,7 +1100,7 @@ Version set back to 1.1.0 at Root's request (main was 1.8.0).
 - Amounts written "COP272.007,00" (credit card purchases) count as a
   movement too; before, only "$" did.
 
-## [1.4.0] — 2026-10-19
+## [1.4.0] — 2026-10-19 · series 5
 
 ### Added
 - Cuentas compartidas: pestaña Historial con qué deuda se pasó a quién al
@@ -1072,7 +1117,7 @@ Version set back to 1.1.0 at Root's request (main was 1.8.0).
   tu moneda principal; dentro de la cuenta se mantiene la moneda de cada
   gasto o pago.
 
-## [1.3.0] — 2026-10-19
+## [1.3.0] — 2026-10-19 · series 5
 
 ### Added
 - Nuevo ahorro: a "¿Ya lo tenías ahorrado?" switch under Ahorrar. On, the
@@ -1083,7 +1128,7 @@ Version set back to 1.1.0 at Root's request (main was 1.8.0).
 ### Removed
 - The "Ajustar" link and its separate field for what you already had.
 
-## [1.2.3] — 2026-10-19
+## [1.2.3] — 2026-10-19 · series 5
 
 ### Fixed
 - Repeating movements in shared accounts show up in your own Movimientos
@@ -1094,19 +1139,19 @@ Version set back to 1.1.0 at Root's request (main was 1.8.0).
 - Deleting the only movement of a repeating rule in a shared account also
   stops the rule; before, it stayed active with nothing to stop it from.
 
-## [1.2.2] — 2026-10-19
+## [1.2.2] — 2026-10-19 · series 5
 
 ### Fixed
 - Reminder pushes carry their own tag. iOS treated untagged ones as the
   same notification and swapped a new one in silently, with no banner.
   Needs send-reminders redeployed.
 
-## [1.2.1] — 2026-10-19
+## [1.2.1] — 2026-10-19 · series 5
 
 ### Fixed
 - Cerrar un modal con Escape devuelve el foco al botón que lo abrió también cuando el modal enfoca un campo al abrirse (el + del teléfono). `useDialogo` guarda el botón en el primer render, antes del autoFocus.
 
-## [1.2.0] — 2026-10-19
+## [1.2.0] — 2026-10-19 · series 5
 
 ### Added
 - A bell beside every movement whose reminder is still to fire, in
@@ -1135,7 +1180,7 @@ Version set back to 1.1.0 at Root's request (main was 1.8.0).
 - The desktop app is still in the code but not shown for now; the e2e
   builds turn the landing off (`VITE_DESKTOP_LANDING=off`) to keep testing it.
 
-## [1.0.0] — 2026-10-19
+## [1.0.0] — 2026-10-19 · series 5
 
 Step up starts its numbering again here (Root, 2026-10-19): this is the
 first release of the Índigo design, and versions go up from 1.0.0 with the
@@ -1262,7 +1307,9 @@ ahorros, Saldo a favor; migration 0031, applied).
 ### Added
 - `ChipRow`, the shared one-line chip row (categories, currencies, account types).
 
-## [1.28.0] — 2026-10-14
+<!-- Numbering restarted here: the entries below belong to an earlier series whose version numbers repeat the ones above (series 6). Dates are the real ones. -->
+
+## [1.28.0] — 2026-10-14 · series 6
 
 ### Added
 - Shared accounts in dollars, euros and similar currencies count cents: 20 USD split equally in three is 6,67 / 6,67 / 6,66, and amounts can be typed with decimals ("20,50"). Pesos stay whole.
@@ -1271,12 +1318,12 @@ ahorros, Saldo a favor; migration 0031, applied).
 ### Fixed
 - Exact split in dollars or euros starts at whole dollars and moves by one, not by 10.000; Saldar steps follow the currency too.
 
-## [1.27.2] — 2026-10-14
+## [1.27.2] — 2026-10-14 · series 6
 
 ### Fixed
 - Shared accounts: an equal split spreads the leftover one unit per person, payer first, so 20 USD in three is 7/7/6 instead of 8/6/6.
 
-## [1.27.1] — 2026-10-14
+## [1.27.1] — 2026-10-14 · series 6
 
 ### Fixed
 - Pending copies of a recurring expense or income always follow their rule's
@@ -1284,13 +1331,13 @@ ahorros, Saldo a favor; migration 0031, applied).
   with their card cycle and reminders. A copy left on an old day showed, for
   example, iCloud "venció 13 Oct" while the rule said day 22.
 
-## [1.27.0] — 2026-10-14
+## [1.27.0] — 2026-10-14 · series 6
 
 ### Changed
 - Shared accounts: an expense stays in the currency it was entered in, and so do its shares (20 USD split in two is 10 USD each). Only each member's own Movimientos convert it to their main currency, labelled "(equivale a 10 USD)". Older expenses keep the account's currency.
 - Shared balances are per currency ("te debe 10 USD y 50.000 COP"); Saldar settles one currency at a time, and leaving needs every currency at zero. Migration 0029.
 
-## [1.26.0] — 2026-10-14
+## [1.26.0] — 2026-10-14 · series 6
 
 ### Added
 - Ajustes > Notificaciones: the one switch that lets this device receive push, with what it covers (payment reminders, iOS Shortcut confirmations, the end of a savings plan).
@@ -1299,7 +1346,7 @@ ahorros, Saldo a favor; migration 0031, applied).
 - Recordatorios only holds the rule for when to remind (new clock icon); while notifications are off it shows "Notificaciones apagadas · Activarlas", which opens Notificaciones. Atajos de iOS shows the same notice.
 - Texts that said "recordatorios" when they meant notifications now say notificaciones.
 
-## [1.25.0] — 2026-10-14
+## [1.25.0] — 2026-10-14 · series 6
 
 ### Changed
 
@@ -1309,14 +1356,14 @@ ahorros, Saldo a favor; migration 0031, applied).
   It no longer jumps to Ajustes › Presupuestos; "Editar presupuestos"
   under the chart still does.
 
-## [1.24.0] — 2026-10-14
+## [1.24.0] — 2026-10-14 · series 6
 
 ### Added
 - Categories: any category can now apply to "Ambos" (expenses and income), not only the defaults that already were.
 - Budgets: tapping a category's icon or name opens its budget sheet, not only the amount.
 - Amount fields (budget, card limit, installment amount) group thousands as you type: 400000 → 400.000.
 
-## [1.23.3] — 2026-10-14
+## [1.23.3] — 2026-10-14 · series 6
 
 ### Fixed
 - Recurring payments moved out of "Otros" into new categories now carry that
@@ -1326,7 +1373,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   so budgets, Análisis and Step up AI never saw the new categories in the
   coming months. Paid movements keep their category.
 
-## [1.23.2] — 2026-10-13
+## [1.23.2] — 2026-10-13 · series 6
 
 ### Fixed
 
@@ -1340,12 +1387,12 @@ ahorros, Saldo a favor; migration 0031, applied).
   inglés y en español. Incluye el truco de Skip Setup y la automatización
   armada desde el mismo atajo (Search → Automation → Message).
 
-## [1.23.1] — 2026-10-13
+## [1.23.1] — 2026-10-13 · series 6
 
 ### Arreglado
 - Atajos "Step Up SMS" y "Step Up Dictado": mandaban la clave como si fuera el texto (en iOS 26 "Obtener texto de" quedaba en "Entrada" y tomaba lo de la acción anterior, la clave). Ahora la entrada del atajo va bien enlazada, el texto se arma antes que la clave y la clave tiene su propio nombre ("Clave").
 
-## [1.23.0] — 2026-10-13
+## [1.23.0] — 2026-10-13 · series 6
 
 ### Agregado
 - Ajustes > Atajos de iOS: "Copiar la clave que ya tiene" copia otra vez la última clave que generó este dispositivo para ese atajo (el servidor solo guarda su huella). La tarjeta de la clave también vuelve a mostrarla.
@@ -1355,33 +1402,33 @@ ahorros, Saldo a favor; migration 0031, applied).
 - Notificaciones en iOS: una nueva de la bandeja reemplazaba en silencio a la anterior (misma etiqueta). Ahora se cierra la vieja y la nueva suena.
 - Descargar atajo desde la app instalada en el inicio abre la hoja de compartir (Abrir en Atajos) en vez de dejar la app atrapada en la vista previa del archivo.
 
-## [1.22.0] — 2026-10-13
+## [1.22.0] — 2026-10-13 · series 6
 
 ### Cambiado
 - Ajustes > Atajos de iOS > Instalar con un toque: ahora son pasos numerados, cada uno con un dibujo pequeño de la pantalla de iOS y lo que hay que tocar resaltado (Archivos > Descargas, Agregar atajo con la clave pegada y, para el SMS, la automatización con la palabra de tu banco). El banco se elige antes de instalar y hay un botón Abrir Atajos.
 
-## [1.21.0] — 2026-10-13
+## [1.21.0] — 2026-10-13 · series 6
 
 ### Agregado
 - Cuentas compartidas: cada persona guarda una vez sus datos de pago (banco, tipo de cuenta: Ahorros, Corriente, Billetera digital o Llave Bre-B, y el número o la llave). Los ven con un botón Copiar los miembros de sus cuentas compartidas, en Miembros y al Saldar ("Transfiérele a …"); nadie más. Necesita la migración 0028.
 - Gasto compartido con fecha: por defecto hoy, y se puede elegir otro día. Tu parte entra a tus movimientos con esa fecha, así que cuenta en el periodo de pago y el mes de Análisis y presupuestos de ese día. Si se repite, las repeticiones cuentan desde esa fecha.
 
-## [1.20.3] — 2026-10-13
+## [1.20.3] — 2026-10-13 · series 6
 
 ### Arreglado
 - Presupuestos en Análisis: Ahorro salía repetido varias veces. Si en el periodo una categoría pasaba de Tope a Meta, salía en dos columnas con la misma clave, y al cambiar de Mes a Trimestre quedaban columnas viejas pegadas. Ahora cada categoría es una sola columna, leída como su mes más reciente.
 
-## [1.20.2] — 2026-10-12
+## [1.20.2] — 2026-10-12 · series 6
 
 ### Arreglado
 - Step up AI en el iPhone: el teclado de iOS y su barra ✓ son translúcidos y seguían dejando ver las gráficas de Análisis. Ahora un fondo cubre toda la pantalla detrás del chat.
 
-## [1.20.1] — 2026-10-12
+## [1.20.1] — 2026-10-12 · series 6
 
 ### Arreglado
 - Step up AI en el teléfono: al abrir el teclado ya no se ven las gráficas de Análisis detrás del chat. El chat ocupa solo lo visible sobre el teclado y la página de fondo no se desplaza mientras está abierto.
 
-## [1.20.0] — 2026-10-12
+## [1.20.0] — 2026-10-12 · series 6
 
 ### Cambiado
 - Ayúdame a ahorrar mira también el mes en curso: si una categoría ya va alta (por ejemplo Entretenimiento o Uber), aparece primero y entra en "Dónde recortar" con "Este mes ya llevas X".
@@ -1398,7 +1445,7 @@ ahorros, Saldo a favor; migration 0031, applied).
 ### Arreglado
 - El gesto de recargar ya no se activa al subir dentro del plan, del chat o de cualquier lista con su propio scroll, ni con gestos de lado.
 
-## [1.19.0] — 2026-10-12
+## [1.19.0] — 2026-10-12 · series 6
 
 ### Añadido
 - Step up AI en "Ayúdame a ahorrar": un chat que responde con tus propios datos (cuánto te queda, lo más grande del mes, pendientes, presupuestos, por qué subió una categoría, suscripciones, domicilios, transporte) y arma tres opciones de plan (Suave, Equilibrado, Intenso) con un veredicto realista para tu meta. "Usar este plan" solo precarga el plan; nada se crea hasta que tocas "Crear".
@@ -1411,12 +1458,12 @@ ahorros, Saldo a favor; migration 0031, applied).
 - Ayúdame a ahorrar ya no se reinicia cuando Análisis termina de cargar tus datos: lo que escribiste en el chat no se pierde.
 - Pruebas e2e 18 (tarjeta de crédito) y 22 (quincena en Análisis) fijan su fecha y ya no fallan según el día del mes.
 
-## [1.18.1] — 2026-10-09
+## [1.18.1] — 2026-10-09 · series 6
 
 ### Arreglado
 - Restaurar un respaldo con la nube activa ahora deja la nube igual al respaldo: lo que no estaba en el respaldo ya no vuelve en la siguiente sincronización. Las filas de cuentas compartidas no se tocan.
 
-## [1.18.0] — 2026-10-09
+## [1.18.0] — 2026-10-09 · series 6
 
 ### Añadido
 - Movimientos: si ya saliste de una cuenta compartida, puedes eliminar sus movimientos de tu cuenta; el historial de la cuenta compartida no cambia.
@@ -1426,20 +1473,20 @@ ahorros, Saldo a favor; migration 0031, applied).
 - Recordatorios: cada envío toma como máximo 20 recordatorios por persona, así nadie retrasa los de los demás (migración 0027).
 - Bandeja (SMS/atajos): un cuerpo JSON que no es un objeto responde 400 en vez de 500.
 
-## [1.17.9] — 2026-10-09
+## [1.17.9] — 2026-10-09 · series 6
 
 ### Arreglado
 - Base de datos: el id de movimientos y recordatorios es único por usuario, así otro miembro de una cuenta compartida no puede bloquear la sincronización de otro.
 - Cuentas compartidas: dos pagos o salidas al mismo tiempo (doble toque) ya no dejan la deuda mal.
 - Permisos de escritura sobrantes en las tablas compartidas retirados; dos avisos del asesor de Supabase corregidos.
 
-## [1.17.8] — 2026-10-09
+## [1.17.8] — 2026-10-09 · series 6
 
 - Security: the site now sends basic security headers (nosniff, no
   framing, referrer policy, permissions policy with the microphone kept for
   dictation). Audit write-up in docs/consejo/audits/2026-10-09/.
 
-## [1.17.7] — 2026-10-09
+## [1.17.7] — 2026-10-09 · series 6
 
 - Fix: signing out left this device subscribed to the account's reminder
   and inbox notifications (they kept arriving after logout). Signing out now
@@ -1449,7 +1496,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   failed, ended with no message. Both now say so (the restore rolls back, so
   the data stays as it was).
 
-## [1.17.6] — 2026-10-09
+## [1.17.6] — 2026-10-09 · series 6
 
 - Fix: texts in English and Spanish. Hardcoded Spanish ("Sincronizando…",
   "Reintentar", "Recargar", "de" in the card limit, currency names in
@@ -1459,7 +1506,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   ("was due", "due", Analytics instead of Insights, Description instead of
   Concept, US spelling).
 
-## [1.17.5] — 2026-10-09
+## [1.17.5] — 2026-10-09 · series 6
 
 - Fix: saving an edit to one installment dropped it from its plan (it lost
   "cuota N de M", stayed behind when the plan was deleted, and stopped
@@ -1469,7 +1516,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   with the original) and on an installment it added a second "cuota N de M"
   to the plan. The copy is now a plain movement.
 
-## [1.17.4] — 2026-10-09
+## [1.17.4] — 2026-10-09 · series 6
 
 - Fix: deleting selected transactions said "Sí, eliminar" and then left
   rows from a shared account in place without a word (they are deleted
@@ -1478,25 +1525,25 @@ ahorros, Saldo a favor; migration 0031, applied).
   rows stay and where to delete them, and offers only "Cerrar" when every
   selected row is shared.
 
-## [1.17.3] — 2026-10-09
+## [1.17.3] — 2026-10-09 · series 6
 
 - Repo: `.claude/settings.json` enables the `ponytail` and `frontend-design`
   plugins for every Claude session on this repo, cloud included.
 
-## [1.17.2] — 2026-10-09
+## [1.17.2] — 2026-10-09 · series 6
 
 - Repo: Step Up has its own consejo de sabios (`docs/consejo/`, 31 experts
   including finanzas-personales, with `_CONTEXT.md` and `_RULES.md`) and its
   own `friday-*` agents in `.claude/agents/`, separate from any other vault.
 
-## [1.17.1] — 2026-10-09
+## [1.17.1] — 2026-10-09 · series 6
 
 - Repo: the graphify knowledge graph (`graphify-out/`) and the project skills
   (`.claude/skills/`, `.agents/skills/`) are now in git, so cloud sessions get
   them. `CLAUDE.md` says how to regenerate the graph and
   `docs/SKILLS.md` lists what each skill is for.
 
-## [1.17.0] — 2026-10-09
+## [1.17.0] — 2026-10-09 · series 6
 
 ### Added
 - Category colour intensity: under the colours in Nueva / Editar categoría
@@ -1515,7 +1562,7 @@ ahorros, Saldo a favor; migration 0031, applied).
 - A default category moved to another palette colour kept painting with
   its original one.
 
-## [1.16.1] — 2026-10-09
+## [1.16.1] — 2026-10-09 · series 6
 
 ### Fixed
 - Análisis on desktop showed only its header, with no cards, for anyone
@@ -1524,7 +1571,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   ads. They're renamed, and a test now fails if a class ever looks like an
   ad slot again.
 
-## [1.16.0] — 2026-10-08
+## [1.16.0] — 2026-10-08 · series 6
 
 ### Added
 
@@ -1539,7 +1586,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   0024) and "Dejar de repetir" in the expense stops it; the ones already
   added stay.
 
-## [1.15.1] — 2026-10-08
+## [1.15.1] — 2026-10-08 · series 6
 
 ### Fixed
 
@@ -1552,7 +1599,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   out. With a saved session the app also opens right away instead of
   waiting for the renewal.
 
-## [1.15.0] — 2026-10-08
+## [1.15.0] — 2026-10-08 · series 6
 
 ### Changed
 
@@ -1575,7 +1622,7 @@ ahorros, Saldo a favor; migration 0031, applied).
 - "Contarle a la app" doesn't open the keyboard over the mic any more: it
   only comes up when you tap the text box.
 
-## [1.14.0] — 2026-10-08
+## [1.14.0] — 2026-10-08 · series 6
 
 ### Added
 
@@ -1589,7 +1636,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   part shows as "Compensado con Sofía" (received, not income), so "Te
   queda" only ever loses your own share.
 
-## [1.13.3] — 2026-10-08
+## [1.13.3] — 2026-10-08 · series 6
 
 ### Changed
 
@@ -1597,7 +1644,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   (`observability` in `wrangler.jsonc`), so requests can be inspected in
   the Cloudflare dashboard. The app itself is unchanged.
 
-## [1.13.2] — 2026-10-08
+## [1.13.2] — 2026-10-08 · series 6
 
 ### Fixed
 
@@ -1606,7 +1653,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   unknown routes answered with the app) so preview builds can upload it.
   Production deploys from main are unchanged.
 
-## [1.13.1] — 2026-10-08
+## [1.13.1] — 2026-10-08 · series 6
 
 ### Fixed
 - Migration `0023_reminder_cron_dedupe.sql`: a `supabase db push` that
@@ -1614,7 +1661,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   10-minute one, so reminders could arrive twice. Only the 10-minute job
   stays.
 
-## [1.13.0] — 2026-10-08
+## [1.13.0] — 2026-10-08 · series 6
 
 ### Added
 - Cuentas compartidas (docs/COMPARTIDAS.md, prototypes 1a and 6a): create
@@ -1639,7 +1686,7 @@ ahorros, Saldo a favor; migration 0031, applied).
 ### Changed
 - New 10d logo across the app, favicons and install icons.
 
-## [1.12.3] — 2026-10-08
+## [1.12.3] — 2026-10-08 · series 6
 
 ### Changed
 - Ready for a private repo: the web app lives only on Cloudflare Pages
@@ -1650,7 +1697,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   it pointed at GitHub, which a private repo hides. The steps on that
   screen are the guide.
 
-## [1.12.2] — 2026-10-08
+## [1.12.2] — 2026-10-08 · series 6
 
 ### Fixed
 - stepup-finance.com had no account or sync: Cloudflare's own build had
@@ -1658,7 +1705,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   now live in `.env.production` and every production build gets them
   (environment variables still win; the local e2e build blanks them).
 
-## [1.12.1] — 2026-10-08
+## [1.12.1] — 2026-10-08 · series 6
 
 ### Fixed
 - stepup-finance.com loaded blank: Cloudflare's own build used the
@@ -1666,7 +1713,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   that Cloudflare runs (`CF_PAGES` or `WORKERS_CI` set) now uses `/`.
 - The `cloudflare` deploy job failed because Wrangler 4 needs Node 22.
 
-## [1.12.0] — 2026-10-08
+## [1.12.0] — 2026-10-08 · series 6
 
 ### Added
 - The web app can live at the root of its own domain,
@@ -1677,7 +1724,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets exist, and
   Supabase allows the new domain as a redirect.
 
-## [1.11.0] — 2026-10-08
+## [1.11.0] — 2026-10-08 · series 6
 
 ### Added
 - Análisis on desktop (from 1100px wide), reorganised in rows that fill
@@ -1692,7 +1739,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   folding, order and hiding from "Organizar gráficos" still work, without
   gaps. Phone and tablet are unchanged; no figure is calculated differently.
 
-## [1.10.2] — 2026-10-07
+## [1.10.2] — 2026-10-07 · series 6
 
 ### Changed
 - Análisis > Trimestre uses calendar quarters (Jan–Mar, Apr–Jun, Jul–Sep,
@@ -1701,7 +1748,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   moves (a card purchase on its payment date). Mes and Año still follow the
   pay days.
 
-## [1.10.1] — 2026-10-07
+## [1.10.1] — 2026-10-07 · series 6
 
 ### Fixed
 - Análisis > Presupuestos, paid on the 10th: on 7 October "Septiembre"
@@ -1714,7 +1761,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   same way, and "Ayúdame a ahorrar" starts "this month" there too, so a
   budget set there is the one Análisis shows.
 
-## [1.10.0] — 2026-10-07
+## [1.10.0] — 2026-10-07 · series 6
 
 ### Added
 - Análisis > Presupuestos follows the range: Trimestre and Año add up the
@@ -1727,7 +1774,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   "10 – 9 Ene"; it now reads "10 Ene – 9 Ene 2027". Any range ending in the
   next year names that year.
 
-## [1.9.2] — 2026-10-04
+## [1.9.2] — 2026-10-04 · series 6
 
 ### Fixed
 - Atajos de iOS > Instalar: "Abrir en Atajos" failed on the iPhone ("La URL
@@ -1739,7 +1786,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   not a blank automation, which saved an empty automation ("no contiene
   acciones").
 
-## [1.9.1] — 2026-10-04
+## [1.9.1] — 2026-10-04 · series 6
 
 ### Fixed
 - Atajos de iOS > Instalar > "Abrir en Atajos" showed "404 Not Found" on
@@ -1749,7 +1796,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   which downloads the signed file itself. A small "download the file" link
   stays as a fallback.
 
-## [1.9.0] — 2026-10-04
+## [1.9.0] — 2026-10-04 · series 6
 
 ### Added
 - Ajustes > Atajos de iOS > Instalar con un toque: the dictation and bank
@@ -1762,7 +1809,7 @@ ahorros, Saldo a favor; migration 0031, applied).
 - One key per installed Shortcut: installing one no longer invalidates the
   other. "Generar una clave nueva" still revokes all of them.
 
-## [1.8.1] — 2026-10-04
+## [1.8.1] — 2026-10-04 · series 6
 
 ### Fixed
 - Movimientos on a 390px iPhone (12, 13, 14): the "back to today" button
@@ -1771,7 +1818,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   when both don't fit. The button is always laid out (hidden on the current
   month), so the navigator doesn't change width or jump when it appears.
 
-## [1.8.0] — 2026-10-04
+## [1.8.0] — 2026-10-04 · series 6
 
 ### Fixed
 - **Análisis with a monthly pay day**: Mes, Trimestre and Año now follow
@@ -1794,7 +1841,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   faltan N días".
 - Paid once a month, Análisis hides "Quincena" (it was the whole month again).
 
-## [1.7.1] — 2026-10-03
+## [1.7.1] — 2026-10-03 · series 6
 
 ### Fixed
 - Phone tab bar: fixed practically at the bottom edge (into the home
@@ -1802,7 +1849,7 @@ ahorros, Saldo a favor; migration 0031, applied).
   scrolls at least 1px, so iOS no longer leaves the bar floating above the
   bottom on a short Inicio.
 
-## [1.7.0] — 2026-10-03
+## [1.7.0] — 2026-10-03 · series 6
 
 Ready for App Store and Google Play review: both require deleting the
 account from inside the app, and a privacy policy that matches what the
@@ -1826,7 +1873,7 @@ app does.
 - Cookie policy: notes that the Cloudflare check runs from Cloudflare's
   domain under its own policy.
 
-## [1.6.2] — 2026-10-03
+## [1.6.2] — 2026-10-03 · series 6
 
 ### Fixed
 - Por revisar: the concept takes spaces again ("Transferencia de…"); it was
@@ -1837,14 +1884,14 @@ app does.
   could leave the tab bar floating above the bottom. The scroll is re-set
   when the page gets shorter so iOS places it again.
 
-## [1.6.1] — 2026-10-01
+## [1.6.1] — 2026-10-01 · series 6
 
 ### Fixed
 - Ayúdame a ahorrar: the pace note no longer says "la línea blanca" (in
   light mode the mark is dark): "La marca vertical muestra dónde deberías
   ir hoy". Amounts in the plan keep "$" and the figure on the same line.
 
-## [1.6.0] — 2026-10-01
+## [1.6.0] — 2026-10-01 · series 6
 
 Ayúdame a ahorrar. Plan: `docs/presupuestos/PRESUPUESTOS-Y-AHORRO.md`
 (part B, checklist and decisions there). Prototype:
@@ -1898,7 +1945,7 @@ Ayúdame a ahorrar. Plan: `docs/presupuestos/PRESUPUESTOS-Y-AHORRO.md`
   the "too much" warning, no history, desktop page, English. E2E 48 also
   sweeps /analisis/ahorrar.
 
-## [1.5.0] — 2026-10-01
+## [1.5.0] — 2026-10-01 · series 6
 
 Presupuestos: Tope y Meta. Plan: `docs/presupuestos/PRESUPUESTOS-Y-AHORRO.md`
 (part A). Prototype: `docs/presupuestos/Step Up Rediseno.dc.html`.
@@ -1928,7 +1975,7 @@ Presupuestos: Tope y Meta. Plan: `docs/presupuestos/PRESUPUESTOS-Y-AHORRO.md`
   kept across edits in `planBudgetSet`, mapper round-trip and fallback.
 - E2E 49-budget-goals (ES and EN).
 
-## [1.4.1] — 2026-10-01
+## [1.4.1] — 2026-10-01 · series 6
 
 ### Fixed
 - Inicio and Movimientos open on the month of today's pay period, not the
@@ -1942,7 +1989,7 @@ Presupuestos: Tope y Meta. Plan: `docs/presupuestos/PRESUPUESTOS-Y-AHORRO.md`
   hard-coded "Hogar" having spending this month, "Septiembre" and
   "Quincena del 5", and failed on October 1st.
 
-## [1.4.0] — 2026-09-30
+## [1.4.0] — 2026-09-30 · series 6
 
 Redesign v4, inbox v2, tab-bar transparency, cost audit and bank-SMS
 reading. Each part below lists its own changes.
@@ -2671,7 +2718,7 @@ Plan and checklist: `docs/rediseno/REDISENO.md` (§12, phase 1).
   raced with the Settings field of the same name on tests that start on
   `/ajustes`.
 
-## [1.3.0] — Scheduling by voice, flexible budgets and recurring items
+## [1.3.0] — Scheduling by voice, flexible budgets and recurring items · series 6
 
 ### Added
 - Voice/Shortcut entries understand the future: "Pagaré 200 mil el 15 de

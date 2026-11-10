@@ -1,5 +1,5 @@
-import { IconX } from '@tabler/icons-react';
 import { Sheet } from '@/components/ui/Sheet';
+import { SheetHeader } from '@/components/ui/SheetHeader';
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
@@ -48,20 +48,7 @@ export function ToPaySheet({
   return (
     <Sheet label={t('toPay.dialog')} onClose={onClose} handleGap={14} padding="10px 20px calc(var(--safe-bottom) + 30px)">
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <h2 style={{ margin: 0, fontSize: 13, fontWeight: 400, color: 'var(--text-muted)' }}>{t('toPay.thisMonth')}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t('action.close')}
-            style={{
-              width: 30, height: 30, borderRadius: 999, border: 'none', cursor: 'pointer',
-              background: 'var(--surface-sunken)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center',
-            }}
-          >
-            <IconX size={15} stroke={2} aria-hidden />
-          </button>
-        </div>
+        <SheetHeader title={t('toPay.thisMonth')} onClose={onClose} />
         <div
           className="figures"
           style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--danger-text)', marginTop: 2 }}

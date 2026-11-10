@@ -11,6 +11,8 @@ import type { TextKey } from '@/i18n/texts';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
 import { BottomSheet, ControlRow, SheetTopBar, Stepper, Switch } from '@/features/settings/ui';
+import { SheetSave } from '@/components/ui/SheetHeader';
+import { Button } from '@/components/ui/Button';
 
 const TYPE_LABEL: Record<PaymentMethodType, TextKey> = {
   debit: 'methods.debit', credit: 'methods.credit', cash: 'methods.cash', transfer: 'methods.transfer',
@@ -81,7 +83,7 @@ export function PaymentMethodForm({
   const title = existing ? t('methods.editOne') : t('methods.newOne');
   return (
     <BottomSheet label={title} onClose={onCancel} zIndex={50}>
-      <SheetTopBar title={title} onCancel={onCancel} onSave={handleSubmit} canSave={canSave} />
+      <SheetTopBar title={title} onCancel={onCancel} />
 
       <div style={{ marginTop: 16 }}>
         <Segmented
@@ -169,7 +171,7 @@ export function PaymentMethodForm({
 
       {existing && onDelete && (
         <>
-          <button type="button" onClick={onDelete} style={deleteButtonStyle}>{t('action.delete')}</button>
+          <Button full variant="secondary" onClick={onDelete} style={{ marginTop: 16, color: 'var(--danger-text)' }}>{t('action.delete')}</Button>
           {relatedTransactions > 0 && (
             <p style={hintStyle}>
               {t('transactions.willBeLeftWithout')
@@ -181,6 +183,7 @@ export function PaymentMethodForm({
           )}
         </>
       )}
+      <SheetSave onClick={handleSubmit} disabled={!canSave} />
     </BottomSheet>
   );
 }
@@ -218,4 +221,3 @@ const fieldStyle: React.CSSProperties = {
 };
 const errorStyle: React.CSSProperties = { margin: '6px 2px 0', fontSize: 12, color: 'var(--danger-text)' };
 const hintStyle: React.CSSProperties = { margin: '6px 2px 0', fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.45 };
-const deleteButtonStyle: React.CSSProperties = { width: '100%', minHeight: 44, marginTop: 16, borderRadius: 14, border: 'none', background: 'var(--surface-sunken)', color: 'var(--danger-text)', fontWeight: 600, cursor: 'pointer' };

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Sheet } from '@/components/ui/Sheet';
+import { SheetHeader } from '@/components/ui/SheetHeader';
 import { InboxReviewed, InboxTabs } from './InboxReviewed';
 import { InboxList } from './InboxList';
 import { InboxActions } from './BetweenAccounts';
@@ -46,32 +47,20 @@ export function InboxSheet({ review, initialView = 'list' }: {
       panelStyle={{ transition: 'padding-bottom .3s cubic-bezier(.22,1,.36,1)' }}
     >
         {/* Title and ✕ on every tab: Revisados and "nothing to review" had no way to close. */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          {inDetail ? (
+        <SheetHeader
+          title={t('inbox.mailboxTitle')}
+          onClose={review.close}
+          lead={inDetail ? (
             <button
               type="button"
               onClick={() => setDetail(false)}
-              style={{ flex: 1, textAlign: 'left', background: 'none', border: 'none', padding: '12px 0', color: 'var(--q10-text)', fontSize: 17, cursor: 'pointer' }}
+              style={{ textAlign: 'left', background: 'none', border: 'none', padding: '12px 0', color: 'var(--q10-text)', fontSize: 17, cursor: 'pointer' }}
             >
               ‹ {t('inbox.mailboxTitle')}
             </button>
-          ) : (
-            <h2 style={{ flex: 1, margin: 0, fontWeight: 700, fontSize: 17 }}>{t('inbox.mailboxTitle')}</h2>
-          )}
-          {inDetail && <NavPill review={review} />}
-          <button
-            type="button"
-            onClick={review.close}
-            aria-label={t('action.close')}
-            className="hit"
-            style={{
-              width: 30, height: 30, borderRadius: 999, border: 'none', background: 'var(--surface-sunken)',
-              color: 'var(--text-muted)', cursor: 'pointer', fontSize: 15,
-            }}
-          >
-            ✕
-          </button>
-        </div>
+          ) : undefined}
+          trailing={inDetail ? <NavPill review={review} /> : undefined}
+        />
         {tab === 1 ? (
           <>
             {tabs}

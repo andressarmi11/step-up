@@ -13,6 +13,8 @@ expertos los eligió el orquestador, sin esperar OK.
 ## Auditorías de hoy
 - [sms-sin-monto.md](sms-sin-monto.md): SMS de Bancolombia sin monto en el
   Buzón (sesión anterior).
+- [cuadre-banco.md](cuadre-banco.md): Cuadre con el banco, ajuste vs. saldo
+  real como punto de partida (pedido por Root).
 - **Revisión de diseño 1.15.0 a 1.20.0** (PR #219, #220, #222, #223, #224,
   #225), contra el informe de diseño de la 1.14.0:
   - [RESUMEN.md](RESUMEN.md): veredicto, tabla de hallazgos y decisiones a) a e)

@@ -5,6 +5,7 @@
  */
 import type { CSSProperties, ReactNode } from 'react';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
+import { buttonStyle } from '@/components/ui/Button';
 import type { SharedGroup, SharedGroupType } from '@/domain/shared/types';
 import { DEFAULT_CATEGORIES } from '@/domain/seed/defaultCategories';
 import type { TextKey } from '@/i18n/texts';
@@ -109,24 +110,7 @@ export const inputStyle: CSSProperties = {
   background: 'var(--surface)', color: 'var(--text)', fontSize: 17, padding: '0 14px', outline: 'none', fontFamily: 'inherit',
 };
 
-export function Chip({ on, onClick, children, label }: { on: boolean; onClick: () => void; children: ReactNode; label?: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={on}
-      aria-label={label}
-      style={{
-        minHeight: 38, padding: '0 12px 0 6px', borderRadius: 999, display: 'flex', alignItems: 'center', gap: 7,
-        border: `1px solid ${on ? 'var(--q10)' : 'var(--line-strong)'}`,
-        background: on ? 'var(--q10-soft)' : 'var(--surface)',
-        color: 'var(--text)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
-      }}
-    >
-      {children}
-    </button>
-  );
-}
+export { Chip } from '@/components/ui/Chip';
 
 export function Segmented<T extends string>({ options, value, onChange, label }: {
   options: Array<[T, string]>; value: T; onChange: (v: T) => void; label: string;
@@ -209,14 +193,10 @@ export function TextButton({ onClick, children, tone = 'q10' }: { onClick: () =>
   );
 }
 
+/** The main button of a shared-accounts form: the app's Button, grey while it can't be used. */
 export const primaryButton = (enabled: boolean): CSSProperties => ({
-  minHeight: 52, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 17,
-  background: enabled ? 'var(--q10)' : 'var(--surface-sunken)',
-  color: enabled ? 'var(--on-accent)' : 'var(--text-faint)',
-  cursor: enabled ? 'pointer' : 'default',
+  ...buttonStyle('primary', true),
+  ...(enabled ? {} : { background: 'var(--surface-sunken)', color: 'var(--text-faint)', cursor: 'default' }),
 });
 
-export const ghostButton: CSSProperties = {
-  minHeight: 42, padding: '0 18px', borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none',
-  fontWeight: 600, fontSize: 15, cursor: 'pointer', color: 'var(--text)',
-};
+export const ghostButton: CSSProperties = { ...buttonStyle('secondary'), border: '1px solid var(--line-strong)', background: 'none' };

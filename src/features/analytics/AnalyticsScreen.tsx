@@ -1,6 +1,7 @@
 import { shortDay } from '@/lib/formatShortDate';
 import { gmfEstimate } from '@/domain/totals/gmf';
 import { Sheet } from '@/components/ui/Sheet';
+import { SheetHeader } from '@/components/ui/SheetHeader';
 import { gmfOn } from '@/features/recurring/gmfSetting';
 import { payDaysOf } from '@/domain/period/period';
 import { useT } from '@/i18n/language';
@@ -762,7 +763,8 @@ function CategoryDetailSheet({
       handleGap={14}
       padding="10px 20px calc(var(--safe-bottom) + 20px)"
     >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+        <div style={{ marginBottom: 14 }}>
+          <SheetHeader title={name} onClose={onClose} lead={<div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <CategoryAvatar
             icon={category?.icon ?? 'other'}
             color={category ? categoryColor(category) : UNCATEGORIZED_COLOR}
@@ -788,6 +790,7 @@ function CategoryDetailSheet({
               </p>
             )}
           </div>
+        </div>} />
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 16 }}>
@@ -826,17 +829,6 @@ function CategoryDetailSheet({
           <p style={{ color: 'var(--text-faint)' }}>{t('analytics.noTransactionsInCategory')}</p>
         )}
 
-        <button
-          type="button"
-          onClick={onClose}
-          style={{
-            width: '100%', marginTop: 16, minHeight: 44, borderRadius: 'var(--radius-s)',
-            border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)',
-            fontWeight: 600, fontSize: 'var(--text-base)', cursor: 'pointer',
-          }}
-        >
-          {t('action.close')}
-        </button>
     </Sheet>
   );
 }

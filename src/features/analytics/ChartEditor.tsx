@@ -6,7 +6,7 @@
  */
 import type { ReactNode } from 'react';
 import { Sheet } from '@/components/ui/Sheet';
-import { IconX } from '@tabler/icons-react';
+import { SheetHeader } from '@/components/ui/SheetHeader';
 import { Segmented } from '@/components/ui/Segmented';
 import { useT } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
@@ -109,23 +109,9 @@ export function SpecFields({ spec, onChange, series = true }: { spec: ChartSpec;
 export function BottomSheet({ label, title, subtitle, onClose, children }: {
   label: string; title: string; subtitle?: string; onClose: () => void; children: ReactNode;
 }) {
-  const t = useT();
   return (
     <Sheet label={label} onClose={onClose} zIndex={70} padding="10px 20px calc(var(--safe-bottom) + 20px)">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontWeight: 700, fontSize: 22 }}>{title}</span>
-            {subtitle && <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{subtitle}</span>}
-          </span>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t('action.close')}
-            style={{ width: 30, height: 30, borderRadius: 999, border: 'none', display: 'grid', placeItems: 'center', background: 'var(--surface-sunken)', color: 'var(--text-muted)', cursor: 'pointer', flex: 'none' }}
-          >
-            <IconX size={15} stroke={2} aria-hidden />
-          </button>
-        </div>
+        <SheetHeader title={title} subtitle={subtitle} onClose={onClose} size={22} />
         {children}
     </Sheet>
   );
