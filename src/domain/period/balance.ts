@@ -18,7 +18,7 @@
  */
 import { periodsOfMonth, DEFAULT_PAY_DAYS, type PayDays } from './period';
 import type { ResolvedPeriods } from './resolve';
-import { balanceAmount, carriedFrom, isReconcileAdjust, type PeriodKey, type Transaction } from '../types';
+import { balanceAmount, carriedFrom, type PeriodKey, type Transaction } from '../types';
 
 export interface PeriodBalance {
   key: PeriodKey;
@@ -57,7 +57,7 @@ export function calculatePeriodBalance(
     if (tx.status !== 'cancelled' && carriedFrom(tx) === key) carriedOut += tx.type === 'income' ? tx.amount : -tx.amount;
     // Cancelled never counted; taking money out of savings never touches
     // the period's money (Índigo, Root 2026-10-15).
-    if (tx.status === 'cancelled' || tx.savingsOut || isReconcileAdjust(tx)) continue;
+    if (tx.status === 'cancelled' || tx.savingsOut) continue;
     if (tx.chargePeriodKey !== key) continue;
     if (tx.type === 'income') income += tx.amount;
     // What a savings pocket paid never leaves the period's money (VIAJES.md).

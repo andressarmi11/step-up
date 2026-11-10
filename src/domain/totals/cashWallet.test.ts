@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Transaction } from '../types';
 import { cashInWallet } from './cashWallet';
-import { movedSince } from '../reconcile/reconcile';
+import { impliedBalance } from '../reconcile/reconcile';
 
 const tx = (p: Partial<Transaction>): Transaction => ({
   id: crypto.randomUUID(), type: 'expense', concept: 'x', amount: 0, date: '2026-11-02', categoryId: 'cat-comida',
@@ -28,12 +28,11 @@ describe('cashInWallet', () => {
 });
 
 describe('cuadre', () => {
-  it('counts a retiro passed to efectivo as money out of the account', () => {
-    const mark = { date: '2026-11-01', at: '2026-11-01T00:00:00Z', balance: 0 };
+  it('a retiro passed to efectivo is neutral: accounts and cash are one pot', () => {
     const txs = [
       tx({ amount: 200000, savingsOut: true, categoryId: null, paymentMethodId: 'pm-debit' }),
       tx({ amount: 50000, savingsOut: true, categoryId: 'cat-ahorro', paymentMethodId: 'pm-debit' }),
     ];
-    expect(movedSince(txs, 'pm-debit', mark, '2026-11-06')).toBe(-200000);
+    expect(impliedBalance(txs, new Set(), '2026-11-06')).toBe(0);
   });
 });
