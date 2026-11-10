@@ -172,12 +172,28 @@ export function drafts(
   // A repeat the server wrote on its day (not the first, which I wrote down
   // myself) is still to pay: it stays pending until I mark it, like my own
   // repeating ones, instead of showing up paid on its own.
-  const firstOf = new Map(group.recurring.map((r) => [r.id, r.startDate]));
+  // The first one: the rule's start, or (a stopped rule doesn't come down)
+  // the earliest one written, so its later copies don't turn paid on their own.
+  const firstOf = new Map<string, ISODate>();
+  for (const e of group.expenses) {
+    if (e.recurringId && (!firstOf.has(e.recurringId) || e.date < firstOf.get(e.recurringId)!)) firstOf.set(e.recurringId, e.date);
+  }
+  for (const r of group.recurring) firstOf.set(r.id, r.startDate);
   const done = (e: SharedExpense) => {
     const first = e.recurringId ? firstOf.get(e.recurringId) : undefined;
     return e.date > today || (first !== undefined && e.date !== first) ? 'pending' as const : 'paid' as const;
   };
-  const monthOf = ctx.monthOf ?? ((d: ISODate) => d.slice(0, 7));
+  const calendarMonth = (d: ISODate) => d.slice(0, 7);
+  // Which payment a day goes into (Root, 2026-11-10: "todo se paga el 10"):
+  // with a settle day, the first one on or after it (that same day
+  // included), named by its month; else the user's month of pay periods.
+  const day = group.settleDay ?? null;
+  const monthOf = day ? (d: ISODate) => nextSettleDay(d, day).slice(0, 7) : (ctx.monthOf ?? calendarMonth);
+  // Simplified, the account is one counterpart: the fewest payments go
+  // through it. Not simplified, each person is settled apart (Saldos pair
+  // by pair), so what I owe Sofía never hides what Mateo owes me.
+  const simplified = group.simplifyDebts === true;
+  const until = ctx.until ?? toISO(addDays(parseISO(/^\d{4}-\d{2}-\d{2}$/.test(today) ? today : '2000-01-01'), UPCOMING_DAYS));
   // Amounts are added up per currency, or with "Todo en una moneda" in the
   // single one at its fixed rates (the same buckets as Saldos).
   const one = oneCurrency(group);
@@ -185,36 +201,38 @@ export function drafts(
   const bucketOf = (c: string) => (one && !apart.has(c) ? one : c);
   const conv = (v: number, c: string) => (c === bucketOf(c) ? v
     : Math.round((v / scaleOf(c)) * group.settleRates![c]! * scaleOf(bucketOf(c))));
-  // What's real is converted as a running total per currency, so the rows
-  // add up to my net converted once, to the unit, like Saldos (convertedNets).
+  // What's real is converted as a running total per currency (and person),
+  // so the rows add up to my net converted once, to the unit, like Saldos (convertedNets).
   const running = new Map<string, { raw: number; done: number }>();
-  const convRunning = (v: number, c: string) => {
+  const convRunning = (v: number, c: string, who = '') => {
     if (c === bucketOf(c)) return v;
-    const r = running.get(c) ?? { raw: 0, done: 0 };
+    const k = `${who}|${c}`;
+    const r = running.get(k) ?? { raw: 0, done: 0 };
     r.raw += v;
     const total = conv(r.raw, c);
     const step = total - r.done;
     r.done = total;
-    running.set(c, r);
+    running.set(k, r);
     return step;
   };
 
   // Upcoming copies of repeating movements, so the coming months show too.
   const coming = group.recurring.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(today) ? upcoming(group, today, ctx.until) : [];
   const out: Draft[] = [];
-  // Per currency, each month: what the account owes me (+) or I owe it (−), and its last day.
+  // Per counterpart (the account, or each person) and currency, each month:
+  // what they owe me (+) or I owe them (−), and its last day.
   // Upcoming copies go apart: payments only settle what's real.
   const months = new Map<string, Map<string, { value: number; last: ISODate }>>();
   const ahead = new Map<string, Map<string, { value: number; last: ISODate }>>();
-  const add = (e: SharedExpense, v: number) => {
-    const b = bucketOf(e.currency);
+  const add = (e: SharedExpense, v: number, who: string) => {
+    const b = `${simplified ? '' : who}|${bucketOf(e.currency)}`;
     const upcomingCopy = coming.includes(e);
     const all = upcomingCopy ? ahead : months;
     const byMonth = all.get(b) ?? new Map<string, { value: number; last: ISODate }>();
     all.set(b, byMonth);
     const key = monthOf(e.date);
     const m = byMonth.get(key) ?? { value: 0, last: e.date };
-    m.value += upcomingCopy ? conv(v, e.currency) : convRunning(v, e.currency);
+    m.value += upcomingCopy ? conv(v, e.currency) : convRunning(v, e.currency, simplified ? '' : who);
     if (e.date > m.last) m.last = e.date;
     byMonth.set(key, m);
   };
@@ -226,7 +244,7 @@ export function drafts(
     const mine = e.splits.find((s) => s.memberId === me)?.amount ?? 0;
     if (e.paidBy !== me) {
       // Theirs: I owe them my part of what they paid, they owe me mine of what they received.
-      if (mine > 0) add(e, -sign * mine);
+      if (mine > 0) add(e, -sign * mine, e.paidBy);
       continue;
     }
     // Mine: the whole of it, as it left (or reached) my money.
@@ -236,8 +254,12 @@ export function drafts(
       sharedKind: 'share', sharedGroupId: group.id, sharedExpenseId: e.id, sharedSettlementId: undefined,
       categoryKey: e.categoryKey, categoryName: e.categoryName, original: e.amount, currency: e.currency,
     });
-    const theirs = e.amount - mine;
-    if (theirs > 0) add(e, sign * theirs);
+    if (simplified) {
+      const theirs = e.amount - mine;
+      if (theirs > 0) add(e, sign * theirs, '');
+    } else {
+      for (const p of e.splits) if (p.memberId !== me && p.amount > 0) add(e, sign * p.amount, p.memberId);
+    }
   }
 
   // A real one that was an upcoming copy until its day: same row ids, but
@@ -255,10 +277,11 @@ export function drafts(
   for (const s of group.settlements) {
     if (s.to !== me && s.from !== me) continue;
     const toMe = s.to === me;
-    const b = bucketOf(s.currency);
+    const who = simplified ? '' : toMe ? s.from : s.to;
+    const b = `${who}|${bucketOf(s.currency)}`;
     const tally = toMe ? got : gave;
     // What I got lowers what I'm owed; what I gave, what I owe.
-    tally.set(b, (tally.get(b) ?? 0) + (toMe ? -convRunning(-s.amount, s.currency) : convRunning(s.amount, s.currency)));
+    tally.set(b, (tally.get(b) ?? 0) + (toMe ? -convRunning(-s.amount, s.currency, who) : convRunning(s.amount, s.currency, who)));
     if (!lastPay.has(b) || s.date > lastPay.get(b)!) lastPay.set(b, s.date);
     out.push({
       id: reimbursementTxId(s.id), type: toMe ? 'income' : 'expense',
@@ -269,21 +292,34 @@ export function drafts(
     });
   }
 
-  for (const b of new Set([...months.keys(), ...ahead.keys(), ...got.keys(), ...gave.keys()])) {
-    const list = [...(months.get(b) ?? new Map()).entries()]
+  // The last day a month's payment takes in.
+  const monthEnd = (month: string, last: ISODate): ISODate => {
+    if (day) return nextSettleDay(last, day);
+    if (ctx.monthEndsBefore) return toISO(addDays(parseISO(ctx.monthEndsBefore(month)), -1));
+    const [y, m] = month.split('-').map(Number) as [number, number];
+    return `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
+  };
+  for (const wb of new Set([...months.keys(), ...ahead.keys(), ...got.keys(), ...gave.keys()])) {
+    const [who, b] = wb.split('|') as [string, string];
+    const name = who ? ctx.nameOf(group, who) : group.name;
+    const b0 = wb;
+    const list = [...(months.get(b0) ?? new Map()).entries()]
       .sort(([x], [y]) => x.localeCompare(y))
       .map(([month, m]) => ({ month, ...m }));
     // Only payments in it (their expense was deleted later): they land on their own month.
-    const paid = lastPay.get(b);
+    const paid = lastPay.get(b0);
     if (list.length === 0 && paid) list.push({ month: monthOf(paid), value: 0, last: paid });
-    const left = new Map(settle(list.map((m) => m.value), got.get(b) ?? 0, gave.get(b) ?? 0)
+    const left = new Map(settle(list.map((m) => m.value), got.get(b0) ?? 0, gave.get(b0) ?? 0)
       .map((v, i) => [list[i]!.month, { value: v, last: list[i]!.last }]));
     // Then what the upcoming copies will leave in their months (Root, 1.1.1):
     // a coming month shows what they'll owe too, like its expenses show.
     // A month with nothing real left in it is only a forecast: it says so
     // ("Le deberás"), so it doesn't read like a debt Saldos doesn't show.
     const forecast = new Set<string>();
-    for (const [month, m] of ahead.get(b) ?? []) {
+    for (const [month, m] of ahead.get(b0) ?? []) {
+      // A coming month that reaches past the horizon only has some of its
+      // repeats: left out rather than shown short (or the wrong way round).
+      if (monthEnd(month, m.last) > until) continue;
       const l = left.get(month);
       if (!l || l.value === 0) forecast.add(month);
       left.set(month, l ? { value: l.value + m.value, last: m.last > l.last ? m.last : l.last } : { ...m });
@@ -292,16 +328,16 @@ export function drafts(
     // settle day once the month's last movement is in (Muxi Org pays
     // everything on the 10th), else on the user's next pay day after the
     // month, so it never weighs on the period still running.
-    const dueOf = (month: string, last: ISODate) => (group.settleDay
-      ? nextSettleDay(last, group.settleDay)
+    const dueOf = (month: string, last: ISODate) => (day
+      ? nextSettleDay(last, day)
       : ctx.monthEndsBefore ? ctx.monthEndsBefore(month) : last);
     for (const [month, m] of left) {
       if (m.value === 0) continue;
       out.push({
-        id: monthTxId(group.id, month, b), type: m.value > 0 ? 'income' : 'expense',
+        id: monthTxId(group.id, month, b) + (who ? `:${who}` : ''), type: m.value > 0 ? 'income' : 'expense',
         concept: forecast.has(month)
-          ? (m.value > 0 ? ctx.texts.monthWillBeOwedConcept(group.name) : ctx.texts.monthWillOweConcept(group.name))
-          : (m.value > 0 ? ctx.texts.monthOwedConcept(group.name) : ctx.texts.monthOweConcept(group.name)),
+          ? (m.value > 0 ? ctx.texts.monthWillBeOwedConcept(name) : ctx.texts.monthWillOweConcept(name))
+          : (m.value > 0 ? ctx.texts.monthOwedConcept(name) : ctx.texts.monthOweConcept(name)),
         date: dueOf(month, m.last), status: 'pending', notes: ctx.texts.monthNote(group.name), sharedKind: 'reimbursement',
         sharedGroupId: group.id, sharedExpenseId: undefined, sharedSettlementId: undefined, categoryKey: null,
         original: Math.abs(m.value), currency: b,
@@ -371,7 +407,7 @@ function money(d: Draft, existing: Transaction | undefined, ctx: EffectContext):
 
 const COMPARED: Array<keyof Transaction> = [
   'type', 'concept', 'date', 'status', 'notes', 'amount', 'currency', 'originalAmount', 'fxRate',
-  'sharedKind', 'sharedGroupId', 'sharedExpenseId', 'sharedSettlementId', 'savingsOut',
+  'sharedKind', 'sharedGroupId', 'sharedExpenseId', 'sharedSettlementId', 'savingsOut', 'categoryId',
 ];
 
 function clean<T extends object>(o: T): T {
@@ -403,6 +439,7 @@ export function reconcileShared(
   existing: Transaction[],
   ctx: EffectContext,
   lastStatus?: Map<string, Transaction['status']> | null,
+  lastCategory?: Map<string, string | null> | null,
 ): { put: Transaction[]; del: string[] } {
   const byId = new Map(existing.map((t) => [t.id, t]));
   const wanted = new Set<string>();
@@ -416,13 +453,13 @@ export function reconcileShared(
       const prev = byId.get(d.id) ?? (d.alias ? byId.get(d.alias) : undefined);
       const amount = money(d, prev, ctx);
       if (!amount) continue; // no rate yet: next sync
-      const { categoryKey, categoryName, savings, original: _o, currency: _c, alias: _a, ...fields } = d;
-      void _o; void _c; void _a;
+      const { categoryKey: _k, categoryName: _n, savings: _s, original: _o, currency: _c, alias: _a, ...fields } = d;
+      void _k; void _n; void _s; void _o; void _c; void _a;
       if (!prev) {
         put.push(clean({
           ...fields,
           ...amount,
-          categoryId: savings ? SAVINGS_CATEGORY_ID : categoryKey ? ctx.categoryIdFor(categoryKey, categoryName, fields.type) : null,
+          categoryId: categoryOf(d, ctx) ?? null,
           paymentMethodId: null,
           quincenaKey: null,
           createdAt: ctx.now,
@@ -430,10 +467,19 @@ export function reconcileShared(
         } as Transaction));
         continue;
       }
+      // The category follows the account's (an expense renamed or moved to
+      // another category) while the user hasn't picked their own: theirs is
+      // the one that isn't what the account gave last time. Never recorded,
+      // only the fallback "Otros" follows.
+      const given = categoryOf(d, ctx);
+      const last = lastCategory?.get(d.id);
+      const follows = given !== undefined && prev.categoryId !== given
+        && (last !== undefined ? prev.categoryId === last : prev.categoryId === 'cat-otros');
       const next = clean({
         ...prev,
         ...fields,
         ...amount,
+        ...(follows ? { categoryId: given } : {}),
         status: mine(d.id, prev.status) ? prev.status : fields.status,
       } as Transaction);
       if (next.id !== prev.id || COMPARED.some((k) => next[k] !== prev[k])) put.push({ ...next, updatedAt: ctx.now });
@@ -454,6 +500,22 @@ export function reconcileShared(
  */
 function projected(t: Transaction): boolean {
   return isSharedMonth(t) || (t.sharedExpenseId?.startsWith('rec:') ?? false);
+}
+
+/** The category the account gives a row: undefined for rows without one (what's owed, payments). */
+function categoryOf(d: Draft, ctx: EffectContext): string | null | undefined {
+  if (d.savings) return SAVINGS_CATEGORY_ID;
+  return d.categoryKey ? ctx.categoryIdFor(d.categoryKey, d.categoryName, d.type) : undefined;
+}
+
+/** The category the accounts give each of this user's rows, to pass back to reconcileShared next time. */
+export function accountCategories(groups: SharedGroup[], ctx: EffectContext): Map<string, string | null> {
+  const out = new Map<string, string | null>();
+  for (const g of groups) for (const d of drafts(g, ctx)) {
+    const c = categoryOf(d, ctx);
+    if (c !== undefined) out.set(d.id, c);
+  }
+  return out;
 }
 
 /** The status the accounts give each of this user's rows, to pass back to reconcileShared next time. */

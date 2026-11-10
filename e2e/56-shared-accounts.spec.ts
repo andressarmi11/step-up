@@ -336,8 +336,8 @@ test('desktop, Spanish: create, split 40/30/30, settle and leave', async ({ page
   await expect(exp).toBeHidden();
   expect(shared.groups[0]!.expenses[0]!.splits.map((s) => s.amount)).toEqual([60_000, 30_000, 30_000]);
 
-  // In Movimientos: the hotel whole, as I paid it, and one row with what the
-  // account owes me this month.
+  // In Movimientos: the hotel whole, as I paid it, and (not simplified) one
+  // row per person with what each owes me this month (1.27.1, audit F4).
   await expect(page.getByTestId('shared-expenses')).toContainText('Hotel');
   await page.getByRole('link', { name: 'Inicio' }).click();
   const rows = page.getByTestId('tx-table-row');
@@ -345,14 +345,15 @@ test('desktop, Spanish: create, split 40/30/30, settle and leave', async ({ page
   await expect(rows.filter({ hasText: 'Hotel' })).toContainText('120.000');
   await expect(rows.filter({ hasText: 'Hotel' }).first().getByRole('img', { name: 'Compartido' })).toBeVisible();
   await expect.poll(() => pushed.filter((r) => r.shared_kind).map((r) => `${r.shared_kind}:${r.amount}:${r.status}`).sort())
-    .toEqual(['reimbursement:60000:pending', 'share:120000:paid']);
-  // What the account owes me falls due on my next pay day after this month
+    .toEqual(['reimbursement:30000:pending', 'reimbursement:30000:pending', 'share:120000:paid']);
+  // What they owe me falls due on my next pay day after this month
   // (1.27.0), so it's in a coming period, not this one.
   const due = String(pushed.find((r) => r.shared_kind === 'reimbursement')!.date);
   expect(due > new Date().toISOString().slice(0, 10)).toBe(true);
-  const owed = rows.filter({ hasText: 'Viaje a Cartagena te debe' });
+  const owed = rows.filter({ hasText: 'Sofía te debe' });
   for (let i = 0; i < 4 && !(await owed.count()); i++) await page.getByRole('button', { name: /siguiente/i }).first().click();
-  await expect(owed).toContainText('60.000');
+  await expect(owed).toContainText('30.000');
+  await expect(rows.filter({ hasText: 'Mateo te debe' })).toContainText('30.000');
   // Tapping that row opens the account.
   await owed.click();
   await expect(page).toHaveURL(/compartidas\/.+/);

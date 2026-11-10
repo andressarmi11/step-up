@@ -12,7 +12,7 @@ import { makeTombstone, deletedIdsOf, KNOWN_TOMBSTONES, tombstoneId } from './to
 import { deleteRemoteTombstones } from '../supabase/deletions';
 import { groupCurrencies } from '@/domain/shared/balance';
 import { sharedMoney } from '@/domain/shared/money';
-import { accountStatuses, reconcileShared, UPCOMING_DAYS, type EffectContext } from '@/domain/shared/effect';
+import { accountCategories, accountStatuses, reconcileShared, UPCOMING_DAYS, type EffectContext } from '@/domain/shared/effect';
 import { addDays, parseISO, toISO } from '@/domain/dates';
 import type { ISODate } from '@/domain/types';
 import type { Transaction } from '@/domain/types';
@@ -52,6 +52,13 @@ export function memberName(group: SharedGroup, memberId: string): string {
 
 /** The status the accounts gave each row last time (effect.ts accountStatuses). */
 const STATUSES = 'shared:accountStatuses';
+/** The category the accounts gave each row last time (effect.ts accountCategories). */
+const CATEGORIES = 'shared:accountCategories';
+
+function readCategories(raw: string | undefined): Map<string, string | null> | null {
+  if (!raw) return null;
+  try { return new Map(Object.entries(JSON.parse(raw) as Record<string, string | null>)); } catch { return null; }
+}
 
 function readStatuses(raw: string | undefined): Map<string, Transaction['status']> | null {
   if (!raw) return null;
@@ -93,13 +100,14 @@ export async function extendSharedHorizon(until: ISODate): Promise<number> {
 
 /** Writes the user's shared transactions to match the snapshot. Returns how many rows changed. */
 export async function materializeShared(snapshot: SharedSnapshot, now = new Date().toISOString()): Promise<number> {
-  const [settings, categories, existing, tombstones, last, horizon] = await Promise.all([
+  const [settings, categories, existing, tombstones, last, horizon, lastCats] = await Promise.all([
     db.settings.get('singleton').then(withDefaults),
     db.categories.toArray(),
     db.transactions.toArray(),
     db.deletions.toArray(),
     db.meta.get(STATUSES),
     db.meta.get(HORIZON),
+    db.meta.get(CATEGORIES),
   ]);
   const main = settings.currency;
   const foreign = snapshot.groups.some((g) => groupCurrencies(g).some((c) => c !== main));
@@ -144,8 +152,9 @@ export async function materializeShared(snapshot: SharedSnapshot, now = new Date
       return toISO(addDays(parseISO(end), 1));
     },
   };
-  const { put, del } = reconcileShared(snapshot.groups, existing.filter((t) => t.sharedKind), ctx, readStatuses(last?.value));
+  const { put, del } = reconcileShared(snapshot.groups, existing.filter((t) => t.sharedKind), ctx, readStatuses(last?.value), readCategories(lastCats?.value));
   await db.meta.put({ id: STATUSES, value: JSON.stringify(Object.fromEntries(accountStatuses(snapshot.groups, ctx))) });
+  await db.meta.put({ id: CATEGORIES, value: JSON.stringify(Object.fromEntries(accountCategories(snapshot.groups, ctx))) });
   if (put.length === 0 && del.length === 0) return 0;
   // What the account deleted and wants back (e.g. "Simplificar deudas" turned
   // off again): its tombstone goes, here and in the cloud, or sync drops it.

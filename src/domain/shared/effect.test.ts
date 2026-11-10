@@ -2,10 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { countsInAnalytics, type Transaction } from '../types';
 import { calculateMonthFlow } from '../totals/available';
 import {
-  accountStatuses, drafts, nextSettleDay, isSharedMonth, monthTxId, reconcileShared, reimbursementTxId, ruleDate, settle, shareTxId, upcomingExpenseId,
+  accountCategories, accountStatuses, drafts, nextSettleDay, isSharedMonth, monthTxId, reconcileShared, reimbursementTxId, ruleDate, settle, shareTxId, upcomingExpenseId,
   type EffectContext,
 } from './effect';
-import { expense, group, member, payment } from './fixtures';
+import { expense, group as baseGroup, member, payment } from './fixtures';
+import type { SharedGroup } from './types';
+
+// The account as one counterpart (simplified, the fewest payments go
+// through it); per-person rows when it isn't simplified are tested apart.
+const group = (extra: Partial<SharedGroup> = {}) => baseGroup({ simplifyDebts: true, ...extra });
 import { parseISO, shiftMonth } from '../dates';
 
 const ctx = (extra: Partial<EffectContext> = {}): EffectContext => ({
@@ -123,9 +128,31 @@ describe('what a shared account writes into my transactions', () => {
     expect(m.get(monthTxId('g2', '2026-10', 'COP'))?.amount).toBe(856_000);
   });
 
-  it('"Simplificar deudas" does not change my rows', () => {
-    const plain = drafts(group(), ctx());
-    expect(drafts(group({ simplifyDebts: true }), ctx())).toEqual(plain);
+  it('"Simplificar deudas" only changes who the month\'s rows are with: the same total, the same expense rows', () => {
+    const net = (ds: ReturnType<typeof drafts>) => ds.filter((d) => d.id.startsWith('shared-month:'))
+      .reduce((n, d) => n + (d.type === 'income' ? d.original : -d.original), 0);
+    const plain = drafts(group({ simplifyDebts: false }), ctx());
+    const simple = drafts(group(), ctx());
+    expect(net(plain)).toBe(net(simple));
+    expect(plain.filter((d) => !d.id.startsWith('shared-month:'))).toEqual(simple.filter((d) => !d.id.startsWith('shared-month:')));
+  });
+
+  it('not simplified: one row per person, so what I owe Sofía never hides what Mateo owes me (audit F4)', () => {
+    const trip = baseGroup({
+      members: [member('me', { role: 'admin' }), member('sofia'), member('mateo')],
+      expenses: [
+        expense('hotel', 'me', 200_000, { me: 100_000, mateo: 100_000 }, '2026-09-10'),
+        expense('cena', 'sofia', 200_000, { me: 100_000, sofia: 100_000 }, '2026-09-12'),
+      ],
+      settlements: [], recurring: [],
+    });
+    const m = byId(reconcileShared([trip], [], ctx()).put);
+    expect(m.get(`${monthTxId('g2', '2026-09', 'COP')}:mateo`)).toMatchObject({ type: 'income', amount: 100_000, concept: 'mateo te debe' });
+    expect(m.get(`${monthTxId('g2', '2026-09', 'COP')}:sofia`)).toMatchObject({ type: 'expense', amount: 100_000, concept: 'Le debes a sofia' });
+    // Paying Sofía settles hers only.
+    const paid = byId(reconcileShared([{ ...trip, settlements: [payment('p1', 'me', 'sofia', 100_000, '2026-09-20')] }], [], ctx()).put);
+    expect(paid.has(`${monthTxId('g2', '2026-09', 'COP')}:sofia`)).toBe(false);
+    expect(paid.get(`${monthTxId('g2', '2026-09', 'COP')}:mateo`)).toMatchObject({ amount: 100_000 });
   });
 
   it('nothing to write when nothing changed (two devices, no churn)', () => {
@@ -306,8 +333,12 @@ describe('a repeating shared movement', () => {
     for (const date of ['2026-11-17', '2026-12-17', '2027-01-17']) {
       const id = upcomingExpenseId('r1', date);
       expect(m.get(shareTxId(id, 'me'))).toMatchObject({ date, status: 'pending', amount: 600 });
+    }
+    for (const date of ['2026-11-17', '2026-12-17']) {
       expect(m.get(monthTxId('g2', date.slice(0, 7), 'COP'))).toMatchObject({ type: 'income', status: 'pending', date, amount: 400 });
     }
+    // January runs past the horizon (today + 95 days): left out, not shown short (audit F5).
+    expect(m.has(monthTxId('g2', '2027-01', 'COP'))).toBe(false);
     expect(m.get(monthTxId('g2', '2026-10', 'COP'))).toMatchObject({ type: 'income', amount: 400 });
     expect(m.has(shareTxId(upcomingExpenseId('r1', '2027-02-17'), 'me'))).toBe(false);
   });
@@ -375,6 +406,41 @@ describe('a repeat the server writes on its day', () => {
   });
 });
 
+describe('the category follows the account while I haven\'t picked mine (audit F3)', () => {
+  const gh = (key: string) => ({ ...expense('gh', 'me', 3_000, { me: 1_000, sofia: 1_000, pablo: 1_000 }, '2026-10-10'), categoryKey: key });
+  const c = ctx({ categoryIdFor: (k: string) => `cat-${k}` });
+
+  it('renamed to Suscripciones: my row moves from Otros, never recorded before', () => {
+    const before = reconcileShared([group({ expenses: [gh('otros')], settlements: [] })], [], c).put;
+    const after = byId(reconcileShared([group({ expenses: [gh('suscripciones')], settlements: [] })], before, c, undefined, null).put);
+    expect(after.get(shareTxId('gh', 'me'))).toMatchObject({ categoryId: 'cat-suscripciones' });
+  });
+
+  it('one I picked myself stays', () => {
+    const g0 = group({ expenses: [gh('servicios')], settlements: [] });
+    const before = reconcileShared([g0], [], c).put.map((t) => ({ ...t, categoryId: 'cat-mia' }));
+    const after = reconcileShared([group({ expenses: [gh('suscripciones')], settlements: [] })], before, c, undefined, accountCategories([g0], c)).put;
+    expect(after.find((t) => t.id === shareTxId('gh', 'me'))?.categoryId ?? 'cat-mia').toBe('cat-mia');
+  });
+
+  it('one the account gave last time follows it', () => {
+    const g0 = group({ expenses: [gh('servicios')], settlements: [] });
+    const before = reconcileShared([g0], [], c).put;
+    const after = byId(reconcileShared([group({ expenses: [gh('suscripciones')], settlements: [] })], before, c, undefined, accountCategories([g0], c)).put);
+    expect(after.get(shareTxId('gh', 'me'))).toMatchObject({ categoryId: 'cat-suscripciones' });
+  });
+});
+
+describe('a repeat that was stopped (audit F6)', () => {
+  it('its copies the server wrote stay pending; the first one stays paid', () => {
+    const first = expense('gh', 'me', 3_000, { me: 1_000, sofia: 1_000, pablo: 1_000 }, '2026-10-10', { recurringId: 'gone' });
+    const copy = { ...first, id: 'gh-2', date: '2026-11-10' };
+    const m = byId(reconcileShared([group({ expenses: [first, copy], recurring: [], settlements: [] })], [], ctx({ today: '2026-11-12' })).put);
+    expect(m.get(shareTxId('gh', 'me'))).toMatchObject({ status: 'paid' });
+    expect(m.get(shareTxId('gh-2', 'me'))).toMatchObject({ status: 'pending' });
+  });
+});
+
 describe('a coming month with nothing real in it yet', () => {
   it('reads as a forecast ("Le deberás"), not as a debt Saldos does not show', () => {
     // Root, 2026-11-10: all settled; November only has repeats still to come,
@@ -406,28 +472,84 @@ describe('when the month\'s row falls due', () => {
     expect(nextSettleDay('2026-12-20', 10)).toBe('2027-01-10');
   });
 
-  it('Muxi Org settles on the 10th: November\'s row falls on 10 Dec, not on its last expense', () => {
+  it('with a settle day, each movement goes into the first payment on or after it (that day included)', () => {
     const g = group({ expenses: [sentry, vercel], recurring: [mine, theirs], settlements: [], settleDay: 10 });
     const m = byId(reconcileShared([g], [], ctx({ today })).put);
-    expect(m.get(nov)).toMatchObject({ date: '2026-12-10', amount: 100, concept: 'Le deberás a Viaje a Cartagena' });
-    expect(m.get(monthTxId('g2', '2026-10', 'COP'))).toMatchObject({ date: '2026-11-10' });
-    // An expense later in the month, before the 10th, doesn't move it.
-    const later = expense('late', 'sofia', 30, { me: 10, sofia: 10, pablo: 10 }, '2026-11-28');
-    const m2 = byId(reconcileShared([{ ...g, expenses: [...g.expenses, later] }], [], ctx({ today })).put);
-    expect(m2.get(nov)).toMatchObject({ date: '2026-12-10', amount: 110 });
+    // October's (15 and 17 Oct) are paid on 10 Nov; November's coming ones on 10 Dec.
+    expect(m.get(monthTxId('g2', '2026-11', 'COP'))).toMatchObject({ date: '2026-11-10', amount: 100, concept: 'Le debes a Viaje a Cartagena' });
+    expect(m.get(nov.replace('2026-11', '2026-12'))).toMatchObject({ date: '2026-12-10', amount: 100, concept: 'Le deberás a Viaje a Cartagena' });
+    // An expense on the 10th goes into that day's payment; one on the 11th, into the next.
+    const on10 = expense('on10', 'me', 30, { me: 10, sofia: 10, pablo: 10 }, '2026-12-10');
+    const on11 = expense('on11', 'me', 30, { me: 10, sofia: 10, pablo: 10 }, '2026-12-11');
+    const m2 = byId(reconcileShared([{ ...g, expenses: [on10, on11], recurring: [] }], [], ctx({ today })).put);
+    expect(m2.get(monthTxId('g2', '2026-12', 'COP'))).toMatchObject({ date: '2026-12-10', amount: 20 });
+    expect(m2.get(monthTxId('g2', '2027-01', 'COP'))).toMatchObject({ date: '2027-01-10', amount: 20 });
   });
 
-  it('with no settle day it falls on my next pay day after the month, so it doesn\'t weigh on this one', () => {
-    const g = group({ expenses: [sentry, vercel], recurring: [mine, theirs], settlements: [] });
-    const m = byId(reconcileShared([g], [], ctx({ today, monthEndsBefore: (month) => (month === '2026-11' ? '2026-12-10' : '2026-11-10') })).put);
-    expect(m.get(nov)).toMatchObject({ date: '2026-12-10', amount: 100 });
+  it('the same rows for every member, whatever their pay days', () => {
+    const g = group({ expenses: [sentry, vercel], recurring: [mine, theirs], settlements: [], settleDay: 10 });
+    const rowsFor = (monthEndsBefore: (m: string) => string, monthOf: (d: string) => string) =>
+      reconcileShared([g], [], ctx({ today, monthEndsBefore, monthOf })).put.filter((t) => t.id.startsWith('shared-month:')).map((t) => `${t.id}@${t.date}:${t.amount}`).sort();
+    expect(rowsFor(() => '2026-12-01', (d) => d.slice(0, 7))).toEqual(rowsFor(() => '2026-12-15', (d) => (d.slice(8) >= '15' ? d.slice(0, 7) : 'x')));
   });
 
-  it('the amounts don\'t change, only the day', () => {
-    const g = group({ expenses: [sentry, vercel], recurring: [mine, theirs], settlements: [] });
-    const before = reconcileShared([g], [], ctx({ today })).put.filter((t) => t.id.startsWith('shared-month:')).map((t) => [t.id, t.amount]);
-    const after = reconcileShared([{ ...g, settleDay: 10 }], [], ctx({ today })).put.filter((t) => t.id.startsWith('shared-month:')).map((t) => [t.id, t.amount]);
-    expect(after).toEqual(before);
+  it('roomies that settle on the 5th: an expense on the 3rd is paid that same month', () => {
+    const rent = expense('rent', 'sofia', 900, { me: 300, sofia: 300, pablo: 300 }, '2026-11-03');
+    const g = group({ expenses: [rent], recurring: [], settlements: [], settleDay: 5 });
+    const m = byId(reconcileShared([g], [], ctx({ today: '2026-11-03', monthOf: (d) => d.slice(0, 7) })).put);
+    expect(m.get(monthTxId('g2', '2026-11', 'COP'))).toMatchObject({ date: '2026-11-05', amount: 300, type: 'expense' });
+  });
+});
+
+describe('Muxi Org, real numbers (2026-11-10): everything is paid on the 10th', () => {
+  const sp = (me: number, santi: number, emma: number) => ({ me, santi, emma });
+  const usd = { currency: 'USD' };
+  const monthly = (id: string, start: string, next: string) => ({ id, concept: id, frequency: 'monthly' as const, startDate: start, nextDate: next });
+  const base = {
+    members: [member('me', { role: 'admin' }), member('santi'), member('emma')],
+    expenses: [
+      expense('dominio', 'emma', 31830, sp(10610, 10610, 10610), '2026-09-05', { recurringId: 'dom' }),
+      expense('github-oct', 'me', 3000, sp(1000, 1000, 1000), '2026-10-10', { ...usd, recurringId: 'git' }),
+      expense('bitwarden', 'emma', 44476, sp(14825, 14825, 14826), '2026-10-13', { recurringId: 'bit' }),
+      expense('google', 'emma', 19480, sp(6493, 6493, 6494), '2026-10-15', { recurringId: 'goo' }),
+      expense('vercel', 'emma', 6000, sp(2000, 2000, 2000), '2026-10-15', { ...usd, recurringId: 'ver' }),
+      expense('railway', 'me', 500, sp(167, 167, 166), '2026-10-17', { ...usd, recurringId: 'rai' }),
+      expense('sentry', 'me', 2900, sp(967, 967, 966), '2026-10-17', { ...usd, recurringId: 'sen' }),
+      expense('expense', 'santi', 65943, sp(21981, 21981, 21981), '2026-11-10'),
+      expense('github-nov', 'me', 3000, sp(1000, 1000, 1000), '2026-11-10', { ...usd, recurringId: 'git' }),
+    ],
+    recurring: [
+      { id: 'dom', concept: 'dominio', frequency: 'yearly' as const, startDate: '2026-09-05', nextDate: '2027-09-05' },
+      monthly('git', '2026-10-10', '2026-12-10'), monthly('bit', '2026-10-13', '2026-11-13'), monthly('goo', '2026-10-15', '2026-11-15'),
+      monthly('ver', '2026-10-15', '2026-11-15'), monthly('rai', '2026-10-17', '2026-11-17'), monthly('sen', '2026-10-17', '2026-11-17'),
+    ],
+    simplifyDebts: true, settleCurrency: 'USD', settleRates: { COP: 0.0003141884233538458 }, settleDay: 10,
+  };
+  const months = (settlements: ReturnType<typeof payment>[]) => reconcileShared([group({ ...base, settlements })], [], ctx({ today: '2026-11-10', rate: () => 3243 }))
+    .put.filter((t) => t.id.startsWith('shared-month:'));
+
+  it('before Santiago paid: what was still owed by 10 Nov adds up to US$25.72 (what he paid)', () => {
+    const due = months([]).filter((t) => t.date <= '2026-11-10');
+    expect(due.reduce((n, t) => n + (t.type === 'income' ? 1 : -1) * Math.round(t.originalAmount! * 100), 0)).toBe(2572);
+  });
+
+  it('after it, 10 Nov is settled and 10 Dec says the account will owe me US$15.96 (December\'s GitHub included)', () => {
+    const rows = byId(months([{ ...payment('p1', 'santi', 'me', 2572, '2026-11-10'), currency: 'USD' }]));
+    expect(rows.has(monthTxId('g2', '2026-11', 'USD'))).toBe(false);
+    expect(rows.get(monthTxId('g2', '2026-12', 'USD'))).toMatchObject({
+      type: 'income', date: '2026-12-10', originalAmount: 15.96, concept: 'Viaje a Cartagena te deberá',
+    });
+  });
+});
+
+describe('a month\'s row and its amounts', () => {
+  it('a settle day only moves which payment things go into: the rows add up to the same net', () => {
+    const a = expense('a', 'me', 300, { me: 100, sofia: 100, pablo: 100 }, '2026-10-03');
+    const b = expense('b', 'sofia', 600, { me: 200, sofia: 200, pablo: 200 }, '2026-10-20');
+    const sum = (g: SharedGroup) => reconcileShared([g], [], ctx({ today: '2026-11-01' })).put
+      .filter((t) => t.id.startsWith('shared-month:')).reduce((n, t) => n + (t.type === 'income' ? t.amount : -t.amount), 0);
+    const g = group({ expenses: [a, b], recurring: [], settlements: [] });
+    expect(sum({ ...g, settleDay: 10 })).toBe(sum(g));
   });
 });
 
@@ -527,9 +649,9 @@ describe('an account in dollars with monthly subscriptions (a real case, 2026-10
     const m = rows();
     // 18 − 3.33 (dominio) − 4.04 (October's net): what the account already says, 12.63, minus November's coming −2.
     expect(m.get(monthTxId('g2', '2026-11', 'USD'))).toMatchObject({ type: 'income', amount: 33745, originalAmount: 10.63 });
-    for (const month of ['2026-12', '2027-01']) {
-      expect(m.get(monthTxId('g2', month, 'USD'))).toMatchObject({ type: 'income', amount: 57141, originalAmount: 18 });
-    }
+    expect(m.get(monthTxId('g2', '2026-12', 'USD'))).toMatchObject({ type: 'income', amount: 57141, originalAmount: 18 });
+    // January's pay month (10 Jan – 9 Feb) runs past the horizon: left out until it's all in (audit F5).
+    expect(m.has(monthTxId('g2', '2027-01', 'USD'))).toBe(false);
     expect(m.has(monthTxId('g2', '2026-09', 'USD'))).toBe(false);
     expect(m.has(monthTxId('g2', '2026-10', 'USD'))).toBe(false);
   });
