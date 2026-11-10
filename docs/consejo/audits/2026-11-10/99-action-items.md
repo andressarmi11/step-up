@@ -46,3 +46,8 @@ cambia datos ni sync.
 | N1 | Selector de banco como hoja propia | El `<select>` nativo con estilo es accesible, iOS lo conoce y la lista es corta. No vale lo que cuesta (decisión d) |
 | N2 | Mostrar siempre los 4 puntos del aviso de IA | Con A4, la capa visible tiene lo esencial; el resto a un toque es válido (decisión b) |
 | N3 | Tapar la e2e 14 con esperas o reintentos | La falla es de la app; se arregla con A1 (decisión a) |
+
+
+## Nota de ejecución (2026-11-10)
+
+A2 se aplicó a las filas de filtros de página (Movimientos, Recurrentes, Presupuestos, `ReminderChips`). `.chip-row` (fichas dentro de las hojas) conserva `touch-action: pan-x`: es una decisión de 1.11.2 (#207) que la e2e 60 protege, y dentro de una hoja el gesto vertical no debe mover la fila.
