@@ -59,6 +59,10 @@ test('"Acepto": consent ai.1, the model answers with its footer, and a 429 falls
 
   const consent = chat.getByTestId('ai-cloud-consent');
   await expect(consent).toContainText('Un Step up AI más listo');
+  // Short first: the four points wait behind "Saber más".
+  await expect(consent.getByText(/Ni Cloudflare ni Anthropic entrenan/)).toHaveCount(0);
+  await consent.getByRole('button', { name: 'Saber más' }).click();
+  await expect(consent.getByText(/Ni Cloudflare ni Anthropic entrenan/)).toBeVisible();
   await consent.getByRole('button', { name: 'Acepto, activar' }).click();
   await expect(consent).toBeHidden();
   await expect.poll(() => aiConsents(consents).length).toBe(1);
@@ -80,7 +84,7 @@ test('"Acepto": consent ai.1, the model answers with its footer, and a 429 falls
   await context.close();
 });
 
-test('"Ahora no" sends nothing; Ajustes › Tus datos turns it on and records the consent', async ({ browser }) => {
+test('"Ahora no" sends nothing; Ajustes › Step up AI turns it on and records the consent', async ({ browser }) => {
   const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 390, height: 844 } });
   const { consents } = await fakeBackend(context, []);
   const page = await context.newPage();
@@ -98,7 +102,7 @@ test('"Ahora no" sends nothing; Ajustes › Tus datos turns it on and records th
   expect(calls).toHaveLength(0);
   expect(aiConsents(consents)).toHaveLength(0);
 
-  await page.goto('ajustes/datos');
+  await page.goto('ajustes/ai');
   const cloudSwitch = page.getByRole('switch', { name: 'Respuestas con IA' });
   await expect(cloudSwitch).toHaveAttribute('aria-checked', 'false');
   await cloudSwitch.click();

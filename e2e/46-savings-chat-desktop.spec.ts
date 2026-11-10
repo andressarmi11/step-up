@@ -49,8 +49,8 @@ test.describe('desktop', () => {
     await expect(page.getByTestId('ai-panel')).toHaveCount(0);
   });
 
-  test('can be turned off in Ajustes → Tus datos', async ({ page }) => {
-    await page.goto('ajustes/datos');
+  test('can be turned off in Ajustes → Step up AI', async ({ page }) => {
+    await page.goto('ajustes/ai');
     await expect(page.getByText(/responde con reglas sobre tus datos, aquí en tu dispositivo/)).toBeVisible();
     await page.getByRole('switch', { name: 'Usar Step up AI' }).click();
     await expect(page.getByRole('switch', { name: 'Usar Step up AI' })).toHaveAttribute('aria-checked', 'false');

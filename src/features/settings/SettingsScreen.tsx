@@ -8,6 +8,7 @@ import { SettingsSkeletonBody } from '@/components/ui/Skeleton';
 import {
   IconBell, IconBolt, IconCalendar, IconCash, IconClock, IconCreditCard,
   IconBuildingBank, IconDatabase, IconFileText, IconLogout, IconMail, IconMoon, IconRepeat, IconRoute, IconTag, IconWorld,
+  IconSparkles,
 } from '@tabler/icons-react';
 import { feedbackHref } from '@/lib/feedback';
 import { daysSinceReconcile } from '@/features/reconcile/marks';
@@ -24,6 +25,7 @@ import { fill } from '@/lib/dateLabels';
 import { displayMonthOf } from '@/domain/period/display';
 import { todayISO } from '@/lib/todayISO';
 import type { Settings } from '@/domain/types';
+import { useAssistantEnabled } from '@/features/savings/assistant/useAssistant';
 import { RowChevron, SettingsGroup, SettingsRow } from './ui';
 import { LanguageSheet } from './LanguageSheet';
 import { useNavBarLabel } from './NavBarSection';
@@ -64,6 +66,7 @@ export function SettingsScreen({ asNav = false }: {
   const { language, t } = useLanguage();
   const { session } = useSession();
   const settings = useLiveQuery(() => localRepository.getSettings(), []);
+  const aiOn = useAssistantEnabled();
   // This month's budgets, by the pay-cycle month's name like the Budgets screen.
   const { y: year, m: month } = displayMonthOf(todayISO(), settings ? payDaysOf(settings) : undefined);
   const counts = useLiveQuery(async () => ({
@@ -154,6 +157,8 @@ export function SettingsScreen({ asNav = false }: {
               value: language === 'en' ? 'English' : 'Español', onClick: () => setSheet('language') })}
         {row({ icon: <IconCash {...ICON} />, tint: 'var(--positive)', label: t('settings.currency'),
           value: settings.currency, to: '/ajustes/moneda' })}
+        {row({ icon: <IconSparkles {...ICON} />, tint: 'var(--q10)', label: t('ai.privacyTitle'),
+          value: t(aiOn === false ? 'set.aiOff' : 'set.aiOn'), to: '/ajustes/ai' })}
       </SettingsGroup>
 
       <SettingsGroup title={t('set.advanced')}>

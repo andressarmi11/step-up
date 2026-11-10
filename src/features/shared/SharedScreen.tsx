@@ -16,6 +16,7 @@
  * Desktop (≥1100px): the list on the left, the account on the right, and
  * the forms as centred dialogs.
  */
+import { EmptyState } from '@/components/ui/EmptyState';
 import { useEffect, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -281,20 +282,29 @@ function PhoneList({ pick, snapshot, myName }: { pick: boolean; snapshot: Shared
   const { owed, owe } = useSharedTotals(snapshot.groups);
   const toMain = useToMain(snapshot.groups);
   const open = (g: SharedGroup) => (pick ? nav.replace(`${BASE}/${g.id}/gasto`) : nav.go(`${BASE}/${g.id}`));
+  const empty = snapshot.groups.length === 0;
   return (
     <>
       <h1 style={{ margin: '4px 0 4px', fontSize: 30, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
-      <p style={{ margin: '0 0 18px', fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.45 }}>{pick ? t('shared.pickBanner') : t('shared.intro')}</p>
-      {!pick && snapshot.groups.length > 0 && <Totals owed={owed} owe={owe} />}
+      {(pick || !empty) && <p style={{ margin: '0 0 18px', fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.45 }}>{pick ? t('shared.pickBanner') : t('shared.intro')}</p>}
+      {!pick && !empty && <Totals owed={owed} owe={owe} />}
       {!pick && <Invites invites={snapshot.invites} myName={myName} />}
-      <SectionLabel>{t('shared.yourAccounts')}</SectionLabel>
+      {!empty && <SectionLabel>{t('shared.yourAccounts')}</SectionLabel>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {snapshot.groups.map((g) => <GroupCard key={g.id} group={g} toMain={toMain} onOpen={() => open(g)} />)}
       </div>
-      {snapshot.groups.length === 0 && (
-        <p style={{ margin: '4px 4px 0', fontSize: 14, color: 'var(--text-faint)' }}>{pick ? t('shared.pickAccount') : t('shared.noAccounts')}</p>
+      {/* Empty: the same box as Viajes and Recurrentes, with its button inside (design review 2026-11-10). */}
+      {empty ? (
+        <div style={{ marginTop: 14 }}>
+          <EmptyState
+            title={t('shared.noAccounts')}
+            body={pick ? t('shared.pickAccount') : t('shared.intro')}
+            action={{ label: t('shared.newAccount'), onClick: () => nav.go(`${BASE}/nueva`) }}
+          />
+        </div>
+      ) : (
+        <BottomCta label={t('shared.newAccount')} onClick={() => nav.go(`${BASE}/nueva`)} />
       )}
-      <BottomCta label={t('shared.newAccount')} onClick={() => nav.go(`${BASE}/nueva`)} />
     </>
   );
 }

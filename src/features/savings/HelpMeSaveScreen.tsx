@@ -635,7 +635,7 @@ function Cta({ d, onClick, style }: { d: PlanDraftState; onClick: () => void; st
       disabled={!on}
       style={{
         borderRadius: 16, border: 'none', fontWeight: 700, cursor: on ? 'pointer' : 'default',
-        background: on ? 'var(--positive)' : 'var(--surface-sunken)', color: on ? 'var(--paper)' : 'var(--text-faint)', ...style,
+        background: on ? 'var(--q10)' : 'var(--surface-sunken)', color: on ? 'var(--on-accent)' : 'var(--text-faint)', ...style,
       }}
     >
       {t(d.active ? 'save.update' : 'save.create')}

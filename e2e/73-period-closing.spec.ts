@@ -44,7 +44,7 @@ test('Cierre de quincena: recap in three steps, and the leftover moves to saving
   const sheet = page.getByRole('dialog', { name: 'Cierre del periodo' });
   await expect(sheet).toContainText('Quincena del 10 · Cerrada');
   await expect(sheet).toContainText(/Te sobraron.*800\.000/);
-  await expect(sheet.getByTestId('closing-compare')).toHaveText('20 % más gasto que la quincena pasada');
+  await expect(sheet.getByTestId('closing-compare')).toHaveText('20% más gasto que la quincena pasada');
 
   await sheet.getByRole('button', { name: 'Siguiente' }).click();
   const top = sheet.getByTestId('closing-top');

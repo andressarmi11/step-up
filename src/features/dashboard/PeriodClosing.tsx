@@ -104,7 +104,9 @@ export function ClosingSheet({ closing, name, payDays, categories, onClose }: {
   const prev = t(isMonthly ? 'closing.prevMonth' : 'closing.prevFortnight');
   const compare = changePct === null ? null
     : changePct === 0 ? fill(t('closing.same'), { prev })
-      : fill(t(changePct < 0 ? 'closing.less' : 'closing.more'), { pct: String(Math.abs(changePct)), prev });
+      // "203 % más" scares without saying much when the one before was small.
+      : changePct >= 100 ? fill(t('closing.double'), { prev })
+        : fill(t(changePct < 0 ? 'closing.less' : 'closing.more'), { pct: String(Math.abs(changePct)), prev });
   const steps = ['closing.stepSummary', 'closing.stepWhere', 'closing.stepDecide'] as const;
   const maxTop = top[0]?.amount ?? 1;
 
@@ -142,14 +144,15 @@ export function ClosingSheet({ closing, name, payDays, categories, onClose }: {
 
   return (
     <Sheet label={t('closing.dialog')} onClose={onClose} maxHeight="92%">
-      <div data-testid="closing-sheet" style={{ borderRadius: 22, padding: '14px 18px 20px', background: 'var(--q10)', color: 'var(--on-accent)' }}>
+      {/* Neutral, like Inicio's header: the solid blue card looked like nothing else (design review 2026-11-10). */}
+      <div data-testid="closing-sheet" style={{ padding: '2px 2px 6px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: 15 }}>{t(steps[step]!)}</span>
-          <button type="button" onClick={onClose} aria-label={t('closing.done')} style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', padding: 4 }}>
-            <IconX size={20} aria-hidden />
+          <span style={{ fontSize: 15, fontWeight: 600 }}>{t(steps[step]!)}</span>
+          <button type="button" onClick={onClose} aria-label={t('closing.done')} style={{ display: 'grid', placeItems: 'center', width: 32, height: 32, borderRadius: 16, background: 'var(--surface-sunken)', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 0 }}>
+            <IconX size={16} stroke={2} aria-hidden />
           </button>
         </div>
-        <div style={{ display: 'flex', gap: 5, marginTop: 8 }}>
+        <div style={{ display: 'flex', gap: 5, marginTop: 10 }}>
           {steps.map((s, i) => (
             <button
               key={s}
@@ -157,15 +160,20 @@ export function ClosingSheet({ closing, name, payDays, categories, onClose }: {
               aria-label={t(s)}
               aria-current={i === step ? 'step' : undefined}
               onClick={() => setStep(i)}
-              style={{ flex: 1, height: 4, padding: 0, border: 'none', borderRadius: 2, cursor: 'pointer', background: 'var(--on-accent)', opacity: i <= step ? 1 : 0.4 }}
+              style={{ flex: 1, height: 4, padding: 0, border: 'none', borderRadius: 2, cursor: 'pointer', background: i <= step ? 'var(--q10)' : 'var(--line-strong)' }}
             />
           ))}
         </div>
-        <p style={{ margin: '16px 0 0', fontSize: 14, opacity: 0.9 }}>{fill(t(label), { name })}</p>
-        <h2 className="figures" style={{ margin: '6px 0 0', fontSize: 30, fontWeight: 700, lineHeight: 1.15, letterSpacing: '-0.02em' }}>
-          {t(leftover >= 0 ? 'closing.left' : 'closing.short')}<br />{formatMoney(Math.abs(leftover))}
-        </h2>
-        {compare && <p data-testid="closing-compare" style={{ margin: '8px 0 0', fontSize: 14, opacity: 0.9 }}>{compare}</p>}
+        <div style={{ textAlign: 'center', padding: '18px 0 4px' }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>{fill(t(label), { name })}</p>
+          <h2 style={{ margin: '6px 0 0', fontSize: 15, fontWeight: 400, color: 'var(--text-muted)' }}>
+            {t(leftover >= 0 ? 'closing.left' : 'closing.short')}
+            <span className="figures" style={{ display: 'block', marginTop: 2, fontSize: 34, fontWeight: 700, lineHeight: 1.15, letterSpacing: '-0.03em', color: leftover >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
+              {formatMoney(Math.abs(leftover))}
+            </span>
+          </h2>
+          {compare && <p data-testid="closing-compare" style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>{compare}</p>}
+        </div>
       </div>
 
       {step === 0 && (
