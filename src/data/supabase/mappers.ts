@@ -5,7 +5,7 @@
  */
 import { cleanInterval, cleanMonths } from '@/domain/recurring/expansion';
 import type {
-  Budget, CardColor, Category, ForeignAmount, PaymentMethod, RecurringRule, Reminder, ReminderRule, Settings, Transaction,
+  Budget, CardColor, Category, ForeignAmount, PaymentMethod, ReconcileMark, RecurringRule, Reminder, ReminderRule, Settings, Transaction,
 } from '@/domain/types';
 import { clampIntensity } from '@/domain/seed/categoryColor';
 import { cleanPayAccounts, cleanPayInfo, type PayAccountType } from '@/domain/shared/types';
@@ -64,12 +64,25 @@ export interface SettingsRow {
   savings_opening_since?: string | null;
   /** Migration 0031: Por revisar's discarded merchants. */
   ignored_merchants?: string[] | null;
+  /** Migration 0054: the last Cuadre con el banco (jsonb). */
+  reconcile_mark?: unknown;
   /** Migration 0043: currencies added from the catalog. */
   extra_currencies?: string[] | null;
   /** Migration 0041: a pay day on a weekend or holiday moves ('same' | 'before' | 'after'). */
   pay_day_shift?: string | null;
   updated_at: string;
 }
+/** The cloud's jsonb, checked: anything that isn't a whole mark is ignored. */
+export function cleanReconcileMark(v: unknown): ReconcileMark | null {
+  if (!v || typeof v !== 'object') return null;
+  const m = v as Record<string, unknown>;
+  if (typeof m.date !== 'string' || typeof m.at !== 'string' || typeof m.balance !== 'number' || typeof m.implied !== 'number') return null;
+  return {
+    date: m.date.slice(0, 10), at: m.at, balance: m.balance, implied: m.implied,
+    ...(typeof m.adjustId === 'string' ? { adjustId: m.adjustId } : {}),
+  };
+}
+
 export function settingsFromRow(row: SettingsRow): Settings {
   return {
     id: 'singleton',
@@ -94,6 +107,7 @@ export function settingsFromRow(row: SettingsRow): Settings {
     ...(row.savings_opening != null ? { savingsOpening: Number(row.savings_opening) } : {}),
     ...(row.savings_opening_since ? { savingsOpeningSince: row.savings_opening_since.slice(0, 10) } : {}),
     ...(row.ignored_merchants?.length ? { ignoredMerchants: [...row.ignored_merchants] } : {}),
+    ...(cleanReconcileMark(row.reconcile_mark) ? { reconcileMark: cleanReconcileMark(row.reconcile_mark)! } : {}),
     ...(row.extra_currencies?.length ? { extraCurrencies: [...row.extra_currencies] } : {}),
     ...(row.pay_day_shift === 'before' || row.pay_day_shift === 'after' || row.pay_day_shift === 'same'
       ? { payDayShift: row.pay_day_shift } : {}),
@@ -124,6 +138,8 @@ export function settingsToRow(userId: string, s: Settings): SettingsRow {
     ...(s.savingsOpening !== undefined ? { savings_opening: s.savingsOpening } : {}),
     ...(s.savingsOpeningSince !== undefined ? { savings_opening_since: s.savingsOpeningSince } : {}),
     ...(s.ignoredMerchants !== undefined ? { ignored_merchants: [...s.ignoredMerchants] } : {}),
+    // Only once set, for the same reason as payInfo (migration 0054); null clears it.
+    ...(s.reconcileMark !== undefined ? { reconcile_mark: s.reconcileMark } : {}),
     // Only once set, for the same reason as payInfo (migration 0043).
     ...(s.extraCurrencies !== undefined ? { extra_currencies: [...s.extraCurrencies] } : {}),
     // Only once chosen, for the same reason as payInfo (migration 0041).

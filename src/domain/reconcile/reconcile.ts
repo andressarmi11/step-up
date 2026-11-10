@@ -13,20 +13,9 @@
  * enters the wallet, net zero. Credit cards and savings pockets are not in
  * it (cards have their own screen; pockets are Mis ahorros).
  */
-import { balanceAmount, carriedFrom, CARD_REST_PREFIX, type Id, type ISODate, type Transaction } from '../types';
+import { balanceAmount, carriedFrom, CARD_REST_PREFIX, type Id, type ISODate, type ReconcileMark, type Transaction } from '../types';
 
-export interface ReconcileMark {
-  /** The day of the cuadre. */
-  date: ISODate;
-  /** When it was made (ISO datetime). */
-  at: string;
-  /** What the person said they had, in whole units of the main currency. */
-  balance: number;
-  /** What the movements added up to (`impliedBalance`) at that moment. */
-  implied: number;
-  /** The Ajuste row it created, if any (already inside `implied`). */
-  adjustId?: Id;
-}
+export type { ReconcileMark };
 
 /** Paid income minus paid expenses up to `today`, outside credit cards and savings moves. */
 export function impliedBalance(txs: readonly Transaction[], creditIds: ReadonlySet<Id>, today: ISODate): number {

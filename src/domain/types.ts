@@ -123,11 +123,30 @@ export interface Settings {
    */
   ignoredMerchants?: string[];
   /**
+   * Cuadre con el banco: the last one, shared by every device (migration
+   * 0054). Missing = never matched; null = undone.
+   */
+  reconcileMark?: ReconcileMark | null;
+  /**
    * When this was last saved. Sync needs this: without it, pulling from
    * the cloud blindly overwrote local data and wiped out onboarding just
    * completed on every login.
    */
   updatedAt: string;
+}
+
+/** Cuadre con el banco's last match. See domain/reconcile/reconcile.ts. */
+export interface ReconcileMark {
+  /** The day of the cuadre. */
+  date: ISODate;
+  /** When it was made (ISO datetime). */
+  at: string;
+  /** What the person said they had, in whole units of the main currency. */
+  balance: number;
+  /** What the movements added up to (`impliedBalance`) at that moment. */
+  implied: number;
+  /** The Ajuste row it created, if any (already inside `implied`). */
+  adjustId?: Id;
 }
 
 export interface Category {

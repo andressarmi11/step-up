@@ -245,6 +245,26 @@ describe('foreign currency and per-transaction reminder (migrations 0013/0014)',
   });
 });
 
+describe('cuadre mark (migration 0054)', () => {
+  const base: Settings = {
+    id: 'singleton', displayName: 'A', onboardedAt: null, currency: 'COP', locale: 'es-CO',
+    payDays: [10, 25], defaultPaymentMethodId: null, reminderDefaultDaysBefore: 1, theme: 'dark',
+    updatedAt: '2026-11-10T15:00:00.000Z',
+  };
+  const mark = { date: '2026-11-10', at: '2026-11-10T15:00:00Z', balance: 1_000_000, implied: -250_000, adjustId: 'adj' };
+
+  it('round-trips the mark and leaves it out until it exists', () => {
+    expect(settingsFromRow(settingsToRow(USER, { ...base, reconcileMark: mark }))).toEqual({ ...base, reconcileMark: mark });
+    expect('reconcile_mark' in settingsToRow(USER, base)).toBe(false);
+  });
+
+  it('an undo is sent as null, and a half-written mark from the cloud is ignored', () => {
+    expect(settingsToRow(USER, { ...base, reconcileMark: null }).reconcile_mark).toBeNull();
+    const row = { ...settingsToRow(USER, base), reconcile_mark: { date: '2026-11-10', balance: 5 } };
+    expect(settingsFromRow(row).reconcileMark).toBeUndefined();
+  });
+});
+
 describe('general reminder (migration 0015)', () => {
   const base: Settings = {
     id: 'singleton', displayName: 'A', onboardedAt: null, currency: 'COP', locale: 'es-CO',

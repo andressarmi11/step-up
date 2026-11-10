@@ -14,7 +14,7 @@ import { dateLabel, fill } from '@/lib/dateLabels';
 import { EMPTY } from '@/lib/empty';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { SettingsGroup, useSettingsBack } from '@/features/settings/ui';
-import { readMarks, TOTAL, writeMark } from './marks';
+import { markOf, withMark } from './marks';
 
 /**
  * Cuadre con el banco: ONE question, "¿Cuánto tienes hoy entre cuentas y
@@ -30,7 +30,8 @@ export function ReconcileScreen() {
   const back = useSettingsBack();
   const methods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? EMPTY;
-  const [mark, setMark] = useState(() => readMarks()[TOTAL] ?? null);
+  const settings = useLiveQuery(() => localRepository.getSettings(), []);
+  const mark = settings ? markOf(settings) : null;
   const [text, setText] = useState('');
   const [asked, setAsked] = useState<number | null>(null);
   const today = todayISO();
@@ -42,10 +43,10 @@ export function ReconcileScreen() {
     .sort((x, y) => x.date.localeCompare(y.date))
     .slice(0, 4);
 
+  /** Saved in Settings, so it syncs to every device. */
   function remember(next: typeof mark) {
-    writeMark(TOTAL, next);
-    setMark(next);
     setText('');
+    if (settings) void localRepository.saveSettings(withMark(settings, next, nowISO()));
   }
 
   /** The tap on "Cuadrar saldo": the first one, or an exact one, saves at once; the rest ask. */
@@ -156,7 +157,7 @@ export function ReconcileScreen() {
             size={1}
             style={{ width: '100%', height: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', padding: '0 12px', fontSize: 17, fontFamily: 'inherit' }}
           />
-          <Button full disabled={real === null} onClick={square}>{t('reconcile.button')}</Button>
+          <Button full disabled={real === null || !settings} onClick={square}>{t('reconcile.button')}</Button>
         </div>
       </SettingsGroup>
       {dialog}

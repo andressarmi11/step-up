@@ -12,6 +12,15 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.26.0] — 2026-11-10
+
+### Changed
+- The last Cuadre con el banco is saved with your Settings and syncs to
+  every device (migration 0054, `settings.reconcile_mark`), so two devices
+  never start from different balances and create double adjustments. The
+  newest settings row wins, like the rest. The cuadre kept on this phone
+  by 1.25.0 is read once, until the next cuadre.
+
 ## [1.25.0] — 2026-11-10
 
 ### Changed

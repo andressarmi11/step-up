@@ -67,6 +67,11 @@ const SettingsBase = z.object({
   savingsOpening: z.number().optional(),
   savingsOpeningSince: isoDate.optional(),
   ignoredMerchants: z.array(z.string()).optional(),
+  // Cuadre con el banco (1.26.0): a restore that drops it makes the next
+  // cuadre start over.
+  reconcileMark: z.object({
+    date: isoDate, at: z.string(), balance: z.number(), implied: z.number(), adjustId: z.string().optional(),
+  }).nullable().optional(),
 });
 
 /**

@@ -11,7 +11,7 @@ import {
   IconSparkles,
 } from '@tabler/icons-react';
 import { feedbackHref } from '@/lib/feedback';
-import { daysSinceReconcile } from '@/features/reconcile/marks';
+import { daysSinceReconcile, markOf } from '@/features/reconcile/marks';
 import { Screen } from '@/components/ui/Screen';
 import { Logo } from '@/components/ui/Logo';
 import { localRepository } from '@/data/local/localRepository';
@@ -92,7 +92,7 @@ export function SettingsScreen({ asNav = false }: {
   const reminderValue = rule.mode === 'sameDay' || days === 0 ? t('set.sameDay')
     : days === 1 ? t('set.oneDayBefore') : fill(t('set.nDaysBefore'), { n: days });
   // Cuadre con el banco: once a month is the rhythm (propuesta 6).
-  const squared = daysSinceReconcile(todayISO());
+  const squared = daysSinceReconcile(markOf(settings), todayISO());
   const reconcileValue = squared === null ? t('reconcile.rowNever') : squared > 30 ? t('reconcile.rowDue') : t('reconcile.rowOk');
 
   // In the desktop navigation a row is just its icon and label.

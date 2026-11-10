@@ -448,3 +448,22 @@ test('restoring a backup replaces the cloud too: what came after it does not com
   await a.context.close();
   await b.context.close();
 });
+
+test('the last cuadre con el banco travels to the other browser', async ({ browser }) => {
+  const backend = makeBackend();
+  seedAccount(backend);
+
+  const a = await openBrowser(browser, backend);
+  await a.page.goto('ajustes/cuadre');
+  await a.page.getByLabel('¿Cuánto tienes hoy entre cuentas y efectivo?').fill('1500000');
+  await a.page.getByRole('button', { name: 'Cuadrar saldo' }).click();
+  await expect(a.page.getByText(/Último cuadre: .* · \$\s?1\.500\.000/)).toBeVisible();
+  await leaveAndReturn(a.page, backend);
+
+  const b = await openBrowser(browser, backend);
+  await syncAfter(b.page, backend, () => b.page.goto('ajustes/cuadre'));
+  await expect(b.page.getByText(/Último cuadre: .* · \$\s?1\.500\.000/)).toBeVisible();
+
+  await a.context.close();
+  await b.context.close();
+});
