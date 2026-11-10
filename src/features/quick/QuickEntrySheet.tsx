@@ -1,5 +1,6 @@
 import { CategoryAvatar, CategoryIcon } from '@/components/ui/CategoryIcon';
 import { Sheet } from '@/components/ui/Sheet';
+import { SheetFormHeader } from '@/components/ui/SheetHeader';
 import { relativeDayLabel } from '@/components/ui/MiniCalendar';
 import { fill } from '@/lib/dateLabels';
 import { UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
@@ -178,11 +179,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
   return (
     <Sheet label={t('quick.tellTheApp')} onClose={onClose} handleGap={8} padding="10px 16px calc(var(--safe-bottom) + 26px)">
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center' }}>
-          <button type="button" onClick={onClose} style={{ ...textButton, justifySelf: 'start' }}>{t('action.cancel')}</button>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t('quick.tellTheApp')}</h2>
-          <span />
-        </div>
+        <SheetFormHeader title={t('quick.tellTheApp')} onCancel={onClose} />
 
         {/* The mic is the main action: big and centred, with what to do under it. */}
         {hasDictation() && (
@@ -354,11 +351,6 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
     </Sheet>
   );
 }
-
-const textButton: React.CSSProperties = {
-  minHeight: 'var(--tap)', padding: '0 2px', border: 'none', background: 'none',
-  color: 'var(--q10-text)', fontSize: 17, cursor: 'pointer',
-};
 
 const secondary: React.CSSProperties = {
   height: 48, borderRadius: 14, border: '1px solid var(--line-strong)',

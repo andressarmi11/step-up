@@ -3,6 +3,7 @@ import { showToast } from '@/components/ui/Toast';
 import { fill } from '@/lib/dateLabels';
 import { useMemo, useState } from 'react';
 import { BottomSheet, SheetTopBar } from '@/features/settings/ui';
+import { SheetSave } from '@/components/ui/SheetHeader';
 import { partialPayment } from '@/domain/credit-card/partialPayment';
 import { parseMoney } from '@/domain/money/format';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -106,7 +107,7 @@ export function CreditCardScreen() {
 
       {partial && (
         <BottomSheet label={t('card.partialTitle')} onClose={() => setPartial(null)}>
-          <SheetTopBar title={t('card.partialTitle')} onCancel={() => setPartial(null)} onSave={() => void savePartial()} canSave={!!partialRows} />
+          <SheetTopBar title={t('card.partialTitle')} onCancel={() => setPartial(null)} />
           <p style={{ margin: '14px 0 6px', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>
             {fill(t('card.partialOf'), { amount: formatMoney(partial.cycle.total) })}
           </p>
@@ -125,6 +126,7 @@ export function CreditCardScreen() {
               ? fill(t('card.partialRest'), { amount: formatMoney(partial.cycle.total - (paidAmount ?? 0)) })
               : t('card.partialHint')}
           </p>
+          <SheetSave onClick={() => void savePartial()} disabled={!partialRows} />
         </BottomSheet>
       )}
     </Screen>

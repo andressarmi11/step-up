@@ -1,19 +1,12 @@
 /** The trips' sheet frame and the few styles they share (same look as Mis ahorros). */
 import type { CSSProperties, ReactNode } from 'react';
-import { IconX } from '@tabler/icons-react';
 import { Sheet } from '@/components/ui/Sheet';
-import { useT } from '@/i18n/language';
+import { SheetHeader } from '@/components/ui/SheetHeader';
 
 export function TripSheetFrame({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
-  const t = useT();
   return (
     <Sheet label={label} onClose={onClose} maxHeight="90%">
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-        <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{label}</h2>
-        <button type="button" onClick={onClose} aria-label={t('action.close')} style={roundButton}>
-          <IconX size={15} stroke={2} aria-hidden />
-        </button>
-      </div>
+      <div style={{ marginBottom: 14 }}><SheetHeader title={label} onClose={onClose} /></div>
       {children}
     </Sheet>
   );

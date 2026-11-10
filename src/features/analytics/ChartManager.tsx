@@ -1,8 +1,9 @@
 import { useT } from '@/i18n/language';
 import { Sheet } from '@/components/ui/Sheet';
+import { SheetHeader } from '@/components/ui/SheetHeader';
 import { useRef, useState, type ReactNode } from 'react';
 import {
-  IconAdjustmentsHorizontal, IconArrowDown, IconArrowUp, IconCheck, IconEye, IconEyeOff, IconGripVertical, IconPlus, IconX,
+  IconAdjustmentsHorizontal, IconArrowDown, IconArrowUp, IconCheck, IconEye, IconEyeOff, IconGripVertical, IconPlus,
 } from '@tabler/icons-react';
 import { Segmented } from '@/components/ui/Segmented';
 import { fill } from '@/lib/dateLabels';
@@ -101,21 +102,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
     {abierto && (
       <Sheet label={t('analytics.organize')} onClose={() => setAbierto(false)} padding="10px 20px calc(var(--safe-bottom) + 20px)" panelStyle={{ textAlign: 'left' }}>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <span style={{ fontWeight: 700, fontSize: 22, color: 'var(--text)' }}>{t('analytics.organize')}</span>
-            <button
-              type="button"
-              onClick={() => setAbierto(false)}
-              aria-label={t('action.close')}
-              style={{
-                width: 30, height: 30, borderRadius: 999, border: 'none', display: 'grid',
-                placeItems: 'center', background: 'var(--surface-sunken)',
-                color: 'var(--text-muted)', cursor: 'pointer', flex: 'none',
-              }}
-            >
-              <IconX size={15} stroke={2} aria-hidden />
-            </button>
-          </div>
+          <SheetHeader title={t('analytics.organize')} onClose={() => setAbierto(false)} size={22} />
           <p style={{ margin: '2px 0 12px', fontSize: 13, color: 'var(--text-muted)' }}>
             {view === 'gallery' ? t('analytics.galleryNote') : t('analytics.organizeNote')}
           </p>

@@ -1,4 +1,6 @@
 import { Sheet } from '@/components/ui/Sheet';
+import { SheetFormHeader, SheetSave } from '@/components/ui/SheetHeader';
+import { Button } from '@/components/ui/Button';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { useT } from '@/i18n/language';
 import { useEffect, useState } from 'react';
@@ -160,26 +162,7 @@ export function RecurringRuleForm({
       padding="10px 16px calc(var(--safe-bottom) + 24px)"
     >
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 8 }}>
-          <button type="button" onClick={onCancel} style={{ justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 17, cursor: 'pointer' }}>
-            {t('action.cancel')}
-          </button>
-          <span style={{ fontWeight: 700, fontSize: 17 }}>
-            {existing ? t('recurring.editOne') : t('action.newRecurring')}
-          </span>
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={!canSave}
-            style={{
-              justifySelf: 'end', height: 34, padding: '0 16px', borderRadius: 999, border: 'none', whiteSpace: 'nowrap',
-              background: canSave ? 'var(--q10)' : 'var(--surface-sunken)', color: canSave ? 'var(--on-accent)' : 'var(--text-dim)',
-              fontWeight: 700, fontSize: 15, cursor: canSave ? 'pointer' : 'not-allowed',
-            }}
-          >
-            {saveLabel}
-          </button>
-        </div>
+        <SheetFormHeader title={existing ? t('recurring.editOne') : t('action.newRecurring')} onCancel={onCancel} />
 
         <div style={{ marginTop: 12 }}>
           <Segmented
@@ -401,10 +384,11 @@ export function RecurringRuleForm({
         </div>
 
         {existing && onDelete && (
-          <button type="button" onClick={onDelete} style={{ width: '100%', minHeight: 44, marginTop: 10, borderRadius: 14, border: 'none', background: 'var(--surface-sunken)', color: 'var(--danger-text)', fontWeight: 600, cursor: 'pointer' }}>
+          <Button full variant="secondary" onClick={onDelete} style={{ marginTop: 10, color: 'var(--danger-text)' }}>
             {t('recurring.deleteOne')}
-          </button>
+          </Button>
         )}
+        <SheetSave onClick={handleSubmit} disabled={!canSave}>{saveLabel}</SheetSave>
     </Sheet>
   );
 }

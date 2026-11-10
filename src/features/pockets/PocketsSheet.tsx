@@ -1,8 +1,9 @@
 import { Sheet } from '@/components/ui/Sheet';
+import { SheetHeader } from '@/components/ui/SheetHeader';
 import { runSafe } from '@/lib/runSafe';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { IconArrowsExchange, IconChevronLeft, IconMinus, IconPlus, IconReceipt, IconX } from '@tabler/icons-react';
+import { IconArrowsExchange, IconChevronLeft, IconMinus, IconPlus, IconReceipt } from '@tabler/icons-react';
 import { IconTile } from '@/components/ui/IconTile';
 import { monthName } from '@/components/ui/MonthNav';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
@@ -146,12 +147,7 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
   const t = useT();
   return (
     <>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <h2 style={{ margin: 0, fontSize: 13, fontWeight: 400, color: 'var(--text-muted)' }}>{t('home.mySavings')}</h2>
-        <button type="button" onClick={onClose} aria-label={t('action.close')} style={roundButton}>
-          <IconX size={15} stroke={2} aria-hidden />
-        </button>
-      </div>
+      <SheetHeader title={t('home.mySavings')} onClose={onClose} />
       <div className="figures" data-testid="pockets-total" style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-0.03em', marginTop: 2 }}>
         {formatMoney(total)}
       </div>

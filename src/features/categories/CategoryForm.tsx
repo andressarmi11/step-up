@@ -7,6 +7,8 @@ import { DEFAULT_CATEGORIES } from '@/domain/seed/defaultCategories';
 import { MAX_INTENSITY, MIN_INTENSITY, categoryColor, clampIntensity, withIntensity } from '@/domain/seed/categoryColor';
 import { fill } from '@/lib/dateLabels';
 import { BottomSheet, SheetTopBar } from '@/features/settings/ui';
+import { SheetSave } from '@/components/ui/SheetHeader';
+import { Button } from '@/components/ui/Button';
 
 // The names live in components/ui/CategoryIcon.tsx: a single registry.
 // The palette is the seeded categories' one, only the twelve with a --cat-*
@@ -83,7 +85,7 @@ export function CategoryForm({
 
   return (
     <BottomSheet label={title} onClose={onCancel} zIndex={50}>
-      <SheetTopBar title={title} onCancel={onCancel} onSave={handleSubmit} canSave={canSave} />
+      <SheetTopBar title={title} onCancel={onCancel} />
 
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: '18px 0 6px' }}>
         <span aria-hidden style={{
@@ -174,10 +176,11 @@ export function CategoryForm({
       )}
 
       {existing && onDelete && (
-        <button type="button" onClick={onDelete} style={{ width: '100%', minHeight: 44, marginTop: 16, borderRadius: 14, border: 'none', background: 'var(--surface-sunken)', color: 'var(--danger-text)', fontWeight: 600, cursor: 'pointer' }}>
+        <Button full variant="secondary" onClick={onDelete} style={{ marginTop: 16, color: 'var(--danger-text)' }}>
           {t('categories.archive')}
-        </button>
+        </Button>
       )}
+      <SheetSave onClick={handleSubmit} disabled={!canSave} />
     </BottomSheet>
   );
 }
