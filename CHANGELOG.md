@@ -8,6 +8,16 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.14.3] — 2026-11-10
+
+### Fixed
+- A bank SMS that arrives cut anywhere after its verb ("Andrés, recibiste
+  una") reaches the inbox to add the amount; before, only one cut right
+  after the verb did, and the rest were dropped as "not a movement".
+- The SMS Shortcut replaces invisible characters with spaces before
+  sending: one of them cut the whole request, so the server got only the
+  start of the message.
+
 ## [1.14.2] — 2026-11-10
 
 ### Fixed

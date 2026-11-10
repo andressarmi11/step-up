@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "e2e/40-inbox-review-one-by-one.spec.ts": {
-    "mtime": 1794272848.8795729,
-    "seen": 1794273363.698482,
-    "ast_hash": "ec0ed76cadebc36394407f205711a435",
+    "mtime": 1794275602.2188401,
+    "seen": 1794278294.3597372,
+    "ast_hash": "63605ee86721c8ec51ecc92b35eaa490",
     "semantic_hash": ""
   },
   "e2e/41-currency-and-cash.spec.ts": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1794273353.645922,
-    "seen": 1794273363.6985419,
-    "ast_hash": "d2d5a6b736c3291feb7884448ec91282",
+    "mtime": 1794278266.8642502,
+    "seen": 1794278294.3598008,
+    "ast_hash": "0fcb2b456e3aa7a5e03c8e440f950451",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   "scripts/build-shortcuts.mjs": {
-    "mtime": 1794273177.6160452,
-    "seen": 1794273363.698546,
-    "ast_hash": "9c193bc1eb5b85bf746dbd7640da8694",
+    "mtime": 1794278244.43394,
+    "seen": 1794278294.3598056,
+    "ast_hash": "e5d1612cd6e1b71418e4f9bc4be0d45d",
     "semantic_hash": ""
   },
   "scripts/generar-iconos.mjs": {
@@ -1452,9 +1452,9 @@
     "semantic_hash": ""
   },
   "src/domain/nlp/bankSms.ts": {
-    "mtime": 1794273145.9114702,
-    "seen": 1794273363.6986618,
-    "ast_hash": "a864c3e1cdc3ab734b52903732858e95",
+    "mtime": 1794278254.7321806,
+    "seen": 1794278294.3599942,
+    "ast_hash": "c5205e879556711df5bc7ec77d37558a",
     "semantic_hash": ""
   },
   "src/domain/nlp/categories.ts": {
@@ -1512,9 +1512,9 @@
     "semantic_hash": ""
   },
   "src/domain/nlp/parse.ts": {
-    "mtime": 1794272849.0352833,
-    "seen": 1794273363.69867,
-    "ast_hash": "e48e85ba1b91dc08df792fcc4536a243",
+    "mtime": 1794278254.732643,
+    "seen": 1794278294.3600042,
+    "ast_hash": "b00a464850b38b5ac6d00d73c36d43c0",
     "semantic_hash": ""
   },
   "src/domain/nlp/performance.test.ts": {
@@ -2304,9 +2304,9 @@
     "semantic_hash": ""
   },
   "src/features/inbox/InboxFields.tsx": {
-    "mtime": 1794273339.4659214,
-    "seen": 1794273363.69879,
-    "ast_hash": "fc78255f4d5c1a495f1b8776c42f3ae4",
+    "mtime": 1794275416.3481658,
+    "seen": 1794278294.3601394,
+    "ast_hash": "2c2d9d5f6f59cd1031a21549c51fbf68",
     "semantic_hash": ""
   },
   "src/features/inbox/InboxList.tsx": {
@@ -2352,9 +2352,9 @@
     "semantic_hash": ""
   },
   "src/features/inbox/pushText.test.ts": {
-    "mtime": 1794273167.7435439,
-    "seen": 1794273363.6987967,
-    "ast_hash": "8402ce08671aaa53dac4878e5dd9a5d0",
+    "mtime": 1794278254.7330744,
+    "seen": 1794278294.3601468,
+    "ast_hash": "aa032e0c175bea31e8734621372427f6",
     "semantic_hash": ""
   },
   "src/features/inbox/pushText.ts": {
@@ -2364,9 +2364,9 @@
     "semantic_hash": ""
   },
   "src/features/inbox/review.test.ts": {
-    "mtime": 1794272849.0379038,
-    "seen": 1794273363.6987987,
-    "ast_hash": "55f7e3062be702ea7da964aac158cb6b",
+    "mtime": 1794275416.3507717,
+    "seen": 1794278294.3601484,
+    "ast_hash": "58516797c3091d97e9b7e60afe4f838f",
     "semantic_hash": ""
   },
   "src/features/inbox/review.ts": {
@@ -3264,9 +3264,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/ingest/pushText.gen.js": {
-    "mtime": 1794273353.7259219,
-    "seen": 1794273363.6989737,
-    "ast_hash": "759d18c75b51f3717d378559ba05250d",
+    "mtime": 1794278266.9562502,
+    "seen": 1794278294.3603132,
+    "ast_hash": "f17848f5cece04aebf3b9b8ebd499431",
     "semantic_hash": ""
   },
   "supabase/functions/send-reminders/index.ts": {
@@ -3624,9 +3624,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1794273353.5637474,
-    "seen": 1794273363.699032,
-    "ast_hash": "ef57a4bdd2f2eea7a3e3b6bc1bb5249f",
+    "mtime": 1794278266.8914697,
+    "seen": 1794278294.36037,
+    "ast_hash": "9e095de34b72552e86a1b4b7bd0daf05",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -4650,15 +4650,15 @@
     "semantic_hash": ""
   },
   "src/i18n/texts.en.ts": {
-    "mtime": 1794273339.4699214,
-    "seen": 1794273363.6989322,
-    "ast_hash": "d760bee51a92612fb98f488f84b4b19f",
+    "mtime": 1794275416.35027,
+    "seen": 1794278294.3602738,
+    "ast_hash": "b3b592a62d0523baf3646ab55d9c13e2",
     "semantic_hash": ""
   },
   "src/i18n/texts.es.ts": {
-    "mtime": 1794273339.4699214,
-    "seen": 1794273363.6989334,
-    "ast_hash": "d4c952da191f8b78d6dd9cdd2211b56c",
+    "mtime": 1794275416.3494563,
+    "seen": 1794278294.3602753,
+    "ast_hash": "f1d384a9abde2e4651d0356cfd2e5ee5",
     "semantic_hash": ""
   },
   "e2e/75-card-reconcile-templates.spec.ts": {
@@ -4722,9 +4722,9 @@
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1794273353.649922,
-    "seen": 1794273363.699198,
-    "ast_hash": "b507fe8e444883ebdeb8b8efcd565f6e",
+    "mtime": 1794278266.8682501,
+    "seen": 1794278294.360502,
+    "ast_hash": "01944f530c862a84c73a2061481d9c7a",
     "semantic_hash": ""
   }
 }
