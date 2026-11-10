@@ -93,7 +93,7 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
   }, [tone, stacked]);
 
   const pill = (h: number) => ({
-    height: h, borderRadius: h / 2, fontSize: center ? 14 : 15, cursor: 'pointer', padding: '0 14px',
+    height: h, borderRadius: h / 2, fontSize: 15, cursor: 'pointer', padding: '0 14px',
   });
   const cancelStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? 1, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600 };
   const actionStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? 1.3, border: 'none', background: tone === 'neg' ? TONE.neg : TONE.q10, color: 'var(--on-accent)', fontWeight: 700 };
@@ -118,7 +118,7 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%', maxWidth: center ? 360 : 480, background: 'var(--surface)', color: 'var(--text)',
-          border: '1px solid var(--line)', borderRadius: center ? 24 : 28,
+          border: '1px solid var(--line)', borderRadius: 20,
           padding: center ? '22px 20px 18px' : '10px 20px 20px', textAlign: center ? 'center' : 'left',
           maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto',
           animation: `${center ? 'dialogIn' : 'slideUp'} var(--dur-med) var(--ease-spring-out)`,
@@ -132,7 +132,7 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
             fontSize: 22, fontWeight: 700,
           }}>{icon}</div>
         )}
-        <h2 id={titleId} style={{ margin: 0, fontSize: center ? 19 : 20, fontWeight: 700, letterSpacing: '-.02em' }}>{title}</h2>
+        <h2 id={titleId} style={{ margin: 0, fontSize: 22, fontWeight: 700, letterSpacing: '-.02em' }}>{title}</h2>
         {body && <p style={{ margin: '6px 0 0', fontSize: 15, lineHeight: 1.45, color: 'var(--text-muted)' }}>{body}</p>}
         {!!rows?.length && (
           <div style={{

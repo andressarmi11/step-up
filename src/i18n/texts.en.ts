@@ -2224,6 +2224,8 @@ export const EN: Partial<Record<TextKey, string>> = {
     'transactions.nothingPendingBody': 'Everything this month is already paid.',
     'transactions.seeAll': 'See all',
     'move.openingSave': 'Save what you already had',
+    'home.savedInMonth': '{amount} saved in {month}',
+    'home.savedPlannedTo': '{amount} planned · {total} by {date}',
     'home.savedPlannedMonth': '{amount} planned this month',
     'shared.oneCurrency': 'Everything in one currency',
     'shared.oneCurrencyPick': 'Currency to settle in',

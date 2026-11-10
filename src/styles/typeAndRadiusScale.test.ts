@@ -10,23 +10,52 @@ const FONT = new Set([12, 13, 15, 17, 22, 34]);
 const RADIUS = new Set([10, 14, 20, 999]);
 
 const sources = import.meta.glob('/src/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const sheets = import.meta.glob('/src/**/*.css', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+
+/** `fontSize: 15` and both sides of `fontSize: big ? 17 : 15` (audit 2026-11-10, FE-2). */
+function numbersOf(line: string, prop: string): number[] {
+  const out: number[] = [];
+  for (const m of line.matchAll(new RegExp(`${prop}: ([^,}]+)`, 'g'))) {
+    const expr = m[1]!;
+    const plain = /^(\d+(?:\.\d+)?)\s*$/.exec(expr);
+    if (plain) out.push(Number(plain[1]));
+    for (const b of expr.matchAll(/[?:]\s*'?(\d+(?:\.\d+)?)'?\s*(?=[:)]|$)/g)) out.push(Number(b[1]));
+    // Written as text: '28px 28px 0 0'.
+    for (const t of expr.matchAll(/(\d+(?:\.\d+)?)px/g)) out.push(Number(t[1]));
+  }
+  return out;
+}
 
 describe('type and radius scale', () => {
   const stray: string[] = [];
   for (const [file, text] of Object.entries(sources)) {
     if (file.includes('/landing/')) continue;
     text.split('\n').forEach((line, i) => {
-      for (const m of line.matchAll(/fontSize: (\d+(?:\.\d+)?)(?![\d.])/g)) {
-        const n = Number(m[1]);
+      for (const n of numbersOf(line, 'fontSize')) {
         if (n <= 36 && !FONT.has(n)) stray.push(`${file}:${i + 1} fontSize ${n}`);
       }
-      for (const m of line.matchAll(/borderRadius: (\d+(?:\.\d+)?)(?![\d.])/g)) {
-        const n = Number(m[1]);
+      for (const n of numbersOf(line, 'borderRadius')) {
         // Under 10 it's a dot, a bar or a tick, not a surface.
         if (n >= 10 && !RADIUS.has(n)) stray.push(`${file}:${i + 1} borderRadius ${n}`);
       }
     });
   }
+  for (const [file, text] of Object.entries(sheets)) {
+    if (file.includes('/landing/')) continue;
+    text.split('\n').forEach((line, i) => {
+      for (const m of line.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)) {
+        const n = Number(m[1]);
+        if (n <= 36 && !FONT.has(n)) stray.push(`${file}:${i + 1} font-size ${n}`);
+      }
+      for (const m of line.matchAll(/(?:border-radius|--radius-[\w-]+):\s*(\d+(?:\.\d+)?)px(?=\s*(?:!important)?\s*[;}])/g)) {
+        const n = Number(m[1]);
+        if (n >= 10 && !RADIUS.has(n)) stray.push(`${file}:${i + 1} radius ${n}`);
+      }
+    });
+  }
+  it('reads the stylesheets too', () => {
+    expect(Object.values(sheets).join('')).toContain('.chip-row');
+  });
   it('uses only 12, 13, 15, 17, 22 and 34 for text, and 10, 14, 20 or round for corners', () => {
     expect(stray).toEqual([]);
   });

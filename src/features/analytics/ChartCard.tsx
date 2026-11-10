@@ -60,7 +60,7 @@ export function FoldButton({ title, collapsed, onToggle, label, children, paddin
         border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', textAlign: 'left',
       }}
     >
-      <span style={{ flex: grow ? 1 : 'none', minWidth: 0, fontSize: grow ? 16 : 17, fontWeight: 700 }}>{title}</span>
+      <span style={{ flex: grow ? 1 : 'none', minWidth: 0, fontSize: 17, fontWeight: 700 }}>{title}</span>
       {children}
       <IconChevronDown
         size={18}

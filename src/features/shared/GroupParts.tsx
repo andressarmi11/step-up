@@ -40,7 +40,7 @@ export function GroupHeader({ group, size = 'phone', actions }: { group: SharedG
     <div style={{ display: 'flex', alignItems: 'center', gap: desk ? 14 : 12, marginTop: desk ? 0 : 4 }}>
       <Tile icon={look.icon} color={look.color} size={desk ? 52 : 48} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <h1 style={{ margin: 0, fontSize: desk ? 26 : 30, fontWeight: 700, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <h1 style={{ margin: 0, fontSize: desk ? 22 : 34, fontWeight: 700, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {group.name}
         </h1>
         <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{groupSub(group, t)}</span>
@@ -66,7 +66,7 @@ export function Hero({ group, size = 'phone', onSettle }: {
       // Esencial: the balance on its own white card.
       textAlign: 'center', padding: '18px 16px 16px', margin: '14px 0', background: 'var(--surface)', borderRadius: 20,
     }}>
-      <div style={{ fontSize: desk ? 13 : 13, color: 'var(--text-muted)' }}>{settled ? t('shared.allSettled') : b.text}</div>
+      <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{settled ? t('shared.allSettled') : b.text}</div>
       <div className="figures" style={{ fontSize: big, fontWeight: 700, letterSpacing: '-0.035em', color: b.color, marginTop: desk ? 0 : 2 }}>
         {settled ? '✓' : <NetParts parts={b.parts} />}
       </div>
@@ -387,7 +387,7 @@ export function Balances({ group, onSettle, size = 'phone' }: {
       <div key={`${b.between?.join('>') ?? b.memberId}:${b.currency}`} data-testid="shared-balance-row" style={{ display: 'flex', alignItems: 'center', gap: desk ? 10 : 12, padding: desk ? '8px 0' : '12px 14px', borderTop: !desk && i ? '1px solid var(--line)' : 'none' }}>
         <Avatar name={memberName(group, b.memberId)} color={memberColor(group, b.memberId)} size={desk ? 32 : 36} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: desk ? 14 : 15, fontWeight: 600 }}>{name}</span>
+          <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{name}</span>
           <span className="figures" style={{ display: 'block', fontSize: 13, fontWeight: 600, color }}>{text}</span>
         </span>
         {!pair && b.amount !== 0 && (
@@ -455,7 +455,7 @@ export function History({ group, size = 'phone' }: { group: SharedGroup; size?: 
         <div key={p.id} style={row(i)}>
           <Avatar name={name(p.from)} color={memberColor(group, p.from)} size={desk ? 32 : 36} />
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: desk ? 14 : 15, fontWeight: 600 }}>{name(p.from)} → {name(p.to)}</span>
+            <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{name(p.from)} → {name(p.to)}</span>
             <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.4 }}>{p.text}</span>
           </span>
         </div>
@@ -475,7 +475,7 @@ export function History({ group, size = 'phone' }: { group: SharedGroup; size?: 
               <SvgIcon d={SETTLE_ICON} size={17} />
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', fontSize: desk ? 14 : 15, fontWeight: 600 }}>{text}</span>
+              <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{text}</span>
               <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{t(`shared.method.${s.method}`)} · {dateLabel(s.date, t)}</span>
             </span>
             <span className="figures" style={{ fontSize: 15, fontWeight: 700, flex: 'none' }}>{money(s.amount, s.currency)}</span>
@@ -524,7 +524,7 @@ function SimplifySwitch({ group, desk = false }: { group: SharedGroup; desk?: bo
         aria-checked={on}
         disabled={busy || locked}
         onClick={toggle}
-        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 32, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: desk ? 14 : 15, fontWeight: 600, fontFamily: 'inherit', textAlign: 'left' }}
+        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 32, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 15, fontWeight: 600, fontFamily: 'inherit', textAlign: 'left' }}
       >
         <span style={{ flex: 1 }}>{t('shared.simplify')}</span>
         <span aria-hidden style={{ width: 42, height: 26, borderRadius: 999, background: on ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
@@ -544,7 +544,7 @@ function SimplifySwitch({ group, desk = false }: { group: SharedGroup; desk?: bo
  * everyone owes in other currencies is converted at today's rate, fixed
  * from then on, and the fewest payments are worked out in that currency.
  */
-function OneCurrencySwitch({ group, desk }: { group: SharedGroup; desk: boolean }) {
+function OneCurrencySwitch({ group }: { group: SharedGroup; desk: boolean }) {
   const t = useT();
   const { busy, run } = useSharedAction();
   const one = oneCurrency(group);
@@ -576,7 +576,7 @@ function OneCurrencySwitch({ group, desk }: { group: SharedGroup; desk: boolean 
         aria-checked={on}
         disabled={busy || locked}
         onClick={() => pick(on ? null : group.currency)}
-        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 32, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: desk ? 14 : 15, fontWeight: 600, fontFamily: 'inherit', textAlign: 'left' }}
+        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 32, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 15, fontWeight: 600, fontFamily: 'inherit', textAlign: 'left' }}
       >
         <span style={{ flex: 1 }}>{t('shared.oneCurrency')}</span>
         <span aria-hidden style={{ width: 42, height: 26, borderRadius: 999, background: on ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
@@ -655,7 +655,7 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
         <div style={{ display: 'flex', alignItems: 'center', gap: desk ? 10 : 12 }}>
           <Avatar name={me ? myName || m.displayName : m.displayName} color={memberColor(group, m.id)} size={desk ? 30 : 36} />
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: desk ? 14 : 15, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <span style={{ display: 'block', fontSize: 15, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {me ? fill(t('shared.youNamed'), { name: myName || m.displayName }) : m.displayName}
             </span>
             <span style={{ display: 'block', fontSize: 12, color: m.status === 'pending' ? 'var(--q25-text)' : 'var(--text-muted)' }}>{sub}</span>

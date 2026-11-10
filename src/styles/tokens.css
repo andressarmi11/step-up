@@ -208,8 +208,6 @@
   /* ────────────── Radios (levemente más grandes, iOS 18) ────────────── */
   --radius-s:  14px;             /* botones y campos */
   --radius-m:  20px;             /* como las tarjetas */
-  --radius-l:  24px;             /* era 22 */
-  --radius-xl: 32px;             /* nuevo */
 
   /* ────────────── Materiales (nuevos) ────────────── */
   --material-thin: color-mix(in srgb, #FFFFFF 72%, transparent);

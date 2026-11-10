@@ -363,7 +363,7 @@ function Distribution({ d, desktop = false }: { d: PlanDraftState; desktop?: boo
   ].filter((x) => x.value > 0);
   return (
     <div>
-      <div style={{ fontWeight: 700, fontSize: desktop ? 15 : 16 }}>{t('save.howMoney')}</div>
+      <div style={{ fontWeight: 700, fontSize: desktop ? 15 : 17 }}>{t('save.howMoney')}</div>
       <div aria-hidden style={{ display: 'flex', gap: 3, height: 12, margin: desktop ? '12px 0' : '14px 0 12px' }}>
         {parts.map((x) => <span key={x.key} style={{ flex: x.value, background: x.color, borderRadius: 6, minWidth: 4 }} />)}
       </div>
@@ -658,7 +658,7 @@ function Seg<V extends string>({ label, options, value, onChange, small = false 
             aria-pressed={on}
             onClick={() => onChange(v)}
             style={{
-              height: 34, border: 'none', borderRadius: 9, cursor: 'pointer', fontWeight: 600, fontSize: small ? 11.5 : 13, padding: '0 2px',
+              height: 34, border: 'none', borderRadius: 9, cursor: 'pointer', fontWeight: 600, fontSize: small ? 12 : 13, padding: '0 2px',
               whiteSpace: 'nowrap', letterSpacing: small ? '-.01em' : undefined, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis',
               background: on ? 'var(--line-strong)' : 'transparent', color: on ? 'var(--text)' : 'var(--text-faint)',
             }}
@@ -741,7 +741,7 @@ function Customize({ d, compact = false }: { d: PlanDraftState; compact?: boolea
                 maxLength={80}
                 style={{
                   flex: 1, minWidth: 0, width: '100%', boxSizing: 'border-box', height: 44, borderRadius: 14, border: '1px solid var(--line-strong)',
-                  background: 'var(--paper)', color: 'var(--text)', fontSize: compact ? 14 : 15, padding: '0 12px', outline: 'none',
+                  background: 'var(--paper)', color: 'var(--text)', fontSize: 15, padding: '0 12px', outline: 'none',
                 }}
               />
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

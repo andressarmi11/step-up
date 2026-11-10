@@ -286,11 +286,12 @@ export function DashboardScreen() {
   const saved = shownRange
     ? savingsPlannedTotal(transactions, opening, shownRange.to)
     : savingsTotal(transactions, settings.savingsOpening ?? 0, today);
-  // Design review 2026-11-10: the row shows what is really there today, the
-  // same number the sheet opens with; what's planned rides in the small line.
-  const savedReal = shownRange
-    ? savingsTotal(transactions, opening, shownRange.to < today ? shownRange.to : today)
-    : saved;
+  // The row shows what is really there TODAY in every month, the very number
+  // the sheet opens with (audit 2026-11-10, FP-1/FP-2: a past month showed
+  // its closing balance and the sheet today's). What the shown month saved,
+  // or plans to, rides in the small line.
+  const savedReal = shownRange ? pocketEntries.total : saved;
+  const shownIsPast = shownRange !== null && shownRange.to < today;
   const savedMonth = shownRange ? savingsPlannedChange(transactions, shownRange.from, shownRange.to) : 0;
   // "planeado" when some of it hasn't happened yet.
   const savingsAhead = shownRange !== null && savedMonth !== savingsChange(transactions, shownRange.from, shownRange.to, today);
@@ -491,7 +492,7 @@ export function DashboardScreen() {
     <div
       style={{
         display: 'grid', gridTemplateColumns: desktop ? '1fr 1fr' : '1fr', gap: desktop ? 1 : 0,
-        borderRadius: desktop ? 16 : 'var(--radius-card)', overflow: 'hidden',
+        borderRadius: desktop ? 14 : 'var(--radius-card)', overflow: 'hidden',
         background: desktop ? 'var(--line)' : 'var(--surface)', border: 'none',
         marginTop: desktop ? 20 : 0,
       }}
@@ -850,7 +851,12 @@ export function DashboardScreen() {
             ) : (
               <>
                 <span className="figures" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
-                  {fill(t(savingsAhead ? 'home.savedPlannedMonth' : 'home.savedThisMonth'), { amount: formatSigned(savedMonth, savedMonth >= 0 ? 1 : -1) })}
+                  {fill(t(savingsAhead ? 'home.savedPlannedTo' : shownIsPast ? 'home.savedInMonth' : 'home.savedThisMonth'), {
+                    amount: formatSigned(savedMonth, savedMonth >= 0 ? 1 : -1),
+                    month: monthName(shownMonth).slice(0, 3),
+                    total: formatMoney(saved),
+                    date: shownRange ? shortDay(shownRange.to) : '',
+                  })}
                 </span>
                 {/* One colour per pocket (BOLSILLOS.md §2), today's split. */}
                 {pocketEntries.pockets.length > 0 && <span style={{ display: 'block', marginTop: 6, maxWidth: 160 }}><PocketBar entries={pocketEntries.entries} height={3} /></span>}
@@ -950,7 +956,7 @@ function FlowCell({ label, value, tone, onClick, inset = false, row = false }: {
   ) : (
     <>
       <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{label}</span>
-      <span className="figures" style={{ display: 'block', fontSize: inset ? 16 : 17, fontWeight: 700, color, marginTop: inset ? 0 : 2, letterSpacing: 'normal' }}>
+      <span className="figures" style={{ display: 'block', fontSize: 17, fontWeight: 700, color, marginTop: inset ? 0 : 2, letterSpacing: 'normal' }}>
         {formatMoney(value)}
       </span>
     </>

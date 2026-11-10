@@ -58,6 +58,16 @@ UI (React)  ->  hooks  ->  domain (TS puro)  ->  Repository (interfaz)
   `React.lazy`: it weighs ~115kB gzipped and must not be part of the
   app's initial load.
 
+## Mis ahorros en Inicio (2026-11-10)
+
+La fila "Mis ahorros" de Inicio muestra siempre lo que hay de verdad hoy, el
+mismo número con el que abre la hoja, en cualquier mes que se mire. Esto
+reemplaza la regla de Root del 2026-10-19 ("cada mes muestra lo ahorrado
+hasta su cierre, con lo planeado"): lo del mes va en la línea pequeña
+("+ $ X ahorrado en Oct", o "+ $ X planeado · $ Y al 31 Dic" cuando falta
+por ocurrir). Decisión de la revisión de diseño del 2026-11-10 (opción
+"real"), cerrada por la mesa en `docs/consejo/audits/2026-11-10/`.
+
 ## Status
 Phases 1-12 finished and verified in this environment: 91/91 tests,
 clean typecheck, clean lint, successful production build, installable

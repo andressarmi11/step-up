@@ -22,7 +22,7 @@ export function InboxButton({ desktop = false }: { desktop?: boolean }) {
       aria-label={n > 0 ? `${t('inbox.openPanel')}: ${n}` : t('inbox.openPanel')}
       className="row-hover"
       style={{
-        position: 'relative', flex: 'none', width: size, height: size, borderRadius: desktop ? 12 : 17, padding: 0,
+        position: 'relative', flex: 'none', width: size, height: size, borderRadius: desktop ? 14 : 999, padding: 0,
         border: desktop ? '1px solid var(--line-strong)' : 'none', background: 'var(--surface)',
         color: n > 0 ? 'var(--text)' : 'var(--text-muted)', display: 'grid', placeItems: 'center', cursor: 'pointer',
       }}

@@ -212,7 +212,7 @@ body:has([role="dialog"]:not([data-tour-dialog])) .fab-add {
   }
   [role="dialog"]:not(.dialog-wide) > div:first-child {
     max-width: 480px !important;
-    border-radius: 24px !important;
+    border-radius: 20px !important;
     border: 1px solid var(--line-strong);
     padding-bottom: 20px !important;
     max-height: calc(100dvh - 48px) !important;
@@ -280,7 +280,7 @@ body:has([role="dialog"]:not([data-tour-dialog])) .fab-add {
   width: 20px; height: 20px; border-radius: 50%; background: var(--thumb); border: 3px solid var(--text);
   box-shadow: 0 1px 4px rgb(0 0 0 / .3);
 }
-.intensity-range:focus-visible { outline: 2px solid var(--q10); outline-offset: 2px; border-radius: 12px; }
+.intensity-range:focus-visible { outline: 2px solid var(--q10); outline-offset: 2px; border-radius: 14px; }
 
 /* One line of chips (ChipRow, Índigo §0): scrolls, never wraps; the inner
    box centres itself when it fits without clipping the start when it doesn't. */
@@ -293,7 +293,7 @@ body:has([role="dialog"]:not([data-tour-dialog])) .fab-add {
 .chip-row-inner { display: flex; gap: 6px; width: max-content; margin: -4px auto; padding: 4px 0; }
 .chip {
   flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px;
-  border-radius: 18px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-muted);
+  border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-muted);
   font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
   position: relative;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none;

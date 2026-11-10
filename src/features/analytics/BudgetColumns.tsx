@@ -300,10 +300,10 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
                 }}
               >
                 <span aria-hidden style={{ color, lineHeight: 0 }}><CategoryIcon icon={c.category.icon} size={wide ? 20 : 18} /></span>
-                <span className="figures" style={{ fontSize: wide ? 17 : w < 84 ? 14 : 15, fontWeight: 700 }}>{columnAmount(c.spent)}</span>
+                <span className="figures" style={{ fontSize: wide ? 17 : 15, fontWeight: 700 }}>{columnAmount(c.spent)}</span>
                 <span
                   className="figures"
-                  style={{ fontSize: wide ? 12 : 11, fontWeight: 700, color: over ? 'var(--danger-text)' : goal ? 'var(--positive-text)' : 'var(--text-muted)' }}
+                  style={{ fontSize: 12, fontWeight: 700, color: over ? 'var(--danger-text)' : goal ? 'var(--positive-text)' : 'var(--text-muted)' }}
                 >
                   {c.pct}%
                 </span>
@@ -311,10 +311,10 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
             </span>
             {/* The name, and the limit under it (prototype 1a). */}
             <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: w, gap: 1 }}>
-              <span style={{ maxWidth: w, fontSize: wide ? 13 : 11, fontWeight: 600, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ maxWidth: w, fontSize: wide ? 13 : 12, fontWeight: 600, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {c.category.name}
               </span>
-              <span className="figures" style={{ fontSize: wide ? 12 : 11, color: 'var(--text-faint)' }}>{columnAmount(c.limit)}</span>
+              <span className="figures" style={{ fontSize: 12, color: 'var(--text-faint)' }}>{columnAmount(c.limit)}</span>
               {wide && over && (
                 <span data-testid="budget-over-by" className="figures" style={{ fontSize: 12, fontWeight: 700, color: 'var(--danger-text)', whiteSpace: 'nowrap' }}>
                   {fill(t('budgets.overByAmount'), { amount: shortAmount(c.spent - c.limit) })}
