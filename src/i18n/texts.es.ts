@@ -1046,6 +1046,8 @@ export const ES = {
     'inbox.hintLearned': 'Lo puse en {category} porque ya lo habías anotado así.',
     'inbox.hintOkToday': '{kind} de hoy. Cuenta en {period}.',
     'inbox.hintOkDay': '{kind} del {date}. Cuenta en {period}.',
+    'inbox.hintPocket': 'Sale de {pocket}. No cuenta en {period}.',
+    'inbox.hintPocketRest': 'El bolsillo no alcanza: el resto ({amount}) cuenta en {period}.',
     'inbox.periodPay': 'la quincena del {day}',
     'inbox.hintFuture': 'Es para el {date}. Se agenda como pendiente y no cuenta hoy.',
     'inbox.hintMissingAmount': 'No pude leer el monto. Escríbelo para poder anotarlo.',
