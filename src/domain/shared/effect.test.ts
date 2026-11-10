@@ -349,6 +349,30 @@ describe('a repeating shared movement', () => {
   });
 });
 
+describe('a repeat the server writes on its day', () => {
+  const rule = { id: 'r1', concept: 'GitHub', frequency: 'monthly' as const, startDate: '2026-10-10', nextDate: '2026-12-10' };
+  const first = expense('gh', 'me', 3_000, { me: 1_000, sofia: 1_000, pablo: 1_000 }, '2026-10-10', { recurringId: 'r1' });
+  const copy = { ...first, id: 'gh-2', date: '2026-11-10' };
+  const g = group({ expenses: [first, copy], recurring: [rule], settlements: [] });
+
+  it('stays pending for me (I still have to pay it) until I mark it; the first one I wrote stays paid', () => {
+    const m = byId(reconcileShared([g], [], ctx({ today: '2026-11-10' })).put);
+    expect(m.get(shareTxId('gh-2', 'me'))).toMatchObject({ status: 'pending' });
+    expect(m.get(shareTxId('gh', 'me'))).toMatchObject({ status: 'paid' });
+    // What the others owe me doesn't change.
+    expect(m.get(monthTxId('g2', '2026-11', 'COP'))).toMatchObject({ type: 'income', amount: 2_000 });
+  });
+
+  it('a paid it showed before turns pending; one I mark paid stays paid', () => {
+    const before = reconcileShared([g], [], ctx({ today: '2026-11-10' })).put;
+    const wasPaid = before.map((t) => (t.id === shareTxId('gh-2', 'me') ? { ...t, status: 'paid' as const } : t));
+    const fixed = byId(reconcileShared([g], wasPaid, ctx({ today: '2026-11-10' }), new Map([[shareTxId('gh-2', 'me'), 'paid' as const]])).put);
+    expect(fixed.get(shareTxId('gh-2', 'me'))).toMatchObject({ status: 'pending' });
+    const marked = byId(reconcileShared([g], wasPaid, ctx({ today: '2026-11-10' }), accountStatuses([g], ctx({ today: '2026-11-10' }))).put);
+    expect(marked.has(shareTxId('gh-2', 'me'))).toBe(false);
+  });
+});
+
 describe('audit 2026-10-26: leaving, edited repeats, rounding and lone payments', () => {
   const rule = { id: 'r1', concept: 'Arriendo', frequency: 'monthly' as const, startDate: '2026-10-10', nextDate: '2026-11-10' };
   const today = '2026-10-26';

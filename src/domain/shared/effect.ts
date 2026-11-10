@@ -148,7 +148,14 @@ export function drafts(
   const me = group.meId;
   // Like the + sheet: what's dated later stays pending until its day comes.
   const today = ctx.today ?? ctx.now?.slice(0, 10) ?? '9999-12-31';
-  const done = (e: SharedExpense) => (e.date > today ? 'pending' as const : 'paid' as const);
+  // A repeat the server wrote on its day (not the first, which I wrote down
+  // myself) is still to pay: it stays pending until I mark it, like my own
+  // repeating ones, instead of showing up paid on its own.
+  const firstOf = new Map(group.recurring.map((r) => [r.id, r.startDate]));
+  const done = (e: SharedExpense) => {
+    const first = e.recurringId ? firstOf.get(e.recurringId) : undefined;
+    return e.date > today || (first !== undefined && e.date !== first) ? 'pending' as const : 'paid' as const;
+  };
   const monthOf = ctx.monthOf ?? ((d: ISODate) => d.slice(0, 7));
   // Amounts are added up per currency, or with "Todo en una moneda" in the
   // single one at its fixed rates (the same buckets as Saldos).
