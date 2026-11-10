@@ -8,6 +8,13 @@ when released, moves to its version with the date.
 
 ## [Unreleased]
 
+## [1.13.3] — 2026-11-10
+
+### Fixed
+- Ajustes > Atajos de iOS installs the new signed SMS Shortcut, the one
+  that joins the whole message before sending it (1.13.2). Install it
+  again and pick "Reemplazar".
+
 ## [1.13.2] — 2026-11-10
 
 ### Fixed
