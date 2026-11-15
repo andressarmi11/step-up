@@ -56,7 +56,7 @@ var IN = [
   "deposito"
 ];
 function moneyAfterDollar(raw, cents = false) {
-  const s = raw.replace(/\s/g, "");
+  const s = raw.replace(/\s/g, "").replace(/[.,]+$/, "");
   if (!/^\d[\d.,]{0,20}$/.test(s)) return null;
   const seps = [...s.matchAll(/[.,]/g)].map((m) => m.index);
   if (seps.length === 0) return Number(s);
@@ -5880,6 +5880,17 @@ function smsIsMovement(text) {
   if (cardPayment(normalized)) return false;
   return parseBankSms(normalized) !== null || hasBankAmount(normalized) || cutAtMovementVerb(normalized);
 }
+function sameSmsReading(nuevo, previo) {
+  const clave = (s) => s.replace(/[^\p{L}\p{N}]+/gu, "");
+  const n = clave(nuevo);
+  const p = clave(previo);
+  if (!n || !p) return null;
+  if (n === p) return "duplicate";
+  const amount = (s) => hasBankAmount(normalizeText(s));
+  if (p.startsWith(n)) return amount(previo) ? null : "duplicate";
+  if (n.startsWith(p) && cutAtMovementVerb(normalizeText(previo)) && amount(nuevo)) return "complete";
+  return null;
+}
 function ignoredMerchant(text, today, ignored) {
   if (ignored.length === 0) return false;
   const { concept } = parseUtterance(text, today);
@@ -5908,5 +5919,6 @@ ${tap}` };
 export {
   ignoredMerchant,
   pushText,
+  sameSmsReading,
   smsIsMovement
 };

@@ -40,7 +40,8 @@ const IN = [
  * With `cents` ("USD12,99"), the cents are kept: 12.99.
  */
 export function moneyAfterDollar(raw: string, cents = false): number | null {
-  const s = raw.replace(/\s/g, '');
+  // A trailing "." or "," closes the sentence ("$300,000.00."), it is not a separator.
+  const s = raw.replace(/\s/g, '').replace(/[.,]+$/, '');
   if (!/^\d[\d.,]{0,20}$/.test(s)) return null;
   const seps = [...s.matchAll(/[.,]/g)].map((m) => m.index!);
   if (seps.length === 0) return Number(s);

@@ -38,6 +38,31 @@ export function smsIsMovement(text: string): boolean {
 }
 
 /**
+ * One SMS, several readings (2026-11-10; audit 2026-11-15, FIN-7): the
+ * Shortcut sends the message read two or three ways, and iOS can hand one
+ * of them over cut. Given a new reading and a pending SMS entry of the last
+ * 2 minutes, is it the same SMS?
+ * - 'duplicate': same letters and digits, or a shorter reading of an entry
+ *   that still has no amount.
+ * - 'complete': the pending entry was cut right after its verb and the new,
+ *   longer reading carries the amount: it replaces the text.
+ * - null: another movement. A cut text after a pending entry that already
+ *   has its amount goes in on its own ("¿Cuánto fue?"): never lost.
+ */
+export function sameSmsReading(nuevo: string, previo: string): 'duplicate' | 'complete' | null {
+  // Letters and digits only: one reading keeps line breaks and symbols the other cleaned up.
+  const clave = (s: string) => s.replace(/[^\p{L}\p{N}]+/gu, '');
+  const n = clave(nuevo);
+  const p = clave(previo);
+  if (!n || !p) return null;
+  if (n === p) return 'duplicate';
+  const amount = (s: string) => hasBankAmount(normalizeText(s));
+  if (p.startsWith(n)) return amount(previo) ? null : 'duplicate';
+  if (n.startsWith(p) && cutAtMovementVerb(normalizeText(previo)) && amount(nuevo)) return 'complete';
+  return null;
+}
+
+/**
  * Did the person "Descartar siempre" whoever this text comes from? Then
  * ingest neither notifies nor counts it (audit C10): the app would only
  * discard it on opening. Same key as the inbox (domain/nlp/merchant.ts).

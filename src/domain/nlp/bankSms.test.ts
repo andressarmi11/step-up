@@ -110,6 +110,14 @@ describe('moneyAfterDollar', () => {
     expect(moneyAfterDollar('1.200.000')).toBe(1_200_000);
     expect(moneyAfterDollar('45')).toBe(45);
   });
+
+  it('a full stop or comma closing the sentence is not a separator (audit 2026-11-15, FIN-2)', () => {
+    expect(moneyAfterDollar('300,000.00.')).toBe(300_000);
+    expect(moneyAfterDollar('45.000,00,')).toBe(45_000);
+    expect(moneyAfterDollar('17.686,00.')).toBe(17_686);
+    expect(moneyAfterDollar('4.860.')).toBe(4_860);
+    expect(p('Bancolombia: Recibiste una transferencia por $300,000.00. de JUAN')).toMatchObject({ amount: 300_000 });
+  });
 });
 
 describe('cleanMerchant', () => {
