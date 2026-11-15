@@ -29,9 +29,45 @@ export function impliedBalance(txs: readonly Transaction[], creditIds: ReadonlyS
   return net;
 }
 
+/** After the last cuadre, up to today. */
+const since = (d: ISODate | undefined, mark: ReconcileMark, today: ISODate) => !!d && d > mark.date && d <= today;
+
+/**
+ * Card statements paid since the last cuadre (audit 2026-11-15, FIN-1): card
+ * purchases stay out of the pot, but paying the statement does take that
+ * money out of an account. Without this the cuadre found it "missing" and
+ * proposed an adjustment that took those purchases out of "Te queda" again.
+ * Net of the statement's credits (refunds, the rest moved to next month).
+ */
+export function cardPaidSince(
+  txs: readonly Transaction[], creditIds: ReadonlySet<Id>, mark: ReconcileMark, today: ISODate,
+): number {
+  let paid = 0;
+  for (const t of txs) {
+    if (t.status !== 'paid' || !t.paymentMethodId || !creditIds.has(t.paymentMethodId)) continue;
+    if (!since(t.cyclePaymentDate, mark, today)) continue;
+    paid += t.type === 'income' ? -t.amount : balanceAmount(t);
+  }
+  return Math.max(0, paid);
+}
+
+/**
+ * Your part of a shared expense with no payment method, dated after the last
+ * cuadre (FIN-9): it may have gone on a card, so it doesn't count until it
+ * has a method. Then the running total takes it in (an account or cash) or
+ * leaves it out (a card) on its own. Only rows after the mark: older ones are
+ * already inside `mark.implied`, so excluding them would move the figure.
+ */
+export function sharedWithoutMethodSince(txs: readonly Transaction[], mark: ReconcileMark, today: ISODate): Transaction[] {
+  return txs.filter((t) => t.sharedKind === 'share' && t.paymentMethodId === null && t.status === 'paid'
+    && !t.savingsOut && since(t.date, mark, today));
+}
+
 /** What the app expects the person to hold today. */
 export function expectedBalance(
   txs: readonly Transaction[], creditIds: ReadonlySet<Id>, mark: ReconcileMark, today: ISODate,
 ): number {
-  return mark.balance + impliedBalance(txs, creditIds, today) - mark.implied;
+  const shared = sharedWithoutMethodSince(txs, mark, today)
+    .reduce((n, t) => n + (t.type === 'income' ? -t.amount : balanceAmount(t)), 0);
+  return mark.balance + impliedBalance(txs, creditIds, today) - mark.implied + shared - cardPaidSince(txs, creditIds, mark, today);
 }

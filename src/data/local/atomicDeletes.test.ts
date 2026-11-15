@@ -26,3 +26,12 @@ describe('deletes are atomic', () => {
     });
   }
 });
+
+describe('deleting a card (audit 2026-11-15, BE-1)', () => {
+  it('re-seals the movements it releases, so the next push sends them with null', () => {
+    const start = src.indexOf('  deletePaymentMethod: (id) =>');
+    const body = src.slice(start, src.indexOf('\n  }),', start));
+    expect(body).toContain('seal({ ...tx, paymentMethodId: null })');
+    expect(body).not.toContain('.modify({ paymentMethodId: null })');
+  });
+});

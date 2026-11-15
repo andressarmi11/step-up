@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expectedBalance, impliedBalance, type ReconcileMark } from './reconcile';
+import { cardPaidSince, expectedBalance, impliedBalance, type ReconcileMark } from './reconcile';
 import type { Transaction } from '../types';
 
 const row = (o: Partial<Transaction>): Transaction => ({
@@ -69,5 +69,38 @@ describe('saldo esperado del cuadre', () => {
   it('an old negative expectation is reported as negative, not hidden', () => {
     const mark = markAt(100_000, []);
     expect(expectedBalance([row({ amount: 500_000 })], NO_CARDS, mark, TODAY)).toBe(-400_000);
+  });
+
+  it('paying the card since the last cuadre is not a new expense (audit 2026-11-15, FIN-1)', () => {
+    const cards = new Set(['tc']);
+    const mark: ReconcileMark = { date: '2026-11-01', at: '2026-11-01T15:00:00Z', balance: 2_000_000, implied: 0 };
+    const purchases = [
+      row({ amount: 500_000, paymentMethodId: 'tc', date: '2026-11-05', cyclePaymentDate: '2026-12-02' }),
+      row({ amount: 300_000, paymentMethodId: 'tc', date: '2026-11-12', cyclePaymentDate: '2026-12-02' }),
+    ];
+    const today = '2026-12-05';
+    expect(cardPaidSince(purchases, cards, mark, today)).toBe(800_000);
+    expect(expectedBalance(purchases, cards, mark, today)).toBe(1_200_000);
+    // Before the statement is marked paid, nothing left the accounts.
+    const unpaid = purchases.map((p) => ({ ...p, status: 'pending' as const }));
+    expect(expectedBalance(unpaid, cards, mark, today)).toBe(2_000_000);
+    // A statement paid before the mark was already in the balance typed then.
+    const old = purchases.map((p) => ({ ...p, cyclePaymentDate: '2026-10-30' }));
+    expect(expectedBalance(old, cards, mark, today)).toBe(2_000_000);
+  });
+
+  it('a shared expense without a method does not make a false shortfall (FIN-9)', () => {
+    const mark = markAt(1_000_000, []);
+    const github = row({ amount: 80_000, paymentMethodId: null, sharedKind: 'share', date: '2026-10-20' });
+    expect(expectedBalance([github], NO_CARDS, mark, TODAY)).toBe(1_000_000);
+    // Once it gets an account it counts; with a card it stays out.
+    expect(expectedBalance([{ ...github, paymentMethodId: 'bc' }], NO_CARDS, mark, TODAY)).toBe(920_000);
+    expect(expectedBalance([{ ...github, paymentMethodId: 'tc' }], new Set(['tc']), mark, TODAY)).toBe(1_000_000);
+  });
+
+  it('a shared expense without a method from before the mark keeps counting as it did', () => {
+    const github = row({ amount: 80_000, paymentMethodId: null, sharedKind: 'share', date: '2026-09-20' });
+    const mark = markAt(1_000_000, [github]);
+    expect(expectedBalance([github], NO_CARDS, mark, TODAY)).toBe(1_000_000);
   });
 });
