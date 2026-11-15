@@ -12,6 +12,24 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.27.2] — 2026-11-15
+
+### Fixed
+Audit 2026-11-15 (T-01, /mnt/project-files/auditoria-2026-11-15/):
+- A bank SMS whose amount closes the sentence ("$300,000.00.") is read as
+  $300.000, not $30.000.000, in Buzón and in its notification (FIN-2).
+- ingest joins two readings only when they are the same SMS: a cut reading
+  completes a pending entry only if that one stopped right after its verb and
+  the new one carries the amount; a cut SMS after a full one goes in on its
+  own with "¿Cuánto fue?". The exact twin window drops from 10 to 2 minutes,
+  so two equal messages without a time are two movements (FIN-7).
+- The per-minute cap counts every message of the last minute, not only the
+  pending ones (SEC-6).
+
+### Added
+- `npm run check`: typecheck (app + e2e), lint, unit tests and a check that
+  `pushText.gen.js` is up to date. CLAUDE.md asks for it before each push.
+
 ## [1.27.1] — 2026-11-10
 
 ### Fixed

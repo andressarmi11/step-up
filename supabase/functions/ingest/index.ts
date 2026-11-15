@@ -27,7 +27,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
-import { ignoredMerchant, pushText, smsIsMovement } from './pushText.gen.js';
+import { ignoredMerchant, pushText, sameSmsReading, smsIsMovement } from './pushText.gen.js';
 import { isFcm, sendFcm } from '../_shared/fcm.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -49,7 +49,9 @@ const MAX_PENDING = 300;
 const MAX_BODY_BYTES = 16 * 1024;
 // The same text again this soon is the same SMS sent twice (the automation
 // ran twice), not a second purchase: two equal Uber rides are further apart.
-const DUPLICATE_WINDOW_MS = 10 * 60_000;
+// 2 minutes (audit FIN-7): two equal Nequi messages without a time 3 minutes
+// apart are two movements.
+const DUPLICATE_WINDOW_MS = 2 * 60_000;
 
 async function sha256Hex(texto: string): Promise<string> {
   const datos = new TextEncoder().encode(texto);
@@ -225,24 +227,21 @@ Deno.serve(async (req) => {
   }
 
   // One SMS, several readings (2026-11-10): the Shortcut sends the message
-  // read two or three ways, since iOS can hand one of them over cut. A
-  // reading that the pending entry of the last 2 minutes already contains
-  // is the same SMS; a longer one that starts like it completes that entry.
+  // read two or three ways, since iOS can hand one of them over cut.
+  // sameSmsReading (pushText.ts, tested there) decides when a reading is the
+  // pending entry of the last 2 minutes, and when it completes it (FIN-7).
   if (origen === 'sms') {
     const { data: cercanas } = await admin.from('inbox').select('id, texto')
       .eq('user_id', fila.user_id).eq('status', 'pending').eq('origen', 'sms')
       .gte('created_at', new Date(Date.now() - 2 * 60_000).toISOString()).limit(20);
-    // Compare letters and digits only: one reading keeps line breaks and
-    // symbols the other cleaned up.
-    const clave = (s: string) => s.replace(/[^\p{L}\p{N}]+/gu, '');
-    const nueva = clave(texto);
     for (const fila2 of cercanas ?? []) {
-      const previo = clave(String(fila2.texto ?? ''));
-      if (previo.startsWith(nueva)) {
+      const previo = String(fila2.texto ?? '');
+      const same = sameSmsReading(texto, previo);
+      if (same === 'duplicate') {
         console.log('ingest reading already in');
         return responder(200, { ok: true, duplicate: true });
       }
-      if (nueva.startsWith(previo)) {
+      if (same === 'complete') {
         await admin.from('inbox').update({ texto: texto.replace(/\s+/g, ' ') }).eq('id', fila2.id);
         console.log('ingest longer reading', previo.length, '->', texto.length);
         return responder(200, { ok: true, completed: true });
@@ -262,9 +261,9 @@ Deno.serve(async (req) => {
   const minuteAgo = new Date(Date.now() - 60_000).toISOString();
   const [{ count: recent }, { count: pending }] = await Promise.all([
     admin.from('inbox').select('id', { count: 'exact', head: true })
-      // status = pending so it rides the partial index inbox_pendientes_idx
-      // instead of scanning every user's inbox; spam stays pending anyway.
-      .eq('user_id', fila.user_id).eq('status', 'pending').gte('created_at', minuteAgo),
+      // Every row of the last minute, whatever its status (audit SEC-6):
+      // discarded or already reviewed ones were sent all the same.
+      .eq('user_id', fila.user_id).gte('created_at', minuteAgo),
     admin.from('inbox').select('id', { count: 'exact', head: true })
       .eq('user_id', fila.user_id).eq('status', 'pending'),
   ]);

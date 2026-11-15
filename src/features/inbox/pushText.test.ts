@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ignoredMerchant, pushText, smsIsMovement } from './pushText';
+import { ignoredMerchant, pushText, sameSmsReading, smsIsMovement } from './pushText';
 
 const base = { today: '2026-09-30', currency: 'COP', pending: 1 } as const;
 
@@ -9,6 +9,11 @@ describe('pushText (BANDEJA.md, 3a)', () => {
     expect(title).toBe('Step up');
     expect(body).toMatch(/^Gasto de \$ 500\.000 en /);
     expect(body).toContain('Toca para revisarlo antes de anotarlo.');
+  });
+
+  it('a sentence-ending full stop does not multiply the amount by 100 (FIN-2)', () => {
+    const { body } = pushText('Bancolombia: Recibiste una transferencia por $300,000.00.', { ...base, language: 'es' });
+    expect(body).toMatch(/\$ 300\.000(?!\.000)/);
   });
 
   it('without an amount, says so', () => {
@@ -99,5 +104,35 @@ describe('smsIsMovement (Root, 2026-10-19: only movements from the bank go on)',
     const bundled = (await import('../../../supabase/functions/ingest/pushText.gen.js')) as { smsIsMovement: typeof smsIsMovement };
     expect(bundled.smsIsMovement('Bancolombia: Tu clave dinamica es 482913.')).toBe(false);
     expect(bundled.smsIsMovement('Bancolombia: Compraste $4.860 en OXXO con tu T.Deb *9838.')).toBe(true);
+  });
+});
+
+describe('sameSmsReading: several readings of one SMS (audit 2026-11-15, FIN-7)', () => {
+  const full = 'Bancolombia: Andres pagaste $22.000 en UBER RIDES con tu T.Deb *4521.';
+  const cut = 'Bancolombia: Andres pagaste';
+
+  it('the same reading twice is one SMS', () => {
+    expect(sameSmsReading(full, full)).toBe('duplicate');
+    expect(sameSmsReading(cut, `${cut}\n`)).toBe('duplicate');
+  });
+
+  it('a pending full SMS and a new cut one: two entries, the cut one asks for the amount', () => {
+    expect(sameSmsReading(cut, full)).toBeNull();
+  });
+
+  it('a pending cut SMS completed by the longer reading: joined', () => {
+    expect(sameSmsReading(full, cut)).toBe('complete');
+  });
+
+  it('a shorter cut reading of a pending cut one is the same SMS', () => {
+    expect(sameSmsReading(cut, 'Bancolombia: Andres pagaste en UBER')).toBe('duplicate');
+  });
+
+  it('a longer reading without an amount does not overwrite another movement', () => {
+    expect(sameSmsReading('Bancolombia: Andres pagaste en UBER', cut)).toBeNull();
+  });
+
+  it('two different full SMS are two entries', () => {
+    expect(sameSmsReading('Bancolombia: Andres pagaste $9.000 en DIDI.', full)).toBeNull();
   });
 });

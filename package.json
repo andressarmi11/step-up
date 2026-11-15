@@ -1,7 +1,7 @@
 {
   "name": "step-up",
   "private": true,
-  "version": "1.27.1",
+  "version": "1.27.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "typecheck:e2e": "tsc --noEmit -p tsconfig.e2e.json",
+    "check": "npm run typecheck && npm run typecheck:e2e && npm run lint && npm test && node scripts/build-push-text.mjs && git diff --exit-code supabase/functions/ingest/pushText.gen.js",
     "preview:iphone": "node scripts/iphone-preview.mjs",
     "build:push-text": "node scripts/build-push-text.mjs",
     "shortcuts": "node scripts/build-shortcuts.mjs",
