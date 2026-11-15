@@ -20,6 +20,7 @@ import { keepScheduledPeriod } from '@/domain/period/resolve';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { expandInstallments } from '@/domain/credit-card/installments';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
+import { cleanTyped, parseTypedUnits, scaleOf, unitsTyped } from '@/domain/shared/money';
 import type { Category, PaymentMethod, Transaction, TransactionType } from '@/domain/types';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { shortDay } from '@/lib/formatShortDate';
@@ -89,7 +90,7 @@ function initialValue(
     return {
       type: existing.type,
       concept: existing.concept,
-      amountText: String(foreign ? existing.originalAmount : existing.amount),
+      amountText: foreign ? unitsTyped(existing.originalAmount!, existing.currency!) : String(existing.amount),
       date: existing.date,
       categoryId: existing.categoryId,
       paymentMethodId: existing.paymentMethodId,
@@ -166,7 +167,7 @@ export function TransactionForm({
 
   // What was typed is in `value.currency`; what gets stored is always the
   // integer in the main currency, so no calculation in the domain changes.
-  const originalAmount = parseMoney(value.amountText);
+  const originalAmount = parseTypedUnits(value.amountText, value.currency);
   const isForeign = value.currency !== mainCurrency;
   // The rate is fetched, never typed (lib/fxRates). Editing a transaction
   // keeps the rate it was saved with, as long as its currency doesn't change.
@@ -352,7 +353,9 @@ export function TransactionForm({
   const sample = formatMoney(0, value.currency);
   const symbol = sample.replace(/[\d\s]/g, '');
   const symbolAfter = sample.trimEnd().endsWith(symbol);
-  const figure = value.amountText ? formatMoney(Number(value.amountText), value.currency).replace(symbol, '').trim() : '';
+  // A foreign currency with cents is typed and shown as is: "12,99" (FIN-3).
+  const decimal = isForeign && scaleOf(value.currency) > 1;
+  const figure = !value.amountText ? '' : decimal ? value.amountText : formatMoney(Number(value.amountText), value.currency).replace(symbol, '').trim();
   const quick = quickCurrencyList(mainCurrency, quickCurrencies);
 
   const dialogRef = useDialogo(onCancel);
@@ -361,10 +364,10 @@ export function TransactionForm({
   const amountInput = (
     <input
       value={figure}
-      onChange={(e) => setValue((v) => ({ ...v, amountText: e.target.value.replace(/[^0-9]/g, '').slice(0, 12) }))}
+      onChange={(e) => setValue((v) => ({ ...v, amountText: decimal ? cleanTyped(e.target.value, v.currency) : e.target.value.replace(/[^0-9]/g, '').slice(0, 12) }))}
       placeholder="0"
       // The device's own number keyboard (Root, 2026-10-19: no built-in keypad).
-      inputMode="numeric"
+      inputMode={decimal ? 'decimal' : 'numeric'}
       enterKeyHint="next"
       autoFocus={!existing}
       aria-label={t('form.amount')}

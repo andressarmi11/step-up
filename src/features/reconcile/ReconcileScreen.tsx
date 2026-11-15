@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Button } from '@/components/ui/Button';
 import { ConfirmSheet } from '@/components/ui/ConfirmSheet';
@@ -7,11 +7,12 @@ import { showToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
 import { localRepository } from '@/data/local/localRepository';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
-import { expectedBalance, impliedBalance } from '@/domain/reconcile/reconcile';
+import { cardPaidSince, expectedBalance, impliedBalance, sharedWithoutMethodSince, type ReconcileMark } from '@/domain/reconcile/reconcile';
 import type { Transaction } from '@/domain/types';
 import { useT } from '@/i18n/language';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { EMPTY } from '@/lib/empty';
+import { runSafe } from '@/lib/runSafe';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { SettingsGroup, useSettingsBack } from '@/features/settings/ui';
 import { markOf, withMark } from './marks';
@@ -34,10 +35,15 @@ export function ReconcileScreen() {
   const mark = settings ? markOf(settings) : null;
   const [text, setText] = useState('');
   const [asked, setAsked] = useState<number | null>(null);
+  // A double tap on Guardar wrote two "Ajuste de cuadre" (audit FE-1/FE-2).
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const today = todayISO();
   const real = parseMoney(text);
   const creditIds = useMemo(() => new Set(methods.filter((m) => m.type === 'credit').map((m) => m.id)), [methods]);
   const expected = mark ? expectedBalance(transactions, creditIds, mark, today) : 0;
+  const cardPaid = mark ? cardPaidSince(transactions, creditIds, mark, today) : 0;
+  const sharedLoose = mark ? sharedWithoutMethodSince(transactions, mark, today).slice(0, 4) : [];
   const waiting = transactions
     .filter((x) => x.status === 'pending' && x.date <= today && !x.savingsOut && !(x.paymentMethodId && creditIds.has(x.paymentMethodId)))
     .sort((x, y) => x.date.localeCompare(y.date))
@@ -58,8 +64,20 @@ export function ReconcileScreen() {
     showToast(previous ? t('reconcile.exact') : fill(t('reconcile.first'), { amount: formatMoney(real) }), () => remember(previous));
   }
 
+  /** One write at a time; a failure says so and leaves the dialog open. */
+  async function guarded(fn: () => Promise<void>) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try { await runSafe(fn); } finally { busyRef.current = false; setBusy(false); }
+  }
+
   async function save() {
     if (asked === null || !mark) return;
+    await guarded(() => doSave(asked, mark));
+  }
+
+  async function doSave(asked: number, mark: ReconcileMark) {
     const previous = mark;
     const diff = asked - expected;
     const now = nowISO();
@@ -84,7 +102,7 @@ export function ReconcileScreen() {
   }
 
   async function settle(tx: Transaction) {
-    await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: nowISO() });
+    await guarded(() => localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: nowISO() }));
   }
 
   const diff = asked === null ? 0 : asked - expected;
@@ -93,6 +111,7 @@ export function ReconcileScreen() {
   const amount = formatMoney(Math.abs(diff));
   const dialog = asked !== null && mark && (
     <ConfirmSheet
+      busy={busy}
       onResult={(choice) => { if (choice === 'confirm') void save(); else setAsked(null); }}
       options={{
         tone: 'q10',
@@ -112,6 +131,24 @@ export function ReconcileScreen() {
         confirmLabel: t('action.save'),
       }}
     >
+      {!negative && cardPaid > 0 && (
+        <p data-testid="reconcile-card-paid" style={{ margin: '14px 0 0', fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+          {fill(t('reconcile.cardPaid'), { amount: formatMoney(cardPaid) })}
+        </p>
+      )}
+      {sharedLoose.length > 0 && (
+        <div style={{ marginTop: 14 }}>
+          <p style={{ margin: '0 0 6px', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.4 }}>{t('reconcile.sharedNoMethod')}</p>
+          <div style={{ background: 'var(--surface-sunken)', borderRadius: 14, padding: '4px 0' }}>
+            {sharedLoose.map((x) => (
+              <div key={x.id} style={{ display: 'flex', gap: 8, padding: '6px 12px', fontSize: 15 }}>
+                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.concept}</span>
+                <span className="figures" style={{ color: 'var(--text-muted)' }}>− {formatMoney(x.amount)} · {dateLabel(x.date, t)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {waiting.length > 0 && (
         <div style={{ marginTop: 14 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>{t('reconcile.didItHappen')}</div>
@@ -124,7 +161,7 @@ export function ReconcileScreen() {
                     {x.type === 'income' ? '+' : '−'} {formatMoney(x.amount)} · {dateLabel(x.date, t)}
                   </span>
                 </span>
-                <Button variant="secondary" onClick={() => void settle(x)}>
+                <Button variant="secondary" disabled={busy} onClick={() => void settle(x)}>
                   {t(x.type === 'income' ? 'reconcile.gotIt' : 'reconcile.paidIt')}
                 </Button>
               </div>

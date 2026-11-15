@@ -44,3 +44,19 @@ export function parseTyped(text: string, currency: string): number {
   const n = parseInt(whole || '0', 10) || 0;
   return scaleOf(currency) === 1 ? n : n * 100 + (parseInt(dec.padEnd(2, '0').slice(0, 2), 10) || 0);
 }
+
+/**
+ * A personal amount field, in whole units of its currency (audit 2026-11-15,
+ * FIN-3): "12.99" USD → 12.99, "80000" COP → 80000; null when empty. Editing
+ * a USD 12,99 purchase read "12.99" as 1299 when only digits were kept.
+ */
+export function parseTypedUnits(text: string, currency: string): number | null {
+  return text.trim() ? toUnits(parseTyped(text, currency), currency) : null;
+}
+
+/** What a personal amount field shows for a saved amount in whole units: "12.99", "80000". */
+export function unitsTyped(units: number, currency: string): string {
+  const minor = toMinor(units, currency);
+  const scale = scaleOf(currency);
+  return minor % scale === 0 ? String(minor / scale) : (minor / scale).toFixed(2);
+}

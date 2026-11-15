@@ -1,6 +1,7 @@
 import { payDaysOf } from '@/domain/period/period';
 import { useLanguage } from '@/i18n/language';
-import { Fragment, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { runSafe } from '@/lib/runSafe';
 import { useConfirm } from '@/components/ui/ConfirmSheet';
 import { showToast } from '@/components/ui/Toast';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -419,7 +420,20 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     });
   }
 
-  async function handleSave(tx: Transaction, installmentPlan?: { installments: number; installmentAmount?: number }) {
+  // One write at a time (audit FE-2): a double tap on Guardar, Duplicar or
+  // Eliminar wrote twice. A failure says so and the form stays open.
+  const writingRef = useRef(false);
+  async function once(fn: () => Promise<void>) {
+    if (writingRef.current) return;
+    writingRef.current = true;
+    try { await runSafe(fn); } finally { writingRef.current = false; }
+  }
+
+  function handleSave(tx: Transaction, installmentPlan?: { installments: number; installmentAmount?: number }) {
+    return once(() => saveTx(tx, installmentPlan));
+  }
+
+  async function saveTx(tx: Transaction, installmentPlan?: { installments: number; installmentAmount?: number }) {
     if (installmentPlan && installmentPlan.installments > 1) {
       const method = tx.paymentMethodId ? paymentMethods.find((m) => m.id === tx.paymentMethodId) : undefined;
       await createInstallmentPlan(tx, installmentPlan.installments, method, installmentPlan.installmentAmount);
@@ -435,7 +449,11 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
 
   /** Deleting one installment deletes the entire plan: one with a hole
    *  at installment 7 means nothing, and silently throws off the limit. */
-  async function handleDelete() {
+  function handleDelete() {
+    return once(deleteTx);
+  }
+
+  async function deleteTx() {
     if (!editing) return;
     const plan = editing.installmentGroupId && (editing.installmentCount ?? 1) > 1;
     const ok = await confirm({
@@ -451,7 +469,11 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     closeForm();
   }
 
-  async function handleDuplicate() {
+  function handleDuplicate() {
+    return once(duplicateTx);
+  }
+
+  async function duplicateTx() {
     if (!editing) return;
     const now = new Date().toISOString();
     await localRepository.saveTransaction({

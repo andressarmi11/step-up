@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { runSafe } from '@/lib/runSafe';
 import { Sheet } from '@/components/ui/Sheet';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -18,7 +19,7 @@ import { materializeRecurringRules } from '@/data/local/materialize';
 import { isSupabaseConfigured } from '@/data/supabase/client';
 import { addExpense, editExpense, editRecurring } from '@/data/supabase/shared';
 import { shareTxId } from '@/domain/shared/effect';
-import { cleanTyped, parseTyped, scaleOf, toUnits } from '@/domain/shared/money';
+import { cleanTyped, parseTyped, parseTypedUnits, scaleOf, toUnits } from '@/domain/shared/money';
 import type { SharedExpense, SharedGroup, SharedKind } from '@/domain/shared/types';
 import { sharedCategory } from '@/features/shared/Forms';
 import { SplitSection, useSplit } from '@/features/shared/SplitSection';
@@ -92,6 +93,9 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const editing = shared?.expense ?? null;
   const { snapshot } = useSharedState();
   const { busy, run } = useSharedAction();
+  // A double tap on Guardar saved two movements or two repeats (audit FE-2).
+  const [savingNow, setSavingNow] = useState(false);
+  const savingRef = useRef(false);
   const [pickedGroup, setPickedGroup] = useState<string | null>(null);
   const [groupsOpen, setGroupsOpen] = useState(false);
   const group = shared?.group ?? snapshot.groups.find((g) => g.id === pickedGroup) ?? null;
@@ -180,7 +184,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     return () => window.clearTimeout(timer);
   }, [concept, conceptIndex, categoryId, method, methodId, cats, saving]);
 
-  const original = parseMoney(amountText);
+  const original = parseTypedUnits(amountText, cur);
   const fx = useFxRate(cur, mainCurrency, undefined, date);
   const fxRate = fx.status === 'same' ? 1 : fx.status === 'ready' ? fx.rate : null;
   const amount = original !== null && fxRate !== null ? convert(original, fxRate) : null;
@@ -207,7 +211,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const split = useSplit({ group, editing, amount: sharedAmount, currency: cur, concept: concept.trim() || defaultName });
   const canSave = group
     ? sharedAmount > 0 && split.valid && (!repeat || dayOk) && !busy
-    : amount !== null && amount > 0 && (!repeat || dayOk) && !tooMuch;
+    : amount !== null && amount > 0 && (!repeat || dayOk) && !tooMuch && !savingNow;
 
   const title = editing ? t('shared.editTitle') : saving
     ? t(repeat ? 'move.titleSavingRec' : 'move.titleSaving')
@@ -303,7 +307,15 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     else onClose();
   }
 
+  /** One save at a time; if the write fails it says so and the sheet stays open. */
   async function handleSave() {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSavingNow(true);
+    try { await runSafe(save); } finally { savingRef.current = false; setSavingNow(false); }
+  }
+
+  async function save() {
     setTouched(true);
     if (group) {
       if (canSave) { haptic('medium'); await saveShared(group); }
@@ -429,13 +441,13 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   // The amount's own currency: symbol small and grey beside the figure.
   const sample = formatMoney(0, cur);
   const symbol = sample.replace(/[\d\s]/g, '');
-  // With cents (a shared one in dollars) it shows as typed: "20,5".
-  const decimal = !!group && scaleOf(cur) > 1;
+  // With cents (a shared one, or a personal one in a foreign currency, FIN-3) it shows as typed: "20,5".
+  const decimal = scaleOf(cur) > 1 && (!!group || cur !== mainCurrency);
   const figure = !amountText ? '' : decimal ? amountText : formatMoney(Number(amountText), cur).replace(symbol, '').trim();
   const hasAmount = group ? sharedAmount > 0 : !!(amount && amount > 0);
   const amountColor = !hasAmount ? 'var(--text-dim)' : income ? 'var(--positive-text)' : 'var(--text)';
   const shownMain = group ? (sharedAmount && fxRate !== null ? convert(toUnits(sharedAmount, cur), fxRate) : null) : amount;
-  const typeAmount = (raw: string) => setAmountText(group ? cleanTyped(raw, cur) : raw.replace(/[^0-9]/g, '').slice(0, 12));
+  const typeAmount = (raw: string) => setAmountText(decimal ? cleanTyped(raw, cur) : raw.replace(/[^0-9]/g, '').slice(0, 12));
   const reminderOn = reminder !== 'none';
 
   async function requestClose() {

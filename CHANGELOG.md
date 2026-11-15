@@ -12,6 +12,29 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.28.0] — 2026-11-15
+
+### Added
+- Cuadre con el banco: when a card statement was paid since the last cuadre,
+  the dialog says "Pagaste la tarjeta por $X…" and takes it off what was
+  expected, so paying the card no longer proposes an "Ajuste de cuadre" that
+  takes those purchases out of "Te queda" a second time (audit 2026-11-15,
+  FIN-1).
+- Your part of a shared expense with no payment method, after the last
+  cuadre, no longer counts in the expected figure until it has one (it may
+  have gone on a card); the dialog lists them (FIN-9).
+
+### Fixed
+- A double tap on Guardar (cuadre, Nuevo movimiento with Repetir, cuotas or
+  viaje, and the movement form's Guardar, Duplicar and Eliminar) writes once.
+  If the phone can't save, a toast says so and the sheet stays open (FE-1, FE-2).
+- Editing a purchase in USD 12,99 keeps 12,99 (it was saved as USD 1.299);
+  the amount field takes cents in a foreign currency (FIN-3).
+- Deleting a card gives its movements a fresh update time, so the next sync
+  sends them without the card (BE-1, client side; the database side is
+  migration 0056).
+- The repeat every 14 days reads "Cada 2 semanas", not "Quincenal" (FIN-4).
+
 ## [1.27.2] — 2026-11-15
 
 ### Fixed

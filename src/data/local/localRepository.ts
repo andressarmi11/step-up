@@ -101,7 +101,10 @@ const baseRepository: Repository = {
     // Transactions are NOT deleted: that's money that really was spent.
     // They're left without a method, and the UI already tolerates
     // paymentMethod undefined.
-    await db.transactions.where('paymentMethodId').equals(id).modify({ paymentMethodId: null });
+    // With a fresh updatedAt (audit 2026-11-15, BE-1), like the rules below:
+    // the next push sends them with null instead of the card that is gone.
+    const txs = await db.transactions.where('paymentMethodId').equals(id).toArray();
+    await db.transactions.bulkPut(txs.map((tx) => seal({ ...tx, paymentMethodId: null })));
     // filter, not where: recurringRules only indexes 'id, frequency' (db.ts),
     // so where('paymentMethodId') would blow up. There are few rules anyway.
     const rules = await db.recurringRules.filter((r) => r.paymentMethodId === id).toArray();
