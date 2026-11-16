@@ -88,7 +88,7 @@ export function TabBar() {
           background: active ? (rail ? 'var(--line-strong)' : 'var(--nav-active)') : 'transparent',
           color: active ? (rail ? 'var(--text)' : 'var(--nav-active-ink)') : rail ? 'var(--text-faint)' : 'var(--nav-ink)',
           boxShadow: active && !rail ? 'var(--nav-active-shadow)' : 'none',
-          fontSize: 12,
+          fontSize: 'var(--fs-12)',
           fontWeight: 600,
           transition: 'background var(--dur-fast) var(--ease-spring-out), color var(--dur-fast) var(--ease-spring-out)',
         };
@@ -344,7 +344,7 @@ function QuickActionSheet({
             background: 'var(--surface-sunken)',
             color: 'var(--text)',
             fontWeight: 600,
-            fontSize: 15,
+            fontSize: 'var(--fs-15)',
             cursor: 'pointer',
           }}
         >
@@ -390,10 +390,10 @@ function ActionRow({ icon, tone, label, sub, onClick, first = false }: {
         </svg>
       </span>
       <span style={{ flex: 1 }}>
-        <span style={{ display: 'block', fontSize: 17, fontWeight: 600 }}>{label}</span>
-        <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{sub}</span>
+        <span style={{ display: 'block', fontSize: 'var(--fs-17)', fontWeight: 600 }}>{label}</span>
+        <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{sub}</span>
       </span>
-      <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 17 }}>›</span>
+      <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 'var(--fs-17)' }}>›</span>
     </button>
   );
 }

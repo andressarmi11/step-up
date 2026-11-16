@@ -22,6 +22,7 @@ import { expandInstallments } from '@/domain/credit-card/installments';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
 import { cleanTyped, parseTypedUnits, scaleOf, unitsTyped } from '@/domain/shared/money';
 import type { Category, PaymentMethod, Transaction, TransactionType } from '@/domain/types';
+import { carriedFrom } from '@/domain/types';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { shortDay } from '@/lib/formatShortDate';
 import { db } from '@/data/db';
@@ -359,11 +360,16 @@ export function TransactionForm({
   const quick = quickCurrencyList(mainCurrency, quickCurrencies);
 
   const dialogRef = useDialogo(onCancel);
+  // "Saldo a favor" is worked out from the period before (domain/period/carry.ts):
+  // an amount typed here was overwritten on the next recount, so it can't be
+  // typed, and the sheet says why (audit 2026-11-15, FIN-15).
+  const carry = !!existing && carriedFrom(existing) !== null;
 
   // The pieces, shared by the phone sheet and the desktop dialog.
   const amountInput = (
     <input
       value={figure}
+      readOnly={carry}
       onChange={(e) => setValue((v) => ({ ...v, amountText: decimal ? cleanTyped(e.target.value, v.currency) : e.target.value.replace(/[^0-9]/g, '').slice(0, 12) }))}
       placeholder="0"
       // The device's own number keyboard (Root, 2026-10-19: no built-in keypad).
@@ -385,7 +391,7 @@ export function TransactionForm({
     />
   );
   const symbolMark = (
-    <span aria-hidden className="figures" style={{ fontSize: wide ? 34 : 22, fontWeight: 700, color: 'var(--text-faint)', marginTop: wide ? 0 : 7, lineHeight: 'normal', letterSpacing: '-0.035em' }}>{symbol}</span>
+    <span aria-hidden className="figures" style={{ fontSize: wide ? 'var(--fs-34)' : 'var(--fs-22)', fontWeight: 700, color: 'var(--text-faint)', marginTop: wide ? 0 : 7, lineHeight: 'normal', letterSpacing: '-0.035em' }}>{symbol}</span>
   );
   const amountField = (
     <label style={{ display: 'flex', alignItems: wide ? 'baseline' : 'flex-start', justifyContent: wide ? 'flex-start' : 'center', gap: wide ? 6 : 4, margin: wide ? 0 : '26px 0 0' }}>
@@ -411,7 +417,11 @@ export function TransactionForm({
 
 
   // Equivalence in the main currency, at today's rate.
-  const amountHint = isForeign ? (
+  const amountHint = carry ? (
+    <p style={{ margin: wide ? '6px 0 0' : '4px 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', textAlign: wide ? 'left' : 'center' }}>
+      {t('form.carryAutomatic')}
+    </p>
+  ) : isForeign ? (
     <FxLine fx={fx} amount={amount} main={mainCurrency} align={wide ? 'left' : 'center'} compact={!wide} />
   ) : (
     // Keeps the line's height, so picking another currency doesn't push
@@ -430,11 +440,11 @@ export function TransactionForm({
       style={wide ? {
         width: '100%', height: 44, padding: '0 12px', margin: '8px 0 0',
         borderRadius: 14, border: '1px solid var(--line-strong)', outline: 'none',
-        background: 'var(--paper)', color: 'var(--text)', fontSize: 15, textAlign: 'left',
+        background: 'var(--paper)', color: 'var(--text)', fontSize: 'var(--fs-15)', textAlign: 'left',
       } : {
         // Prototype 1a: just text, centred under the amount.
         width: '100%', margin: '4px 0 8px', padding: '6px 0', border: 'none', outline: 'none',
-        background: 'none', color: 'var(--text)', fontSize: 17, textAlign: 'center',
+        background: 'none', color: 'var(--text)', fontSize: 'var(--fs-17)', textAlign: 'center',
       }}
     />
   );
@@ -481,7 +491,7 @@ export function TransactionForm({
             border: `1px solid ${value.categoryId === c.id ? categoryColor(c) : 'var(--line)'}`,
             background: value.categoryId === c.id ? `color-mix(in srgb, ${categoryColor(c)} 18%, var(--surface))` : 'var(--paper)',
             color: 'var(--text)',
-            fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
+            fontSize: 'var(--fs-13)', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
             transition: 'all var(--dur-fast) var(--ease-spring-out)',
           }}
         >
@@ -509,7 +519,7 @@ export function TransactionForm({
   );
 
   const cardCycleLine = isCredit && paymentPreview && installments === 1 && (
-        <p style={{ margin: '0 0 10px', fontSize: wide ? 'var(--text-sm)' : 12, color: 'var(--q25-text)', fontWeight: wide ? 600 : 400, textAlign: wide ? 'left' : 'center' }}>
+        <p style={{ margin: '0 0 10px', fontSize: wide ? 'var(--text-sm)' : 'var(--fs-12)', color: 'var(--q25-text)', fontWeight: wide ? 600 : 400, textAlign: wide ? 'left' : 'center' }}>
           {fill(t('form.cardCycle'), { cutoff: selectedMethod?.cutoffDay ?? 15, payment: shortDate(paymentPreview) })}
         </p>
   );
@@ -517,7 +527,7 @@ export function TransactionForm({
 
   const pickDate = (iso: string) => setValue((v) => ({ ...v, date: iso, markPaidNow: iso <= todayISO() }));
   const datePendingNote = value.date > todayISO() && !value.markPaidNow && (
-    <p style={{ margin: '0 0 10px', fontSize: wide ? 'var(--text-sm)' : 12, color: 'var(--text-muted)', fontWeight: wide ? 600 : 400, textAlign: wide ? 'left' : 'center' }}>
+    <p style={{ margin: '0 0 10px', fontSize: wide ? 'var(--text-sm)' : 'var(--fs-12)', color: 'var(--text-muted)', fontWeight: wide ? 600 : 400, textAlign: wide ? 'left' : 'center' }}>
       {t('form.datePendingNote')}
     </p>
   );
@@ -615,7 +625,7 @@ export function TransactionForm({
   // Left that account: the row is only the user's now, deleted here.
   const ownShared = !!existing?.sharedKind && canDeleteHere(existing, activeShared);
   const sharedLine = existing?.sharedKind && (
-    <p data-testid="tx-shared-note" style={{ margin: '14px 0 0', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+    <p data-testid="tx-shared-note" style={{ margin: '14px 0 0', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.45 }}>
       {ownShared ? t('shared.fromLeftAccount') : (
         <>
           {fill(t('shared.fromShared'), { group: sharedGroupName ?? '' })}{' '}
@@ -629,7 +639,7 @@ export function TransactionForm({
 
   // What arrived on its own says where from (BANDEJA.md): "Origen: SMS Bancolombia".
   const sourceLine = existing?.source && (
-    <p style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '14px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
+    <p style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '14px 0 0', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>
       <ArrivedAloneMark />
       {fill(t('inbox.origin'), { source: [t(`inbox.src.${existing.source}`), existing.sourceLabel].filter(Boolean).join(' ') })}
     </p>
@@ -684,7 +694,7 @@ export function TransactionForm({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <h2 style={{ flex: 1, margin: 0, fontSize: 22, fontWeight: 700, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
+            <h2 style={{ flex: 1, margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
               {headerLabel}
             </h2>
             {!existing && (
@@ -747,7 +757,7 @@ export function TransactionForm({
               {editActions}
             </div>
             <div>
-              <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 600, color: 'var(--text-faint)' }}>
+              <p style={{ margin: '0 0 8px', fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)' }}>
                 {fill(t('desk.dateOf'), { date: relativeDayLabel(value.date, todayISO(), t) })}
               </p>
               <MiniCalendar value={value.date} today={todayISO()} onChange={pickDate} />
@@ -761,7 +771,7 @@ export function TransactionForm({
               onClick={onCancel}
               style={{
                 height: 42, padding: '0 18px', borderRadius: 14, border: '1px solid var(--line-strong)',
-                background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
+                background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer',
               }}
             >
               {t('action.cancel')}
@@ -770,7 +780,7 @@ export function TransactionForm({
               type="button"
               onClick={handleSubmit}
               disabled={!canSave}
-              style={{ ...saveButtonStyle, height: 42, padding: '0 22px', borderRadius: 14, fontSize: 15 }}
+              style={{ ...saveButtonStyle, height: 42, padding: '0 22px', borderRadius: 14, fontSize: 'var(--fs-15)' }}
             >
               {t('action.save')}
             </button>
@@ -796,12 +806,12 @@ export function TransactionForm({
             onClick={onCancel}
             style={{
               justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none',
-              color: 'var(--q10-text)', fontSize: 17, cursor: 'pointer',
+              color: 'var(--q10-text)', fontSize: 'var(--fs-17)', cursor: 'pointer',
             }}
           >
             {t('action.cancel')}
           </button>
-          <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)' }}>
+          <span style={{ fontSize: 'var(--fs-17)', fontWeight: 700, color: 'var(--text)' }}>
             {headerLabel}
           </span>
           {editActions ? (
@@ -859,7 +869,7 @@ export function TransactionForm({
               aria-label={fill(t('form.chooseDate'), { date: dateLabel(value.date, t, 'long') })}
               style={{
                 flex: 'none', display: 'flex', alignItems: 'center', gap: 6, minHeight: 40, padding: '0 12px',
-                borderRadius: 14, cursor: 'pointer', fontSize: 13, fontWeight: 600, alignSelf: 'flex-start',
+                borderRadius: 14, cursor: 'pointer', fontSize: 'var(--fs-13)', fontWeight: 600, alignSelf: 'flex-start',
                 border: `1px solid ${dateOpen ? 'var(--q10)' : 'transparent'}`,
                 background: dateOpen ? 'var(--q10-soft)' : 'var(--paper)', color: 'var(--text)',
               }}
@@ -903,7 +913,7 @@ export function TransactionForm({
           type="button"
           onClick={handleSubmit}
           disabled={!canSave}
-          style={{ ...saveButtonStyle, width: '100%', height: 50, borderRadius: 14, fontSize: 17, marginTop: 14 }}
+          style={{ ...saveButtonStyle, width: '100%', height: 50, borderRadius: 14, fontSize: 'var(--fs-17)', marginTop: 14 }}
         >
           {t('action.save')}
         </button>
@@ -914,7 +924,7 @@ export function TransactionForm({
 const inputStyle: React.CSSProperties = {
   width: '100%', minHeight: 'var(--tap)', padding: '0 12px', marginBottom: 14,
   borderRadius: 'var(--radius-s)', border: '1px solid var(--line-strong)',
-  background: 'var(--surface)', color: 'var(--text)', fontSize: 17,
+  background: 'var(--surface)', color: 'var(--text)', fontSize: 'var(--fs-17)',
 };
 const errorText: React.CSSProperties = { margin: '-10px 0 10px', fontSize: 'var(--text-xs)', color: 'var(--danger-text)' };
 
@@ -922,7 +932,7 @@ function foldChip(open: boolean): React.CSSProperties {
   return {
     height: 32, padding: '0 11px', borderRadius: 999, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer',
     border: `1px solid ${open ? 'var(--q10)' : 'var(--line-strong)'}`, background: open ? 'var(--q10-soft)' : 'var(--surface)',
-    fontWeight: 600, fontSize: 13, color: 'var(--text)', whiteSpace: 'nowrap',
+    fontWeight: 600, fontSize: 'var(--fs-13)', color: 'var(--text)', whiteSpace: 'nowrap',
   };
 }
 
@@ -934,7 +944,7 @@ const secondaryButtonStyle: React.CSSProperties = {
 
 /** A block's small label in the desktop form (prototype 2a: "Moneda", "Categoría"…). */
 function DeskLabel({ children, id }: { children: React.ReactNode; id?: string }) {
-  return <div id={id} style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-faint)', margin: '16px 0 8px' }}>{children}</div>;
+  return <div id={id} style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)', margin: '16px 0 8px' }}>{children}</div>;
 }
 
 /** "≈ $ 80.000 COP · tasa de hoy 4.016" — read-only: the rate is fetched. */
@@ -961,7 +971,7 @@ export function FxLine({ fx, amount, main, align = 'center', compact = false }: 
       role="status"
       className="figures"
       style={{
-        margin: compact ? '4px 0 0' : '0 0 10px', textAlign: align, fontSize: compact ? 12 : 'var(--text-sm)',
+        margin: compact ? '4px 0 0' : '0 0 10px', textAlign: align, fontSize: compact ? 'var(--fs-12)' : 'var(--text-sm)',
         minHeight: compact ? 16 : undefined,
         color: fx.status === 'unavailable' ? 'var(--danger-text)' : 'var(--text-muted)',
       }}

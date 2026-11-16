@@ -50,7 +50,7 @@ export function Screen({ title, subtitle, right, back, backAction, wide, hideTit
             textDecoration: 'none',
           }}
         >
-          <span aria-hidden="true" style={{ fontSize: 22, lineHeight: 1, marginTop: -2 }}>‹</span>
+          <span aria-hidden="true" style={{ fontSize: 'var(--fs-22)', lineHeight: 1, marginTop: -2 }}>‹</span>
           {back.label}
         </Link>
       ) : <span />}
@@ -81,7 +81,7 @@ export function Screen({ title, subtitle, right, back, backAction, wide, hideTit
             className="figures"
             style={{
               margin: 0,
-              fontSize: 34,
+              fontSize: 'var(--fs-34)',
               fontWeight: 700,
               letterSpacing: '-0.025em',
               lineHeight: 'var(--lh-tight)',
@@ -94,7 +94,7 @@ export function Screen({ title, subtitle, right, back, backAction, wide, hideTit
               style={{
                 margin: '4px 0 0',
                 color: 'var(--text-muted)',
-                fontSize: 15,
+                fontSize: 'var(--fs-15)',
               }}
             >
               {subtitle}

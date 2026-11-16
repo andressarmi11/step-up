@@ -1,9 +1,9 @@
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, useMemo } from 'react';
+import { useAllTransactions } from '@/data/local/allTransactions';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { showToast } from '@/components/ui/Toast';
-import { db } from '@/data/db';
 import { localRepository } from '@/data/local/localRepository';
 import { deletePlan, endPlan, renewPlan, useActivePlan } from '@/data/local/savingsPlans';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
@@ -68,10 +68,10 @@ function PlanEntry({ desktop }: { desktop: boolean }) {
     >
       <SparkleTile size={40} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 700, fontSize: 17 }}>{t('save.title')}</span>
-        <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)', marginTop: 1 }}>{t('save.entrySub')}</span>
+        <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-17)' }}>{t('save.title')}</span>
+        <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', marginTop: 1 }}>{t('save.entrySub')}</span>
       </span>
-      <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 22 }}>›</span>
+      <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 'var(--fs-22)' }}>›</span>
     </button>
   );
 }
@@ -101,8 +101,8 @@ function DesktopEntry({ onOpen }: { onOpen: () => void }) {
     >
       <SparkleTile size={44} />
       <div>
-        <h2 style={{ margin: 0, fontWeight: 700, fontSize: 22 }}>{t('save.title')}</h2>
-        <p style={{ margin: '6px 0 0', fontSize: 15, lineHeight: 1.5, color: 'var(--text-muted)' }}>
+        <h2 style={{ margin: 0, fontWeight: 700, fontSize: 'var(--fs-22)' }}>{t('save.title')}</h2>
+        <p style={{ margin: '6px 0 0', fontSize: 'var(--fs-15)', lineHeight: 1.5, color: 'var(--text-muted)' }}>
           {t('save.entrySub')}
           {estimate !== null && (<>
             {' '}{before}<b className="figures" data-testid="plan-estimate" style={{ color: 'var(--positive-text)' }}>{money(estimate)}</b>{after}
@@ -110,11 +110,11 @@ function DesktopEntry({ onOpen }: { onOpen: () => void }) {
         </p>
       </div>
       <div style={{ marginTop: 'auto', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <button type="button" onClick={onOpen} style={{ height: 44, padding: '0 20px', borderRadius: 14, border: 'none', background: 'var(--positive-fill)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}>
+        <button type="button" onClick={onOpen} style={{ height: 44, padding: '0 20px', borderRadius: 14, border: 'none', background: 'var(--positive-fill)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
           {t('save.seeMyPlan')}
         </button>
         {aiOn && (
-          <button type="button" onClick={() => navigate('/analisis/ahorrar?ai=1')} style={{ height: 44, padding: '0 18px', borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--positive-text)', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}>
+          <button type="button" onClick={() => navigate('/analisis/ahorrar?ai=1')} style={{ height: 44, padding: '0 18px', borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--positive-text)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
             {t('ai.askButton')}
           </button>
         )}
@@ -136,9 +136,9 @@ function PlanEnded({ plan, desktop }: { plan: SavingsPlan; desktop: boolean }) {
     <section aria-label={t('save.endedTitle')} style={{ ...greenCard, padding: desktop ? 24 : 16, margin: desktop ? 0 : '0 0 12px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <SparkleTile size={32} />
-        <span style={{ flex: 1, fontWeight: 700, fontSize: 17 }}>{t('save.endedTitle')}</span>
+        <span style={{ flex: 1, fontWeight: 700, fontSize: 'var(--fs-17)' }}>{t('save.endedTitle')}</span>
       </div>
-      <p style={{ margin: '10px 0 0', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+      <p style={{ margin: '10px 0 0', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.45 }}>
         {fill(t('save.endedBody'), { date: fullDate(plan.endDate, language) })}
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 12 }}>
@@ -149,7 +149,7 @@ function PlanEnded({ plan, desktop }: { plan: SavingsPlan; desktop: boolean }) {
             const renewed = await renewPlan(plan);
             showToast(fill(t('save.renewed'), { date: fullDate(renewed.endDate, language) }));
           })}
-          style={{ height: 42, borderRadius: 14, border: 'none', background: 'var(--positive-fill)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}
+          style={{ height: 42, borderRadius: 14, border: 'none', background: 'var(--positive-fill)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' }}
         >
           {t('save.renew')}
         </button>
@@ -157,7 +157,7 @@ function PlanEnded({ plan, desktop }: { plan: SavingsPlan; desktop: boolean }) {
           type="button"
           disabled={busy}
           onClick={() => void run(async () => { await endPlan(plan); showToast(t('save.ended')); })}
-          style={{ height: 42, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}
+          style={{ height: 42, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}
         >
           {t('save.end')}
         </button>
@@ -171,7 +171,8 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
   // Shared accounts' "lent" and "reimbursement" rows aren't spending or income.
-  const transactions = useLiveQuery(() => db.transactions.filter(countsInAnalytics).toArray(), []) ?? EMPTY;
+  const all = useAllTransactions();
+  const transactions = useMemo(() => all?.filter(countsInAnalytics) ?? EMPTY, [all]);
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const byId = new Map(categories.map((c) => [c.id, c]));
   const today = todayISO();
@@ -184,7 +185,7 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
   let body: React.ReactNode;
   if (!p.covers) {
     body = (
-      <div style={{ marginTop: desktop ? 16 : 12, padding: desktop ? 14 : 12, borderRadius: 14, background: 'var(--paper)', fontSize: desktop ? 15 : 13, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+      <div style={{ marginTop: desktop ? 16 : 12, padding: desktop ? 14 : 12, borderRadius: 14, background: 'var(--paper)', fontSize: desktop ? 'var(--fs-15)' : 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.45 }}>
         {p.reason === 'notStarted'
           ? fill(t('save.planStartsLater'), { date: fullDate(plan.startDate, language), period })
           : fill(t('save.planEnded'), { period })}
@@ -208,11 +209,11 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
     const paceX = `calc(${(p.pace * 100).toFixed(1)}% - 1px)`;
     const months = (n: number) => (Math.round(n * 10) / 10).toString().replace('.', language === 'en' ? '.' : ',');
     body = (<>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: desktop ? 20 : 14, fontSize: desktop ? 15 : 13, color: 'var(--text-muted)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: desktop ? 20 : 14, fontSize: desktop ? 'var(--fs-15)' : 'var(--fs-13)', color: 'var(--text-muted)' }}>
         <span>{fill(t(p.started ? 'save.savedIn' : 'save.notYetIn'), { period })}</span>
         <span className="figures">{fill(t('save.goalOf'), { amount: money(p.goal) })}</span>
       </div>
-      <div className="figures" data-testid="plan-saved" style={{ fontSize: desktop ? 40 : 34, fontWeight: 700, letterSpacing: '-.03em', color: 'var(--positive-text)', marginTop: 2 }}>
+      <div className="figures" data-testid="plan-saved" style={{ fontSize: desktop ? 40 : 'var(--fs-34)', fontWeight: 700, letterSpacing: '-.03em', color: 'var(--positive-text)', marginTop: 2 }}>
         {money(p.saved)}
       </div>
       <div
@@ -226,7 +227,7 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
         <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${p.goal ? Math.min(100, (p.saved / p.goal) * 100) : 0}%`, borderRadius: 5, background: 'var(--positive)' }} />
         <span aria-hidden data-testid="pace-line" style={{ position: 'absolute', top: desktop ? -4 : -3, bottom: desktop ? -4 : -3, left: paceX, width: 2, borderRadius: 1, background: 'var(--text)', opacity: 0.7 }} />
       </div>
-      <div style={{ fontSize: desktop ? 13 : 12, marginTop: desktop ? 10 : 8, color: noteColor }}>{note}</div>
+      <div style={{ fontSize: desktop ? 'var(--fs-13)' : 'var(--fs-12)', marginTop: desktop ? 10 : 8, color: noteColor }}>{note}</div>
       <div style={desktop
         ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '4px 24px', marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--line)' }
         : { marginTop: 14, paddingTop: 4, borderTop: '1px solid var(--line)' }}
@@ -239,7 +240,7 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
             <div key={r.categoryId} data-testid={`plan-row-${r.categoryId}`} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0' }}>
               <CategoryAvatar icon={r.icon} color={r.color} size={desktop ? 30 : 28} />
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13 }}>
+                <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 'var(--fs-13)' }}>
                   <span style={{ fontWeight: 600 }}>{r.name}</span>
                   <span className="figures" style={{ color: txtColor }}>{fill(t('save.categorySpent'), { spent: short(r.spent), top: short(r.top) })}</span>
                 </span>
@@ -253,7 +254,7 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
         })}
       </div>
       {(range === 'año' || range === 'trimestre') && (
-        <div style={{ marginTop: desktop ? 12 : 8, padding: desktop ? '12px 14px' : '10px 12px', borderRadius: 14, background: 'var(--paper)', fontSize: desktop ? 15 : 13 }}>
+        <div style={{ marginTop: desktop ? 12 : 8, padding: desktop ? '12px 14px' : '10px 12px', borderRadius: 14, background: 'var(--paper)', fontSize: desktop ? 'var(--fs-15)' : 'var(--fs-13)' }}>
           {range === 'año'
             ? fill(t(months(p.monthsToDecember) === '1' ? 'save.projectionOne' : 'save.projection'), { amount: money(p.projection), n: months(p.monthsToDecember) })
             : fill(t('save.quarterCover'), { n: months(p.planMonths) })}
@@ -267,14 +268,14 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
       <div style={{ display: 'flex', alignItems: 'center', gap: desktop ? 12 : 10 }}>
         <SparkleTile size={desktop ? 38 : 32} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontWeight: 700, fontSize: 17 }}>{title}</span>
-          <span className="figures" style={{ display: 'block', fontSize: desktop ? 13 : 12, color: 'var(--text-muted)' }}>{windowTxt}</span>
+          <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-17)' }}>{title}</span>
+          <span className="figures" style={{ display: 'block', fontSize: desktop ? 'var(--fs-13)' : 'var(--fs-12)', color: 'var(--text-muted)' }}>{windowTxt}</span>
         </span>
         {desktop ? (<>
           <button type="button" onClick={() => navigate('/analisis/ahorrar')} style={outlined('var(--q10-text)')}>{t('save.adjust')}</button>
           <button type="button" onClick={() => setConfirming(true)} style={outlined('var(--danger-text)')}>{t('save.delete')}</button>
         </>) : (
-          <button type="button" onClick={() => navigate('/analisis/ahorrar')} style={{ border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer', padding: 0 }}>
+          <button type="button" onClick={() => navigate('/analisis/ahorrar')} style={{ border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer', padding: 0 }}>
             {t('save.adjust')}
           </button>
         )}
@@ -291,5 +292,5 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
 }
 
 function outlined(color: string): CSSProperties {
-  return { height: 36, padding: '0 14px', borderRadius: 10, border: '1px solid var(--line-strong)', background: 'none', color, fontWeight: 600, fontSize: 13, cursor: 'pointer' };
+  return { height: 36, padding: '0 14px', borderRadius: 10, border: '1px solid var(--line-strong)', background: 'none', color, fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer' };
 }

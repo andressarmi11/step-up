@@ -112,11 +112,11 @@ export function SettingsRow({ icon, tint = 'var(--text-muted)', label, value, to
         <IconTile tint={tint}>{icon}</IconTile>
       )}
       <span style={{ flex: '1 0 auto', maxWidth: '100%', minWidth: 0, padding: sub ? '8px 0' : 0 }}>
-        <span style={{ display: 'block', fontSize: 17, color: danger ? 'var(--danger-text)' : 'var(--text)', whiteSpace: value ? 'nowrap' : undefined }}>{label}</span>
+        <span style={{ display: 'block', fontSize: 'var(--fs-17)', color: danger ? 'var(--danger-text)' : 'var(--text)', whiteSpace: value ? 'nowrap' : undefined }}>{label}</span>
         {sub && <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{sub}</span>}
       </span>
       {value && (
-        <span style={{ flex: '0 1 auto', minWidth: 0, fontSize: 15, color: 'var(--text-faint)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'right' }}>{value}</span>
+        <span style={{ flex: '0 1 auto', minWidth: 0, fontSize: 'var(--fs-15)', color: 'var(--text-faint)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'right' }}>{value}</span>
       )}
       {chevron && <RowChevron />}
     </>
@@ -141,7 +141,7 @@ export function SettingsRow({ icon, tint = 'var(--text-muted)', label, value, to
 
 /** The row's "›" (prototype: an 18px glyph in --text-dim). */
 export function RowChevron() {
-  return <span aria-hidden style={{ flex: 'none', color: 'var(--text-dim)', fontSize: 17, lineHeight: 1 }}>›</span>;
+  return <span aria-hidden style={{ flex: 'none', color: 'var(--text-dim)', fontSize: 'var(--fs-17)', lineHeight: 1 }}>›</span>;
 }
 
 export const rowStyle: React.CSSProperties = {
@@ -223,7 +223,7 @@ export function Stepper({ value, onChange, label, min, max, step = 1, format, on
           className="figures stepper-input"
           style={{
             width, minWidth: width, border: 'none', background: 'none', textAlign: 'center',
-            color: 'var(--text)', fontWeight: 700, fontSize: 17, padding: 0,
+            color: 'var(--text)', fontWeight: 700, fontSize: 'var(--fs-17)', padding: 0,
           }}
         />
       )}
@@ -243,7 +243,7 @@ export function Stepper({ value, onChange, label, min, max, step = 1, format, on
 function stepButton(disabled: boolean): React.CSSProperties {
   return {
     width: 32, height: 32, border: 'none', borderRadius: 9, background: 'var(--surface-sunken)',
-    color: 'var(--text)', fontSize: 17, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.4 : 1,
+    color: 'var(--text)', fontSize: 'var(--fs-17)', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.4 : 1,
   };
 }
 
@@ -290,12 +290,12 @@ export function ControlRow({ label, children, dot, badge }: {
       {dot && (
         <span aria-hidden className="figures" style={{
           minWidth: 24, height: 24, padding: '0 4px', boxSizing: 'border-box', borderRadius: 6, background: dot, flex: 'none',
-          display: 'grid', placeItems: 'center', color: 'var(--on-accent)', fontSize: 13, fontWeight: 600,
+          display: 'grid', placeItems: 'center', color: 'var(--on-accent)', fontSize: 'var(--fs-13)', fontWeight: 600,
         }}>
           {badge}
         </span>
       )}
-      <span style={{ flex: 1, fontSize: 17 }}>{label}</span>
+      <span style={{ flex: 1, fontSize: 'var(--fs-17)' }}>{label}</span>
       {children}
     </div>
   );
@@ -326,7 +326,7 @@ export function DashedButton({ children, onClick }: { children: ReactNode; onCli
       onClick={onClick}
       style={{
         marginTop: 14, width: '100%', minHeight: 48, borderRadius: 14, border: 'none', padding: '0 16px',
-        background: 'var(--surface)', fontWeight: 500, fontSize: 17, cursor: 'pointer', color: 'var(--q10-text)',
+        background: 'var(--surface)', fontWeight: 500, fontSize: 'var(--fs-17)', cursor: 'pointer', color: 'var(--q10-text)',
         textAlign: 'left', fontFamily: 'inherit',
       }}
     >

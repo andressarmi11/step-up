@@ -93,10 +93,10 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
   }, [tone, stacked]);
 
   const pill = (h: number) => ({
-    height: h, borderRadius: h / 2, fontSize: 15, cursor: 'pointer', padding: '0 14px',
+    height: h, borderRadius: h / 2, fontSize: 'var(--fs-15)', cursor: 'pointer', padding: '0 14px',
   });
   const cancelStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? 1, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600 };
-  const actionStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? 1.3, border: 'none', background: tone === 'neg' ? TONE.neg : TONE.q10, color: 'var(--on-accent)', fontWeight: 700 };
+  const actionStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? 1.3, border: 'none', background: tone === 'neg' ? 'var(--danger-fill)' : TONE.q10, color: 'var(--on-accent)', fontWeight: 700 };
   // One colour for the main button (design review 2026-11-10): blue, red only to delete. The icon keeps its tone.
 
   return (
@@ -129,15 +129,15 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
           <div aria-hidden style={{
             width: 44, height: 44, borderRadius: 999, display: 'grid', placeItems: 'center', marginBottom: 14,
             background: `color-mix(in srgb, ${TONE[iconTone]} 14%, var(--surface))`, color: TONE[iconTone],
-            fontSize: 22, fontWeight: 700,
+            fontSize: 'var(--fs-22)', fontWeight: 700,
           }}>{icon}</div>
         )}
-        <h2 id={titleId} style={{ margin: 0, fontSize: 22, fontWeight: 700, letterSpacing: '-.02em' }}>{title}</h2>
-        {body && <p style={{ margin: '6px 0 0', fontSize: 15, lineHeight: 1.45, color: 'var(--text-muted)' }}>{body}</p>}
+        <h2 id={titleId} style={{ margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-.02em' }}>{title}</h2>
+        {body && <p style={{ margin: '6px 0 0', fontSize: 'var(--fs-15)', lineHeight: 1.45, color: 'var(--text-muted)' }}>{body}</p>}
         {!!rows?.length && (
           <div style={{
             marginTop: 14, border: '1px solid var(--line)', background: 'var(--surface-sunken)', borderRadius: 14,
-            overflow: 'hidden', fontSize: 15, fontVariantNumeric: 'tabular-nums', textAlign: 'left',
+            overflow: 'hidden', fontSize: 'var(--fs-15)', fontVariantNumeric: 'tabular-nums', textAlign: 'left',
           }}>
             {rows.map((r, i) => (
               <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '11px 14px', borderTop: i ? '1px solid var(--line)' : 'none' }}>
@@ -154,7 +154,7 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
             {extraActions!.map((a) => (
               <button key={a.key} type="button" disabled={busy} onClick={() => onResult(a.key)} style={cancelStyle}>{a.label}</button>
             ))}
-            <button ref={cancelRef} type="button" onClick={() => onResult(null)} style={{ flex: 'none', height: 44, border: 'none', background: 'none', color: 'var(--text-muted)', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}>
+            <button ref={cancelRef} type="button" onClick={() => onResult(null)} style={{ flex: 'none', height: 44, border: 'none', background: 'none', color: 'var(--text-muted)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
               {cancelLabel}
             </button>
           </div>

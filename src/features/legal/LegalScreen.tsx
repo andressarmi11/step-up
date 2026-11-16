@@ -47,17 +47,17 @@ export function LegalIndexScreen({ inApp = false }: { inApp?: boolean }) {
             }}
           >
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', fontWeight: 700, fontSize: 17 }}>{t(TITLE_KEY[slug])}</span>
-              <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.35 }}>
+              <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-17)' }}>{t(TITLE_KEY[slug])}</span>
+              <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.35 }}>
                 {docs[slug].entrada}
               </span>
             </span>
-            <span aria-hidden style={{ flex: 'none', color: 'var(--text-dim)', fontSize: 17 }}>›</span>
+            <span aria-hidden style={{ flex: 'none', color: 'var(--text-dim)', fontSize: 'var(--fs-17)' }}>›</span>
           </button>
         ))}
       </div>
 
-      <p style={{ margin: '8px 6px 0', fontSize: 12, color: 'var(--text-faint)' }}>
+      <p style={{ margin: '8px 6px 0', fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>
         {t('legal.updated')}: {UPDATED} · Step up v{import.meta.env.VITE_APP_VERSION as string}
       </p>
     </Screen>
@@ -130,7 +130,7 @@ export function LegalPanelScreen() {
         </div>
         <div style={{ minWidth: 0 }}>
           {current ? (<>
-            <h2 style={{ margin: '0 0 10px', fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>{docs[current].title}</h2>
+            <h2 style={{ margin: '0 0 10px', fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.02em' }}>{docs[current].title}</h2>
             <LegalDocBody slug={current} />
           </>) : (
             <p style={{ margin: '10px 0', color: 'var(--text-muted)' }}>{t('desk.legalPick')}</p>

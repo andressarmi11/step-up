@@ -154,11 +154,11 @@ export function SplitSection({ group, split, kind, amount, currency, categoryNam
           data-testid="split-summary"
           aria-expanded={false}
           onClick={() => setOpen(true)}
-          style={{ border: 'none', background: 'none', padding: '2px 4px', cursor: 'pointer', fontWeight: 600, fontSize: 13, color: 'var(--q10-text)' }}
+          style={{ border: 'none', background: 'none', padding: '2px 4px', cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-13)', color: 'var(--q10-text)' }}
         >
           {line} ▾
         </button>
-        {problem && <div role="status" style={{ fontSize: 12, fontWeight: 600, color: statusColor, marginTop: 4 }}>{statusText}</div>}
+        {problem && <div role="status" style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: statusColor, marginTop: 4 }}>{statusText}</div>}
       </div>
     );
   }
@@ -169,7 +169,7 @@ export function SplitSection({ group, split, kind, amount, currency, categoryNam
         data-testid="split-summary"
         aria-expanded
         onClick={() => setOpen(false)}
-        style={{ display: 'block', margin: '0 auto', border: 'none', background: 'none', padding: '2px 4px', cursor: 'pointer', fontWeight: 600, fontSize: 13, color: 'var(--q10-text)' }}
+        style={{ display: 'block', margin: '0 auto', border: 'none', background: 'none', padding: '2px 4px', cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-13)', color: 'var(--q10-text)' }}
       >
         {line} ▴
       </button>
@@ -210,8 +210,8 @@ export function SplitSection({ group, split, kind, amount, currency, categoryNam
                   <CheckCircle on={on} onClick={() => split.toggle(m.id)} label={fill(t('shared.include'), { name: nameIn(group, m.id, t) })} />
                   <Avatar name={m.displayName} color={memberColor(group, m.id)} size={30} />
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
-                    <span className="figures" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{sub}</span>
+                    <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
+                    <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{sub}</span>
                   </span>
                   {on && (isP || isE) ? (
                     <Stepper
@@ -226,16 +226,16 @@ export function SplitSection({ group, split, kind, amount, currency, categoryNam
                         : split.setExact({ ...exact, [m.id]: (exact[m.id] ?? 0) + exactStep }))}
                     />
                   ) : on ? (
-                    <span className="figures" style={{ fontSize: 15, fontWeight: 700 }}>{money(shares[m.id] ?? 0)}</span>
+                    <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 700 }}>{money(shares[m.id] ?? 0)}</span>
                   ) : null}
                 </div>
               );
             })}
           </div>
-          <div role="status" data-testid="split-status" style={{ fontSize: 13, fontWeight: 600, color: statusColor, margin: '10px 4px 0' }}>{statusText}</div>
+          <div role="status" data-testid="split-status" style={{ fontSize: 'var(--fs-13)', fontWeight: 600, color: statusColor, margin: '10px 4px 0' }}>{statusText}</div>
         </>
       )}
-      <div data-testid="shared-effect" style={{ marginTop: 12, padding: '11px 13px', borderRadius: 14, background: 'var(--paper)', fontSize: 13, color: 'var(--text)', lineHeight: 1.45 }}>{effect}</div>
+      <div data-testid="shared-effect" style={{ marginTop: 12, padding: '11px 13px', borderRadius: 14, background: 'var(--paper)', fontSize: 'var(--fs-13)', color: 'var(--text)', lineHeight: 1.45 }}>{effect}</div>
     </div>
   );
 }

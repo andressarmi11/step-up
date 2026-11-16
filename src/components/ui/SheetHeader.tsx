@@ -24,7 +24,7 @@ export function SheetHeader({ title, subtitle, onClose, lead, trailing, size = 1
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 34 }}>
       <span style={{ flex: 1, minWidth: 0 }}>
         {lead ?? <h2 style={{ margin: 0, fontSize: size, fontWeight: 700 }}>{title}</h2>}
-        {subtitle && <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{subtitle}</span>}
+        {subtitle && <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{subtitle}</span>}
       </span>
       {trailing}
       <button
@@ -47,11 +47,11 @@ export function SheetFormHeader({ title, onCancel }: { title: ReactNode; onCance
       <button
         type="button"
         onClick={onCancel}
-        style={{ justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 17, cursor: 'pointer' }}
+        style={{ justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', cursor: 'pointer' }}
       >
         {t('action.cancel')}
       </button>
-      <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, textAlign: 'center' }}>{title}</h2>
+      <h2 style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 700, textAlign: 'center' }}>{title}</h2>
       <span />
     </div>
   );

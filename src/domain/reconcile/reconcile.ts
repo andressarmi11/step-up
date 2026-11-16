@@ -13,7 +13,7 @@
  * enters the wallet, net zero. Credit cards and savings pockets are not in
  * it (cards have their own screen; pockets are Mis ahorros).
  */
-import { balanceAmount, cardPaymentKey, carriedFrom, CARD_REST_PREFIX, isCardPayment, type Id, type ISODate, type ReconcileMark, type Transaction } from '../types';
+import { balanceAmount, cardPaymentKey, carriedFrom, CARD_REST_PREFIX, isCardPayment, SAVINGS_CATEGORY_ID, type Id, type ISODate, type ReconcileMark, type Transaction } from '../types';
 
 export type { ReconcileMark };
 
@@ -71,11 +71,26 @@ export function sharedWithoutMethodSince(txs: readonly Transaction[], mark: Reco
     && !t.savingsOut && since(t.date, mark, today));
 }
 
+/**
+ * "Sacar" from savings since the last cuadre (audit 2026-11-15, FIN-11; Root
+ * chose D10 a): the money comes back to an account or to cash, so the
+ * expected figure adds it, the mirror of "Ahorrar" taking it out. Not when
+ * it went to a credit card. Only rows after the mark, like
+ * sharedWithoutMethodSince: older ones were never in `mark.implied`.
+ */
+export function savingsBackSince(
+  txs: readonly Transaction[], creditIds: ReadonlySet<Id>, mark: ReconcileMark, today: ISODate,
+): Transaction[] {
+  return txs.filter((t) => t.savingsOut && t.categoryId === SAVINGS_CATEGORY_ID && t.status === 'paid'
+    && !(t.paymentMethodId && creditIds.has(t.paymentMethodId)) && since(t.date, mark, today));
+}
+
 /** What the app expects the person to hold today. */
 export function expectedBalance(
   txs: readonly Transaction[], creditIds: ReadonlySet<Id>, mark: ReconcileMark, today: ISODate,
 ): number {
   const shared = sharedWithoutMethodSince(txs, mark, today)
     .reduce((n, t) => n + (t.type === 'income' ? -t.amount : balanceAmount(t)), 0);
-  return mark.balance + impliedBalance(txs, creditIds, today) - mark.implied + shared - cardPaidSince(txs, creditIds, mark, today);
+  const back = savingsBackSince(txs, creditIds, mark, today).reduce((n, t) => n + t.amount, 0);
+  return mark.balance + impliedBalance(txs, creditIds, today) - mark.implied + shared + back - cardPaidSince(txs, creditIds, mark, today);
 }

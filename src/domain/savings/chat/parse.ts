@@ -78,7 +78,7 @@ export function parseAmount(text: string, today: ISODate): number | null {
     .replace(/(\d+(?:[.,]\d+)?)\s*(?:thousand|k)\b/g, '$1 mil');
   const found = findAmount(s);
   if (!found || found.value < 1000) return null;
-  return found.value;
+  return Math.round(found.value);
 }
 
 /**

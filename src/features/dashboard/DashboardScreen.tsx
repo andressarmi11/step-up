@@ -7,7 +7,7 @@ import { Logo, TradeMark } from '@/components/ui/Logo';
 import { BigAmount } from '@/components/ui/BigAmount';
 import { IconArrowDown, IconArrowUp, IconCheck, IconCreditCardOff, IconMailbox } from '@tabler/icons-react';
 import { NowRow } from './NowRow';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -64,8 +64,12 @@ import { useSharedState } from '@/features/shared/useShared';
 import { SYSTEM_CONCEPTS } from '@/i18n/concepts';
 import { TodayCard } from './TodayCard';
 import { FirstSteps } from './FirstSteps';
-import { CHANGED as PAY_SPLIT_CHANGED, PayStrip, PaySplitSheet, readHandledPays } from './PaySplit';
-import { CLOSING_CHANGED, ClosingSheet, ClosingStrip, movedAtClose, readClosingDone } from './PeriodClosing';
+import { CHANGED as PAY_SPLIT_CHANGED, PayStrip, readHandledPays } from './PaySplit';
+import { CLOSING_CHANGED, ClosingStrip, movedAtClose, readClosingDone } from './PeriodClosing';
+
+// Sheets that open a few times a month load when opened (audit FE-10).
+const PaySplitSheet = lazy(() => import('./PaySplitSheet').then((m) => ({ default: m.PaySplitSheet })));
+const ClosingSheet = lazy(() => import('./ClosingSheet').then((m) => ({ default: m.ClosingSheet })));
 import { closingKey, periodClosing } from '@/domain/period/closing';
 import { periodNameOf } from './periodName';
 import { useAllTransactions } from '@/data/local/allTransactions';
@@ -152,7 +156,11 @@ export function DashboardScreen() {
     () => (desktop ? localRepository.listBudgets(shownYear, shownMonth) : Promise.resolve([])),
     [desktop, shownYear, shownMonth],
   ) ?? EMPTY;
-  const budgetSummary = summarizeColumns(budgetColumns(categories, budgets, transactions.filter(countsInAnalytics), schedule));
+  // Only the desktop shows budgets: on a phone `budgets` is empty and this is skipped (audit FE-9).
+  const budgetSummary = useMemo(
+    () => summarizeColumns(budgetColumns(categories, desktop ? budgets : EMPTY, desktop ? transactions.filter(countsInAnalytics) : EMPTY, schedule)),
+    [categories, budgets, transactions, schedule, desktop],
+  );
   const hasTransactions = transactions.length > 0;
   useEffect(() => {
     if (!desktop) return;
@@ -342,7 +350,7 @@ export function DashboardScreen() {
       ) : (
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Logo size={22} />
-          <span style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-0.015em', whiteSpace: 'nowrap' }}>
+          <span style={{ fontSize: 'var(--fs-17)', fontWeight: 700, letterSpacing: '-0.015em', whiteSpace: 'nowrap' }}>
             Step up<TradeMark />
           </span>
         </span>
@@ -376,7 +384,7 @@ export function DashboardScreen() {
     return (
       <HomeFrame>
         {header}
-        <h1 style={{ margin: '0 0 16px', fontSize: 34, fontWeight: 700, letterSpacing: '-0.025em' }}>
+        <h1 style={{ margin: '0 0 16px', fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.025em' }}>
           {settings.displayName ? `${t('home.hello')}, ${settings.displayName}` : t('home.title')}
         </h1>
         {/* An empty Inicio has no balance to point at: the tour shows one
@@ -384,7 +392,7 @@ export function DashboardScreen() {
         {tourOn && (
           <section data-tour="saldo" style={{ textAlign: 'center', padding: '14px 4px 18px' }}>
             <ExampleTag />
-            <p style={{ margin: '10px 0 0', fontSize: 15, color: 'var(--text-muted)' }}>
+            <p style={{ margin: '10px 0 0', fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>
               {fill(t('home.heroLineNoName'), { month: monthInSentence })}
             </p>
             <div style={{ marginTop: 2, display: 'flex', justifyContent: 'center' }}>
@@ -396,8 +404,8 @@ export function DashboardScreen() {
         {/* Where "Ver todos" will be, for the tour's Movimientos step. */}
         {tourOn && (
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '6px 4px 8px' }}>
-            <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>{t('home.leftThisMonth')}</h2>
-            <button type="button" data-tour="movimientos" onClick={() => navigate('/movimientos')} style={{ background: 'none', border: 'none', padding: '12px 0', minHeight: 44, color: 'var(--q10-text)', fontSize: 15, cursor: 'pointer' }}>
+            <h2 style={{ fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>{t('home.leftThisMonth')}</h2>
+            <button type="button" data-tour="movimientos" onClick={() => navigate('/movimientos')} style={{ background: 'none', border: 'none', padding: '12px 0', minHeight: 44, color: 'var(--q10-text)', fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
               {t('home.seeAllShort')}
             </button>
           </div>
@@ -469,7 +477,7 @@ export function DashboardScreen() {
   const periodDays = lineRange && datesOpen && (
     <p
       data-testid="period-days"
-      style={{ margin: '6px 0 0', textAlign: desktop ? 'left' : 'center', fontSize: 12, color: 'var(--text-muted)' }}
+      style={{ margin: '6px 0 0', textAlign: desktop ? 'left' : 'center', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}
     >
       {activePeriodIdx >= 0 && <b style={{ fontWeight: 600 }}>{t('period.now')}: </b>}
       {shortRange(lineRange.start, lineRange.end)}
@@ -543,7 +551,7 @@ export function DashboardScreen() {
             <button
               type="button"
               onClick={() => toggleTxPaid(tx)}
-              aria-pressed={isPaid}
+              // An action label ("Marcar X como pagado"), so no aria-pressed (audit FE-8).
               className="hit"
               aria-label={fill(t('transactions.markAs'), {
                 c: tx.concept,
@@ -556,7 +564,7 @@ export function DashboardScreen() {
                 border: `1.5px solid ${isPaid ? 'var(--positive)' : 'var(--line-strong)'}`,
                 background: isPaid ? 'var(--positive)' : 'transparent',
                 color: isPaid ? 'var(--on-accent)' : 'transparent',
-                display: 'grid', placeItems: 'center', cursor: 'pointer', fontSize: 15,
+                display: 'grid', placeItems: 'center', cursor: 'pointer', fontSize: 'var(--fs-15)',
                 transition: 'all var(--dur-fast) var(--ease-spring-out)',
               }}
             >
@@ -590,7 +598,7 @@ export function DashboardScreen() {
             <span
               className="figures"
               style={{
-                fontWeight: 700, fontSize: 17,
+                fontWeight: 700, fontSize: 'var(--fs-17)',
                 color: isPaid ? 'var(--text-faint)' : isIncome ? 'var(--positive-text)' : 'var(--text)',
                 textDecoration: isPaid ? 'line-through' : 'none',
               }}
@@ -619,10 +627,10 @@ export function DashboardScreen() {
       <div className="screen screen-wide">
         <header style={{ display: 'flex', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap' }}>
           <div style={{ flex: '1 1 220px', minWidth: 0 }}>
-            <div style={{ fontSize: 15, color: 'var(--text-muted)' }}>
+            <div style={{ fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>
               {dateLine.charAt(0).toUpperCase() + dateLine.slice(1)}
             </div>
-            <h1 style={{ margin: '2px 0 0', fontSize: 34, fontWeight: 700, letterSpacing: '-0.025em', lineHeight: 1.2 }}>
+            <h1 style={{ margin: '2px 0 0', fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.025em', lineHeight: 1.2 }}>
               {name ? `${t('home.hello')}, ${name}` : t('home.title')}
             </h1>
           </div>
@@ -646,13 +654,13 @@ export function DashboardScreen() {
               aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
               style={{
                 flex: 1, minWidth: 0, height: '100%', border: 'none', outline: 'none', background: 'none',
-                color: 'var(--text)', fontSize: 15,
+                color: 'var(--text)', fontSize: 'var(--fs-15)',
               }}
             />
             <kbd
               aria-hidden
               style={{
-                flex: 'none', fontFamily: 'inherit', fontSize: 12, border: '1px solid var(--line-strong)',
+                flex: 'none', fontFamily: 'inherit', fontSize: 'var(--fs-12)', border: '1px solid var(--line-strong)',
                 borderRadius: 5, padding: '1px 6px', color: 'var(--text-faint)',
               }}
             >
@@ -668,7 +676,7 @@ export function DashboardScreen() {
               // and the month arrows beside it must not move with the language.
               width: 196, justifyContent: 'center',
               height: 40, padding: '0 16px', borderRadius: 14, border: 'none', cursor: 'pointer',
-              background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 15,
+              background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 'var(--fs-15)',
               display: 'flex', alignItems: 'center', gap: 6,
             }}
           >
@@ -690,7 +698,7 @@ export function DashboardScreen() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0 }}>
             {overdueBanner}
             <section style={{ ...card, padding: 24 }}>
-              <h2 style={{ margin: 0, fontSize: 15, fontWeight: 400, color: 'var(--text-muted)' }}>
+              <h2 style={{ margin: 0, fontSize: 'var(--fs-15)', fontWeight: 400, color: 'var(--text-muted)' }}>
                 {fill(t('home.heroLineNoName'), { month: monthInSentence })}
               </h2>
               <div style={{ marginTop: 8 }}>
@@ -708,18 +716,18 @@ export function DashboardScreen() {
             <InboxCard />
 
             <section style={{ ...card, padding: '18px 18px 8px' }}>
-              <h2 style={{ margin: '0 0 6px', fontSize: 17, fontWeight: 700 }}>{t('home.leftThisMonth')}</h2>
+              <h2 style={{ margin: '0 0 6px', fontSize: 'var(--fs-17)', fontWeight: 700 }}>{t('home.leftThisMonth')}</h2>
               {upcomingList}
             </section>
 
             <section style={{ ...card, padding: 18 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t('budgets.title')}</h2>
+                <h2 style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 700 }}>{t('budgets.title')}</h2>
                 <button
                   type="button"
                   onClick={() => navigate('/ajustes/presupuestos')}
                   aria-label={t('budgets.editAll')}
-                  style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13 }}
+                  style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-13)' }}
                 >
                   {t('budgets.edit')}
                 </button>
@@ -759,7 +767,7 @@ export function DashboardScreen() {
       {/* Hero: the greeting and "Te queda en …" centred over the one big
           number, then the quincena and the saldo a favor under it. */}
       <section data-tour="saldo" style={{ textAlign: 'center', padding: '14px 4px 18px' }}>
-        <h1 style={{ margin: 0, fontSize: 15, fontWeight: 400, color: 'var(--text-muted)' }}>
+        <h1 style={{ margin: 0, fontSize: 'var(--fs-15)', fontWeight: 400, color: 'var(--text-muted)' }}>
           {settings.displayName.trim()
             ? fill(t('home.heroLine'), { name: settings.displayName.trim(), month: monthInSentence })
             : fill(t('home.heroLineNoName'), { month: monthInSentence })}
@@ -789,7 +797,7 @@ export function DashboardScreen() {
           </button>
         </div>
         {carryOpen && carryLine && (
-          <p data-testid="home-carry-from" style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>{carryLine}</p>
+          <p data-testid="home-carry-from" style={{ margin: '6px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{carryLine}</p>
         )}
       </section>
 
@@ -853,14 +861,14 @@ export function DashboardScreen() {
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={PIGGY_ICON} /></svg>
           </IconTile>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 17 }}>{t('home.mySavings')}</span>
+            <span style={{ display: 'block', fontSize: 'var(--fs-17)' }}>{t('home.mySavings')}</span>
             {noSavingsYet ? (
-              <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.35 }}>
+              <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', lineHeight: 1.35 }}>
                 {t('home.noSavingsYet')}
               </span>
             ) : (
               <>
-                <span className="figures" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
+                <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
                   {fill(t(savingsAhead ? 'home.savedPlannedTo' : shownIsPast ? 'home.savedInMonth' : 'home.savedThisMonth'), {
                     amount: formatSigned(savedMonth, savedMonth >= 0 ? 1 : -1),
                     month: monthName(shownMonth).slice(0, 3),
@@ -874,21 +882,21 @@ export function DashboardScreen() {
             )}
           </span>
           {!noSavingsYet && (
-            <span className="figures" style={{ fontSize: 17, flex: 'none', color: 'var(--text-muted)' }}>{formatMoney(savedReal)}</span>
+            <span className="figures" style={{ fontSize: 'var(--fs-17)', flex: 'none', color: 'var(--text-muted)' }}>{formatMoney(savedReal)}</span>
           )}
-          <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 22, flex: 'none' }}>›</span>
+          <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 'var(--fs-22)', flex: 'none' }}>›</span>
         </button>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '22px 4px 8px' }}>
-        <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>
+        <h2 style={{ fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>
           {t('home.leftThisMonth')}
         </h2>
         <button
           type="button"
           data-tour="movimientos"
           onClick={() => navigate('/movimientos')}
-          style={{ background: 'none', border: 'none', padding: '12px 0', minHeight: 44, color: 'var(--q10-text)', fontSize: 15, cursor: 'pointer' }}
+          style={{ background: 'none', border: 'none', padding: '12px 0', minHeight: 44, color: 'var(--q10-text)', fontSize: 'var(--fs-15)', cursor: 'pointer' }}
         >
           {t('home.seeAllShort')}
         </button>
@@ -896,6 +904,7 @@ export function DashboardScreen() {
 
       {upcomingList}
 
+      <Suspense fallback={null}>
       {closing && closingOpen && (
         <ClosingSheet
           closing={closing}
@@ -919,6 +928,7 @@ export function DashboardScreen() {
           onClose={() => setPayOpen(false)}
         />
       )}
+      </Suspense>
       {porPagarOpen && (
         <ToPaySheet toPay={toPay} onClose={() => setPorPagarOpen(false)} />
       )}
@@ -936,7 +946,7 @@ export function DashboardScreen() {
 /** The pills under Inicio's big number: the period and the saldo a favor. */
 const heroPill: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', columnGap: 5, maxWidth: '100%', minHeight: 32, padding: '6px 14px',
-  border: 'none', borderRadius: 999, background: 'var(--surface)', color: 'var(--text)', font: 'inherit', fontSize: 13, cursor: 'pointer',
+  border: 'none', borderRadius: 999, background: 'var(--surface)', color: 'var(--text)', font: 'inherit', fontSize: 'var(--fs-13)', cursor: 'pointer',
 };
 
 /** Same width and gutter as Screen, without its title row: Inicio has its own header. */
@@ -958,15 +968,15 @@ function FlowCell({ label, value, tone, onClick, inset = false, row = false }: {
     : 'var(--text)';
   const body = row ? (
     <>
-      <span style={{ flex: 1, fontSize: 17, color: 'var(--text)' }}>{label}</span>
-      <span className="figures" style={{ fontSize: 17, fontWeight: 600, color, letterSpacing: 'normal' }}>
+      <span style={{ flex: 1, fontSize: 'var(--fs-17)', color: 'var(--text)' }}>{label}</span>
+      <span className="figures" style={{ fontSize: 'var(--fs-17)', fontWeight: 600, color, letterSpacing: 'normal' }}>
         {formatMoney(value)}
       </span>
     </>
   ) : (
     <>
-      <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{label}</span>
-      <span className="figures" style={{ display: 'block', fontSize: 17, fontWeight: 700, color, marginTop: inset ? 0 : 2, letterSpacing: 'normal' }}>
+      <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{label}</span>
+      <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-17)', fontWeight: 700, color, marginTop: inset ? 0 : 2, letterSpacing: 'normal' }}>
         {formatMoney(value)}
       </span>
     </>
@@ -983,7 +993,7 @@ function FlowCell({ label, value, tone, onClick, inset = false, row = false }: {
       style={{ ...cell, width: '100%', border: 'none', cursor: 'pointer', color: 'inherit', font: 'inherit', display: 'flex', alignItems: 'center', gap: row ? 10 : 6 }}
     >
       {row ? body : <span style={{ flex: 1, minWidth: 0 }}>{body}</span>}
-      <span aria-hidden style={{ color: row ? 'var(--text-dim)' : 'var(--text-faint)', fontSize: 22, flex: 'none' }}>›</span>
+      <span aria-hidden style={{ color: row ? 'var(--text-dim)' : 'var(--text-faint)', fontSize: 'var(--fs-22)', flex: 'none' }}>›</span>
     </button>
   );
 }
@@ -1003,14 +1013,14 @@ function SummaryRow({ icon, tint, title, subLabel, sub, value, valueColor, onCli
         {icon}
       </IconTile>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: 17 }}>{title}</span>
-        <span style={{ display: 'flex', gap: 4, fontSize: 12, color: 'var(--text-muted)' }}>
+        <span style={{ display: 'block', fontSize: 'var(--fs-17)' }}>{title}</span>
+        <span style={{ display: 'flex', gap: 4, fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
           <span>{subLabel}</span>
           <span className="figures">{formatMoney(sub)}</span>
         </span>
       </span>
-      <span className="figures" style={{ fontSize: 17, flex: 'none', color: valueColor }}>{formatMoney(value)}</span>
-      {onClick && <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 22, flex: 'none' }}>›</span>}
+      <span className="figures" style={{ fontSize: 'var(--fs-17)', flex: 'none', color: valueColor }}>{formatMoney(value)}</span>
+      {onClick && <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 'var(--fs-22)', flex: 'none' }}>›</span>}
     </>
   );
   const style: React.CSSProperties = {
@@ -1054,7 +1064,7 @@ function ArrivedStrip({ example = false }: { example?: boolean }) {
 function ExampleTag() {
   const t = useT();
   return (
-    <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 10, color: 'var(--q10-text)', background: 'color-mix(in srgb, var(--q10) 14%, transparent)' }}>
+    <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, padding: '2px 8px', borderRadius: 10, color: 'var(--q10-text)', background: 'color-mix(in srgb, var(--q10) 14%, transparent)' }}>
       {t('home.example')}
     </span>
   );

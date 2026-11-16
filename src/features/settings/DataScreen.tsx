@@ -175,7 +175,7 @@ function Badge({ tint, children }: { tint: string; children: React.ReactNode }) 
   return (
     <span aria-hidden style={{
       width: 34, height: 34, borderRadius: 10, background: 'var(--surface-sunken)', color: tint, flex: 'none',
-      display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 700,
+      display: 'grid', placeItems: 'center', fontSize: 'var(--fs-12)', fontWeight: 700,
     }}>
       {children}
     </span>

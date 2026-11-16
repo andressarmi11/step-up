@@ -1,4 +1,5 @@
 import { useLanguage } from '@/i18n/language';
+import { useAllTransactions } from '@/data/local/allTransactions';
 import { runSafe } from '@/lib/runSafe';
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -58,9 +59,10 @@ export function PaymentMethodsScreen() {
     [methods],
   );
   // Only the ones with a method: the wallet counts uses and what each card has used (audit C-13).
-  const transactions = useLiveQuery(() => db.transactions.where('paymentMethodId').above('').toArray(), []) ?? EMPTY;
+  const all = useAllTransactions();
+  const transactions = useMemo(() => all?.filter((t) => !!t.paymentMethodId) ?? EMPTY, [all]);
   // A retiro whose account wasn't recognized still fills the wallet.
-  const looseCash = useLiveQuery(() => db.transactions.filter((t) => !t.paymentMethodId && isCashMove(t)).toArray(), []) ?? EMPTY;
+  const looseCash = useMemo(() => all?.filter((t) => !t.paymentMethodId && isCashMove(t)) ?? EMPTY, [all]);
   const settings = useLiveQuery(() => localRepository.getSettings(), []);
   const [editing, setEditing] = useState<PaymentMethod | null>(null);
   const [creating, setCreating] = useState(false);
@@ -234,9 +236,9 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
         className="hit"
         style={{ all: 'unset', display: 'flex', alignItems: 'center', gap: 10, height: 28, flex: 'none', position: 'relative', cursor: 'pointer' }}
       >
-        <span style={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: 600, letterSpacing: '.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</span>
+        <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-17)', fontWeight: 600, letterSpacing: '.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</span>
         {isDefault && (
-          <span style={{ fontSize: 12, fontWeight: 700, background: 'rgba(255,255,255,.16)', padding: '3px 8px', borderRadius: 8, flex: 'none' }}>
+          <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, background: 'rgba(255,255,255,.16)', padding: '3px 8px', borderRadius: 8, flex: 'none' }}>
             {t('set.defaultTag')}
           </span>
         )}
@@ -247,13 +249,13 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
       </button>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 8, position: 'relative' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          {sub && <span style={{ fontSize: 13, fontWeight: 600 }}>{sub}</span>}
+          {sub && <span style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>{sub}</span>}
           {open && !isDefault && (
             <button type="button" onClick={stop(onUseDefault)} className="hit" style={{
               height: 28, padding: '0 11px', borderRadius: 14, border: '1.5px solid currentColor', marginLeft: 'auto',
               // Over the bill's rosette the button keeps a backing so it reads.
               background: isCash ? 'rgba(11,61,38,.55)' : 'transparent',
-              color: 'inherit', fontWeight: 700, fontSize: 12, cursor: 'pointer', flex: 'none', position: 'relative',
+              color: 'inherit', fontWeight: 700, fontSize: 'var(--fs-12)', cursor: 'pointer', flex: 'none', position: 'relative',
             }}>
               {/* 28 px to the eye, 44 px to the finger (audit C-7). */}
               <span aria-hidden style={{ position: 'absolute', inset: '-8px -4px' }} />
@@ -266,19 +268,19 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
             {credit.cupo > 0 && <span aria-hidden style={{ display: 'block', height: 5, borderRadius: 3, background: 'rgba(255,255,255,.2)', overflow: 'hidden' }}>
               <span style={{ display: 'block', height: '100%', width: `${usedPct}%`, background: credit.available < 0 ? 'var(--danger)' : ink, borderRadius: 3 }} />
             </span>}
-            <span className="figures" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 600 }}>
+            <span className="figures" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-12)', fontWeight: 600 }}>
               <span>{fill(t('set.usedAmount'), { amount: formatMoney(credit.used) })}</span>
               <span>{credit.cupo > 0 ? fill(t('set.limitAmount'), { amount: formatMoney(credit.cupo) }) : t('methods.noLimit')}</span>
             </span>
           </>
         )}
         {wallet !== null && (
-          <span data-testid="cash-in-wallet" className="figures" style={{ fontSize: 13, fontWeight: 700 }}>
+          <span data-testid="cash-in-wallet" className="figures" style={{ fontSize: 'var(--fs-13)', fontWeight: 700 }}>
             {fill(t('methods.inWallet'), { amount: formatMoney(wallet) })}
           </span>
         )}
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10, minHeight: 30 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '.16em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{holder}</span>
+          <span style={{ fontSize: 'var(--fs-13)', fontWeight: 700, letterSpacing: '.16em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{holder}</span>
           <span style={{ display: 'flex', alignItems: 'center', flex: 'none', opacity: 0.9 }}><Logo size={22} variant="dark" /></span>
         </div>
       </div>

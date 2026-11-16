@@ -118,12 +118,12 @@ export function CurrencyScreen() {
               onClick={() => void pickMain(c)}
               style={{ ...rowStyle, minHeight: 54 }}
             >
-              <span aria-hidden style={{ fontSize: 22, lineHeight: 1, flex: 'none' }}>{flagOf(c.code)}</span>
+              <span aria-hidden style={{ fontSize: 'var(--fs-22)', lineHeight: 1, flex: 'none' }}>{flagOf(c.code)}</span>
               <span style={{ flex: 1, padding: '8px 0' }}>
-                <span style={{ display: 'block', fontSize: 17 }}>
+                <span style={{ display: 'block', fontSize: 'var(--fs-17)' }}>
                   {nameOf(c.code)}
                 </span>
-                <span className="figures" style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
+                <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
                   {c.code} · {equals(c.code)}
                 </span>
               </span>
@@ -153,25 +153,25 @@ export function CurrencyScreen() {
             const other = language === 'en' ? c.es : c.en;
             return (
               <button key={`${c.code}-${c.en}`} type="button" onClick={() => void addCurrency(c)} style={resultStyle}>
-                <span aria-hidden style={{ fontSize: 22, lineHeight: 1, flex: 'none' }}>{c.flag}</span>
+                <span aria-hidden style={{ fontSize: 'var(--fs-22)', lineHeight: 1, flex: 'none' }}>{c.flag}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>
+                  <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600 }}>
                     {country}{normalizeSearch(country) === normalizeSearch(other) ? '' : ` · ${other}`}
                   </span>
-                  <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
+                  <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
                     {nameOf(c.code)} · {c.code} · {c.symbol}
                   </span>
                 </span>
                 <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2, flex: 'none' }}>
-                  <span className="figures" style={{ fontSize: 13, fontWeight: 600 }}>{equals(c.code)}</span>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: have ? 'var(--positive)' : 'var(--q10)' }}>
+                  <span className="figures" style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>{equals(c.code)}</span>
+                  <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: have ? 'var(--positive)' : 'var(--q10)' }}>
                     {have ? t('set.currencyAdded') : t('set.currencyAdd')}
                   </span>
                 </span>
               </button>
             );
           })}
-          <span role="status" style={{ fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.45 }}>{hint}</span>
+          <span role="status" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)', lineHeight: 1.45 }}>{hint}</span>
         </div>
       )}
 
@@ -197,11 +197,11 @@ export function CurrencyScreen() {
                 border: `1px solid ${on ? 'var(--q10)' : 'var(--line-strong)'}`,
                 background: on ? 'var(--q10-soft)' : 'var(--paper)',
                 color: 'var(--text)',
-                fontWeight: 700, fontSize: 13, cursor: full ? 'not-allowed' : 'pointer',
+                fontWeight: 700, fontSize: 'var(--fs-13)', cursor: full ? 'not-allowed' : 'pointer',
                 opacity: full ? 0.45 : 1,
               }}
             >
-              <span aria-hidden style={{ fontSize: 17, lineHeight: 1 }}>{flagOf(c.code)}</span>{c.code}
+              <span aria-hidden style={{ fontSize: 'var(--fs-17)', lineHeight: 1 }}>{flagOf(c.code)}</span>{c.code}
             </button>
           );
         })}
@@ -213,7 +213,7 @@ export function CurrencyScreen() {
 
 const addButtonStyle: React.CSSProperties = {
   marginTop: 10, width: '100%', height: 46, borderRadius: 14, border: '1px dashed var(--line-strong)',
-  background: 'transparent', color: 'var(--q10)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
+  background: 'transparent', color: 'var(--q10)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer',
 };
 const searchBoxStyle: React.CSSProperties = {
   marginTop: 10, background: 'var(--paper)', border: '1px solid var(--line)', borderRadius: 14, padding: 12,
@@ -221,7 +221,7 @@ const searchBoxStyle: React.CSSProperties = {
 };
 const searchInputStyle: React.CSSProperties = {
   boxSizing: 'border-box', height: 44, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)',
-  color: 'var(--text)', fontSize: 17, padding: '0 12px', outline: 'none', minWidth: 0, width: '100%',
+  color: 'var(--text)', fontSize: 'var(--fs-17)', padding: '0 12px', outline: 'none', minWidth: 0, width: '100%',
 };
 const resultStyle: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 14, border: 'none',

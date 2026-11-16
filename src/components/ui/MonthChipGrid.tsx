@@ -32,12 +32,12 @@ export function MonthChipGrid({ items, selected, onToggle }: {
             style={{
               minHeight: 'var(--tap)', borderRadius: 'var(--radius-s)', border: '1px solid var(--line-strong)',
               background: on ? 'var(--text)' : 'var(--surface)', color: on ? 'var(--surface)' : 'var(--text)',
-              fontWeight: 600, cursor: 'pointer', fontSize: 13, padding: 0,
+              fontWeight: 600, cursor: 'pointer', fontSize: 'var(--fs-13)', padding: 0,
               display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1.15,
             }}
           >
             {full.slice(0, 3)}
-            {c.year && <span aria-hidden style={{ fontSize: 12, fontWeight: 500, opacity: 0.7 }}>{c.year}</span>}
+            {c.year && <span aria-hidden style={{ fontSize: 'var(--fs-12)', fontWeight: 500, opacity: 0.7 }}>{c.year}</span>}
           </button>
         );
       })}

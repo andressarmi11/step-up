@@ -149,7 +149,7 @@ export function SeriesChart({ spec, buckets, values, compact = false }: {
   return (
     <div>
       {series.length > 1 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginBottom: 8, fontSize: 12, color: 'var(--text-muted)' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginBottom: 8, fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
           {series.map((s) => (
             <span key={s} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
               <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: SERIES_COLOR[s] }} />{seriesName(t, s)}
@@ -158,16 +158,16 @@ export function SeriesChart({ spec, buckets, values, compact = false }: {
         </div>
       )}
       {svg}
-      <p data-testid="chart-detail" className="figures" style={{ margin: '8px 0 0', minHeight: 18, fontSize: 13, fontWeight: 600, color: detail ? 'var(--text)' : 'var(--text-faint)' }}>
+      <p data-testid="chart-detail" className="figures" style={{ margin: '8px 0 0', minHeight: 18, fontSize: 'var(--fs-13)', fontWeight: 600, color: detail ? 'var(--text)' : 'var(--text-faint)' }}>
         {detail || t('chart.hint')}
       </p>
-      <div className="figures" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px', marginTop: 8, fontSize: 12, color: 'var(--text-muted)' }}>
+      <div className="figures" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px', marginTop: 8, fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
         {series.map((s) => (
           <span key={s}>{fill(t('chart.avg'), { series: seriesName(t, s).toLowerCase(), amount: formatMoney(average(values[s])) })}</span>
         ))}
         {n > 0 && <span>{fill(t('chart.max'), { amount: formatMoney(leadValues[maxAt] ?? 0), label: labels[maxAt]!.short })}</span>}
       </div>
-      <p data-testid="chart-reading" style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--text)' }}>{reading}</p>
+      <p data-testid="chart-reading" style={{ margin: '6px 0 0', fontSize: 'var(--fs-13)', color: 'var(--text)' }}>{reading}</p>
     </div>
   );
 }

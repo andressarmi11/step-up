@@ -74,7 +74,7 @@ export function RecurringRulesScreen() {
     }
   }, [params, setParams]);
 
-  async function handleSave(rule: RecurringRule) {
+  async function handleSave(rule: RecurringRule, second?: RecurringRule) {
     if (editing) {
       // Also carries the edit to the pending copies already generated.
       const { updated, removed } = await saveRecurringRule(rule);
@@ -82,6 +82,7 @@ export function RecurringRulesScreen() {
       if (n > 0) setNotice(n === 1 ? t('recurring.updatedOne') : fill(t('recurring.updatedN'), { n }));
     } else {
       await localRepository.saveRecurringRule(rule);
+      if (second) await localRepository.saveRecurringRule(second);
     }
     setEditing(null);
     setCreating(false);
@@ -120,13 +121,13 @@ export function RecurringRulesScreen() {
           <IconTile tint={color} size={32}><CategoryIcon icon={category?.icon} size={19} /></IconTile>
         )}
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 17, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
+          <span style={{ display: 'block', fontSize: 'var(--fs-17)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
           <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>
             {describe(r)}
           </span>
         </span>
         <span className="figures" style={{ textAlign: 'right', flex: 'none' }}>
-          <span className="figures" style={{ display: 'block', fontSize: 17, fontWeight: 700, color: r.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
+          <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-17)', fontWeight: 700, color: r.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
             {r.type === 'income' ? '+ ' : ''}{formatMoney(r.amount)}
           </span>
           {r.currency && r.originalAmount != null && r.currency !== settings?.currency && (
@@ -151,11 +152,11 @@ export function RecurringRulesScreen() {
           }}>
             <div style={{ background: 'var(--surface)', padding: '12px 14px' }}>
               <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{t('set.inPerMonth')}</div>
-              <div className="figures" style={{ fontSize: 17, fontWeight: 700, color: 'var(--positive-text)' }}>+ {formatMoney(totals.income)}</div>
+              <div className="figures" style={{ fontSize: 'var(--fs-17)', fontWeight: 700, color: 'var(--positive-text)' }}>+ {formatMoney(totals.income)}</div>
             </div>
             <div style={{ background: 'var(--surface)', padding: '12px 14px' }}>
               <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{t('set.outPerMonth')}</div>
-              <div className="figures" style={{ fontSize: 17, fontWeight: 700 }}>− {formatMoney(totals.expense)}</div>
+              <div className="figures" style={{ fontSize: 'var(--fs-17)', fontWeight: 700 }}>− {formatMoney(totals.expense)}</div>
             </div>
           </div>
           {income.length > 0 && (

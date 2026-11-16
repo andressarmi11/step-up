@@ -50,7 +50,7 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
               border: 'none',
               background: active ? 'var(--line-strong)' : 'transparent',
               color: active ? 'var(--text)' : inset ? 'var(--text-faint)' : 'var(--text-muted)',
-              fontSize: labelSize ?? (inset ? 13 : 15),
+              fontSize: labelSize ?? (inset ? 'var(--fs-13)' : 'var(--fs-15)'),
               fontWeight: 600,
               cursor: 'pointer',
               whiteSpace: 'nowrap',

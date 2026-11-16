@@ -568,14 +568,14 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <h2 style={{ flex: 1, margin: 0, fontSize: 22, fontWeight: 700 }}>{t('transactions.title')}</h2>
+          <h2 style={{ flex: 1, margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700 }}>{t('transactions.title')}</h2>
           {!calendarView && transactions.length > 0 && (
             <button
               type="button"
               onClick={() => setSelection(inSelection ? null : new Set())}
               style={{
                 height: 32, padding: '0 12px', borderRadius: 10, border: '1px solid var(--line-strong)',
-                background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer',
+                background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer',
               }}
             >
               {inSelection ? t('action.cancel') : t('action.select')}
@@ -603,7 +603,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
         ) : (<>
           <div style={{ marginTop: 12 }}>{filterChips}</div>
           {transactions.length > 0 && (
-            <div className="figures" style={{ display: 'flex', gap: 16, marginTop: 10, fontSize: 13, color: 'var(--text-muted)' }}>
+            <div className="figures" style={{ display: 'flex', gap: 16, marginTop: 10, fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>
               <span>
                 {monthTotal.count} {monthTotal.count === 1 ? t('transactions.transaction') : t('transactions.transactionsPl')}
               </span>
@@ -622,7 +622,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                 background: 'var(--q10-soft)', border: '1px solid var(--q10)',
               }}
             >
-              <span className="figures" style={{ flex: 1, fontSize: 15, fontWeight: 600 }}>{selectedLabel}</span>
+              <span className="figures" style={{ flex: 1, fontSize: 'var(--fs-15)', fontWeight: 600 }}>{selectedLabel}</span>
               <button type="button" onClick={selectAllVisible} style={{ ...buttonText, minHeight: 32, padding: '0 12px' }}>
                 {t('transactions.selectAll')}
               </button>
@@ -664,7 +664,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
               aria-hidden
               style={{
                 display: 'grid', gridTemplateColumns: TABLE_COLUMNS, gap: 12, padding: '16px 8px 8px', marginTop: 6,
-                fontSize: 12, fontWeight: 600, color: 'var(--text-faint)', borderBottom: '1px solid var(--line)',
+                fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)', borderBottom: '1px solid var(--line)',
               }}
             >
               <span />
@@ -689,11 +689,11 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                     }}
                   >
                     <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, flex: 'none', background: `var(${group.colorVar})` }} />
-                    <span style={{ fontWeight: 700, fontSize: 15, color: `var(${group.colorVar}-text)` }}>{group.label}</span>
-                    <span style={{ fontSize: 13, color: 'var(--text-faint)' }}>{group.rangeLabel}</span>
+                    <span style={{ fontWeight: 700, fontSize: 'var(--fs-15)', color: `var(${group.colorVar}-text)` }}>{group.label}</span>
+                    <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-faint)' }}>{group.rangeLabel}</span>
                     {group.key === nowKey && <NowBadge text={`${t('period.now')} · ${nowDaysLeft(group.end)}`} />}
                     <span style={{ flex: 1 }} />
-                    <span className="figures" style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+                    <span className="figures" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>
                       {isCollapsed
                         ? fill(t(group.transactions.length === 1 ? 'transactions.collapsedSummaryOne' : 'transactions.collapsedSummary'), { n: group.transactions.length, amount: formatMoney(group.balance.remainder) })
                         : <>{t('transactions.remaining')}{' '}
@@ -819,7 +819,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
             type="search"
             style={{
               flex: 1, minWidth: 0, height: '100%', border: 'none', outline: 'none',
-              background: 'none', color: 'var(--text)', fontSize: 17, padding: 0,
+              background: 'none', color: 'var(--text)', fontSize: 'var(--fs-17)', padding: 0,
             }}
           />
         </label>
@@ -853,7 +853,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       {!searching && transactions.length > 0 && (
         <div
           className="figures"
-          style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, margin: '12px 2px 4px', fontSize: 13 }}
+          style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, margin: '12px 2px 4px', fontSize: 'var(--fs-13)' }}
         >
           <span style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
             {monthTotal.count} {monthTotal.count === 1 ? t('transactions.transaction') : t('transactions.transactionsPl')}
@@ -911,17 +911,17 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
               {!isCollapsed && <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, flex: 'none', background: `var(${group.colorVar})` }} />}
               <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
                 <span style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '2px 8px' }}>
-                  <span style={{ fontWeight: 700, fontSize: 15, color: `var(${group.colorVar}-text)`, whiteSpace: 'nowrap' }}>{group.label}</span>
+                  <span style={{ fontWeight: 700, fontSize: 'var(--fs-15)', color: `var(${group.colorVar}-text)`, whiteSpace: 'nowrap' }}>{group.label}</span>
                   {group.key === nowKey && <NowBadge text={`${t('period.now')} · ${nowDaysLeft(group.end)}`} />}
                 </span>
-                <span style={{ fontSize: 12, color: 'var(--text-faint)', whiteSpace: 'nowrap' }}>{group.rangeLabel}</span>
+                <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)', whiteSpace: 'nowrap' }}>{group.rangeLabel}</span>
               </span>
               {isCollapsed && (
                 <span className="figures" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1, flex: 'none' }}>
-                  <span style={{ fontSize: 15, fontWeight: 700, color: group.balance.remainder >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
+                  <span style={{ fontSize: 'var(--fs-15)', fontWeight: 700, color: group.balance.remainder >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
                     {formatMoney(group.balance.remainder)}
                   </span>
-                  <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>
+                  <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>
                     {fill(t(group.transactions.length === 1 ? 'transactions.nTxOne' : 'transactions.nTx'), { n: group.transactions.length })}
                   </span>
                 </span>
@@ -960,7 +960,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                   className="figures"
                   style={{
                     display: 'flex', justifyContent: 'space-between', gap: 8, padding: '8px 14px 6px',
-                    background: 'var(--paper)', fontSize: 12, fontWeight: 600, letterSpacing: '0.02em',
+                    background: 'var(--paper)', fontSize: 'var(--fs-12)', fontWeight: 600, letterSpacing: '0.02em',
                     color: 'var(--text-faint)', textTransform: 'uppercase',
                   }}
                 >
@@ -985,7 +985,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                 ))}
               </Fragment>))}
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 14px', fontSize: 15 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 14px', fontSize: 'var(--fs-15)' }}>
                 <span style={{ color: 'var(--text-muted)' }}>{t('transactions.remaining')}</span>
                 <span className="figures" style={{ fontWeight: 700, color: group.balance.remainder >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
                   {formatMoney(group.balance.remainder)}
@@ -1057,13 +1057,13 @@ function barAction(on: boolean, primary: boolean): React.CSSProperties {
     border: primary ? 'none' : '1px solid var(--line-strong)',
     background: primary ? (on ? 'var(--q10)' : 'var(--surface-sunken)') : 'none',
     color: !on ? 'var(--text-faint)' : primary ? 'var(--on-accent)' : 'var(--danger-text)',
-    fontWeight: 700, fontSize: 15, cursor: on ? 'pointer' : 'not-allowed',
+    fontWeight: 700, fontSize: 'var(--fs-15)', cursor: on ? 'pointer' : 'not-allowed',
   };
 }
 
 const buttonText: React.CSSProperties = {
   border: 'none', background: 'none', color: 'var(--q10-text)',
-  fontSize: 15, fontWeight: 600, cursor: 'pointer',
+  fontSize: 'var(--fs-15)', fontWeight: 600, cursor: 'pointer',
   minHeight: 'var(--tap)', padding: '0 4px',
 };
 
@@ -1097,7 +1097,7 @@ function Chip({ activeRecognizer, onClick, children, small = false }: {
       // One chip style for the whole app (F-14): .chip in index.css.
       className="chip hit"
       data-active={activeRecognizer || undefined}
-      style={small ? { height: 32, padding: '0 13px' } : { fontSize: 15, padding: '0 14px' }}
+      style={small ? { height: 32, padding: '0 13px' } : { fontSize: 'var(--fs-15)', padding: '0 14px' }}
     >
       {children}
     </button>
@@ -1141,7 +1141,7 @@ function NowBadge({ text }: { text: string }) {
     <span
       data-testid="period-now"
       style={{
-        fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 999, whiteSpace: 'nowrap',
+        fontSize: 'var(--fs-12)', fontWeight: 700, padding: '2px 8px', borderRadius: 999, whiteSpace: 'nowrap',
         background: 'var(--q10-soft)', color: 'var(--q10-text)',
       }}
     >

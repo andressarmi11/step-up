@@ -1,13 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
+import { useAllTransactions } from '@/data/local/allTransactions';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Button } from '@/components/ui/Button';
 import { ConfirmSheet } from '@/components/ui/ConfirmSheet';
 import { Screen } from '@/components/ui/Screen';
 import { showToast } from '@/components/ui/Toast';
-import { db } from '@/data/db';
 import { localRepository } from '@/data/local/localRepository';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
-import { cardPaidSince, expectedBalance, impliedBalance, sharedWithoutMethodSince, type ReconcileMark } from '@/domain/reconcile/reconcile';
+import { cardPaidSince, expectedBalance, impliedBalance, savingsBackSince, sharedWithoutMethodSince, type ReconcileMark } from '@/domain/reconcile/reconcile';
 import type { Transaction } from '@/domain/types';
 import { useT } from '@/i18n/language';
 import { dateLabel, fill } from '@/lib/dateLabels';
@@ -30,7 +30,7 @@ export function ReconcileScreen() {
   const t = useT();
   const back = useSettingsBack();
   const methods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? EMPTY;
+  const transactions = useAllTransactions() ?? EMPTY;
   const settings = useLiveQuery(() => localRepository.getSettings(), []);
   const mark = settings ? markOf(settings) : null;
   const [text, setText] = useState('');
@@ -43,6 +43,7 @@ export function ReconcileScreen() {
   const creditIds = useMemo(() => new Set(methods.filter((m) => m.type === 'credit').map((m) => m.id)), [methods]);
   const expected = mark ? expectedBalance(transactions, creditIds, mark, today) : 0;
   const cardPaid = mark ? cardPaidSince(transactions, creditIds, mark, today) : 0;
+  const savingsBack = mark ? savingsBackSince(transactions, creditIds, mark, today).reduce((n, x) => n + x.amount, 0) : 0;
   const sharedLoose = mark ? sharedWithoutMethodSince(transactions, mark, today).slice(0, 4) : [];
   const waiting = transactions
     .filter((x) => x.status === 'pending' && x.date <= today && !x.savingsOut && !(x.paymentMethodId && creditIds.has(x.paymentMethodId)))
@@ -132,16 +133,21 @@ export function ReconcileScreen() {
       }}
     >
       {!negative && cardPaid > 0 && (
-        <p data-testid="reconcile-card-paid" style={{ margin: '14px 0 0', fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+        <p data-testid="reconcile-card-paid" style={{ margin: '14px 0 0', fontSize: 'var(--fs-15)', color: 'var(--text-muted)', lineHeight: 1.4 }}>
           {fill(t('reconcile.cardPaid'), { amount: formatMoney(cardPaid) })}
+        </p>
+      )}
+      {!negative && savingsBack > 0 && (
+        <p data-testid="reconcile-savings-back" style={{ margin: '14px 0 0', fontSize: 'var(--fs-15)', color: 'var(--text-muted)', lineHeight: 1.4 }}>
+          {fill(t('reconcile.savingsBack'), { amount: formatMoney(savingsBack) })}
         </p>
       )}
       {sharedLoose.length > 0 && (
         <div style={{ marginTop: 14 }}>
-          <p style={{ margin: '0 0 6px', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.4 }}>{t('reconcile.sharedNoMethod')}</p>
+          <p style={{ margin: '0 0 6px', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.4 }}>{t('reconcile.sharedNoMethod')}</p>
           <div style={{ background: 'var(--surface-sunken)', borderRadius: 14, padding: '4px 0' }}>
             {sharedLoose.map((x) => (
-              <div key={x.id} style={{ display: 'flex', gap: 8, padding: '6px 12px', fontSize: 15 }}>
+              <div key={x.id} style={{ display: 'flex', gap: 8, padding: '6px 12px', fontSize: 'var(--fs-15)' }}>
                 <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.concept}</span>
                 <span className="figures" style={{ color: 'var(--text-muted)' }}>− {formatMoney(x.amount)} · {dateLabel(x.date, t)}</span>
               </div>
@@ -151,13 +157,13 @@ export function ReconcileScreen() {
       )}
       {waiting.length > 0 && (
         <div style={{ marginTop: 14 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>{t('reconcile.didItHappen')}</div>
+          <div style={{ fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>{t('reconcile.didItHappen')}</div>
           <div style={{ background: 'var(--surface-sunken)', borderRadius: 14 }}>
             {waiting.map((x) => (
               <div key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px' }}>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.concept}</span>
-                  <span className="figures" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                  <span style={{ display: 'block', fontSize: 'var(--fs-15)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.concept}</span>
+                  <span className="figures" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
                     {x.type === 'income' ? '+' : '−'} {formatMoney(x.amount)} · {dateLabel(x.date, t)}
                   </span>
                 </span>
@@ -170,7 +176,7 @@ export function ReconcileScreen() {
         </div>
       )}
       {!negative && diff !== 0 && (
-        <p style={{ margin: '14px 0 0', fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+        <p style={{ margin: '14px 0 0', fontSize: 'var(--fs-15)', color: 'var(--text-muted)', lineHeight: 1.4 }}>
           {fill(t(short ? 'reconcile.willExpense' : 'reconcile.willIncome'), { amount })}
         </p>
       )}
@@ -192,7 +198,7 @@ export function ReconcileScreen() {
             value={text}
             onChange={(e) => setText(groupTyped(e.target.value))}
             size={1}
-            style={{ width: '100%', height: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', padding: '0 12px', fontSize: 17, fontFamily: 'inherit' }}
+            style={{ width: '100%', height: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', padding: '0 12px', fontSize: 'var(--fs-17)', fontFamily: 'inherit' }}
           />
           <Button full disabled={real === null || !settings} onClick={square}>{t('reconcile.button')}</Button>
         </div>

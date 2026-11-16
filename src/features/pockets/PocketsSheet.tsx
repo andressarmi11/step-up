@@ -78,7 +78,7 @@ export function PocketChips({ entries, value, onChange, label }: {
             onClick={() => onChange(e.id)}
             style={{
               flex: 'none', display: 'flex', alignItems: 'center', gap: 7, minHeight: 36, padding: '0 13px', borderRadius: 999,
-              cursor: 'pointer', fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--text)',
+              cursor: 'pointer', fontSize: 'var(--fs-13)', fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--text)',
               border: `1.5px solid ${on ? 'var(--q10)' : 'var(--line)'}`,
               background: on ? 'color-mix(in srgb, var(--q10) 14%, var(--surface))' : 'transparent',
             }}
@@ -148,14 +148,14 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
   return (
     <>
       <SheetHeader title={t('home.mySavings')} onClose={onClose} />
-      <div className="figures" data-testid="pockets-total" style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-0.03em', marginTop: 2 }}>
+      <div className="figures" data-testid="pockets-total" style={{ fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.03em', marginTop: 2 }}>
         {formatMoney(total)}
       </div>
-      <div className="figures" style={{ fontSize: 13, fontWeight: 600, color: change >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
+      <div className="figures" style={{ fontSize: 'var(--fs-13)', fontWeight: 600, color: change >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
         {fill(t('home.savedThisMonth'), { amount: formatSigned(change, change >= 0 ? 1 : -1) })}
       </div>
       {planned && (
-        <div className="figures" data-testid="pockets-planned" style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+        <div className="figures" data-testid="pockets-planned" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 2 }}>
           {fill(t('pk.plannedBy'), { date: dateLabel(planned.until, t), amount: formatMoney(planned.amount) })}
         </div>
       )}
@@ -166,7 +166,7 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
       </div>
       {/* With no pockets it was one grey bar that said nothing (design review 2026-11-10). */}
       {entries.length > 1 && <PocketBar entries={entries} height={8} />}
-      <h3 style={{ margin: '18px 0 8px', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>{t('pk.list')}</h3>
+      <h3 style={{ margin: '18px 0 8px', fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--text-muted)' }}>{t('pk.list')}</h3>
       <div className="divided" style={{ background: 'var(--paper)', borderRadius: 20, overflow: 'hidden' }}>
         {entries.map((e) => {
           const pocket = e.pocket ?? null;
@@ -178,16 +178,16 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
             <>
               <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span aria-hidden style={{ width: 10, height: 10, borderRadius: 5, background: e.color, flex: 'none' }} />
-                <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.name}</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-15)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.name}</span>
                 {/* A pocket can fall below 0 when a saving it held is deleted later (audit D-7): said, not hidden. */}
-                <span className="figures" style={{ fontSize: 15, fontWeight: 700, color: e.balance < 0 ? 'var(--danger-text)' : undefined }}>{formatMoney(e.balance)}</span>
+                <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 700, color: e.balance < 0 ? 'var(--danger-text)' : undefined }}>{formatMoney(e.balance)}</span>
               </span>
               {pocket?.goal ? (
                 <span aria-hidden style={{ display: 'block', height: 5, borderRadius: 3, background: 'var(--surface-sunken)', margin: '8px 0 0 20px', overflow: 'hidden' }}>
                   <span style={{ display: 'block', width: `${pct}%`, height: '100%', background: e.color }} />
                 </span>
               ) : null}
-              <span style={{ display: 'block', fontSize: 12, color: e.balance < 0 ? 'var(--danger-text)' : 'var(--text-muted)', margin: '5px 0 0 20px' }}>
+              <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: e.balance < 0 ? 'var(--danger-text)' : 'var(--text-muted)', margin: '5px 0 0 20px' }}>
                 {e.balance < 0 ? t('pk.negative') : meta}
               </span>
             </>
@@ -219,19 +219,19 @@ function PocketView({ entry, onBack, onEdit, onMode }: {
   return (
     <div data-testid="pocket-view">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <button type="button" onClick={onBack} style={{ ...roundButton, width: 'auto', padding: '0 10px 0 4px', gap: 2, display: 'flex', fontSize: 13 }}>
+        <button type="button" onClick={onBack} style={{ ...roundButton, width: 'auto', padding: '0 10px 0 4px', gap: 2, display: 'flex', fontSize: 'var(--fs-13)' }}>
           <IconChevronLeft size={16} stroke={2} aria-hidden />{t('pk.list')}
         </button>
         {pocket && (
-          <button type="button" onClick={() => onEdit(pocket)} style={{ ...roundButton, width: 'auto', padding: '0 12px', fontSize: 13, color: 'var(--q10-text)', fontWeight: 600 }}>
+          <button type="button" onClick={() => onEdit(pocket)} style={{ ...roundButton, width: 'auto', padding: '0 12px', fontSize: 'var(--fs-13)', color: 'var(--q10-text)', fontWeight: 600 }}>
             {t('action.edit')}
           </button>
         )}
       </div>
-      <h2 style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '14px 0 0', fontSize: 15, fontWeight: 600 }}>
+      <h2 style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '14px 0 0', fontSize: 'var(--fs-15)', fontWeight: 600 }}>
         <span aria-hidden style={{ width: 10, height: 10, borderRadius: 5, background: entry.color }} />{entry.name}
       </h2>
-      <div className="figures" data-testid="pocket-balance" style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-0.03em', marginTop: 2, color: entry.balance < 0 ? 'var(--danger-text)' : undefined }}>
+      <div className="figures" data-testid="pocket-balance" style={{ fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.03em', marginTop: 2, color: entry.balance < 0 ? 'var(--danger-text)' : undefined }}>
         {formatMoney(entry.balance)}
       </div>
       {pocket?.goal ? (
@@ -239,7 +239,7 @@ function PocketView({ entry, onBack, onEdit, onMode }: {
           <span aria-hidden style={{ display: 'block', height: 6, borderRadius: 3, background: 'var(--surface-sunken)', marginTop: 8, overflow: 'hidden' }}>
             <span style={{ display: 'block', width: `${pct}%`, height: '100%', background: entry.color }} />
           </span>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 5 }}>
+          <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 5 }}>
             {fill(t('pk.goalLine'), { goal: formatMoney(pocket.goal), pct: String(pct) })}
           </div>
         </>
@@ -294,7 +294,7 @@ function History({ entries, focus }: { entries: PocketEntry[]; focus?: string | 
 
   return (
     <section data-testid="savings-history" aria-label={t('pk.history')}>
-      <h3 style={{ margin: '22px 0 8px', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>{t('pk.history')}</h3>
+      <h3 style={{ margin: '22px 0 8px', fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--text-muted)' }}>{t('pk.history')}</h3>
       {totals && (
         <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
           <span style={{ ...totalBox }}><b className="figures" style={{ color: 'var(--positive-text)' }}>{formatMoney(totals.in)}</b><span>{t('pk.totIn')}</span></span>
@@ -306,17 +306,17 @@ function History({ entries, focus }: { entries: PocketEntry[]; focus?: string | 
           {KINDS.map(({ k, label }) => (
             <button
               key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
-              style={{ flex: 1, minHeight: 32, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 13, color: 'var(--text)', background: kind === k ? 'var(--paper)' : 'transparent', fontWeight: kind === k ? 600 : 400 }}
+              style={{ flex: 1, minHeight: 32, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 'var(--fs-13)', color: 'var(--text)', background: kind === k ? 'var(--paper)' : 'transparent', fontWeight: kind === k ? 600 : 400 }}
             >
               {t(label)}
             </button>
           ))}
         </div>
       )}
-      {groups.length === 0 && <p style={{ margin: '8px 0', fontSize: 13, color: 'var(--text-faint)', textAlign: 'center' }}>{t('pk.histEmpty')}</p>}
+      {groups.length === 0 && <p style={{ margin: '8px 0', fontSize: 'var(--fs-13)', color: 'var(--text-faint)', textAlign: 'center' }}>{t('pk.histEmpty')}</p>}
       {groups.map((g) => (
         <div key={g.month}>
-          <div style={{ margin: '10px 4px 6px', fontSize: 12, fontWeight: 600, color: 'var(--text-faint)' }}>
+          <div style={{ margin: '10px 4px 6px', fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)' }}>
             {monthName(Number(g.month.slice(5, 7)))} {g.month.slice(0, 4)}
           </div>
           <div className="divided" style={{ background: 'var(--paper)', borderRadius: 14, overflow: 'hidden' }}>
@@ -327,10 +327,10 @@ function History({ entries, focus }: { entries: PocketEntry[]; focus?: string | 
                 <div key={i.key} data-testid="history-row" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px' }}>
                   <IconTile tint={tint}><Icon size={17} stroke={2} /></IconTile>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title(i)}</span>
-                    <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{dateLabel(i.date, t)}</span>
+                    <span style={{ display: 'block', fontSize: 'var(--fs-15)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title(i)}</span>
+                    <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{dateLabel(i.date, t)}</span>
                   </span>
-                  <span className="figures" style={{ fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', color: i.sign > 0 ? 'var(--positive-text)' : i.sign < 0 ? 'var(--danger-text)' : 'var(--text)' }}>
+                  <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 600, whiteSpace: 'nowrap', color: i.sign > 0 ? 'var(--positive-text)' : i.sign < 0 ? 'var(--danger-text)' : 'var(--text)' }}>
                     {i.sign > 0 ? '+ ' : i.sign < 0 ? '− ' : ''}{formatMoney(i.amount)}
                   </span>
                 </div>
@@ -354,7 +354,7 @@ function AmountField({ value, onChange }: { value: string; onChange: (digits: st
   const shown = groupTyped(value);
   return (
     <label style={{ display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 6, margin: '10px 0 16px' }}>
-      <span style={{ fontSize: 34, fontWeight: 700, color: 'var(--text-faint)' }}>{currencySymbol()}</span>
+      <span style={{ fontSize: 'var(--fs-34)', fontWeight: 700, color: 'var(--text-faint)' }}>{currencySymbol()}</span>
       <input
         value={shown}
         onChange={(e) => onChange(e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12))}
@@ -376,10 +376,10 @@ function BackHeader({ title, onBack }: { title: string; onBack: () => void }) {
   const t = useT();
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <button type="button" onClick={onBack} style={{ ...roundButton, width: 'auto', padding: '0 10px 0 4px', gap: 2, display: 'flex', fontSize: 13 }}>
+      <button type="button" onClick={onBack} style={{ ...roundButton, width: 'auto', padding: '0 10px 0 4px', gap: 2, display: 'flex', fontSize: 'var(--fs-13)' }}>
         <IconChevronLeft size={16} stroke={2} aria-hidden />{t('pk.list')}
       </button>
-      <h2 style={{ margin: 0, flex: 1, textAlign: 'center', fontSize: 17, fontWeight: 700, paddingRight: 70 }}>{title}</h2>
+      <h2 style={{ margin: 0, flex: 1, textAlign: 'center', fontSize: 'var(--fs-17)', fontWeight: 700, paddingRight: 70 }}>{title}</h2>
     </div>
   );
 }
@@ -455,12 +455,12 @@ function FormView({ mode, entries, onDone, initialFrom }: { mode: Mode; entries:
       )}
       <div data-testid="pocket-preview" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 14px', borderRadius: 14, background: 'color-mix(in srgb, var(--q10) 9%, var(--paper))', marginTop: 4 }}>
         <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: src.color }} />
-        <span style={{ flex: 1, fontSize: 13, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{src.name}</span>
-        <span className="figures" style={{ fontSize: 13, color: 'var(--text-faint)' }}>{money(src.balance)}</span>
+        <span style={{ flex: 1, fontSize: 'var(--fs-13)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{src.name}</span>
+        <span className="figures" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-faint)' }}>{money(src.balance)}</span>
         <span aria-hidden style={{ color: 'var(--text-faint)' }}>→</span>
-        <b className="figures" style={{ fontSize: 15, color: mode === 'in' ? 'var(--positive-text)' : 'var(--danger-text)' }}>{money(Math.max(0, after))}</b>
+        <b className="figures" style={{ fontSize: 'var(--fs-15)', color: mode === 'in' ? 'var(--positive-text)' : 'var(--danger-text)' }}>{money(Math.max(0, after))}</b>
       </div>
-      <p style={{ margin: '8px 0 14px', fontSize: 12, textAlign: 'center', color: tooMuch ? 'var(--danger-text)' : 'var(--text-muted)' }}>
+      <p style={{ margin: '8px 0 14px', fontSize: 'var(--fs-12)', textAlign: 'center', color: tooMuch ? 'var(--danger-text)' : 'var(--text-muted)' }}>
         {tooMuch
           ? fill(t('pk.notEnough'), { pocket: src.name, amount: money(src.balance) })
           : t(mode === 'in' ? 'pk.noteIn' : mode === 'out' ? 'pk.noteOut' : 'pk.noteMove')}
@@ -555,7 +555,7 @@ function EditView({ pocket, entries, onDone }: { pocket: SavingsPocket | null; e
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div style={{ display: 'grid', gap: 6, marginBottom: 10 }}>
-      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{label}</span>
+      <span style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-muted)' }}>{label}</span>
       {children}
     </div>
   );
@@ -567,7 +567,7 @@ const roundButton: CSSProperties = {
   background: 'var(--surface-sunken)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center', alignItems: 'center',
 };
 const pill: CSSProperties = {
-  height: 44, borderRadius: 14, cursor: 'pointer', fontWeight: 700, fontSize: 15,
+  height: 44, borderRadius: 14, cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-15)',
   border: '1.5px solid var(--line)', background: 'transparent', color: 'var(--text)',
 };
 const mainButton: CSSProperties = { ...pill, width: '100%', height: 50, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)' };
@@ -575,9 +575,9 @@ const rowStyle: CSSProperties = {
   display: 'block', width: '100%', textAlign: 'left', padding: '13px 14px', border: 'none', background: 'none', color: 'var(--text)', cursor: 'pointer',
 };
 const input: CSSProperties = {
-  height: 44, borderRadius: 14, border: '1px solid var(--line)', background: 'var(--paper)', color: 'var(--text)', padding: '0 12px', fontSize: 17,
+  height: 44, borderRadius: 14, border: '1px solid var(--line)', background: 'var(--paper)', color: 'var(--text)', padding: '0 12px', fontSize: 'var(--fs-17)',
 };
 const totalBox: CSSProperties = {
   flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '10px 8px', borderRadius: 14,
-  background: 'var(--paper)', fontSize: 12, color: 'var(--text-muted)',
+  background: 'var(--paper)', fontSize: 'var(--fs-12)', color: 'var(--text-muted)',
 };

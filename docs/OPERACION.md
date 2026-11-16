@@ -115,6 +115,9 @@ La app no puede leerla: el esquema no está expuesto y `anon`/`authenticated` no
 | No llegan recordatorios | SQL Editor: `select * from cron.job_run_details order by start_time desc limit 10;` y revisar `CRON_SECRET` (sección 3). |
 | El buzón no recibe | Supabase › Edge Functions › `ingest` › Logs. |
 | Proyecto pausado | Supabase › Restore project (Free lo permite hasta 90 días). |
+| La app falla para alguien | Cloudflare › Workers › `step-up` › Logs (Workers Logs): buscar `app-error`. Cada aviso trae tipo (`render` = pantalla de error, `rejection` = promesa sin atender), mensaje, primeras líneas del stack, versión, plataforma y ruta, sin datos personales. Llega como mucho uno por sesión y tipo. |
+
+La API del Worker (`/api/*`) no manda cabeceras CORS (solo la llama la propia web y la app nativa con CapacitorHttp) y responde 413 a cuerpos grandes. El límite por IP es una regla gratis de Cloudflare: Security › WAF › Rate limiting rules, ruta que empiece por `/api/`, por ejemplo 30 peticiones por 10 s por IP, acción Block (auditoría SEC-5; se pone a mano en el panel).
 
 ## 8. Solicitudes de datos personales (Ley 1581)
 
@@ -160,5 +163,6 @@ La política promete responder consultas en 10 días hábiles y reclamos o bajas
 | 0059 eliminar cuenta siempre + `consents_archive` | SQL Editor (Root) | pendiente |
 | 0060 parte B (purga a 40 días) | SQL Editor (Root), tras un dump | pendiente |
 | 0061 topes por fila | SQL Editor (Root), 7 días después de 1.31.0 en prod | pendiente |
+| 0062 fuera API vieja de Compartidas | SQL Editor (Root), tras un dump | pendiente |
 
 Tras pegar a mano: `npx supabase migration repair --status applied <versiones>` y poner la fecha aquí.

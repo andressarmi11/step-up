@@ -45,7 +45,7 @@ export function InboxReviewed({ onRestored }: { onRestored: () => void }) {
 
   if (rows === null) return <div style={{ height: 120 }} />;
   if (rows.length === 0) {
-    return <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: 15, padding: '28px 8px' }}>{t('inbox.reviewedEmpty')}</p>;
+    return <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: 'var(--fs-15)', padding: '28px 8px' }}>{t('inbox.reviewedEmpty')}</p>;
   }
   const shown = rows.filter((r) => filter === 'all' || (filter === 'done' ? r.status === 'done' : r.status === 'discarded'));
   // By the day it arrived, newest first (the query already sorts them).
@@ -67,7 +67,7 @@ export function InboxReviewed({ onRestored }: { onRestored: () => void }) {
             aria-pressed={filter === f}
             onClick={() => setFilter(f)}
             style={{
-              height: 30, padding: '0 12px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 500,
+              height: 30, padding: '0 12px', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 'var(--fs-13)', fontWeight: 500,
               background: filter === f ? 'var(--text)' : 'var(--surface-sunken)', color: filter === f ? 'var(--paper)' : 'var(--text)',
             }}
           >
@@ -80,7 +80,7 @@ export function InboxReviewed({ onRestored }: { onRestored: () => void }) {
           const total = items.reduce((a, r) => a + (r.status === 'done' && r.read.amount ? r.read.amount : 0), 0);
           return (
             <section key={day}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', margin: '16px 4px 6px', fontSize: 12, color: 'var(--text-muted)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', margin: '16px 4px 6px', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
                 <span style={{ textTransform: 'uppercase' }}>{day === today ? t('today.todayShort') : shortDay(day)}</span>
                 <span className="figures">{items.length}{total > 0 ? ` · ${formatMoney(total)}` : ''}</span>
               </div>
@@ -97,10 +97,10 @@ export function InboxReviewed({ onRestored }: { onRestored: () => void }) {
                     >
                       <MovementAvatar concept={name} icon={isIncome ? 'salary' : 'other'} color={UNCATEGORIZED_COLOR} size={34} />
                       <span style={{ flex: 1, minWidth: 0 }}>
-                        <span style={{ display: 'block', fontSize: 15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: discarded ? 'var(--text-muted)' : 'var(--text)' }}>
+                        <span style={{ display: 'block', fontSize: 'var(--fs-15)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: discarded ? 'var(--text-muted)' : 'var(--text)' }}>
                           {name}
                         </span>
-                        <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>
+                        <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
                           {[t(isIncome ? 'inbox.kindIncome' : 'inbox.kindExpense'), src].join(' · ')}
                         </span>
                       </span>
@@ -108,7 +108,7 @@ export function InboxReviewed({ onRestored }: { onRestored: () => void }) {
                         <span
                           className="figures"
                           style={{
-                            flex: 'none', fontSize: 15, fontWeight: 500,
+                            flex: 'none', fontSize: 'var(--fs-15)', fontWeight: 500,
                             color: discarded ? 'var(--text-faint)' : isIncome ? 'var(--positive-text)' : 'var(--text)',
                             textDecoration: discarded ? 'line-through' : 'none',
                           }}
@@ -124,7 +124,7 @@ export function InboxReviewed({ onRestored }: { onRestored: () => void }) {
                           aria-label={`${t('inbox.restore')}: ${name}`}
                           style={{
                             flex: 'none', height: 28, padding: '0 10px', borderRadius: 14, border: 'none', cursor: 'pointer',
-                            background: 'var(--surface)', color: 'var(--q10-text)', fontWeight: 600, fontSize: 12,
+                            background: 'var(--surface)', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-12)',
                           }}
                         >
                           {t('inbox.restore')}
@@ -142,7 +142,7 @@ export function InboxReviewed({ onRestored }: { onRestored: () => void }) {
           );
         })}
       </div>
-      <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '8px 4px 0' }}>{t('inbox.reviewedNote')}</p>
+      <p style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)', margin: '8px 4px 0' }}>{t('inbox.reviewedNote')}</p>
     </>
   );
 }
@@ -173,7 +173,7 @@ export function InboxTabs({ tab, pending, onTab }: { tab: 0 | 1; pending: number
           }}
           className="hit"
           style={{
-            height: 36, borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600,
+            height: 36, borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 'var(--fs-13)', fontWeight: 600,
             background: tab === i ? 'var(--seg-on)' : 'transparent', color: 'var(--text)',
             boxShadow: tab === i ? 'var(--shadow-1)' : 'none',
           }}

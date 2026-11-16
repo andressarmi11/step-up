@@ -25,147 +25,6 @@ function formatMoney(amount, currency = current.currency) {
   return f.sufijo ? `${sign}${body}${sep}${f.simbolo}` : `${sign}${f.simbolo}${sep}${body}`;
 }
 
-// src/domain/nlp/bankSms.ts
-var OUT = [
-  "compraste",
-  "pagaste",
-  "enviaste",
-  "transferiste",
-  "retiraste",
-  "sacaste",
-  "giraste",
-  "debitamos",
-  "se debito",
-  "realizaste un pago",
-  "realizaste una compra",
-  "realizaste una transferencia",
-  "compra aprobada",
-  "pago aprobado"
-];
-var IN = [
-  "recibiste",
-  "te consignaron",
-  "te transfirieron",
-  "te enviaron",
-  "te llego",
-  "te llegaron",
-  "abono",
-  "abonamos",
-  "consignacion",
-  "recibio",
-  "deposito"
-];
-function moneyAfterDollar(raw, cents = false) {
-  const s = raw.replace(/\s/g, "").replace(/[.,]+$/, "");
-  if (!/^\d[\d.,]{0,20}$/.test(s)) return null;
-  const seps = [...s.matchAll(/[.,]/g)].map((m) => m.index);
-  if (seps.length === 0) return Number(s);
-  const last = seps[seps.length - 1];
-  const tail = s.slice(last + 1);
-  const decimal = tail.length === 2 || tail.length === 1;
-  const whole = decimal ? s.slice(0, last) : s;
-  const n = Number(whole.replace(/[.,]/g, "")) + (cents && decimal ? Number(tail.padEnd(2, "0")) / 100 : 0);
-  return Number.isFinite(n) ? n : null;
-}
-var FOREIGN = { usd: "USD", "us$": "USD", eur: "EUR" };
-function firstIndex(text, words) {
-  let best = null;
-  for (const w of words) {
-    const re = new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, "\\s+")}(?=[\\s,:;.]|$)`);
-    const m = re.exec(text);
-    if (m && (best === null || m.index < best.at)) best = { word: w, at: m.index };
-  }
-  return best;
-}
-function cleanMerchant(raw) {
-  let s = raw.trim();
-  if (s.includes("*")) {
-    const [head, ...rest] = s.split("*");
-    const tailPart = rest.join(" ").trim();
-    s = head.trim().length <= 3 && tailPart ? tailPart : head.trim();
-  }
-  s = s.replace(/[._-]+(com|co|net)\b.*$/, "").replace(/[^\p{L}\p{N}&\s'.-]/gu, " ").replace(/\s+/g, " ").trim();
-  return titleCase(s);
-}
-function titleCase(s) {
-  return s.split(" ").filter(Boolean).map((w) => w.length <= 2 && /^(de|la|el|y|en|del)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-}
-var STOP = String.raw`(?=\s+(?:con|en tu|desde|a la|a tu|por|el\s+\d{1,2}|a las|si tienes|el dia|aut|autorizacion|ref|referencia|saldo|cupo|trans|hora)\b|[,;]|\.(?=\s|$)|$)`;
-function counterpart(text, after, kind) {
-  const rest = text.slice(after, after + 240);
-  const lead = kind === "merchant" ? String.raw`\s(?:en|a)\s` : kind === "from" ? String.raw`\s(?:de|desde)\s` : String.raw`\s(?:a)\s`;
-  const re = new RegExp(`${lead}(?:el\\s+)?([\\p{L}\\p{N}*&'.\\- ]{2,60}?)${STOP}`, "u");
-  const m = re.exec(rest);
-  if (!m) return null;
-  const got = m[1].trim();
-  if (/^(tu|su|la|el)\s+(cuenta|tarjeta|producto|llave|t\.|bolsillo|nequi|daviplata)|^(la|el)\s|^\d/.test(got) || /^(cuenta|llave|corresponsal)$/.test(got)) return null;
-  return got;
-}
-var DOLLAR = /(us\$|\busd|\beur|\$|\bcop)\s{0,2}(\d[\d.,]{0,20})/;
-function hasBankAmount(text) {
-  const m = DOLLAR.exec(text);
-  return !!m && (moneyAfterDollar(m[2]) ?? 0) > 0;
-}
-function parseBankSms(text) {
-  const dollar = DOLLAR.exec(text);
-  if (!dollar) return null;
-  const currency = FOREIGN[dollar[1]];
-  const amount = moneyAfterDollar(dollar[2], currency !== void 0);
-  if (amount == null || amount <= 0) return null;
-  const outVerb = firstIndex(text, OUT);
-  const inVerb = firstIndex(text, IN);
-  if (!outVerb && !inVerb) return null;
-  const type = inVerb && (!outVerb || inVerb.at < outVerb.at) ? "income" : "expense";
-  const verb = type === "income" ? inVerb : outVerb;
-  const from = verb.at + verb.word.length;
-  let concept = null;
-  if (type === "expense") {
-    const card = cardPayment(text);
-    if (card) concept = card;
-    else if (/codigo\s+qr|\bqr\b/.test(text) && verb.word === "pagaste") concept = "Pago QR";
-    else if (verb.word === "retiraste" || verb.word === "sacaste") concept = "Retiro";
-    else if (verb.word === "enviaste" || verb.word === "transferiste" || verb.word === "realizaste una transferencia") {
-      const to = counterpart(text, from, "to") ?? (/\sa la llave\s/.test(text) && text.indexOf(" desde ", from) > 0 ? counterpart(text, text.indexOf(" desde ", from) + 1, "to") : null);
-      concept = to ? cleanMerchant(to) : "Transferencia";
-    } else {
-      const m = counterpart(text, dollar.index, "merchant") ?? counterpart(text, from, "merchant");
-      concept = m ? cleanMerchant(m) : null;
-    }
-  } else {
-    const corresponsal = /corresponsal\s+([\p{L}\p{N} ]{2,60}?)(?=\s+en\s|[,.]|$)/u.exec(text);
-    if (verb.word === "consignacion" || corresponsal) concept = "Consignaci\xF3n";
-    else {
-      const who = counterpart(text, from, "from") ?? counterpart(text, dollar.index, "from");
-      concept = who ? cleanMerchant(who) : null;
-    }
-  }
-  return { type, amount, concept: concept ?? "", ...currency ? { currency } : {} };
-}
-function cardPayment(text) {
-  const m = /\b(?:pagaste|abono|pago)\b.{0,60}?\s(?:a|en)\s+(?:la\s+|tu\s+)?(?:t\.\s?cred|tarjeta(?:\s+de)?(?:\s+credito)?)(?:\s+[a-z]+){0,2}?\s+\*?(\d{3,4})\b/.exec(text);
-  return m ? `Pago tarjeta *${m[1]}` : null;
-}
-function cutAtMovementVerb(text) {
-  if (text.includes("$")) return false;
-  if (!/[.!?]\s*$/.test(text) && firstIndex(text, [...OUT, ...IN]) !== null) return true;
-  return [...OUT, ...IN, "recibiste una transferencia"].some((w) => new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, "\\s+")}[\\s,:;.]{0,3}$`).test(text));
-}
-
-// src/domain/inference/conceptInference.ts
-function normalize(text) {
-  return text.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ");
-}
-
-// src/domain/nlp/merchant.ts
-function merchantKey(concept) {
-  return normalize(concept);
-}
-var GENERIC = /* @__PURE__ */ new Set(["transferencia", "transferencia recibida", "retiro", "pago qr", "consignacion", "ingreso"]);
-function canRemember(concept) {
-  const key = merchantKey(concept);
-  return key !== "" && !GENERIC.has(key) && !key.startsWith("pago tarjeta");
-}
-
 // src/domain/nlp/numbers.ts
 var UNIDADES = {
   cero: 0,
@@ -309,30 +168,46 @@ function wordsToNumber(words) {
   if (!sawSomething) return null;
   return total + partial;
 }
+var cents = (v) => Math.round(v * 100) / 100;
+function isBalanceFigure(text, at) {
+  const before = text.slice(Math.max(0, at - 60), at).split(/\s+/).filter(Boolean).slice(-3);
+  return before.some((w) => /^(saldo|cupo)/.test(w));
+}
+var DOLLAR_AMOUNT = /\$\s{0,2}(\d[\d.,]{0,20})\s*(millions?|millon(?:es)?|thousands?|mil(?:es)?|k)?(?![a-z])/g;
+var WITH_DIGITS = /\$?\s*(\d[\d.,]*)\s*(millions?|millon(?:es)?|thousands?|mil(?:es)?|luca(?:s)?|palo(?:s)?|k)?(?![a-z])(\s+y\s+medio|\s+and\s+a\s+half)?/g;
+function scaleOf(word) {
+  if (!word) return 1;
+  return word === "k" ? 1e3 : SCALES[word] ?? 1;
+}
 function findAmount(originalText) {
   const text = normalizeText(originalText);
-  const dollar = /\$\s{0,2}(\d[\d.,]{0,20})\s*(millions?|millon(?:es)?|thousands?|mil(?:es)?|k)?/.exec(text);
-  if (dollar) {
+  for (const dollar of text.matchAll(DOLLAR_AMOUNT)) {
+    if (isBalanceFigure(text, dollar.index)) continue;
     const base = digitsToNumber(dollar[1].replace(/[.,]$/, ""));
-    if (base !== null) {
-      const scale = dollar[2];
-      const value = scale === "k" ? base * 1e3 : scale ? base * (SCALES[scale] ?? 1) : base;
-      return { value: Math.round(value), text: dollar[0].trim() };
-    }
+    if (base !== null) return { value: cents(base * scaleOf(dollar[2])), text: dollar[0].trim() };
   }
-  const withDigits = /\$?\s*(\d[\d.,]*)\s*(millions?|millon(?:es)?|thousands?|milesimo|mil(?:es)?|luca(?:s)?|palo(?:s)?|k)?(\s+y\s+medio|\s+and\s+a\s+half)?/i;
-  const m = withDigits.exec(text);
-  if (m) {
+  const figures = [];
+  for (const m of text.matchAll(WITH_DIGITS)) {
     const base = digitsToNumber(m[1]);
-    if (base !== null) {
-      let value = base;
-      const scale = m[2];
-      if (scale === "k") value = base * 1e3;
-      else if (scale) value = base * (SCALES[scale] ?? 1);
-      if (m[3]) value += (scale ? SCALES[scale] ?? (scale === "k" ? 1e3 : 1) : 1) / 2;
-      return { value: Math.round(value), text: m[0].trim() };
+    if (base === null) continue;
+    if (m[0].trimStart().startsWith("$") && isBalanceFigure(text, m.index + m[0].indexOf("$"))) continue;
+    const scale = m[2] ? scaleOf(m[2]) : 0;
+    let value = base * (scale || 1);
+    if (m[3]) value += (scale || 1) / 2;
+    const prev = figures[figures.length - 1];
+    const gap = prev ? text.slice(prev.end, m.index) : "";
+    if (prev && prev.scale >= 1e3 && /^\s*(y\s+)?$/.test(gap) && /^\s*\d/.test(m[0]) && value >= 100 && value < prev.scale && !m[3]) {
+      prev.value += value;
+      prev.text = text.slice(prev.at, m.index + m[0].length).trim();
+      prev.end = m.index + m[0].length;
+      prev.scale = scale || 1;
+      continue;
     }
+    const lead = m[0].length - m[0].trimStart().length;
+    figures.push({ value, text: m[0].trim(), at: m.index + lead, end: m.index + m[0].length, scale });
   }
+  const best = figures.find((f) => f.scale >= 1e3 || f.text.startsWith("$")) ?? figures.find((f) => f.value >= 1e3) ?? figures[0];
+  if (best) return { value: cents(best.value), text: best.text };
   const tokens = text.split(/\s+/);
   for (let start = 0; start < tokens.length; start++) {
     for (let end = Math.min(tokens.length, start + 8); end > start; end--) {
@@ -349,6 +224,155 @@ function findAmount(originalText) {
     }
   }
   return null;
+}
+
+// src/domain/nlp/bankSms.ts
+var OUT = [
+  "compraste",
+  "pagaste",
+  "enviaste",
+  "transferiste",
+  "retiraste",
+  "sacaste",
+  "giraste",
+  "debitamos",
+  "se debito",
+  "realizaste un pago",
+  "realizaste una compra",
+  "realizaste una transferencia",
+  "compra aprobada",
+  "pago aprobado"
+];
+var IN = [
+  "recibiste",
+  "te consignaron",
+  "te transfirieron",
+  "te enviaron",
+  "te llego",
+  "te llegaron",
+  "abono",
+  "abonamos",
+  "consignacion",
+  "recibio",
+  "deposito"
+];
+function moneyAfterDollar(raw, cents2 = false) {
+  const s = raw.replace(/\s/g, "").replace(/[.,]+$/, "");
+  if (!/^\d[\d.,]{0,20}$/.test(s)) return null;
+  const seps = [...s.matchAll(/[.,]/g)].map((m) => m.index);
+  if (seps.length === 0) return Number(s);
+  const last = seps[seps.length - 1];
+  const tail = s.slice(last + 1);
+  const decimal = tail.length === 2 || tail.length === 1;
+  const whole = decimal ? s.slice(0, last) : s;
+  const n = Number(whole.replace(/[.,]/g, "")) + (cents2 && decimal ? Number(tail.padEnd(2, "0")) / 100 : 0);
+  return Number.isFinite(n) ? n : null;
+}
+var FOREIGN = { usd: "USD", "us$": "USD", eur: "EUR" };
+function firstIndex(text, words) {
+  let best = null;
+  for (const w of words) {
+    const re = new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, "\\s+")}(?=[\\s,:;.]|$)`);
+    const m = re.exec(text);
+    if (m && (best === null || m.index < best.at)) best = { word: w, at: m.index };
+  }
+  return best;
+}
+function cleanMerchant(raw) {
+  let s = raw.trim();
+  if (s.includes("*")) {
+    const [head, ...rest] = s.split("*");
+    const tailPart = rest.join(" ").trim();
+    s = head.trim().length <= 3 && tailPart ? tailPart : head.trim();
+  }
+  s = s.replace(/[._-]+(com|co|net)\b.*$/, "").replace(/[^\p{L}\p{N}&\s'.-]/gu, " ").replace(/\s+/g, " ").trim();
+  return titleCase(s);
+}
+function titleCase(s) {
+  return s.split(" ").filter(Boolean).map((w) => w.length <= 2 && /^(de|la|el|y|en|del)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
+var STOP = String.raw`(?=\s+(?:con|en tu|desde|a la|a tu|por|el\s+\d{1,2}|a las|si tienes|el dia|aut|autorizacion|ref|referencia|saldo|cupo|trans|hora)\b|[,;]|\.(?=\s|$)|$)`;
+function counterpart(text, after, kind) {
+  const rest = text.slice(after, after + 240);
+  const lead = kind === "merchant" ? String.raw`\s(?:en|a)\s` : kind === "from" ? String.raw`\s(?:de|desde)\s` : String.raw`\s(?:a)\s`;
+  const re = new RegExp(`${lead}(?:el\\s+)?([\\p{L}\\p{N}*&'.\\- ]{2,60}?)${STOP}`, "u");
+  const m = re.exec(rest);
+  if (!m) return null;
+  const got = m[1].trim();
+  if (/^(tu|su|la|el)\s+(cuenta|tarjeta|producto|llave|t\.|bolsillo|nequi|daviplata)|^(la|el)\s|^\d/.test(got) || /^(cuenta|llave|corresponsal)$/.test(got)) return null;
+  return got;
+}
+var DOLLAR = /(us\$|\busd|\beur|\$|\bcop)\s{0,2}(\d[\d.,]{0,20})/g;
+function movementFigure(text) {
+  let first = null;
+  for (const m of text.matchAll(DOLLAR)) {
+    first ??= m;
+    if (!isBalanceFigure(text, m.index)) return m;
+  }
+  return first;
+}
+function hasBankAmount(text) {
+  const m = movementFigure(text);
+  return !!m && (moneyAfterDollar(m[2]) ?? 0) > 0;
+}
+function parseBankSms(text) {
+  const dollar = movementFigure(text);
+  if (!dollar) return null;
+  const currency = FOREIGN[dollar[1]];
+  const amount = moneyAfterDollar(dollar[2], currency !== void 0);
+  if (amount == null || amount <= 0) return null;
+  const outVerb = firstIndex(text, OUT);
+  const inVerb = firstIndex(text, IN);
+  if (!outVerb && !inVerb) return null;
+  const type = inVerb && (!outVerb || inVerb.at < outVerb.at) ? "income" : "expense";
+  const verb = type === "income" ? inVerb : outVerb;
+  const from = verb.at + verb.word.length;
+  let concept = null;
+  if (type === "expense") {
+    const card = cardPayment(text);
+    if (card) concept = card;
+    else if (/codigo\s+qr|\bqr\b/.test(text) && verb.word === "pagaste") concept = "Pago QR";
+    else if (verb.word === "retiraste" || verb.word === "sacaste") concept = "Retiro";
+    else if (verb.word === "enviaste" || verb.word === "transferiste" || verb.word === "realizaste una transferencia") {
+      const to = counterpart(text, from, "to") ?? (/\sa la llave\s/.test(text) && text.indexOf(" desde ", from) > 0 ? counterpart(text, text.indexOf(" desde ", from) + 1, "to") : null);
+      concept = to ? cleanMerchant(to) : "Transferencia";
+    } else {
+      const m = counterpart(text, dollar.index, "merchant") ?? counterpart(text, from, "merchant");
+      concept = m ? cleanMerchant(m) : null;
+    }
+  } else {
+    const corresponsal = /corresponsal\s+([\p{L}\p{N} ]{2,60}?)(?=\s+en\s|[,.]|$)/u.exec(text);
+    if (verb.word === "consignacion" || corresponsal) concept = "Consignaci\xF3n";
+    else {
+      const who = counterpart(text, from, "from") ?? counterpart(text, dollar.index, "from");
+      concept = who ? cleanMerchant(who) : null;
+    }
+  }
+  return { type, amount, concept: concept ?? "", ...currency ? { currency } : {} };
+}
+function cardPayment(text) {
+  const m = /\b(?:pagaste|abono|pago)\b.{0,60}?\s(?:a|en)\s+(?:la\s+|tu\s+)?(?:t\.\s?cred|tarjeta(?:\s+de)?(?:\s+credito)?)(?:\s+[a-z]+){0,2}?\s+\*?(\d{3,4})\b/.exec(text);
+  return m ? `Pago tarjeta *${m[1]}` : null;
+}
+function cutAtMovementVerb(text) {
+  if (text.includes("$")) return false;
+  if (!/[.!?]\s*$/.test(text) && firstIndex(text, [...OUT, ...IN]) !== null) return true;
+  return [...OUT, ...IN, "recibiste una transferencia"].some((w) => new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, "\\s+")}[\\s,:;.]{0,3}$`).test(text));
+}
+
+// src/domain/inference/conceptInference.ts
+function normalize(text) {
+  return text.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ");
+}
+
+// src/domain/nlp/merchant.ts
+function merchantKey(concept) {
+  return normalize(concept);
+}
+var GENERIC = /* @__PURE__ */ new Set(["transferencia", "transferencia recibida", "retiro", "pago qr", "consignacion", "ingreso"]);
+function canRemember(concept) {
+  const key = merchantKey(concept);
+  return key !== "" && !GENERIC.has(key) && !key.startsWith("pago tarjeta");
 }
 
 // src/domain/dates.ts
@@ -962,7 +986,8 @@ function parseUtterance(originalText, today) {
   ]);
   return {
     type,
-    amount: bank?.amount ?? amount?.value ?? null,
+    // Pesos are whole; a foreign currency keeps its cents ("12,5 dólares", FIN-13).
+    amount: bank?.amount ?? (amount ? currency && currency !== "COP" ? amount.value : Math.round(amount.value) : null),
     // "Recibí 400 mil" says nothing else, and an entry without a concept
     // can't be logged — it sat in the inbox with the button off. For
     // money coming in, "Ingreso" is an honest name; an expense still asks.
@@ -989,8 +1014,6 @@ var SYSTEM_CONCEPTS = {
 var ES = {
   // Navigation
   "nav.home": "Inicio",
-  "nav.transactions": "Movimientos",
-  "nav.calendar": "Calendario",
   "nav.analytics": "An\xE1lisis",
   "nav.settings": "Ajustes",
   "nav.back": "Volver",
@@ -1005,8 +1028,6 @@ var ES = {
   // Screens
   "home.title": "Inicio",
   "home.hello": "Hola",
-  "home.youHaveLeft": "Te queda este mes",
-  "home.explanation": "Ingresos menos gastos del mes, contando lo pagado y lo que falta.",
   "home.alreadyReceived": "Ya recibiste",
   "home.leftToReceive": "Falta recibir",
   "home.alreadyPaid": "Ya pagaste",
@@ -1026,16 +1047,10 @@ var ES = {
   "transactions.search": "Buscar en todo el historial",
   "transactions.searchShort": "Buscar",
   "transactions.empty": "Mes vac\xEDo",
-  "calendar.title": "Calendario",
-  "calendar.subtitle": "Gastos, ingresos y pagos de TC",
   "analytics.title": "An\xE1lisis",
   "settings.title": "Ajustes",
   "budgets.title": "Presupuestos",
-  "budgets.subtitle": "Solo informan, nunca bloquean",
   "budgets.define": "Definir presupuesto",
-  "budgets.spent": "gastado",
-  "budgets.youHaveLeft": "Te quedan",
-  "budgets.overBudget": "Te pasaste por",
   "cards.title": "Tarjetas",
   "cards.subtitle": "Cada compra, y el total por ciclo",
   "methods.title": "M\xE9todos de pago",
@@ -1089,7 +1104,6 @@ var ES = {
   "action.newIncomeSub": "Sueldo, freelance, ventas\u2026",
   "action.newRecurring": "Nuevo recurrente",
   "action.newRecurringSub": "Renta, servicios, suscripciones\u2026",
-  "action.add": "Agregar",
   "action.close": "Cerrar",
   "action.duplicate": "Duplicar",
   "action.edit": "Editar",
@@ -1098,7 +1112,6 @@ var ES = {
   "home.noTransactionsBody": "Registra tu primer gasto o ingreso, o carga datos de ejemplo para ver tu Inicio con datos.",
   "home.loadSample": "Cargar datos de ejemplo",
   "home.loading": "Cargando\u2026",
-  "home.expectToSpend": "Esperas gastar",
   "home.nothingPending": "Nada pendiente",
   "home.unpaidBalance": "Un saldo sin pagar",
   "home.unpaidBalances": "saldos sin pagar",
@@ -1108,11 +1121,8 @@ var ES = {
   "transactions.transaction": "movimiento",
   "transactions.transactionsPl": "movimientos",
   "transactions.noTransactionsThisMonth": "No hay movimientos en",
-  "transactions.noResults": "Nada coincide con tu b\xFAsqueda",
-  "transactions.markPaid": "Marcar pagados",
   "transactions.remaining": "Restante",
   "transactions.selectAll": "Todos",
-  "transactions.markPaidShort": "Pagado",
   "transactions.markPaidMany": "Marcar pagados",
   "transactions.done": "Listo",
   "transactions.collapsedSummary": "{n} mov. \xB7 Restante {amount}",
@@ -1120,16 +1130,10 @@ var ES = {
   "transactions.nTx": "{n} mov.",
   "transactions.nTxOne": "{n} mov.",
   "transactions.collapseGroup": "Plegar o desplegar {group}",
-  "transactions.paidOn": "se paga el",
-  "transactions.installment": "cuota",
   "transactions.of": "de",
   // Analytics
-  "analytics.balanceByCategory": "Balance por categor\xEDa",
   "analytics.monthBudgets": "Presupuestos",
-  "analytics.distribution": "Distribuci\xF3n de gastos",
-  "analytics.incomeVsExpenses": "Ingresos vs. gastos (hasta hoy)",
   "analytics.fixedVsVariable": "Fijos vs. variables",
-  "analytics.debitVsCredit": "D\xE9bito vs. tarjeta de cr\xE9dito",
   "analytics.organize": "Organizar gr\xE1ficos",
   "analytics.hidden": "oculto",
   "analytics.hiddenPl": "ocultos",
@@ -1138,26 +1142,20 @@ var ES = {
   "analytics.moveDown": "Bajar",
   "analytics.show": "Mostrar",
   "analytics.hide": "Ocultar",
-  "analytics.tapCategory": "Toca una categor\xEDa para ver el detalle.",
   "analytics.noCategory": "Sin categor\xEDa",
   "analytics.noData": "Sin datos en este periodo",
   "analytics.topMerchants": "D\xF3nde m\xE1s gastas",
   "analytics.noMerchants": "Sin compras con comercio en este periodo",
   "analytics.purchase": "{n} compra",
   "analytics.purchases": "{n} compras",
-  "analytics.balance": "Balance",
   "analytics.others": "Otros",
-  "analytics.noBudgets": "Todav\xEDa no has puesto presupuestos. Se definen en Ajustes \u2192 Presupuestos, y aparecen aqu\xED.",
   "analytics.fixed": "Fijos",
   "analytics.variable": "Variables",
   "analytics.debit": "D\xE9bito",
-  "analytics.card": "Tarjeta",
   "analytics.balanceOf": "Balance de {period}",
-  "analytics.incomeExpensesLine": "Ingresos {income} \xB7 Gastos {expense}",
   "analytics.spendByCategory": "Gastos por categor\xEDa",
   "analytics.donutSpent": "Egresos",
   "analytics.byMethod": "Por m\xE9todo de pago",
-  "analytics.used": "{pct}% usado",
   "analytics.fixedShare": "{pct}% fijos",
   "analytics.methodShare": "{pct}% {method}",
   "analytics.noBudgetsShort": "Todav\xEDa no tienes presupuestos para este mes.",
@@ -1197,15 +1195,13 @@ var ES = {
   "cards.purchase": "compra",
   "cards.purchases": "compras",
   "cards.inThisCycle": "en este ciclo",
-  "cards.available": "disponible",
   "cards.noPurchasesYet": "Sin compras todav\xEDa.",
   "cards.newMethod": "+ Nuevo m\xE9todo de pago",
   // Forms
   "form.name": "Nombre",
   "form.concept": "Concepto",
+  "form.carryAutomatic": "Se calcula solo con lo que qued\xF3 de la quincena anterior. Para cambiarlo, edita los movimientos de esa quincena.",
   "form.amount": "Valor",
-  "form.howMuchOut": "Cu\xE1nto sale",
-  "form.howMuchIn": "Cu\xE1nto entra",
   // Install banner
   "install.how": "Inst\xE1lala:",
   "install.share": "Compartir",
@@ -1214,18 +1210,10 @@ var ES = {
   "transactions.noResultsTitle": "Sin resultados",
   "transactions.nothingMatches": "Nada coincide con",
   "home.leftThisMonth": "Falta este mes",
-  "home.expectToReceive": "Esperas recibir",
-  "home.seeAll": "Ver todos los movimientos",
   "home.overdue": "Venci\xF3 el",
   "status.received": "Recibido",
-  "home.pending": "pendiente",
-  "home.pendingPl": "pendientes",
-  "home.scheduled": "programado",
-  "home.scheduledPl": "programados",
-  "home.onCard": "en tarjeta",
   "form.category": "Categor\xEDa",
   "form.paymentMethod": "M\xE9todo de pago",
-  "form.date": "Fecha",
   "form.installments": "Cuotas",
   "form.installmentAmount": "Valor de cada cuota",
   "form.alreadyPaid": "Ya est\xE1 pagado",
@@ -1236,21 +1224,12 @@ var ES = {
   "form.editExpense": "Editar gasto",
   "form.editIncome": "Editar ingreso",
   // Added when the interface was audited for untranslated strings
-  "settings.subtitle": "Tu cuenta, moneda y quincenas",
   "settings.namePlaceholder": "Como quieres que te llamemos",
   "settings.moneyComesIn": "Te entra la plata",
   "settings.twiceAMonth": "Dos veces al mes",
   "settings.onceAMonth": "Una vez al mes",
-  "settings.firstStartsOn": "Primera empieza el d\xEDa",
-  "settings.secondStartsOn": "Segunda empieza el d\xEDa",
   "settings.monthStartsOn": "Tu mes empieza el d\xEDa",
   "settings.reminders": "Recordatorios",
-  "settings.warnMeWith": "Avisar con",
-  "settings.daysBefore": "d\xEDa(s) antes",
-  "settings.excelNote": "El Excel es para leer y analizar: trae una hoja por cada cosa, con nombres en vez de c\xF3digos. Para {strong} usa el JSON.",
-  "settings.restore": "restaurar",
-  "cloud.title": "Tu cuenta",
-  "cloud.signedInAs": "Sesi\xF3n iniciada como",
   "cloud.sameDataAnywhere": "Entra con este correo y contrase\xF1a en cualquier dispositivo y ver\xE1s los mismos datos.",
   "cloud.signOut": "Cerrar sesi\xF3n",
   "cloud.syncNow": "Sincronizar ahora",
@@ -1258,55 +1237,31 @@ var ES = {
   "cloud.syncedOk": "Sincronizado",
   "cloud.syncFailed": "No se pudo sincronizar",
   "cloud.localOnly": "Sin cuenta: tus datos viven solo en este dispositivo.",
-  "cloud.createAccount": "Crear cuenta",
-  "automation.title": "Automatizaciones",
-  "automation.intro": "Un Atajo puede mandarte movimientos sin abrir nada: llegan ac\xE1 y los confirm\xE1s cuando abras la app. Necesita una clave propia, que solo sirve para eso \u2014 no puede leer ni borrar nada tuyo.",
   "automation.copyNow": "C\xF3pialo ahora: no se vuelve a mostrar.",
-  "automation.forSmsShortcut": "Para el Atajo del SMS",
   "automation.forDictationShortcut": "Para el Atajo de dictado",
-  "automation.showKeyOnly": "Ver solo la clave",
   "automation.generateKey": "Generar clave",
   "automation.generateNewKey": "Generar una clave nueva",
   "automation.generating": "Generando\u2026",
-  "automation.alreadyHasKey": "Ya tienes una clave. Generar otra reemplaza la anterior, y los Atajos que usen la vieja dejan de funcionar.",
   "automation.copy": "Copiar",
-  "automation.copied": "Copiado",
-  "automation.shortcutStepsBefore": "En el Atajo: una acci\xF3n",
-  "automation.shortcutStepsAction": "Obtener contenido de la URL",
-  "automation.shortcutStepsAfter": ", pegas la direcci\xF3n de arriba y arrastras la variable del mensaje al final. Nada m\xE1s: sin m\xE9todo, sin cuerpo, sin campos JSON. El paso a paso est\xE1 en docs/ATAJOS_IOS.md.",
   "notifications.title": "Notificaciones",
   "notifications.pendingSetup": "Configuraci\xF3n de notificaciones pendiente.",
   "notifications.blocked": "Bloqueaste las notificaciones para esta app. Act\xEDvalas desde los ajustes de tu sistema si cambias de opini\xF3n.",
   "notifications.installFirst": "Instala la app en tu pantalla de inicio (ver el aviso arriba) para poder activar las notificaciones.",
-  "notifications.turnOn": "Activar notificaciones",
-  "notifications.turnOff": "Desactivar notificaciones",
-  "notifications.on": "Notificaciones activadas",
   "analytics.subtitle": "Mes, trimestre y a\xF1o",
   "analytics.noDataTitle": "A\xFAn no hay datos para analizar",
   "analytics.noDataBody": "Los gr\xE1ficos necesitan al menos algunos movimientos registrados.",
-  "analytics.more": "m\xE1s\u2026",
   "analytics.noTransactionsInCategory": "A\xFAn no hay movimientos en esta categor\xEDa.",
   "analytics.percentOfSpend": "% del gasto",
   "analytics.categoryDetail": "Categor\xEDa \u2014 detalle",
   "calendar.noTransactionsToday": "Nada este d\xEDa",
   "transactions.emptyBody": "Registra tu primer gasto con el bot\xF3n +, o carga datos de ejemplo para ver c\xF3mo se ve.",
   "transactions.selectionActions": "Acciones sobre lo seleccionado",
-  "transactions.confirmDeleteLabel": "Confirmar eliminaci\xF3n",
-  "transactions.deleteQuestion": "\xBFEliminar {n} {noun}?",
-  "transactions.deleteWarning": "Esto no se puede deshacer, y tambi\xE9n desaparecen de tus otros dispositivos.",
   "transactions.writeWhatItIs": "Escribe qu\xE9 es.",
   "transactions.enterValidAmount": "Ingresa un valor v\xE1lido.",
-  "transactions.paidOnLong": "Se paga el",
-  "transactions.lastOne": "\xFAltima el",
-  "transactions.removeFromSelection": "de la selecci\xF3n",
-  "transactions.select": "Seleccionar",
   "transactions.markAs": "Marcar {c} como {state}",
   "toPay.pendingHelp": "Gasto que ya existe pero a\xFAn no lo pagaste.",
   "toPay.scheduledHelp": "Gasto agendado a fecha futura.",
   "toPay.onCardHelp": "Compra con TC que se cobrar\xE1 en la fecha de pago del ciclo.",
-  "toPay.total": "Total por pagar",
-  "toPay.whatDoTheseMean": "\xBFQu\xE9 significan estos estados?",
-  "toPay.onCardLabel": "En tarjeta:",
   "recurring.subtitle": "Gastos fijos e ingresos que se repiten cada mes.",
   "recurring.emptyBody": "Arriendo, suscripciones, tu sueldo \u2014 cualquier movimiento que se repite solo se registra ac\xE1 una vez.",
   "recurring.newOne": "+ Nuevo recurrente",
@@ -1314,8 +1269,6 @@ var ES = {
   "recurring.biweekly": "Cada 2 semanas",
   "recurring.weekly": "Semanal",
   "recurring.yearly": "Anual",
-  "recurring.fixedExpense": "Gasto fijo",
-  "recurring.recurringIncome": "Ingreso recurrente",
   "recurring.editOne": "Editar recurrente",
   "recurring.dayOfMonth": "D\xEDa del mes",
   "recurring.startsOn": "Empieza el",
@@ -1330,9 +1283,7 @@ var ES = {
   "methods.nameHint": "Ponle un nombre para distinguirla.",
   "methods.cutoffDay": "D\xEDa de corte",
   "methods.paymentDay": "D\xEDa de pago",
-  "methods.dayRangeHint": "El corte y el pago van entre 1 y 31.",
   "methods.limitHint": "Si lo pones, la app te muestra cu\xE1nto te queda disponible. Se libera cuando marcas el ciclo como pagado.",
-  "methods.deleteKeepsTransactions": "sin m\xE9todo de pago. No se borran: la plata se gast\xF3 igual.",
   "categories.newOne": "+ Nueva categor\xEDa",
   "categories.giveItAName": "Ponle un nombre.",
   "categories.icon": "\xCDcono",
@@ -1340,19 +1291,11 @@ var ES = {
   "categories.none": "Sin categor\xEDa",
   "cards.addOneInSettings": "Agrega una en Ajustes \u2192 M\xE9todos de pago, con su d\xEDa de corte y su d\xEDa de pago.",
   "cards.noPurchasesBody": "Cuando registres un gasto con tarjeta de cr\xE9dito, aqu\xED ver\xE1s cada compra y el total del ciclo.",
-  "budgets.overBy": "Te pasaste por",
-  "budgets.whereYouShouldBe": "D\xF3nde deber\xEDas ir hoy",
-  "budgets.ofBudget": "de",
-  "home.breakdownOfLeftToPay": "Desglose de lo que falta pagar",
   "home.loadingYourData": "Trayendo tus datos\u2026",
   "sync.updating": "Actualizando tus datos",
-  "quick.title": "Cu\xE9ntame",
-  "quick.subtitle": "Dilo como te salga. Yo lo acomodo.",
   "quick.tellTheApp": "Contarle a la app",
   "quick.whatHappened": "Qu\xE9 pas\xF3",
-  "quick.inCategory": "en",
   "import.confirmLabel": "Confirmar importaci\xF3n",
-  "import.contains": "Este backup contiene:",
   "import.categories": "categor\xEDas",
   "import.categoriesOne": "categor\xEDa",
   "import.paymentMethods": "m\xE9todos de pago",
@@ -1386,7 +1329,6 @@ var ES = {
   "onboarding.start": "Empezar",
   "nav.mainNavigation": "Navegaci\xF3n principal",
   "action.quickAction": "Acci\xF3n r\xE1pida",
-  "action.refresh": "Actualizar",
   "error.technicalDetail": "Detalle t\xE9cnico",
   "error.saveFailed": "No se pudo guardar. Int\xE9ntalo de nuevo.",
   "cloud.syncResult": "Listo. Subidos {pushed}, bajados {pulled}{deleted}.",
@@ -1394,14 +1336,11 @@ var ES = {
   "cloud.couldNotSync": "No se pudo sincronizar.",
   "notifications.turningOff": "Desactivando\u2026",
   "notifications.turningOn": "Activando\u2026",
-  "notifications.turnOffOnThisDevice": "Desactivar notificaciones en este dispositivo",
-  "automation.titleFull": "Automatizaciones (Atajos)",
   "automation.clipboardBlocked": "Tu navegador no dej\xF3 copiar. Selecciona el texto a mano.",
   "automation.copiedTick": "Copiada \u2713",
-  "automation.copySmsAddress": "Copiar direcci\xF3n del SMS",
-  "automation.copyDictationAddress": "Copiar direcci\xF3n del dictado",
-  "automation.copyKeyAlone": "Copiar clave sola",
-  "automation.shortcutStepsTail": "pegas la direcci\xF3n de arriba y arrastras al final la variable del mensaje. Nada m\xE1s: ni m\xE9todo, ni cuerpo, ni campos JSON. El paso a paso completo est\xE1 en docs/ATAJOS_IOS.md.",
+  "automation.copyAddress": "Copiar direcci\xF3n",
+  "automation.forSmsFields": "Para el Atajo de SMS",
+  "automation.postHowTo": "En \xABObtener contenido de URL\xBB pega la direcci\xF3n, elige M\xE9todo POST y Cuerpo JSON, y agrega estos tres campos de texto. En texto va el mensaje o lo dictado.",
   "recurring.emptyTitle": "Sin recurrentes",
   "recurring.dayShort": "d\xEDa",
   "recurring.paused": "Pausado",
@@ -1409,7 +1348,6 @@ var ES = {
   "auth.oneMoment": "Un momento\u2026",
   "auth.sendLink": "Enviar enlace",
   "auth.signIn": "Entrar",
-  "transactions.theyAddUpTo": "Suman",
   "onboarding.payHelp": "La app agrupa tus gastos entre un pago y el siguiente. Se puede cambiar despu\xE9s en Ajustes.",
   "onboarding.biweeklyDetail": "Quincenal",
   "onboarding.monthlyDetail": "Mensual",
@@ -1460,7 +1398,6 @@ var ES = {
   "transactions.installmentRange": "Primera el {first}, \xFAltima el {last}. Si tu banco cobra inter\xE9s, escribe la cuota real.",
   "transactions.installmentInterestHint": "Si tu banco cobra inter\xE9s, escribe ac\xE1 la cuota que te dijo.",
   "quick.savedAs": "Anotado: {amount} en {concept}.",
-  "budgets.spentOfBudget": "{name}: {spent} de {budget}",
   "error.appUpdated": "La app se actualiz\xF3",
   "error.somethingBroke": "Algo se rompi\xF3 ac\xE1",
   "error.appUpdatedBody": "Tu navegador ten\xEDa guardada una versi\xF3n anterior. Recarga y listo.",
@@ -1501,8 +1438,6 @@ var ES = {
   "categories.newOneTitle": "Nueva categor\xEDa",
   "methods.editOne": "Editar m\xE9todo de pago",
   "methods.newOne": "Nuevo m\xE9todo",
-  "home.markAsReceived": "Marcar como recibido",
-  "home.markAsPaid": "Marcar como pagado",
   "quick.noDictation": "Este navegador no deja dictar. Escr\xEDbelo y funciona igual.",
   "automation.couldNotGenerate": "No se pudo generar.",
   "transactions.couldNotScheduleReminder": "No se pudo programar el recordatorio en la nube:",
@@ -1521,12 +1456,9 @@ var ES = {
   "speech.needsAccount": "Para dictar aqu\xED necesitas iniciar sesi\xF3n. Escr\xEDbelo y listo.",
   "speech.limit": "Hoy ya usaste todos los dictados. Escr\xEDbelo y listo.",
   "action.saving": "Guardando\u2026",
-  "action.deleting": "Eliminando\u2026",
-  "auth.passwordMin": "Contrase\xF1a (m\xEDnimo {n})",
   "methods.cycleShort": "corte {cutoff}, paga el {payment}",
   "transactions.nSelected": "{n} seleccionado{s}",
   "transactions.emptyTitle": "Sin movimientos",
-  "nav.backToSettingsArrow": "\u2190 Volver a ajustes",
   // Shared
   "more.open": "M\xE1s opciones",
   "date.short": "{day} {monthShort}",
@@ -1555,15 +1487,12 @@ var ES = {
   "form.fxUnavailable": "Sin conexi\xF3n: no pude traer la tasa de hoy.",
   "form.cardCycle": "Corte {cutoff} \xB7 se paga el {payment}",
   "form.conceptPlaceholder": "\xBFEn qu\xE9 fue? ej. Almuerzo",
-  "form.deleteDigit": "Borrar un d\xEDgito",
-  "form.keypad": "Teclado num\xE9rico",
   "form.originalNote": "{original} {currency} \xB7 tasa {rate}",
   "reminder.label": "Aviso",
   "reminder.general": "General",
   "reminder.none": "Sin aviso",
   "reminder.own": "Propio",
   "reminder.dayBefore": "1 d\xEDa antes",
-  "reminder.hourBefore": "Mismo d\xEDa \xB7 1 h antes",
   "reminder.sameDayAt8": "Mismo d\xEDa \xB7 8:00 a. m.",
   "form.chooseDate": "Elegir fecha, {date}",
   "action.addTransaction": "Agregar movimiento",
@@ -1623,7 +1552,6 @@ var ES = {
   "recurring.deleteBody": "Se quitan los pendientes. Los pagados se quedan en tu historial.",
   "recurring.custom": "Personalizado",
   "recurring.title": "Recurrentes",
-  "recurring.namePlaceholder": "Ej. Arriendo",
   // Fase 7 — Recordatorios v2
   "reminderRule.mode": "Cu\xE1ndo avisar",
   "reminderRule.modeDays": "D\xEDas antes",
@@ -1632,19 +1560,8 @@ var ES = {
   "reminderRule.time": "A las",
   "reminderRule.fewerDays": "Un d\xEDa menos",
   "reminderRule.moreDays": "Un d\xEDa m\xE1s",
-  "reminderRule.earlier": "Media hora antes",
-  "reminderRule.later": "Media hora despu\xE9s",
-  "reminderRule.fewerHours": "Una hora menos",
-  "reminderRule.moreHours": "Una hora m\xE1s",
-  "reminderRule.fewerMinutes": "5 minutos menos",
-  "reminderRule.moreMinutes": "5 minutos m\xE1s",
-  "reminderRule.sameDayOptions": "Cu\xE1nto antes",
   "reminderRule.sameDayHint": "Te avisa el mismo d\xEDa del pago, a la hora que elijas.",
   "reminderRule.sameDayAt": "A las",
-  "reminderRule.oneHour": "1 hora antes",
-  "reminderRule.hoursBefore": "Horas antes",
-  "reminderRule.minutesBefore": "Minutos antes",
-  "reminderRule.atTime": "A una hora exacta",
   "reminderRule.preview": "As\xED te llega",
   "reminderRule.previewConcept": "GYM",
   "reminderRule.previewCategory": "Salud",
@@ -1734,10 +1651,10 @@ var ES = {
   "set.account": "Cuenta",
   "set.nameNote": "As\xED te saluda la app en Inicio.",
   "set.changePassword": "Cambiar contrase\xF1a",
-  "set.agoNow": "ahora mismo",
-  "set.agoMin": "hace {n} min",
-  "set.agoHours": "hace {n} h",
-  "set.agoDays": "hace {n} d",
+  "set.agoNow": "Ahora mismo",
+  "set.agoMin": "Hace {n} min",
+  "set.agoHours": "Hace {n} h",
+  "set.agoDays": "Hace {n} d",
   "set.pwIntro": "M\xEDnimo {n} caracteres. Primero confirmamos la actual.",
   "set.pwNeedsAccount": "Necesitas una cuenta para cambiar la contrase\xF1a.",
   "set.pwCurrent": "Contrase\xF1a actual",
@@ -1790,7 +1707,6 @@ var ES = {
   "methods.noLimit": "Sin cupo",
   "methods.holderFallback": "Tu nombre",
   "methods.nowDefault": '"{name}" es tu m\xE9todo por defecto',
-  "methods.edit": "Editar",
   "set.quickNote": 'Son las que aparecen al crear un gasto, ingreso o recurrente. Las dem\xE1s quedan en "M\xE1s".',
   "set.payIntro": "As\xED se arman tus quincenas. Todo lo dem\xE1s se organiza con esto.",
   "set.firstPay": "Primer pago, d\xEDa",
@@ -1841,7 +1757,7 @@ var ES = {
   "set.keySendOnly": "Solo puede enviar",
   "set.keyMasked": "Clave oculta",
   "set.keyOnlyOnce": "La clave solo se ve al generarla. Si no la guardaste, genera una nueva.",
-  "set.moreAddresses": "Direcci\xF3n del dictado y clave sola",
+  "set.moreAddresses": "Armar el Atajo a mano",
   "set.newKeyWarning": "Los atajos que usen la clave vieja dejan de funcionar.",
   "set.howToBuild": "C\xF3mo armarlo",
   "set.shortcutStep1": 'En Atajos, agrega la acci\xF3n "Obtener contenido de la URL".',
@@ -1926,8 +1842,6 @@ var ES = {
   "set.outPerMonth": "Salen al mes",
   "set.incomeGroup": "Ingresos",
   "set.expensesGroup": "Gastos",
-  "set.budgetsIntro": "Solo informan, nunca bloquean. El borde punteado es tu l\xEDmite.",
-  "set.budgetUsed": "{pct}% usado",
   "set.youWentOver": "te pasaste",
   "set.noLimit": "Sin l\xEDmite",
   "set.budgetOf": "Presupuesto de {name}: {amount}",
@@ -1950,15 +1864,11 @@ var ES = {
   "desk.typeRecurring": "Recurrente",
   "desk.dateOf": "Fecha \xB7 {date}",
   "desk.settingsNav": "Secciones de ajustes",
-  "desk.account": "Cuenta",
   "desk.langTheme": "Idioma y tema",
   "desk.themeNote": "Se aplica al instante en todas las pantallas.",
   "desk.legalPick": "Elige un documento para leerlo aqu\xED.",
   // Fase 10 — Idioma
   "toPay.dialog": "Por pagar \u2014 desglose",
-  "toPay.title": "Por pagar",
-  "toPay.pendingLabel": "Pendiente:",
-  "toPay.scheduledLabel": "Programado:",
   "toPay.pendingRow": "Pendientes",
   "toPay.scheduledRow": "Programados",
   "toPay.onCardRow": "En tarjeta",
@@ -1985,7 +1895,10 @@ var ES = {
   "reminderRule.appName": "STEP UP",
   "methods.subDebit": "sale al instante",
   "methods.subTransfer": "sale al instante",
-  "budgets.soFar": "Llevas {spent} de {limit}",
+  "recurring.twiceAMonth": "Dos veces al mes",
+  "recurring.twiceFirstDay": "Primer pago, el d\xEDa",
+  "recurring.twiceSecondDay": "Segundo pago, el d\xEDa",
+  "recurring.twiceHint": "Cada pago es por este valor. Quedan dos repetidos mensuales, uno por d\xEDa.",
   "recurring.everyMonthOnDay": "Cada mes, el d\xEDa",
   "recurring.dayLess": "Un d\xEDa antes",
   "recurring.dayMore": "Un d\xEDa despu\xE9s",
@@ -2092,7 +2005,6 @@ var ES = {
   "inbox.nothingToReview": "Nada por revisar. Lo que llegue de tus avisos del banco, SMS o atajos aparece aqu\xED.",
   "inbox.reviewedEmpty": "En los \xFAltimos 15 d\xEDas no has revisado nada.",
   "inbox.reviewedDone": "Anotado",
-  "inbox.reviewedDiscarded": "Descartado",
   "inbox.restore": "Recuperar",
   "inbox.reviewedNote": "Lo anotado ya est\xE1 en Movimientos. Lo descartado lo puedes recuperar durante 15 d\xEDas.",
   // Barra de navegación (BARRA.md)
@@ -2110,6 +2022,10 @@ var ES = {
   "navBar.noteGlass": "Cristal: clara, deja ver el color de lo que hay detr\xE1s. Los \xEDconos mantienen el contraste.",
   "navBar.style": "Estilo de la barra",
   "navBar.preview": "Vista previa de la barra",
+  "textSize.title": "Tama\xF1o del texto",
+  "textSize.normal": "Normal",
+  "textSize.large": "Grande",
+  "textSize.note": "Solo en este tel\xE9fono. Grande agranda las letras de toda la app.",
   "glassSheets.title": "Hojas en cristal",
   "glassSheets.on": "Men\xFAs y hojas en cristal",
   "glassSheets.onSub": "Nuevo movimiento, filtros, confirmaciones y men\xFAs.",
@@ -2167,8 +2083,6 @@ var ES = {
   "save.title": "Ay\xFAdame a ahorrar",
   "save.entrySub": "Te muestro d\xF3nde podr\xEDas ahorrar sin tocar lo fijo.",
   "save.entryEstimate": "Con tus datos, unos {amount} m\xE1s al mes.",
-  "save.activeTitle": "Plan de ahorro activo",
-  "save.activeSub": "{amount} m\xE1s al mes \xB7 hasta {end}",
   "save.seeMyPlan": "Ver mi plan",
   "save.buildWith": "Armar con Ay\xFAdame a ahorrar",
   "save.adjustMine": "Ajustar mi plan de ahorro",
@@ -2214,7 +2128,6 @@ var ES = {
   "save.whereToCut": "D\xF3nde recortar",
   "save.fromTo": "Promedio {avg} \u2192 tope {limit}",
   "save.fromToWeekly": "Promedio {avg} \u2192 tope {limit} ({week}/semana)",
-  "save.whyOf": "Por qu\xE9 recortar {name}",
   "save.noCuts": 'Con lo que marcaste como "No tocar" no queda margen sensato. Libera alguna categor\xEDa en Personalizar.',
   "save.notTouched": "No se tocan: {list}. Nunca bajo una categor\xEDa de su m\xEDnimo razonable (por ejemplo, el mercado b\xE1sico).",
   "save.fixedSuffix": "{name} (fijo)",
@@ -2470,10 +2383,6 @@ var ES = {
   "shared.pendingOne": "Pendiente",
   "shared.whatTheySee": "Lo que ver\xE1n: los gastos de esta cuenta y su parte. Nada de tus otros movimientos.",
   "shared.done": "Listo",
-  "shared.newExpense": "Nuevo gasto compartido",
-  "shared.amount": "Monto",
-  "shared.conceptPlaceholder": "\xBFQu\xE9 fue? ej. Mercado",
-  "shared.category": "Categor\xEDa",
   "shared.whoPaid": "\xBFQui\xE9n pag\xF3?",
   "shared.pay.yours": "Tus datos de pago",
   "shared.pay.sendTo": "Transfi\xE9rele a {name}",
@@ -2508,13 +2417,10 @@ var ES = {
   "shared.pay.removed": "Datos de pago quitados",
   "shared.pay.copy": "Copiar",
   "shared.pay.copied": "Copiado",
-  "shared.repeat": "\xBFSe repite?",
-  "shared.repeat.none": "Una vez",
   "shared.freq.weekly": "Semanal",
   "shared.freq.biweekly": "Cada 2 semanas",
   "shared.freq.monthly": "Mensual",
   "shared.freq.yearly": "Anual",
-  "shared.repeatNote": "Se anota solo en cada fecha, con este mismo reparto, hasta que lo detengas.",
   "shared.repeatsNext": "Se repite: {frequency} \xB7 pr\xF3ximo {date}",
   "shared.stopRepeat": "Dejar de repetir",
   "shared.stopRepeatConfirm": '\xBFDejar de repetir "{concept}"? Los gastos ya anotados se quedan.',
@@ -2544,9 +2450,6 @@ var ES = {
   "shared.effect.mine": "Tu parte ({amount}) entra a tus movimientos como gasto de {category}.",
   "shared.effect.none": "No tienes parte en este gasto: no cuenta como gasto tuyo.",
   "shared.effect.lent": ' Los otros {amount} quedan como "Te deben".',
-  "shared.saveExpense": "Guardar gasto",
-  "shared.savedMine": "Guardado \xB7 tu parte entr\xF3 a tus movimientos",
-  "shared.savedNone": "Guardado \xB7 no tienes parte",
   "shared.expenseDeleted": "Gasto eliminado",
   "shared.settleTitle": "Saldar cuentas",
   "shared.youPay": "Le pagas a {name}",
@@ -2569,7 +2472,6 @@ var ES = {
   "shared.date": "Fecha",
   "shared.total": "Total",
   "shared.yourEffect": "Tu efecto",
-  "shared.balance": "Saldo",
   "shared.cancel": "Cancelar",
   "shared.close": "Cerrar",
   "shared.loading": "Cargando cuentas compartidas\u2026",
@@ -2598,8 +2500,6 @@ var ES = {
   "shared.join.invalid": "Este enlace de invitaci\xF3n no es v\xE1lido o ya no existe.",
   "shared.join.notNow": "Ahora no",
   "shared.tx.shareNote": "Compartido \xB7 {group} \xB7 tu parte de {total}",
-  "shared.tx.lentConcept": "{concept} \xB7 prestado",
-  "shared.tx.lentNote": "Compartido \xB7 {group} \xB7 lo que pagaste por los dem\xE1s (te lo deben)",
   "shared.tx.reimbursementConcept": "Reembolso \xB7 {name}",
   "shared.tx.reimbursementNote": "Compartido \xB7 {group} \xB7 no es ingreso",
   "shared.tx.paidConcept": "Le pagaste a {name}",
@@ -2608,14 +2508,6 @@ var ES = {
   "shared.tx.monthWillBeOwedConcept": "{group} te deber\xE1",
   "shared.tx.monthWillOweConcept": "Le deber\xE1s a {group}",
   "shared.tx.monthNote": "Compartido \xB7 {group} \xB7 lo que queda por saldar este mes. T\xF3calo para ver la cuenta",
-  "shared.tx.dueConcept": "{name} te debe: {concept}",
-  "shared.tx.dueNote": "Compartido \xB7 {group} \xB7 por cobrar, no es ingreso",
-  "shared.tx.offsetConcept": "Compensado con {name}: {concept}",
-  "shared.tx.offsetNote": "Compartido \xB7 {group} \xB7 se cruz\xF3 con lo que le deb\xEDas, no es ingreso",
-  "shared.tx.owedConcept": "{name} te debe",
-  "shared.tx.owedNote": "Compartido \xB7 {group} \xB7 lo que de verdad te van a pagar (deudas simplificadas), no es ingreso",
-  "shared.tx.nettedConcept": "Compensado: {concept}",
-  "shared.tx.nettedNote": "Compartido \xB7 {group} \xB7 se cruz\xF3 al simplificar las deudas, no es ingreso",
   "shared.err.unavailable": "Las cuentas compartidas todav\xEDa no est\xE1n activas en el servidor.",
   "shared.err.offline": "Sin conexi\xF3n. Las cuentas compartidas necesitan internet para guardar.",
   "shared.err.not_member": "Ya no eres miembro de esa cuenta.",
@@ -2732,7 +2624,6 @@ var ES = {
   "ai.verdictIntense": "Ahorra m\xE1s, con cambios de h\xE1bitos reales.",
   "ai.cardsLabel": "Opciones de plan",
   "ai.tipsTitle": "Qu\xE9 puedes hacer",
-  "ai.whyTitle": "Por qu\xE9",
   "ai.factDeliveries": "{n} domicilios este mes \xB7 {amount}",
   "ai.factDeliveriesAvg": "Unos {n} domicilios al mes \xB7 {amount}",
   "ai.factRides": "{n} viajes en Uber, taxi o similares este mes \xB7 {amount}",
@@ -2909,7 +2800,6 @@ var ES = {
   "trips.spent": "{amount} gastados",
   "trips.ofBudget": "De {amount}",
   "trips.used": "{amount} usados del bolsillo",
-  "trips.leftShort": "Quedan {amount}",
   "trips.spentOnTrip": "Gastaste en el viaje",
   "trips.leftOver": "Te sobran {amount} del presupuesto",
   "trips.overBudget": "Te pasaste {amount} del presupuesto",
@@ -2979,9 +2869,7 @@ var ES = {
   "move.saveRecurring": "Guardar recurrente",
   "move.setAsideAmount": "Ahorrar {amount}",
   "move.takeOutAmount": "Sacar {amount}",
-  "move.remindMe": "Avisarme",
   "move.reminder": "Recordatorio",
-  "move.details": "Moneda, fecha y m\xE9todo",
   "move.notEnough": "No puedes sacar m\xE1s de lo que tienes ahorrado ({amount}).",
   "move.nothingSaved": "A\xFAn no tienes ahorros para sacar.",
   "move.alreadyToggle": "\xBFYa lo ten\xEDas ahorrado?",
@@ -3001,7 +2889,6 @@ var ES = {
   "home.carryEarlyConcept": "Gastado antes del d\xEDa de pago",
   "home.carryNoteFortnight": "De la {period}",
   "home.carryNoteMonth": "De {period}",
-  "home.arrivedOne": "Tienes 1 movimiento por confirmar",
   "home.arrivedMany": "Tienes {n} movimientos por confirmar",
   "home.arrivedCta": "Confirmar",
   "today.title": "Puedes gastar hoy",
@@ -3138,9 +3025,6 @@ var ES = {
   "review.nothingDone": "A\xFAn no has anotado nada que llegara solo.",
   "review.complete": "Completar",
   "review.views": "Ver pendientes o anotados",
-  "shared.addMovement": "Agregar movimiento",
-  "shared.changeCurrency": "Moneda: {currency}. Cambiar",
-  "shared.repeats": "Se repite",
   "chart.series.income": "Ingresos",
   "chart.series.expense": "Gastos",
   "chart.series.saving": "Ahorro",
@@ -3210,7 +3094,6 @@ var ES = {
   "ai.createPlan": "Crear este plan",
   "ai.planCreated": "Plan creado",
   "ai.planCreatedText": "Listo, cre\xE9 tu plan: {amount} al mes, del {start} al {end}. Los topes ya est\xE1n en tus presupuestos.",
-  "ai.planPerMonth": "{amount} al mes",
   "ai.viewBudgets": "Ver presupuestos",
   "ai.bubble": "Abrir Step up AI",
   "reminderRule.typeTime": "Escribe la hora",
@@ -3238,7 +3121,6 @@ var ES = {
   "move.openingSave": "Guardar lo que ya ten\xEDas",
   "home.savedInMonth": "{amount} ahorrado en {month}",
   "home.savedPlannedTo": "{amount} planeado \xB7 {total} al {date}",
-  "home.savedPlannedMonth": "{amount} planeado este mes",
   "shared.oneCurrency": "Todo en una moneda",
   "shared.oneCurrencyPick": "Moneda para saldar",
   "shared.oneCurrencyOffHint": "Act\xEDvalo para cruzar tambi\xE9n lo que se deben en otras monedas: todo se pasa a una sola con la tasa de hoy.",
@@ -3320,6 +3202,7 @@ var ES = {
   "reconcile.exact": "Cuadra exacto. Nada que ajustar",
   "reconcile.dialogTitle": "Cuadrar saldo",
   "reconcile.since": "Desde el cuadre del {date}, sumando tus cuentas y efectivo. Las compras con tarjeta cuentan cuando pagas la tarjeta; los ahorros no cuentan.",
+  "reconcile.savingsBack": "Sacaste {amount} de tus ahorros desde el \xFAltimo cuadre. Volvi\xF3 a tus cuentas o al efectivo: ya lo sumamos a lo esperado.",
   "reconcile.cardPaid": "Pagaste la tarjeta por {amount} desde el \xFAltimo cuadre. Ese pago no es un gasto nuevo: ya lo restamos de lo esperado.",
   "reconcile.sharedNoMethod": "Estos gastos compartidos no tienen m\xE9todo de pago y no cuentan aqu\xED. Si los pagaste de una cuenta o en efectivo, ponle el m\xE9todo y vuelve a cuadrar.",
   "reconcile.negative": "Tus movimientos dicen que tendr\xEDas {expected}: falta anotar o marcar algo. Guardamos tu saldo de {real} sin crear ning\xFAn ajuste.",
@@ -3462,8 +3345,6 @@ var ES = {
 // src/i18n/texts.en.ts
 var EN = {
   "nav.home": "Home",
-  "nav.transactions": "Transactions",
-  "nav.calendar": "Calendar",
   "nav.analytics": "Analytics",
   "nav.settings": "Settings",
   "nav.back": "Back",
@@ -3477,8 +3358,6 @@ var EN = {
   "nav.backToCurrentPeriod": "Back to the current period",
   "home.title": "Home",
   "home.hello": "Hi",
-  "home.youHaveLeft": "Left this month",
-  "home.explanation": "Income minus expenses for the month, counting what is paid and what is not.",
   "home.alreadyReceived": "Received",
   "home.leftToReceive": "To receive",
   "home.alreadyPaid": "Paid",
@@ -3498,16 +3377,10 @@ var EN = {
   "transactions.search": "Search all history",
   "transactions.searchShort": "Search",
   "transactions.empty": "Nothing this month",
-  "calendar.title": "Calendar",
-  "calendar.subtitle": "Expenses, income and card payments",
   "analytics.title": "Analytics",
   "settings.title": "Settings",
   "budgets.title": "Budgets",
-  "budgets.subtitle": "They inform you, they never block you",
   "budgets.define": "Set a budget",
-  "budgets.spent": "spent",
-  "budgets.youHaveLeft": "You have",
-  "budgets.overBudget": "Over by",
   "cards.title": "Cards",
   "cards.subtitle": "Every purchase, and each cycle total",
   "methods.title": "Payment methods",
@@ -3555,7 +3428,6 @@ var EN = {
   "action.newIncomeSub": "Salary, freelance, sales\u2026",
   "action.newRecurring": "New recurring",
   "action.newRecurringSub": "Rent, utilities, subscriptions\u2026",
-  "action.add": "Add",
   "action.close": "Close",
   "action.duplicate": "Duplicate",
   "action.edit": "Edit",
@@ -3563,7 +3435,6 @@ var EN = {
   "home.noTransactionsBody": "Add your first expense or income, or load sample data to see Home with data.",
   "home.loadSample": "Load sample data",
   "home.loading": "Loading\u2026",
-  "home.expectToSpend": "Coming up",
   "home.nothingPending": "Nothing pending",
   "home.unpaidBalance": "One unpaid balance",
   "home.unpaidBalances": "unpaid balances",
@@ -3572,11 +3443,8 @@ var EN = {
   "transactions.transaction": "transaction",
   "transactions.transactionsPl": "transactions",
   "transactions.noTransactionsThisMonth": "No transactions in",
-  "transactions.noResults": "Nothing matches your search",
-  "transactions.markPaid": "Mark as paid",
   "transactions.remaining": "Remaining",
   "transactions.selectAll": "All",
-  "transactions.markPaidShort": "Paid",
   "transactions.markPaidMany": "Mark paid",
   "transactions.done": "Done",
   "transactions.collapsedSummary": "{n} items \xB7 Remaining {amount}",
@@ -3584,15 +3452,9 @@ var EN = {
   "transactions.nTx": "{n} items",
   "transactions.nTxOne": "{n} item",
   "transactions.collapseGroup": "Collapse or expand {group}",
-  "transactions.paidOn": "due",
-  "transactions.installment": "installment",
   "transactions.of": "of",
-  "analytics.balanceByCategory": "Balance by category",
   "analytics.monthBudgets": "Budgets",
-  "analytics.distribution": "Where it goes",
-  "analytics.incomeVsExpenses": "Income vs. expenses (to date)",
   "analytics.fixedVsVariable": "Fixed vs. variable",
-  "analytics.debitVsCredit": "Debit vs. credit card",
   "analytics.organize": "Organize charts",
   "analytics.hidden": "hidden",
   "analytics.hiddenPl": "hidden",
@@ -3601,26 +3463,20 @@ var EN = {
   "analytics.moveDown": "Move down",
   "analytics.show": "Show",
   "analytics.hide": "Hide",
-  "analytics.tapCategory": "Tap a category for the detail.",
   "analytics.noCategory": "Uncategorized",
   "analytics.noData": "No data for this period",
   "analytics.topMerchants": "Where you spend most",
   "analytics.noMerchants": "No purchases with a merchant in this period",
   "analytics.purchase": "{n} purchase",
   "analytics.purchases": "{n} purchases",
-  "analytics.balance": "Balance",
   "analytics.others": "Other",
-  "analytics.noBudgets": "You have not set any budgets yet. Set them in Settings \u2192 Budgets and they show up here.",
   "analytics.fixed": "Fixed",
   "analytics.variable": "Variable",
   "analytics.debit": "Debit",
-  "analytics.card": "Card",
   "analytics.balanceOf": "Balance for {period}",
-  "analytics.incomeExpensesLine": "Income {income} \xB7 Expenses {expense}",
   "analytics.spendByCategory": "Spending by category",
   "analytics.donutSpent": "Expenses",
   "analytics.byMethod": "By payment method",
-  "analytics.used": "{pct}% used",
   "analytics.fixedShare": "{pct}% fixed",
   "analytics.methodShare": "{pct}% {method}",
   "analytics.noBudgetsShort": "No budgets for this month yet.",
@@ -3658,14 +3514,12 @@ var EN = {
   "cards.purchase": "purchase",
   "cards.purchases": "purchases",
   "cards.inThisCycle": "in this cycle",
-  "cards.available": "available",
   "cards.noPurchasesYet": "No purchases yet.",
   "cards.newMethod": "+ New payment method",
   "form.name": "Name",
   "form.concept": "Description",
+  "form.carryAutomatic": "It is worked out from what was left of the period before. To change it, edit that period's movements.",
   "form.amount": "Amount",
-  "form.howMuchOut": "How much",
-  "form.howMuchIn": "How much comes in",
   "install.how": "Install it:",
   "install.share": "Share",
   "install.add": "Add to Home Screen",
@@ -3673,18 +3527,10 @@ var EN = {
   "transactions.noResultsTitle": "No results",
   "transactions.nothingMatches": "Nothing matches",
   "home.leftThisMonth": "Still due this month",
-  "home.expectToReceive": "Expecting",
-  "home.seeAll": "See all transactions",
   "home.overdue": "Was due",
   "status.received": "Received",
-  "home.pending": "unpaid",
-  "home.pendingPl": "unpaid",
-  "home.scheduled": "scheduled",
-  "home.scheduledPl": "scheduled",
-  "home.onCard": "on card",
   "form.category": "Category",
   "form.paymentMethod": "Payment method",
-  "form.date": "Date",
   "form.installments": "Installments",
   "form.installmentAmount": "Amount per installment",
   "form.alreadyPaid": "Already paid",
@@ -3694,21 +3540,12 @@ var EN = {
   "form.newIncome": "New income",
   "form.editExpense": "Edit expense",
   "form.editIncome": "Edit income",
-  "settings.subtitle": "Your account, currency and pay periods",
   "settings.namePlaceholder": "What should we call you",
   "settings.moneyComesIn": "Money comes in",
   "settings.twiceAMonth": "Twice a month",
   "settings.onceAMonth": "Once a month",
-  "settings.firstStartsOn": "First starts on day",
-  "settings.secondStartsOn": "Second starts on day",
   "settings.monthStartsOn": "Your month starts on day",
   "settings.reminders": "Reminders",
-  "settings.warnMeWith": "Warn me",
-  "settings.daysBefore": "day(s) before",
-  "settings.excelNote": "The Excel file is for reading and analysis: one sheet per type, with names instead of codes. To {strong}, use the JSON.",
-  "settings.restore": "restore",
-  "cloud.title": "Your account",
-  "cloud.signedInAs": "Signed in as",
   "cloud.sameDataAnywhere": "Sign in with this email and password on any device and you will see the same data.",
   "cloud.signOut": "Sign out",
   "cloud.syncNow": "Sync now",
@@ -3716,55 +3553,31 @@ var EN = {
   "cloud.syncedOk": "Synced",
   "cloud.syncFailed": "Could not sync",
   "cloud.localOnly": "No account: your data lives only on this device.",
-  "cloud.createAccount": "Create account",
-  "automation.title": "Automations",
-  "automation.intro": "A Shortcut can send you transactions without opening anything: they land here and you confirm them when you open the app. It needs a key of its own, good for nothing else \u2014 it cannot read or delete anything of yours.",
   "automation.copyNow": "Copy it now: it will not be shown again.",
-  "automation.forSmsShortcut": "For the SMS Shortcut",
   "automation.forDictationShortcut": "For the dictation Shortcut",
-  "automation.showKeyOnly": "Show the key only",
   "automation.generateKey": "Generate key",
   "automation.generateNewKey": "Generate a new key",
   "automation.generating": "Generating\u2026",
-  "automation.alreadyHasKey": "You already have a key. Generating another replaces the previous one, and Shortcuts using the old one stop working.",
   "automation.copy": "Copy",
-  "automation.copied": "Copied",
-  "automation.shortcutStepsBefore": "In the Shortcut: one",
-  "automation.shortcutStepsAction": "Get contents of URL",
-  "automation.shortcutStepsAfter": "action, you paste the address above and drag the message variable onto the end. Nothing else: no method, no body, no JSON fields. The step by step is in docs/ATAJOS_IOS.md.",
   "notifications.title": "Notifications",
   "notifications.pendingSetup": "Notification setup is still pending.",
   "notifications.blocked": "You blocked notifications for this app. Turn them on from your system settings if you change your mind.",
   "notifications.installFirst": "Install the app on your home screen (see the banner above) before you can turn notifications on.",
-  "notifications.turnOn": "Turn notifications on",
-  "notifications.turnOff": "Turn notifications off",
-  "notifications.on": "Notifications are on",
   "analytics.subtitle": "Month, quarter and year",
   "analytics.noDataTitle": "No data to analyze yet",
   "analytics.noDataBody": "The charts need at least a few recorded transactions.",
-  "analytics.more": "more\u2026",
   "analytics.noTransactionsInCategory": "No transactions in this category yet.",
   "analytics.percentOfSpend": "% of spend",
   "analytics.categoryDetail": "Category \u2014 detail",
   "calendar.noTransactionsToday": "Nothing on this day",
   "transactions.emptyBody": "Record your first expense with the + button, or load sample data to see how it looks.",
   "transactions.selectionActions": "Actions on the selection",
-  "transactions.confirmDeleteLabel": "Confirm deletion",
-  "transactions.deleteQuestion": "Delete {n} {noun}?",
-  "transactions.deleteWarning": "This cannot be undone, and they disappear from your other devices too.",
   "transactions.writeWhatItIs": "Write what it is.",
   "transactions.enterValidAmount": "Enter a valid amount.",
-  "transactions.paidOnLong": "Paid on",
-  "transactions.lastOne": "last one on",
-  "transactions.removeFromSelection": "from the selection",
-  "transactions.select": "Select",
   "transactions.markAs": "Mark {c} as {state}",
   "toPay.pendingHelp": "An expense that already exists but you have not paid yet.",
   "toPay.scheduledHelp": "An expense scheduled for a future date.",
   "toPay.onCardHelp": "A card purchase that will be charged on the cycle payment date.",
-  "toPay.total": "Total left to pay",
-  "toPay.whatDoTheseMean": "What do these statuses mean?",
-  "toPay.onCardLabel": "On card:",
   "recurring.subtitle": "Fixed expenses and income that repeat every month.",
   "recurring.emptyBody": "Rent, subscriptions, your salary \u2014 anything that repeats gets recorded here once.",
   "recurring.newOne": "+ New recurring",
@@ -3772,8 +3585,6 @@ var EN = {
   "recurring.biweekly": "Every 2 weeks",
   "recurring.weekly": "Weekly",
   "recurring.yearly": "Yearly",
-  "recurring.fixedExpense": "Fixed expense",
-  "recurring.recurringIncome": "Recurring income",
   "recurring.editOne": "Edit recurring",
   "recurring.dayOfMonth": "Day of month",
   "recurring.startsOn": "Starts on",
@@ -3788,9 +3599,7 @@ var EN = {
   "methods.nameHint": "Give it a name so you can tell it apart.",
   "methods.cutoffDay": "Statement day",
   "methods.paymentDay": "Payment day",
-  "methods.dayRangeHint": "The cutoff and the payment go between 1 and 31.",
   "methods.limitHint": "If you set it, the app shows how much you have left. It frees up when you mark the cycle as paid.",
-  "methods.deleteKeepsTransactions": "without a payment method. They are not deleted: the money was spent either way.",
   "categories.newOne": "+ New category",
   "categories.giveItAName": "Give it a name.",
   "categories.icon": "Icon",
@@ -3798,19 +3607,11 @@ var EN = {
   "categories.none": "No category",
   "cards.addOneInSettings": "Add one in Settings \u2192 Payment methods, with its cutoff and payment day.",
   "cards.noPurchasesBody": "Once you record a credit-card expense, you will see each purchase and the cycle total here.",
-  "budgets.overBy": "Over by",
-  "budgets.whereYouShouldBe": "Where you should be today",
-  "budgets.ofBudget": "of",
-  "home.breakdownOfLeftToPay": "Breakdown of what is left to pay",
   "home.loadingYourData": "Fetching your data\u2026",
   "sync.updating": "Updating your data",
-  "quick.title": "Tell me",
-  "quick.subtitle": "Say it however it comes out. I will tidy it up.",
   "quick.tellTheApp": "Tell the app",
   "quick.whatHappened": "What happened",
-  "quick.inCategory": "in",
   "import.confirmLabel": "Confirm import",
-  "import.contains": "This backup contains:",
   "import.categories": "categories",
   "import.categoriesOne": "category",
   "import.paymentMethods": "payment methods",
@@ -3844,7 +3645,6 @@ var EN = {
   "onboarding.start": "Get started",
   "nav.mainNavigation": "Main navigation",
   "action.quickAction": "Quick action",
-  "action.refresh": "Refresh",
   "error.technicalDetail": "Technical detail",
   "error.saveFailed": "Couldn't save. Try again.",
   "cloud.syncResult": "Done. {pushed} uploaded, {pulled} downloaded{deleted}.",
@@ -3852,14 +3652,11 @@ var EN = {
   "cloud.couldNotSync": "Could not sync.",
   "notifications.turningOff": "Turning off\u2026",
   "notifications.turningOn": "Turning on\u2026",
-  "notifications.turnOffOnThisDevice": "Turn notifications off on this device",
-  "automation.titleFull": "Automations (Shortcuts)",
   "automation.clipboardBlocked": "Your browser would not let us copy. Select the text by hand.",
   "automation.copiedTick": "Copied \u2713",
-  "automation.copySmsAddress": "Copy the SMS address",
-  "automation.copyDictationAddress": "Copy the dictation address",
-  "automation.copyKeyAlone": "Copy the key on its own",
-  "automation.shortcutStepsTail": "you paste the address above and drag the message variable onto the end. Nothing else: no method, no body, no JSON fields. The full step by step is in docs/ATAJOS_IOS.md.",
+  "automation.copyAddress": "Copy the address",
+  "automation.forSmsFields": "For the SMS Shortcut",
+  "automation.postHowTo": "In \u201CGet Contents of URL\u201D paste the address, choose Method POST and Request Body JSON, and add these three text fields. texto takes the message or the dictation.",
   "recurring.emptyTitle": "No recurring items",
   "recurring.dayShort": "day",
   "recurring.paused": "Paused",
@@ -3867,7 +3664,6 @@ var EN = {
   "auth.oneMoment": "One moment\u2026",
   "auth.sendLink": "Send link",
   "auth.signIn": "Sign in",
-  "transactions.theyAddUpTo": "They add up to",
   "onboarding.payHelp": "The app groups your expenses between one payment and the next. You can change it later in Settings.",
   "onboarding.biweeklyDetail": "Biweekly",
   "onboarding.monthlyDetail": "Monthly",
@@ -3918,7 +3714,6 @@ var EN = {
   "transactions.installmentRange": "First on {first}, last on {last}. If your bank charges interest, enter the real installment.",
   "transactions.installmentInterestHint": "If your bank charges interest, enter the installment they told you here.",
   "quick.savedAs": "Recorded: {amount} for {concept}.",
-  "budgets.spentOfBudget": "{name}: {spent} of {budget}",
   "error.appUpdated": "The app updated",
   "error.somethingBroke": "Something broke here",
   "error.appUpdatedBody": "Your browser had an older version cached. Reload and you are set.",
@@ -3959,8 +3754,6 @@ var EN = {
   "categories.newOneTitle": "New category",
   "methods.editOne": "Edit payment method",
   "methods.newOne": "New method",
-  "home.markAsReceived": "Mark as received",
-  "home.markAsPaid": "Mark as paid",
   "quick.noDictation": "This browser will not let you dictate. Type it and it works the same.",
   "automation.couldNotGenerate": "Could not generate it.",
   "transactions.couldNotScheduleReminder": "Could not schedule the reminder in the cloud:",
@@ -3979,12 +3772,9 @@ var EN = {
   "speech.needsAccount": "To dictate here you need to sign in. Just type it.",
   "speech.limit": "You used all of today's dictations. Just type it.",
   "action.saving": "Saving\u2026",
-  "action.deleting": "Deleting\u2026",
-  "auth.passwordMin": "Password (minimum {n})",
   "methods.cycleShort": "statement {cutoff}, due {payment}",
   "transactions.nSelected": "{n} selected",
   "transactions.emptyTitle": "No transactions",
-  "nav.backToSettingsArrow": "\u2190 Back to settings",
   // Shared
   "more.open": "More options",
   "date.short": "{monthShort} {day}",
@@ -4013,15 +3803,12 @@ var EN = {
   "form.fxUnavailable": "Offline: couldn't get today's rate.",
   "form.cardCycle": "Cutoff {cutoff} \xB7 paid on {payment}",
   "form.conceptPlaceholder": "What was it? e.g. Lunch",
-  "form.deleteDigit": "Delete a digit",
-  "form.keypad": "Number pad",
   "form.originalNote": "{original} {currency} \xB7 rate {rate}",
   "reminder.label": "Reminder",
   "reminder.general": "Default",
   "reminder.none": "No alert",
   "reminder.own": "Custom",
   "reminder.dayBefore": "1 day before",
-  "reminder.hourBefore": "Same day \xB7 1 h before",
   "reminder.sameDayAt8": "Same day \xB7 8:00 AM",
   "form.chooseDate": "Choose date, {date}",
   "action.addTransaction": "Add transaction",
@@ -4081,7 +3868,6 @@ var EN = {
   "recurring.deleteBody": "Pending ones are removed. Paid ones stay in your history.",
   "recurring.custom": "Custom",
   "recurring.title": "Recurring",
-  "recurring.namePlaceholder": "e.g. Rent",
   // Fase 7 — Recordatorios v2
   "reminderRule.mode": "When to remind",
   "reminderRule.modeDays": "Days before",
@@ -4090,19 +3876,8 @@ var EN = {
   "reminderRule.time": "At",
   "reminderRule.fewerDays": "One day fewer",
   "reminderRule.moreDays": "One day more",
-  "reminderRule.earlier": "Half an hour earlier",
-  "reminderRule.later": "Half an hour later",
-  "reminderRule.fewerHours": "One hour fewer",
-  "reminderRule.moreHours": "One hour more",
-  "reminderRule.fewerMinutes": "5 minutes fewer",
-  "reminderRule.moreMinutes": "5 minutes more",
-  "reminderRule.sameDayOptions": "How long before",
   "reminderRule.sameDayHint": "Reminds you on the day it is due, at the time you choose.",
   "reminderRule.sameDayAt": "At",
-  "reminderRule.oneHour": "1 hour before",
-  "reminderRule.hoursBefore": "Hours before",
-  "reminderRule.minutesBefore": "Minutes before",
-  "reminderRule.atTime": "At a set time",
   "reminderRule.preview": "Preview",
   "reminderRule.previewConcept": "GYM",
   "reminderRule.previewCategory": "Health",
@@ -4192,7 +3967,7 @@ var EN = {
   "set.account": "Account",
   "set.nameNote": "How the app greets you on Home.",
   "set.changePassword": "Change password",
-  "set.agoNow": "just now",
+  "set.agoNow": "Just now",
   "set.agoMin": "{n} min ago",
   "set.agoHours": "{n} h ago",
   "set.agoDays": "{n} d ago",
@@ -4248,7 +4023,6 @@ var EN = {
   "methods.noLimit": "No limit",
   "methods.holderFallback": "Your name",
   "methods.nowDefault": '"{name}" is your default method',
-  "methods.edit": "Edit",
   "set.quickNote": 'These show up when you add an expense, income or recurring item. The rest are under "More".',
   "set.payIntro": "This is how your pay periods are built. Everything else is organized around them.",
   "set.firstPay": "First payday",
@@ -4299,7 +4073,7 @@ var EN = {
   "set.keySendOnly": "Send-only",
   "set.keyMasked": "Hidden key",
   "set.keyOnlyOnce": "The key is only visible when generated. If you did not save it, generate a new one.",
-  "set.moreAddresses": "Dictation address and key alone",
+  "set.moreAddresses": "Build the Shortcut by hand",
   "set.newKeyWarning": "Shortcuts using the old key will stop working.",
   "set.howToBuild": "How to set it up",
   "set.shortcutStep1": 'In Shortcuts, add the "Get Contents of URL" action.',
@@ -4384,8 +4158,6 @@ var EN = {
   "set.outPerMonth": "Out per month",
   "set.incomeGroup": "Income",
   "set.expensesGroup": "Expenses",
-  "set.budgetsIntro": "They inform, never block. The dashed outline is your limit.",
-  "set.budgetUsed": "{pct}% used",
   "set.youWentOver": "over budget",
   "set.noLimit": "No limit",
   "set.budgetOf": "{name} budget: {amount}",
@@ -4408,15 +4180,11 @@ var EN = {
   "desk.typeRecurring": "Recurring",
   "desk.dateOf": "Date \xB7 {date}",
   "desk.settingsNav": "Settings sections",
-  "desk.account": "Account",
   "desk.langTheme": "Language and theme",
   "desk.themeNote": "Applies instantly on every screen.",
   "desk.legalPick": "Pick a document to read it here.",
   // Fase 10 — Idioma
   "toPay.dialog": "Still to pay \u2014 breakdown",
-  "toPay.title": "Still to pay",
-  "toPay.pendingLabel": "Unpaid:",
-  "toPay.scheduledLabel": "Scheduled:",
   "toPay.pendingRow": "Pending",
   "toPay.scheduledRow": "Scheduled",
   "toPay.onCardRow": "On card",
@@ -4443,7 +4211,10 @@ var EN = {
   "reminderRule.appName": "STEP UP",
   "methods.subDebit": "instant",
   "methods.subTransfer": "instant",
-  "budgets.soFar": "Spent {spent} of {limit}",
+  "recurring.twiceAMonth": "Twice a month",
+  "recurring.twiceFirstDay": "First payment, on day",
+  "recurring.twiceSecondDay": "Second payment, on day",
+  "recurring.twiceHint": "Each payment is this amount. It saves as two monthly repeats, one per day.",
   "recurring.everyMonthOnDay": "Every month, on day",
   "recurring.dayLess": "One day earlier",
   "recurring.dayMore": "One day later",
@@ -4550,7 +4321,6 @@ var EN = {
   "inbox.nothingToReview": "Nothing to review. What arrives from your bank notices, SMS or shortcuts shows up here.",
   "inbox.reviewedEmpty": "You haven\u2019t reviewed anything in the last 15 days.",
   "inbox.reviewedDone": "Recorded",
-  "inbox.reviewedDiscarded": "Discarded",
   "inbox.restore": "Restore",
   "inbox.reviewedNote": "What you recorded is already in Transactions. What you discarded can be restored for 15 days.",
   // Barra de navegación (BARRA.md)
@@ -4568,6 +4338,10 @@ var EN = {
   "navBar.noteGlass": "Glass: clear, the color of what's behind shows through. Icons keep their contrast.",
   "navBar.style": "Bar style",
   "navBar.preview": "Bar preview",
+  "textSize.title": "Text size",
+  "textSize.normal": "Normal",
+  "textSize.large": "Large",
+  "textSize.note": "Only on this phone. Large makes the letters bigger across the app.",
   "glassSheets.title": "Glass sheets",
   "glassSheets.on": "Glass menus and sheets",
   "glassSheets.onSub": "New transaction, filters, confirmations and menus.",
@@ -4625,8 +4399,6 @@ var EN = {
   "save.title": "Help me save",
   "save.entrySub": "See where you could save without touching fixed costs.",
   "save.entryEstimate": "With your data, about {amount} more a month.",
-  "save.activeTitle": "Savings plan active",
-  "save.activeSub": "{amount} more a month \xB7 until {end}",
   "save.seeMyPlan": "See my plan",
   "save.buildWith": "Build with Help me save",
   "save.adjustMine": "Adjust my savings plan",
@@ -4672,7 +4444,6 @@ var EN = {
   "save.whereToCut": "Where to cut",
   "save.fromTo": "Average {avg} \u2192 limit {limit}",
   "save.fromToWeekly": "Average {avg} \u2192 limit {limit} ({week}/week)",
-  "save.whyOf": "Why cut {name}",
   "save.noCuts": `With what you marked "Don't touch" there is no sensible margin left. Free up a category in Customize.`,
   "save.notTouched": "Not touched: {list}. A category never goes below its reasonable minimum (e.g. basic groceries).",
   "save.fixedSuffix": "{name} (fixed)",
@@ -4928,10 +4699,6 @@ var EN = {
   "shared.pendingOne": "Pending",
   "shared.whatTheySee": "What they'll see: this account's expenses and their share. None of your other transactions.",
   "shared.done": "Done",
-  "shared.newExpense": "New shared expense",
-  "shared.amount": "Amount",
-  "shared.conceptPlaceholder": "What was it? e.g. Groceries",
-  "shared.category": "Category",
   "shared.whoPaid": "Who paid?",
   "shared.pay.yours": "Your payment details",
   "shared.pay.sendTo": "Send it to {name}",
@@ -4966,13 +4733,10 @@ var EN = {
   "shared.pay.removed": "Payment details removed",
   "shared.pay.copy": "Copy",
   "shared.pay.copied": "Copied",
-  "shared.repeat": "Does it repeat?",
-  "shared.repeat.none": "Once",
   "shared.freq.weekly": "Weekly",
   "shared.freq.biweekly": "Every 2 weeks",
   "shared.freq.monthly": "Monthly",
   "shared.freq.yearly": "Yearly",
-  "shared.repeatNote": "It is added on its own on each date, split the same way, until you stop it.",
   "shared.repeatsNext": "Repeats: {frequency} \xB7 next {date}",
   "shared.stopRepeat": "Stop repeating",
   "shared.stopRepeatConfirm": 'Stop repeating "{concept}"? The expenses already added stay.',
@@ -5002,9 +4766,6 @@ var EN = {
   "shared.effect.mine": "Your share ({amount}) goes into your transactions as {category}.",
   "shared.effect.none": "You have no share: it doesn't count as your expense.",
   "shared.effect.lent": ' The other {amount} shows as "You are owed".',
-  "shared.saveExpense": "Save expense",
-  "shared.savedMine": "Saved \xB7 your share was added to your transactions",
-  "shared.savedNone": "Saved \xB7 you have no share",
   "shared.expenseDeleted": "Expense deleted",
   "shared.settleTitle": "Settle up",
   "shared.youPay": "You pay {name}",
@@ -5027,7 +4788,6 @@ var EN = {
   "shared.date": "Date",
   "shared.total": "Total",
   "shared.yourEffect": "Your effect",
-  "shared.balance": "Balance",
   "shared.cancel": "Cancel",
   "shared.close": "Close",
   "shared.loading": "Loading shared accounts\u2026",
@@ -5056,8 +4816,6 @@ var EN = {
   "shared.join.invalid": "This invite link isn't valid or no longer exists.",
   "shared.join.notNow": "Not now",
   "shared.tx.shareNote": "Shared \xB7 {group} \xB7 your share of {total}",
-  "shared.tx.lentConcept": "{concept} \xB7 lent",
-  "shared.tx.lentNote": "Shared \xB7 {group} \xB7 what you paid for the others (you are owed it)",
   "shared.tx.reimbursementConcept": "Paid back \xB7 {name}",
   "shared.tx.reimbursementNote": "Shared \xB7 {group} \xB7 not income",
   "shared.tx.paidConcept": "You paid {name}",
@@ -5066,14 +4824,6 @@ var EN = {
   "shared.tx.monthWillBeOwedConcept": "{group} will owe you",
   "shared.tx.monthWillOweConcept": "You will owe {group}",
   "shared.tx.monthNote": "Shared \xB7 {group} \xB7 what is left to settle this month. Tap it to see the account",
-  "shared.tx.dueConcept": "{name} owes you: {concept}",
-  "shared.tx.dueNote": "Shared \xB7 {group} \xB7 to collect, not income",
-  "shared.tx.offsetConcept": "Offset with {name}: {concept}",
-  "shared.tx.offsetNote": "Shared \xB7 {group} \xB7 netted against what you owed them, not income",
-  "shared.tx.owedConcept": "{name} owes you",
-  "shared.tx.owedNote": "Shared \xB7 {group} \xB7 what you will really be paid (simplified debts), not income",
-  "shared.tx.nettedConcept": "Netted out: {concept}",
-  "shared.tx.nettedNote": "Shared \xB7 {group} \xB7 netted out when debts were simplified, not income",
   "shared.err.unavailable": "Shared accounts aren't switched on on the server yet.",
   "shared.err.offline": "You're offline. Shared accounts need internet to save.",
   "shared.err.not_member": "You're no longer a member of that account.",
@@ -5190,7 +4940,6 @@ var EN = {
   "ai.verdictIntense": "Saves the most, with real habit changes.",
   "ai.cardsLabel": "Plan options",
   "ai.tipsTitle": "What you can do",
-  "ai.whyTitle": "Why",
   "ai.factDeliveries": "{n} deliveries this month \xB7 {amount}",
   "ai.factDeliveriesAvg": "About {n} deliveries a month \xB7 {amount}",
   "ai.factRides": "{n} Uber, taxi or similar rides this month \xB7 {amount}",
@@ -5367,7 +5116,6 @@ var EN = {
   "trips.spent": "{amount} spent",
   "trips.ofBudget": "Of {amount}",
   "trips.used": "{amount} used from the pocket",
-  "trips.leftShort": "{amount} left",
   "trips.spentOnTrip": "You spent on the trip",
   "trips.leftOver": "{amount} of the budget left",
   "trips.overBudget": "{amount} over budget",
@@ -5437,9 +5185,7 @@ var EN = {
   "move.saveRecurring": "Save recurring",
   "move.setAsideAmount": "Save {amount}",
   "move.takeOutAmount": "Withdraw {amount}",
-  "move.remindMe": "Remind me",
   "move.reminder": "Reminder",
-  "move.details": "Currency, date and method",
   "move.notEnough": "You can't withdraw more than you have saved ({amount}).",
   "move.nothingSaved": "You don't have savings to withdraw yet.",
   "move.alreadyToggle": "Did you already have it saved?",
@@ -5459,7 +5205,6 @@ var EN = {
   "home.carryEarlyConcept": "Spent before pay day",
   "home.carryNoteFortnight": "From {period}",
   "home.carryNoteMonth": "From {period}",
-  "home.arrivedOne": "You have 1 transaction to confirm",
   "home.arrivedMany": "You have {n} transactions to confirm",
   "home.arrivedCta": "Confirm",
   "today.title": "You can spend today",
@@ -5596,9 +5341,6 @@ var EN = {
   "review.nothingDone": "Nothing that arrived on its own has been recorded yet.",
   "review.complete": "Complete",
   "review.views": "Show pending or recorded",
-  "shared.addMovement": "Add transaction",
-  "shared.changeCurrency": "Currency: {currency}. Change",
-  "shared.repeats": "Repeats",
   "chart.series.income": "Income",
   "chart.series.expense": "Expenses",
   "chart.series.saving": "Savings",
@@ -5668,7 +5410,6 @@ var EN = {
   "ai.createPlan": "Create this plan",
   "ai.planCreated": "Plan created",
   "ai.planCreatedText": "Done, I created your plan: {amount} a month, from {start} to {end}. The limits are already in your budgets.",
-  "ai.planPerMonth": "{amount} a month",
   "ai.viewBudgets": "See budgets",
   "ai.bubble": "Open Step up AI",
   "reminderRule.typeTime": "Type the time",
@@ -5696,7 +5437,6 @@ var EN = {
   "move.openingSave": "Save what you already had",
   "home.savedInMonth": "{amount} saved in {month}",
   "home.savedPlannedTo": "{amount} planned \xB7 {total} by {date}",
-  "home.savedPlannedMonth": "{amount} planned this month",
   "shared.oneCurrency": "Everything in one currency",
   "shared.oneCurrencyPick": "Currency to settle in",
   "shared.oneCurrencyOffHint": "Turn it on to also net what you owe each other in other currencies: everything moves to one at today's rate.",
@@ -5778,6 +5518,7 @@ var EN = {
   "reconcile.exact": "Exact match. Nothing to adjust",
   "reconcile.dialogTitle": "Match balance",
   "reconcile.since": "Since the match on {date}, adding your accounts and cash. Card purchases count when you pay the card; savings don't count.",
+  "reconcile.savingsBack": "You took {amount} out of your savings since the last match. It came back to your accounts or cash: it is already added to what was expected.",
   "reconcile.cardPaid": "You paid {amount} on your card since the last match. That payment is not a new expense: it is already taken off what was expected.",
   "reconcile.sharedNoMethod": "These shared expenses have no payment method and don't count here. If you paid them from an account or in cash, set the method and match again.",
   "reconcile.negative": "Your movements say you would have {expected}: something is missing or unmarked. We save your balance of {real} without creating any adjustment.",

@@ -20,8 +20,8 @@ import { accessToken, askLlm } from './llmClient';
 import { usePocketEntries } from '@/features/pockets/PocketsSheet';
 import { plainMath } from '@/domain/savings/chat/llm';
 
-/** The row of public.consents for "Acepto" (Ley 1581: the summary goes to Cloudflare Workers AI and, for complex questions, Anthropic). */
-export const AI_CONSENT = 'ai.2';
+import { AI_CONSENT, consentVersionFor } from './aiConsent';
+export { AI_CONSENT };
 
 /** "Acepto" given for an older AI_CONSENT counts as not asked yet: the new text is shown again. */
 function cloudOf(row: AssistantRow | undefined): boolean | undefined {
@@ -45,11 +45,12 @@ function rulesOnly(intent: Intent): boolean {
 export async function setAssistantCloud(on: boolean, uid?: string): Promise<void> {
   const row = await db.assistant.get('chat');
   await db.assistant.put({ id: 'chat', messages: row?.messages ?? [], disabled: row?.disabled, cloud: on, cloudConsent: on ? AI_CONSENT : undefined });
-  if (!on || !uid) return;
+  const version = consentVersionFor(on, row?.cloud === true);
+  if (!version || !uid) return;
   try {
     const supabase = await getSupabase();
     await supabase.from('consents').insert({
-      user_id: uid, version: AI_CONSENT, adult: true,
+      user_id: uid, version, adult: true,
       platform: /android/i.test(navigator.userAgent) ? 'android' : /iphone|ipad/i.test(navigator.userAgent) ? 'ios' : 'web',
       app_version: import.meta.env.VITE_APP_VERSION as string,
     });

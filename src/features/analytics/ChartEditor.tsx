@@ -127,7 +127,7 @@ export function PreviewBox({ children }: { children: ReactNode }) {
 }
 
 export function Label({ children }: { children: ReactNode }) {
-  return <div style={{ margin: '16px 2px 8px', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>{children}</div>;
+  return <div style={{ margin: '16px 2px 8px', fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--text-muted)' }}>{children}</div>;
 }
 
 function SheetButton({ onClick, danger = false, children }: { onClick: () => void; danger?: boolean; children: ReactNode }) {
@@ -137,7 +137,7 @@ function SheetButton({ onClick, danger = false, children }: { onClick: () => voi
       onClick={onClick}
       style={{
         width: '100%', height: 44, marginTop: 16, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none',
-        color: danger ? 'var(--danger-text)' : 'var(--text-muted)', fontWeight: 600, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit',
+        color: danger ? 'var(--danger-text)' : 'var(--text-muted)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer', fontFamily: 'inherit',
       }}
     >
       {children}
@@ -147,7 +147,7 @@ function SheetButton({ onClick, danger = false, children }: { onClick: () => voi
 
 export const primary: React.CSSProperties = {
   width: '100%', height: 50, borderRadius: 14, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)',
-  fontWeight: 700, fontSize: 17, cursor: 'pointer', fontFamily: 'inherit',
+  fontWeight: 700, fontSize: 'var(--fs-17)', cursor: 'pointer', fontFamily: 'inherit',
 };
 
-export const inputLabel: React.CSSProperties = { display: 'block', margin: '0 2px', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' };
+export const inputLabel: React.CSSProperties = { display: 'block', margin: '0 2px', fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--text-muted)' };

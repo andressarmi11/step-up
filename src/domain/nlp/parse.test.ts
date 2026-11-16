@@ -306,3 +306,29 @@ describe('spoken — English (Root, 2026-11-04)', () => {
     expect(r).toMatchObject({ date: '2026-09-25', yaOcurrio: false, categoryIdSugerida: 'cat-hogar' });
   });
 });
+
+describe('several figures in one sentence (audit 2026-11-15, FIN-5, FIN-13)', () => {
+  const today = '2026-11-16';
+  it.each([
+    ['compré 2 pizzas de 30 mil', 30_000],
+    ['almuerzo de 3 personas 90 mil', 90_000],
+    ['pagué la cuota 2 de 12 por 100 mil', 100_000],
+    ['mercado 1 millón 200 mil', 1_200_000],
+    ['uber 15 mil 500', 15_500],
+    ['almuerzo 90 mil 3 personas', 90_000],
+    ['taxi 8500 2 personas', 8_500],
+  ])('"%s" → %d', (said, amount) => {
+    expect(parseUtterance(said, today).amount).toBe(amount);
+  });
+
+  it('keeps the cents of a foreign currency', () => {
+    const p = parseUtterance('gasté 12,5 dólares en uber', today);
+    expect(p.amount).toBe(12.5);
+    expect(p.currency).toBe('USD');
+  });
+
+  it('rounds pesos', () => {
+    expect(parseUtterance('gasté 1.5 mil en pan', today).amount).toBe(1_500);
+    expect(parseUtterance('pan 2500,5', today).amount).toBe(2_501);
+  });
+});

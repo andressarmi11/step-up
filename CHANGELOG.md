@@ -12,6 +12,87 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.33.0] — 2026-11-16
+
+Audit 2026-11-15 tasks T-12 to T-18 in one release.
+
+### Added
+- Ajustes › Tema y barra › "Tamaño del texto: Normal / Grande". Grande makes
+  every letter in the app 12.5 % bigger on this phone; pinch zoom stays off.
+  The six text sizes are now in rem (`var(--fs-N)`), and a test fails if one
+  is written in px again (audit 2026-11-15 FE-4, decision D5).
+- Turning "Respuestas con IA" off after accepting leaves its own
+  `ai.2-revoked` row in `consents` (LEG-6).
+- Repetidos: "Dos veces al mes" with two fixed days (10 and 25, 15 and 30):
+  it saves as two monthly repeats, one per day, like the pay in onboarding
+  (audit 2026-11-15, FIN-4, decision D12).
+- Cuadre con el banco: "Sacar" from savings since the last cuadre comes back
+  to accounts or cash, so the expected figure adds it, and the dialog says so
+  (FIN-11, decision D10).
+- `supabase/functions/ingest/policy.ts`: the function's pure rules
+  (validation, caps, duplicate window, push payload, FCM or Web Push) with
+  vitest tests (QA-4).
+
+### Changed
+- A hand-built iOS Shortcut sends a POST with JSON: Ajustes › Atajos shows the
+  address and the three fields, and "Copiar" copies the key. The key and the
+  SMS no longer ride in the URL. ingest still takes the old GET, so Shortcuts
+  already installed keep working (SEC-4, decision D6).
+- The budget sheet has "Cancelar" at the top, the blue save button and a red
+  text "Quitar presupuesto", like the other sheets (FE-3).
+- The red "Eliminar" button of every confirmation passes AA contrast in the
+  light theme (FE-5).
+- The toast with "Deshacer" waits while the finger, pointer or keyboard is on
+  it, its button is 44 px to the finger, and screen readers announce the first
+  message too (FE-6).
+- "Marcar … como pagado" no longer says "selected" to VoiceOver (FE-8).
+- With two dialogs open, Escape and Tab act only on the top one (FE-7).
+- Errors in Sincronizar ahora, Cerrar sesión and the Shortcut keys show a
+  plain message instead of "Failed to fetch"; "Ahora mismo", "Hace 3 min"
+  start with a capital (FE-12).
+- Faster: eight screens share one read of the movements instead of their
+  own; Por revisar, the invite screen, "Repartir" and the period recap load
+  when opened; 153 unused texts removed, with a test that keeps it so
+  (FE-9, FE-10, FE-11).
+- After a second update in the same session the app reloads by itself again
+  instead of stopping on "La app se actualizó" (FE-13).
+- Migration 0062 (Root pastes it in the SQL Editor): drops the old
+  `shared_add_expense` and the 15-argument `shared_put_expense`, and takes
+  `shared_edit_expense` away from the app (it's still used inside
+  `shared_edit_movement`) (BE-6).
+
+### Fixed
+- Dictation with several figures: "2 pizzas de 30 mil" is $30.000, "cuota 2
+  de 12 por 100 mil" is $100.000; "1 millón 200 mil" and "15 mil 500" are one
+  figure; "2 kilos" is no longer 2.000 (FIN-5).
+- "12,5 dólares" keeps its cents instead of rounding to 13 (FIN-13).
+- A bank SMS with the balance before the amount ("Tu saldo es $1.500.000.
+  Compraste $20.000") reads the purchase, not the balance (FIN-12).
+- A repeating payment in dollars takes the rate of its day when that day
+  comes, instead of the rate of the day the rule was made (FIN-8).
+- 4×1000: cancelled rows no longer count; withdrawals and card payments from
+  an account do (FIN-10).
+- One monthly equivalent for Repetidos and the savings plan; "Cada 2 semanas"
+  counts 26 a year, and a custom rule with no valid pattern counts 0 (FIN-14).
+- "Saldo a favor" can't be typed by hand any more (the next recount overwrote
+  it); the sheet explains where it comes from (FIN-15).
+- Sync over the long run (audit 2026-11-15, T-14): savings pockets, their
+  moves, trips and savings plans deleted more than 170 days ago are dropped
+  on the device instead of being uploaded again after the server purges
+  them, and a device away for months no longer brings back one deleted and
+  purged elsewhere (BE-2).
+- The incremental sync always re-reads two minutes before its cursor and
+  moves the cursor by the server's clock, so a row confirmed late is never
+  skipped, however long the device was away; rows it already has at the same
+  version are dropped. Same for deletions (BE-4).
+- Errors in production (T-17): a crash or an unhandled promise rejection is
+  reported to the Worker's logs (`POST /api/error`), once per session and
+  kind, with no amounts, concepts, email or ids (OPS-5). The privacy policy
+  says so in "Registros técnicos".
+- The Worker's `/api/*` no longer sends `access-control-allow-origin: *` and
+  answers 413 to bodies over the cap (SEC-5).
+
+
 ## [1.31.0] — 2026-11-16
 
 ### Added

@@ -50,12 +50,12 @@ export function PayInfoLine({ info, onDark = false, onEdit }: { info: PayInfo; o
   const caption = intl
     ? `${t('shared.pay.scope.international')} · ${info.bank}`
     : `${info.bank} · ${t(`shared.pay.type.${info.accountType}` as TextKey)}`;
-  const value = { display: 'block', fontSize: 15, fontWeight: 700, overflowWrap: 'anywhere', color: onDark ? 'inherit' : 'var(--text)' } as const;
+  const value = { display: 'block', fontSize: 'var(--fs-15)', fontWeight: 700, overflowWrap: 'anywhere', color: onDark ? 'inherit' : 'var(--text)' } as const;
   return (
     <div data-testid="pay-info" style={{ minWidth: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{caption}</span>
+          <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{caption}</span>
           <span className="figures" style={value}>{info.number}</span>
         </span>
         <TextButton onClick={() => copyText(info.number, t)}>{t('shared.pay.copy')}</TextButton>
@@ -63,7 +63,7 @@ export function PayInfoLine({ info, onDark = false, onEdit }: { info: PayInfo; o
       {info.swift && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{t('shared.pay.swift')}</span>
+            <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('shared.pay.swift')}</span>
             <span className="figures" style={value}>{info.swift}</span>
           </span>
           <TextButton onClick={() => copyText(info.swift!, t)}>{t('shared.pay.copy')}</TextButton>
@@ -137,7 +137,7 @@ export function MyPayInfo({ background = 'var(--surface)' }: { background?: stri
         {list.length < MAX_PAY_ACCOUNTS && (
           <div>
             <TextButton onClick={() => open('new')}>{t(list.length ? 'shared.pay.addAnother' : 'shared.pay.add')}</TextButton>
-            {!list.length && <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.4 }}>{t('shared.pay.privacy')}</div>}
+            {!list.length && <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', lineHeight: 1.4 }}>{t('shared.pay.privacy')}</div>}
           </div>
         )}
       </div>
@@ -145,7 +145,7 @@ export function MyPayInfo({ background = 'var(--surface)' }: { background?: stri
   }
   const field = { ...inputStyle, background, marginTop: 6 };
   const types = scope === 'national' ? NATIONAL_PAY_TYPES : INTERNATIONAL_PAY_TYPES;
-  const label = { fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' } as const;
+  const label = { fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-muted)' } as const;
   return (
     <div data-testid="pay-info-form" style={{ marginTop: 8, display: 'grid', gap: 8 }}>
       <div role="radiogroup" aria-label={t('shared.pay.scope')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -198,13 +198,13 @@ export function MyPayInfo({ background = 'var(--surface)' }: { background?: stri
           />
         </label>
       )}
-      <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.4 }}>{t('shared.pay.privacy')}</div>
+      <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', lineHeight: 1.4 }}>{t('shared.pay.privacy')}</div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
         <button
           type="button"
           disabled={!next}
           onClick={commit}
-          style={{ ...primaryButton(!!next), minHeight: 40, padding: '0 18px', fontSize: 15, borderRadius: 14 }}
+          style={{ ...primaryButton(!!next), minHeight: 40, padding: '0 18px', fontSize: 'var(--fs-15)', borderRadius: 14 }}
         >
           {t('shared.pay.save')}
         </button>

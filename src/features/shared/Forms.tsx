@@ -45,8 +45,8 @@ export function FormShell({ layout, title, subtitle, width, cta, onClose, childr
   if (layout === 'phone') {
     return (
       <>
-        <h1 style={{ margin: '4px 0 2px', fontSize: 22, fontWeight: 700, letterSpacing: '-0.025em' }}>{title}</h1>
-        {subtitle && <p style={{ margin: 0, fontSize: 15, color: 'var(--text-muted)' }}>{subtitle}</p>}
+        <h1 style={{ margin: '4px 0 2px', fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.025em' }}>{title}</h1>
+        {subtitle && <p style={{ margin: 0, fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{subtitle}</p>}
         {children}
         <div
           style={{
@@ -86,15 +86,15 @@ export function FormShell({ layout, title, subtitle, width, cta, onClose, childr
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ flex: 1 }}>
-            <span style={{ display: 'block', fontWeight: 700, fontSize: 22 }}>{title}</span>
-            {subtitle && <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{subtitle}</span>}
+            <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-22)' }}>{title}</span>
+            {subtitle && <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{subtitle}</span>}
           </span>
           <button type="button" aria-label={t('shared.close')} onClick={onClose} style={{ width: 34, height: 34, borderRadius: 999, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text-muted)', cursor: 'pointer' }}>✕</button>
         </div>
         {children}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--line)' }}>
           <button type="button" onClick={onClose} style={ghostButton}>{t('shared.cancel')}</button>
-          <button type="button" onClick={cta.onClick} disabled={!cta.enabled} style={{ ...primaryButton(cta.enabled), minHeight: 42, padding: '0 22px', fontSize: 15, borderRadius: 14 }}>
+          <button type="button" onClick={cta.onClick} disabled={!cta.enabled} style={{ ...primaryButton(cta.enabled), minHeight: 42, padding: '0 22px', fontSize: 'var(--fs-15)', borderRadius: 14 }}>
             {cta.label}
           </button>
         </div>
@@ -188,7 +188,7 @@ export function NewGroupForm({ layout, snapshot, currency, myName, onClose, onCr
       )}
       <SectionLabel>{t('shared.addPeople')}</SectionLabel>
       {contacts.length === 0 ? (
-        <p style={{ margin: '0 4px', fontSize: 13, color: 'var(--text-faint)' }}>{t('shared.noContacts')}</p>
+        <p style={{ margin: '0 4px', fontSize: 'var(--fs-13)', color: 'var(--text-faint)' }}>{t('shared.noContacts')}</p>
       ) : (
         <div style={desk ? { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 } : card}>
           {contacts.map((c, i) => {
@@ -207,8 +207,8 @@ export function NewGroupForm({ layout, snapshot, currency, myName, onClose, onCr
               >
                 <Avatar name={c.name} color={c.color} size={desk ? 28 : 34} />
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: 15, fontWeight: 500 }}>{c.name}</span>
-                  {!desk && <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{t('shared.usesStepUp')}</span>}
+                  <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 500 }}>{c.name}</span>
+                  {!desk && <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('shared.usesStepUp')}</span>}
                 </span>
                 <CheckCircle on={on} label={c.name} />
               </button>
@@ -216,7 +216,7 @@ export function NewGroupForm({ layout, snapshot, currency, myName, onClose, onCr
           })}
         </div>
       )}
-      <p style={{ margin: '12px 4px 0', fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.45 }}>{t('shared.privacyNote')}</p>
+      <p style={{ margin: '12px 4px 0', fontSize: 'var(--fs-12)', color: 'var(--text-faint)', lineHeight: 1.45 }}>{t('shared.privacyNote')}</p>
     </FormShell>
   );
 }
@@ -250,19 +250,19 @@ export function InviteForm({ layout, group, onClose, onDone }: {
       <SectionLabel>{t('shared.inviteLink')}</SectionLabel>
       {desk ? (
         <div style={{ display: 'flex', gap: 8 }}>
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', minHeight: 44, padding: '0 14px', borderRadius: 14, background: 'var(--paper)', fontSize: 15, fontWeight: 600, minWidth: 0 }}>
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', minHeight: 44, padding: '0 14px', borderRadius: 14, background: 'var(--paper)', fontSize: 'var(--fs-15)', fontWeight: 600, minWidth: 0 }}>
             <span data-testid="invite-link" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{displayLink(link)}</span>
           </div>
           <button type="button" onClick={copy} style={{ ...ghostButton, minHeight: 44, color: 'var(--q10-text)', fontWeight: 700 }}>{t('shared.copy')}</button>
-          <button type="button" onClick={whatsapp} style={{ minHeight: 44, padding: '0 16px', borderRadius: 14, border: 'none', background: 'var(--whatsapp)', color: 'var(--on-whatsapp)', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}>{t('shared.whatsappShort')}</button>
+          <button type="button" onClick={whatsapp} style={{ minHeight: 44, padding: '0 16px', borderRadius: 14, border: 'none', background: 'var(--whatsapp)', color: 'var(--on-whatsapp)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>{t('shared.whatsappShort')}</button>
         </div>
       ) : (
         <div style={{ ...card, overflow: 'visible', padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 46, padding: '0 14px', borderRadius: 14, background: 'var(--paper)', fontSize: 15, fontWeight: 600 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 46, padding: '0 14px', borderRadius: 14, background: 'var(--paper)', fontSize: 'var(--fs-15)', fontWeight: 600 }}>
             <span data-testid="invite-link" style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{displayLink(link)}</span>
             <TextButton onClick={copy}>{t('shared.copy')}</TextButton>
           </div>
-          <button type="button" onClick={whatsapp} style={{ minHeight: 44, borderRadius: 14, border: 'none', background: 'var(--whatsapp)', color: 'var(--on-whatsapp)', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}>{t('shared.whatsapp')}</button>
+          <button type="button" onClick={whatsapp} style={{ minHeight: 44, borderRadius: 14, border: 'none', background: 'var(--whatsapp)', color: 'var(--on-whatsapp)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>{t('shared.whatsapp')}</button>
         </div>
       )}
       {/* People invited from "Agregar personas" who haven't answered yet. */}
@@ -271,13 +271,13 @@ export function InviteForm({ layout, group, onClose, onDone }: {
         {pending.map((m, i) => (
           <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', borderTop: i ? '1px solid var(--line)' : 'none' }}>
             <Avatar name={m.displayName} color={memberColor(group, m.id)} size={desk ? 30 : 34} />
-            <span style={{ flex: 1, minWidth: 0, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.displayName}</span>
-            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--q25-text)' }}>{t('shared.pendingOne')}</span>
+            <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-15)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.displayName}</span>
+            <span style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--q25-text)' }}>{t('shared.pendingOne')}</span>
             <TextButton onClick={() => copyInviteLink(group, t)}>{t('shared.copyLink')}</TextButton>
           </div>
         ))}
       </div>}
-      <p style={{ margin: '12px 4px 0', fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.45 }}>{t('shared.whatTheySee')}</p>
+      <p style={{ margin: '12px 4px 0', fontSize: 'var(--fs-12)', color: 'var(--text-faint)', lineHeight: 1.45 }}>{t('shared.whatTheySee')}</p>
     </FormShell>
   );
 }
@@ -323,7 +323,7 @@ export function SettleForm({ layout, group, memberId, currency = group.currency,
   const avatar = (id: string) => (
     <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
       <Avatar name={id === group.meId ? myName || t('shared.you') : memberName(group, id)} color={memberColor(group, id)} size={layout === 'desktop' ? 48 : 52} />
-      <span style={{ fontSize: 13, fontWeight: 600 }}>{label(id)}</span>
+      <span style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>{label(id)}</span>
     </span>
   );
 
@@ -367,7 +367,7 @@ export function SettleForm({ layout, group, memberId, currency = group.currency,
         </svg>
         {avatar(to)}
       </div>
-      <div style={{ textAlign: 'center', fontSize: 15, color: 'var(--text-muted)' }}>
+      <div style={{ textAlign: 'center', fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>
         {pay ? fill(t('shared.youPay'), { name: other }) : fill(t('shared.paysYou'), { name: other })}
       </div>
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
@@ -379,11 +379,11 @@ export function SettleForm({ layout, group, memberId, currency = group.currency,
           onDec={() => setAmount((a) => Math.max(0, a - step))}
           onInc={() => setAmount((a) => Math.min(full, a + step))}
         />
-        <button type="button" onClick={() => setAmount(full)} style={{ minHeight: 34, padding: '0 14px', borderRadius: 999, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+        <button type="button" onClick={() => setAmount(full)} style={{ minHeight: 34, padding: '0 14px', borderRadius: 999, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer' }}>
           {fill(t('shared.all'), { amount: money(full) })}
         </button>
       </div>
-      <div className="figures" style={{ textAlign: 'center', fontSize: 12, color: 'var(--q25-text)', marginTop: 8, minHeight: 16 }}>
+      <div className="figures" style={{ textAlign: 'center', fontSize: 'var(--fs-12)', color: 'var(--q25-text)', marginTop: 8, minHeight: 16 }}>
         {amount < full ? fill(t('shared.remaining'), { amount: money(full - amount) }) : ''}
       </div>
       {/* Where the money goes: the payee's details, with Copiar. */}
@@ -391,7 +391,7 @@ export function SettleForm({ layout, group, memberId, currency = group.currency,
       <div style={{ padding: '11px 13px', borderRadius: 14, background: fieldBg(layout) }}>
         {pay
           ? (payee.length ? <PayAccounts accounts={payee} /> : (
-            <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{fill(t('shared.pay.missing'), { name: other })}</div>
+            <div style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{fill(t('shared.pay.missing'), { name: other })}</div>
           ))
           : <MyPayInfo background={layout === 'desktop' ? 'var(--surface)' : 'var(--paper)'} />}
       </div>
@@ -403,7 +403,7 @@ export function SettleForm({ layout, group, memberId, currency = group.currency,
           </Chip>
         ))}
       </div>
-      <div style={{ marginTop: 16, padding: '11px 13px', borderRadius: 14, background: fieldBg(layout), fontSize: 13, color: 'var(--text)', lineHeight: 1.45 }}>
+      <div style={{ marginTop: 16, padding: '11px 13px', borderRadius: 14, background: fieldBg(layout), fontSize: 'var(--fs-13)', color: 'var(--text)', lineHeight: 1.45 }}>
         {pay ? t('shared.note.pay') : t('shared.note.receive')}
       </div>
     </FormShell>

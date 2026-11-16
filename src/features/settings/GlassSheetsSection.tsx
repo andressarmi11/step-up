@@ -13,7 +13,7 @@ export function GlassSheetsSection() {
   const tint = `color-mix(in srgb, var(--surface) ${sheetTint(glass.clarity)}%, transparent)`;
   return (
     <section aria-labelledby="glass-title">
-      <h2 id="glass-title" style={{ margin: '26px 16px 7px', fontSize: 12, fontWeight: 500, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '.04em' }}>
+      <h2 id="glass-title" style={{ margin: '26px 16px 7px', fontSize: 'var(--fs-12)', fontWeight: 500, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '.04em' }}>
         {t('glassSheets.title')}
       </h2>
       <div style={{ background: 'var(--surface)', borderRadius: 14, padding: 14 }}>
@@ -30,7 +30,7 @@ export function GlassSheetsSection() {
             aria-hidden
             style={{
               position: 'absolute', left: 14, right: 14, bottom: -1, height: 70, borderRadius: '20px 20px 0 0',
-              display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 15, color: 'var(--text)',
+              display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 'var(--fs-15)', color: 'var(--text)',
               ...(glass.on
                 ? {
                     background: tint, backdropFilter: 'blur(24px) saturate(190%)', WebkitBackdropFilter: 'blur(24px) saturate(190%)',
@@ -45,15 +45,15 @@ export function GlassSheetsSection() {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 14 }}>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 15 }}>{t('glassSheets.on')}</span>
-            <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{t('glassSheets.onSub')}</span>
+            <span style={{ display: 'block', fontSize: 'var(--fs-15)' }}>{t('glassSheets.on')}</span>
+            <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('glassSheets.onSub')}</span>
           </span>
           <Switch on={glass.on} onChange={(on) => setGlass({ ...glass, on })} label={t('glassSheets.on')} />
         </div>
 
         {glass.on && (
           <label style={{ display: 'block', marginTop: 16 }}>
-            <span style={{ fontSize: 15 }}>{t('glassSheets.clarity')}</span>
+            <span style={{ fontSize: 'var(--fs-15)' }}>{t('glassSheets.clarity')}</span>
             <input
               type="range"
               min={0}
@@ -65,14 +65,14 @@ export function GlassSheetsSection() {
               aria-valuetext={`${glass.clarity}%`}
               style={{ width: '100%', marginTop: 8, accentColor: 'var(--q10)' }}
             />
-            <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-muted)' }}>
+            <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
               <span>{t('glassSheets.solider')}</span>
               <span>{t('glassSheets.clearer')}</span>
             </span>
           </label>
         )}
 
-        <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '12px 0 0', lineHeight: 1.45 }}>
+        <p style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)', margin: '12px 0 0', lineHeight: 1.45 }}>
           {t('glassSheets.note')}
         </p>
       </div>

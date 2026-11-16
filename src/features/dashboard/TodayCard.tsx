@@ -46,18 +46,18 @@ export function TodayCard({ allowance, period, noIncome = false, bars, today, co
     >
       {noIncome ? (
         <>
-          <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{t('today.title')}</span>
-          <p data-testid="today-no-income" style={{ margin: '6px 0 0', fontSize: 15, lineHeight: 1.4, color: 'var(--text)' }}>
+          <span style={{ display: 'block', fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-muted)' }}>{t('today.title')}</span>
+          <p data-testid="today-no-income" style={{ margin: '6px 0 0', fontSize: 'var(--fs-15)', lineHeight: 1.4, color: 'var(--text)' }}>
             {fill(t('today.noIncome'), { period })}
           </p>
         </>
       ) : (<>
-      <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{t('today.title')}</span>
+      <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600 }}>{t('today.title')}</span>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 2, flexWrap: 'wrap' }}>
         <span
           className="figures"
           data-testid="today-amount"
-          style={{ fontSize: short ? 17 : 22, fontWeight: 700, letterSpacing: '-0.02em', color: short || ratio > 1 ? 'var(--danger-text)' : `var(${color})` }}
+          style={{ fontSize: short ? 'var(--fs-17)' : 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.02em', color: short || ratio > 1 ? 'var(--danger-text)' : `var(${color})` }}
         >
           {short ? t('today.short') : formatMoney(perDay)}
         </span>
@@ -66,7 +66,7 @@ export function TodayCard({ allowance, period, noIncome = false, bars, today, co
           data-testid="today-spent-button"
           aria-expanded={list}
           onClick={() => setList((v) => !v)}
-          style={{ padding: '6px 0', minHeight: 32, border: 'none', background: 'none', font: 'inherit', fontSize: 13, color: 'var(--text-muted)', cursor: 'pointer', textAlign: 'left' }}
+          style={{ padding: '6px 0', minHeight: 32, border: 'none', background: 'none', font: 'inherit', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', cursor: 'pointer', textAlign: 'left' }}
         >
           {t('today.spent')} <span className="figures" data-testid="today-spent">{formatMoney(spentToday)}</span>
           {cardToday > 0 && (
@@ -78,10 +78,10 @@ export function TodayCard({ allowance, period, noIncome = false, bars, today, co
       {list && (
         <ul data-testid="today-items" aria-label={t('today.spent')} style={{ listStyle: 'none', margin: '6px 0 4px', padding: 0 }}>
           {items.length === 0 && (
-            <li style={{ fontSize: 13, color: 'var(--text-muted)', padding: '4px 0' }}>{t('today.nothing')}</li>
+            <li style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)', padding: '4px 0' }}>{t('today.nothing')}</li>
           )}
           {items.map((tx) => (
-            <li key={tx.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13, padding: '5px 0', borderTop: '0.5px solid var(--line)' }}>
+            <li key={tx.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 'var(--fs-13)', padding: '5px 0', borderTop: '0.5px solid var(--line)' }}>
               <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx.concept}</span>
               <span className="figures" style={{ flex: 'none', fontWeight: 600 }}>{formatMoney(balanceAmount(tx))}</span>
             </li>
@@ -109,14 +109,14 @@ export function TodayCard({ allowance, period, noIncome = false, bars, today, co
             data-testid="today-days"
             aria-expanded={days14}
             onClick={() => setDays14((v) => !v)}
-            style={{ display: 'block', margin: '4px 0 -8px', padding: '8px 0', minHeight: 36, border: 'none', background: 'none', font: 'inherit', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', cursor: 'pointer' }}
+            style={{ display: 'block', margin: '4px 0 -8px', padding: '8px 0', minHeight: 36, border: 'none', background: 'none', font: 'inherit', fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-muted)', cursor: 'pointer' }}
           >
             {t(days14 ? 'today.hideDays' : 'today.seeDays')}
           </button>
           {days14 && <DayBars bars={bars} today={today} color={short || ratio > 1 ? '--danger' : color.replace('-text', '')} />}
         </>
       )}
-      {short && <p style={{ margin: '8px 0 0', fontSize: 12, lineHeight: 1.4, color: 'var(--text-muted)' }}>{note}</p>}
+      {short && <p style={{ margin: '8px 0 0', fontSize: 'var(--fs-12)', lineHeight: 1.4, color: 'var(--text-muted)' }}>{note}</p>}
       </>)}
     </section>
   );
@@ -149,7 +149,7 @@ function DayBars({ bars, today, color }: { bars: Array<{ date: string; amount: n
           );
         })}
       </div>
-      <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', marginTop: 5, fontSize: 12, color: 'var(--text-faint)' }}>
+      <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', marginTop: 5, fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>
         <span>{label(bars[0]!.date)}</span>
         {todayIdx > 0 && todayIdx < bars.length - 1 && (
           <span style={{ position: 'absolute', left: `${((todayIdx + 0.5) / bars.length) * 100}%`, transform: 'translateX(-50%)', color: `var(${color})`, fontWeight: 600 }}>

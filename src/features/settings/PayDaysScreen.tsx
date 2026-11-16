@@ -120,14 +120,14 @@ export function PayDaysScreen() {
             />
           ))}
         </div>
-        <div aria-hidden style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-faint)', marginTop: 6 }}>
+        <div aria-hidden style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-12)', color: 'var(--text-faint)', marginTop: 6 }}>
           <span>1</span><span>15</span><span>30</span>
         </div>
         <ul style={{ listStyle: 'none', padding: 0, margin: '14px 0 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
           {preview.periods.map((p) => (
             <li key={p.index} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: colorOf(p.index), flex: 'none' }} />
-              <span style={{ flex: 1, fontWeight: 600, fontSize: 15, whiteSpace: 'nowrap' }}>{periodLabel(settings.payDays[p.index - 1] ?? p.startDay)}</span>
+              <span style={{ flex: 1, fontWeight: 600, fontSize: 'var(--fs-15)', whiteSpace: 'nowrap' }}>{periodLabel(settings.payDays[p.index - 1] ?? p.startDay)}</span>
               <span style={{ fontSize: 'var(--text-sm)', color: 'var(--text-muted)', textAlign: 'right' }}>
                 {fill(t(p.endsNextMonth ? 'set.rangeNextMonth' : 'set.rangeSameMonth'), { from: p.startDay, to: p.endDay })}
               </span>
@@ -176,7 +176,7 @@ function DayField({ label, value, min, max, onChange }: {
       onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
       className="figures"
       style={{
-        width: 64, height: 38, boxSizing: 'border-box', borderRadius: 14, textAlign: 'center', fontSize: 17, fontWeight: 700,
+        width: 64, height: 38, boxSizing: 'border-box', borderRadius: 14, textAlign: 'center', fontSize: 'var(--fs-17)', fontWeight: 700,
         border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontFamily: 'inherit', flex: 'none',
       }}
     />

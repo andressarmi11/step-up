@@ -43,8 +43,8 @@ export function ProfileScreen() {
       maxLength={40}
       style={inPanel ? {
         width: '100%', height: 44, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--paper)',
-        color: 'var(--text)', fontSize: 15, padding: '0 12px', outline: 'none',
-      } : { width: '100%', height: 50, border: 'none', background: 'none', outline: 'none', color: 'var(--text)', fontSize: 17 }}
+        color: 'var(--text)', fontSize: 'var(--fs-15)', padding: '0 12px', outline: 'none',
+      } : { width: '100%', height: 50, border: 'none', background: 'none', outline: 'none', color: 'var(--text)', fontSize: 'var(--fs-17)' }}
     />
   );
 
@@ -59,22 +59,22 @@ export function ProfileScreen() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               <Avatar name={settings.displayName} size={64} />
               <span style={{ minWidth: 0 }}>
-                <span style={{ display: 'block', fontSize: 22, fontWeight: 700 }}>{settings.displayName || '—'}</span>
-                <span style={{ display: 'block', fontSize: 15, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <span style={{ display: 'block', fontSize: 'var(--fs-22)', fontWeight: 700 }}>{settings.displayName || '—'}</span>
+                <span style={{ display: 'block', fontSize: 'var(--fs-15)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {cloud ? email : t('set.localOnlyShort')}
                 </span>
               </span>
             </div>
             <label htmlFor="perfil-nombre" style={{ display: 'block' }}>
-              <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', margin: '0 2px 6px' }}>{t('settings.yourName')}</span>
+              <span style={{ display: 'block', fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-muted)', margin: '0 2px 6px' }}>{t('settings.yourName')}</span>
               {nameInput}
             </label>
             {!cloud && <p style={{ ...noteStyle, margin: 0 }}>{t('cloud.localOnly')}</p>}
           </div>
           {cloud && (
             <div style={box}>
-              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t('set.account')}</h2>
-              <p style={{ margin: '2px 0 14px', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('cloud.sameDataAnywhere')}</p>
+              <h2 style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 700 }}>{t('set.account')}</h2>
+              <p style={{ margin: '2px 0 14px', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('cloud.sameDataAnywhere')}</p>
               <SettingsGroup style={{ marginTop: 0 }}>
                 <CloudSection />
                 <SettingsRow label={t('set.changePassword')} to="/ajustes/cuenta/contrasena" />
@@ -85,15 +85,15 @@ export function ProfileScreen() {
           {cloud && (
             <div style={{ ...box, padding: '18px 22px', gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 16 }}>
               <span style={{ flex: 1 }}>
-                <span style={{ display: 'block', fontWeight: 700, fontSize: 15 }}>{t('cloud.signOut')}</span>
-                <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{t('set.dataStaysInAccount')}</span>
+                <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-15)' }}>{t('cloud.signOut')}</span>
+                <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('set.dataStaysInAccount')}</span>
               </span>
               <button
                 type="button"
                 onClick={() => setLogout(true)}
                 style={{
                   height: 40, padding: '0 18px', borderRadius: 14, border: 'none', cursor: 'pointer',
-                  background: 'color-mix(in srgb, var(--danger) 16%, transparent)', color: 'var(--danger-text)', fontWeight: 700, fontSize: 15,
+                  background: 'color-mix(in srgb, var(--danger) 16%, transparent)', color: 'var(--danger-text)', fontWeight: 700, fontSize: 'var(--fs-15)',
                 }}
               >
                 {t('cloud.signOut')}

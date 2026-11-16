@@ -44,6 +44,8 @@ import { deletedIdsOf, KNOWN_TOMBSTONES, makeTombstone, mergeTombstones, overrid
 import { reconcileBudgets } from './budgets';
 import { reconcileReminders, remindersToUpload } from './reminders';
 import { newest as newer } from './newest';
+import { goneWhileAway } from './goneWhileAway';
+import { lastServerDate } from '../supabase/serverClock';
 import { reconcileOccurrences } from './duplicateOccurrences';
 import { syncSavingsPlans } from './savingsPlans';
 import { syncPockets } from './pockets';
@@ -250,37 +252,47 @@ export async function liftTombstones(ids: string[]): Promise<void> {
 async function readCursor(key: string): Promise<string | null> {
   return (await db.meta.get(key))?.value ?? null;
 }
+/** Compared as instants: the server writes `+00:00` with microseconds, nextCursor writes `Z`. */
+function later(a: string, b: string): boolean {
+  const da = Date.parse(a), db_ = Date.parse(b);
+  return da !== db_ ? da > db_ : a > b;
+}
 async function advanceCursor(key: string, seen: string | null): Promise<void> {
   if (!seen) return;
   const prev = await readCursor(key);
-  if (!prev || seen > prev) await db.meta.put({ id: key, value: seen });
+  if (!prev || later(seen, prev)) await db.meta.put({ id: key, value: seen });
 }
-/**
- * Only while the cursor is fresh: a late commit can land minutes after,
- * never hours. Re-reading the window from an OLD cursor re-downloaded, on
- * every cycle, whatever batch sat at the cursor — an import or a first
- * upload shares one timestamp — until something newer moved it.
- */
-const OVERLAP_ONLY_WITHIN_MS = 10 * 60_000;
 
-export function since(cursor: string | null, now = Date.now()): string | null {
+/**
+ * Where the next pull starts: always CURSOR_OVERLAP_MS before the cursor.
+ * Only re-reading while the cursor was fresh (under 10 minutes) skipped
+ * for good a row committed late when this device came back later
+ * (audit BE-4). Re-reading is cheap: what comes back at a version this
+ * device already knows is dropped (pullCloudToLocal).
+ */
+export function since(cursor: string | null): string | null {
   if (!cursor) return null;
-  const at = Date.parse(cursor);
-  return now - at < OVERLAP_ONLY_WITHIN_MS ? new Date(at - CURSOR_OVERLAP_MS).toISOString() : cursor;
+  return new Date(Date.parse(cursor) - CURSOR_OVERLAP_MS).toISOString();
 }
+
+/**
+ * The cursor after a pull: the newest stamp seen, or the server's clock
+ * minus the overlap, whichever is later. The second one moves an idle
+ * cursor forward, so a batch sitting at it (an import, a first upload, all
+ * one timestamp) is re-read once, not on every cycle. Never this device's
+ * clock: a wrong one would skip rows for good.
+ */
+export function nextCursor(seen: string | null, serverNow: number | null): string | null {
+  const floor = serverNow === null ? null : new Date(serverNow - CURSOR_OVERLAP_MS).toISOString();
+  if (!seen) return floor;
+  if (!floor) return seen;
+  return later(floor, seen) ? floor : seen;
+}
+
+export { goneWhileAway };
 
 export function isStale(cursor: string | null, now = Date.now()): boolean {
   return cursor !== null && now - Date.parse(cursor) > STALE_AFTER_MS;
-}
-
-/**
- * A stale device just downloaded the whole account. A local movement the
- * cloud no longer has was deleted elsewhere — if it's older than this
- * device's last sync, which means the cloud had it once. Newer ones were
- * made here while offline and still have to go up.
- */
-export function goneWhileAway(local: Array<{ id: string; updatedAt: string }>, remoteIds: Set<string>, lastCursor: string): string[] {
-  return local.filter((t) => !remoteIds.has(t.id) && !newer(t.updatedAt, lastCursor)).map((t) => t.id);
 }
 
 function reminderExpired(r: Reminder, now = Date.now()): boolean {
@@ -291,14 +303,25 @@ export async function pullCloudToLocal(): Promise<SyncResult & { remote: RemoteS
   const [txCursor, tombCursor] = await Promise.all([readCursor(TX_CURSOR), readCursor(TOMB_CURSOR)]);
   const stale = isStale(txCursor);
 
-  const { tombstones: remoteTombstones, maxSyncedAt: tombSeen } =
-    await listRemoteTombstonesSince(stale ? null : since(tombCursor));
+  const fullDownload = stale || !txCursor;
+  // What this device already has at the same version: the overlap re-reads
+  // it on purpose, and it is dropped here (audit BE-4).
+  const [knownBefore, knownTombs] = await Promise.all([
+    fullDownload ? null : readKnownVersions(),
+    readKnownTombstones(),
+  ]);
+  const tombFrom = stale ? null : since(tombCursor);
+  const tombPage = await listRemoteTombstonesSince(tombFrom);
+  const tombSeen = nextCursor(tombPage.maxSyncedAt, lastServerDate());
+  const remoteTombstones = tombFrom && knownTombs
+    ? tombPage.tombstones.filter((t) => !knownTombs.has(t.id))
+    : tombPage.tombstones;
   const localTombstones = await db.deletions.toArray();
   const all = mergeTombstones(localTombstones, remoteTombstones);
   await db.deletions.bulkPut(all);
   const deleted = await applyTombstonesLocally(remoteTombstones);
 
-  const [{ rows: remoteTx, maxSyncedAt: txSeen }, categories, methods, rules, settings, remoteBudgets, remoteReminders] = await Promise.all([
+  const [{ rows: changedTx, maxSyncedAt: txMax }, categories, methods, rules, settings, remoteBudgets, remoteReminders] = await Promise.all([
     listTransactionsChangedSince(stale ? null : since(txCursor)),
     supabaseRepository.listCategories(),
     supabaseRepository.listPaymentMethods(),
@@ -307,6 +330,10 @@ export async function pullCloudToLocal(): Promise<SyncResult & { remote: RemoteS
     listRemoteBudgets(),
     supabaseRepository.listReminders(),
   ]);
+  const txSeen = nextCursor(txMax, lastServerDate());
+  const remoteTx = knownBefore
+    ? changedTx.filter((t) => knownBefore.get(t.id) !== t.updatedAt)
+    : changedTx;
 
   // A row written after its tombstone (a restored backup, audit D-2) is
   // wanted again: its tombstone goes, here, so it comes in and is never
@@ -427,12 +454,11 @@ export async function pullCloudToLocal(): Promise<SyncResult & { remote: RemoteS
   // download (first sync, or a stale device) replaces them; an
   // incremental one adds what changed. Push compares against these.
   const seenVersions: Array<[string, string]> = remoteTx.map((t) => [t.id, t.updatedAt]);
-  const fullDownload = stale || !txCursor;
-  const knownBefore = fullDownload ? null : await readKnownVersions();
   if (fullDownload) await writeKnownVersions(new Map(seenVersions));
   else if (knownBefore) await writeKnownVersions(mergeVersions(knownBefore, seenVersions));
   // (No record yet and an incremental pull: push seeds it with one full list.)
 
+  // Read again: liftTombstones may have changed it above.
   const tombIds = await readKnownTombstones();
   if (tombIds) {
     for (const t of remoteTombstones) tombIds.add(t.id);
@@ -558,6 +584,10 @@ async function currentRemoteVersions(): Promise<Map<string, string>> {
 }
 
 export async function syncBidirectional(): Promise<SyncResult> {
+  // Before the pull moves it: pockets and plans need to know whether this
+  // device was away long enough for the server to purge what it deleted.
+  const txCursor = await readCursor(TX_CURSOR);
+  const staleCursor = isStale(txCursor) ? txCursor : null;
   const pull = await pullCloudToLocal();
   // Shared accounts write this user's own transactions (COMPARTIDAS.md):
   // after the pull, so they merge with what's there, and before the push,
@@ -565,8 +595,8 @@ export async function syncBidirectional(): Promise<SyncResult> {
   const shared = await refreshShared();
   const push = await pushLocalToCloud(pull.remote);
   // After budgets: a plan's budgets travel with the budgets' own sync.
-  const plans = await syncSavingsPlans();
-  const pockets = await syncPockets();
+  const plans = await syncSavingsPlans(staleCursor);
+  const pockets = await syncPockets(staleCursor);
   // The Android/iOS app lines its reminders up by itself on every local
   // change, what this sync wrote included (nativeNotifications.watchLocalReminders).
   return {

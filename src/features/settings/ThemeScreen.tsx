@@ -6,6 +6,7 @@ import { localRepository } from '@/data/local/localRepository';
 import { useT } from '@/i18n/language';
 import { GlassSheetsSection } from './GlassSheetsSection';
 import { NavBarSection } from './NavBarSection';
+import { TextSizeSection } from './TextSizeSection';
 import { ThemeOptions } from './ThemeSheet';
 import { useSettingsBack } from './ui';
 
@@ -26,6 +27,7 @@ export function ThemeScreen() {
   return (
     <Screen title={t('settings.themeAndBar')} subtitle={t('set.themeInstant')} back={back}>
       <ThemeOptions settings={settings} />
+      <TextSizeSection />
       <NavBarSection />
       <GlassSheetsSection />
     </Screen>

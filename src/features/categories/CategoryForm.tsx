@@ -104,10 +104,10 @@ export function CategoryForm({
           maxLength={40}
           style={{
             width: '100%', textAlign: 'center', border: 'none', background: 'none', outline: 'none',
-            color: 'var(--text)', fontSize: 22, fontWeight: 700, minHeight: 'var(--tap)',
+            color: 'var(--text)', fontSize: 'var(--fs-22)', fontWeight: 700, minHeight: 'var(--tap)',
           }}
         />
-        {touched && !name.trim() && <p style={{ margin: 0, fontSize: 12, color: 'var(--danger-text)' }}>{t('categories.giveItAName')}</p>}
+        {touched && !name.trim() && <p style={{ margin: 0, fontSize: 'var(--fs-12)', color: 'var(--danger-text)' }}>{t('categories.giveItAName')}</p>}
       </div>
 
       <Segmented inset label={t('set.appliesTo')} value={kind} onChange={setKind} options={kinds} />
@@ -185,6 +185,6 @@ export function CategoryForm({
   );
 }
 
-const intensityEnd: React.CSSProperties = { flex: 'none', fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' };
+const intensityEnd: React.CSSProperties = { flex: 'none', fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-muted)' };
 
 const sectionTitle: React.CSSProperties = { fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-faint)', margin: '18px 2px 10px' };

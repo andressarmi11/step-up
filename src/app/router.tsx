@@ -1,4 +1,3 @@
-import { ReviewScreen } from '@/features/inbox/ReviewScreen';
 import { Suspense, lazy, type ComponentType } from 'react';
 import { Navigate, createBrowserRouter, useLocation } from 'react-router-dom';
 import { AppLayout } from './AppLayout';
@@ -9,7 +8,6 @@ import { AnalyticsSkeleton, SpinnerScreen } from '@/components/ui/Skeleton';
 import { TransactionsScreen } from '@/features/transactions/TransactionsScreen';
 import { LegalRedirect, PreferencesScreen, SettingsIndex, SettingsLayout } from '@/features/settings/SettingsLayout';
 import { useBreakpoint } from './useBreakpoint';
-import { JoinScreen } from '@/features/shared/JoinScreen';
 
 // Secondary screens load on first visit, not with the app (audit C-14).
 const named = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) =>
@@ -36,9 +34,12 @@ const SharedScreen = named(() => import('@/features/shared/SharedScreen'), 'Shar
 const LegalDocScreen = named(() => import('@/features/legal/LegalScreen'), 'LegalDocScreen');
 const LegalIndexScreen = named(() => import('@/features/legal/LegalScreen'), 'LegalIndexScreen');
 const LegalPanelScreen = named(() => import('@/features/legal/LegalScreen'), 'LegalPanelScreen');
+// Opened now and then (audit FE-10): Por revisar's full list and an invite link.
+const ReviewScreen = named(() => import('@/features/inbox/ReviewScreen'), 'ReviewScreen');
+const JoinScreen = named(() => import('@/features/shared/JoinScreen'), 'JoinScreen');
 
-// Recharts is heavy (~500kb) and only this screen needs it: it's split off
-// into its own chunk so it doesn't bloat the app's initial load.
+// Análisis is the biggest screen (charts drawn by hand, Excel export) and
+// has its own skeleton: its own chunk, off the app's initial load.
 const AnalyticsScreen = lazy(() =>
   import('@/features/analytics/AnalyticsScreen').then((m) => ({ default: m.AnalyticsScreen })),
 );
@@ -111,7 +112,7 @@ export const router = createBrowserRouter(
           ],
         },
         { path: 'tarjeta', element: <Suspense fallback={<LazyFallback />}><CreditCardScreen /></Suspense> },
-        { path: 'revisar', element: <ReviewScreen /> },
+        { path: 'revisar', element: <Suspense fallback={<LazyFallback />}><ReviewScreen /></Suspense> },
         // Viajes (VIAJES.md): the list, and one trip.
         { path: 'viajes', element: <Suspense fallback={<LazyFallback />}><TripsScreen /></Suspense> },
         { path: 'viajes/:id', element: <Suspense fallback={<LazyFallback />}><TripsScreen /></Suspense> },
@@ -120,7 +121,7 @@ export const router = createBrowserRouter(
         { path: 'compartidas/*', element: <Suspense fallback={<LazyFallback />}><ErrorBoundary><SharedScreen /></ErrorBoundary></Suspense> },
         // An invite link (stepup-finance.com/u/<code>): inside AppLayout, so it
         // asks to sign in first.
-        { path: 'u/:code', element: <JoinScreen /> },
+        { path: 'u/:code', element: <Suspense fallback={<LazyFallback />}><JoinScreen /></Suspense> },
       ],
     },
     // Legal lives OUTSIDE AppLayout, i.e. outside AuthGate and

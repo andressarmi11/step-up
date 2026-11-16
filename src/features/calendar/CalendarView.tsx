@@ -1,11 +1,11 @@
 import { useT } from '@/i18n/language';
+import { useAllTransactions } from '@/data/local/allTransactions';
 import { ArrivedAloneMark } from '@/features/transactions/TransactionRow';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { IconCreditCard } from '@tabler/icons-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '@/data/db';
 import { localRepository } from '@/data/local/localRepository';
 import { formatMoney, formatSigned } from '@/domain/money/format';
 import { dateLabel, fill } from '@/lib/dateLabels';
@@ -41,7 +41,8 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
     if (inCurrentMonth) setSelected(today);
   }, [inCurrentMonth, today]);
 
-  const transactions = useLiveQuery(() => db.transactions.filter((t) => !isEmptyCarry(t)).toArray(), []) ?? EMPTY;
+  const all = useAllTransactions();
+  const transactions = useMemo(() => all?.filter((t) => !isEmptyCarry(t)) ?? EMPTY, [all]);
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
 
@@ -88,7 +89,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
     <>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 6, marginBottom: 4 }}>
         {weekdays.map((w, i) => (
-          <div key={i} style={{ fontSize: 12, color: 'var(--text-faint)', fontWeight: 600, padding: '0 6px' }}>{w}</div>
+          <div key={i} style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)', fontWeight: 600, padding: '0 6px' }}>{w}</div>
         ))}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 6, marginBottom: 20 }}>
@@ -114,13 +115,13 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
                 opacity: cell.inMonth ? 1 : 0.4, color: 'var(--text)',
               }}
             >
-              <span style={{ fontSize: 13, fontWeight: isToday || isSelected ? 700 : 500, color: isToday ? 'var(--q10-text)' : 'var(--text)' }}>
+              <span style={{ fontSize: 'var(--fs-13)', fontWeight: isToday || isSelected ? 700 : 500, color: isToday ? 'var(--q10-text)' : 'var(--text)' }}>
                 {dayNum}
               </span>
               {shown.map((tx) => {
                 const cat = tx.categoryId ? categoryById.get(tx.categoryId) : undefined;
                 return (
-                  <span key={tx.id} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, minWidth: 0, width: '100%' }}>
+                  <span key={tx.id} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-12)', minWidth: 0, width: '100%' }}>
                     <span aria-hidden style={{
                       width: 5, height: 5, borderRadius: 3, flex: 'none',
                       background: tx.type === 'income' ? 'var(--positive)' : cat ? categoryColor(cat) : UNCATEGORIZED_COLOR,
@@ -132,7 +133,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
                 );
               })}
               {items.length > 2 && (
-                <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>{fill(t('desk.nMore'), { n: items.length - 2 })}</span>
+                <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>{fill(t('desk.nMore'), { n: items.length - 2 })}</span>
               )}
             </button>
           );
@@ -148,7 +149,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
       <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, padding: '12px 10px 8px' }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', paddingBottom: 6 }}>
         {weekdays.map((w, i) => (
-          <div key={i} style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-faint)', fontWeight: 600 }}>{w}</div>
+          <div key={i} style={{ textAlign: 'center', fontSize: 'var(--fs-12)', color: 'var(--text-faint)', fontWeight: 600 }}>{w}</div>
         ))}
       </div>
 
@@ -174,7 +175,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
                   width: 34, height: 34, borderRadius: 999, display: 'grid', placeItems: 'center',
                   background: isSelected ? 'var(--text)' : 'transparent',
                   color: isSelected ? 'var(--paper)' : isToday ? 'var(--q10-text)' : (cell.inMonth ? 'var(--text)' : 'var(--text-dim)'),
-                  fontSize: 15, fontWeight: isToday || isSelected ? 700 : 500,
+                  fontSize: 'var(--fs-15)', fontWeight: isToday || isSelected ? 700 : 500,
                 }}
               >
                 {dayNum}
@@ -193,11 +194,11 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
       )}
 
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, margin: wide ? '0 0 10px' : '22px 4px 10px' }}>
-        <h2 style={{ fontSize: wide ? 'var(--text-lg)' : 17, fontWeight: 700, margin: 0 }}>
+        <h2 style={{ fontSize: wide ? 'var(--text-lg)' : 'var(--fs-17)', fontWeight: 700, margin: 0 }}>
           {dateLabel(selected, t, 'long')}
         </h2>
         {dayTransactions.length > 0 && (
-          <span className="figures" style={{ fontSize: 13, color: dayNet > 0 ? 'var(--positive-text)' : 'var(--text-muted)' }}>
+          <span className="figures" style={{ fontSize: 'var(--fs-13)', color: dayNet > 0 ? 'var(--positive-text)' : 'var(--text-muted)' }}>
             {formatSigned(dayNet)}
           </span>
         )}
@@ -206,7 +207,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
       {dayTransactions.length === 0 && dayPayments.length === 0 ? (
         <div
           style={{
-            padding: 22, textAlign: 'center', color: 'var(--text-faint)', fontSize: 15,
+            padding: 22, textAlign: 'center', color: 'var(--text-faint)', fontSize: 'var(--fs-15)',
             background: 'var(--surface)', border: '1px dashed var(--line-strong)', borderRadius: 20,
           }}
         >
@@ -225,12 +226,12 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
                 />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                    <span style={{ minWidth: 0, fontSize: 17, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx.concept}</span>
+                    <span style={{ minWidth: 0, fontSize: 'var(--fs-17)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx.concept}</span>
                     {tx.source && <ArrivedAloneMark />}
                   </span>
-                  {cat && <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{cat.name}</span>}
+                  {cat && <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{cat.name}</span>}
                 </span>
-                <span className="figures" style={{ fontWeight: 700, fontSize: 17, color: tx.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
+                <span className="figures" style={{ fontWeight: 700, fontSize: 'var(--fs-17)', color: tx.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
                   {tx.type === 'income' ? '+ ' : ''}{formatMoney(tx.amount)}
                 </span>
               </div>

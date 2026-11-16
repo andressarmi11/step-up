@@ -94,7 +94,7 @@ export function SvgIcon({ d, size = 20, stroke = 1.8 }: { d: string; size?: numb
 
 export function SectionLabel({ children, first = false }: { children: ReactNode; first?: boolean }) {
   return (
-    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-faint)', margin: first ? '0 4px 8px' : '22px 4px 8px' }}>
+    <div style={{ fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--text-faint)', margin: first ? '0 4px 8px' : '22px 4px 8px' }}>
       {children}
     </div>
   );
@@ -107,7 +107,7 @@ export const card: CSSProperties = {
 
 export const inputStyle: CSSProperties = {
   width: '100%', boxSizing: 'border-box', height: 46, borderRadius: 14, border: '1px solid var(--line-strong)',
-  background: 'var(--surface)', color: 'var(--text)', fontSize: 17, padding: '0 14px', outline: 'none', fontFamily: 'inherit',
+  background: 'var(--surface)', color: 'var(--text)', fontSize: 'var(--fs-17)', padding: '0 14px', outline: 'none', fontFamily: 'inherit',
 };
 
 export { Chip } from '@/components/ui/Chip';
@@ -134,7 +134,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
             aria-selected={on}
             onClick={() => onChange(k)}
             style={{
-              minHeight: 34, border: 'none', borderRadius: 9, cursor: 'pointer', fontWeight: 600, fontSize: 13,
+              minHeight: 34, border: 'none', borderRadius: 9, cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-13)',
               background: on ? 'var(--line-strong)' : 'transparent', color: on ? 'var(--text)' : 'var(--text-faint)',
             }}
           >
@@ -151,12 +151,12 @@ export function Stepper({ value, onDec, onInc, minWidth = 86, decLabel, incLabel
 }) {
   const btn: CSSProperties = {
     width: 32, height: 32, border: 'none', borderRadius: 9, background: 'var(--surface-sunken)', cursor: 'pointer',
-    fontSize: 17, color: 'var(--text)',
+    fontSize: 'var(--fs-17)', color: 'var(--text)',
   };
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'var(--paper)', borderRadius: 14, padding: 3, flex: 'none' }}>
       <button type="button" aria-label={decLabel} onClick={onDec} style={btn}>−</button>
-      <span className="figures" style={{ minWidth, textAlign: 'center', fontWeight: 700, fontSize: 15 }}>{value}</span>
+      <span className="figures" style={{ minWidth, textAlign: 'center', fontWeight: 700, fontSize: 'var(--fs-15)' }}>{value}</span>
       <button type="button" aria-label={incLabel} onClick={onInc} style={btn}>+</button>
     </span>
   );
@@ -184,7 +184,7 @@ export function TextButton({ onClick, children, tone = 'q10' }: { onClick: () =>
       type="button"
       onClick={onClick}
       style={{
-        border: 'none', background: 'none', padding: '6px 0', cursor: 'pointer', fontWeight: 600, fontSize: 13,
+        border: 'none', background: 'none', padding: '6px 0', cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-13)',
         color: tone === 'danger' ? 'var(--danger-text)' : 'var(--q10-text)',
       }}
     >

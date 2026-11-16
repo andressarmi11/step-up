@@ -52,3 +52,17 @@ test('Nuevo movimiento: no button under 44 px', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Nuevo gasto' })).toBeVisible();
   expect(await smallButtons(page, '[role="dialog"]')).toEqual([]);
 });
+
+// Audit 2026-11-15 FE-6: the toast's Deshacer is 44 px to the finger too,
+// and the toast waits while the pointer is on it.
+test('Toast: Deshacer is 44 px and the toast stays while touched', async ({ page }) => {
+  await page.goto('movimientos');
+  await page.getByRole('button', { name: 'Cargar datos de ejemplo' }).click();
+  await page.getByRole('button', { name: /^Marcar .+ como (pagado|recibido|pendiente|no recibido)$/ }).first().click();
+  const toast = page.getByRole('status').filter({ has: page.getByRole('button', { name: 'Deshacer' }) });
+  await expect(toast).toBeVisible();
+  expect(await smallButtons(page, '[role="status"]')).toEqual([]);
+  await toast.hover();
+  await page.waitForTimeout(5_600);
+  await expect(toast.getByRole('button', { name: 'Deshacer' })).toBeVisible();
+});

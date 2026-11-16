@@ -33,7 +33,7 @@ export function BrandPanel() {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <Logo size={44} />
-        <span style={{ fontWeight: 700, fontSize: 22, letterSpacing: '-0.02em' }}>Step up<TradeMark /></span>
+        <span style={{ fontWeight: 700, fontSize: 'var(--fs-22)', letterSpacing: '-0.02em' }}>Step up<TradeMark /></span>
       </div>
       <div style={{ flex: 1, minHeight: 32 }} />
 
@@ -43,7 +43,7 @@ export function BrandPanel() {
         {/* Keyed by language so a switch starts over with the new words. */}
         <Typewriter key={language} words={words} />
       </h2>
-      <p style={{ margin: '14px 0 0', fontSize: 17, color: 'var(--text-muted)', maxWidth: 440, lineHeight: 1.5 }}>
+      <p style={{ margin: '14px 0 0', fontSize: 'var(--fs-17)', color: 'var(--text-muted)', maxWidth: 440, lineHeight: 1.5 }}>
         {t('login.pitch')}
       </p>
 
@@ -62,15 +62,15 @@ export function BrandPanel() {
               <IconCheck size={12} stroke={3} />
             </span>
             <span>
-              <span style={{ display: 'block', fontWeight: 600, fontSize: 15 }}>{t(title)}</span>
-              <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{t(body)}</span>
+              <span style={{ display: 'block', fontWeight: 600, fontSize: 'var(--fs-15)' }}>{t(title)}</span>
+              <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t(body)}</span>
             </span>
           </li>
         ))}
       </ul>
       <div style={{ flex: 1, minHeight: 32 }} />
       {/* The documents, readable before having an account. */}
-      <p style={{ margin: 0, fontSize: 12, color: 'var(--text-faint)' }}>
+      <p style={{ margin: 0, fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>
         © 2026 Step up
         {LEGAL_LINKS.map(([slug, key]) => (
           <span key={slug}>
@@ -174,11 +174,11 @@ function DemoCard() {
         background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius-card)',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text-muted)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>
         <span style={{ flex: 1 }}>{t('login.leftIn').replace('{month}', month)}</span>
         <span
           style={{
-            fontSize: 12, fontWeight: 600, color: 'var(--text-faint)',
+            fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)',
             border: '1px solid var(--line-strong)', borderRadius: 8, padding: '1px 7px',
           }}
         >
@@ -206,7 +206,7 @@ function DemoCard() {
 function Stat({ label, value, color }: { label: string; value: number; color: string }) {
   return (
     <span style={{ flex: 1, background: 'var(--paper)', borderRadius: 14, padding: '10px 12px' }}>
-      <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{label}</span>
+      <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{label}</span>
       <span className="figures" style={{ display: 'block', fontWeight: 700, color }}>$ {figure(value)}</span>
     </span>
   );

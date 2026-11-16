@@ -84,10 +84,13 @@ function makeBackend() {
         'access-control-allow-origin': '*',
         'access-control-allow-headers': '*',
         'access-control-allow-methods': '*',
-        'access-control-expose-headers': 'content-range',
+        'access-control-expose-headers': 'content-range, date',
       };
+      // Like Supabase, every answer carries the server's clock: the sync
+      // moves its cursor by it (audit BE-4).
+      const date = { date: new Date(Math.max(clock, Date.now())).toUTCString() };
       const json = (status: number, body: unknown, extra: Record<string, string> = {}) =>
-        route.fulfill({ status, contentType: 'application/json', headers: { ...cors, ...extra }, body: JSON.stringify(body) });
+        route.fulfill({ status, contentType: 'application/json', headers: { ...cors, ...date, ...extra }, body: JSON.stringify(body) });
 
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
 

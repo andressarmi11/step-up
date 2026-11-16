@@ -132,13 +132,24 @@ Shortcuts or the Supabase panel.
    account*.
 5. Tap **Generate key**.
 
-It's shown **only once**. Don't just copy the key: copy the
-**full address**, which already has it built in and ends in `&texto=`.
-There's a button for each Shortcut (SMS and dictation).
+It's shown **only once**: tap **Copiar** to copy the key. Since 1.32.0
+(audit 2026-11-15 SEC-4) a hand-built Shortcut sends a **POST with JSON**,
+so the key and the SMS never ride in the URL (edge logs, Shortcut
+history). Under *Armar el Atajo a mano* the app shows the address and the
+fields:
 
 ```
-https://…/functions/v1/ingest?origen=sms&token=mf_TU_CLAVE&texto=
+Get Contents of URL  https://…/functions/v1/ingest
+  Method        POST
+  Request Body  JSON
+    origen = sms          (or dictado)
+    token  = mf_TU_CLAVE
+    texto  = [Shortcut Input / Dictated Text]
 ```
+
+ingest still accepts the old `GET …?origen=sms&token=…&texto=`, so a
+Shortcut built that way keeps working; the one-tap Shortcuts below still
+use it until they're rebuilt, signed on a Mac and re-linked.
 
 That key is **only** useful for dropping text into your inbox: it
 doesn't read your transactions, doesn't read your settings, doesn't

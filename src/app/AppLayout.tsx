@@ -16,7 +16,7 @@ import { useTheme } from './useTheme';
 import { useBreakpoint } from './useBreakpoint';
 import { Sidebar } from './Sidebar';
 import { isSearchShortcut, requestSearchFocus } from './searchFocus';
-import { usePendingJoin } from '@/features/shared/JoinScreen';
+import { usePendingJoin } from '@/features/shared/pendingJoin';
 import { useCarryOver } from '@/features/dashboard/useCarryOver';
 import { useBudgetAlerts } from '@/features/budgets/useBudgetAlerts';
 import { useCardAlerts } from '@/features/credit-card/useCardAlerts';

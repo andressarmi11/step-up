@@ -38,7 +38,7 @@ function CurrencyLine({ value, quick, onChange }: { value: string; quick: string
         visible={quick.length}
         moreLabel={t('action.seeMore')}
         ariaLabel={t('form.currency')}
-        renderChip={(code) => <><span aria-hidden style={{ fontSize: 17, lineHeight: 1 }}>{flagOf(code)}</span>{code}</>}
+        renderChip={(code) => <><span aria-hidden style={{ fontSize: 'var(--fs-17)', lineHeight: 1 }}>{flagOf(code)}</span>{code}</>}
       />
     </div>
   );
@@ -86,10 +86,10 @@ function CurrencyWrap({ value, quick, onChange }: { value: string; quick: string
               border: `1px solid ${active ? 'var(--q10)' : 'var(--line)'}`,
               background: active ? 'var(--q10-soft)' : 'var(--paper)',
               color: active ? 'var(--text)' : 'var(--text-muted)',
-              fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap',
+              fontSize: 'var(--fs-13)', fontWeight: 700, whiteSpace: 'nowrap',
             }}
           >
-            <span aria-hidden style={{ fontSize: 17, lineHeight: 1 }}>{flagOf(code)}</span>{code}
+            <span aria-hidden style={{ fontSize: 'var(--fs-17)', lineHeight: 1 }}>{flagOf(code)}</span>{code}
           </button>
         );
       })}
@@ -101,7 +101,7 @@ function CurrencyWrap({ value, quick, onChange }: { value: string; quick: string
           style={{
             flex: 'none', height: 36, padding: '0 12px', borderRadius: 999, cursor: 'pointer',
             border: '1px dashed var(--line-strong)', background: 'none', color: 'var(--text-muted)',
-            fontSize: 13, fontWeight: 600,
+            fontSize: 'var(--fs-13)', fontWeight: 600,
           }}
         >
           {t('action.seeMore')}

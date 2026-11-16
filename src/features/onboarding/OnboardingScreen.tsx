@@ -117,7 +117,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
                 style={{
                   width: '100%', minHeight: 52, padding: '0 16px', borderRadius: 14,
                   border: 'none', background: 'var(--surface)',
-                  color: 'var(--text)', fontSize: 17,
+                  color: 'var(--text)', fontSize: 'var(--fs-17)',
                 }}
               />
             </Question>
@@ -207,7 +207,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
               help={t('onboarding.amountHelp')}
             >
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 56, padding: '0 16px', borderRadius: 14, background: 'var(--surface)' }}>
-                <span aria-hidden style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-faint)' }}>{symbolOf(chosenCurrency.code)}</span>
+                <span aria-hidden style={{ fontSize: 'var(--fs-22)', fontWeight: 700, color: 'var(--text-faint)' }}>{symbolOf(chosenCurrency.code)}</span>
                 <input
                   autoFocus
                   value={groupTyped(pay, chosenCurrency.code)}
@@ -218,7 +218,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
                   aria-label={t('onboarding.amountLabel')}
                   data-testid="onboarding-pay"
                   className="figures"
-                  style={{ flex: 1, minWidth: 0, border: 'none', background: 'none', outline: 'none', color: 'var(--text)', fontSize: 22, fontWeight: 700 }}
+                  style={{ flex: 1, minWidth: 0, border: 'none', background: 'none', outline: 'none', color: 'var(--text)', fontSize: 'var(--fs-22)', fontWeight: 700 }}
                 />
               </label>
               <p style={{ marginTop: 14, fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>{t('onboarding.amountNote')}</p>
@@ -350,7 +350,7 @@ function DayInput({ label, value, onChange }: { label: string; value: number; on
         style={{
           width: '100%', minHeight: 52, padding: '0 16px', borderRadius: 'var(--radius-m)',
           border: 'none', background: 'var(--surface)',
-          color: 'var(--text)', fontSize: 22, fontWeight: 700, textAlign: 'center',
+          color: 'var(--text)', fontSize: 'var(--fs-22)', fontWeight: 700, textAlign: 'center',
         }}
       />
     </label>
@@ -369,5 +369,5 @@ function optionStyle(divider: boolean): React.CSSProperties {
 
 const buttonStyle: React.CSSProperties = {
   flex: 1, minHeight: 52, borderRadius: 999, border: 'none',
-  background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 17, cursor: 'pointer',
+  background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 'var(--fs-17)', cursor: 'pointer',
 };

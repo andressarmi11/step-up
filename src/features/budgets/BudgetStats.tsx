@@ -42,7 +42,7 @@ export function BudgetStats({ summary, size = 14 }: { summary: BudgetSummary; si
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
       {stats.map((s) => (
         <div key={s.key} data-testid={`budget-stat-${s.key}`} style={{ background: 'var(--paper)', borderRadius: 14, padding: size > 14 ? '10px 12px' : '9px 11px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
             <span>{s.label}</span>
             <span className="figures" style={{ fontWeight: 700, color: s.color }}>{s.totals.pct}%</span>
           </div>

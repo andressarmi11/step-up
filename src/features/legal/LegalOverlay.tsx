@@ -17,12 +17,12 @@ export function LegalOverlay({ slug, onClose }: { slug: LegalSlug; onClose: () =
           type="button" onClick={onClose} autoFocus
           style={{
             minHeight: 'var(--tap)', background: 'none', border: 'none', padding: 0,
-            color: 'var(--q10)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
+            color: 'var(--q10)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer',
           }}
         >
           ← {t('nav.back')}
         </button>
-        <h1 style={{ margin: '10px 0 10px', fontSize: 34, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.15 }}>
+        <h1 style={{ margin: '10px 0 10px', fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.15 }}>
           {documentsFor(language)[slug].title}
         </h1>
         <LegalDocBody slug={slug} />

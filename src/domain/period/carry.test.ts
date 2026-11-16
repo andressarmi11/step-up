@@ -57,6 +57,13 @@ describe('Saldo a favor stays derived (audit A1, A2)', () => {
     ]);
   });
 
+  it('a hand-edited amount goes back to what the period left: the sheet no longer lets it be typed (FIN-15)', () => {
+    const rows = [...base, tx('carry:2026-10-Q1', 'income', 900, '2026-10-25')];
+    expect(planCarries(rows, '2026-10-26', P, new Set())).toEqual([
+      { id: 'carry:2026-10-Q1', from: '2026-10-Q1', date: '2026-10-25', amount: 300 },
+    ]);
+  });
+
   it('drops to 0 when the period ends up short, and comes back if it recovers', () => {
     const short = [...base, tx('carry:2026-10-Q1', 'income', 300, '2026-10-25'), tx('late', 'expense', 500, '2026-10-24')];
     expect(planCarries(short, '2026-10-26', P, new Set())[0]?.amount).toBe(0);
