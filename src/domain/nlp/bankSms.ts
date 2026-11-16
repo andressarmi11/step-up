@@ -162,10 +162,13 @@ export function parseBankSms(text: string): BankSms | null {
 /**
  * "Pagaste $22,000 en la tarjeta de credito *3195 desde la cuenta *4149":
  * paying the card off is money moving between your own products, not a
- * new expense (its purchases already came in one by one).
+ * new expense (its purchases already came in one by one); the app records
+ * it from Tarjetas, "Marcar pagado" (1.30.0). Also the other usual wordings
+ * (audit 2026-11-15, FIN-6): "abono" or "pago", "a" or "en", with or without
+ * "tu" or the bank's name. "… con tu tarjeta *1234" is a purchase, not this.
  */
 export function cardPayment(text: string): string | null {
-  const m = /pagaste\s.{0,40}?\sen\s+(?:la\s+|tu\s+)?tarjeta(?:\s+de\s+credito)?\s+\*?(\d{3,4})/.exec(text);
+  const m = /\b(?:pagaste|abono|pago)\b.{0,60}?\s(?:a|en)\s+(?:la\s+|tu\s+)?(?:t\.\s?cred|tarjeta(?:\s+de)?(?:\s+credito)?)(?:\s+[a-z]+){0,2}?\s+\*?(\d{3,4})\b/.exec(text);
   return m ? `Pago tarjeta *${m[1]}` : null;
 }
 

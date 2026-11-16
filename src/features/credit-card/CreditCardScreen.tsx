@@ -20,6 +20,9 @@ import { shortDay } from '@/lib/formatShortDate';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { haptic } from '@/lib/haptic';
 import { EMPTY } from '@/lib/empty';
+import { ChipRow } from '@/components/ui/ChipRow';
+import { cardAmount } from '@/domain/credit-card/availableCredit';
+import { cardPaymentRow } from '@/domain/credit-card/cardPayment';
 
 /**
  * One section per card, with the cycles inside it.
@@ -43,23 +46,51 @@ export function CreditCardScreen() {
     [paymentMethods, transactions, today],
   );
 
+  const settings = useLiveQuery(() => localRepository.getSettings(), []);
+  // Where a statement can be paid from: every method that isn't a card.
+  const accounts = useMemo(() => paymentMethods.filter((m) => m.type !== 'credit'), [paymentMethods]);
+  const defaultFrom = accounts.find((m) => m.id === settings?.defaultPaymentMethodId)?.id ?? accounts[0]?.id ?? null;
+
+  /** The movement that takes the payment out of `fromId` (D11 a): neutral for "Te queda", counted by the cuadre. */
+  const paymentRow = (card: PaymentMethod, cycle: CreditCycleGroup, fromId: string, amount: number) =>
+    cardPaymentRow({
+      cardId: card.id, paymentDate: cycle.paymentDate, fromId, amount,
+      concept: fill(t('card.paymentConcept'), { name: card.name }), today, now: nowISO(),
+    });
+
+  // "Marcar pagado" first asks which account the money left (audit 2026-11-15, FIN-1b).
+  const [paying, setPaying] = useState<{ card: PaymentMethod; cycle: CreditCycleGroup } | null>(null);
+
   /** Marking the cycle paid is what frees up the credit. There is no
    *  "statement" entity: it's the status of its transactions. */
-  async function markCyclePaid(cycle: CreditCycleGroup) {
+  async function markCyclePaid(card: PaymentMethod, cycle: CreditCycleGroup, fromId: string | null) {
     haptic('medium');
+    setPaying(null);
     const changed = cycle.transactions.filter((tx) => tx.status !== 'paid');
+    const owed = changed.reduce((a, tx) => a + cardAmount(tx), 0);
+    const payment = fromId && owed > 0 ? paymentRow(card, cycle, fromId, owed) : null;
     for (const tx of changed) await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: nowISO() });
+    if (payment) await localRepository.saveTransaction(payment);
     // Reversible: a Deshacer instead of a confirmation (DIALOGOS.md §1).
     if (changed.length) {
       showToast(fill(t('cf.paidMany'), { n: changed.length }), () => {
-        void Promise.all(changed.map((tx) => localRepository.saveTransaction({ ...tx, updatedAt: nowISO() })));
+        void Promise.all([
+          ...changed.map((tx) => localRepository.saveTransaction({ ...tx, updatedAt: nowISO() })),
+          ...(payment ? [localRepository.deleteTransaction(payment.id)] : []),
+        ]);
       });
     }
+  }
+
+  function askFrom(card: PaymentMethod, cycle: CreditCycleGroup) {
+    if (accounts.length === 0) void markCyclePaid(card, cycle, null);
+    else setPaying({ card, cycle });
   }
 
   // "Pagué otro monto": what wasn't paid moves to the next statement (domain/credit-card/partialPayment.ts).
   const [partial, setPartial] = useState<{ card: PaymentMethod; cycle: CreditCycleGroup } | null>(null);
   const [paidText, setPaidText] = useState('');
+  const [partialFrom, setPartialFrom] = useState<string | null>(null);
   const paidAmount = parseMoney(paidText);
   const partialRows = partial && paidAmount
     ? partialPayment(partial.card, partial.cycle.paymentDate, partial.cycle.transactions, paidAmount,
@@ -70,6 +101,8 @@ export function CreditCardScreen() {
     if (!partialRows) return;
     haptic('medium');
     for (const tx of partialRows) await localRepository.saveTransaction(tx);
+    const from = partialFrom ?? defaultFrom;
+    if (from && paidAmount) await localRepository.saveTransaction(paymentRow(partial!.card, partial!.cycle, from, paidAmount));
     setPartial(null);
     setPaidText('');
     showToast(t('card.partialDone'));
@@ -99,8 +132,8 @@ export function CreditCardScreen() {
             cycles={cycles}
             today={today}
             categoryById={categoryById}
-            onMarkPaid={markCyclePaid}
-            onPartial={(cycle) => { setPaidText(''); setPartial({ card, cycle }); }}
+            onMarkPaid={(cycle) => askFrom(card, cycle)}
+            onPartial={(cycle) => { setPaidText(''); setPartialFrom(defaultFrom); setPartial({ card, cycle }); }}
           />
         ))
       )}
@@ -126,7 +159,54 @@ export function CreditCardScreen() {
               ? fill(t('card.partialRest'), { amount: formatMoney(partial.cycle.total - (paidAmount ?? 0)) })
               : t('card.partialHint')}
           </p>
+          {accounts.length > 0 && (
+            <>
+              <p style={{ margin: '14px 0 6px', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>{t('card.payFromLabel')}</p>
+              <ChipRow
+                items={accounts}
+                keyOf={(m) => m.id}
+                selected={partialFrom ?? defaultFrom}
+                onSelect={(m) => setPartialFrom(m.id)}
+                renderChip={(m) => m.name}
+                ariaLabel={t('card.payFromLabel')}
+                testId="partial-from"
+              />
+            </>
+          )}
           <SheetSave onClick={() => void savePartial()} disabled={!partialRows} />
+        </BottomSheet>
+      )}
+
+      {paying && (
+        <BottomSheet label={t('card.payFromTitle')} onClose={() => setPaying(null)}>
+          <SheetTopBar title={t('card.payFromTitle')} onCancel={() => setPaying(null)} />
+          <p style={{ margin: '14px 0 12px', fontSize: 'var(--text-sm)', lineHeight: 1.45, color: 'var(--text-muted)' }}>
+            {t('card.payFromHint')}
+          </p>
+          <div data-testid="pay-from" style={{ display: 'grid', gap: 8 }}>
+            {accounts.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => void markCyclePaid(paying.card, paying.cycle, m.id)}
+                style={{
+                  minHeight: 50, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)',
+                  color: 'var(--text)', fontWeight: 600, fontSize: 'var(--text-md)', fontFamily: 'inherit', cursor: 'pointer',
+                  textAlign: 'left', padding: '0 16px',
+                }}
+              >
+                {m.name}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            data-testid="pay-from-none"
+            onClick={() => void markCyclePaid(paying.card, paying.cycle, null)}
+            style={{ marginTop: 8, width: '100%', minHeight: 44, border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--text-md)', cursor: 'pointer' }}
+          >
+            {t('card.payFromNone')}
+          </button>
         </BottomSheet>
       )}
     </Screen>

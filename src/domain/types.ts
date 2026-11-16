@@ -128,12 +128,23 @@ export interface Settings {
    */
   reconcileMark?: ReconcileMark | null;
   /**
+   * When each field that one device edits on its own last changed (audit
+   * 2026-11-15, BE-3; migration 0057). Sync keeps the newest of each one
+   * instead of the whole newest row, so a theme change made offline on
+   * another phone no longer wipes the last cuadre. Missing = never.
+   */
+  fieldsAt?: Partial<Record<OwnSettingsField, string>>;
+  /**
    * When this was last saved. Sync needs this: without it, pulling from
    * the cloud blindly overwrote local data and wiped out onboarding just
    * completed on every login.
    */
   updatedAt: string;
 }
+
+/** The Settings fields merged one by one when syncing (Settings.fieldsAt). */
+export const OWN_SETTINGS_FIELDS = ['reconcileMark', 'payAccounts', 'ignoredMerchants'] as const;
+export type OwnSettingsField = typeof OWN_SETTINGS_FIELDS[number];
 
 /** Cuadre con el banco's last match. See domain/reconcile/reconcile.ts. */
 export interface ReconcileMark {
@@ -270,8 +281,26 @@ export function affectsBalance(t: Pick<Transaction, 'savingsOut'>): boolean {
  * spend and not what's left this month (the money is still yours, in the
  * wallet), but it did leave the account: the cuadre and the 4×1000 count it.
  */
-export function isCashMove(t: Pick<Transaction, 'savingsOut' | 'categoryId'>): boolean {
-  return !!t.savingsOut && t.categoryId !== SAVINGS_CATEGORY_ID;
+export function isCashMove(t: Pick<Transaction, 'id' | 'savingsOut' | 'categoryId'>): boolean {
+  return !!t.savingsOut && t.categoryId !== SAVINGS_CATEGORY_ID && !isCardPayment(t);
+}
+
+/**
+ * Paying a card statement from an account (audit 2026-11-15, FIN-1b; Root
+ * chose D11 a): "Marcar pagada" asks which account it left and writes this
+ * row. Like a cash move it is `savingsOut` and has no category, so it is
+ * never spending, never "Te queda" (the purchases already counted there)
+ * and never Análisis; but the money did leave that account, so the cuadre
+ * and the cash wallet subtract it. Id `cardpay:<card>:<payment date>:<n>`:
+ * which statement it paid.
+ */
+export const CARD_PAYMENT_PREFIX = 'cardpay:';
+export function isCardPayment(t: Pick<Transaction, 'id'>): boolean {
+  return t.id.startsWith(CARD_PAYMENT_PREFIX);
+}
+/** `<card id>:<payment date>` of a card payment row: the statement it paid. */
+export function cardPaymentKey(t: Pick<Transaction, 'id'>): string | null {
+  return isCardPayment(t) ? t.id.slice(CARD_PAYMENT_PREFIX.length, t.id.lastIndexOf(':')) : null;
 }
 
 /** What a savings pocket paid of an expense (VIAJES.md); 0 for anything else. */

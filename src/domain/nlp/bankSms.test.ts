@@ -35,6 +35,27 @@ describe('bank SMS, audit 2026-10-26', () => {
     expect(cardPayment(normalizeText('Bancolombia: Pagaste $20,000.00 a TU COMPRA SAS desde tu producto 2222'))).toBeNull();
   });
 
+  it('the other usual ways to pay the card are a card payment, never income (audit 2026-11-15, FIN-6)', () => {
+    const pay = (sms: string) => cardPayment(normalizeText(sms));
+    expect(pay('Bancolombia: realizaste un abono a tu tarjeta de credito *1234 por $500.000 desde tu cuenta *5678')).toBe('Pago tarjeta *1234');
+    expect(pay('Abono a tarjeta credito *1234 por $500.000')).toBe('Pago tarjeta *1234');
+    expect(pay('Pagaste $500.000 a tu tarjeta de credito *1234')).toBe('Pago tarjeta *1234');
+    expect(pay('Pagaste $500.000 en tu tarjeta de credito Bancolombia *1234')).toBe('Pago tarjeta *1234');
+    expect(pay('Bancolombia: Pagaste $500.000 a tu T.Cred *6648 desde tu cuenta *5678')).toBe('Pago tarjeta *6648');
+  });
+
+  it("purchases with the card are not a card payment (Root's real SMS, 2026-11-15)", () => {
+    const foot = ' Si tienes dudas, encuentranos aqui: 6045109095 o 018000931987. Estamos cerca.';
+    const sms = [
+      'Bancolombia: Compraste USD1,00 en LOUNGEKEY con tu T.Cred *6648, el 05/09/2026 a las 14:56.',
+      'Bancolombia: Compraste COP31.473,00 en TEMU.COM* POÑ4001 con tu T.Cred *6648, el 04/09/2026 a las 12:20.',
+      'Bancolombia: Compraste COP573.860,00 en MERCADO PAGO*CUEROSV con tu T.Cred *6648, el 01/09/2026 a las 16:50.',
+      'Bancolombia: Pagaste $50.000 en EXITO con tu tarjeta de credito *1234',
+    ];
+    for (const s of sms) expect(cardPayment(normalizeText(s + foot))).toBeNull();
+    expect(at(sms[2]! + foot, '2026-09-02')).toMatchObject({ amount: 573_860, type: 'expense' });
+  });
+
   it('a transfer by key names the person; "TU COMPRA SAS" is a merchant', () => {
     expect(at('Bancolombia: JUAN, transferiste $60,000.00 a la llave 3000000000 desde tu cuenta *2222 a PEDRO PEREZ GOMEZ el 11/10', '2026-10-11').concept)
       .toBe('Pedro Perez Gomez');
