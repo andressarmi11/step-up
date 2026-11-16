@@ -1,0 +1,36 @@
+name: Phone (WebKit)
+
+# The phone layout in WebKit (iPhone 13), only by hand: Actions → Phone →
+# Run workflow, before each MINOR release (audit 2026-11-15, D8). Running
+# mobile-safari on every PR doubled the minutes. Locally:
+#   npx playwright test --project=mobile-safari <these specs>
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      # The phone flows that matter most: anotar, Buzón, cuadre, tarjeta, compartidas, ahorros.
+      - run: >-
+          npm run test:e2e -- --project=mobile-safari
+          e2e/60-new-movement.spec.ts
+          e2e/75-card-reconcile-templates.spec.ts
+          e2e/78-audit-double-tap-card-paid.spec.ts
+          e2e/19-several-cards.spec.ts
+          e2e/41-currency-and-cash.spec.ts
+          e2e/69-currencies-wallet.spec.ts
+          e2e/73-period-closing.spec.ts
+          e2e/77-filters-vertical-swipe.spec.ts
+          e2e/76-tap-targets.spec.ts

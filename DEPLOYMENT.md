@@ -1,103 +1,80 @@
-# Deployment — from your computer to your iPhone
+# Deployment — from the code to stepup-finance.com and the phone
 
-A step-by-step guide, from zero, to get Step up from this code to an
-app installed on your phone. None of this has to happen in strict
-order, but it does have dependencies: you can't install on the iPhone
-without having deployed, and you can't deploy without having pushed to
-GitHub.
+How Step up goes from this repository to https://stepup-finance.com, the
+iPhone home screen and the Android APK. Day-to-day releases are just "merge
+to `main`"; the rest is setup you do once.
 
-## 0. What you need before starting
+## 0. What you need
 
-- A [GitHub](https://github.com) account (free).
-- [Node.js](https://nodejs.org) 20 or higher installed on your computer.
-- Git installed.
-- **Optional:** a [Supabase](https://supabase.com) account (free) —
-  only if you want cloud backup and push notifications. Without this,
-  the app is still 100% functional, fully local on your phone.
+- Access to the **private** GitHub repository `andressarmi11/step-up`.
+  Keep it private: it holds `android/` signing material for local builds
+  (audit 2026-11-15, NAT-3). Nothing here needs it public.
+- [Node.js](https://nodejs.org) 22 (CI uses 22; 20 still builds) and Git.
+- A [Supabase](https://supabase.com) project (Free plan) and a
+  [Cloudflare](https://dash.cloudflare.com) account (free plan).
 
 ---
 
 ## 1. Run the project on your computer
 
 ```bash
-git clone https://github.com/<tu-usuario>/step-up.git
+git clone https://github.com/andressarmi11/step-up.git
 cd step-up
 npm install
 npm run dev
 ```
 
-Open `http://localhost:5173/step-up/`. You should see the empty
-dashboard. Tap "Load sample data" to confirm everything works.
+Open `http://localhost:5173/step-up/`. Before each push:
 
 ```bash
-npm run test        # 123 tests, todos deben pasar
-npm run typecheck   # no errors
-npm run build        # genera dist/
+npm run check        # typecheck (app + e2e), lint, unit tests, pushText.gen.js up to date
+npm run test:e2e     # or only the specs you touched
 ```
 
-If any of this fails, check the **Common troubleshooting** section at
-the end before continuing.
+Locally the app lives under `/step-up/`; on Cloudflare it is built with
+base `/` (`vite.config.ts` reads `WORKERS_CI`).
 
 ---
 
-## 2. Push the code to GitHub
+## 2. Cloudflare Workers Builds (the web app)
 
-If the project isn't in a repository yet:
+The site is the Worker **step-up** (config in `wrangler.jsonc`): the built
+app in `dist/` as static assets, unknown routes answer with `index.html`
+(the router resolves them), and `worker/index.ts` answers `/api/*`
+(Step up AI on Workers AI free, `/api/transcribe`).
 
-```bash
-git init
-git add .
-git commit -m "Step up — versión inicial"
-```
+Set up once in the Cloudflare dashboard:
 
-Create a new GitHub repository named **exactly** `step-up`
-(lowercase) — the name has to match `base: '/step-up/'` in
-`vite.config.ts`, or the app won't find its own files once published.
-If you prefer a different name, change that `base` first.
+1. Workers & Pages → **Create** → **Import a repository** → pick
+   `andressarmi11/step-up` (Cloudflare's GitHub app reads private repos).
+2. Build command `npm run build`, production branch `main`. PR branches
+   get preview builds (`npx wrangler preview`, which needs the `previews`
+   block of `wrangler.jsonc`).
+3. Build variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`,
+   `VITE_VAPID_PUBLIC_KEY`, `VITE_TURNSTILE_SITE_KEY` (see section 3).
+4. Custom domain: Settings → Domains & Routes → `stepup-finance.com`.
 
-**Important:** the repository must be **public**. Free GitHub Pages
-on a personal account doesn't publish sites from private repos.
-
-```bash
-git remote add origin https://github.com/<tu-usuario>/step-up.git
-git branch -M main
-git push -u origin main
-```
-
----
-
-## 3. Enable GitHub Pages
-
-1. On GitHub, go to your repository → **Settings** → **Pages**.
-2. Under "Build and deployment" → "Source", choose **GitHub Actions**
-   (not "Deploy from a branch" — the workflow already included at
-   `.github/workflows/deploy.yml` handles everything).
-3. Go to your repo's **Actions** tab. You should see a "Deploy to
-   GitHub Pages" workflow running (it triggers automatically from the
-   push in the previous step). Wait for it to finish green — it takes
-   1-2 minutes.
-4. Your app is now live at: `https://<tu-usuario>.github.io/step-up/`
-
-Every time you `git push` to `main`, this workflow runs again and
-updates the site automatically.
+Every merge to `main` deploys on its own. A merge commit with `[skip ci]`
+also skips the Cloudflare build. GitHub Actions only runs CI on pull
+requests (`.github/workflows/ci.yml`); the APK and the WebKit phone specs
+are manual workflows.
 
 ---
 
-## 4. (Optional) Set up Supabase — cloud backup and notifications
+## 3. Supabase — account, sync and notifications
 
-Without this step, the app is 100% functional, it's just that your
-data lives only in your phone's browser (with manual export/import
-from Settings as a backup). This step adds real sync and push
-notifications.
+The app needs an account (Root, D9 of the 2026-11-15 audit): sign-in,
+sync between devices, Buzón, shared accounts and push all live here. The
+production project is on the **Free** plan; nothing here needs a paid one.
 
-### 4.1 Create the project
+### 3.1 Create the project
 
 1. Go to [supabase.com](https://supabase.com) → **New project**.
 2. Choose a database password (save it; you'll only need it if you
    connect via `psql`, not for day-to-day use).
 3. Wait 1-2 minutes for the project to finish being created.
 
-### 4.2 Apply the schema
+### 3.2 Apply the schema
 
 In the Supabase panel → **SQL Editor** → **New query**, paste and run,
 **in this order**, the contents of:
@@ -121,14 +98,14 @@ onward). They're re-runnable.
 > 15 to every **10 minutes**, reusing the job's own command, so no URL or
 > secret is needed).
 
-### 4.3 Enable email login
+### 3.3 Enable email login
 
 Panel → **Authentication** → **Providers** → confirm that **Email** is
 enabled, with "Confirm email" and "Magic Link" turned on (this is the
 default). You don't need to configure any third-party OAuth — the app
 only uses magic link by email.
 
-### 4.4 Connect the app to your project
+### 3.4 Connect the app to your project
 
 Panel → **Project Settings** → **API**. Copy:
 
@@ -143,26 +120,16 @@ VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
 VITE_SUPABASE_ANON_KEY=tu-anon-key-aqui
 ```
 
-For the **deployed** site on GitHub Pages to also use these, add the
-same two variables as repository **Secrets**: Settings →
-**Secrets and variables** → **Actions** → **New repository secret**.
-And edit `.github/workflows/deploy.yml` to pass them to the build step:
-
-```yaml
-      - run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_VAPID_PUBLIC_KEY: ${{ secrets.VITE_VAPID_PUBLIC_KEY }}
-```
+For the **deployed** site, the same values are build variables of the
+Worker in Cloudflare (Workers & Pages → step-up → Settings → Build →
+Variables), not GitHub secrets.
 
 Run `npm run dev` again — now the app will ask you to sign in with
-your email before showing any screen. This is intentional: the repo is
-public, so the `anon key` is visible in the code anyone can download —
-without login (protected by Row Level Security on every table), that
-key alone doesn't give anyone access to your data.
+your email before showing any screen. This is intentional. The `anon key` ships
+inside the app anyway (anyone can read it from the bundle); with Row Level
+Security on every table, that key alone gives no access to anyone's data.
 
-### 4.5 Push notifications (optional within the optional)
+### 3.5 Push notifications (needed for reminders and Buzón alerts)
 
 See **[docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md)** — it has its
 own complete guide (generating VAPID keys, deploying the Edge
@@ -172,34 +139,36 @@ whole project; skip it if for now you only want cloud backup.
 
 ---
 
-## 5. Install on your iPhone
+## 4. Install on the iPhone
 
-1. Open `https://<tu-usuario>.github.io/step-up/` in **Safari** (it
-   has to be Safari — Chrome on iOS can't install PWAs).
-2. Tap the **Share** button (the square with the arrow pointing up).
-3. Scroll down to **"Add to Home Screen"**.
-4. Confirm the name and tap **Add**.
+1. Open https://stepup-finance.com in **Safari** (Chrome on iOS can't
+   install web apps).
+2. Share → **Add to Home Screen** → **Add**.
 
-You now have the Step up icon on your home screen, and it opens like
-an app — without Safari's toolbar.
-
-If you set up notifications (step 4.5), you can now turn them on from
-Settings: **they only work if you open the app from this icon**,
-never from a regular Safari tab — that's how Apple designed it.
+Notifications only work when the app is opened from that icon (Apple's
+rule). After a deploy, close and reopen the app to pick up the new version.
 
 ---
 
-## 6. Updating the app after changes
+## 5. Android
 
-```bash
-git add .
-git commit -m "what you changed"
-git push
-```
+The APK is built **by hand** (Actions → Android → Run workflow, or locally
+following `docs/APP_NATIVA.md`). It is never built on pull requests or on
+`main`. Signing and distribution: `docs/APP_NATIVA.md`.
 
-The Pages workflow triggers automatically. The icon on your iPhone
-updates on its own the next time you open the app with internet
-access (the service worker checks for a new version).
+---
+
+## 6. Releasing a change
+
+1. Branch, change, bump the version (`npm version X.Y.Z --no-git-tag-version`)
+   and add the `CHANGELOG.md` entry (CLAUDE.md).
+2. Open a PR to `main`; CI runs on it.
+3. Merge. Cloudflare deploys `main`.
+4. If the PR touched `supabase/functions/ingest` or `pushText.gen.js`, redeploy
+   the Edge Function: `npx supabase functions deploy ingest`.
+5. SQL: additive migrations go through the Supabase connector; anything with
+   `drop`/`delete`/`alter … constraint` is pasted in the SQL Editor, then
+   `npx supabase migration repair --status applied <versions>` (OPERACION.md).
 
 ---
 
@@ -207,9 +176,9 @@ access (the service worker checks for a new version).
 
 | Problem | Likely cause |
 |---|---|
-| The app shows blank on GitHub Pages, but works with `npm run dev` | The repo name doesn't match `base` in `vite.config.ts` |
-| "404" when reloading a screen other than the home one | The deploy workflow didn't copy `404.html` — check that the `cp dist/index.html dist/404.html` step is still in `deploy.yml` |
-| The "Add to Home Screen" button doesn't show up on iOS | You have to be in Safari, not Chrome or an in-app browser |
-| Notifications don't arrive | Check `docs/NOTIFICATIONS.md` — there are several manual steps (VAPID, Edge Function, cron) that don't happen on their own |
-| `npm install` fails or hangs | Check your Node version (`node -v`, must be 20+); try deleting `node_modules` and `package-lock.json` and repeating |
-| I changed the card's `cutoffDay`/`paymentDay` and old purchases changed their payment date | This shouldn't happen — each purchase stores its own calculated date (`cyclePaymentDate`) at the moment it's created. If you see this, it's a bug: open an issue |
+| Blank page locally but fine on the site | Open `/step-up/` locally; the site uses base `/` |
+| The iPhone shows the old version | Close the app fully and reopen it (the service worker swaps on the next start) |
+| "Add to Home Screen" doesn't show up on iOS | You have to be in Safari, not Chrome or an in-app browser |
+| Notifications don't arrive | `docs/NOTIFICATIONS.md`: VAPID keys, Edge Function and cron are manual steps |
+| `npm install` fails | Node 22 (`node -v`); delete `node_modules` and run `npm ci` |
+| A card purchase moved its payment date after editing the card | Shouldn't happen: each purchase stores its own `cyclePaymentDate`. It's a bug |

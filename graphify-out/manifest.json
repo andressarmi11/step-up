@@ -1,14 +1,14 @@
 {
   ".github/workflows/android.yml": {
-    "mtime": 1794775753.5781462,
-    "seen": 1794777713.972313,
-    "ast_hash": "413486770c43a3b1b625b57297057780",
+    "mtime": 1794779703.8523607,
+    "seen": 1794792817.489318,
+    "ast_hash": "b7d5bd7c722feef5404492f2c3685909",
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1794775753.578185,
-    "seen": 1794777713.9723258,
-    "ast_hash": "1dd06b9fc3a908087e9254a5d962a1b9",
+    "mtime": 1794779703.852093,
+    "seen": 1794792817.4893274,
+    "ast_hash": "2ed728900358535d805ca0c486ea4000",
     "semantic_hash": ""
   },
   "android/app/build.gradle": {
@@ -642,15 +642,15 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1794778583.656738,
-    "seen": 1794778672.8815513,
-    "ast_hash": "d160aba775a6662ab55fa2e90b21e284",
+    "mtime": 1794779741.805724,
+    "seen": 1794792817.4895113,
+    "ast_hash": "08f31cc43ec31716260c24d32f7dfb28",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
-    "mtime": 1794775753.7365615,
-    "seen": 1794777713.9725757,
-    "ast_hash": "58c72c105fac1592169abedd84a06572",
+    "mtime": 1794779717.9029322,
+    "seen": 1794792817.4895122,
+    "ast_hash": "dd6f3e6316f329166152a3cd39046238",
     "semantic_hash": ""
   },
   "public/.well-known/assetlinks.json": {
@@ -3606,9 +3606,9 @@
     "semantic_hash": ""
   },
   "vite.config.ts": {
-    "mtime": 1794775753.7970822,
-    "seen": 1794777713.9738472,
-    "ast_hash": "813f7a260952e202ff71aef92ad15423",
+    "mtime": 1794779703.852646,
+    "seen": 1794792817.4901845,
+    "ast_hash": "964167e47b2da88566a804c8387e3980",
     "semantic_hash": ""
   },
   "worker/index.test.ts": {
@@ -3642,15 +3642,15 @@
     "semantic_hash": ""
   },
   "DEPLOYMENT.md": {
-    "mtime": 1794775753.578185,
-    "seen": 1794777713.973862,
-    "ast_hash": "9b42fd31456eff69c7bedd650b02cc28",
+    "mtime": 1794779835.2831972,
+    "seen": 1794792817.4901907,
+    "ast_hash": "1254463de312afa45f0effcc965d0bb4",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1794775753.578185,
-    "seen": 1794777713.973864,
-    "ast_hash": "a4520356236d2c1f69b0e3653b33a5a1",
+    "mtime": 1794779862.5505433,
+    "seen": 1794792817.490192,
+    "ast_hash": "4d14dbc256676bce0f8088aa946abe2c",
     "semantic_hash": ""
   },
   "SECURITY.md": {
@@ -3660,9 +3660,9 @@
     "semantic_hash": ""
   },
   "TODO.md": {
-    "mtime": 1794775753.578185,
-    "seen": 1794777713.973869,
-    "ast_hash": "219f46f675989ba8dafd1edfc5523e2d",
+    "mtime": 1794779862.5508668,
+    "seen": 1794792817.4901936,
+    "ast_hash": "dd6cb0c85bef789ef794c16ed301f494",
     "semantic_hash": ""
   },
   "docs/AHORRO-AI.md": {
@@ -3678,15 +3678,15 @@
     "semantic_hash": ""
   },
   "docs/APP_NATIVA.md": {
-    "mtime": 1794775753.5854383,
-    "seen": 1794777713.973877,
-    "ast_hash": "c5ce325f792eb69c0878bddc7be0c598",
+    "mtime": 1794792785.6563284,
+    "seen": 1794792817.4901974,
+    "ast_hash": "1cd8e6813ba471e228bb4a28c493ae11",
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1794775753.5854383,
-    "seen": 1794777713.973879,
-    "ast_hash": "1068526f34facf23882ebbe1dce888cb",
+    "mtime": 1794792777.138188,
+    "seen": 1794792817.4901989,
+    "ast_hash": "c0f4f60f604f18b88b708d13e629235b",
     "semantic_hash": ""
   },
   "docs/ATAJOS_IOS.md": {
@@ -3738,9 +3738,9 @@
     "semantic_hash": ""
   },
   "docs/DATA_SAFETY.md": {
-    "mtime": 1794775753.5854383,
-    "seen": 1794777713.9738986,
-    "ast_hash": "2ec64e0c4ffa6fe9b3ce1749ec08e2db",
+    "mtime": 1794779862.5513818,
+    "seen": 1794792817.4902093,
+    "ast_hash": "a465ef15e3953957d69cc77faba145aa",
     "semantic_hash": ""
   },
   "docs/DIALOGOS.md": {
@@ -3774,9 +3774,9 @@
     "semantic_hash": ""
   },
   "docs/TESTING.md": {
-    "mtime": 1794775753.5854383,
-    "seen": 1794777713.9739144,
-    "ast_hash": "33ff97d148446d40bc2a2011f2d2a130",
+    "mtime": 1794779908.124256,
+    "seen": 1794792817.4902167,
+    "ast_hash": "a4a528ad8a55a49bccebc53cee77e09d",
     "semantic_hash": ""
   },
   "docs/TUTORIAL.md": {
@@ -4554,9 +4554,9 @@
     "semantic_hash": ""
   },
   "docs/OPERACION.md": {
-    "mtime": 1794775753.5854383,
-    "seen": 1794777713.97391,
-    "ast_hash": "cb1d6f35cd4c8a2f7aefd0dbf80fbd80",
+    "mtime": 1794779908.1238792,
+    "seen": 1794792817.490214,
+    "ast_hash": "bd20bbdb2d7e29e3ee9f2194b15a8962",
     "semantic_hash": ""
   },
   "e2e/74-cloud-sync-dictation-recorder.spec.ts": {
@@ -4799,10 +4799,16 @@
     "ast_hash": "84b1f8d13d3b1c09a020963bb295c994",
     "semantic_hash": ""
   },
+  ".github/workflows/phone.yml": {
+    "mtime": 1794779717.9070742,
+    "seen": 1794792817.489331,
+    "ast_hash": "0e7da6131144aa1dddad1f847b6b44c4",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
-    "mtime": 1794778583.660738,
-    "seen": 1794778672.882329,
-    "ast_hash": "ee2830ca7d6efaa8e16ff8ba7e2db257",
+    "mtime": 1794779742.6587067,
+    "seen": 1794792817.4903433,
+    "ast_hash": "f14165bb946f583010edc9d81bfc60a8",
     "semantic_hash": ""
   }
 }

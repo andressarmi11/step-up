@@ -1,67 +1,57 @@
 # Testing
 
+Before each push: `npm run check` (typecheck of `src/` and `e2e/`, lint,
+unit tests, and a check that `supabase/functions/ingest/pushText.gen.js`
+matches the source), then the e2e specs you touched.
+
 ## Unit tests (Vitest)
 
 ```bash
-npm run test        # runs everything once
-npm run test:watch  # modo interactivo
+npm run test        # everything once (~1.200 tests in ~120 files)
+npm run test:watch  # interactive
 ```
 
-123 tests, all over `src/domain/` and the grouping logic in
-`src/features/*/` — pure functions, with no need for a browser or a
-real database. They cover, among other things:
-
-- The 10 exact credit-card-cycle cases originally requested (Jan
-  14/15/16/31, month changes, leap year, year change), plus a property
-  test that checks the invariant ("payment is always after the
-  cutoff") over 400 consecutive dates.
-- Pay periods: exact boundaries (day 9, 10, 24, 25), month and year
-  crossings, non-standard configurations.
-- Each pay period's remainder and the month's leftover, verified
-  against the real figures from the user's original spreadsheet.
-- Recurrence: all 4 frequencies, respecting start/end date,
-  idempotency, day clamping in short months.
-- Supabase mappers (domain ↔ Postgres row), by round-trip.
+Files: `src/**/*.test.{ts,tsx}`, plus the Edge Functions' pure helpers
+(`supabase/functions/**/*.test.ts`, for example `send-reminders/policy.test.ts`)
+and the Worker (`worker/**/*.test.ts`). Pure functions over `src/domain/`
+(card cycles, pay periods, recurrence, the cuadre, shared accounts, the
+SMS and dictation parsers), the inbox push text, the Supabase mappers and
+static guards (deletes are atomic, the type scale, no "ad" class names).
 
 ## E2E tests (Playwright)
 
 ```bash
-npx playwright install chromium   # once only
-npm run test:e2e
+npm run test:e2e                                   # all projects
+npx playwright test e2e/60-new-movement.spec.ts    # one spec
 ```
 
-8 flows, each on Chromium and on emulated iPhone Safari (16 tests
-total):
+About 300 tests in 87 specs, in these projects (`playwright.config.ts`):
 
-1. Create an expense
-2. Edit it
-3. Delete it
-4. Create a credit-card expense (and see the date preview before
-   saving)
-5. See the payment date on the Credit Card screen
-6. Create a recurring expense and confirm it materializes
-7. Create an income
-8. View the Dashboard with sample data
+- `chromium`: the app on a production build (`npm run build && npm run
+  preview`), fully local, no account.
+- `isolation`: specs that import source modules, against the dev server.
+- `cloud-sync`: a production build pointed at a fake Supabase host the
+  specs answer themselves (`e2e/cloudFake.ts`): sign-in, sync, Buzón,
+  shared accounts. Nothing leaves the machine.
+- `landing`: the desktop landing.
+- `mobile-safari` (iPhone 13, WebKit): **not** on PRs. The Phone workflow
+  (Actions › Phone › Run workflow) runs the main phone specs before each
+  MINOR release (decision D8, audit 2026-11-15). Locally:
+  `npx playwright test --project=mobile-safari e2e/60-new-movement.spec.ts`.
 
-They run against a real production build (`npm run build && npm run
-preview`), not against the dev server — closer to what actually gets
-deployed.
+## What's not covered (on purpose)
 
-## What's NOT covered (on purpose)
-
-- The notifications Edge Function (`supabase/functions/send-reminders`)
-  has no automated tests — it's tested with the `curl` command
-  documented in `docs/NOTIFICATIONS.md`. Automating it would require a
-  Deno + local Supabase environment running in CI, which isn't worth
-  the complexity for a ~100-line function.
-- There are no integration tests against a real Supabase — the mappers
-  (which is where the real bug risk lives for this kind of code) are
-  tested; the repository's network calls aren't simulated with fake
-  mocks, following the principle of not faking coverage that doesn't
-  exist.
+- The Edge Functions run in Deno; only their pure helpers are unit-tested.
+  `ingest` reuses the app's parser through the `pushText.gen.js` bundle,
+  which `npm run check` and CI verify.
+- No tests against the real Supabase. The shared-accounts SQL gets pgTAP
+  tests run locally (audit 2026-11-15, T-04).
 
 ## CI
 
-`.github/workflows/ci.yml` runs, on every push and PR: typecheck (of
-`src/` and of `e2e/` separately), lint, unit tests, build, and the full
-E2E tests with Chromium.
+`.github/workflows/ci.yml` runs only on pull requests (not on pushes to
+`main`, and not for docs or `graphify-out/` alone): no conflict markers,
+typecheck (app + e2e), lint, unit tests, the `pushText.gen.js` check, and
+the e2e projects `chromium`, `isolation`, `cloud-sync` and `landing`. The
+Playwright browser is cached between runs. The APK and the WebKit phone
+specs are manual workflows.
