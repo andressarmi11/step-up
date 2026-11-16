@@ -19,10 +19,12 @@ detail on each one.
 
 ## Why local-first
 
-The app works fully without any account or setup: everything lives in
-the device's IndexedDB from the first use. Supabase (Phase 13) is an
-**optional** layer on top — if the environment variables aren't
-configured, that code doesn't even get downloaded (see below).
+Every screen reads and writes the device's IndexedDB, so the app answers
+at once and works offline. In production an account is required (D9,
+audit 2026-11-15) and Supabase syncs that data across devices. Only a
+build without the `VITE_SUPABASE_*` variables (local development, the e2e
+suite) runs without an account; there the Supabase code isn't even
+downloaded (see below).
 
 Both repositories implement the same `Repository` interface
 (`src/data/repository.ts`), so in theory the UI could be agnostic to
@@ -40,8 +42,8 @@ redesign would be needed.
 Two heavy dependencies are split into their own chunks, loaded only
 when needed:
 
-- **Recharts** (~115kB gzipped) — only used by the Analytics screen,
-  loaded with `React.lazy()` in the router.
+- **The Analytics screen** — its charts are hand-drawn SVG (Recharts was
+  removed), and the screen itself is loaded with `React.lazy()` in the router.
 - **`@supabase/supabase-js`** (~150kB gzipped) — `getSupabase()` in
   `data/supabase/client.ts` imports it with a dynamic `import()`. If
   the Supabase variables are never configured, that code is never

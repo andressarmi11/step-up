@@ -13,13 +13,39 @@ npx supabase db dump --linked -f esquema-$(date +%Y-%m).sql
 
 Guarda los dos archivos fuera del repo (Drive o disco externo). Nunca los subas a GitHub: tienen datos de personas.
 
+`db dump` necesita Docker Desktop (o Podman) abierto en la Mac; sin él falla con "docker: command not found". Si no está instalado, el respaldo mensual espera a instalarlo; para un cambio solo de esquema (llaves, índices) basta un archivo `deshacer-*.sql` con las definiciones de antes, como se hizo con la 0056.
+
+### Registro de respaldos y restauraciones de prueba (OPS-6)
+
+Un respaldo que nunca se restauró no está probado. Una vez, y luego cada 6 meses: restaurar el último dump en un proyecto Free temporal (pasos de abajo), abrir la app contra él y borrar el proyecto.
+
+| Fecha | Qué | Resultado |
+|---|---|---|
+| — | Último dump (`respaldo-AAAA-MM.sql`) | Pendiente |
+| — | Restauración de prueba | Pendiente |
+
 ### Restaurar un dump
 
 1. Si el proyecto se perdió: crea uno nuevo en Supabase (Free), enlázalo con `npx supabase link --project-ref <ref>`.
 2. Esquema: `npx supabase db query --linked -f esquema-AAAA-MM.sql` (o aplica `supabase/migrations/` en orden en el SQL Editor).
 3. Datos: `psql "<cadena de conexión del proyecto>" -f respaldo-AAAA-MM.sql`.
 4. Vuelve a poner los secretos (sección 3) y a desplegar las Edge Functions: `npx supabase functions deploy ingest send-reminders fx-rates`.
-5. Si cambió la URL o la clave anon, actualiza `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en GitHub (Settings › Secrets) y `SUPABASE_URL` / `SUPABASE_ANON_KEY` del Worker en Cloudflare, y despliega.
+5. Si cambió la URL o la clave anon, actualiza `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en las variables de build del Worker en Cloudflare (Workers & Pages › step-up › Settings › Build) y `SUPABASE_URL` / `SUPABASE_ANON_KEY` en `wrangler.jsonc`, y despliega.
+
+### SQL pegado a mano: registrar la migración (BE-5)
+
+Lo aditivo (create, create or replace, create index, insert) se aplica por el conector de Supabase. Lo que lleva `drop`, `delete` o `alter … constraint` lo pega Root en el SQL Editor. **Después de cualquier pegada a mano**, en la Mac:
+
+```bash
+npx supabase migration repair --status applied <versiones>
+```
+
+y se anota aquí. Sin eso `migration list` miente y una futura `db push` volvería a correr archivos viejos.
+
+| Fecha | Versiones | Cómo |
+|---|---|---|
+| 2026-11-15 | 0049–0055 | Pegadas a mano antes; registradas con `migration repair` |
+| 2026-11-15 | 0056 (llaves `set null (columna)`, índices) | SQL Editor + `migration repair`; deshacer en `deshacer-0056.sql` del proyecto |
 
 ## 2. Que Supabase Free no se pause
 
@@ -35,9 +61,9 @@ Supabase pausa un proyecto Free tras 7 días sin actividad. El cron interno (`se
 | Secreto | Dónde vive | Cómo rotarlo |
 |---|---|---|
 | `SUPABASE_SERVICE_ROLE_KEY` | Edge Functions (lo pone Supabase) | Supabase › Project Settings › API › "Roll" la clave; las funciones la toman solas. Nunca va en la app ni en el Worker. |
-| Clave anon (`VITE_SUPABASE_ANON_KEY`, `SUPABASE_ANON_KEY`) | GitHub Secrets (build) y Worker | Es pública por diseño (RLS protege). Si se rota: actualizar GitHub y Cloudflare y desplegar. |
+| Clave anon (`VITE_SUPABASE_ANON_KEY`, `SUPABASE_ANON_KEY`) | Variables de build de Cloudflare y `wrangler.jsonc` | Es pública por diseño (RLS protege). Si se rota: actualizar las dos y desplegar. |
 | `CRON_SECRET` | Secreto de función **y** Vault (`cron_secret`) | `npx supabase secrets set CRON_SECRET=<nuevo>` y en el SQL Editor: `select vault.update_secret((select id from vault.secrets where name = 'cron_secret'), '<nuevo>');` Los dos deben ser iguales o los recordatorios dejan de salir. |
-| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Secretos de función + `VITE_VAPID_PUBLIC_KEY` en GitHub | `npx web-push generate-vapid-keys`, poner los tres secretos y la pública en GitHub, desplegar. Cada iPhone debe volver a activar las notificaciones. |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | Secretos de función + `VITE_VAPID_PUBLIC_KEY` en las variables de build de Cloudflare | `npx web-push generate-vapid-keys`, poner los tres secretos y la pública en Cloudflare, desplegar. Cada iPhone debe volver a activar las notificaciones. |
 | `FCM_SERVICE_ACCOUNT` | Secreto de función (`ingest`, `send-reminders`) | Firebase › Cuentas de servicio › nueva clave JSON; `npx supabase secrets set FCM_SERVICE_ACCOUNT="$(cat clave.json)"`; borrar la vieja en Google Cloud. |
 | Claves de los Atajos (`ingest_tokens`) | Solo el hash en la base | Cada persona genera otra en Ajustes › Atajos; la anterior deja de servir. |
 | Keystore de Android | Fuera del repo | Sin ella no se puede actualizar la app en Play. Respaldarla junto al dump. |
@@ -52,6 +78,18 @@ Workers AI Free da 10.000 neuronas al día. Para enterarse antes de que se acabe
 - Revisa de vez en cuando Cloudflare › AI › Workers AI › Analytics.
 - Confirma que la cuenta sigue en **Workers Free**: en Free, pasar el límite falla en vez de cobrar.
 
+## 4b. Claude (respuestas profundas de Step up IA) (OPS-8)
+
+Crédito prepagado de US$5 en Anthropic, sin recarga automática, detrás de `claude_take_quota` (0052: 3 por persona al día, 10 al día, 150 al mes; los topes viven en `claude_limits`). Para ver el uso, en el SQL Editor:
+
+```sql
+select day, count from public.claude_usage_global order by day desc limit 31;
+select sum(count) from public.claude_usage_global where day >= date_trunc('month', current_date);
+```
+
+- El saldo y la fecha de vencimiento del crédito están en console.anthropic.com › Billing; anotar aquí la fecha de vencimiento cuando se recargue.
+- Si el crédito se acaba, la app sigue con las reglas y Workers AI: no se rompe nada.
+
 ## 5. Métricas agregadas (sin rastreo)
 
 La vista `owner_stats.metrics` (migración `0053_owner_metrics.sql`) cuenta, sin datos por persona: personas, activas en 7 y 30 días, con buzón, con atajo, meses que cerraron en positivo, uso de IA y de dictado. Solo el dueño la ve, en el SQL Editor:
@@ -64,8 +102,9 @@ La app no puede leerla: el esquema no está expuesto y `anon`/`authenticated` no
 
 ## 6. GitHub Actions (2.000 minutos gratis al mes)
 
-- El CI corre solo en los PR, no en cada push a `main`.
-- El APK se construye una vez, en el último PR de un lote.
+- El CI corre solo en los PR, no en cada push a `main` ni en PR de solo docs o grafo.
+- El APK se construye **solo a mano** (Actions › Android › Run workflow), una vez, cuando hay que repartir uno.
+- Las pruebas del teléfono en WebKit (Actions › Phone › Run workflow) se corren a mano antes de cada versión MINOR (D8).
 - No relanzar CI sin un cambio.
 
 ## 7. Si algo se cae
