@@ -54,14 +54,19 @@ port that used to live in `mobile/` was dropped (2026-10-25).
 - App Links: `public/.well-known/assetlinks.json` lets stepup-finance.com
   links (invites `/u/<code>`, the sign-up and new-password emails) open the
   Android app; `src/lib/native.ts` loads them inside it.
-- Version: `package.json` drives both. Android's `versionCode` is
-  `major*10000 + minor*100 + patch` (1.2.0 → 10200).
+- Version: `package.json` drives the version name. Android's `versionCode`
+  comes from the build: the Android workflow passes
+  `VERSION_CODE = 100000 + run number` (always growing, even after the
+  project was renumbered); a local build without `VERSION_CODE` falls back
+  to `major*10000 + minor*100 + patch`. Building by hand in the cloud
+  container: `VERSION_CODE=1000NN ./gradlew assembleDebug` with NN the next
+  run number, or the phone refuses the update.
 - Icons and splash come from `assets/` (`npx @capacitor/assets generate`).
 
 ## Test APK (today)
 
-The **Android** workflow builds it on every change to `main` (or by hand:
-Actions → Android → Run workflow). On the run's page, under *Artifacts*,
+Only by hand: Actions → Android → Run workflow (it never runs on PRs or on
+`main`, to save Actions minutes). On the run's page, under *Artifacts*,
 `step-up-apk` is a zip with `step-up-<version>.apk`.
 
 A copy also lives at https://stepup-finance.com/descargas/step-up.apk
@@ -103,3 +108,6 @@ testing).
    `capacitor://stepup-finance.com`. Check sign-in on a real iPhone first;
    if Turnstile refuses it, sign-in in the iOS app needs another route.
 4. Native push (APNs) for the server-made notices on iOS (Android has FCM).
+5. Today iPhone users use the web app from the home screen
+   (https://stepup-finance.com in Safari); the `ios/` project is kept in
+   sync by `npm run build:ios` but has never been archived or signed (NAT-4).

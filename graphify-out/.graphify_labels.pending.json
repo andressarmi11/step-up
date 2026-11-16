@@ -1,17 +1,25 @@
 {
-  "0": "review.ts",
+  "0": "useInboxReview.ts",
   "1": "Tarjetas de crédito múltiples, con cupo y disponible",
-  "2": "ISODate",
+  "2": "SubscriptionsScreen.tsx",
   "3": "ISODate",
   "4": "plan.ts",
   "5": "CurrencyScreen.tsx",
-  "6": "SharedScreen.tsx",
+  "6": "Forms.tsx",
   "7": "fxRates.ts",
+<<<<<<< HEAD
+  "8": "domain/types.ts",
+  "9": "TransactionForm.tsx",
+  "10": "Skeleton.tsx",
+  "11": "SettingsScreen.tsx",
+  "12": "supabase/pockets.ts",
+=======
   "8": "availableCredit.ts",
   "9": "InboxProvider.tsx",
   "10": "router.tsx",
   "11": "ConfirmSheet.tsx",
   "12": "react",
+>>>>>>> origin/main
   "13": "e2e/fixtures.ts",
   "14": "ReminderRuleEditor.tsx",
   "15": "period/resolve.ts",
@@ -26,39 +34,69 @@
   "24": "CurrencyScreen.tsx",
   "25": "public.shared_expenses",
   "26": "HelpMeSaveScreen.tsx",
-  "27": "pushText.ts",
+  "27": "useT",
   "28": "db.ts",
+<<<<<<< HEAD
+  "29": "nativeNotifications.ts",
+  "30": "PaymentMethodsScreen.tsx",
+  "31": "useBudgetAlerts.ts",
+  "32": "speech.ts",
+  "33": "native.ts",
+=======
   "29": "usePushNotifications.ts",
   "30": "BudgetsScreen.tsx",
   "31": "useBudgetAlerts.ts",
   "32": "speech.ts",
   "33": "sync/shared.ts",
+>>>>>>> origin/main
   "34": "Step up — Refactor de diseño \"Índigo\" (móvil)",
-  "35": "public.shared_groups",
+  "35": "public.shared_members",
   "36": "context.ts",
+<<<<<<< HEAD
+  "37": "useBreakpoint",
+  "38": "PaymentMethod",
+  "39": "DashboardScreen.tsx",
+  "40": "auth.users",
+  "41": "package.json",
+  "42": "db.ts",
+=======
   "37": "AppLayout.tsx",
   "38": "public.shared_members",
   "39": "Transaction",
   "40": "auth.users",
   "41": "package.json",
   "42": "DashboardScreen.tsx",
+>>>>>>> origin/main
   "43": "Step up — Asistente de ahorro con IA (\"Step up AI\") · móvil y escritorio",
   "44": "supabase/shared.ts",
-  "45": "useLanguage",
+  "45": "PaymentMethodsScreen.tsx",
   "46": "PhoneScreens.tsx",
   "47": "with",
+<<<<<<< HEAD
+  "48": "PocketsSheet.tsx",
+=======
   "48": "supabase/pockets.ts",
+>>>>>>> origin/main
   "49": "Financial logic — how every number is calculated",
   "50": "Visual & UX Overhaul (Mobile) — Design Spec",
   "51": "useT",
   "52": "devDependencies",
   "53": "AppDelegate",
+<<<<<<< HEAD
+  "54": "sync/shared.ts",
+  "55": "todayISO",
+  "56": "Category",
+  "57": "nlp/parse.ts",
+  "58": "fill",
+  "59": "xlsxRows.ts",
+=======
   "54": "effect.ts",
   "55": "todayISO",
   "56": "Category",
   "57": "nlp/parse.ts",
   "58": "PaymentMethodsScreen.tsx",
   "59": "exportImport.ts",
+>>>>>>> origin/main
   "60": "reconcile.ts",
   "61": "language.tsx",
   "62": "ChartEditor.tsx",
@@ -66,8 +104,13 @@
   "64": "build-shortcuts.mjs",
   "65": "typeAndRadiusScale.test.ts",
   "66": "llm.ts",
+<<<<<<< HEAD
+  "67": "InboxProvider.tsx",
+  "68": "nowISO",
+=======
   "67": "nativeNotifications.ts",
   "68": "fill",
+>>>>>>> origin/main
   "69": "Step up",
   "70": "BankNotificationService.java",
   "71": "ci.yml",
@@ -84,7 +127,11 @@
   "82": "main",
   "83": "parseISO",
   "84": "chat.test.ts",
+<<<<<<< HEAD
+  "85": "translate",
+=======
   "85": "PlanCard.tsx",
+>>>>>>> origin/main
   "86": "NewMovementSheet.tsx",
   "87": "public.shared_recurring",
   "88": "main.tsx",
@@ -100,35 +147,52 @@
   "98": "56-shared-accounts.spec.ts",
   "99": "glassSheets.ts",
   "100": "Step up — Rediseño v4 (oscuro, minimalista)",
-  "101": "Deployment — from your computer to your iPhone",
+  "101": "Deployment — from the code to stepup-finance.com and the phone",
   "102": "Automating with iOS Shortcuts",
   "103": "[1.0.0-beta.6] — 2026-10-15",
+<<<<<<< HEAD
+  "104": "SignInScreen.tsx",
+  "105": "main.tsx",
+  "106": "User manual",
+  "107": "DeleteAccountScreen.tsx",
+  "108": "inbox.ts",
+  "109": "GroupParts.tsx",
+=======
   "104": "Logo.tsx",
   "105": "NavBarSection.tsx",
   "106": "User manual",
   "107": "getSupabase",
   "108": "Notifications — how they work and how to turn them on",
   "109": "scaleOf",
+>>>>>>> origin/main
   "110": "compilerOptions",
-  "111": "@playwright/test",
+  "111": "24-back-to-today.spec.ts",
   "112": "[1.0.1] — 2026-10-26 · series 3",
   "113": "Step up — Landing web (solo escritorio)",
+<<<<<<< HEAD
+  "114": "total.ts",
+=======
   "114": "owner.ts",
+>>>>>>> origin/main
   "115": "13-account-isolation.spec.ts",
   "116": "48-english-everywhere.spec.ts",
-  "117": "useInboxReview",
+  "117": "CurrencyScreen.tsx",
   "118": "replaceCloud.ts",
   "119": "[0.3.0] — Phases 3 to 12: complete local-first MVP",
   "120": "[1.17.0] — 2026-10-09 · series 6",
   "121": "filters.test.ts",
   "122": "[1.3.0] — 2026-11-04 · series 1",
   "123": "describe.ts",
-  "124": "Step up: Bolsillos de ahorro (móvil)",
+  "124": "useShared.ts",
   "125": "Step up: Tutorial de bienvenida (móvil)",
   "126": "60-new-movement.spec.ts",
   "127": "[1.0.0-beta.8] — 2026-10-15",
   "128": "statement.ts",
+<<<<<<< HEAD
+  "129": "phone.yml",
+=======
   "129": "SettingsLayout.tsx",
+>>>>>>> origin/main
   "130": "BankNoticeFilter",
   "131": "Account and sync",
   "132": "Auditoría de costos — Step up",
@@ -149,7 +213,11 @@
   "147": "[1.15.0] — 2026-10-08 · series 6",
   "148": "65-savings-pockets.spec.ts",
   "149": "72-today-pay-budget-alerts.spec.ts",
+<<<<<<< HEAD
+  "150": "AuthGate.tsx",
+=======
   "150": "Step up — Transparencia de la barra de navegación",
+>>>>>>> origin/main
   "151": "[0.4.0] — Phases 15 to 17: E2E, deployment and final documentation",
   "152": "[1.0.0] — 2026-10-19 · series 5",
   "153": "[1.18.0] — 2026-10-09 · series 6",
@@ -158,8 +226,13 @@
   "156": "byMethod.test.ts",
   "157": "21-sync-duplicate-occurrences.spec.ts",
   "158": "inbox.ts",
+<<<<<<< HEAD
+  "159": "66-cloud-sync-no-setup-flash.spec.ts",
+  "160": "navBar.ts",
+=======
   "159": "Step up — Análisis en escritorio (reorganización)",
   "160": "TODO",
+>>>>>>> origin/main
   "161": "gradlew",
   "162": "[1.0.1] — 2026-10-27 · series 2",
   "163": "Export to Excel (.xlsx)",
@@ -179,9 +252,15 @@
   "177": "[1.0.0-beta.4] — 2026-10-15",
   "178": "[1.23.2] — 2026-10-13 · series 6",
   "179": "[1.0.0-beta.2] — 2026-10-15",
+<<<<<<< HEAD
+  "180": "ErrorBoundary",
+  "181": "getSupabase",
+  "182": "PeriodClosing.tsx",
+=======
   "180": "useVisualViewport.ts",
   "181": "newest",
   "182": "dailyNudge.ts",
+>>>>>>> origin/main
   "183": "[1.2.0] — 2026-10-19 · series 5",
   "184": "[1.26.0] — 2026-10-14 · series 6",
   "185": "[1.2.0] — 2026-10-25 · series 4",
@@ -189,22 +268,32 @@
   "187": "[1.4.0] — 2026-10-19 · series 5",
   "188": "[1.4.0] — 2026-10-26 · series 4",
   "189": "[1.4.1] — 2026-10-01 · series 6",
-  "190": "[1.11.0] — 2026-10-08 · series 6",
+  "190": "glassSheets.ts",
   "191": "[1.23.0] — 2026-10-13 · series 6",
+<<<<<<< HEAD
+  "192": "Step up — Cuentas compartidas",
+=======
   "192": "12-multi-select.spec.ts",
+>>>>>>> origin/main
   "193": "[1.5.0] — 2026-11-04 · series 1",
   "194": "[1.28.0] — 2026-11-15",
   "195": "[1.6.0] — 2026-11-04 · series 1",
   "196": "[1.7.0] — 2026-10-03 · series 6",
   "197": "[1.8.0] — 2026-10-04 · series 6",
   "198": "[1.0.2] — 2026-11-04 · series 1",
-  "199": "[1.11.0] — 2026-11-05",
+  "199": "Logo.tsx",
   "200": "[1.0.2] — 2026-10-26 · series 3",
   "201": "[1.6.0] — 2026-11-05",
   "202": "[1.6.0] — 2026-10-01 · series 6",
+<<<<<<< HEAD
+  "203": "PullToRefresh.tsx",
+  "204": "[1.0.3] — 2026-10-26 · series 3",
+  "205": "Notifications — how they work and how to turn them on",
+=======
   "203": "[1.0.4] — 2026-10-26 · series 3",
   "204": "[1.0.3] — 2026-10-26 · series 3",
   "205": "[1.0.4] — 2026-10-27 · series 2",
+>>>>>>> origin/main
   "206": "[1.1.1] — 2026-11-04 · series 1",
   "207": "Step Up — notes for Claude",
   "208": "[1.11.1] — 2026-11-05",
@@ -221,13 +310,17 @@
   "219": "[1.12.1] — 2026-10-08 · series 6",
   "220": "[1.27.0] — 2026-11-10",
   "221": "[1.13.3] — 2026-10-08 · series 6",
-  "222": "Inbox v2: what arrives on its own",
+  "222": "Step up — Transparencia de la barra de navegación",
   "223": "[1.21.0] — 2026-10-13 · series 6",
   "224": "[1.20.3] — 2026-10-13 · series 6",
-  "225": "[1.27.0] — 2026-10-14 · series 6",
+  "225": "Step up — Análisis en escritorio (reorganización)",
   "226": "[1.14.0] — 2026-11-10",
   "227": "18-card-charges-when-paid.spec.ts",
+<<<<<<< HEAD
+  "228": "LegalLayout.tsx",
+=======
   "228": "[1.12.1] — 2026-11-06",
+>>>>>>> origin/main
   "229": "[1.15.0] — 2026-11-10",
   "230": "BankNotificationsPlugin",
   "231": "vite.config.ts",
@@ -236,8 +329,8 @@
   "234": "[1.17.0] — 2026-11-10",
   "235": "[1.1.0] — 2026-10-28 · series 2",
   "236": "[1.25.0] — 2026-11-10",
-  "237": "[1.2.1] — 2026-10-28 · series 2",
-  "238": "vitest",
+  "237": "sync/budgets.ts",
+  "238": "12-multi-select.spec.ts",
   "239": "[1.2.1] — 2026-11-04",
   "240": "[1.16.1] — 2026-10-09 · series 6",
   "241": "[1.0.0-beta.3] — 2026-10-15",
@@ -246,15 +339,24 @@
   "244": "[1.20.2] — 2026-10-12 · series 6",
   "245": "[1.17.9] — 2026-10-09 · series 6",
   "246": "[1.20.0] — 2026-11-10",
-  "247": "[1.5.0] — 2026-10-01 · series 6",
+  "247": "[1.0.4] — 2026-10-26 · series 3",
   "248": "0052_claude_quota.sql",
-  "249": "Forms.tsx",
+  "249": "AppLayout.tsx",
   "250": "pushSw.test.ts",
   "251": "Redesign v4, phase 8: sign-in",
-  "252": "[1.4.1] — 2026-11-04 · series 1",
-  "253": "[1.26.2] — 2026-11-10",
+  "252": "[1.0.4] — 2026-10-27 · series 2",
+  "253": "[1.11.1] — 2026-11-05",
   "254": "[1.6.2] — 2026-10-20 · series 5",
   "255": "[1.27.2] — 2026-11-15",
+<<<<<<< HEAD
+  "256": "[1.12.0] — 2026-10-08 · series 6",
+  "257": "[1.4.1] — 2026-10-19 · series 5",
+  "258": "[1.12.0] — 2026-11-06",
+  "259": "[1.5.2] — 2026-10-26 · series 4",
+  "260": "[1.1.2] — 2026-10-20 · series 4",
+  "261": "[1.19.0] — 2026-11-10",
+  "262": "[1.12.1] — 2026-10-08 · series 6",
+=======
   "256": "[1.3.0] — 2026-10-26 · series 4",
   "257": "[1.24.0] — 2026-11-10",
   "258": "[1.4.2] — 2026-11-04 · series 1",
@@ -262,18 +364,26 @@
   "260": "[1.1.2] — 2026-10-20 · series 4",
   "261": "[1.19.0] — 2026-11-10",
   "262": "[1.27.2] — 2026-10-14 · series 6",
+>>>>>>> origin/main
   "263": "[1.23.3] — 2026-10-14 · series 6",
   "264": "[1.23.1] — 2026-10-13 · series 6",
-  "265": "[1.7.0] — 2026-10-20 · series 5",
+  "265": "[1.12.1] — 2026-11-06",
   "266": "[1.26.0] — 2026-11-10",
   "267": "[1.27.1] — 2026-10-14 · series 6",
   "268": "[1.27.2] — 2026-11-15",
-  "269": "[1.2.0] — 2026-10-28 · series 2",
+  "269": "[1.17.0] — 2026-11-10",
   "270": "[1.6.1] — 2026-10-26 · series 4",
+<<<<<<< HEAD
+  "271": "TripsScreen.tsx",
+  "272": "0054_reconcile_mark.sql",
+  "273": "[1.16.0] — 2026-11-10",
+  "274": "[1.24.0] — 2026-11-10",
+=======
   "271": "db.ts",
   "272": "0054_reconcile_mark.sql",
   "273": "[1.16.0] — 2026-11-10",
   "274": "[1.2.0] — 2026-11-04 · series 1",
+>>>>>>> origin/main
   "275": "Tab bar transparency",
   "276": "[1.4.1] — 2026-10-26 · series 4",
   "277": "[1.9.0] — 2026-11-05",
@@ -281,8 +391,13 @@
   "279": "[1.2.2] — 2026-10-19 · series 5",
   "280": "Package.swift",
   "281": "CapApp-SPM/README.md",
+<<<<<<< HEAD
+  "282": "[1.2.0] — 2026-11-04 · series 1",
+  "283": "[1.2.1] — 2026-11-04 · series 1",
+=======
   "282": "[1.9.1] — 2026-11-05",
   "283": "[1.7.1] — 2026-10-03 · series 6",
+>>>>>>> origin/main
   "284": "[1.0.0-beta.5] — 2026-10-15",
   "285": "capacitor.build.gradle",
   "286": "android/build.gradle",
@@ -311,8 +426,8 @@
   "309": "0043_currencies_card_network.sql",
   "310": "0045_payment_method_color.sql",
   "311": "[1.0.3] — 2026-10-27 · series 2",
-  "312": "[1.10.2] — 2026-10-07 · series 6",
-  "313": "[1.3.1] — 2026-10-26 · series 4",
+  "312": "[1.3.0] — 2026-10-28 · series 2",
+  "313": "[1.4.1] — 2026-10-26 · series 4",
   "314": "[1.12.2] — 2026-10-08 · series 6",
   "315": "[1.13.1] — 2026-11-10",
   "316": "[1.15.1] — 2026-10-08 · series 6",
@@ -327,7 +442,7 @@
   "325": "[1.16.0] — 2026-10-08 · series 6",
   "326": "[1.25.0] — 2026-10-14 · series 6",
   "327": "[1.2.2] — 2026-10-26 · series 4",
-  "328": "[1.4.0] — 2026-11-04 · series 1",
+  "328": "[1.6.1] — 2026-10-20 · series 5",
   "329": "[1.5.0] — 2026-10-20 · series 5",
   "330": "[1.14.2] — 2026-11-10",
   "331": "[1.2.3] — 2026-10-19 · series 5",
@@ -338,13 +453,27 @@
   "336": "[1.16.1] — 2026-11-10",
   "337": "[1.6.1] — 2026-10-01 · series 6",
   "338": "[1.7.0] — 2026-11-04 · series 1",
+<<<<<<< HEAD
+  "339": "[1.6.1] — 2026-11-04 · series 1",
+  "340": "[1.18.0] — 2026-11-10",
+=======
   "339": "[1.7.2] — 2026-11-04 · series 1",
   "340": "0057_settings_fields_updated_at.sql",
+>>>>>>> origin/main
   "341": "[1.8.0] — 2026-10-20 · series 5",
   "342": "[1.6.0] — 2026-10-20 · series 5",
   "343": "[1.26.1] — 2026-11-10",
   "345": "[1.9.1] — 2026-10-04 · series 6",
+<<<<<<< HEAD
+  "346": "[1.9.2] — 2026-11-05",
+  "347": "[1.9.2] — 2026-10-04 · series 6",
+  "348": "[1.1.3] — 2026-10-21 · series 4",
+  "349": "[1.7.0] — 2026-10-26 · series 4",
+  "350": "[1.7.1] — 2026-10-03 · series 6",
+  "351": "[1.7.1] — 2026-11-04 · series 1",
+=======
   "350": "[1.4.0] — 2026-11-03 · series 2",
+>>>>>>> origin/main
   "354": "[1.6.2] — 2026-10-03 · series 6",
   "355": "[1.8.0] — 2026-11-05"
 }

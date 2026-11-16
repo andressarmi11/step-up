@@ -14,7 +14,7 @@ Revisar si cambia lo que la app guarda o envía (y los textos legales, `src/feat
 
 ## Datos recopilados
 
-Ninguno se comparte con terceros ni se usa para publicidad. Todos son para "Funcionalidad de la app" y "Administración de la cuenta". Solo se recopilan si la persona activa la sincronización en la nube; sin cuenta todo queda en el teléfono.
+Ninguno se comparte con terceros ni se usa para publicidad. Todos son para "Funcionalidad de la app" y "Administración de la cuenta". Se recopilan al crear la cuenta, que es obligatoria: los movimientos viven en el teléfono y se sincronizan con Supabase para tenerlos en todos los dispositivos.
 
 | Tipo en Play | Qué es en Step up | ¿Obligatorio? |
 |---|---|---|
