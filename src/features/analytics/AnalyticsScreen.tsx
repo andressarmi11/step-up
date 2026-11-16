@@ -31,7 +31,7 @@ import { calculateSpendByCategory } from '@/domain/totals/byCategory';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { budgetMonthsOf, filterByRange, rangeBounds, shiftAnchor, containsToday, type Range } from './periodAggregate';
 import type { Transaction, Category } from '@/domain/types';
-import { countsInAnalytics, fundedPart, SAVINGS_CATEGORY_ID } from '@/domain/types';
+import { countsInAnalytics, fundedPart, isCardPayment, isCashMove, SAVINGS_CATEGORY_ID } from '@/domain/types';
 import { todayISO } from '@/lib/todayISO';
 import { BudgetColumns, budgetColumnTransactions, budgetColumns, summarizeColumns, type BudgetColumn } from './BudgetColumns';
 import { BudgetStats, budgetHeader } from '@/features/budgets/BudgetStats';
@@ -227,10 +227,12 @@ export function AnalyticsScreen() {
   const byMethod = useMemo(() => spendByMethod(spendTransactions, paymentMethods), [spendTransactions, paymentMethods]);
   const byMerchant = useMemo(() => merchantGroups(spendTransactions), [spendTransactions]);
   // 4×1000 estimado (propuesta 7), only when switched on in Repetidos.
-  const gmf = useMemo(
-    () => (gmfOn() ? gmfEstimate(spendTransactions, new Map(paymentMethods.map((m) => [m.id, m.type]))) : 0),
-    [spendTransactions, paymentMethods],
-  );
+  // Withdrawals and card payments left the account too: the bank taxes them (FIN-10).
+  const gmf = useMemo(() => {
+    if (!gmfOn()) return 0;
+    const moves = filterByRange((allTransactions ?? EMPTY).filter((t) => isCashMove(t) || isCardPayment(t)), range, anchor, schedule);
+    return gmfEstimate(spendTransactions, new Map(paymentMethods.map((m) => [m.id, m.type])), moves);
+  }, [spendTransactions, paymentMethods, allTransactions, range, anchor, schedule]);
 
   // The drawn charts end on today while the range holds it, else on its last day.
   const chartEnd = isCurrent ? today : rangeTo;

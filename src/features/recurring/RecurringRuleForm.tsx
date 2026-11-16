@@ -13,6 +13,7 @@ import type { TextKey } from '@/i18n/texts';
 import { MoreOptions } from '@/components/ui/MoreOptions';
 import { MonthChipGrid } from '@/components/ui/MonthChipGrid';
 import { nextOccurrences } from '@/domain/recurring/expansion';
+import { twiceAMonth } from '@/domain/recurring/twice';
 import { previewRuleSave } from '@/data/local/recurringEdit';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { CurrencyChips } from '@/components/ui/CurrencyChips';
@@ -45,7 +46,8 @@ export function RecurringRuleForm({
   /** Settings.currency: the rule's `amount` is always stored in it. */
   mainCurrency?: string;
   quickCurrencies?: string[];
-  onSave: (rule: RecurringRule) => void;
+  /** `second`: the other day of a "Dos veces al mes" (two monthly rules, FIN-4). */
+  onSave: (rule: RecurringRule, second?: RecurringRule) => void;
   onCancel: () => void;
   onDelete?: () => void;
 }) {
@@ -76,6 +78,10 @@ export function RecurringRuleForm({
   const [unit, setUnit] = useState<'months' | 'weeks'>(seed?.interval?.unit ?? 'months');
   const [monthSet, setMonthSet] = useState<Set<string>>(new Set((seed?.months ?? []).map(String)));
   const [dayOfMonth, setDayOfMonth] = useState(seed?.dayOfMonth ?? 1);
+  // "Dos veces al mes" (D12): only for a new rule; it saves as two monthly ones.
+  const [twice, setTwice] = useState(false);
+  const [secondDay, setSecondDay] = useState(Math.min(31, (seed?.dayOfMonth ?? 1) + 15));
+  const [secondId] = useState(() => crypto.randomUUID());
   const [startDate, setStartDate] = useState(seed?.startDate ?? todayISO());
   const [hasEnd, setHasEnd] = useState(Boolean(seed?.endDate));
   const [endDate, setEndDate] = useState(seed?.endDate ?? '');
@@ -91,7 +97,8 @@ export function RecurringRuleForm({
   const amount = originalAmount !== null && fxRate !== null ? convert(originalAmount, fxRate) : null;
   const canSave = name.trim().length > 0 && amount !== null && amount > 0 && !!startDate
     && (repeat !== 'months' || monthSet.size > 0);
-  const needsDayOfMonth = repeat === 'none' ? frequency === 'monthly' : repeat === 'months' || unit === 'months';
+  const simpleMonthly = repeat === 'none' && (frequency === 'monthly' || twice);
+  const needsDayOfMonth = repeat === 'none' ? frequency === 'monthly' || twice : repeat === 'months' || unit === 'months';
   const maxEvery = unit === 'months' ? 12 : 26;
 
   function buildRule(): RecurringRule {
@@ -106,7 +113,7 @@ export function RecurringRuleForm({
         : {}),
       categoryId,
       paymentMethodId,
-      frequency: custom ? 'custom' : frequency,
+      frequency: custom ? 'custom' : twice ? 'monthly' : frequency,
       dayOfMonth: needsDayOfMonth ? dayOfMonth : undefined,
       interval: repeat === 'interval' ? { every, unit } : undefined,
       months: repeat === 'months' ? [...monthSet].map(Number).sort((a, b) => a - b) : undefined,
@@ -139,11 +146,19 @@ export function RecurringRuleForm({
   // Only the schedule has to be valid, not the name or amount.
   const scheduleValid = repeat === 'interval' || (repeat === 'months' && monthSet.size > 0);
   const thisYear = todayISO().slice(0, 4);
-  const upcoming = scheduleValid ? nextOccurrences(buildRule(), todayISO(), 3) : [];
+  const pair = (): [RecurringRule, RecurringRule] => twiceAMonth(buildRule(), dayOfMonth, secondDay, secondId);
+  const upcoming = scheduleValid
+    ? nextOccurrences(buildRule(), todayISO(), 3)
+    : twice ? pair().flatMap((r) => nextOccurrences(r, todayISO(), 2)).sort().slice(0, 4) : [];
 
   function handleSubmit() {
     setTouched(true);
     if (!canSave || amount === null) return;
+    if (twice && repeat === 'none') {
+      const [first, second] = pair();
+      onSave(first, second);
+      return;
+    }
     onSave(buildRule());
   }
 
@@ -263,9 +278,9 @@ export function RecurringRuleForm({
 
           {/* The day, where a one-off expense has its date. Other
               frequencies and schedules are in "Más opciones". */}
-          {repeat === 'none' && frequency === 'monthly' && (
+          {simpleMonthly && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--paper)', borderRadius: 14, padding: '4px 4px 4px 12px' }}>
-              <label htmlFor="rr-dia" style={{ flex: 1, fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{t('recurring.everyMonthOnDay')}</label>
+              <label htmlFor="rr-dia" style={{ flex: 1, fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{t(twice ? 'recurring.twiceFirstDay' : 'recurring.everyMonthOnDay')}</label>
               <span style={{ display: 'flex', alignItems: 'center', gap: 4, padding: 3 }}>
                 <button type="button" aria-label={t('recurring.dayLess')} disabled={dayOfMonth <= 1} onClick={() => setDayOfMonth((d) => Math.max(1, d - 1))} style={dayButton}>−</button>
                 <input
@@ -279,6 +294,25 @@ export function RecurringRuleForm({
               </span>
             </div>
           )}
+          {simpleMonthly && twice && (
+            <>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--paper)', borderRadius: 14, padding: '4px 4px 4px 12px', marginTop: 6 }}>
+                <label htmlFor="rr-dia-2" style={{ flex: 1, fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{t('recurring.twiceSecondDay')}</label>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 4, padding: 3 }}>
+                  <button type="button" aria-label={t('recurring.dayLess')} disabled={secondDay <= 1} onClick={() => setSecondDay((d) => Math.max(1, d - 1))} style={dayButton}>−</button>
+                  <input
+                    id="rr-dia-2"
+                    type="number" inputMode="numeric" min={1} max={31} value={secondDay}
+                    onChange={(e) => setSecondDay(Math.min(31, Math.max(1, Number(e.target.value) || 1)))}
+                    className="figures stepper-input"
+                    style={{ width: 32, border: 'none', background: 'none', textAlign: 'center', color: 'var(--text)', fontWeight: 700, fontSize: 'var(--fs-17)', padding: 0 }}
+                  />
+                  <button type="button" aria-label={t('recurring.dayMore')} disabled={secondDay >= 31} onClick={() => setSecondDay((d) => Math.min(31, d + 1))} style={dayButton}>+</button>
+                </span>
+              </div>
+              <p style={{ margin: '6px 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', textAlign: 'center' }}>{t('recurring.twiceHint')}</p>
+            </>
+          )}
           {repeat !== 'none' && (
             <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--text-muted)', textAlign: 'center' }}>{t('recurring.setInMore')}</p>
           )}
@@ -287,14 +321,22 @@ export function RecurringRuleForm({
         <div style={{ marginTop: 12 }}>
         <MoreOptions startOpen={repeat !== 'none'}>
           <FieldGroup label={t('recurring.frequency')} id="rr-frecuencia" style={{ display: 'flex', gap: 6, marginBottom: repeat === 'none' ? 14 : 4, opacity: repeat === 'none' ? 1 : 0.45 }}>
-            {FREQUENCIES.map((f) => (
-              <button key={f.value} type="button" onClick={() => setFrequency(f.value)} disabled={repeat !== 'none'} aria-pressed={repeat === 'none' && frequency === f.value} style={segmentStyle(repeat === 'none' && frequency === f.value)}>
-                {t(f.label)}
+            {FREQUENCIES.map((f) => {
+              const on = repeat === 'none' && !twice && frequency === f.value;
+              return (
+                <button key={f.value} type="button" onClick={() => { setFrequency(f.value); setTwice(false); }} disabled={repeat !== 'none'} aria-pressed={on} style={segmentStyle(on)}>
+                  {t(f.label)}
+                </button>
+              );
+            })}
+            {!existing && (
+              <button type="button" onClick={() => { setFrequency('monthly'); setTwice(true); }} disabled={repeat !== 'none'} aria-pressed={repeat === 'none' && twice} style={segmentStyle(repeat === 'none' && twice)}>
+                {t('recurring.twiceAMonth')}
               </button>
-            ))}
+            )}
           </FieldGroup>
 
-          {needsDayOfMonth && !(repeat === 'none' && frequency === 'monthly') && (
+          {needsDayOfMonth && !simpleMonthly && (
             <Field label={t('recurring.dayOfMonth')} htmlFor="rr-dia-mas">
               <input
                 id="rr-dia-mas"

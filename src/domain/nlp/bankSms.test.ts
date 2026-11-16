@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardPayment, cleanMerchant, moneyAfterDollar } from './bankSms';
+import { cardPayment, cleanMerchant, moneyAfterDollar, parseBankSms } from './bankSms';
 import { normalizeText } from './numbers';
 import { parseUtterance } from './parse';
 
@@ -147,5 +147,16 @@ describe('cleanMerchant', () => {
     expect(cleanMerchant('dlo*didi')).toBe('Didi');
     expect(cleanMerchant('uber *trip help.uber.com')).toBe('Uber');
     expect(cleanMerchant('netflix.com')).toBe('Netflix');
+  });
+});
+
+describe('balance before the amount (audit 2026-11-15, FIN-12)', () => {
+  it('skips the "$" right after "saldo"', () => {
+    const sms = normalizeText('Tu saldo disponible es $1.500.000. Compraste $20.000 en EXITO');
+    expect(parseBankSms(sms)?.amount).toBe(20_000);
+  });
+  it('skips "cupo" too and keeps a balance at the end', () => {
+    expect(parseBankSms(normalizeText('Cupo disponible $3.000.000. Compraste $45.000 en UBER'))?.amount).toBe(45_000);
+    expect(parseBankSms(normalizeText('Compraste $45.000 en UBER. Saldo $900.000'))?.amount).toBe(45_000);
   });
 });

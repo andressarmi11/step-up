@@ -22,6 +22,7 @@ import { expandInstallments } from '@/domain/credit-card/installments';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
 import { cleanTyped, parseTypedUnits, scaleOf, unitsTyped } from '@/domain/shared/money';
 import type { Category, PaymentMethod, Transaction, TransactionType } from '@/domain/types';
+import { carriedFrom } from '@/domain/types';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { shortDay } from '@/lib/formatShortDate';
 import { db } from '@/data/db';
@@ -359,11 +360,16 @@ export function TransactionForm({
   const quick = quickCurrencyList(mainCurrency, quickCurrencies);
 
   const dialogRef = useDialogo(onCancel);
+  // "Saldo a favor" is worked out from the period before (domain/period/carry.ts):
+  // an amount typed here was overwritten on the next recount, so it can't be
+  // typed, and the sheet says why (audit 2026-11-15, FIN-15).
+  const carry = !!existing && carriedFrom(existing) !== null;
 
   // The pieces, shared by the phone sheet and the desktop dialog.
   const amountInput = (
     <input
       value={figure}
+      readOnly={carry}
       onChange={(e) => setValue((v) => ({ ...v, amountText: decimal ? cleanTyped(e.target.value, v.currency) : e.target.value.replace(/[^0-9]/g, '').slice(0, 12) }))}
       placeholder="0"
       // The device's own number keyboard (Root, 2026-10-19: no built-in keypad).
@@ -411,7 +417,11 @@ export function TransactionForm({
 
 
   // Equivalence in the main currency, at today's rate.
-  const amountHint = isForeign ? (
+  const amountHint = carry ? (
+    <p style={{ margin: wide ? '6px 0 0' : '4px 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', textAlign: wide ? 'left' : 'center' }}>
+      {t('form.carryAutomatic')}
+    </p>
+  ) : isForeign ? (
     <FxLine fx={fx} amount={amount} main={mainCurrency} align={wide ? 'left' : 'center'} compact={!wide} />
   ) : (
     // Keeps the line's height, so picking another currency doesn't push

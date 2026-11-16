@@ -6,7 +6,8 @@
  * category's floor, and never suggests a cut that no real data backs.
  */
 import { parseISO, shiftMonth, toISO, daysInMonth } from '../dates';
-import type { Category, ISODate, RecurringRule, Transaction } from '../types';
+import type { Category, ISODate, Transaction } from '../types';
+import { monthlyEquivalent } from '../recurring/monthly';
 import { INTENSITY_RATE, SET_ASIDE_SHARE, type CategoryPlan, type Effort, type PlanInput, type PlanResult, type Reason } from './types';
 
 /** Seeded ids that are never cut (rent, loans). */
@@ -73,26 +74,7 @@ export function roundingUnit(currency: string): number {
   return currency === 'COP' ? 1_000 : 1;
 }
 
-/** A rule's amount expressed per month. */
-export function monthlyEquivalent(rule: RecurringRule): number {
-  switch (rule.frequency) {
-    case 'monthly':
-      return rule.amount;
-    case 'biweekly':
-      return rule.amount * 2;
-    case 'weekly':
-      return (rule.amount * 52) / 12;
-    case 'yearly':
-      return rule.amount / 12;
-    case 'custom':
-      if (rule.interval) {
-        const every = Math.max(1, rule.interval.every);
-        return rule.interval.unit === 'months' ? rule.amount / every : (rule.amount * 52) / 12 / every;
-      }
-      if (rule.months?.length) return (rule.amount * rule.months.length) / 12;
-      return 0;
-  }
-}
+export { monthlyEquivalent };
 
 function median(values: number[]): number {
   const s = [...values].sort((a, b) => a - b);

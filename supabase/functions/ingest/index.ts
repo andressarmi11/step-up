@@ -28,7 +28,12 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { ignoredMerchant, pushText, sameSmsReading, smsIsMovement } from './pushText.gen.js';
-import { isFcm, sendFcm } from '../_shared/fcm.ts';
+import { sendFcm } from '../_shared/fcm.ts';
+// Pure rules (validation, caps, duplicates, push payload): ./policy.ts, tested in policy.test.ts.
+import {
+  LIMITS, capRefusal, duplicateSince, isRefusal, pushChannel, pushLanguage, pushMessage, readJsonBody,
+  subscriptionGone, validateInput, type RawInput,
+} from './policy.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -36,22 +41,6 @@ const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const admin = createClient(supabaseUrl, serviceRoleKey, {
   auth: { persistSession: false },
 });
-
-const ORIGENES = new Set(['sms', 'dictado', 'atajo']);
-
-// Per-user burst cap. A bank SMS or a dictation is one entry every few
-// minutes at most; a leaked key in a loop is thousands. Counted from the
-// inbox itself (indexed by user_id, created_at), so there's no extra state.
-const MAX_PER_MINUTE = 20;
-// And a ceiling on what's waiting: past this nobody is reviewing them.
-const MAX_PENDING = 300;
-// 2.000 characters of text plus the token and JSON punctuation, with room.
-const MAX_BODY_BYTES = 16 * 1024;
-// The same text again this soon is the same SMS sent twice (the automation
-// ran twice), not a second purchase: two equal Uber rides are further apart.
-// 2 minutes (audit FIN-7): two equal Nequi messages without a time 3 minutes
-// apart are two movements.
-const DUPLICATE_WINDOW_MS = 2 * 60_000;
 
 async function sha256Hex(texto: string): Promise<string> {
   const datos = new TextEncoder().encode(texto);
@@ -126,11 +115,9 @@ async function notify(userId: string, entryId: string, texto: string, pending: n
   let sent = 0;
   await Promise.all(subs.map(async (sub) => {
     try {
-      const language = sub.language === 'en' ? 'en' : 'es';
-      const { title, body } = pushText(texto, { today, language, currency, pending });
-      const message = { title, body, tag: `inbox-${entryId}`, url: `/?revisar=${entryId}` };
+      const message = pushMessage(entryId, pushText(texto, { today, language: pushLanguage(sub.language), currency, pending }));
       // The Android app (FCM) instead of a browser.
-      if (isFcm(sub.endpoint)) {
+      if (pushChannel(sub.endpoint) === 'fcm') {
         const result = await sendFcm(sub.endpoint, message);
         if (result.ok) { sent++; return; }
         errors.push(result.error);
@@ -141,7 +128,7 @@ async function notify(userId: string, entryId: string, texto: string, pending: n
       await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
         payload,
-        { TTL: 24 * 60 * 60, urgency: 'high', timeout: 10_000 },
+        { TTL: LIMITS.pushTtlSeconds, urgency: 'high', timeout: 10_000 },
       );
       sent++;
     } catch (e) {
@@ -149,7 +136,7 @@ async function notify(userId: string, entryId: string, texto: string, pending: n
       const host = (() => { try { return new URL(sub.endpoint).host; } catch { return '?'; } })();
       errors.push(`${host}: ${status ?? ''} ${(e as { body?: string }).body ?? String(e)}`.trim());
       // Gone for good: the browser unsubscribed. Same cleanup as send-reminders.
-      if (status === 404 || status === 410) await admin.from('push_subscriptions').delete().eq('id', sub.id);
+      if (subscriptionGone(status)) await admin.from('push_subscriptions').delete().eq('id', sub.id);
     }
   }));
   return { subscriptions: subs.length, sent, ...(errors.length ? { errors } : {}) };
@@ -165,7 +152,7 @@ async function notify(userId: string, entryId: string, texto: string, pending: n
  * texto a la bandeja de su dueño: no lee nada ni borra nada.
  */
 Deno.serve(async (req) => {
-  let datos: { token?: string; texto?: string; origen?: string } = {};
+  let datos: RawInput = {};
 
   if (req.method === 'GET') {
     const url = new URL(req.url);
@@ -177,37 +164,25 @@ Deno.serve(async (req) => {
   } else if (req.method === 'POST') {
     // Refuse oversized bodies BEFORE parsing them: the text is capped at
     // 2.000 characters anyway, and parsing megabytes of JSON is billed CPU.
-    if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
+    if (Number(req.headers.get('content-length') ?? 0) > LIMITS.maxBodyBytes) {
       return responder(413, { error: 'El cuerpo es demasiado grande.' });
     }
     // content-length can be missing (chunked): the cap holds on what's read too (audit D-6).
-    let cuerpo: unknown;
+    let read;
     try {
-      const raw = await req.text();
-      if (raw.length > MAX_BODY_BYTES) return responder(413, { error: 'El cuerpo es demasiado grande.' });
-      cuerpo = JSON.parse(raw);
+      read = readJsonBody(await req.text());
     } catch {
       return responder(400, { error: 'Cuerpo inválido: se esperaba JSON.' });
     }
-    // `null`, a list or a bare string are valid JSON too: they answered 500.
-    if (!cuerpo || typeof cuerpo !== 'object' || Array.isArray(cuerpo)) {
-      return responder(400, { error: 'Cuerpo inválido: se esperaba un objeto JSON.' });
-    }
-    const c = cuerpo as Record<string, unknown>;
-    const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
-    datos = { token: str(c.token), texto: str(c.texto), origen: str(c.origen) };
+    if (isRefusal(read)) return responder(read.status, { error: read.error });
+    datos = read;
   } else {
     return responder(405, { error: 'Usa GET o POST.' });
   }
 
-  const token = (datos.token ?? '').trim();
-  const texto = (datos.texto ?? '').trim();
-
-  if (!token) return responder(401, { error: 'Falta el token.' });
-  if (!texto) return responder(400, { error: 'Falta el texto.' });
-  if (texto.length > 2000) return responder(400, { error: 'El texto es demasiado largo.' });
-
-  const origen = ORIGENES.has(datos.origen ?? '') ? datos.origen! : 'atajo';
+  const input = validateInput(datos);
+  if (isRefusal(input)) return responder(input.status, { error: input.error });
+  const { token, texto, origen } = input;
 
   const { data: fila, error: errToken } = await admin
     .from('ingest_tokens')
@@ -252,7 +227,7 @@ Deno.serve(async (req) => {
   // Same text from the same user a moment ago: already in the inbox (audit C4).
   const { count: twin } = await admin.from('inbox').select('id', { count: 'exact', head: true })
     .eq('user_id', fila.user_id).eq('texto', texto)
-    .gte('created_at', new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString());
+    .gte('created_at', duplicateSince(Date.now()));
   if ((twin ?? 0) > 0) {
     console.log('ingest duplicate ignored');
     return responder(200, { ok: true, duplicate: true });
@@ -267,12 +242,8 @@ Deno.serve(async (req) => {
     admin.from('inbox').select('id', { count: 'exact', head: true })
       .eq('user_id', fila.user_id).eq('status', 'pending'),
   ]);
-  if ((recent ?? 0) >= MAX_PER_MINUTE) {
-    return responder(429, { error: 'Demasiados mensajes seguidos. Intenta en un minuto.' });
-  }
-  if ((pending ?? 0) >= MAX_PENDING) {
-    return responder(429, { error: 'La bandeja está llena: revisa lo que tienes pendiente.' });
-  }
+  const capped = capRefusal(recent ?? 0, pending ?? 0);
+  if (capped) return responder(capped.status, { error: capped.error });
 
   // From a merchant the person chose "Descartar siempre" for: the app would
   // discard it on opening, so it goes in already discarded and never rings (C10).

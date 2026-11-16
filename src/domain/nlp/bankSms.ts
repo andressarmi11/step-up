@@ -17,6 +17,7 @@
  * is bounded: this text comes from a public endpoint (ingest).
  */
 import type { TransactionType } from '../types';
+import { isBalanceFigure } from './numbers';
 
 export interface BankSms {
   type: TransactionType;
@@ -110,16 +111,26 @@ function counterpart(text: string, after: number, kind: 'merchant' | 'from' | 't
  */
 // "$30,000.00", "COP272.007,00" (credit card purchases), or a foreign
 // one: "USD12,00" (purchases abroad, on any card).
-const DOLLAR = /(us\$|\busd|\beur|\$|\bcop)\s{0,2}(\d[\d.,]{0,20})/;
+const DOLLAR = /(us\$|\busd|\beur|\$|\bcop)\s{0,2}(\d[\d.,]{0,20})/g;
+
+/** The movement's figure: the first one not preceded by "saldo" or "cupo" (FIN-12). */
+function movementFigure(text: string): RegExpExecArray | null {
+  let first: RegExpExecArray | null = null;
+  for (const m of text.matchAll(DOLLAR)) {
+    first ??= m as RegExpExecArray;
+    if (!isBalanceFigure(text, m.index)) return m as RegExpExecArray;
+  }
+  return first;
+}
 
 /** Is there an amount after "$" (or COP/USD)? Root's rule: what comes after "$" is always read. */
 export function hasBankAmount(text: string): boolean {
-  const m = DOLLAR.exec(text);
+  const m = movementFigure(text);
   return !!m && (moneyAfterDollar(m[2]!) ?? 0) > 0;
 }
 
 export function parseBankSms(text: string): BankSms | null {
-  const dollar = DOLLAR.exec(text);
+  const dollar = movementFigure(text);
   if (!dollar) return null;
   const currency = FOREIGN[dollar[1]!];
   const amount = moneyAfterDollar(dollar[2]!, currency !== undefined);

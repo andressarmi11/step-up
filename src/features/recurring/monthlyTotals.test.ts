@@ -10,7 +10,7 @@ const rule = (over: Partial<RecurringRule>): RecurringRule => ({
 describe('monthlyEquivalent', () => {
   it('scales each frequency to an average month', () => {
     expect(monthlyEquivalent(rule({ frequency: 'monthly' }))).toBe(1200);
-    expect(monthlyEquivalent(rule({ frequency: 'biweekly' }))).toBe(2400);
+    expect(monthlyEquivalent(rule({ frequency: 'biweekly' }))).toBe(2600); // 26 a year (FIN-4)
     expect(monthlyEquivalent(rule({ frequency: 'yearly' }))).toBe(100);
     expect(monthlyEquivalent(rule({ frequency: 'weekly' }))).toBeCloseTo(5200);
     expect(monthlyEquivalent(rule({ frequency: 'custom', months: [6, 12] }))).toBe(200);
@@ -27,5 +27,19 @@ describe('monthlyTotals', () => {
       rule({ amount: 100_000, frequency: 'yearly' }),
       rule({ amount: 999_999, isActive: false }),
     ])).toEqual({ income: 5_000_000, expense: 1_508_333 });
+  });
+});
+
+describe('one monthlyEquivalent for Repetidos and the savings plan (FIN-14)', () => {
+  it('a custom rule with no valid pattern generates nothing, so it is 0', () => {
+    expect(monthlyEquivalent(rule({ frequency: 'custom' }))).toBe(0);
+    expect(monthlyEquivalent(rule({ frequency: 'custom', interval: { every: 0, unit: 'months' } }))).toBe(0);
+  });
+  it('an interval wins over a month list, like the expansion', () => {
+    expect(monthlyEquivalent(rule({ frequency: 'custom', interval: { every: 2, unit: 'months' }, months: [1] }))).toBe(600);
+  });
+  it('is the same function the savings plan uses', async () => {
+    const plan = await import('@/domain/savings/plan');
+    expect(plan.monthlyEquivalent).toBe(monthlyEquivalent);
   });
 });

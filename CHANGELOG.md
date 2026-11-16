@@ -21,6 +21,15 @@ so each heading is unique; the dates are the real ones.
   is written in px again (audit 2026-11-15 FE-4, decision D5).
 - Turning "Respuestas con IA" off after accepting leaves its own
   `ai.2-revoked` row in `consents` (LEG-6).
+- Repetidos: "Dos veces al mes" with two fixed days (10 and 25, 15 and 30):
+  it saves as two monthly repeats, one per day, like the pay in onboarding
+  (audit 2026-11-15, FIN-4, decision D12).
+- Cuadre con el banco: "Sacar" from savings since the last cuadre comes back
+  to accounts or cash, so the expected figure adds it, and the dialog says so
+  (FIN-11, decision D10).
+- `supabase/functions/ingest/policy.ts`: the function's pure rules
+  (validation, caps, duplicate window, push payload, FCM or Web Push) with
+  vitest tests (QA-4).
 
 ### Changed
 - A hand-built iOS Shortcut sends a POST with JSON: Ajustes › Atajos shows the
@@ -49,6 +58,21 @@ so each heading is unique; the dates are the real ones.
   `shared_add_expense` and the 15-argument `shared_put_expense`, and takes
   `shared_edit_expense` away from the app (it's still used inside
   `shared_edit_movement`) (BE-6).
+### Fixed
+- Dictation with several figures: "2 pizzas de 30 mil" is $30.000, "cuota 2
+  de 12 por 100 mil" is $100.000; "1 millón 200 mil" and "15 mil 500" are one
+  figure; "2 kilos" is no longer 2.000 (FIN-5).
+- "12,5 dólares" keeps its cents instead of rounding to 13 (FIN-13).
+- A bank SMS with the balance before the amount ("Tu saldo es $1.500.000.
+  Compraste $20.000") reads the purchase, not the balance (FIN-12).
+- A repeating payment in dollars takes the rate of its day when that day
+  comes, instead of the rate of the day the rule was made (FIN-8).
+- 4×1000: cancelled rows no longer count; withdrawals and card payments from
+  an account do (FIN-10).
+- One monthly equivalent for Repetidos and the savings plan; "Cada 2 semanas"
+  counts 26 a year, and a custom rule with no valid pattern counts 0 (FIN-14).
+- "Saldo a favor" can't be typed by hand any more (the next recount overwrote
+  it); the sheet explains where it comes from (FIN-15).
 
 ## [1.31.0] — 2026-11-16
 

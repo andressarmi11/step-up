@@ -190,6 +190,7 @@ export const EN: Partial<Record<TextKey, string>> = {
 
     'form.name': 'Name',
     'form.concept': 'Description',
+    'form.carryAutomatic': 'It is worked out from what was left of the period before. To change it, edit that period\'s movements.',
     'form.amount': 'Amount',
 
     'install.how': 'Install it:',
@@ -885,6 +886,11 @@ export const EN: Partial<Record<TextKey, string>> = {
     'reminderRule.appName': 'STEP UP',
     'methods.subDebit': 'instant',
     'methods.subTransfer': 'instant',
+    'budgets.soFar': 'Spent {spent} of {limit}',
+    'recurring.twiceAMonth': 'Twice a month',
+    'recurring.twiceFirstDay': 'First payment, on day',
+    'recurring.twiceSecondDay': 'Second payment, on day',
+    'recurring.twiceHint': 'Each payment is this amount. It saves as two monthly repeats, one per day.',
     'recurring.everyMonthOnDay': 'Every month, on day',
     'recurring.dayLess': 'One day earlier',
     'recurring.dayMore': 'One day later',
@@ -2189,6 +2195,7 @@ export const EN: Partial<Record<TextKey, string>> = {
     'reconcile.exact': 'Exact match. Nothing to adjust',
     'reconcile.dialogTitle': 'Match balance',
     'reconcile.since': 'Since the match on {date}, adding your accounts and cash. Card purchases count when you pay the card; savings don\'t count.',
+    'reconcile.savingsBack': 'You took {amount} out of your savings since the last match. It came back to your accounts or cash: it is already added to what was expected.',
     'reconcile.cardPaid': 'You paid {amount} on your card since the last match. That payment is not a new expense: it is already taken off what was expected.',
     'reconcile.sharedNoMethod': 'These shared expenses have no payment method and don\'t count here. If you paid them from an account or in cash, set the method and match again.',
     'reconcile.negative': 'Your movements say you would have {expected}: something is missing or unmarked. We save your balance of {real} without creating any adjustment.',

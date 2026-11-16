@@ -16,6 +16,8 @@ import { addDays, daysInMonth, parseISO, toISO } from '@/domain/dates';
 import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
 import { expandRecurringRule } from '@/domain/recurring/expansion';
 import { categoryDrift, dateDrift, foreignOf, pocketDrift, staleCustomOccurrences } from '@/domain/recurring/propagate';
+import { atDayRate, needsDayRate } from '@/domain/recurring/fxRefresh';
+import { loadRatesOn } from '@/lib/fxRates';
 import type { ISODate, RecurringRule, Transaction } from '@/domain/types';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { db } from '../db';
@@ -111,7 +113,33 @@ export function isCovered(done: readonly Range[], range: Range): boolean {
   return done.some((c) => c.from <= range.from && range.to <= c.to);
 }
 
+let fxRefreshedOn: string | null = null;
+
+/**
+ * Copies in another currency take the rate of their day once it comes
+ * (audit 2026-11-15, FIN-8; fxRefresh.ts). Once a day, the last month only.
+ * The copy keeps GENERATED_AT: every device works it out the same way, and a
+ * copy someone ticked or edited still wins over it in sync.
+ */
+async function refreshForeignCopies(today = todayISO()): Promise<void> {
+  if (fxRefreshedOn === today) return;
+  fxRefreshedOn = today;
+  const from = defaultRange(today).from;
+  const copies = (await db.transactions.where('date').between(from, today, true, true).toArray())
+    .filter((t) => needsDayRate(t, today, GENERATED_AT));
+  if (copies.length === 0) return;
+  const main = (await db.settings.get('singleton'))?.currency;
+  const updates: Array<{ key: string; changes: { amount: number; fxRate: number } }> = [];
+  for (const t of copies) {
+    const table = await loadRatesOn(main ?? 'COP', t.date, today).catch(() => null);
+    const next = atDayRate(t, table?.perUnit[t.currency!]);
+    if (next) updates.push({ key: t.id, changes: { amount: next.amount, fxRate: next.fxRate! } });
+  }
+  if (updates.length > 0) await db.transactions.bulkUpdate(updates);
+}
+
 export async function materializeRecurringRules(requested: Range = defaultRange()): Promise<number> {
+  void refreshForeignCopies().catch(() => { fxRefreshedOn = null; });
   const range = withinHorizon(requested);
   if (!range) return 0;
   // The repeating shared movements reach the same month (sync/shared.ts).
