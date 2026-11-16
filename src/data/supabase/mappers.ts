@@ -12,6 +12,21 @@ import { cleanPayAccounts, cleanPayInfo, type PayAccountType } from '@/domain/sh
 import { OWN_SETTINGS_FIELDS } from '@/domain/types';
 
 /**
+ * Size caps per row, the same the server enforces (migration 0061, audit
+ * 2026-11-15 SEC-3). Cut here so a long concept (an imported statement, a
+ * pasted note) never makes the sync fail.
+ */
+export const CONCEPT_MAX = 200;
+export const NOTES_MAX = 2000;
+export const NAME_MAX = 80;
+/** Cut to `max` characters as Postgres counts them (code points). */
+export function cap(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const chars = Array.from(text);
+  return chars.length <= max ? text : chars.slice(0, max).join('');
+}
+
+/**
  * Foreign-currency columns (migration 0013). All three or none: a row with
  * only some of them is treated as main currency rather than half-converted.
  */
@@ -129,7 +144,7 @@ export function settingsFromRow(row: SettingsRow): Settings {
 }
 export function settingsToRow(userId: string, s: Settings): SettingsRow {
   return {
-    user_id: userId, display_name: s.displayName, onboarded_at: s.onboardedAt,
+    user_id: userId, display_name: s.displayName == null ? s.displayName : cap(s.displayName, NAME_MAX), onboarded_at: s.onboardedAt,
     currency: s.currency, locale: s.locale,
     // The column keeps its old name: renaming it would require a
     // migration and wouldn't change anything about what it stores.
@@ -181,7 +196,7 @@ export function categoryFromRow(row: CategoryRow): Category {
 }
 export function categoryToRow(userId: string, c: Category): CategoryRow {
   return {
-    id: c.id, user_id: userId, name: c.name, icon: c.icon, color: c.color,
+    id: c.id, user_id: userId, name: cap(c.name, NAME_MAX), icon: c.icon, color: c.color,
     color_intensity: clampIntensity(c.colorIntensity),
     kind: c.kind, is_archived: c.isArchived, sort_order: c.sortOrder,
     // Explicit: if it's not sent, Postgres's now() default overwrites the
@@ -213,7 +228,7 @@ export function paymentMethodFromRow(row: PaymentMethodRow): PaymentMethod {
 }
 export function paymentMethodToRow(userId: string, m: PaymentMethod): PaymentMethodRow {
   return {
-    id: m.id, user_id: userId, type: m.type, name: m.name, is_default: m.isDefault,
+    id: m.id, user_id: userId, type: m.type, name: cap(m.name, NAME_MAX), is_default: m.isDefault,
     cutoff_day: m.cutoffDay ?? null, payment_day: m.paymentDay ?? null,
     credit_limit: m.creditLimit ?? null,
     // Only once set, like payInfo: a server without migration 0043 rejects the column.
@@ -287,9 +302,9 @@ export function transactionFromRow(row: TransactionRow): Transaction {
 }
 export function transactionToRow(userId: string, t: Transaction): TransactionRow {
   return {
-    id: t.id, user_id: userId, type: t.type, concept: t.concept, amount: t.amount, date: t.date,
+    id: t.id, user_id: userId, type: t.type, concept: cap(t.concept, CONCEPT_MAX), amount: t.amount, date: t.date,
     category_id: t.categoryId, payment_method_id: t.paymentMethodId, status: t.status,
-    notes: t.notes ?? null, cycle_cutoff_date: t.cycleCutoffDate ?? null, cycle_payment_date: t.cyclePaymentDate ?? null,
+    notes: t.notes == null ? null : cap(t.notes, NOTES_MAX), cycle_cutoff_date: t.cycleCutoffDate ?? null, cycle_payment_date: t.cyclePaymentDate ?? null,
     installment_group_id: t.installmentGroupId ?? null,
     installment_number: t.installmentNumber ?? null,
     installment_count: t.installmentCount ?? null,
@@ -298,7 +313,7 @@ export function transactionToRow(userId: string, t: Transaction): TransactionRow
     ...foreignToRow(t),
     reminder: t.reminder ?? null,
     time: t.time ?? null,
-    ...(t.source ? { source: t.source, source_label: t.sourceLabel ?? null } : {}),
+    ...(t.source ? { source: t.source, source_label: t.sourceLabel == null ? null : cap(t.sourceLabel, NAME_MAX) } : {}),
     // Only shared rows carry these, and they only exist once the server has
     // migration 0022: every other row uploads to a server without it.
     ...(t.sharedKind ? {
@@ -342,7 +357,7 @@ export function recurringRuleFromRow(row: RecurringRuleRow): RecurringRule {
 }
 export function recurringRuleToRow(userId: string, r: RecurringRule): RecurringRuleRow {
   return {
-    id: r.id, user_id: userId, name: r.name, type: r.type, amount: r.amount,
+    id: r.id, user_id: userId, name: cap(r.name, CONCEPT_MAX), type: r.type, amount: r.amount,
     category_id: r.categoryId, payment_method_id: r.paymentMethodId, frequency: r.frequency,
     day_of_month: r.dayOfMonth ?? null, day_of_week: r.dayOfWeek ?? null,
     interval_every: r.interval?.every ?? null, interval_unit: r.interval?.unit ?? null,
@@ -378,7 +393,7 @@ export function budgetToRow(userId: string, b: Budget): BudgetRow {
     amount: b.amount,
     kind: b.kind ?? 'limit',
     plan_id: b.planId ?? null,
-    goal_name: b.goalName ?? null,
+    goal_name: b.goalName == null ? null : cap(b.goalName, NAME_MAX),
     goal_amount: b.goalAmount ?? null,
     updated_at: b.updatedAt || new Date().toISOString(),
   };

@@ -127,11 +127,11 @@ const ES: Record<LegalSlug, LegalDocument> = {
           'Tus datos financieros: movimientos, conceptos, montos, fechas, categorías, presupuestos, ahorros y bolsillos, viajes (nombre, fechas, presupuesto y el bolsillo que los paga), las monedas que agregas, reglas recurrentes y recordatorios.',
           'Tus métodos de pago tal como tú los escribes: un nombre, la red (Visa, Mastercard…), el color que eliges, el día de corte, el día de pago y el cupo. Nunca se pide ni se guarda el número de una tarjeta, su CVV ni su fecha de vencimiento.',
           'Tu nombre de perfil y, si los agregas, tus datos para recibir pagos (banco, tipo y número de cuenta o llave, IBAN/SWIFT).',
-          'Si usas los Atajos de iOS: el texto que el atajo envía (por ejemplo, el SMS de tu banco) y la llave de cada atajo. El texto se guarda hasta que lo confirmas o descartas, y se borra solo a los 15 días como máximo.',
+          'Si usas los Atajos de iOS o importas el extracto de tu banco (CSV o Excel): el texto que el atajo envía (por ejemplo, el SMS de tu banco) o las filas del extracto, y la llave de cada atajo. El texto se guarda hasta que lo confirmas o descartas, y se borra solo a los 15 días como máximo.',
           'Si activas Avisos del banco en la app de Android (antes te lo explicamos y lo aceptas, y guardamos la fecha de esa aceptación): la app revisa en tu teléfono solo las notificaciones de tus SMS y de las apps de bancos, y solo envía el texto de las que traen la palabra de tu banco (por ejemplo, el SMS de una compra). Los códigos de un solo uso y las claves dinámicas se descartan en el teléfono. Las demás notificaciones no salen del teléfono ni se guardan. Ese texto sigue las mismas reglas que el de los atajos. Al apagarlo o cerrar sesión se borra su llave.',
           'Si activas las notificaciones: la suscripción push de tu navegador o el identificador de notificaciones de tu teléfono Android.',
           'Si dictas un movimiento desde la app del iPhone o un navegador sin reconocimiento de voz: el audio del dictado, solo mientras se convierte en texto; no se guarda.',
-          'Si usas Step up AI con "Respuestas con IA" o el dictado: cuántas respuestas con IA y cuántos dictados usaste cada día, para el cupo diario gratis.',
+          'Si usas Step up AI con "Respuestas con IA" o el dictado: cuántas respuestas con IA y cuántos dictados usaste cada día, para el cupo diario gratis. Ese conteo se borra solo a los 40 días.',
           'Tu aceptación de estos textos: la fecha, la versión aceptada, que confirmaste tener 18 años o más, la plataforma y la versión de la app. Se guarda como prueba de tu autorización.',
           'Registros técnicos que guardan los proveedores (por ejemplo, dirección IP y hora de una petición) por un tiempo limitado, para seguridad.',
         ],
@@ -149,7 +149,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
       {
         h: 'Cuentas compartidas',
         p: [
-          'Solo si creas una cuenta compartida o te unes a una: las demás personas de esa cuenta ven tu correo o el nombre que muestras, los gastos y pagos de esa cuenta (quién pagó, cuánto y cómo se dividió) y, si los agregas, tus datos para recibir pagos (banco, tipo de cuenta y número o llave). Nunca ven tus otros movimientos, tus métodos de pago ni tus saldos. Se entra solo con el enlace de invitación que comparte un miembro. Puedes salir de una cuenta cuando estés a paz y salvo; lo que registraste en ella sigue en su historial para los demás.',
+          'Solo si creas una cuenta compartida o te unes a una: las demás personas de esa cuenta ven tu correo o el nombre que muestras, los gastos y pagos de esa cuenta (quién pagó, cuánto y cómo se dividió) y, si los agregas, tus datos para recibir pagos (banco, tipo de cuenta y número o llave). Nunca ven tus otros movimientos, tus métodos de pago ni tus saldos. Se entra solo con el enlace de invitación que comparte un miembro. Cualquier miembro puede cambiar el enlace (el anterior deja de servir) y sacar a quien esté a paz y salvo. Puedes salir de una cuenta cuando estés a paz y salvo; quien sale o es sacado solo vuelve si lo invitan. Lo que registraste en ella sigue en su historial para los demás.',
         ],
       },
       {
@@ -178,7 +178,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
       {
         h: 'Cuánto tiempo',
         p: [
-          `Mientras tengas la cuenta. Al eliminarla se borran tu cuenta y todos sus datos de la base de datos, y lo guardado en ese dispositivo. Los textos del Buzón de atajos y avisos y los recordatorios vencidos se borran solos a los 15 días. Cómo eliminar la cuenta, con o sin la app: ${DELETE_URL}`,
+          `Mientras tengas la cuenta. Al eliminarla se borran tu cuenta y todos sus datos de la base de datos, y lo guardado en ese dispositivo. Los textos del Buzón de atajos y avisos y los recordatorios vencidos se borran solos a los 15 días, y los conteos de uso de la IA y del dictado a los 40 días. Como prueba de tu autorización, al eliminar la cuenta se guarda por 2 años un registro de tus aceptaciones sin tu correo (solo una huella cifrada de él). Cómo eliminar la cuenta, con o sin la app: ${DELETE_URL}`,
         ],
       },
       {
@@ -411,10 +411,12 @@ const ES: Record<LegalSlug, LegalDocument> = {
         h: 'Qué queda',
         ul: [
           'Lo que registraste en una cuenta compartida sigue en el historial de esa cuenta para los demás miembros, sin tu correo pero con el nombre con el que aparecías.',
+          'Si te deben o debes algo en una cuenta compartida, ese saldo queda en su historial a tu nombre, para que los demás lo vean y lo salden.',
+          'Como prueba de que aceptaste los textos legales: la fecha, la versión, la plataforma y una huella cifrada de tu correo (no el correo). Se guarda 2 años y luego se borra sola.',
           'Registros técnicos de los proveedores (por ejemplo, dirección IP y hora), que ellos borran solos en poco tiempo.',
         ],
         p: [
-          'Si tienes deudas pendientes en una cuenta compartida, primero hay que saldarlas: es la misma regla que para salir de ella. Antes de eliminar, puedes exportar todo desde Ajustes.',
+          'Puedes eliminar tu cuenta aunque tengas saldos pendientes en una cuenta compartida. Antes de eliminar, puedes exportar todo desde Ajustes.',
         ],
       },
     ],
@@ -491,11 +493,11 @@ const EN: Record<LegalSlug, LegalDocument> = {
           'Your financial data: transactions, descriptions, amounts, dates, categories, budgets, savings and pockets, trips (name, dates, budget and the pocket that pays for them), the currencies you add, recurring rules and reminders.',
           'Your payment methods as you write them: a name, the network (Visa, Mastercard…), the colour you choose, the statement day, the payment day and the limit. A card number, CVV or expiry date is never asked for or stored.',
           'Your profile name and, if you add them, your details for receiving payments (bank, account type and number or key, IBAN/SWIFT).',
-          'If you use iOS Shortcuts: the text the shortcut sends (for example, your bank\'s SMS) and each shortcut\'s key. The text is kept until you confirm or dismiss it, and is deleted after 15 days at most.',
+          'If you use iOS Shortcuts or import your bank statement (CSV or Excel): the text the shortcut sends (for example, your bank\'s SMS) or the statement\'s rows, and each shortcut\'s key. The text is kept until you confirm or dismiss it, and is deleted after 15 days at most.',
           'If you turn on Bank notices in the Android app (we explain it first, you accept, and we keep the date of that acceptance): the app checks on your phone only the notifications from your SMS and bank apps, and only sends the text of those that carry your bank\'s word (for example, a purchase SMS). One-time codes and dynamic keys are dropped on the phone. Other notifications never leave the phone and are not stored. That text follows the same rules as the shortcuts\' text. Turning it off or signing out deletes its key.',
           'If you turn on notifications: your browser\'s push subscription or your Android phone\'s notification identifier.',
           'If you dictate a transaction from the iPhone app or a browser without speech recognition: the dictation audio, only while it is turned into text; it is not kept.',
-          'If you use Step up AI with "AI answers" or dictation: how many AI answers and dictations you used each day, for the free daily quota.',
+          'If you use Step up AI with "AI answers" or dictation: how many AI answers and dictations you used each day, for the free daily quota. That count is deleted on its own after 40 days.',
           'Your acceptance of these texts: the date, the version accepted, that you confirmed being 18 or older, the platform and the app version. It is kept as proof of your authorisation.',
           'Technical logs kept by the providers (for example, IP address and time of a request) for a limited time, for security.',
         ],
@@ -513,7 +515,7 @@ const EN: Record<LegalSlug, LegalDocument> = {
       {
         h: 'Shared accounts',
         p: [
-          'Only if you create or join a shared account: the other people in it see your email or the name you show, that account\'s expenses and payments (who paid, how much and how it was split) and, if you add them, your details for receiving payments (bank, account type and number or key). They never see your other transactions, your payment methods or your balances. You can only join with the invite link a member shares. You can leave an account once you are settled up; what you recorded in it stays in its history for the others.',
+          'Only if you create or join a shared account: the other people in it see your email or the name you show, that account\'s expenses and payments (who paid, how much and how it was split) and, if you add them, your details for receiving payments (bank, account type and number or key). They never see your other transactions, your payment methods or your balances. You can only join with the invite link a member shares. Any member can change the link (the old one stops working) and remove someone who is settled up. You can leave an account once you are settled up; whoever leaves or is removed only comes back if invited. What you recorded in it stays in its history for the others.',
         ],
       },
       {
@@ -542,7 +544,7 @@ const EN: Record<LegalSlug, LegalDocument> = {
       {
         h: 'How long',
         p: [
-          `For as long as you have the account. When you delete it, your account and all its data are removed from the database, along with what is stored on that device. Shortcut inbox texts and past reminders are deleted on their own after 15 days. How to delete the account, with or without the app: ${DELETE_URL}`,
+          `For as long as you have the account. When you delete it, your account and all its data are removed from the database, along with what is stored on that device. Shortcut inbox texts and past reminders are deleted on their own after 15 days, and AI and dictation usage counts after 40 days. As proof of your authorization, when you delete the account a record of your acceptances is kept for 2 years without your email (only an encrypted fingerprint of it). How to delete the account, with or without the app: ${DELETE_URL}`,
         ],
       },
       {
@@ -775,10 +777,12 @@ const EN: Record<LegalSlug, LegalDocument> = {
         h: 'What remains',
         ul: [
           'What you recorded in a shared account stays in that account\'s history for the other members, without your email but with the name you appeared under.',
+          'If you are owed or owe something in a shared account, that balance stays in its history under your name, so the others can see and settle it.',
+          'As proof that you accepted the legal texts: the date, the version, the platform and an encrypted fingerprint of your email (not the email). It is kept for 2 years and then deleted on its own.',
           'The providers\' technical logs (for example, IP address and time), which they delete on their own shortly.',
         ],
         p: [
-          'If you have pending debts in a shared account, they must be settled first: it is the same rule as for leaving it. Before deleting, you can export everything from Settings.',
+          'You can delete your account even with pending balances in a shared account. Before deleting, you can export everything from Settings.',
         ],
       },
     ],

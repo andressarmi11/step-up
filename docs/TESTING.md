@@ -39,6 +39,27 @@ About 300 tests in 87 specs, in these projects (`playwright.config.ts`):
   MINOR release (decision D8, audit 2026-11-15). Locally:
   `npx playwright test --project=mobile-safari e2e/60-new-movement.spec.ts`.
 
+## SQL tests (pgTAP)
+
+`supabase/tests/shared.test.sql` tests the real SQL of shared accounts
+and account deletion (create, 40/30/30 expense, settle, leave with and
+without balance, change the link, remove a member, invite again,
+`delete_account` with a balance, `materialize` with a future date,
+permissions and the quota locks). The JS copy in e2e 56 (`FakeShared`)
+doesn't run any of it.
+
+- With Docker: `npx supabase start && npx supabase test db`.
+- Without Docker (Linux or the cloud container, Postgres 16 + pgTAP):
+  `sudo apt-get install -y postgresql-16-pgtap`, start Postgres, then
+  `PGUSER=postgres scripts/pgtap/run.sh`. It creates a throwaway database,
+  applies `scripts/pgtap/stub.sql` (the bits of Supabase the migrations
+  need: `auth.users`, `auth.uid()`, roles, cron) and every migration, and
+  runs the tests.
+
+Not in CI, to save minutes. **A PR that touches
+`supabase/migrations/*shared*` or the shared/account-deletion functions
+isn't merged without these green locally.**
+
 ## What's not covered (on purpose)
 
 - The Edge Functions run in Deno; only their pure helpers are unit-tested.

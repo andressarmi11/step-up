@@ -115,3 +115,50 @@ La app no puede leerla: el esquema no está expuesto y `anon`/`authenticated` no
 | No llegan recordatorios | SQL Editor: `select * from cron.job_run_details order by start_time desc limit 10;` y revisar `CRON_SECRET` (sección 3). |
 | El buzón no recibe | Supabase › Edge Functions › `ingest` › Logs. |
 | Proyecto pausado | Supabase › Restore project (Free lo permite hasta 90 días). |
+
+## 8. Solicitudes de datos personales (Ley 1581)
+
+La política promete responder consultas en 10 días hábiles y reclamos o bajas en 15. Para cada solicitud que llegue a andresarmi11@gmail.com:
+
+1. **Verificar** que la pide el titular: responder **desde y hacia el correo de la cuenta**. Si escribe desde otro correo, pedirle que escriba desde el de su cuenta.
+2. **Registrar** (fuera del repo, por ejemplo una hoja en Drive): fecha de recibido, correo, tipo (consulta, corrección, baja, export), fecha de respuesta.
+3. **Buscar** el usuario en el SQL Editor:
+
+   ```sql
+   select id, email, created_at from auth.users where lower(email) = lower('correo@ejemplo.com');
+   ```
+
+4. **Exportar** (consulta o antes de una baja, si la pide). Cada consulta en el SQL Editor y descargar como CSV:
+
+   ```sql
+   -- reemplazar :uid por el id del paso 3
+   select * from public.transactions    where user_id = ':uid';
+   select * from public.categories      where user_id = ':uid';
+   select * from public.payment_methods where user_id = ':uid';
+   select * from public.recurring_rules where user_id = ':uid';
+   select * from public.budgets         where user_id = ':uid';
+   select * from public.settings        where user_id = ':uid';
+   select * from public.consents        where user_id = ':uid';
+   select * from public.shared_members  where user_id = ':uid';
+   ```
+
+5. **Dar de baja** (migración 0059): hace lo mismo que "Eliminar mi cuenta" en la app, aunque tenga saldos en compartidas (quedan congelados a su nombre para los demás) y guarda la prueba de sus aceptaciones sin el correo (`consents_archive`, 2 años):
+
+   ```sql
+   select public.admin_delete_account(':uid');
+   ```
+
+   Solo funciona en el SQL Editor: la app no tiene permiso para llamarla.
+6. **Responder** al titular cuando esté hecho y anotar la fecha en el registro.
+
+## 9. Migraciones aplicadas a mano
+
+| Migración | Cómo | Fecha |
+|---|---|---|
+| 0058 compartidas: enlace, sacar, invitar | Conector | 2026-11-16 |
+| 0060 parte A (cupos con candado) | Conector | 2026-11-16 |
+| 0059 eliminar cuenta siempre + `consents_archive` | SQL Editor (Root) | pendiente |
+| 0060 parte B (purga a 40 días) | SQL Editor (Root), tras un dump | pendiente |
+| 0061 topes por fila | SQL Editor (Root), 7 días después de 1.31.0 en prod | pendiente |
+
+Tras pegar a mano: `npx supabase migration repair --status applied <versiones>` y poner la fecha aquí.

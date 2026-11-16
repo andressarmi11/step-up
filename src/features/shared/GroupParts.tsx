@@ -11,7 +11,7 @@ import { fundBalances, myBalances, timeline } from '@/domain/shared/balance';
 import { canLeaveGroup, missingRates, oneCurrency, passedDebts, simplifiedTransfers } from '@/domain/shared/simplify';
 import { groupCurrencies } from '@/domain/shared/balance';
 import { kindSign, type SharedExpense, type SharedGroup } from '@/domain/shared/types';
-import { deleteExpense, leaveGroup, setSettleCurrency, setSettleDay, setSimplifyDebts, stopRecurring } from '@/data/supabase/shared';
+import { deleteExpense, inviteContact, leaveGroup, regenerateInviteCode, removeMember, setSettleCurrency, setSettleDay, setSimplifyDebts, stopRecurring } from '@/data/supabase/shared';
 import { db } from '@/data/db';
 import { memberName } from '@/data/sync/shared';
 import { useT } from '@/i18n/language';
@@ -684,6 +684,37 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
       onLeft();
     });
   };
+  // Take someone out: same settled-up rule as leaving (migration 0058).
+  const remove = async (m: SharedGroup['members'][number]) => {
+    if (!canLeaveGroup({ ...group, meId: m.id })) {
+      showToast(fill(t('shared.removeSettleFirst'), { name: m.displayName }));
+      return;
+    }
+    if (!(await confirmAction({
+      tone: 'neg', title: fill(t('shared.removeTitle'), { name: m.displayName }),
+      body: fill(t('shared.removeConfirm'), { name: m.displayName, group: group.name }),
+      confirmLabel: t('shared.remove'),
+    }))) return;
+    void run(() => removeMember(group.id, m.id)).then((r) => {
+      if (r !== null) showToast(fill(t('shared.removed'), { name: m.displayName }));
+    });
+  };
+  // Who left or was taken out comes back only invited (the link no longer lets them in).
+  const reinvite = (m: SharedGroup['members'][number]) => {
+    if (!m.userId) return;
+    void run(() => inviteContact(group.id, m.userId!)).then((r) => {
+      if (r !== null) showToast(fill(t('shared.reinvited'), { name: m.displayName }));
+    });
+  };
+  const newLink = async () => {
+    if (!(await confirmAction({
+      tone: 'q10', title: t('shared.newLinkTitle'), body: t('shared.newLinkConfirm'), confirmLabel: t('shared.newLink'),
+    }))) return;
+    void run(() => regenerateInviteCode(group.id)).then((code) => {
+      if (code === null) return;
+      void navigator.clipboard?.writeText(inviteLink(code)).then(() => showToast(t('shared.newLinkDone')), () => showToast(t('shared.newLinkDone')));
+    });
+  };
   const members = [...group.members].sort((a, b) => Number(a.status === 'pending') - Number(b.status === 'pending'));
   const rows = members.map((m, i) => {
     const me = m.id === group.meId;
@@ -702,6 +733,8 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
             <span style={{ display: 'block', fontSize: 12, color: m.status === 'pending' ? 'var(--q25-text)' : 'var(--text-muted)' }}>{sub}</span>
           </span>
           {m.status === 'pending' && <TextButton onClick={() => copyInviteLink(group, t)}>{t('shared.copyLink')}</TextButton>}
+          {!me && m.status !== 'left' && !busy && <TextButton tone="danger" onClick={() => void remove(m)}>{t('shared.removeShort')}</TextButton>}
+          {!me && m.status === 'left' && m.userId && !busy && <TextButton onClick={() => reinvite(m)}>{t('shared.reinvite')}</TextButton>}
         </div>
         {pay && <div style={{ paddingLeft: desk ? 40 : 48 }}>{pay}</div>}
       </div>
@@ -716,6 +749,9 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
           <button type="button" onClick={onInvite} style={{ flex: 1, minHeight: 36, borderRadius: 10, border: '1px dashed var(--q10)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
             {t('shared.inviteFriends')}
           </button>
+          <button type="button" disabled={busy} onClick={() => void newLink()} style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+            {t('shared.newLink')}
+          </button>
           <button type="button" disabled={busy} onClick={() => void leave()} style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
             {t('shared.leaveShort')}
           </button>
@@ -729,6 +765,10 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
       <button type="button" onClick={onInvite} style={{ marginTop: 12, width: '100%', minHeight: 46, borderRadius: 14, border: '1px dashed var(--q10)', background: 'color-mix(in srgb, var(--q10) 8%, transparent)', color: 'var(--q10-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}>
         {t('shared.inviteFriends')}
       </button>
+      <button type="button" disabled={busy} onClick={() => void newLink()} style={{ marginTop: 10, width: '100%', minHeight: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}>
+        {t('shared.newLink')}
+      </button>
+      <p style={{ margin: '6px 4px 0', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('shared.newLinkHint')}</p>
       <button type="button" disabled={busy} onClick={() => void leave()} style={{ marginTop: 10, width: '100%', minHeight: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}>
         {t('shared.leave')}
       </button>

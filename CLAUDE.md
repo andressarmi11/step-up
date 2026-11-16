@@ -19,6 +19,10 @@
   `check` = typecheck (app + e2e), lint, unit tests and an up-to-date `pushText.gen.js`.
 - New text goes in `src/i18n/texts.es.ts` and `src/i18n/texts.en.ts` (English loads on demand; `texts.ts` joins both).
 - Update the e2e when behaviour changes; never delete tests.
+- A PR that touches shared-account SQL (`supabase/migrations/*shared*`,
+  `shared_*` functions, `delete_account`) needs `supabase/tests/` green
+  locally first (`npx supabase test db`, or `scripts/pgtap/run.sh` without
+  Docker; see docs/TESTING.md).
 - If `src/features/inbox/pushText.ts` or the `inbox.push*` texts change,
   regenerate `supabase/functions/ingest/pushText.gen.js`
   (`node scripts/build-push-text.mjs`) and the Edge Function has to be redeployed.

@@ -3,7 +3,7 @@ import {
   budgetFromRow, budgetRowWithoutKind, budgetToRow, categoryFromRow, categoryToRow,
   paymentMethodFromRow, paymentMethodToRow, recurringRuleFromRow, recurringRuleToRow,
   reminderFromRow, reminderToRow, settingsFromRow, settingsToRow,
-  transactionFromRow, transactionToRow,
+  transactionFromRow, transactionToRow, cap,
 } from './mappers';
 import type {
   Budget, Category, PaymentMethod, RecurringRule, Reminder, Settings, Transaction,
@@ -333,5 +333,26 @@ describe('payment details (migration 0028)', () => {
     expect(settingsToRow(USER, base)).not.toHaveProperty('pay_account');
     expect(settingsToRow(USER, base)).not.toHaveProperty('pay_accounts');
     expect(settingsFromRow(settingsToRow(USER, base))).toEqual(base);
+  });
+});
+
+describe('size caps (migration 0061)', () => {
+  it('cuts a 500-character concept to 200 and long notes to 2000 before upload', () => {
+    const tx: Transaction = {
+      id: 't9', type: 'expense', concept: 'x'.repeat(500), amount: 1_000, date: '2026-11-15',
+      categoryId: null, paymentMethodId: null, status: 'paid', notes: 'n'.repeat(3000),
+      quincenaKey: null, createdAt: 'T', updatedAt: 'T',
+    };
+    const row = transactionToRow(USER, tx);
+    expect(row.concept).toHaveLength(200);
+    expect(row.notes).toHaveLength(2000);
+  });
+  it('counts characters like Postgres, without splitting an emoji', () => {
+    expect(cap('😀'.repeat(81), 80)).toBe('😀'.repeat(80));
+    expect(cap('corto', 80)).toBe('corto');
+  });
+  it('cuts names to 80', () => {
+    const cat = categoryToRow(USER, { id: 'c', name: 'a'.repeat(120), icon: 'i', color: 'c', kind: 'expense', isArchived: false, sortOrder: 0, updatedAt: 'T' } as Category);
+    expect(cat.name).toHaveLength(80);
   });
 });

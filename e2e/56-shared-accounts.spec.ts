@@ -193,7 +193,12 @@ class FakeShared {
         return { status: 200, body: { id: g.id, name: g.name, type: g.type, member_count: live.length, already_member: live.some((m) => m.user_id === USER_ID) } };
       }
       case 'shared_join': {
-        const g = this.groups.find((x) => x.invite_code === a.p_code)!;
+        const g = this.groups.find((x) => x.invite_code === a.p_code);
+        if (!g) return { status: 404, body: { code: 'P0002', message: 'shared:bad_code' } };
+        // Migration 0058: who left or was taken out comes back only invited.
+        const mine = g.members.find((m) => m.user_id === USER_ID);
+        if (mine?.status === 'left') return { status: 403, body: { code: '42501', message: 'shared:removed' } };
+        if (mine) { mine.status = 'active'; return { status: 200, body: g.id }; }
         g.members.push({ id: this.id('m'), user_id: USER_ID, email: null, display_name: String(a.p_display_name), role: 'member', status: 'active' });
         return { status: 200, body: g.id };
       }
@@ -204,6 +209,24 @@ class FakeShared {
         // Migration 0039: what I paid stops repeating.
         g.recurring = g.recurring.filter((r) => r.paid_by !== me.id);
         return { status: 204, body: null };
+      }
+      case 'shared_remove_member': {
+        const g = group(a.p_group);
+        const m = g.members.find((x) => x.id === a.p_member)!;
+        m.status = 'left';
+        m.email = null;
+        return { status: 204, body: null };
+      }
+      case 'shared_regenerate_code': {
+        const g = group(a.p_group);
+        g.invite_code = 'NEWC0DE9';
+        return { status: 200, body: g.invite_code };
+      }
+      case 'shared_invite': {
+        const g = group(a.p_group);
+        const m = g.members.find((x) => x.user_id === a.p_contact)!;
+        if (m.status !== 'active') m.status = 'pending';
+        return { status: 200, body: m.id };
       }
       default: return { status: 404, body: { code: 'PGRST202', message: `Could not find the function ${fn}` } };
     }
@@ -969,4 +992,89 @@ test('phone: the account settles on the 10th, and what I owe it falls on that da
   });
   await page.goto(`compartidas/${g.id}`);
   await expect.poll(owe).toEqual(['10:30000']);
+});
+
+test('desktop, Spanish: change the link, take someone out and invite them again (audit SEC-1)', async ({ page, context }) => {
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await signIn(page, true);
+  shared.call('shared_create_group', { p_name: 'Casa', p_type: 'hogar', p_currency: 'COP', p_display_name: 'Andrés' });
+  shared.join('ABCD2345', 'Sofía');
+  shared.join('ABCD2345', 'Mateo');
+  const g = shared.groups[0]!;
+  // Mateo owes me 30.000.
+  const [me, , mateo] = g.members;
+  g.expenses.push({
+    id: 'e-1', concept: 'Mercado', category_key: 'mercado', amount: 60_000, currency: 'COP', paid_by: me!.id, split_mode: 'exact',
+    date: new Date().toISOString().slice(0, 10), created_at: new Date().toISOString(), kind: 'expense', category_name: null,
+    original_currency: null, original_amount: null, fx_rate: null, recurring_id: null, mine: true, created_by: USER_ID,
+    splits: [{ member_id: me!.id, amount: 30_000, pct: null }, { member_id: mateo!.id, amount: 30_000, pct: null }],
+  });
+  await page.goto('compartidas');
+  await expect(page.getByRole('heading', { name: 'Casa' })).toBeVisible();
+
+  // Cambiar enlace: asked first, then the new one is copied.
+  await page.getByRole('button', { name: 'Cambiar enlace' }).click();
+  await page.getByRole('alertdialog', { name: '¿Cambiar el enlace de invitación?' }).getByRole('button', { name: 'Cambiar enlace' }).click();
+  await expect(page.getByText('Enlace nuevo copiado. El anterior ya no sirve.')).toBeVisible();
+  expect(g.invite_code).toBe('NEWC0DE9');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('/u/NEWC0DE9');
+
+  // Mateo owes: he can't be taken out yet (same rule as leaving).
+  const mateoRow = page.getByText('Mateo', { exact: true }).locator('xpath=ancestor::div[2]');
+  await mateoRow.getByRole('button', { name: 'Sacar' }).click();
+  await expect(page.getByText('Mateo tiene saldo pendiente: primero hay que saldar.')).toBeVisible();
+  expect(shared.calls).not.toContain('shared_remove_member');
+
+  // Sofía is settled: out she goes, after ¿Seguro?.
+  const sofiaRow = page.getByText('Sofía', { exact: true }).locator('xpath=ancestor::div[2]');
+  await sofiaRow.getByRole('button', { name: 'Sacar' }).click();
+  await page.getByRole('alertdialog', { name: '¿Sacar a Sofía?' }).getByRole('button', { name: 'Sacar de la cuenta' }).click();
+  await expect(page.getByText('Sofía ya no está en la cuenta')).toBeVisible();
+  expect(g.members[1]!.status).toBe('left');
+
+  // She only comes back invited.
+  await page.getByText('Sofía', { exact: true }).locator('xpath=ancestor::div[2]').getByRole('button', { name: 'Invitar de nuevo' }).click();
+  await expect(page.getByText('Invitaste de nuevo a Sofía')).toBeVisible();
+  expect(g.members[1]!.status).toBe('pending');
+});
+
+test('a link that no longer lets me in says so (audit SEC-1)', async ({ page, context }) => {
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  shared.groups.push({
+    id: 'g-x', name: 'Roomies', type: 'hogar', currency: 'COP', invite_code: 'ROOM2345', created_at: new Date().toISOString(),
+    expenses: [], settlements: [], recurring: [],
+    members: [
+      { id: 'm-a', user_id: 'user-ana', email: null, display_name: 'Ana', role: 'admin', status: 'active' },
+      { id: 'm-me', user_id: USER_ID, email: null, display_name: 'Andrés', role: 'member', status: 'left' },
+    ],
+  });
+  await signIn(page, true);
+  await page.goto('u/ROOM2345');
+  await page.getByRole('button', { name: /Unirme/ }).click();
+  await expect(page.getByText('Ya no estás en esta cuenta. Pide que te inviten de nuevo.')).toBeVisible();
+});
+
+test('phone: deleting the account is allowed with a shared balance, and says what stays (audit LEG-1)', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  shared.call('shared_create_group', { p_name: 'Casa', p_type: 'hogar', p_currency: 'COP', p_display_name: 'Andrés' });
+  shared.join('ABCD2345', 'Sofía');
+  const g = shared.groups[0]!;
+  g.expenses.push({
+    id: 'e-1', concept: 'Mercado', category_key: 'mercado', amount: 60_000, currency: 'COP', paid_by: g.members[1]!.id, split_mode: 'exact',
+    date: new Date().toISOString().slice(0, 10), created_at: new Date().toISOString(), kind: 'expense', category_name: null,
+    original_currency: null, original_amount: null, fx_rate: null, recurring_id: null, mine: false, created_by: 'user-Sofía',
+    splits: [{ member_id: g.members[0]!.id, amount: 30_000, pct: null }, { member_id: g.members[1]!.id, amount: 30_000, pct: null }],
+  });
+  await signIn(page, false);
+  await page.goto('ajustes/cuenta/eliminar');
+  await expect(page.getByTestId('delete-unsettled')).toContainText('Puedes eliminar tu cuenta igual');
+  await expect(page.getByTestId('delete-unsettled').getByRole('link', { name: 'Saldar antes en Casa ›' })).toBeVisible();
+  const remove = page.getByRole('button', { name: 'Eliminar mi cuenta' });
+  await page.getByLabel('Escribe tu contraseña para confirmar').fill('clave-actual-123');
+  await expect(remove).toBeEnabled();
 });

@@ -59,11 +59,12 @@ function DeleteAccountForm({ email }: { email: string }) {
   const captcha = useTurnstile(captchaBox);
   const captchaToken = captcha.token ?? undefined;
   const waitingForCaptcha = captcha.enabled && !captcha.token;
-  // Same rule as leaving a shared account (audit D-8): with something unsettled
-  // the other person kept a debt nobody would pay. The server checks it too.
+  // Deleting is always allowed (Ley 1581, audit 2026-11-15 D1): what's
+  // unsettled in a shared account stays there, frozen under my name, for the
+  // others to see and settle (migration 0059). We only say so first.
   const { snapshot } = useSharedState();
   const unsettled = snapshot.groups.filter((g) => !canLeaveGroup(g));
-  const canDelete = !busy && !waitingForCaptcha && password.length > 0 && unsettled.length === 0;
+  const canDelete = !busy && !waitingForCaptcha && password.length > 0;
 
   async function remove(e: React.FormEvent) {
     e.preventDefault();
@@ -84,7 +85,7 @@ function DeleteAccountForm({ email }: { email: string }) {
       try { sessionStorage.setItem(ACCOUNT_DELETED_KEY, '1'); } catch { /* private mode */ }
       window.location.reload();
     } catch (e) {
-      // The server's own check (migration 0040), if this device's copy was stale.
+      // A server still on migration 0040 refuses with balances.
       setError(String((e as { message?: string })?.message ?? '').includes('shared:unsettled') ? t('set.delUnsettled') : translateError(e));
       setBusy(false);
       // A token works once, whatever happened.
@@ -111,8 +112,8 @@ function DeleteAccountForm({ email }: { email: string }) {
       </Link>
 
       {unsettled.length > 0 && (
-        <div role="alert" data-testid="delete-unsettled" style={{ ...card, padding: '14px 16px', marginTop: 14 }}>
-          <p style={{ margin: 0, fontSize: 'var(--text-base)', color: 'var(--danger-text)', fontWeight: 600 }}>{t('set.delUnsettled')}</p>
+        <div role="note" data-testid="delete-unsettled" style={{ ...card, padding: '14px 16px', marginTop: 14 }}>
+          <p style={{ margin: 0, fontSize: 'var(--text-base)', color: 'var(--text)', fontWeight: 600 }}>{t('set.delBalancesStay')}</p>
           {unsettled.map((g) => (
             <Link key={g.id} to={`/compartidas/${g.id}`} style={{ display: 'block', marginTop: 8, color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--text-base)' }}>
               {fill(t('set.delSettleWith'), { group: g.name })}
