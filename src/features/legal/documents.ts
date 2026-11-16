@@ -133,7 +133,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
           'Si dictas un movimiento desde la app del iPhone o un navegador sin reconocimiento de voz: el audio del dictado, solo mientras se convierte en texto; no se guarda.',
           'Si usas Step up AI con "Respuestas con IA" o el dictado: cuántas respuestas con IA y cuántos dictados usaste cada día, para el cupo diario gratis. Ese conteo se borra solo a los 40 días.',
           'Tu aceptación de estos textos: la fecha, la versión aceptada, que confirmaste tener 18 años o más, la plataforma y la versión de la app. Se guarda como prueba de tu autorización.',
-          'Registros técnicos que guardan los proveedores (por ejemplo, dirección IP y hora de una petición) por un tiempo limitado, para seguridad.',
+          'Registros técnicos que guardan los proveedores (por ejemplo, dirección IP y hora de una petición) por un tiempo limitado, para seguridad. Si la app falla, envía un aviso del error (el mensaje técnico, la versión, la plataforma y la pantalla, sin montos, conceptos, correo ni identificadores) que queda en esos mismos registros.',
         ],
         p: [
           'La app no pide tu ubicación, ni tus contactos, ni acceso a tus SMS: lo que llega de un SMS es lo que tu atajo de iOS envía o, en Android, los avisos del banco que tú activas. Sin "Respuestas con IA", Step up AI responde con reglas dentro de tu dispositivo y nada sale de él; con ellas, un resumen va a Cloudflare Workers AI y, para preguntas complejas, a Anthropic (ver Encargados). El historial del chat se guarda solo en tu dispositivo.',
@@ -499,7 +499,7 @@ const EN: Record<LegalSlug, LegalDocument> = {
           'If you dictate a transaction from the iPhone app or a browser without speech recognition: the dictation audio, only while it is turned into text; it is not kept.',
           'If you use Step up AI with "AI answers" or dictation: how many AI answers and dictations you used each day, for the free daily quota. That count is deleted on its own after 40 days.',
           'Your acceptance of these texts: the date, the version accepted, that you confirmed being 18 or older, the platform and the app version. It is kept as proof of your authorisation.',
-          'Technical logs kept by the providers (for example, IP address and time of a request) for a limited time, for security.',
+          'Technical logs kept by the providers (for example, IP address and time of a request) for a limited time, for security. If the app fails, it sends an error notice (the technical message, the version, the platform and the screen, with no amounts, descriptions, email or identifiers) that stays in those same logs.',
         ],
         p: [
           'The app does not ask for your location, your contacts or access to your SMS: what arrives from an SMS is what your iOS shortcut sends or, on Android, the bank notices you turn on. Without "AI answers", Step up AI answers with rules on your device and nothing leaves it; with them, a summary goes to Cloudflare Workers AI and, for complex questions, to Anthropic (see processors). The chat history is kept only on your device.',

@@ -12,7 +12,9 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
-## [1.32.0] — 2026-11-16
+## [1.33.0] — 2026-11-16
+
+Audit 2026-11-15 tasks T-12 to T-18 in one release.
 
 ### Added
 - Ajustes › Tema y barra › "Tamaño del texto: Normal / Grande". Grande makes
@@ -58,6 +60,7 @@ so each heading is unique; the dates are the real ones.
   `shared_add_expense` and the 15-argument `shared_put_expense`, and takes
   `shared_edit_expense` away from the app (it's still used inside
   `shared_edit_movement`) (BE-6).
+
 ### Fixed
 - Dictation with several figures: "2 pizzas de 30 mil" is $30.000, "cuota 2
   de 12 por 100 mil" is $100.000; "1 millón 200 mil" and "15 mil 500" are one
@@ -73,6 +76,22 @@ so each heading is unique; the dates are the real ones.
   counts 26 a year, and a custom rule with no valid pattern counts 0 (FIN-14).
 - "Saldo a favor" can't be typed by hand any more (the next recount overwrote
   it); the sheet explains where it comes from (FIN-15).
+- Sync over the long run (audit 2026-11-15, T-14): savings pockets, their
+  moves, trips and savings plans deleted more than 170 days ago are dropped
+  on the device instead of being uploaded again after the server purges
+  them, and a device away for months no longer brings back one deleted and
+  purged elsewhere (BE-2).
+- The incremental sync always re-reads two minutes before its cursor and
+  moves the cursor by the server's clock, so a row confirmed late is never
+  skipped, however long the device was away; rows it already has at the same
+  version are dropped. Same for deletions (BE-4).
+- Errors in production (T-17): a crash or an unhandled promise rejection is
+  reported to the Worker's logs (`POST /api/error`), once per session and
+  kind, with no amounts, concepts, email or ids (OPS-5). The privacy policy
+  says so in "Registros técnicos".
+- The Worker's `/api/*` no longer sends `access-control-allow-origin: *` and
+  answers 413 to bodies over the cap (SEC-5).
+
 
 ## [1.31.0] — 2026-11-16
 

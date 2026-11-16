@@ -901,7 +901,6 @@ export const ES = {
     'reminderRule.appName': 'STEP UP',
     'methods.subDebit': 'sale al instante',
     'methods.subTransfer': 'sale al instante',
-    'budgets.soFar': 'Llevas {spent} de {limit}',
     'recurring.twiceAMonth': 'Dos veces al mes',
     'recurring.twiceFirstDay': 'Primer pago, el día',
     'recurring.twiceSecondDay': 'Segundo pago, el día',

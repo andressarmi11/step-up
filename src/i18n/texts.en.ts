@@ -886,7 +886,6 @@ export const EN: Partial<Record<TextKey, string>> = {
     'reminderRule.appName': 'STEP UP',
     'methods.subDebit': 'instant',
     'methods.subTransfer': 'instant',
-    'budgets.soFar': 'Spent {spent} of {limit}',
     'recurring.twiceAMonth': 'Twice a month',
     'recurring.twiceFirstDay': 'First payment, on day',
     'recurring.twiceSecondDay': 'Second payment, on day',
