@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import { translate } from '@/i18n/language';
+import { reportError } from '@/lib/reportError';
 
 /**
  * Turns a blank screen into a message that can be resolved.
@@ -36,7 +37,10 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error) {
-    if (!isStaleChunk(error)) return;
+    if (!isStaleChunk(error)) {
+      void reportError('render', error);
+      return;
+    }
     // Only once: if reloading doesn't fix it, better to show the message
     // than to leave the user in a reload loop.
     try {

@@ -134,3 +134,50 @@ describe('worker /api/transcribe', () => {
     expect(e.AI.run).not.toHaveBeenCalled();
   });
 });
+
+describe('worker /api/error and the /api guards (audit OPS-5, SEC-5)', () => {
+  const report = (b: unknown, headers: Record<string, string> = {}) =>
+    new Request('https://stepup-finance.com/api/error', { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: typeof b === 'string' ? b : JSON.stringify(b) });
+  const ok = { kind: 'render', message: 'Cannot read properties of undefined', stack: 'at Home (Home.tsx)', version: '1.31.1', platform: 'web', route: '/movimientos' };
+
+  it('logs an allowed report and answers 204, with no model or database call', async () => {
+    const f = vi.fn();
+    vi.stubGlobal('fetch', f);
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const e = env(async () => ({}));
+    const r = await worker.fetch(report(ok), e);
+    expect(r.status).toBe(204);
+    expect(log).toHaveBeenCalledWith('app-error', JSON.stringify(ok));
+    expect(f).not.toHaveBeenCalled();
+    expect(e.AI.run).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  it('refuses fields it does not expect, long ones, non-strings and junk', async () => {
+    const e = env(async () => ({}));
+    expect((await worker.fetch(report({ ...ok, email: 'a@b.co' }), e)).status).toBe(400);
+    expect((await worker.fetch(report({ ...ok, amount: 35000 }), e)).status).toBe(400);
+    expect((await worker.fetch(report({ ...ok, message: 'x'.repeat(301) }), e)).status).toBe(400);
+    expect((await worker.fetch(report({ kind: 'render' }), e)).status).toBe(400);
+    expect((await worker.fetch(report('not json'), e)).status).toBe(400);
+    expect((await worker.fetch(report([ok]), e)).status).toBe(400);
+    expect((await worker.fetch(new Request('https://stepup-finance.com/api/error'), e)).status).toBe(405);
+  });
+
+  it('413 for a big report and for any /api body declared over the cap', async () => {
+    const e = env(async () => ({ response: 'x' }));
+    expect((await worker.fetch(report({ ...ok, stack: 'x'.repeat(5000) }), e)).status).toBe(413);
+    const big = new Request('https://stepup-finance.com/api/assistant', { method: 'POST', headers: { authorization: 'Bearer tok', 'content-length': '300000' }, body: '{}' });
+    expect((await worker.fetch(big, e)).status).toBe(413);
+    expect(e.AI.run).not.toHaveBeenCalled();
+  });
+
+  it('sends no CORS header: other sites cannot call the API', async () => {
+    quota('ok');
+    const e = env(async () => ({ response: 'Hola' }));
+    const r = await worker.fetch(post(), e);
+    expect(r.headers.get('access-control-allow-origin')).toBeNull();
+    const pre = await worker.fetch(new Request('https://stepup-finance.com/api/assistant', { method: 'OPTIONS' }), e);
+    expect(pre.headers.get('access-control-allow-origin')).toBeNull();
+  });
+});

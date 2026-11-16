@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { goneWhileAway, isStale, since } from './syncService';
+import { goneWhileAway, isStale, nextCursor, since } from './syncService';
 import type { Transaction } from '@/domain/types';
 
 const tx = (id: string, updatedAt: string) => ({ id, updatedAt }) as Transaction;
@@ -34,17 +34,34 @@ describe('a device that has not synced in months', () => {
 });
 
 describe('where the next pull starts', () => {
-  const now = Date.parse('2026-09-29T12:00:00Z');
-
-  it('re-reads the last two minutes while the cursor is fresh', () => {
-    expect(since('2026-09-29T11:58:00.000Z', now)).toBe('2026-09-29T11:56:00.000Z');
-  });
-
-  it('reads exactly from an old cursor, so a batch at the cursor is not re-downloaded', () => {
-    expect(since('2026-09-29T10:00:00.123456+00:00', now)).toBe('2026-09-29T10:00:00.123456+00:00');
+  it('always re-reads the two minutes before the cursor, however old it is (audit BE-4)', () => {
+    expect(since('2026-09-29T11:58:00.000Z')).toBe('2026-09-29T11:56:00.000Z');
+    expect(since('2026-09-29T10:00:00.123456+00:00')).toBe('2026-09-29T09:58:00.123Z');
   });
 
   it('downloads everything without a cursor', () => {
-    expect(since(null, now)).toBeNull();
+    expect(since(null)).toBeNull();
+  });
+});
+
+describe('where the cursor goes after a pull', () => {
+  const server = Date.parse('2026-09-29T12:00:00Z');
+
+  it('moves an idle cursor to the server clock minus the overlap, so an old batch is re-read once, not forever', () => {
+    expect(nextCursor(null, server)).toBe('2026-09-29T11:58:00.000Z');
+    expect(nextCursor('2026-09-29T10:00:00.5+00:00', server)).toBe('2026-09-29T11:58:00.000Z');
+  });
+
+  it('keeps the newest stamp seen when it is later, and works without the server clock', () => {
+    expect(nextCursor('2026-09-29T11:59:30.123456+00:00', server)).toBe('2026-09-29T11:59:30.123456+00:00');
+    expect(nextCursor('2026-09-29T10:00:00+00:00', null)).toBe('2026-09-29T10:00:00+00:00');
+    expect(nextCursor(null, null)).toBeNull();
+  });
+
+  it('a row confirmed late, after the device was away more than 10 minutes, still comes in', () => {
+    // Pull at 12:00 left the cursor at 11:58. A row stamped 11:59 committed
+    // at 12:01; the device comes back at 13:00 and reads from 11:56.
+    const cursor = nextCursor(null, server)!;
+    expect(since(cursor)! < '2026-09-29T11:59:00.000Z').toBe(true);
   });
 });

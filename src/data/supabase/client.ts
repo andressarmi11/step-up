@@ -10,6 +10,7 @@
  * if this function actually gets called.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { clockedFetch } from './serverClock';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -35,7 +36,7 @@ export async function getSupabase(): Promise<SupabaseClient> {
   }
   if (!client) {
     const { createClient } = await import('@supabase/supabase-js');
-    client = createClient(url!, anonKey!, { auth: { storageKey: SESSION_STORAGE_KEY } });
+    client = createClient(url!, anonKey!, { auth: { storageKey: SESSION_STORAGE_KEY }, global: { fetch: clockedFetch } });
   }
   return client;
 }

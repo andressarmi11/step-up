@@ -3,6 +3,10 @@
  * (Step up AI con modelo, 1.3.0). Workers AI on the free plan: 10.000
  * neurons a day for everyone; Supabase's ai_take_quota() keeps each person
  * to 8 answers a day and everyone to 30, under that. Nothing is stored here.
+ *
+ * No CORS headers: the web app calls from its own origin and the
+ * Android/iOS app through CapacitorHttp, so no other site gets to use these
+ * routes with a stolen token (audit SEC-5).
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { LLM_MODELS, llmMessages, llmText, needsClaude, parseLlmRequest, type LlmRequest } from '../src/domain/savings/chat/llm';
@@ -42,7 +46,7 @@ async function askClaude(env: Env, req: LlmRequest): Promise<string> {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' },
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
   });
 
 async function takeQuota(env: Env, auth: string, fn = 'ai_take_quota'): Promise<string> {
@@ -57,9 +61,6 @@ async function takeQuota(env: Env, auth: string, fn = 'ai_take_quota'): Promise<
 }
 
 async function assistant(request: Request, env: Env): Promise<Response> {
-  if (request.method === 'OPTIONS') {
-    return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'authorization, content-type' } });
-  }
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   const auth = request.headers.get('authorization') ?? '';
   if (!auth.startsWith('Bearer ')) return json({ error: 'auth' }, 401);
@@ -107,9 +108,6 @@ const MAX_AUDIO_B64 = 200_000;
  * (dictation_take_quota). Nothing is stored.
  */
 async function transcribe(request: Request, env: Env): Promise<Response> {
-  if (request.method === 'OPTIONS') {
-    return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'authorization, content-type' } });
-  }
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   const auth = request.headers.get('authorization') ?? '';
   if (!auth.startsWith('Bearer ')) return json({ error: 'auth' }, 401);
@@ -137,9 +135,46 @@ async function transcribe(request: Request, env: Env): Promise<Response> {
   return json({ limit: 'global' }, 429);
 }
 
+/** The most any /api body may weigh: a dictation clip plus its JSON. */
+const MAX_BODY = MAX_AUDIO_B64 + 1024;
+const MAX_ERROR_BODY = 4096;
+
+/** Refused before reading: the length the client declared is over the cap. */
+function tooBig(request: Request, max: number): boolean {
+  const n = Number(request.headers.get('content-length') ?? 0);
+  return Number.isFinite(n) && n > max;
+}
+
+/** The fields a report may carry, and how long each may be. Anything else is refused. */
+const ERROR_FIELDS: Record<string, number> = { kind: 12, message: 300, stack: 1200, version: 20, platform: 10, route: 120 };
+
+/**
+ * POST /api/error: the app reports a crash (ErrorBoundary) or an unhandled
+ * promise rejection, at most once per session and kind (src/lib/reportError.ts).
+ * It only goes to the Worker's logs (Workers Logs, free): no amounts,
+ * concepts, email or ids — the app strips them before sending — and this
+ * refuses any field it does not expect (audit OPS-5).
+ */
+async function reportError(request: Request): Promise<Response> {
+  if (request.method !== 'POST') return json({ error: 'method' }, 405);
+  if (tooBig(request, MAX_ERROR_BODY)) return json({ error: 'too large' }, 413);
+  const raw = await request.text();
+  if (raw.length > MAX_ERROR_BODY) return json({ error: 'too large' }, 413);
+  let body: unknown;
+  try { body = JSON.parse(raw); } catch { return json({ error: 'bad request' }, 400); }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'bad request' }, 400);
+  const entries = Object.entries(body as Record<string, unknown>);
+  const ok = entries.length > 0 && entries.every(([k, v]) => k in ERROR_FIELDS && typeof v === 'string' && v.length <= ERROR_FIELDS[k]!);
+  if (!ok || typeof (body as { message?: unknown }).message !== 'string') return json({ error: 'bad request' }, 400);
+  console.error('app-error', JSON.stringify(body));
+  return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/') && tooBig(request, MAX_BODY)) return json({ error: 'too large' }, 413);
+    if (url.pathname === '/api/error') return reportError(request);
     if (url.pathname === '/api/assistant') {
       try {
         return await assistant(request, env);

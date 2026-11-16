@@ -3,20 +3,17 @@ import type { EntityTable } from 'dexie';
 import { db } from '../db';
 import { getSupabase } from '../supabase/client';
 import { listRemote, saveRemote, type PocketTable } from '../supabase/pockets';
-import { newest as newer } from './newest';
+import { planSoftSync } from './softRows';
 
-async function syncTable<T extends { id: string; updatedAt: string }>(name: PocketTable, table: EntityTable<T, 'id'>): Promise<{ pulled: number; pushed: number }> {
+async function syncTable<T extends { id: string; updatedAt: string; deletedAt?: string }>(name: PocketTable, table: EntityTable<T, 'id'>, staleCursor: string | null): Promise<{ pulled: number; pushed: number }> {
   const remote = (await listRemote(name)) as T[] | null;
   if (remote === null) {
     console.warn(`Sync: falta la tabla ${name}; lo suyo queda solo en este dispositivo.`);
     return { pulled: 0, pushed: 0 };
   }
-  const local = await table.toArray();
-  const localById = new Map(local.map((p) => [p.id, p]));
-  const remoteById = new Map(remote.map((p) => [p.id, p]));
-  const pull = remote.filter((r) => { const l = localById.get(r.id); return !l || newer(r.updatedAt, l.updatedAt); });
+  const { dropLocal, pull, push } = planSoftSync(await table.toArray(), remote, staleCursor);
+  if (dropLocal.length > 0) await table.bulkDelete(dropLocal as never);
   if (pull.length > 0) await table.bulkPut(pull);
-  const push = local.filter((l) => { const r = remoteById.get(l.id); return !r || newer(l.updatedAt, r.updatedAt); });
   if (push.length > 0) {
     const supabase = await getSupabase();
     const { data: { session } } = await supabase.auth.getSession();
@@ -25,9 +22,10 @@ async function syncTable<T extends { id: string; updatedAt: string }>(name: Pock
   return { pulled: pull.length, pushed: push.length };
 }
 
-export async function syncPockets(): Promise<{ pulled: number; pushed: number }> {
-  const a = await syncTable('savings_pockets', db.savingsPockets);
-  const b = await syncTable('savings_moves', db.savingsMoves);
-  const c = await syncTable('trips', db.trips);
+/** `staleCursor`: the movements cursor from before this sync, only when it is stale (softRows.ts). */
+export async function syncPockets(staleCursor: string | null = null): Promise<{ pulled: number; pushed: number }> {
+  const a = await syncTable('savings_pockets', db.savingsPockets, staleCursor);
+  const b = await syncTable('savings_moves', db.savingsMoves, staleCursor);
+  const c = await syncTable('trips', db.trips, staleCursor);
   return { pulled: a.pulled + b.pulled + c.pulled, pushed: a.pushed + b.pushed + c.pushed };
 }

@@ -12,6 +12,25 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.31.1] — 2026-11-16
+
+### Fixed
+- Sync over the long run (audit 2026-11-15, T-14): savings pockets, their
+  moves, trips and savings plans deleted more than 170 days ago are dropped
+  on the device instead of being uploaded again after the server purges
+  them, and a device away for months no longer brings back one deleted and
+  purged elsewhere (BE-2).
+- The incremental sync always re-reads two minutes before its cursor and
+  moves the cursor by the server's clock, so a row confirmed late is never
+  skipped, however long the device was away; rows it already has at the same
+  version are dropped. Same for deletions (BE-4).
+- Errors in production (T-17): a crash or an unhandled promise rejection is
+  reported to the Worker's logs (`POST /api/error`), once per session and
+  kind, with no amounts, concepts, email or ids (OPS-5). The privacy policy
+  says so in "Registros técnicos".
+- The Worker's `/api/*` no longer sends `access-control-allow-origin: *` and
+  answers 413 to bodies over the cap (SEC-5).
+
 ## [1.31.0] — 2026-11-16
 
 ### Added

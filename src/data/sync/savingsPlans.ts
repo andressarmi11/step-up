@@ -6,22 +6,18 @@
 import { db } from '../db';
 import { getSupabase } from '../supabase/client';
 import { listRemoteSavingsPlans, saveRemoteSavingsPlans } from '../supabase/savingsPlans';
-import { newest as newer } from './newest';
+import { planSoftSync } from './softRows';
 
-export async function syncSavingsPlans(): Promise<{ pulled: number; pushed: number }> {
+/** `staleCursor`: as in syncPockets (softRows.ts). */
+export async function syncSavingsPlans(staleCursor: string | null = null): Promise<{ pulled: number; pushed: number }> {
   const remote = await listRemoteSavingsPlans();
   if (remote === null) {
     console.warn('Sync: falta la tabla savings_plans (migración 0020); el plan de ahorro queda solo en este dispositivo.');
     return { pulled: 0, pushed: 0 };
   }
-  const local = await db.savingsPlans.toArray();
-  const localById = new Map(local.map((p) => [p.id, p]));
-  const remoteById = new Map(remote.map((p) => [p.id, p]));
-
-  const pull = remote.filter((r) => { const l = localById.get(r.id); return !l || newer(r.updatedAt, l.updatedAt); });
+  const { dropLocal, pull, push } = planSoftSync(await db.savingsPlans.toArray(), remote, staleCursor);
+  if (dropLocal.length > 0) await db.savingsPlans.bulkDelete(dropLocal);
   if (pull.length > 0) await db.savingsPlans.bulkPut(pull);
-
-  const push = local.filter((l) => { const r = remoteById.get(l.id); return !r || newer(l.updatedAt, r.updatedAt); });
   if (push.length > 0) {
     const supabase = await getSupabase();
     const { data: { session } } = await supabase.auth.getSession();

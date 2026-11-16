@@ -12,8 +12,11 @@ import { applyGlassSheets } from './lib/glassSheets';
 import { rememberPendingJoin } from './features/shared/JoinScreen';
 import { IS_NATIVE, listenToAppLinks } from './lib/native';
 import { isAppLink } from './features/landing/appLink';
+import { watchUnhandledRejections } from './lib/reportError';
 
 // The tab bar's transparency (BARRA.md), before React paints anything.
+// A failure nobody caught reaches the Worker's logs (audit OPS-5).
+watchUnhandledRejections();
 applyNavBar();
 applyGlassSheets();
 // An invite link opened before signing in: keep the code for after (JoinScreen).
