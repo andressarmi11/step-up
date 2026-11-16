@@ -5,7 +5,7 @@
  * billetes nobody recorded getting) doesn't make it negative. null when
  * there's none yet.
  */
-import { isCashMove, type Id, type ISODate, type Transaction } from '../types';
+import { isCardPayment, isCashMove, type Id, type ISODate, type Transaction } from '../types';
 
 export function cashInWallet(txs: readonly Transaction[], cashMethodIds: ReadonlySet<Id>, today: ISODate): number | null {
   const live = txs.filter((t) => t.status !== 'cancelled' && t.date <= today);
@@ -16,7 +16,7 @@ export function cashInWallet(txs: readonly Transaction[], cashMethodIds: Readonl
   for (const t of live) {
     if (t.date < from) continue;
     if (isCashMove(t)) total += t.amount;
-    else if (t.paymentMethodId && cashMethodIds.has(t.paymentMethodId) && t.status === 'paid' && !t.savingsOut) {
+    else if (t.paymentMethodId && cashMethodIds.has(t.paymentMethodId) && t.status === 'paid' && (!t.savingsOut || isCardPayment(t))) {
       total += t.type === 'income' ? t.amount : -t.amount;
     }
   }

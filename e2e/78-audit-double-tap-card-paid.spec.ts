@@ -62,6 +62,8 @@ test('paying the card since the last cuadre is not a shortfall', async ({ page }
   await page.clock.setFixedTime(new Date('2026-12-10T12:00:00'));
   await page.goto('tarjeta');
   await page.getByRole('button', { name: 'Marcar pagado' }).first().click();
+  // 1.30.0 asks which account it left; without one, the notice covers it.
+  await page.getByTestId('pay-from-none').click();
   await expect(page.getByRole('button', { name: 'Marcar pagado' })).toHaveCount(0);
 
   await square(page, '790000');

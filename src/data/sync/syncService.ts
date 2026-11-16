@@ -48,7 +48,7 @@ import { reconcileOccurrences } from './duplicateOccurrences';
 import { syncSavingsPlans } from './savingsPlans';
 import { syncPockets } from './pockets';
 import { refreshShared } from './shared';
-import type { Budget, Category, PaymentMethod, RecurringRule, Reminder, Settings, Transaction } from '@/domain/types';
+import { OWN_SETTINGS_FIELDS, type Budget, type Category, type PaymentMethod, type RecurringRule, type Reminder, type Settings, type Transaction } from '@/domain/types';
 
 export interface SyncResult {
   pushed: number;
@@ -122,9 +122,27 @@ export async function newerThanLocal<T extends { id: string; updatedAt: string }
   return result;
 }
 
-export function chooseSettings(local: Settings | undefined, remoteRow: Settings): Settings {
+/**
+ * The newest row wins, except for the fields one device edits on its own
+ * (OWN_SETTINGS_FIELDS: the last cuadre, the pay accounts, the ignored
+ * merchants; audit 2026-11-15, BE-3): each keeps the side that changed it
+ * last (Settings.fieldsAt). When the remote row wins but brings an older
+ * field, the result gets `now` so the next push takes the merge up.
+ */
+export function chooseSettings(local: Settings | undefined, remoteRow: Settings, now = new Date().toISOString()): Settings {
   if (!local) return remoteRow;
-  return newer(remoteRow.updatedAt, local.updatedAt) ? remoteRow : local;
+  const remoteWins = newer(remoteRow.updatedAt, local.updatedAt);
+  const [base, other] = remoteWins ? [remoteRow, local] : [local, remoteRow];
+  let merged = base;
+  for (const f of OWN_SETTINGS_FIELDS) {
+    const at = other.fieldsAt?.[f];
+    if (!at || !newer(at, base.fieldsAt?.[f] ?? '')) continue;
+    // An emptied list comes back from the cloud as missing: [] keeps it empty when pushed.
+    const value = other[f] ?? (f === 'reconcileMark' ? null : []);
+    merged = { ...merged, [f]: value, fieldsAt: { ...merged.fieldsAt, [f]: at } };
+  }
+  if (merged !== base && remoteWins) merged = { ...merged, updatedAt: now };
+  return merged;
 }
 
 /** Applies locally the deletions that come from another device. */
