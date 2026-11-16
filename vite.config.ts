@@ -43,6 +43,23 @@ function copiarIndexA404() {
 }
 
 /**
+ * /version.json with the version being published (audit T-10). The Android
+ * app compares it with its own to say a newer one exists, and links the APK
+ * only when public/descargas/step-up.apk is there (signed with the
+ * distribution key, docs/APP_NATIVA.md).
+ */
+function versionJson(): Plugin {
+  return {
+    name: 'version-json',
+    apply: 'build',
+    generateBundle() {
+      const apk = existsSync('public/descargas/step-up.apk') ? 'https://stepup-finance.com/descargas/step-up.apk' : undefined;
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version, apk }) + '\n' });
+    },
+  };
+}
+
+/**
  * Content-Security-Policy, build only. GitHub Pages can't send headers, so
  * it goes in a <meta>. The app has no inline scripts and talks to exactly
  * one origin, its Supabase; this is the second wall if an XSS ever slips
@@ -102,13 +119,16 @@ export default defineConfig({
   },
   plugins: [
     contentSecurityPolicy(),
+    versionJson(),
     react(),
     tailwindcss(),
     VitePWA({
       // The Android/iOS app (VITE_NATIVE=1) ships its files inside: a service
       // worker would only keep old versions around after an app update.
       disable: process.env.VITE_NATIVE === '1',
-      registerType: 'autoUpdate',
+      // 'prompt': a new deploy waits until the user taps "Recargar" (or closes
+      // the app), instead of swapping files under an open sheet (audit FE-13).
+      registerType: 'prompt',
       includeAssets: ['apple-touch-icon.png', 'favicon.svg', 'icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-64.png'],
       manifest: {
         id: base,

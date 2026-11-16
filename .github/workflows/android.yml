@@ -52,3 +52,30 @@ jobs:
           name: step-up-apk
           path: out/*.apk
           retention-days: 30
+      # The APK people install (public/descargas/step-up.apk), signed with the
+      # distribution key, which lives only in GitHub secrets and Root's backup,
+      # never in the repo (audit T-11). Only by hand and only with the secrets:
+      # the dev key stays for test builds.
+      - name: Signed APK (distribution key)
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: android
+        env:
+          STEPUP_KEYSTORE_BASE64: ${{ secrets.STEPUP_KEYSTORE_BASE64 }}
+          STEPUP_KEYSTORE_PASSWORD: ${{ secrets.STEPUP_KEYSTORE_PASSWORD }}
+          STEPUP_KEY_ALIAS: ${{ secrets.STEPUP_KEY_ALIAS }}
+          STEPUP_KEY_PASSWORD: ${{ secrets.STEPUP_KEY_PASSWORD }}
+        run: |
+          if [ -z "$STEPUP_KEYSTORE_BASE64" ]; then echo "No distribution key in secrets: test APK only."; exit 0; fi
+          echo "$STEPUP_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          export STEPUP_KEYSTORE="$RUNNER_TEMP/release.keystore"
+          VERSION_CODE=$((100000 + GITHUB_RUN_NUMBER)) ./gradlew assembleRelease --no-daemon
+          rm -f "$STEPUP_KEYSTORE"
+          v=$(node -p "require('../package.json').version")
+          mkdir -p ../signed && cp app/build/outputs/apk/release/app-release.apk ../signed/step-up.apk
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs ../signed/step-up.apk | tee "../signed/huella-$v.txt"
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('signed/step-up.apk') != ''
+        with:
+          name: step-up-apk-firmado
+          path: signed/
+          retention-days: 30

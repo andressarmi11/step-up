@@ -12,6 +12,30 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.31.0] — 2026-11-16
+
+### Added
+- The Android app checks `/version.json` (written on every build) and says
+  "Hay una versión nueva de la app"; it links the APK only when the web
+  publishes one signed with the distribution key (audit 2026-11-15, T-10).
+- "Qué cambió": two or three plain lines once per MINOR, never on a first
+  run (seen MINOR in localStorage).
+- In the browser the service worker now waits (`registerType: 'prompt'`): a
+  discreet bar offers "Recargar" instead of swapping files under an open
+  sheet, and an installed PWA looks for a deploy every hour.
+- The Android workflow, run by hand with the `STEPUP_KEYSTORE_*` secrets,
+  also builds the APK signed with the distribution key, which never enters
+  the repo (T-11). The test key stays for local and test builds.
+
+### Fixed
+- A second deploy in the same session reloads by itself again instead of
+  leaving the "La app se actualizó" screen: the reload mark is cleared once
+  the app mounts fine (FE-13).
+
+### Removed
+- The public test APK 1.4.1 (`public/descargas/step-up.apk`) until the
+  signed one is published (decision D3).
+
 ## [1.28.0] — 2026-11-15
 
 ### Added

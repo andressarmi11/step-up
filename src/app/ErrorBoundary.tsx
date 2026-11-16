@@ -17,7 +17,7 @@ import { translate } from '@/i18n/language';
  * and leaves the button, without reloading in a loop.
  */
 
-const RELOAD_MARK = 'myfinance:recarga-por-chunk';
+export const RELOAD_MARK = 'myfinance:recarga-por-chunk';
 
 /** Is this the "the file I requested no longer exists" failure? */
 function isStaleChunk(error: unknown): boolean {
@@ -30,6 +30,21 @@ interface State { error: Error | null }
 
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null };
+
+  private clearMark?: ReturnType<typeof setTimeout>;
+
+  // Loaded fine: forget the mark a moment later, so a second deploy in the
+  // same session reloads by itself again instead of showing the message (FE-13).
+  componentDidMount() {
+    this.clearMark = setTimeout(() => {
+      if (this.state.error) return;
+      try { sessionStorage.removeItem(RELOAD_MARK); } catch { /* no big deal */ }
+    }, 5000);
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this.clearMark);
+  }
 
   static getDerivedStateFromError(error: Error): State {
     return { error };

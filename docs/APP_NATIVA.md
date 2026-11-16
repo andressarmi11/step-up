@@ -58,35 +58,47 @@ port that used to live in `mobile/` was dropped (2026-10-25).
   `major*10000 + minor*100 + patch` (1.2.0 → 10200).
 - Icons and splash come from `assets/` (`npx @capacitor/assets generate`).
 
-## Test APK (today)
+## Test APK
 
-The **Android** workflow builds it on every change to `main` (or by hand:
+The **Android** workflow builds it on PRs that touch `android/` (or by hand:
 Actions → Android → Run workflow). On the run's page, under *Artifacts*,
-`step-up-apk` is a zip with `step-up-<version>.apk`.
+`step-up-apk` is a zip with `step-up-<version>.apk`, signed with the test key
+(`android/keystores/dev.keystore`, committed on purpose: ONLY for local and
+test builds; a newer test APK installs over the old one).
 
-A copy also lives at https://stepup-finance.com/descargas/step-up.apk
-(`public/descargas/`, replaced by hand when a new test APK is worth sharing).
+## Public APK (distribution key, audit T-10/T-11)
 
-Installing on the phone: download the zip on the phone, open the `.apk`
-inside, allow "Install unknown apps" for the browser/Files when Android
-asks, and install. A newer APK installs over the old one and keeps the data,
-because every test APK is signed with the same test key
-(`android/keystores/dev.keystore`, committed on purpose: it is ONLY for
-testing).
+The APK people install is signed with the **distribution key**, which lives
+only in GitHub secrets and Root's backup (password manager + a copy off the
+Mac), never in the repo. Losing it means the app can never be updated over
+an install: everyone reinstalls.
+
+- Secrets: `STEPUP_KEYSTORE_BASE64` (the `.jks` in base64),
+  `STEPUP_KEYSTORE_PASSWORD`, `STEPUP_KEY_ALIAS`, `STEPUP_KEY_PASSWORD`.
+- Running the workflow by hand with those secrets also builds
+  `assembleRelease` signed with it: artifact `step-up-apk-firmado`
+  (`step-up.apk` + the `apksigner` fingerprint).
+- Publish: copy that `step-up.apk` to `public/descargas/step-up.apk` in a PR.
+  `/version.json` (vite.config.ts) then carries its link, and the Android app
+  shows "Hay una versión nueva · Descargar" (`src/features/update/`).
+  Without that file the app only says a new version exists.
+- `public/.well-known/assetlinks.json` trusts only the distribution key's
+  SHA-256, so App Links open only the real app.
+- Moving from a test-key APK to the signed one: Android refuses to install
+  over a different signature, so testers uninstall once and sign in again
+  (their data is in their account).
 
 ## What's left for Google Play
 
 1. Google Play developer account (personal accounts must run a closed test
    with 12 testers for 14 days before going public).
-2. Upload key: `keytool -genkeypair -keystore upload.jks -alias upload
-   -keyalg RSA -keysize 2048 -validity 10000`. Keep it OUT of the repo; save
-   it and its passwords as GitHub secrets.
-3. Release build: `android/app/build.gradle` already signs with it when
+2. Upload key: the distribution key above (Play App Signing re-signs).
+3. Release build: `android/app/build.gradle` signs with it when
    `STEPUP_KEYSTORE`, `STEPUP_KEYSTORE_PASSWORD`, `STEPUP_KEY_ALIAS` and
    `STEPUP_KEY_PASSWORD` are set; the bundle is `./gradlew bundleRelease`
-   (an `.aab`). Add that job to the workflow once the secrets exist.
+   (an `.aab`), a step to add next to `assembleRelease` in the workflow.
 4. Play App Signing: add the SHA-256 that Play Console shows (App signing
-   key) to `public/.well-known/assetlinks.json`, next to the test one.
+   key) to `public/.well-known/assetlinks.json`, next to the distribution one.
 5. Store listing: icon 512, feature graphic 1024×500, screenshots, the
    privacy policy URL (https://stepup-finance.com/legal/privacidad), the
    Data safety form and in-app account deletion (already in Ajustes).

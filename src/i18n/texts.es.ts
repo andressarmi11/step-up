@@ -240,6 +240,16 @@ export const ES = {
     'install.share': 'Compartir',
     'install.add': 'Agregar a inicio',
     'install.detail': 'Al abrirla, entra con tu misma cuenta y tus datos aparecen ahí.',
+
+    // New version and "Qué cambió" (audit T-10)
+    'update.web': 'Hay una versión nueva de Step up.',
+    'update.native': 'Hay una versión nueva de la app ({v}).',
+    'update.download': 'Descargar',
+    'update.soon': 'Pronto podrás descargarla aquí.',
+    'whatsNew.title': 'Qué cambió',
+    'whatsNew.ok': 'Entendido',
+    'whatsNew.1_31.a': 'La app de Android te avisa cuando hay una versión nueva.',
+    'whatsNew.1_31.b': 'En el navegador, una actualización ya no recarga la pantalla sola: tú tocas «Recargar» cuando quieras.',
     'transactions.noResultsTitle': 'Sin resultados',
     'transactions.nothingMatches': 'Nada coincide con',
     'home.leftThisMonth': 'Falta este mes',

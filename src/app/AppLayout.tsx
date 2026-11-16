@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { TabBar } from '@/components/ui/TabBar';
 import { InstallBanner } from '@/components/ui/InstallBanner';
+import { UpdateNotice } from '@/features/update/UpdateNotice';
 import { InboxProvider } from '@/features/inbox/InboxProvider';
 import { ToastHost } from '@/components/ui/Toast';
 import { ConfirmHost } from '@/components/ui/ConfirmSheet';
@@ -99,6 +100,7 @@ function AppShell() {
             }}
           >
             <InstallBanner />
+            <UpdateNotice />
             {/* No LegalFooter here: legal lives in Ajustes → Legal and in
                 LegalLayout, not under every screen. */}
             <Outlet />

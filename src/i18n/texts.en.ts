@@ -226,6 +226,16 @@ export const EN: Partial<Record<TextKey, string>> = {
     'install.share': 'Share',
     'install.add': 'Add to Home Screen',
     'install.detail': 'Open it, sign in with the same account and your data is there.',
+
+    // New version and "What's new" (audit T-10)
+    'update.web': 'A new version of Step up is ready.',
+    'update.native': 'A new version of the app is out ({v}).',
+    'update.download': 'Download',
+    'update.soon': 'You will be able to download it here soon.',
+    'whatsNew.title': "What's new",
+    'whatsNew.ok': 'Got it',
+    'whatsNew.1_31.a': 'The Android app tells you when a new version is out.',
+    'whatsNew.1_31.b': 'In the browser, an update no longer reloads the screen by itself: you tap "Reload" when you want.',
     'transactions.noResultsTitle': 'No results',
     'transactions.nothingMatches': 'Nothing matches',
     'home.leftThisMonth': 'Still due this month',
