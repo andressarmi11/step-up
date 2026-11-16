@@ -9,6 +9,7 @@ import type {
 } from '@/domain/types';
 import { clampIntensity } from '@/domain/seed/categoryColor';
 import { cleanPayAccounts, cleanPayInfo, type PayAccountType } from '@/domain/shared/types';
+import { OWN_SETTINGS_FIELDS } from '@/domain/types';
 
 /**
  * Foreign-currency columns (migration 0013). All three or none: a row with
@@ -66,6 +67,8 @@ export interface SettingsRow {
   ignored_merchants?: string[] | null;
   /** Migration 0054: the last Cuadre con el banco (jsonb). */
   reconcile_mark?: unknown;
+  /** Migration 0057: when each own field last changed (jsonb), see Settings.fieldsAt. */
+  fields_updated_at?: unknown;
   /** Migration 0043: currencies added from the catalog. */
   extra_currencies?: string[] | null;
   /** Migration 0041: a pay day on a weekend or holiday moves ('same' | 'before' | 'after'). */
@@ -81,6 +84,15 @@ export function cleanReconcileMark(v: unknown): ReconcileMark | null {
     date: m.date.slice(0, 10), at: m.at, balance: m.balance, implied: m.implied,
     ...(typeof m.adjustId === 'string' ? { adjustId: m.adjustId } : {}),
   };
+}
+
+/** The cloud's jsonb, checked: only the known fields with a string date. */
+export function cleanFieldsAt(v: unknown): Settings['fieldsAt'] | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const out = Object.fromEntries(OWN_SETTINGS_FIELDS
+    .map((f) => [f, (v as Record<string, unknown>)[f]] as const)
+    .filter(([, at]) => typeof at === 'string'));
+  return Object.keys(out).length ? out : null;
 }
 
 export function settingsFromRow(row: SettingsRow): Settings {
@@ -108,6 +120,7 @@ export function settingsFromRow(row: SettingsRow): Settings {
     ...(row.savings_opening_since ? { savingsOpeningSince: row.savings_opening_since.slice(0, 10) } : {}),
     ...(row.ignored_merchants?.length ? { ignoredMerchants: [...row.ignored_merchants] } : {}),
     ...(cleanReconcileMark(row.reconcile_mark) ? { reconcileMark: cleanReconcileMark(row.reconcile_mark)! } : {}),
+    ...(cleanFieldsAt(row.fields_updated_at) ? { fieldsAt: cleanFieldsAt(row.fields_updated_at)! } : {}),
     ...(row.extra_currencies?.length ? { extraCurrencies: [...row.extra_currencies] } : {}),
     ...(row.pay_day_shift === 'before' || row.pay_day_shift === 'after' || row.pay_day_shift === 'same'
       ? { payDayShift: row.pay_day_shift } : {}),
@@ -140,6 +153,8 @@ export function settingsToRow(userId: string, s: Settings): SettingsRow {
     ...(s.ignoredMerchants !== undefined ? { ignored_merchants: [...s.ignoredMerchants] } : {}),
     // Only once set, for the same reason as payInfo (migration 0054); null clears it.
     ...(s.reconcileMark !== undefined ? { reconcile_mark: s.reconcileMark } : {}),
+    // Only once set, for the same reason as payInfo (migration 0057).
+    ...(s.fieldsAt !== undefined ? { fields_updated_at: s.fieldsAt } : {}),
     // Only once set, for the same reason as payInfo (migration 0043).
     ...(s.extraCurrencies !== undefined ? { extra_currencies: [...s.extraCurrencies] } : {}),
     // Only once chosen, for the same reason as payInfo (migration 0041).

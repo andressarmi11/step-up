@@ -12,6 +12,28 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.30.0] — 2026-11-16
+
+### Added
+- Tarjetas: "Marcar pagado" asks which account the payment left and records
+  it as a "Pago tarjeta …" movement (audit 2026-11-15, FIN-1b, Root's D11 a).
+  It is not spending: "Te queda", Análisis, budgets and "Hoy llevas" ignore
+  it, since the purchases already counted; the cuadre con el banco and the
+  cash wallet do subtract it, so the cuadre matches without an adjustment and
+  the "Pagaste la tarjeta" notice no longer adds that statement again.
+  "Solo marcar pagado" keeps the old behaviour. "Pagué otro monto" asks the
+  account too.
+- Bank SMS: more ways of paying the card are recognised as a card payment
+  ("abono a tu tarjeta de credito *1234", "pagaste … a tu T.Cred *6648",
+  with the bank's name in between), never as income or a new expense
+  (FIN-6). Card purchases ("Compraste … con tu T.Cred") are unchanged.
+
+### Fixed
+- Sync between phones: the last cuadre, the pay accounts and the ignored
+  merchants are merged field by field (migration 0057, `fields_updated_at`),
+  so a theme change made offline on another phone no longer wipes them
+  (audit 2026-11-15, BE-3).
+
 ## [1.28.0] — 2026-11-15
 
 ### Added

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Transaction } from '../types';
+import { cardPaymentRow } from '../credit-card/cardPayment';
 import { cashInWallet } from './cashWallet';
 import { impliedBalance } from '../reconcile/reconcile';
 
@@ -34,5 +35,11 @@ describe('cuadre', () => {
       tx({ amount: 50000, savingsOut: true, categoryId: 'cat-ahorro', paymentMethodId: 'pm-debit' }),
     ];
     expect(impliedBalance(txs, new Set(), '2026-11-06')).toBe(0);
+  });
+
+  it('paying the card in cash takes it out of the wallet (1.30.0)', () => {
+    const retiro = tx({ amount: 200_000, savingsOut: true, categoryId: null, paymentMethodId: null });
+    const pay = cardPaymentRow({ cardId: 'tc', paymentDate: '2026-11-02', fromId: 'pm-cash', amount: 50_000, concept: 'Pago tarjeta', today: '2026-11-03', now: '2026-11-03T10:00:00Z' });
+    expect(cashInWallet([retiro, pay], cash, '2026-11-06')).toBe(150_000);
   });
 });

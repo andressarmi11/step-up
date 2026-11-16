@@ -1,6 +1,6 @@
 import { db } from '../db';
 import type { Repository } from '../repository';
-import type { Settings } from '@/domain/types';
+import { OWN_SETTINGS_FIELDS, type Settings } from '@/domain/types';
 import { normalize } from '@/domain/inference/conceptInference';
 import { makeTombstone, type DeletableEntity } from '../sync/tombstones';
 import { removableOnRuleDelete } from '@/domain/recurring/propagate';
@@ -19,6 +19,13 @@ import { requestSyncSoon } from '../sync/useCloudSync';
  */
 function seal<T extends { updatedAt: string }>(row: T): T {
   return { ...row, updatedAt: new Date().toISOString() };
+}
+
+/** Dates each own field that changed (Settings.fieldsAt), so sync can merge them one by one. */
+export function stampOwnFields(prev: Settings | undefined, next: Settings, now: string): Settings {
+  const changed = OWN_SETTINGS_FIELDS.filter((f) => JSON.stringify(prev?.[f]) !== JSON.stringify(next[f]));
+  if (changed.length === 0) return next;
+  return { ...next, fieldsAt: { ...next.fieldsAt, ...Object.fromEntries(changed.map((f) => [f, now])) } };
 }
 
 async function deleteWithTombstone(entity: DeletableEntity, id: string): Promise<void> {
@@ -77,7 +84,8 @@ const baseRepository: Repository = {
     // The timestamp is set here and not in every screen: it's the single
     // place all saves pass through, so it's impossible to forget and
     // leave a Settings that sync doesn't know how to date.
-    await db.settings.put({ ...settings, updatedAt: new Date().toISOString() });
+    const now = new Date().toISOString();
+    await db.settings.put(stampOwnFields(await db.settings.get('singleton'), { ...settings, updatedAt: now }, now));
   },
 
   listCategories: () => db.categories.orderBy('sortOrder').toArray(),
