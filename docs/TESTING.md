@@ -47,6 +47,27 @@ They run against a real production build (`npm run build && npm run
 preview`), not against the dev server — closer to what actually gets
 deployed.
 
+## SQL tests (pgTAP)
+
+`supabase/tests/shared.test.sql` tests the real SQL of shared accounts
+and account deletion (create, 40/30/30 expense, settle, leave with and
+without balance, change the link, remove a member, invite again,
+`delete_account` with a balance, `materialize` with a future date,
+permissions and the quota locks). The JS copy in e2e 56 (`FakeShared`)
+doesn't run any of it.
+
+- With Docker: `npx supabase start && npx supabase test db`.
+- Without Docker (Linux or the cloud container, Postgres 16 + pgTAP):
+  `sudo apt-get install -y postgresql-16-pgtap`, start Postgres, then
+  `PGUSER=postgres scripts/pgtap/run.sh`. It creates a throwaway database,
+  applies `scripts/pgtap/stub.sql` (the bits of Supabase the migrations
+  need: `auth.users`, `auth.uid()`, roles, cron) and every migration, and
+  runs the tests.
+
+Not in CI, to save minutes. **A PR that touches
+`supabase/migrations/*shared*` or the shared/account-deletion functions
+isn't merged without these green locally.**
+
 ## What's NOT covered (on purpose)
 
 - The notifications Edge Function (`supabase/functions/send-reminders`)

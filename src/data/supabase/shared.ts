@@ -12,11 +12,12 @@ import { getSupabase } from './client';
 /** Why a write was refused, as the screens explain it (texts `shared.err.*`). */
 export type SharedErrorCode =
   | 'unavailable' | 'offline' | 'not_member' | 'not_contact' | 'bad_split' | 'bad_payer' | 'bad_expense'
-  | 'bad_settlement' | 'over_balance' | 'unsettled' | 'member_left' | 'not_creator' | 'simplified_payments' | 'no_rate' | 'bad_code' | 'no_invite' | 'too_many' | 'bad_name' | 'unknown';
+  | 'bad_settlement' | 'over_balance' | 'unsettled' | 'member_left' | 'not_creator' | 'simplified_payments' | 'no_rate' | 'bad_code' | 'no_invite' | 'too_many' | 'bad_name' | 'removed' | 'bad_member' | 'unknown';
 
 const KNOWN: SharedErrorCode[] = [
   'not_member', 'not_contact', 'bad_split', 'bad_payer', 'bad_expense', 'bad_settlement', 'over_balance',
   'unsettled', 'member_left', 'not_creator', 'simplified_payments', 'no_rate', 'bad_code', 'no_invite', 'too_many', 'bad_name',
+  'removed', 'bad_member',
 ];
 
 export class SharedError extends Error {
@@ -322,4 +323,15 @@ export function settle(input: {
 export async function leaveGroup(groupId: string): Promise<true> {
   await rpc<void>('shared_leave', { p_group: groupId });
   return true;
+}
+
+/** Takes someone else out of the account, same settled-up rule as leaving (migration 0057). */
+export async function removeMember(groupId: string, memberId: string): Promise<true> {
+  await rpc<void>('shared_remove_member', { p_group: groupId, p_member: memberId });
+  return true;
+}
+
+/** A new invite link; the old one stops working (migration 0057). */
+export function regenerateInviteCode(groupId: string): Promise<string> {
+  return rpc<string>('shared_regenerate_code', { p_group: groupId });
 }

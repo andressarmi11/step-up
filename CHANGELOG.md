@@ -12,6 +12,39 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.29.0] — 2026-11-16
+
+### Added
+- Compartidas: "Cambiar enlace" makes a new invite link and the old one stops
+  working; "Sacar" takes someone out of the account, with the same
+  settled-up rule as leaving; "Invitar de nuevo" brings back someone who left
+  or was taken out (audit 2026-11-15, SEC-1, decision D2). Migration 0057.
+- Proof of consent after deleting the account: the acceptances are copied to
+  `consents_archive` with only a hash of the email, for 2 years (LEG-4, D7).
+- `admin_delete_account(uid)` and the "Solicitudes de datos personales"
+  procedure in docs/OPERACION.md for requests by email (LEG-2).
+- pgTAP tests of the real shared-accounts SQL (`supabase/tests/`, run with
+  `npx supabase test db` or `scripts/pgtap/run.sh`) (QA-1, T-04).
+
+### Changed
+- Deleting the account is always allowed, even with balances in a shared
+  account: they stay frozen under your name for the others to see and settle
+  (LEG-1, D1). Migration 0058.
+- Opening an old invite link after leaving or being taken out says "Ya no
+  estás en esta cuenta" instead of rejoining.
+- Privacy policy and "Eliminar tu cuenta" mention the imported bank
+  statement, the 40-day purge of AI and dictation counts, the link and
+  member controls and the consent archive (LEG-1, LEG-3, LEG-4, LEG-5);
+  `UPDATED`/`CONSENT_VERSION` move to 2026-11-15 because what stays after
+  deleting the account changed, so everyone accepts again.
+- Concepts are capped at 200 characters, notes at 2000 and names at 80 before
+  syncing, the same limits migration 0060 adds on the server (SEC-3).
+
+### Fixed
+- AI, Claude and dictation quotas can no longer be skipped with parallel
+  requests (SEC-2). Migration 0059 also purges usage counts older than 40
+  days and old pg_cron history (LEG-3, BE-8).
+
 ## [1.28.0] — 2026-11-15
 
 ### Added
