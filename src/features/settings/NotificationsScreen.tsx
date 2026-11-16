@@ -57,7 +57,7 @@ export function NotificationsScreen() {
           onClick={() => void sendTest()}
           style={{
             width: '100%', height: 46, margin: '12px 0 0', borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none',
-            color: 'var(--q10-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit',
+            color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer', fontFamily: 'inherit',
           }}
         >
           {t('set.notifyTest')}
@@ -131,7 +131,7 @@ function NudgeGroup() {
               aria-label={t('nudge.setTime')}
               value={time}
               onChange={(e) => { if (/^\d{2}:\d{2}$/.test(e.target.value)) change(e.target.value); }}
-              style={{ border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)', borderRadius: 8, padding: '6px 10px', fontSize: 17, fontFamily: 'inherit' }}
+              style={{ border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)', borderRadius: 8, padding: '6px 10px', fontSize: 'var(--fs-17)', fontFamily: 'inherit' }}
             />
           </ControlRow>
         )}

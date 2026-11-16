@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { syncErrorText } from '@/components/ui/syncErrorText';
 import { isSupabaseConfigured } from '@/data/supabase/client';
 import { createToken, hasToken, ingestUrl, savedToken } from '@/data/supabase/inbox';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { useSession } from '@/features/auth/useSession';
 import { useT } from '@/i18n/language';
 import { card, noteStyle } from './ui';
+import { shortcutFields } from './shortcutRequest';
 
 /**
  * The token that iOS Shortcuts use to drop text into the inbox (Atajos de
@@ -51,7 +53,7 @@ export function AutomationSection() {
       setToken(await createToken());
       setExists(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('automation.couldNotGenerate'));
+      setError(e instanceof Error ? syncErrorText(e.message) : t('automation.couldNotGenerate'));
     } finally {
       setBusy(false);
     }
@@ -67,15 +69,15 @@ export function AutomationSection() {
     }
   }
 
-  const smsUrl = token ? `${ingestUrl()}?origen=sms&token=${token}&texto=` : '';
-  const dictationUrl = token ? `${ingestUrl()}?origen=dictado&token=${token}&texto=` : '';
+  // POST with JSON (audit SEC-4): the address alone, the key goes in the body.
+  const address = ingestUrl();
   const masked = token ? `${token.slice(0, 4)}••••••••${token.slice(-4)}` : '••••••••••••';
 
   return (
     <div style={{ ...card, padding: 16 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: exists ? 'var(--positive)' : 'var(--line-strong)' }} />
-        <span style={{ flex: 1, fontWeight: 700, fontSize: 15 }}>{exists ? t('set.keyActive') : t('set.keyNone')}</span>
+        <span style={{ flex: 1, fontWeight: 700, fontSize: 'var(--fs-15)' }}>{exists ? t('set.keyActive') : t('set.keyNone')}</span>
         {exists && <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{t('set.keySendOnly')}</span>}
       </div>
 
@@ -87,7 +89,7 @@ export function AutomationSection() {
           <button
             type="button"
             disabled={!token}
-            onClick={() => copy(smsUrl, 'sms')}
+            onClick={() => copy(token ?? '', 'sms')}
             style={{
               border: 'none', background: 'var(--q10-soft)', color: 'var(--q10-text)', height: 30, padding: '0 12px',
               borderRadius: 999, fontWeight: 600, fontSize: 'var(--text-sm)', cursor: token ? 'pointer' : 'not-allowed',
@@ -107,15 +109,15 @@ export function AutomationSection() {
       {token && (
         <details style={{ marginTop: 10 }}>
           <summary style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', cursor: 'pointer' }}>{t('set.moreAddresses')}</summary>
+          <p style={{ margin: '8px 0 4px', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('automation.postHowTo')}</p>
+          <code style={{ display: 'block', fontSize: 'var(--fs-12)', wordBreak: 'break-all', marginBottom: 6, color: 'var(--text)' }}>{address}</code>
+          <button type="button" onClick={() => copy(address, 'address')} style={{ ...btn, marginBottom: 10 }}>
+            {copied === 'address' ? t('automation.copiedTick') : t('automation.copyAddress')}
+          </button>
+          <p style={{ margin: '8px 0 4px', fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-muted)' }}>{t('automation.forSmsFields')}</p>
+          <code data-testid="shortcut-fields-sms" style={{ display: 'block', fontSize: 'var(--fs-12)', wordBreak: 'break-all', whiteSpace: 'pre-wrap', marginBottom: 6, color: 'var(--text)' }}>{shortcutFields('sms', token)}</code>
           <p style={{ margin: '8px 0 4px', fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-muted)' }}>{t('automation.forDictationShortcut')}</p>
-          <code style={{ display: 'block', fontSize: 12, wordBreak: 'break-all', marginBottom: 6, color: 'var(--text)' }}>{dictationUrl}</code>
-          <button type="button" onClick={() => copy(dictationUrl, 'dictado')} style={{ ...btn, marginBottom: 10 }}>
-            {copied === 'dictado' ? t('automation.copiedTick') : t('automation.copyDictationAddress')}
-          </button>
-          <code style={{ display: 'block', fontSize: 12, wordBreak: 'break-all', margin: '6px 0', color: 'var(--text-muted)' }}>{token}</code>
-          <button type="button" onClick={() => copy(token, 'token')} style={btn}>
-            {copied === 'token' ? t('automation.copiedTick') : t('automation.copyKeyAlone')}
-          </button>
+          <code style={{ display: 'block', fontSize: 'var(--fs-12)', wordBreak: 'break-all', whiteSpace: 'pre-wrap', marginBottom: 6, color: 'var(--text)' }}>{shortcutFields('dictado', token)}</code>
         </details>
       )}
 

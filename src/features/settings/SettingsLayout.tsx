@@ -28,7 +28,7 @@ export function SettingsLayout() {
   if (!desktop) return <Outlet />;
   return (
     <div className="screen screen-wide">
-      <h1 style={{ margin: '0 0 22px', fontSize: 34, fontWeight: 700, letterSpacing: '-0.025em' }}>{t('settings.title')}</h1>
+      <h1 style={{ margin: '0 0 22px', fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.025em' }}>{t('settings.title')}</h1>
       <div
         data-testid="settings-columns"
         style={{ display: 'grid', gridTemplateColumns: '250px minmax(0, 1fr)', gap: 24, alignItems: 'start' }}
@@ -67,12 +67,12 @@ export function PreferencesScreen() {
     <Screen title={t('desk.langTheme')}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
         <section aria-label={t('settings.language')} style={{ ...card, padding: 22 }}>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t('settings.language')}</h2>
+          <h2 style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 700 }}>{t('settings.language')}</h2>
           <LanguageOptions />
         </section>
         <section aria-label={t('settings.theme')} style={{ ...card, padding: 22 }}>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t('settings.theme')}</h2>
-          <p style={{ margin: '2px 0 16px', fontSize: 13, color: 'var(--text-muted)' }}>{t('desk.themeNote')}</p>
+          <h2 style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 700 }}>{t('settings.theme')}</h2>
+          <p style={{ margin: '2px 0 16px', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('desk.themeNote')}</p>
           <div style={{ maxWidth: 480 }}>
             <ThemeOptions settings={settings} />
           </div>
@@ -131,7 +131,7 @@ function SettingsNav() {
         return (
           <div key={item.to} style={{ display: 'contents' }}>
             {item.group && (
-              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-faint)', padding: '14px 12px 6px' }}>{t(item.group)}</div>
+              <div style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)', padding: '14px 12px 6px' }}>{t(item.group)}</div>
             )}
             <Link
               to={item.to}
@@ -141,7 +141,7 @@ function SettingsNav() {
                 display: 'flex', alignItems: 'center', gap: 10, height: 40, padding: '0 12px', borderRadius: 10,
                 background: active ? 'var(--surface-sunken)' : 'transparent',
                 color: active ? 'var(--text)' : 'var(--text-muted)',
-                fontWeight: 600, fontSize: 15, textDecoration: 'none',
+                fontWeight: 600, fontSize: 'var(--fs-15)', textDecoration: 'none',
               }}
             >
               <span aria-hidden style={{

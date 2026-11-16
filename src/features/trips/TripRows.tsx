@@ -23,13 +23,13 @@ export function TripRows({ trip, on, onToggle, payWith, onPayWith, pocketName, l
   return (
     <div data-testid="trip-rows" style={{ display: 'grid', gap: 8, padding: '10px 12px', borderRadius: 14, border: '1px solid var(--line)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t('trips.trip')}</span>
+        <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('trips.trip')}</span>
         <button
           type="button"
           aria-pressed={on}
           onClick={onToggle}
           style={{
-            minHeight: 32, padding: '0 12px', borderRadius: 999, cursor: 'pointer', fontSize: 13, fontWeight: 600,
+            minHeight: 32, padding: '0 12px', borderRadius: 999, cursor: 'pointer', fontSize: 'var(--fs-13)', fontWeight: 600,
             border: `1.5px solid ${on ? 'var(--q10)' : 'var(--line)'}`,
             background: on ? 'color-mix(in srgb, var(--q10) 14%, var(--surface))' : 'transparent',
             color: on ? 'var(--q10-text)' : 'var(--text-muted)',
@@ -40,7 +40,7 @@ export function TripRows({ trip, on, onToggle, payWith, onPayWith, pocketName, l
       </div>
       {on && trip.fund && (
         <>
-          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t('trips.payWith')}</span>
+          <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('trips.payWith')}</span>
           <Segmented
             size="s"
             label={t('trips.payWith')}
@@ -51,7 +51,7 @@ export function TripRows({ trip, on, onToggle, payWith, onPayWith, pocketName, l
               { value: 'balance', label: t('trips.sourceBalance') },
             ]}
           />
-          {line && <span className="figures" style={{ fontSize: 12, color: 'var(--text-muted)' }}>{line}</span>}
+          {line && <span className="figures" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{line}</span>}
         </>
       )}
     </div>

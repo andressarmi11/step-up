@@ -54,7 +54,7 @@ export function InboxSheet({ review, initialView = 'list' }: {
             <button
               type="button"
               onClick={() => setDetail(false)}
-              style={{ textAlign: 'left', background: 'none', border: 'none', padding: '12px 0', color: 'var(--q10-text)', fontSize: 17, cursor: 'pointer' }}
+              style={{ textAlign: 'left', background: 'none', border: 'none', padding: '12px 0', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', cursor: 'pointer' }}
             >
               ‹ {t('inbox.mailboxTitle')}
             </button>

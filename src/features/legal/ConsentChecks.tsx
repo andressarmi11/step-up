@@ -60,7 +60,7 @@ function CheckRow({ checked, onChange, children }: { checked: boolean; onChange:
           )}
         </span>
       </span>
-      <label htmlFor={id} style={{ fontSize: 13, color: 'var(--text)', lineHeight: 1.5, cursor: 'pointer' }}>
+      <label htmlFor={id} style={{ fontSize: 'var(--fs-13)', color: 'var(--text)', lineHeight: 1.5, cursor: 'pointer' }}>
         {children}
       </label>
     </div>

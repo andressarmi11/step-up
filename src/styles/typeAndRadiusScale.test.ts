@@ -19,6 +19,8 @@ function numbersOf(line: string, prop: string): number[] {
     const expr = m[1]!;
     const plain = /^(\d+(?:\.\d+)?)\s*$/.exec(expr);
     if (plain) out.push(Number(plain[1]));
+    // The rem scale (FE-4): 'var(--fs-15)'.
+    for (const v of expr.matchAll(/var\(--fs-(\d+)\)/g)) out.push(Number(v[1]));
     for (const b of expr.matchAll(/[?:]\s*'?(\d+(?:\.\d+)?)'?\s*(?=[:)]|$)/g)) out.push(Number(b[1]));
     // Written as text: '28px 28px 0 0'.
     for (const t of expr.matchAll(/(\d+(?:\.\d+)?)px/g)) out.push(Number(t[1]));
@@ -53,6 +55,26 @@ describe('type and radius scale', () => {
       }
     });
   }
+  // Texto Grande (audit 2026-11-15 FE-4): a size of the scale written in px
+  // doesn't grow with <html>'s font-size. scripts/font-size-to-rem.mjs fixes it.
+  const inPx: string[] = [];
+  for (const [file, text] of Object.entries(sources)) {
+    if (file.includes('/landing/')) continue;
+    text.split('\n').forEach((line, i) => {
+      for (const m of line.matchAll(/fontSize: ([^,}]+)/g)) {
+        if (/(^|[?:]\s*)(12|13|15|17|22|34)\s*(?=[:)]|$)/.test(m[1]!)) inPx.push(`${file}:${i + 1}`);
+      }
+    });
+  }
+  for (const [file, text] of Object.entries(sheets)) {
+    if (file.includes('/landing/')) continue;
+    text.split('\n').forEach((line, i) => {
+      if (/font-size:\s*(12|13|15|17|22|34)px/.test(line)) inPx.push(`${file}:${i + 1}`);
+    });
+  }
+  it('writes the scale in rem (var(--fs-N)), so Texto Grande reaches it', () => {
+    expect(inPx).toEqual([]);
+  });
   it('reads the stylesheets too', () => {
     expect(Object.values(sheets).join('')).toContain('.chip-row');
   });

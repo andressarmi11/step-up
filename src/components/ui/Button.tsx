@@ -9,7 +9,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'text' | 'danger';
 
 const BASE: CSSProperties = {
   display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 46, padding: '0 18px',
-  borderRadius: 14, border: 'none', font: 'inherit', fontSize: 15, fontWeight: 600, cursor: 'pointer',
+  borderRadius: 14, border: 'none', font: 'inherit', fontSize: 'var(--fs-15)', fontWeight: 600, cursor: 'pointer',
 };
 
 const VARIANT: Record<ButtonVariant, CSSProperties> = {
@@ -20,7 +20,7 @@ const VARIANT: Record<ButtonVariant, CSSProperties> = {
 };
 
 export function buttonStyle(variant: ButtonVariant = 'primary', full = false): CSSProperties {
-  return { ...BASE, ...VARIANT[variant], ...(full ? { width: '100%', minHeight: 50, fontSize: 17 } : {}) };
+  return { ...BASE, ...VARIANT[variant], ...(full ? { width: '100%', minHeight: 50, fontSize: 'var(--fs-17)' } : {}) };
 }
 
 export function Button({ variant = 'primary', full = false, style, disabled, type = 'button', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & {

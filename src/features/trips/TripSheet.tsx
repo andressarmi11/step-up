@@ -87,7 +87,7 @@ export function TripSheet({ trip, onClose, onDeleted }: { trip: Trip | null; onC
           <DateInput value={to} min={from} onChange={setTo} label={t('trips.to')} />
         </Field>
       </div>
-      {badDates && <p style={{ margin: '-6px 0 10px', fontSize: 12, color: 'var(--danger-text)' }}>{t('trips.badDates')}</p>}
+      {badDates && <p style={{ margin: '-6px 0 10px', fontSize: 'var(--fs-12)', color: 'var(--danger-text)' }}>{t('trips.badDates')}</p>}
       {showBudget ? (
         <Field label={t('trips.budget')}>
           <input
@@ -98,7 +98,7 @@ export function TripSheet({ trip, onClose, onDeleted }: { trip: Trip | null; onC
           />
         </Field>
       ) : (
-        <button type="button" onClick={() => setShowBudget(true)} style={{ background: 'none', border: 'none', padding: '2px 0', margin: '0 0 14px', color: 'var(--q10)', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>
+        <button type="button" onClick={() => setShowBudget(true)} style={{ background: 'none', border: 'none', padding: '2px 0', margin: '0 0 14px', color: 'var(--q10)', fontSize: 'var(--fs-15)', fontWeight: 600, cursor: 'pointer' }}>
           {t('trips.addBudget')}
         </button>
       )}
@@ -137,26 +137,26 @@ export function TripSheet({ trip, onClose, onDeleted }: { trip: Trip | null; onC
               </Field>
             )}
             {!all && (fundAmount ?? 0) > pocket.balance && (
-              <p style={{ margin: '-6px 0 10px', fontSize: 12, color: 'var(--q25-text)' }}>{fill(t('trips.tooMuch'), { pocket: pocket.name, amount: formatMoney(pocket.balance) })}</p>
+              <p style={{ margin: '-6px 0 10px', fontSize: 'var(--fs-12)', color: 'var(--q25-text)' }}>{fill(t('trips.tooMuch'), { pocket: pocket.name, amount: formatMoney(pocket.balance) })}</p>
             )}
             <div data-testid="trip-fund-preview" style={{ display: 'grid', gap: 6, padding: '12px 14px', borderRadius: 14, background: 'color-mix(in srgb, var(--q10) 9%, var(--paper))', marginBottom: 12 }}>
-              <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13 }}>
+              <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 'var(--fs-13)' }}>
                 <span>{t('trips.previewBalance')}</span><b>{t('trips.unchanged')}</b>
               </span>
-              <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13 }}>
+              <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 'var(--fs-13)' }}>
                 <span>{pocket.name}</span><b className="figures">{fill(t('trips.pocketDown'), { amount: formatMoney(Math.min(shownFund, Math.max(0, pocket.balance))) })}</b>
               </span>
-              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('trips.pocketNote')}</span>
+              <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('trips.pocketNote')}</span>
             </div>
           </>
         ) : (
-          <p style={{ margin: '0 0 12px', fontSize: 13, color: 'var(--text-muted)' }}>{t('trips.noSavings')}</p>
+          <p style={{ margin: '0 0 12px', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('trips.noSavings')}</p>
         )
       )}
-      {source === 'balance' && <p style={{ margin: '0 0 12px', fontSize: 12, color: 'var(--text-muted)' }}>{t('trips.balanceNote')}</p>}
+      {source === 'balance' && <p style={{ margin: '0 0 12px', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('trips.balanceNote')}</p>}
 
       <SwitchRow on={autoTag} onChange={setAutoTag} title={t('trips.autoTag')} hint={t('trips.autoTagHint')} />
-      <p style={{ margin: '0 0 14px', fontSize: 12, color: 'var(--text-muted)' }}>{t('trips.countNote')}</p>
+      <p style={{ margin: '0 0 14px', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('trips.countNote')}</p>
 
       <button type="button" disabled={!ok} onClick={() => void save()} style={{ ...mainButton, opacity: ok ? 1 : 0.4 }}>
         {t(trip ? 'action.save' : 'trips.create')}
@@ -184,7 +184,7 @@ function DateInput({ value, min, onChange, label }: { value: string; min?: strin
         type="date" value={value} min={min} aria-label={label} className="trip-date"
         onChange={(e) => { if (e.target.value) onChange(e.target.value); }}
         onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* not supported */ } }}
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', border: 'none', padding: 0, margin: 0, fontSize: 17 }}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', border: 'none', padding: 0, margin: 0, fontSize: 'var(--fs-17)' }}
       />
     </div>
   );

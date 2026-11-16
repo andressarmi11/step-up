@@ -85,8 +85,8 @@ export function Totals({ owed, owe, compact = false }: { owed: number; owe: numb
   const t = useT();
   const cell = (label: string, value: number, color: string) => (
     <div style={{ background: 'var(--surface)', padding: compact ? '12px 14px' : '14px 16px' }}>
-      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{label}</div>
-      <div className="figures" style={{ fontSize: compact ? 17 : 22, fontWeight: 700, color, marginTop: 2 }}>{formatMoney(value)}</div>
+      <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{label}</div>
+      <div className="figures" style={{ fontSize: compact ? 'var(--fs-17)' : 'var(--fs-22)', fontWeight: 700, color, marginTop: 2 }}>{formatMoney(value)}</div>
     </div>
   );
   return (
@@ -122,12 +122,12 @@ export function Invites({ invites, myName, compact = false }: { invites: SharedI
             <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
               <Avatar name={iv.inviterName || iv.groupName} color="var(--q25)" size={compact ? 32 : 38} />
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>
+                <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600 }}>
                   {iv.inviterName
                     ? fill(t('shared.invitedYou'), { name: iv.inviterName, group: iv.groupName })
                     : fill(t('shared.invitedYouNoName'), { group: iv.groupName })}
                 </span>
-                <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+                <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 2 }}>
                   {fill(t('shared.inviteSub'), { people: peopleText(t, iv.memberCount) })}
                 </span>
               </span>
@@ -144,7 +144,7 @@ export function Invites({ invites, myName, compact = false }: { invites: SharedI
                   }))) return;
                   if (await run(() => answerInvite(iv.memberId, false, myName))) showToast(t('shared.declined'));
                 })()}
-                style={{ minHeight: 40, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', fontWeight: 600, fontSize: 15, cursor: 'pointer', color: 'var(--text)' }}
+                style={{ minHeight: 40, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer', color: 'var(--text)' }}
               >
                 {t('shared.decline')}
               </button>
@@ -152,7 +152,7 @@ export function Invites({ invites, myName, compact = false }: { invites: SharedI
                 type="button"
                 disabled={busy}
                 onClick={() => void run(() => answerInvite(iv.memberId, true, myName)).then((r) => { if (r) showToast(fill(t('shared.joined'), { group: iv.groupName })); })}
-                style={{ minHeight: 40, borderRadius: 14, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}
+                style={{ minHeight: 40, borderRadius: 14, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' }}
               >
                 {t('shared.join')}
               </button>
@@ -189,7 +189,7 @@ export function GroupCard({ group, selected = false, compact = false, toMain, on
     >
       <Tile icon={look.icon} color={look.color} size={compact ? 40 : 44} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: compact ? 15 : 17, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <span style={{ display: 'block', fontSize: compact ? 'var(--fs-15)' : 'var(--fs-17)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {group.name}
         </span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: compact ? 2 : 5 }}>
@@ -202,12 +202,12 @@ export function GroupCard({ group, selected = false, compact = false, toMain, on
               ))}
             </span>
           )}
-          <span style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: compact ? 0 : 8 }}>{groupSub(group, t)}</span>
+          <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginLeft: compact ? 0 : 8 }}>{groupSub(group, t)}</span>
         </span>
       </span>
       <span style={{ textAlign: 'right', flex: 'none' }}>
-        <span style={{ display: 'block', fontSize: 12, color: b.color, fontWeight: 600 }}>{b.text}</span>
-        <span className="figures" style={{ display: 'block', fontSize: 15, fontWeight: 700, color: b.color }}>
+        <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: b.color, fontWeight: 600 }}>{b.text}</span>
+        <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 700, color: b.color }}>
           <NetParts parts={b.parts} />
         </span>
       </span>

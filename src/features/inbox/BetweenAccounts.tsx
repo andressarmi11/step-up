@@ -16,7 +16,7 @@ export function BetweenAccountsButton({ review, d, height = 40 }: { review: Inbo
     <>
       {cash && (
         <>
-          <p data-testid="inbox-cash-hint" style={{ margin: '10px 4px 0', fontSize: 13, color: 'var(--text-muted)', textAlign: 'center' }}>
+          <p data-testid="inbox-cash-hint" style={{ margin: '10px 4px 0', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', textAlign: 'center' }}>
             {t('inbox.cashHint')}
           </p>
           <button
@@ -26,7 +26,7 @@ export function BetweenAccountsButton({ review, d, height = 40 }: { review: Inbo
             disabled={review.busy}
             style={{
               width: '100%', marginTop: 6, height, border: 'none', borderRadius: 14, cursor: 'pointer',
-              background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 15,
+              background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 'var(--fs-15)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
             }}
           >
@@ -35,7 +35,7 @@ export function BetweenAccountsButton({ review, d, height = 40 }: { review: Inbo
         </>
       )}
       {twin && (
-        <p data-testid="inbox-between-hint" style={{ margin: '10px 4px 0', fontSize: 13, color: 'var(--text-muted)', textAlign: 'center' }}>
+        <p data-testid="inbox-between-hint" style={{ margin: '10px 4px 0', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', textAlign: 'center' }}>
           {t('inbox.betweenHint')}
         </p>
       )}
@@ -45,7 +45,7 @@ export function BetweenAccountsButton({ review, d, height = 40 }: { review: Inbo
         disabled={review.busy}
         style={{
           width: '100%', marginTop: 6, height, border: 'none', borderRadius: 14, cursor: 'pointer',
-          background: twin ? 'var(--surface-sunken)' : 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 15,
+          background: twin ? 'var(--surface-sunken)' : 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
         }}
       >
@@ -81,7 +81,7 @@ export function InboxActions({ review, d }: { review: InboxReview; d: Draft }) {
   return (
     <>
       {hint && (
-        <p data-testid={cash ? 'inbox-cash-hint' : 'inbox-between-hint'} style={{ margin: '10px 4px 0', fontSize: 13, color: 'var(--text-muted)' }}>
+        <p data-testid={cash ? 'inbox-cash-hint' : 'inbox-between-hint'} style={{ margin: '10px 4px 0', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>
           {hint}
         </p>
       )}
@@ -96,7 +96,7 @@ export function InboxActions({ review, d }: { review: InboxReview; d: Draft }) {
               disabled={!a.enabled}
               style={{
                 width: '100%', height: 46, padding: '0 14px', border: 'none', borderTop: i ? '1px solid var(--line)' : 'none',
-                background: 'none', textAlign: 'left', fontSize: 15, fontWeight: 500, cursor: 'pointer',
+                background: 'none', textAlign: 'left', fontSize: 'var(--fs-15)', fontWeight: 500, cursor: 'pointer',
                 color: a.key === 'discard' ? 'var(--danger-text)' : 'var(--text)',
               }}
             >
@@ -125,7 +125,7 @@ export function InboxActions({ review, d }: { review: InboxReview; d: Draft }) {
           disabled={!secondary.enabled}
           style={{
             flex: 1, height: 50, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none',
-            fontWeight: 600, fontSize: 15, cursor: secondary.enabled ? 'pointer' : 'not-allowed',
+            fontWeight: 600, fontSize: 'var(--fs-15)', cursor: secondary.enabled ? 'pointer' : 'not-allowed',
             color: secondary.enabled ? 'var(--text)' : 'var(--text-dim)',
           }}
         >
@@ -137,7 +137,7 @@ export function InboxActions({ review, d }: { review: InboxReview; d: Draft }) {
           onClick={primary.run}
           disabled={!primary.enabled}
           style={{
-            flex: 1.5, height: 50, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 15,
+            flex: 1.5, height: 50, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 'var(--fs-15)',
             cursor: primary.enabled ? 'pointer' : 'not-allowed',
             background: primary.enabled ? 'var(--q10)' : 'var(--surface-sunken)',
             color: primary.enabled ? 'var(--on-accent)' : 'var(--text-dim)',

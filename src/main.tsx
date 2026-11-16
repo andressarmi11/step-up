@@ -9,13 +9,16 @@ import { materializeRecurringRules } from './data/local/materialize';
 import './styles/index.css';
 import { applyNavBar } from './lib/navBar';
 import { applyGlassSheets } from './lib/glassSheets';
-import { rememberPendingJoin } from './features/shared/JoinScreen';
+import { applyTextSize } from './lib/textSize';
+import { rememberPendingJoin } from './features/shared/pendingJoin';
 import { IS_NATIVE, listenToAppLinks } from './lib/native';
 import { isAppLink } from './features/landing/appLink';
 
 // The tab bar's transparency (BARRA.md), before React paints anything.
 applyNavBar();
 applyGlassSheets();
+// Texto Normal / Grande (FE-4): <html>'s font-size, before the first paint.
+applyTextSize();
 // An invite link opened before signing in: keep the code for after (JoinScreen).
 rememberPendingJoin();
 // In the Android/iOS app, stepup-finance.com links open inside it.

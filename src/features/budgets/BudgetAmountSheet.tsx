@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Sheet } from '@/components/ui/Sheet';
+import { SheetFormHeader, SheetSave } from '@/components/ui/SheetHeader';
+import { Button } from '@/components/ui/Button';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { Field, FieldGroup } from '@/components/ui/Field';
 import { MoreOptions } from '@/components/ui/MoreOptions';
@@ -94,15 +96,19 @@ export function BudgetAmountSheet({ category, viewed, currentAmount, onSave, onR
       handleGap={16}
       padding="10px 20px calc(var(--safe-bottom) + 20px)"
     >
-        <p style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, margin: '0 0 14px' }}>
+        <SheetFormHeader
+          title={editing ? t('budgets.editTitle') : category.name}
+          onCancel={() => void requestCancel()}
+        />
+        <p style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, margin: '8px 0 14px' }}>
           <CategoryAvatar icon={category.icon} color={categoryColor(category)} size={28} />
-          {editing ? `${t('budgets.editTitle')} · ${category.name}` : category.name}
+          {category.name}
         </p>
         <Field label={t('budgets.monthly')} htmlFor="presupuesto-monto">
           <input
             id="presupuesto-monto"
             autoFocus value={text} onChange={(e) => setText(groupTyped(e.target.value))} placeholder="$ 0" inputMode="numeric" className="figures"
-            style={{ width: '100%', minHeight: 'var(--tap)', padding: '0 12px', marginBottom: 6, borderRadius: 'var(--radius-s)', border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', fontSize: 17 }}
+            style={{ width: '100%', minHeight: 'var(--tap)', padding: '0 12px', marginBottom: 6, borderRadius: 'var(--radius-s)', border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', fontSize: 'var(--fs-17)' }}
           />
         </Field>
         {preset === 'this' && (
@@ -132,27 +138,25 @@ export function BudgetAmountSheet({ category, viewed, currentAmount, onSave, onR
         {months.length === 0 && (
           <p role="status" style={{ margin: '0 0 10px', fontSize: 'var(--text-sm)', color: 'var(--danger-text)' }}>{t('budgets.pickOne')}</p>
         )}
-        <button
-          type="button"
+        <SheetSave
           onClick={() => {
             if (amount === null) return;
             // Saving 0 must not look saved: it goes through the same confirmation as Remove.
             if (amount === 0) onRemove(); else onSave(months, amount);
           }}
           disabled={!canSave}
-          style={{ width: '100%', minHeight: 48, borderRadius: 'var(--radius-s)', border: 'none', background: canSave ? 'var(--text)' : 'var(--surface-sunken)', color: canSave ? 'var(--surface)' : 'var(--text-faint)', fontWeight: 700, fontSize: 17, cursor: canSave ? 'pointer' : 'not-allowed' }}
         >
           {saveLabel}
-        </button>
+        </SheetSave>
         {editing && (
-          <button type="button" onClick={onRemove} style={{ width: '100%', minHeight: 44, marginTop: 10, borderRadius: 'var(--radius-s)', border: '1px solid var(--danger)', background: 'var(--surface)', color: 'var(--danger-text)', fontWeight: 600, cursor: 'pointer' }}>
+          <Button variant="danger" full onClick={onRemove} style={{ marginTop: 6 }}>
             {t('budgets.remove')}
-          </button>
+          </Button>
         )}
     </Sheet>
   );
 }
 
 function segmentStyle(active: boolean): React.CSSProperties {
-  return { minHeight: 'var(--tap)', padding: '0 2px', borderRadius: 'var(--radius-s)', border: '1px solid var(--line-strong)', background: active ? 'var(--text)' : 'var(--surface)', color: active ? 'var(--surface)' : 'var(--text)', fontWeight: 600, cursor: 'pointer', fontSize: 12 };
+  return { minHeight: 'var(--tap)', padding: '0 2px', borderRadius: 'var(--radius-s)', border: '1px solid var(--line-strong)', background: active ? 'var(--text)' : 'var(--surface)', color: active ? 'var(--surface)' : 'var(--text)', fontWeight: 600, cursor: 'pointer', fontSize: 'var(--fs-12)' };
 }

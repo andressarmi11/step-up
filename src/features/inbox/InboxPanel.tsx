@@ -98,7 +98,7 @@ export function InboxPanel({ review }: { review: InboxReview }) {
       >
         <style>{'@keyframes inboxPanelIn { from { transform: translateX(105%); } to { transform: none; } }'}</style>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '20px 22px 0' }}>
-          <h2 style={{ flex: 1, margin: 0, fontWeight: 700, fontSize: 22 }}>{t('inbox.navTitle')}</h2>
+          <h2 style={{ flex: 1, margin: 0, fontWeight: 700, fontSize: 'var(--fs-22)' }}>{t('inbox.navTitle')}</h2>
           {d && <NavPill review={review} radius={16} />}
           <button
             type="button"
@@ -135,13 +135,13 @@ export function InboxPanel({ review }: { review: InboxReview }) {
                       }}
                     >
                       <span aria-hidden style={{ width: 6, height: 6, borderRadius: 3, flex: 'none', background: DOT[queueTone(q)] }} />
-                      <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: on ? 700 : 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-13)', fontWeight: on ? 700 : 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {q.concept || '—'}
                       </span>
                       <span
                         className="figures"
                         style={{
-                          flex: 'none', fontSize: 13, fontWeight: 700,
+                          flex: 'none', fontSize: 'var(--fs-13)', fontWeight: 700,
                           color: missing && q.amount == null ? 'var(--danger-text)' : q.type === 'income' ? 'var(--positive-text)' : 'var(--text)',
                         }}
                       >
@@ -166,7 +166,7 @@ export function InboxPanel({ review }: { review: InboxReview }) {
                   aria-keyshortcuts="Backspace"
                   style={{
                     height: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none',
-                    fontWeight: 600, fontSize: 15, cursor: 'pointer', color: 'var(--text-muted)',
+                    fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer', color: 'var(--text-muted)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                   }}
                 >
@@ -180,7 +180,7 @@ export function InboxPanel({ review }: { review: InboxReview }) {
                   disabled={!review.canAccept}
                   aria-keyshortcuts="Enter"
                   style={{
-                    height: 46, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 15,
+                    height: 46, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 'var(--fs-15)',
                     cursor: review.canAccept ? 'pointer' : 'not-allowed',
                     background: review.canAccept ? 'var(--q10)' : 'var(--surface-sunken)',
                     color: review.canAccept ? 'var(--on-accent)' : 'var(--text-dim)',
@@ -199,7 +199,7 @@ export function InboxPanel({ review }: { review: InboxReview }) {
                   disabled={review.busy}
                   style={{
                     width: '100%', marginTop: 6, height: 36, border: 'none', background: 'none',
-                    color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer',
+                    color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer',
                   }}
                 >
                   {fill(t('inbox.recordAllComplete'), { n: review.bulkCount })}
@@ -214,5 +214,5 @@ export function InboxPanel({ review }: { review: InboxReview }) {
 }
 
 const KBD: React.CSSProperties = {
-  fontFamily: 'inherit', fontSize: 12, border: '1px solid var(--line-strong)', borderRadius: 5, padding: '0 5px',
+  fontFamily: 'inherit', fontSize: 'var(--fs-12)', border: '1px solid var(--line-strong)', borderRadius: 5, padding: '0 5px',
 };

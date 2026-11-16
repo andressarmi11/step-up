@@ -1,4 +1,5 @@
 import { payDaysOf } from '@/domain/period/period';
+import { useAllTransactions } from '@/data/local/allTransactions';
 import { useT } from '@/i18n/language';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -16,7 +17,6 @@ import { BudgetStats, budgetSubtitle } from './BudgetStats';
 import type { YearMonth } from '@/domain/budget/months';
 import { fill } from '@/lib/dateLabels';
 import { shiftMonthISO } from '@/features/calendar/calendarGrid';
-import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { displayMonthOf } from '@/domain/period/display';
 import { formatMoney } from '@/domain/money/format';
@@ -64,7 +64,8 @@ export function BudgetsScreen() {
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const budgets = useLiveQuery(() => localRepository.listBudgets(year, month), [year, month]) ?? EMPTY;
   // Shared accounts' "lent" and "reimbursement" rows aren't spending or income.
-  const transactions = useLiveQuery(() => db.transactions.filter(countsInAnalytics).toArray(), []) ?? EMPTY;
+  const all = useAllTransactions();
+  const transactions = useMemo(() => all?.filter(countsInAnalytics) ?? EMPTY, [all]);
   const [editing, setEditing] = useState<Category | null>(null);
 
   const monthPrefix = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}`;
@@ -140,7 +141,7 @@ export function BudgetsScreen() {
         style={{
           width: '100%', margin: '0 0 12px', height: 48, borderRadius: 14, cursor: 'pointer', border: 'none',
           background: 'var(--surface)', color: 'var(--positive-text)',
-          fontWeight: 600, fontSize: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+          fontWeight: 600, fontSize: 'var(--fs-15)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
         }}
       >
         <Sparkle size={17} />
@@ -150,8 +151,8 @@ export function BudgetsScreen() {
       {budgeted.length > 0 && (
         <div style={{ ...card, padding: 16, marginBottom: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ fontWeight: 700, fontSize: 17 }}>{`${monthName(month).slice(0, 3)} ${year}`}</span>
-            <span style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'right' }}>{budgetSubtitle(t, summary)}</span>
+            <span style={{ fontWeight: 700, fontSize: 'var(--fs-17)' }}>{`${monthName(month).slice(0, 3)} ${year}`}</span>
+            <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)', textAlign: 'right' }}>{budgetSubtitle(t, summary)}</span>
           </div>
           <div style={{ marginTop: 12 }}><BudgetStats summary={summary} /></div>
           <BudgetColumns categories={categories} budgets={budgets} transactions={transactions} payDays={schedule} />
@@ -187,13 +188,13 @@ export function BudgetsScreen() {
                 <button
                   type="button"
                   onClick={() => setEditing(c)}
-                  style={{ display: 'block', maxWidth: '100%', padding: 0, border: 'none', background: 'none', color: 'var(--text)', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: 17, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                  style={{ display: 'block', maxWidth: '100%', padding: 0, border: 'none', background: 'none', color: 'var(--text)', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: 'var(--fs-17)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                 >
                   {c.name}
                 </button>
                 <span
                   className="figures"
-                  style={{ display: 'block', fontSize: 12, color: over ? 'var(--danger-text)' : budget && goal ? 'var(--positive-text)' : 'var(--text-muted)' }}
+                  style={{ display: 'block', fontSize: 'var(--fs-12)', color: over ? 'var(--danger-text)' : budget && goal ? 'var(--positive-text)' : 'var(--text-muted)' }}
                 >
                   {line}
                 </span>
@@ -308,7 +309,7 @@ function KindToggle({ name, kind, onChange }: { name: string; kind: BudgetKind; 
             aria-pressed={on}
             onClick={() => { if (!on) onChange(k); }}
             style={{
-              height: 22, padding: '0 9px', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600, fontSize: 12,
+              height: 22, padding: '0 9px', border: 'none', borderRadius: 6, cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-12)',
               background: on ? 'var(--line-strong)' : 'transparent',
               color: on ? (k === 'goal' ? 'var(--positive-text)' : 'var(--text)') : 'var(--text-faint)',
             }}

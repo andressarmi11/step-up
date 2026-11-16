@@ -74,9 +74,9 @@ export function FirstSteps() {
   return (
     <section data-testid="first-steps" aria-label={t('firstSteps.title')} style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden', marginBottom: 12 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '12px 16px 4px' }}>
-        <span style={{ fontSize: 15, fontWeight: 600 }}>{t('firstSteps.title')}</span>
-        <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{fill(t('firstSteps.progress'), { n: doneCount })}</span>
-        <button type="button" onClick={hide} style={{ marginLeft: 'auto', minHeight: 32, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 15, cursor: 'pointer', padding: 0 }}>
+        <span style={{ fontSize: 'var(--fs-15)', fontWeight: 600 }}>{t('firstSteps.title')}</span>
+        <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{fill(t('firstSteps.progress'), { n: doneCount })}</span>
+        <button type="button" onClick={hide} style={{ marginLeft: 'auto', minHeight: 32, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-15)', cursor: 'pointer', padding: 0 }}>
           {t('firstSteps.hide')}
         </button>
       </div>
@@ -94,7 +94,7 @@ export function FirstSteps() {
               placeholder="0"
               aria-label={t('onboarding.amountLabel')}
               className="figures"
-              style={{ flex: 1, minWidth: 0, border: 'none', background: 'none', outline: 'none', color: 'var(--text)', fontSize: 17, fontWeight: 600 }}
+              style={{ flex: 1, minWidth: 0, border: 'none', background: 'none', outline: 'none', color: 'var(--text)', fontSize: 'var(--fs-17)', fontWeight: 600 }}
             />
           </label>
           <button
@@ -138,8 +138,8 @@ function Step({ done, title, detail, onClick }: { done: boolean; title: string; 
         {done && <IconCheck size={15} stroke={3} />}
       </span>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: 17, textDecoration: done ? 'line-through' : 'none', color: done ? 'var(--text-muted)' : 'var(--text)' }}>{title}</span>
-        {!done && <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>{detail}</span>}
+        <span style={{ display: 'block', fontSize: 'var(--fs-17)', textDecoration: done ? 'line-through' : 'none', color: done ? 'var(--text-muted)' : 'var(--text)' }}>{title}</span>
+        {!done && <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 1 }}>{detail}</span>}
       </span>
       {!done && <IconChevronRight size={18} stroke={2} aria-hidden style={{ color: 'var(--text-faint)', flex: 'none' }} />}
     </button>

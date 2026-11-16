@@ -40,10 +40,10 @@ export function GroupHeader({ group, size = 'phone', actions }: { group: SharedG
     <div style={{ display: 'flex', alignItems: 'center', gap: desk ? 14 : 12, marginTop: desk ? 0 : 4 }}>
       <Tile icon={look.icon} color={look.color} size={desk ? 52 : 48} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <h1 style={{ margin: 0, fontSize: desk ? 22 : 34, fontWeight: 700, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <h1 style={{ margin: 0, fontSize: desk ? 'var(--fs-22)' : 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {group.name}
         </h1>
-        <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{groupSub(group, t)}</span>
+        <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{groupSub(group, t)}</span>
       </span>
       {actions}
     </div>
@@ -66,7 +66,7 @@ export function Hero({ group, size = 'phone', onSettle }: {
       // Esencial: the balance on its own white card.
       textAlign: 'center', padding: '18px 16px 16px', margin: '14px 0', background: 'var(--surface)', borderRadius: 20,
     }}>
-      <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{settled ? t('shared.allSettled') : b.text}</div>
+      <div style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{settled ? t('shared.allSettled') : b.text}</div>
       <div className="figures" style={{ fontSize: big, fontWeight: 700, letterSpacing: '-0.035em', color: b.color, marginTop: desk ? 0 : 2 }}>
         {settled ? '✓' : <NetParts parts={b.parts} />}
       </div>
@@ -74,7 +74,7 @@ export function Hero({ group, size = 'phone', onSettle }: {
       {!desk && onSettle && !settled && (
         <button type="button" onClick={onSettle} style={{
           marginTop: 12, width: '100%', height: 44, borderRadius: 999, border: 'none', cursor: 'pointer',
-          background: 'var(--surface-sunken)', color: 'var(--text)', fontSize: 17, fontWeight: 600,
+          background: 'var(--surface-sunken)', color: 'var(--text)', fontSize: 'var(--fs-17)', fontWeight: 600,
         }}>{t('shared.settle')}</button>
       )}
     </div>
@@ -87,7 +87,7 @@ function FundLine({ group }: { group: SharedGroup }) {
   const funds = fundBalances(group);
   if (funds.length === 0) return null;
   return (
-    <div data-testid="shared-fund" className="figures" style={{ marginTop: 8, fontSize: 13, color: 'var(--text-muted)' }}>
+    <div data-testid="shared-fund" className="figures" style={{ marginTop: 8, fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>
       {t('shared.fund')}:{' '}
       {funds.map((f, i) => (
         <span key={f.currency}>
@@ -194,23 +194,23 @@ function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense;
         ...(desk ? { display: 'flex', flexWrap: 'wrap', gap: '8px 18px', alignItems: 'center' } : {}),
       }}
     >
-      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-faint)', marginBottom: desk ? 0 : 6, width: desk ? '100%' : undefined }}>{label}</div>
+      <div style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)', marginBottom: desk ? 0 : 6, width: desk ? '100%' : undefined }}>{label}</div>
       {e.splits.map((s) => (
         <div key={s.memberId} style={{ display: 'flex', alignItems: 'center', gap: desk ? 8 : 10, padding: desk ? 0 : '4px 0' }}>
           <Avatar name={memberName(group, s.memberId)} color={memberColor(group, s.memberId)} size={22} />
-          <span style={{ flex: desk ? undefined : 1, fontSize: 13 }}>{nameIn(group, s.memberId, t)}</span>
-          <span className="figures" style={{ fontSize: 13, fontWeight: 700 }}>
+          <span style={{ flex: desk ? undefined : 1, fontSize: 'var(--fs-13)' }}>{nameIn(group, s.memberId, t)}</span>
+          <span className="figures" style={{ fontSize: 'var(--fs-13)', fontWeight: 700 }}>
             {sharedMoney(s.amount, e.currency)}{e.splitMode === 'pct' && s.pct != null ? ` · ${s.pct}%` : ''}
           </span>
         </div>
       ))}
       {e.original && (
-        <div className="figures" style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: desk ? 0 : 4, width: desk ? '100%' : undefined }}>
+        <div className="figures" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: desk ? 0 : 4, width: desk ? '100%' : undefined }}>
           {fill(t('shared.convertedFrom'), { original: originalText(e.original), amount: sharedMoney(e.amount, e.currency) })}
         </div>
       )}
       {rule && (
-        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: desk ? 0 : 4, width: desk ? '100%' : undefined }}>
+        <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: desk ? 0 : 4, width: desk ? '100%' : undefined }}>
           {fill(t('shared.repeatsNext'), { frequency: t(`shared.freq.${rule.frequency}`), date: dateLabel(rule.nextDate, t) })}
         </div>
       )}
@@ -219,11 +219,11 @@ function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense;
         {/* Only whoever wrote it down edits it (migration 0032). */}
         {e.mine && !kept && <TextButton onClick={() => nav.go(`/compartidas/${group.id}/gasto/${e.id}`)}>{t('shared.editExpense')}</TextButton>}
         {kept
-          ? <span data-testid="shared-expense-kept" style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('shared.expenseKept')}</span>
+          ? <span data-testid="shared-expense-kept" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('shared.expenseKept')}</span>
           // Only whoever wrote it down deletes it too (migration 0039); before it was saved, anyone.
           : e.mine || !e.createdBy
             ? <TextButton tone="danger" onClick={() => { if (!busy) void remove(); }}>{t('shared.deleteExpense')}</TextButton>
-            : <span data-testid="shared-expense-not-mine" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+            : <span data-testid="shared-expense-not-mine" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
               {fill(t('shared.onlyCreatorDeletes'), { name: group.members.find((m) => m.userId === e.createdBy)?.displayName || t('shared.whoWroteIt') })}
             </span>}
       </div>
@@ -248,7 +248,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
   return (
     <div data-testid="shared-expenses" style={{ ...card, marginTop: desk ? 0 : 14 }}>
       {desk && (
-        <div style={{ display: 'grid', gridTemplateColumns: cols, gap: 12, padding: '12px 16px', fontSize: 12, fontWeight: 600, color: 'var(--text-faint)', borderBottom: '1px solid var(--line)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: cols, gap: 12, padding: '12px 16px', fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)', borderBottom: '1px solid var(--line)' }}>
           <span /><span>{t('shared.concept')}</span><span>{t('shared.date')}</span>
           <span style={{ textAlign: 'right' }}>{t('shared.total')}</span><span style={{ textAlign: 'right' }}>{t('shared.yourEffect')}</span>
         </div>
@@ -272,23 +272,23 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
             <div key={s.id} style={{ borderTop: divider, display: 'grid', gridTemplateColumns: cols, gap: 12, alignItems: 'center', padding: '10px 16px' }}>
               {icon}
               <span style={{ minWidth: 0 }}>
-                <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{concept}</span>
-                <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{method}</span>
+                <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600 }}>{concept}</span>
+                <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{method}</span>
               </span>
-              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{dateLabel(s.date, t)}</span>
-              <span className="figures" style={{ textAlign: 'right', fontSize: 15, fontWeight: 700 }}>{sharedMoney(s.amount, s.currency)}</span>
-              <span style={{ textAlign: 'right', fontSize: 13, fontWeight: 600, color: 'var(--text-faint)' }}>{t('shared.payment')}</span>
+              <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{dateLabel(s.date, t)}</span>
+              <span className="figures" style={{ textAlign: 'right', fontSize: 'var(--fs-15)', fontWeight: 700 }}>{sharedMoney(s.amount, s.currency)}</span>
+              <span style={{ textAlign: 'right', fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--text-faint)' }}>{t('shared.payment')}</span>
             </div>
           ) : (
             <div key={s.id} style={{ borderTop: divider, display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px' }}>
               {icon}
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{concept}</span>
-                <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>{method} · {dateLabel(s.date, t)}</span>
+                <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600 }}>{concept}</span>
+                <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 1 }}>{method} · {dateLabel(s.date, t)}</span>
               </span>
               <span style={{ textAlign: 'right', flex: 'none' }}>
-                <span className="figures" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{sharedMoney(s.amount, s.currency)}</span>
-                <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-faint)' }}>{t('shared.payment')}</span>
+                <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 700 }}>{sharedMoney(s.amount, s.currency)}</span>
+                <span style={{ display: 'block', fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)' }}>{t('shared.payment')}</span>
               </span>
             </div>
           );
@@ -311,12 +311,12 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
               >
                 <Tile icon={look.icon} color={look.color} size={36} />
                 <span style={{ minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.concept}</span>
-                  <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{payer} · {modeWord(e, t)}{extras(group, e, t)}</span>
+                  <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.concept}</span>
+                  <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{payer} · {modeWord(e, t)}{extras(group, e, t)}</span>
                 </span>
-                <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{dateLabel(e.date, t)}</span>
-                <span className="figures" style={{ textAlign: 'right', fontSize: 15, fontWeight: 700 }}>{signedMoney(e)}</span>
-                <span className="figures" style={{ textAlign: 'right', fontSize: 13, fontWeight: 600, color: eff.color }}>{eff.text}</span>
+                <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{dateLabel(e.date, t)}</span>
+                <span className="figures" style={{ textAlign: 'right', fontSize: 'var(--fs-15)', fontWeight: 700 }}>{signedMoney(e)}</span>
+                <span className="figures" style={{ textAlign: 'right', fontSize: 'var(--fs-13)', fontWeight: 600, color: eff.color }}>{eff.text}</span>
               </button>
             ) : (
               <button
@@ -327,12 +327,12 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
               >
                 <Tile icon={look.icon} color={look.color} size={38} />
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.concept}</span>
-                  <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>{payer} · {dateLabel(e.date, t)}{extras(group, e, t)}</span>
+                  <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.concept}</span>
+                  <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 1 }}>{payer} · {dateLabel(e.date, t)}{extras(group, e, t)}</span>
                 </span>
                 <span style={{ textAlign: 'right', flex: 'none' }}>
-                  <span className="figures" style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>{signedMoney(e)}</span>
-                  <span className="figures" style={{ display: 'block', fontSize: 12, fontWeight: 600, color: eff.color }}>{eff.text}</span>
+                  <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 700 }}>{signedMoney(e)}</span>
+                  <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-12)', fontWeight: 600, color: eff.color }}>{eff.text}</span>
                 </span>
               </button>
             )}
@@ -341,7 +341,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
         );
       })}
       {items.length === 0 && (
-        <div style={{ padding: desk ? 26 : 22, textAlign: 'center', color: 'var(--text-faint)', fontSize: 15 }}>{t('shared.noExpenses')}</div>
+        <div style={{ padding: desk ? 26 : 22, textAlign: 'center', color: 'var(--text-faint)', fontSize: 'var(--fs-15)' }}>{t('shared.noExpenses')}</div>
       )}
     </div>
   );
@@ -387,15 +387,15 @@ export function Balances({ group, onSettle, size = 'phone' }: {
       <div key={`${b.between?.join('>') ?? b.memberId}:${b.currency}`} data-testid="shared-balance-row" style={{ display: 'flex', alignItems: 'center', gap: desk ? 10 : 12, padding: desk ? '8px 0' : '12px 14px', borderTop: !desk && i ? '1px solid var(--line)' : 'none' }}>
         <Avatar name={memberName(group, b.memberId)} color={memberColor(group, b.memberId)} size={desk ? 32 : 36} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{name}</span>
-          <span className="figures" style={{ display: 'block', fontSize: 13, fontWeight: 600, color }}>{text}</span>
+          <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600 }}>{name}</span>
+          <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-13)', fontWeight: 600, color }}>{text}</span>
         </span>
         {!pair && b.amount !== 0 && (
           <button
             type="button"
             onClick={() => onSettle(b.memberId, b.currency)}
             aria-label={`${t('shared.settle')} · ${name}`}
-            style={{ minHeight: desk ? 32 : 34, padding: '0 14px', borderRadius: 20, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}
+            style={{ minHeight: desk ? 32 : 34, padding: '0 14px', borderRadius: 20, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer' }}
           >
             {t('shared.settle')}
           </button>
@@ -404,9 +404,9 @@ export function Balances({ group, onSettle, size = 'phone' }: {
     );
   });
   const empty = simplified && rows.length === 0
-    ? <div style={{ padding: desk ? '8px 0' : '14px', fontSize: 15, color: 'var(--text-faint)' }}>{t('shared.allSettled')}</div>
+    ? <div style={{ padding: desk ? '8px 0' : '14px', fontSize: 'var(--fs-15)', color: 'var(--text-faint)' }}>{t('shared.allSettled')}</div>
     : null;
-  const note = <p style={{ margin: desk ? '8px 0 0' : '10px 4px 0', fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.45 }}>{t('shared.paymentsNote')}</p>;
+  const note = <p style={{ margin: desk ? '8px 0 0' : '10px 4px 0', fontSize: 'var(--fs-12)', color: 'var(--text-faint)', lineHeight: 1.45 }}>{t('shared.paymentsNote')}</p>;
   if (desk) {
     return (
       <div style={{ ...card, overflow: 'visible', padding: 18 }}>
@@ -448,16 +448,16 @@ export function History({ group, size = 'phone' }: { group: SharedGroup; size?: 
   });
   const payments = [...group.settlements].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
   const row = (i: number) => ({ display: 'flex', alignItems: 'center', gap: 12, padding: desk ? '8px 0' : '12px 14px', borderTop: !desk && i ? '1px solid var(--line)' : 'none' });
-  const faint = { padding: desk ? '6px 0' : '12px 14px', fontSize: 15, color: 'var(--text-faint)', lineHeight: 1.45 };
-  const label = (text: string) => <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-faint)', margin: desk ? '0 0 4px' : '18px 4px 8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{text}</div>;
+  const faint = { padding: desk ? '6px 0' : '12px 14px', fontSize: 'var(--fs-15)', color: 'var(--text-faint)', lineHeight: 1.45 };
+  const label = (text: string) => <div style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)', margin: desk ? '0 0 4px' : '18px 4px 8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{text}</div>;
   const passedList = (
     <div data-testid="shared-history-passed" style={desk ? undefined : card}>
       {passed.map((p, i) => (
         <div key={p.id} style={row(i)}>
           <Avatar name={name(p.from)} color={memberColor(group, p.from)} size={desk ? 32 : 36} />
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{name(p.from)} → {name(p.to)}</span>
-            <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.4 }}>{p.text}</span>
+            <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600 }}>{name(p.from)} → {name(p.to)}</span>
+            <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.4 }}>{p.text}</span>
           </span>
         </div>
       ))}
@@ -476,10 +476,10 @@ export function History({ group, size = 'phone' }: { group: SharedGroup; size?: 
               <SvgIcon d={SETTLE_ICON} size={17} />
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>{text}</span>
-              <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{t(`shared.method.${s.method}`)} · {dateLabel(s.date, t)}</span>
+              <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600 }}>{text}</span>
+              <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t(`shared.method.${s.method}`)} · {dateLabel(s.date, t)}</span>
             </span>
-            <span className="figures" style={{ fontSize: 15, fontWeight: 700, flex: 'none' }}>{money(s.amount, s.currency)}</span>
+            <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 700, flex: 'none' }}>{money(s.amount, s.currency)}</span>
           </div>
         );
       })}
@@ -525,14 +525,14 @@ function SimplifySwitch({ group, desk = false }: { group: SharedGroup; desk?: bo
         aria-checked={on}
         disabled={busy || locked}
         onClick={toggle}
-        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 32, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 15, fontWeight: 600, fontFamily: 'inherit', textAlign: 'left' }}
+        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 32, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 'var(--fs-15)', fontWeight: 600, fontFamily: 'inherit', textAlign: 'left' }}
       >
         <span style={{ flex: 1 }}>{t('shared.simplify')}</span>
         <span aria-hidden style={{ width: 42, height: 26, borderRadius: 999, background: on ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
           <span style={{ position: 'absolute', top: 3, left: on ? 19 : 3, width: 20, height: 20, borderRadius: 10, background: 'var(--knob)', transition: 'left var(--dur-fast)' }} />
         </span>
       </button>
-      <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+      <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', lineHeight: 1.45 }}>
         {t(locked ? 'shared.simplifyLocked' : on ? 'shared.simplifyOnHint' : 'shared.simplifyOffHint')}
       </p>
       {on && <OneCurrencySwitch group={group} desk={desk} />}
@@ -558,7 +558,7 @@ function SettleDaySwitch({ group }: { group: SharedGroup }) {
   };
   return (
     <div data-testid="shared-settle-day" style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--line)' }}>
-      <label style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 44, fontSize: 15, fontWeight: 600 }}>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 44, fontSize: 'var(--fs-15)', fontWeight: 600 }}>
         <span style={{ flex: 1 }}>{t('shared.settleDay')}</span>
         <select
           className="app-select"
@@ -573,7 +573,7 @@ function SettleDaySwitch({ group }: { group: SharedGroup }) {
           ))}
         </select>
       </label>
-      <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+      <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', lineHeight: 1.45 }}>
         {day ? fill(t('shared.settleDayHint'), { day: String(day) }) : t('shared.settleDayAnyHint')}
       </p>
     </div>
@@ -617,7 +617,7 @@ function OneCurrencySwitch({ group }: { group: SharedGroup; desk: boolean }) {
         aria-checked={on}
         disabled={busy || locked}
         onClick={() => pick(on ? null : group.currency)}
-        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 32, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 15, fontWeight: 600, fontFamily: 'inherit', textAlign: 'left' }}
+        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 32, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 'var(--fs-15)', fontWeight: 600, fontFamily: 'inherit', textAlign: 'left' }}
       >
         <span style={{ flex: 1 }}>{t('shared.oneCurrency')}</span>
         <span aria-hidden style={{ width: 42, height: 26, borderRadius: 999, background: on ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
@@ -633,14 +633,14 @@ function OneCurrencySwitch({ group }: { group: SharedGroup; desk: boolean }) {
               aria-pressed={c === one}
               disabled={busy || locked}
               onClick={() => { if (c !== one) pick(c); }}
-              style={{ minHeight: 32, padding: '0 14px', borderRadius: 999, border: `1px solid ${c === one ? 'var(--q10)' : 'var(--line-strong)'}`, background: c === one ? 'color-mix(in srgb, var(--q10) 16%, transparent)' : 'none', color: 'var(--text)', fontWeight: 600, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}
+              style={{ minHeight: 32, padding: '0 14px', borderRadius: 999, border: `1px solid ${c === one ? 'var(--q10)' : 'var(--line-strong)'}`, background: c === one ? 'color-mix(in srgb, var(--q10) 16%, transparent)' : 'none', color: 'var(--text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer', fontFamily: 'inherit' }}
             >
               {c}
             </button>
           ))}
         </div>
       )}
-      <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+      <p style={{ margin: '6px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', lineHeight: 1.45 }}>
         {on
           ? [locked ? fill(t('shared.oneCurrencyLocked'), { currency: one! }) : '', fill(t('shared.oneCurrencyOnHint'), { currency: one! }), rates.length
             ? fill(t('shared.oneCurrencyRates'), { rates: rates.join(' · '), date: group.settleSince ? dateLabel(group.settleSince, t) : '' })
@@ -727,10 +727,10 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
         <div style={{ display: 'flex', alignItems: 'center', gap: desk ? 10 : 12 }}>
           <Avatar name={me ? myName || m.displayName : m.displayName} color={memberColor(group, m.id)} size={desk ? 30 : 36} />
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 15, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {me ? fill(t('shared.youNamed'), { name: myName || m.displayName }) : m.displayName}
             </span>
-            <span style={{ display: 'block', fontSize: 12, color: m.status === 'pending' ? 'var(--q25-text)' : 'var(--text-muted)' }}>{sub}</span>
+            <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: m.status === 'pending' ? 'var(--q25-text)' : 'var(--text-muted)' }}>{sub}</span>
           </span>
           {m.status === 'pending' && <TextButton onClick={() => copyInviteLink(group, t)}>{t('shared.copyLink')}</TextButton>}
           {!me && m.status !== 'left' && !busy && <TextButton tone="danger" onClick={() => void remove(m)}>{t('shared.removeShort')}</TextButton>}
@@ -743,16 +743,16 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
   if (desk) {
     return (
       <div style={{ ...card, overflow: 'visible', padding: '8px 18px 14px' }}>
-        <div style={{ fontSize: 15, fontWeight: 700, padding: '10px 0 4px' }}>{t('shared.tabMembers')}</div>
+        <div style={{ fontSize: 'var(--fs-15)', fontWeight: 700, padding: '10px 0 4px' }}>{t('shared.tabMembers')}</div>
         {rows}
         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-          <button type="button" onClick={onInvite} style={{ flex: 1, minHeight: 36, borderRadius: 10, border: '1px dashed var(--q10)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+          <button type="button" onClick={onInvite} style={{ flex: 1, minHeight: 36, borderRadius: 10, border: '1px dashed var(--q10)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer' }}>
             {t('shared.inviteFriends')}
           </button>
-          <button type="button" disabled={busy} onClick={() => void newLink()} style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+          <button type="button" disabled={busy} onClick={() => void newLink()} style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer' }}>
             {t('shared.newLink')}
           </button>
-          <button type="button" disabled={busy} onClick={() => void leave()} style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+          <button type="button" disabled={busy} onClick={() => void leave()} style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer' }}>
             {t('shared.leaveShort')}
           </button>
         </div>
@@ -762,14 +762,14 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
   return (
     <>
       <div style={{ ...card, marginTop: 14 }}>{rows}</div>
-      <button type="button" onClick={onInvite} style={{ marginTop: 12, width: '100%', minHeight: 46, borderRadius: 14, border: '1px dashed var(--q10)', background: 'color-mix(in srgb, var(--q10) 8%, transparent)', color: 'var(--q10-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}>
+      <button type="button" onClick={onInvite} style={{ marginTop: 12, width: '100%', minHeight: 46, borderRadius: 14, border: '1px dashed var(--q10)', background: 'color-mix(in srgb, var(--q10) 8%, transparent)', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
         {t('shared.inviteFriends')}
       </button>
-      <button type="button" disabled={busy} onClick={() => void newLink()} style={{ marginTop: 10, width: '100%', minHeight: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}>
+      <button type="button" disabled={busy} onClick={() => void newLink()} style={{ marginTop: 10, width: '100%', minHeight: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
         {t('shared.newLink')}
       </button>
-      <p style={{ margin: '6px 4px 0', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('shared.newLinkHint')}</p>
-      <button type="button" disabled={busy} onClick={() => void leave()} style={{ marginTop: 10, width: '100%', minHeight: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}>
+      <p style={{ margin: '6px 4px 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('shared.newLinkHint')}</p>
+      <button type="button" disabled={busy} onClick={() => void leave()} style={{ marginTop: 10, width: '100%', minHeight: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
         {t('shared.leave')}
       </button>
     </>

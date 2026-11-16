@@ -55,10 +55,10 @@ export function SubscriptionsEntry() {
     <button type="button" data-testid="subs-entry" onClick={() => navigate('/analisis/suscripciones')} style={entryStyle}>
       <span aria-hidden style={tileStyle}>↻</span>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 700, fontSize: 17 }}>{t('subs.title')}</span>
-        <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)', marginTop: 1 }}>{sub}</span>
+        <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-17)' }}>{t('subs.title')}</span>
+        <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', marginTop: 1 }}>{sub}</span>
       </span>
-      <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 22 }}>›</span>
+      <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 'var(--fs-22)' }}>›</span>
     </button>
   );
 }
@@ -115,29 +115,29 @@ export function SubscriptionsScreen() {
         <div style={{ maxWidth: 560, marginInline: 'auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', height: 44 }}>
             <button type="button" onClick={() => navigate('/analisis')} style={linkButton}>
-              <span aria-hidden style={{ fontSize: 22, lineHeight: 1 }}>‹</span>{t('nav.analytics')}
+              <span aria-hidden style={{ fontSize: 'var(--fs-22)', lineHeight: 1 }}>‹</span>{t('nav.analytics')}
             </button>
           </div>
-          <h1 style={{ margin: '4px 0 16px', fontSize: 34, fontWeight: 700, letterSpacing: '-.025em' }}>{t('subs.title')}</h1>
+          <h1 style={{ margin: '4px 0 16px', fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-.025em' }}>{t('subs.title')}</h1>
 
           {s && (<>
             <div style={{ ...card, display: 'flex', justifyContent: 'space-between', padding: '16px 18px' }}>
               <div>
-                <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t('subs.perMonth')}</div>
+                <div style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('subs.perMonth')}</div>
                 <div data-testid="subs-month" style={figure}>{formatMoney(s.monthly)}</div>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t('subs.perYear')}</div>
+                <div style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('subs.perYear')}</div>
                 <div data-testid="subs-year" style={figure}>{formatMoney(s.monthly * 12)}</div>
               </div>
             </div>
 
             {s.found.length > 0 && (
               <section aria-label={t('subs.newBadge')} style={{ ...card, marginTop: 22, padding: '16px 16px 16px' }}>
-                <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>
+                <h2 style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 700 }}>
                   {s.found.length === 1 ? t('subs.foundOne') : fill(t('subs.foundN'), { n: s.found.length })}
                 </h2>
-                <p style={{ margin: '4px 0 6px', fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.4 }}>{t('subs.foundSub')}</p>
+                <p style={{ margin: '4px 0 6px', fontSize: 'var(--fs-15)', color: 'var(--text-muted)', lineHeight: 1.4 }}>{t('subs.foundSub')}</p>
                 {s.found.map((d) => (
                   <Row key={d.key} icon={avatar(d.categoryId)} name={d.name} sub={fill(t('subs.everyMonth'), { day: d.day })} amount={d.amount} />
                 ))}
@@ -148,9 +148,9 @@ export function SubscriptionsScreen() {
               </section>
             )}
 
-            <h2 style={{ margin: '26px 4px 10px', fontSize: 17, fontWeight: 700 }}>{t('subs.yours')}</h2>
+            <h2 style={{ margin: '26px 4px 10px', fontSize: 'var(--fs-17)', fontWeight: 700 }}>{t('subs.yours')}</h2>
             {s.list.length === 0
-              ? <p style={{ margin: '0 4px', fontSize: 15, color: 'var(--text-muted)' }}>{t('subs.empty')}</p>
+              ? <p style={{ margin: '0 4px', fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{t('subs.empty')}</p>
               : (
                 <div style={{ ...card, padding: '2px 16px' }}>
                   {s.list.map((x) => (
@@ -170,19 +170,19 @@ function Row({ icon, name, sub, amount, warn = false }: { icon: ReactNode; name:
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: '1px solid var(--line)' }}>
       {icon}
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 17, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</div>
-        <div style={{ fontSize: 13, color: warn ? 'var(--danger-text)' : 'var(--text-muted)' }}>{sub}</div>
+        <div style={{ fontSize: 'var(--fs-17)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</div>
+        <div style={{ fontSize: 'var(--fs-13)', color: warn ? 'var(--danger-text)' : 'var(--text-muted)' }}>{sub}</div>
       </div>
-      <div style={{ fontWeight: 700, fontSize: 17, fontFamily: 'var(--font-figures)', whiteSpace: 'nowrap' }}>{formatMoney(amount)}</div>
+      <div style={{ fontWeight: 700, fontSize: 'var(--fs-17)', fontFamily: 'var(--font-figures)', whiteSpace: 'nowrap' }}>{formatMoney(amount)}</div>
     </div>
   );
 }
 
 const card: CSSProperties = { background: 'var(--surface)', border: 'none', borderRadius: 20 };
-const figure: CSSProperties = { fontSize: 22, fontWeight: 700, fontFamily: 'var(--font-figures)', letterSpacing: '-.02em', marginTop: 2 };
-const button: CSSProperties = { height: 52, borderRadius: 14, fontWeight: 700, fontSize: 15, cursor: 'pointer' };
+const figure: CSSProperties = { fontSize: 'var(--fs-22)', fontWeight: 700, fontFamily: 'var(--font-figures)', letterSpacing: '-.02em', marginTop: 2 };
+const button: CSSProperties = { height: 52, borderRadius: 14, fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' };
 const linkButton: CSSProperties = {
-  border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 17, fontWeight: 500, cursor: 'pointer', padding: 0,
+  border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', fontWeight: 500, cursor: 'pointer', padding: 0,
   display: 'flex', alignItems: 'center', gap: 4,
 };
 const entryStyle: CSSProperties = {
@@ -190,6 +190,6 @@ const entryStyle: CSSProperties = {
   border: 'none', background: 'var(--surface)', cursor: 'pointer', textAlign: 'left', color: 'var(--text)',
 };
 const tileStyle: CSSProperties = {
-  width: 40, height: 40, borderRadius: 14, flex: 'none', display: 'grid', placeItems: 'center', fontSize: 22, fontWeight: 700,
+  width: 40, height: 40, borderRadius: 14, flex: 'none', display: 'grid', placeItems: 'center', fontSize: 'var(--fs-22)', fontWeight: 700,
   background: 'color-mix(in srgb, var(--cat-suscripciones) 16%, var(--surface))', color: 'var(--cat-suscripciones)',
 };

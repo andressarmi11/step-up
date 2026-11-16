@@ -51,7 +51,7 @@ export function MiniCalendar({ value, today, onChange }: {
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 2px 6px' }}>
         <button type="button" aria-label={t('nav.prevMonth')} onClick={() => setView((v) => shiftMonthISO(v.year, v.month, -1))} style={arrowStyle}>‹</button>
-        <span aria-live="polite" style={{ fontSize: 15, fontWeight: 700 }}>
+        <span aria-live="polite" style={{ fontSize: 'var(--fs-15)', fontWeight: 700 }}>
           {monthName(view.month)} {view.year}
         </span>
         <button type="button" aria-label={t('nav.nextMonth')} onClick={() => setView((v) => shiftMonthISO(v.year, v.month, 1))} style={arrowStyle}>›</button>
@@ -59,7 +59,7 @@ export function MiniCalendar({ value, today, onChange }: {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', paddingBottom: 2 }}>
         {weekdays.map((w, i) => (
-          <span key={i} aria-hidden style={{ textAlign: 'center', fontSize: 12, fontWeight: 600, color: 'var(--text-faint)' }}>{w}</span>
+          <span key={i} aria-hidden style={{ textAlign: 'center', fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)' }}>{w}</span>
         ))}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)' }}>
@@ -89,7 +89,7 @@ export function MiniCalendar({ value, today, onChange }: {
                   boxShadow: isToday && !selected ? 'inset 0 0 0 1.5px var(--q10)' : 'none',
                   // Past days a step quieter than the ones ahead.
                   color: selected ? 'var(--on-accent)' : isToday ? 'var(--q10-text)' : cell.date > today ? 'var(--text)' : 'var(--text-muted)',
-                  fontSize: 15, fontWeight: selected || isToday ? 700 : 500,
+                  fontSize: 'var(--fs-15)', fontWeight: selected || isToday ? 700 : 500,
                 }}
               >
                 {Number(cell.date.slice(8, 10))}
@@ -110,7 +110,7 @@ export function MiniCalendar({ value, today, onChange }: {
               height: 30, padding: '0 12px', borderRadius: 999, cursor: 'pointer', border: 'none',
               background: value === s.iso ? 'var(--q10-soft)' : 'var(--surface-sunken)',
               color: value === s.iso ? 'var(--q10-text)' : 'var(--text-muted)',
-              fontSize: 12, fontWeight: 600,
+              fontSize: 'var(--fs-12)', fontWeight: 600,
             }}
           >
             {s.label}
@@ -123,5 +123,5 @@ export function MiniCalendar({ value, today, onChange }: {
 
 const arrowStyle: React.CSSProperties = {
   width: 32, height: 32, border: 'none', borderRadius: 10, background: 'var(--surface-sunken)', cursor: 'pointer',
-  color: 'var(--text-muted)', fontSize: 17,
+  color: 'var(--text-muted)', fontSize: 'var(--fs-17)',
 };

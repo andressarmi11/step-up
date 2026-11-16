@@ -62,7 +62,7 @@ export function NavBarSection() {
 
   return (
     <section aria-labelledby="navbar-title">
-      <h2 id="navbar-title" style={{ margin: '26px 16px 7px', fontSize: 12, fontWeight: 500, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '.04em' }}>
+      <h2 id="navbar-title" style={{ margin: '26px 16px 7px', fontSize: 'var(--fs-12)', fontWeight: 500, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '.04em' }}>
         {t('navBar.title')}
       </h2>
       <div style={{ background: 'var(--surface)', borderRadius: 14, padding: 14 }}>
@@ -76,8 +76,8 @@ export function NavBarSection() {
             {rows.map((r) => (
               <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <CategoryAvatar icon={r.icon} color={r.color} size={30} />
-                <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.name}</span>
-                <span className="figures" style={{ fontSize: 15, fontWeight: 700, color: r.income ? 'var(--positive-text)' : 'var(--text)' }}>{r.amount}</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-15)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.name}</span>
+                <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 700, color: r.income ? 'var(--positive-text)' : 'var(--text)' }}>{r.amount}</span>
               </div>
             ))}
           </div>
@@ -94,7 +94,7 @@ export function NavBarSection() {
                 <span
                   key={tab.to}
                   style={{
-                    borderRadius: 20, display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 600,
+                    borderRadius: 20, display: 'grid', placeItems: 'center', fontSize: 'var(--fs-12)', fontWeight: 600,
                     background: i === 0 ? 'var(--nav-active)' : 'transparent',
                     color: i === 0 ? 'var(--text)' : 'var(--nav-ink)',
                   }}
@@ -131,7 +131,7 @@ export function NavBarSection() {
                 aria-pressed={on}
                 onClick={() => setNav(applyPreset(nav, p.key))}
                 style={{
-                  height: 34, border: 'none', borderRadius: 9, cursor: 'pointer', fontWeight: 600, fontSize: 13,
+                  height: 34, border: 'none', borderRadius: 9, cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-13)',
                   background: on ? 'var(--line-strong)' : 'transparent', color: on ? 'var(--text)' : 'var(--text-faint)',
                 }}
               >
@@ -143,7 +143,7 @@ export function NavBarSection() {
 
         {/* One scale for the bar and the sheets (F-16): Transparencia, 0 = solid. */}
         <label style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 16 }}>
-          <span style={{ fontSize: 15, flex: 'none' }}>{t('navBar.opacity')}</span>
+          <span style={{ fontSize: 'var(--fs-15)', flex: 'none' }}>{t('navBar.opacity')}</span>
           <input
             type="range"
             min={0}
@@ -155,20 +155,20 @@ export function NavBarSection() {
             aria-valuetext={`${100 - nav.opacity}%`}
             style={{ flex: 1, minWidth: 0, accentColor: 'var(--q10)' }}
           />
-          <span className="figures" style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-muted)', width: 42, textAlign: 'right' }}>
+          <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 700, color: 'var(--text-muted)', width: 42, textAlign: 'right' }}>
             {100 - nav.opacity}%
           </span>
         </label>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 14 }}>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 15 }}>{t('navBar.fabGlass')}</span>
-            <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{t('navBar.fabGlassSub')}</span>
+            <span style={{ display: 'block', fontSize: 'var(--fs-15)' }}>{t('navBar.fabGlass')}</span>
+            <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('navBar.fabGlassSub')}</span>
           </span>
           <Switch on={nav.fabGlass} onChange={(fabGlass) => setNav({ ...nav, fabGlass })} label={t('navBar.fabGlass')} />
         </div>
 
-        <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '12px 0 0', lineHeight: 1.45 }}>
+        <p style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)', margin: '12px 0 0', lineHeight: 1.45 }}>
           {t(navBarNote(nav.opacity))} {t('glassSheets.note')}
         </p>
       </div>

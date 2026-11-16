@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { syncErrorText } from '@/components/ui/syncErrorText';
 import { IconCheck, IconLogout } from '@tabler/icons-react';
 import { getSupabase } from '@/data/supabase/client';
 import { useT } from '@/i18n/language';
@@ -61,7 +62,7 @@ export function LogoutSheet({ email, onClose }: { email: string; onClose: () => 
         window.location.reload();
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(syncErrorText(e instanceof Error ? e.message : String(e)));
       setBusy(false);
     }
   }

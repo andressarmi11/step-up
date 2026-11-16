@@ -85,7 +85,7 @@ export function Sidebar({ status }: { status: SyncStatus }) {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 10px 22px' }}>
         <Logo size={26} />
-        <span className="figures" style={{ fontWeight: 700, fontSize: 22, letterSpacing: '-0.02em' }}>Step up<TradeMark /></span>
+        <span className="figures" style={{ fontWeight: 700, fontSize: 'var(--fs-22)', letterSpacing: '-0.02em' }}>Step up<TradeMark /></span>
       </div>
 
       <nav aria-label={t('nav.mainNavigation')} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -99,7 +99,7 @@ export function Sidebar({ status }: { status: SyncStatus }) {
               const active = isActive || (tab.to === '/' && pathname.startsWith('/movimientos'));
               return {
                 display: 'flex', alignItems: 'center', gap: 12, height: 44, padding: '0 14px',
-                borderRadius: 14, textDecoration: 'none', fontWeight: 600, fontSize: 15,
+                borderRadius: 14, textDecoration: 'none', fontWeight: 600, fontSize: 'var(--fs-15)',
                 background: active ? 'var(--surface-sunken)' : 'transparent',
                 color: active ? 'var(--text)' : 'var(--text-muted)',
               };
@@ -123,9 +123,9 @@ export function Sidebar({ status }: { status: SyncStatus }) {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: `var(${period.colorVar})` }} />
-          <span style={{ fontWeight: 700, fontSize: 13, color: `var(${period.colorVar}-text)` }}>{period.label}</span>
+          <span style={{ fontWeight: 700, fontSize: 'var(--fs-13)', color: `var(${period.colorVar}-text)` }}>{period.label}</span>
         </div>
-        <div className="figures" style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
+        <div className="figures" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 4 }}>
           {period.range} · {fill(t('desk.dayOf'), { n: period.day, total: period.total })}
         </div>
         <div
@@ -150,10 +150,10 @@ export function Sidebar({ status }: { status: SyncStatus }) {
       >
         <Avatar name={name} size={36} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontWeight: 600, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <span style={{ display: 'block', fontWeight: 600, fontSize: 'var(--fs-15)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {name || t('set.profile')}
           </span>
-          <span style={{ display: 'block', fontSize: 12, color: statusColor }}>{statusText}</span>
+          <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: statusColor }}>{statusText}</span>
         </span>
       </Link>
     </aside>

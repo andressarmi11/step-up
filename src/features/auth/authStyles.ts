@@ -3,12 +3,12 @@ import { translate } from '@/i18n/language';
 export const inputStyle: React.CSSProperties = {
   width: '100%', minHeight: 'var(--tap)', padding: '0 14px', marginBottom: 10,
   borderRadius: 'var(--radius-s)', border: '1px solid var(--line-strong)',
-  background: 'var(--surface)', color: 'var(--text)', fontSize: 16,
+  background: 'var(--surface)', color: 'var(--text)', fontSize: 'var(--text-md)',
 };
 
 export const buttonStyle: React.CSSProperties = {
   width: '100%', minHeight: 48, borderRadius: 'var(--radius-s)', border: 'none',
-  background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 16, cursor: 'pointer',
+  background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 'var(--text-md)', cursor: 'pointer',
 };
 
 export const linkStyle: React.CSSProperties = {

@@ -4,7 +4,7 @@
 -- Todo corre dentro de una transacción y se deshace al final.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(32);
+select plan(36);
 
 -- Personas de prueba y "entrar como" (lo que auth.uid() y auth.jwt() leen).
 insert into auth.users (id, email) values
@@ -40,7 +40,7 @@ select is((select count(*)::int from public.shared_members where group_id = (sel
 
 -- ── Gasto 40/30/30 ─────────────────────────────────────────────────────
 select pg_temp.as_user('a');
-select isnt(public.shared_add_expense(
+select isnt(public.shared_add_movement(
   (select v from ctx where k = 'g'), 'Mercado', 'mercado', 100000,
   pg_temp.member((select v from ctx where k = 'g'), 'a'), 'exact', current_date,
   jsonb_build_array(
@@ -111,7 +111,7 @@ select is((select count(*)::int from public.consents_archive where email_hash = 
 
 -- ── materialize con fecha futura: el servidor la limita a hoy ±1 día ───
 select pg_temp.as_user('a');
-select isnt(public.shared_add_expense(
+select isnt(public.shared_add_movement(
   (select v from ctx where k = 'g'), 'Arriendo', 'hogar', 2000, pg_temp.member((select v from ctx where k = 'g'), 'a'), 'equal', current_date + 20,
   jsonb_build_array(
     jsonb_build_object('member_id', pg_temp.member((select v from ctx where k = 'g'), 'a'), 'amount', 1000),
@@ -124,6 +124,17 @@ select ok(not has_function_privilege('authenticated', 'public.admin_delete_accou
 select ok(not has_function_privilege('authenticated', 'public.shared_drop_member(text, text, boolean)', 'execute'), 'shared_drop_member no es para la app');
 select ok((select bool_and(prosrc like '%pg_advisory_xact_lock%') from pg_proc
   where proname in ('ai_take_quota', 'claude_take_quota', 'dictation_take_quota')), 'Los tres cupos toman un candado antes de contar');
+
+-- ── BE-6: la API vieja ya no está a la mano de la app ─────────────────
+select is((select count(*)::int from pg_proc where proname = 'shared_add_expense'), 0, 'shared_add_expense ya no existe');
+select is((select count(*)::int from pg_proc where proname = 'shared_put_expense'), 1, 'Solo queda shared_put_expense con p_kind');
+select ok(not has_function_privilege('authenticated', 'public.shared_edit_expense(text, text, text, bigint, text, text, date, jsonb, text, text)', 'execute'),
+  'shared_edit_expense solo se usa por dentro de shared_edit_movement');
+select pg_temp.as_user('a');
+-- Llega a las reglas de shared_edit_expense (Beto ya salió), no a "permission denied".
+select throws_like($$ select public.shared_edit_movement(
+  (select id from public.shared_expenses where concept = 'Mercado' limit 1), 'expense', 'Mercado y frutas', 'mercado', 50000,
+  null, 'exact', current_date, '[]'::jsonb, null, null) $$, '%shared:member_left%', 'Editar sigue pasando por shared_edit_expense sin el permiso directo');
 
 select * from finish();
 rollback;

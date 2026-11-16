@@ -38,12 +38,12 @@ export function AssistantHeader({ onClose }: { onClose?: () => void }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       <AiIcon />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 700, fontSize: 22, letterSpacing: '-0.01em' }}>{t('ai.name')}</span>
-        <span style={{ display: 'block', fontSize: 13, color: 'var(--text-muted)' }}>{t('ai.sub')}</span>
+        <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-22)', letterSpacing: '-0.01em' }}>{t('ai.name')}</span>
+        <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('ai.sub')}</span>
       </span>
       {onClose && (
         <button type="button" onClick={onClose} aria-label={t('ai.close')} style={{
-          width: 36, height: 36, borderRadius: 999, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)', fontSize: 17, cursor: 'pointer',
+          width: 36, height: 36, borderRadius: 999, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)', fontSize: 'var(--fs-17)', cursor: 'pointer',
         }}>✕</button>
       )}
     </div>
@@ -99,7 +99,7 @@ export function AssistantChat({ a, desktop, onUsePlan, creates = false, onViewBu
         {a.messages.length > 0 && !a.busy && (
           <button type="button" onClick={() => void confirmAction({
             tone: 'neg', title: t('cf.clearChatTitle'), body: t('cf.clearChatBody'), confirmLabel: t('ai.clear'),
-          }).then((ok) => { if (ok) void a.clear(); })} style={{ alignSelf: 'center', border: 'none', background: 'none', color: 'var(--text-faint)', fontSize: 12, cursor: 'pointer', padding: 6 }}>
+          }).then((ok) => { if (ok) void a.clear(); })} style={{ alignSelf: 'center', border: 'none', background: 'none', color: 'var(--text-faint)', fontSize: 'var(--fs-12)', cursor: 'pointer', padding: 6 }}>
             {t('ai.clear')}
           </button>
         )}
@@ -112,7 +112,7 @@ export function AssistantChat({ a, desktop, onUsePlan, creates = false, onViewBu
           {CHIPS.map((k) => (
             <button key={k} type="button" disabled={a.busy || !a.ready} onClick={() => void a.send(t(k))} style={{
               flex: 'none', height: 34, padding: '0 13px', borderRadius: 999, border: 'none', background: 'var(--surface-sunken)',
-              color: 'var(--text)', fontSize: 13, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap',
+              color: 'var(--text)', fontSize: 'var(--fs-13)', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap',
             }}>{t(k)}</button>
           ))}
         </div>
@@ -130,7 +130,7 @@ export function AssistantChat({ a, desktop, onUsePlan, creates = false, onViewBu
             enterKeyHint="send"
             style={{
               flex: 1, minWidth: 0, height: '100%', borderRadius: desktop ? 999 : 20, border: 'none',
-              background: 'transparent', color: 'var(--text)', fontSize: 17, padding: '0 0 0 18px', outline: 'none',
+              background: 'transparent', color: 'var(--text)', fontSize: 'var(--fs-17)', padding: '0 0 0 18px', outline: 'none',
             }}
           />
           <button type="submit" aria-label={t('ai.send')} disabled={!input.trim() || a.busy || !a.ready} style={{
@@ -167,28 +167,28 @@ function CloudConsent({ onAnswer }: { onAnswer: (on: boolean) => void }) {
     <section aria-label={t('ai.cloudTitle')} data-testid="ai-cloud-consent" style={{
       background: 'var(--surface)', border: '1.5px solid var(--q10)', borderRadius: 20, padding: 16, display: 'flex', flexDirection: 'column', gap: 8,
     }}>
-      <div style={{ fontWeight: 700, fontSize: 17 }}>{t('ai.cloudTitle')}</div>
-      <div style={{ fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('ai.cloudBody')}</div>
+      <div style={{ fontWeight: 700, fontSize: 'var(--fs-17)' }}>{t('ai.cloudTitle')}</div>
+      <div style={{ fontSize: 'var(--fs-15)', color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('ai.cloudBody')}</div>
       {/* Short first; the four points open in place (design review 2026-11-10).
           What stays in sight says how to turn it off and links the policy (audit LG-1). */}
-      <div style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+      <div style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.45 }}>
         {t('ai.cloudOff')}{' '}
         <a href={`${import.meta.env.BASE_URL}legal/privacidad`} target="_blank" rel="noreferrer" style={{ color: 'var(--q10-text)', fontWeight: 600 }}>{t('ai.cloudPolicy')}</a>
       </div>
       {more && (
-        <ul id="ai-cloud-points" style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.45, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <ul id="ai-cloud-points" style={{ margin: 0, paddingLeft: 18, fontSize: 'var(--fs-13)', lineHeight: 1.45, display: 'flex', flexDirection: 'column', gap: 4 }}>
           {points.map((k) => <li key={k}>{t(k)}</li>)}
         </ul>
       )}
       <button type="button" aria-expanded={more} aria-controls="ai-cloud-points" onClick={() => setMore((v) => !v)} style={{
-        alignSelf: 'flex-start', minHeight: 44, padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 13, cursor: 'pointer',
+        alignSelf: 'flex-start', minHeight: 44, padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer',
       }}>{t(more ? 'action.showLess' : 'ai.cloudMore')}</button>
       <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
         <button type="button" onClick={() => onAnswer(false)} style={{
-          flex: 1, height: 44, borderRadius: 999, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
+          flex: 1, height: 44, borderRadius: 999, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer',
         }}>{t('ai.cloudNo')}</button>
         <button type="button" onClick={() => onAnswer(true)} style={{
-          flex: 1.4, height: 44, borderRadius: 999, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 15, cursor: 'pointer',
+          flex: 1.4, height: 44, borderRadius: 999, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer',
         }}>{t('ai.cloudYes')}</button>
       </div>
     </section>
@@ -200,7 +200,7 @@ function Bubble({ from, text, testId, llm }: { from: 'user' | 'ai'; text: string
   return (
     <div data-testid={testId ?? (user ? 'ai-user' : 'ai-reply')} style={{
       // Esencial: Mensajes-style bubbles, blue for you, a plain card for the AI.
-      alignSelf: user ? 'flex-end' : 'flex-start', maxWidth: '86%', padding: '10px 14px', fontSize: 15, lineHeight: 1.42,
+      alignSelf: user ? 'flex-end' : 'flex-start', maxWidth: '86%', padding: '10px 14px', fontSize: 'var(--fs-15)', lineHeight: 1.42,
       borderRadius: 20, whiteSpace: 'pre-wrap',
       background: user ? 'var(--q10)' : 'var(--surface)', color: user ? 'var(--on-accent)' : 'var(--text)',
       border: 'none',
@@ -230,7 +230,7 @@ function Typing() {
 
 function LlmFooter() {
   const { t } = useLanguage();
-  return <div style={{ alignSelf: 'flex-start', fontSize: 12, color: 'var(--text-faint)', marginTop: -4, paddingLeft: 6 }}>{t('ai.llmFooter')}</div>;
+  return <div style={{ alignSelf: 'flex-start', fontSize: 'var(--fs-12)', color: 'var(--text-faint)', marginTop: -4, paddingLeft: 6 }}>{t('ai.llmFooter')}</div>;
 }
 
 function MessageView({ m, a, onUsePlan, creates, onViewBudgets }: {
@@ -242,11 +242,11 @@ function MessageView({ m, a, onUsePlan, creates, onViewBudgets }: {
       <section aria-label={t('ai.planCreated')} data-testid="ai-plan-created" style={{
         alignSelf: 'flex-start', maxWidth: '86%', background: 'var(--surface)', border: '1.5px solid var(--positive)', borderRadius: 14, padding: 14,
       }}>
-        <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--positive-text)' }}>✓ {t('ai.planCreated')}</div>
-        <div style={{ fontSize: 15, lineHeight: 1.45, marginTop: 6 }}>{m.text}</div>
+        <div style={{ fontWeight: 700, fontSize: 'var(--fs-15)', color: 'var(--positive-text)' }}>✓ {t('ai.planCreated')}</div>
+        <div style={{ fontSize: 'var(--fs-15)', lineHeight: 1.45, marginTop: 6 }}>{m.text}</div>
         {onViewBudgets && (
           <button type="button" onClick={onViewBudgets} style={{
-            marginTop: 10, width: '100%', height: 40, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 15, cursor: 'pointer',
+            marginTop: 10, width: '100%', height: 40, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer',
             background: 'var(--surface-sunken)', color: 'var(--q10-text)',
           }}>
             {t('ai.viewBudgets')}
@@ -302,25 +302,25 @@ function PlanOption({ c, goal, months, catName, creates, onUse }: {
   return (
     <section aria-label={name} data-testid={`ai-card-${c.intensity}`} style={card}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ flex: 1, fontWeight: 700, fontSize: 15 }}>{name}</span>
+        <span style={{ flex: 1, fontWeight: 700, fontSize: 'var(--fs-15)' }}>{name}</span>
         {c.recommended && (
-          <span style={{ fontSize: 12, fontWeight: 700, padding: '3px 8px', borderRadius: 8, background: 'color-mix(in srgb, var(--positive) 16%, transparent)', color: 'var(--positive-text)' }}>
+          <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, padding: '3px 8px', borderRadius: 8, background: 'color-mix(in srgb, var(--positive) 16%, transparent)', color: 'var(--positive-text)' }}>
             {t('ai.recommended')}
           </span>
         )}
       </div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 4 }}>
-        <span className="figures" style={{ fontSize: 22, fontWeight: 700, color: 'var(--positive-text)' }}>+ {money(c.total)}</span>
-        <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('ai.extraMonth')}</span>
+        <span className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 700, color: 'var(--positive-text)' }}>+ {money(c.total)}</span>
+        <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('ai.extraMonth')}</span>
       </div>
       {(c.top.length > 0 || c.setAside > 0) && (
-        <div className="figures" style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
+        <div className="figures" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 4 }}>
           {[...c.top.map((x) => `${catName(x.categoryId)} − ${short(x.cut)}`), ...(c.setAside > 0 ? [fill(t('ai.cardAside'), { aside: short(c.setAside) })] : [])].join(' · ')}
         </div>
       )}
-      <div data-testid="ai-verdict" data-kind={v.kind} style={{ fontSize: 13, fontWeight: 600, marginTop: 8, color }}>{note}</div>
+      <div data-testid="ai-verdict" data-kind={v.kind} style={{ fontSize: 'var(--fs-13)', fontWeight: 600, marginTop: 8, color }}>{note}</div>
       <button type="button" onClick={() => void use()} disabled={c.total <= 0} style={{
-        marginTop: 10, width: '100%', height: 40, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 15, cursor: 'pointer',
+        marginTop: 10, width: '100%', height: 40, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer',
         background: c.recommended ? 'var(--q10)' : 'var(--surface-sunken)', color: c.recommended ? 'var(--on-accent)' : 'var(--text)',
       }}>
         {t(creates ? 'ai.createPlan' : 'ai.usePlan')}

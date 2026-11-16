@@ -1,4 +1,5 @@
 import { useT } from '@/i18n/language';
+import { useAllTransactions } from '@/data/local/allTransactions';
 import { showToast } from '@/components/ui/Toast';
 import { fill } from '@/lib/dateLabels';
 import { useMemo, useState } from 'react';
@@ -9,7 +10,6 @@ import { parseMoney } from '@/domain/money/format';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { db } from '@/data/db';
 import { localRepository } from '@/data/local/localRepository';
 import { formatMoney } from '@/domain/money/format';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
@@ -35,7 +35,7 @@ import { cardPaymentRow } from '@/domain/credit-card/cardPayment';
  */
 export function CreditCardScreen() {
   const t = useT();
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? EMPTY;
+  const transactions = useAllTransactions() ?? EMPTY;
   const paymentMethods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
@@ -152,7 +152,7 @@ export function CreditCardScreen() {
             placeholder={t('card.partialLabel')}
             value={paidText}
             onChange={(e) => setPaidText(e.target.value.replace(/[^\d.,]/g, ''))}
-            style={{ width: '100%', height: 50, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', padding: '0 14px', fontSize: 22, fontFamily: 'inherit' }}
+            style={{ width: '100%', height: 50, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', padding: '0 14px', fontSize: 'var(--fs-22)', fontFamily: 'inherit' }}
           />
           <p style={{ margin: '10px 0 0', fontSize: 'var(--text-sm)', lineHeight: 1.45, color: partialRows ? 'var(--danger-text)' : 'var(--text-muted)' }}>
             {partialRows
@@ -279,7 +279,7 @@ function CardSection({ card, available, cycles, today, categoryById, onMarkPaid,
               <span style={{ display: 'block', fontSize: 'var(--text-sm)', fontWeight: 500, color: overdue ? 'var(--danger-text)' : isNext ? 'var(--text)' : 'var(--text-muted)' }}>
                 {overdue ? t('cards.overdueOn') : t('cards.dueOn')} {shortDay(cycle.paymentDate)}
               </span>
-              <span className="figures" style={{ display: 'block', fontWeight: 700, fontSize: 34, letterSpacing: '-.02em', lineHeight: 1.15, margin: '2px 0 8px' }}>
+              <span className="figures" style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-34)', letterSpacing: '-.02em', lineHeight: 1.15, margin: '2px 0 8px' }}>
                 {formatMoney(cycle.total)}
               </span>
 
@@ -287,7 +287,7 @@ function CardSection({ card, available, cycles, today, categoryById, onMarkPaid,
                 <PurchaseRow key={tx.id} tx={tx} icon={tx.categoryId ? categoryById.get(tx.categoryId)?.icon : undefined} />
               ))}
 
-              <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', padding: '10px 0 0' }}>
+              <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', padding: '10px 0 0' }}>
                 {cycle.count} {cycle.count === 1 ? t('cards.purchase') : t('cards.purchases')} {t('cards.inThisCycle')}
               </span>
               {unpaid && (
@@ -326,10 +326,10 @@ function PurchaseRow({ tx, icon }: { tx: Transaction; icon?: string }) {
       <span aria-hidden style={{ width: 30, height: 30, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center', background: 'var(--surface-sunken)' }}>
         <CategoryIcon icon={icon} size={17} color="var(--text-muted)" />
       </span>
-      <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 15 }}>{tx.concept}</span>
-      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{shortDay(tx.date)}</span>
+      <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 'var(--fs-15)' }}>{tx.concept}</span>
+      <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{shortDay(tx.date)}</span>
       {/* A refund or a credit takes away from the statement (propuesta 5). */}
-      <span className="figures" style={{ fontWeight: 600, fontSize: 15, color: tx.type === 'income' ? 'var(--positive-text)' : undefined }}>
+      <span className="figures" style={{ fontWeight: 600, fontSize: 'var(--fs-15)', color: tx.type === 'income' ? 'var(--positive-text)' : undefined }}>
         {tx.type === 'income' ? `− ${formatMoney(tx.amount)}` : formatMoney(tx.amount)}
       </span>
     </div>

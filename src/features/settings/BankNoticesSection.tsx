@@ -168,7 +168,7 @@ const textStyle: React.CSSProperties = { margin: 0, fontSize: 'var(--text-sm)', 
 
 const field: React.CSSProperties = {
   display: 'block', width: '100%', marginTop: 4, minHeight: 44, padding: '0 10px', borderRadius: 10,
-  border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontSize: 17,
+  border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontSize: 'var(--fs-17)',
 };
 
 const pill: React.CSSProperties = {

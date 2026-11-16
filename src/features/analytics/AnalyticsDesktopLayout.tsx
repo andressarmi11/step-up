@@ -137,8 +137,8 @@ function BalanceCard({ heading, days, income, spend, saved, balance }: {
   return (
     <section aria-label={heading} data-testid="balance-card" style={{ ...card, padding: 24, display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-        <h2 style={{ margin: 0, fontSize: 15, fontWeight: 500, color: 'var(--text-muted)' }}>{heading}</h2>
-        {days && <span data-testid="range-days" className="figures" style={{ fontSize: 12, color: 'var(--text-faint)' }}>{days}</span>}
+        <h2 style={{ margin: 0, fontSize: 'var(--fs-15)', fontWeight: 500, color: 'var(--text-muted)' }}>{heading}</h2>
+        {days && <span data-testid="range-days" className="figures" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>{days}</span>}
       </div>
       <div style={{ marginTop: 10 }}>
         <BigAmount value={balance} size={52} signed accent={balance >= 0 ? 'var(--positive-text)' : 'var(--danger-text)'} />
@@ -153,7 +153,7 @@ function BalanceCard({ heading, days, income, spend, saved, balance }: {
         <Figure label={t('analytics.leftOver')} value={`${leftPct} %`} color={balance < 0 ? 'var(--danger-text)' : undefined} />
       </dl>
       {saved > 0 && (
-        <p className="figures" style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+        <p className="figures" style={{ margin: '10px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
           {fill(t('analytics.savingApart'), { amount: formatMoney(saved) })}
         </p>
       )}
@@ -164,8 +164,8 @@ function BalanceCard({ heading, days, income, spend, saved, balance }: {
 function Figure({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <div style={{ minWidth: 0 }}>
-      <dt style={{ fontSize: 12, color: 'var(--text-muted)' }}>{label}</dt>
-      <dd className="figures" style={{ margin: '2px 0 0', fontSize: 17, fontWeight: 700, color: color ?? 'var(--text)', whiteSpace: 'nowrap' }}>{value}</dd>
+      <dt style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{label}</dt>
+      <dd className="figures" style={{ margin: '2px 0 0', fontSize: 'var(--fs-17)', fontWeight: 700, color: color ?? 'var(--text)', whiteSpace: 'nowrap' }}>{value}</dd>
     </div>
   );
 }
@@ -206,7 +206,7 @@ function BudgetsCard({ title, summary, exceeded, collapsed, onToggle, onEdit, co
           </FoldButton>
         </h2>
         {exceeded > 0 && (
-          <span data-testid="budgets-exceeded" className="figures" style={{ fontSize: 13, fontWeight: 600, color: 'var(--danger-text)', whiteSpace: 'nowrap' }}>
+          <span data-testid="budgets-exceeded" className="figures" style={{ fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--danger-text)', whiteSpace: 'nowrap' }}>
             {fill(t(exceeded === 1 ? 'analytics.exceeded' : 'analytics.exceededPl'), { n: exceeded })}
           </span>
         )}
@@ -215,7 +215,7 @@ function BudgetsCard({ title, summary, exceeded, collapsed, onToggle, onEdit, co
             type="button"
             onClick={onEdit}
             aria-label={t('budgets.editAll')}
-            style={{ border: 'none', background: 'none', padding: 0, color: 'var(--q10-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer' }}
+            style={{ border: 'none', background: 'none', padding: 0, color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}
           >
             {t('action.edit')}
           </button>
@@ -227,7 +227,7 @@ function BudgetsCard({ title, summary, exceeded, collapsed, onToggle, onEdit, co
 }
 
 const statStyle: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 400,
+  display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-13)', fontWeight: 400,
   color: 'var(--text-muted)', whiteSpace: 'nowrap',
 };
 
@@ -277,10 +277,10 @@ function BigSplit({ parts, total }: { parts: SplitPart[]; total: number }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 12, marginTop: 14 }}>
         {parts.map((p) => (
           <div key={p.key} style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
               <span aria-hidden style={dot(p.color)} />{p.label}
             </div>
-            <div className="figures" style={{ marginTop: 2, fontSize: 17, fontWeight: 700, whiteSpace: 'nowrap' }}>{formatMoney(p.value)}</div>
+            <div className="figures" style={{ marginTop: 2, fontSize: 'var(--fs-17)', fontWeight: 700, whiteSpace: 'nowrap' }}>{formatMoney(p.value)}</div>
           </div>
         ))}
       </div>
@@ -299,14 +299,14 @@ function MethodSplit({ parts, total }: { parts: SplitPart[]; total: number }) {
             key={p.key}
             data-testid={`method-row-${p.key}`}
             style={{
-              display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', fontSize: 15,
+              display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', fontSize: 'var(--fs-15)',
               borderTop: i === 0 ? 'none' : '1px solid var(--line)', opacity: p.value > 0 ? 1 : 0.55,
             }}
           >
             <span aria-hidden style={dot(p.color)} />
             <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.label}</span>
             <span className="figures" style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{formatMoney(p.value)}</span>
-            <span className="figures" style={{ width: 40, textAlign: 'right', fontSize: 12, color: 'var(--text-muted)' }}>
+            <span className="figures" style={{ width: 40, textAlign: 'right', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
               {total > 0 ? Math.round((p.value / total) * 100) : 0}%
             </span>
           </li>

@@ -341,7 +341,7 @@ export function AnalyticsScreen() {
             onClick={() => navigate('/ajustes/presupuestos')}
             style={{
               marginTop: 14, width: '100%', height: 40, borderRadius: 14, border: 'none', cursor: 'pointer',
-              background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 600, fontSize: 15,
+              background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)',
             }}
           >
             {t('budgets.editAll')}
@@ -652,7 +652,7 @@ function BalanceCard({ heading, days, income, spend, saved, funded, gmf, balance
   const top = Math.max(income, spend, 1);
   const bar = (label: string, value: number, color: string) => (
     <div style={{ marginTop: 10 }}>
-      <div className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13 }}>
+      <div className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 'var(--fs-13)' }}>
         <span style={{ color: 'var(--text-muted)' }}>{label}</span>
         <b style={{ color: 'var(--text)' }}>{formatMoney(value)}</b>
       </div>
@@ -663,31 +663,31 @@ function BalanceCard({ heading, days, income, spend, saved, funded, gmf, balance
   );
   return (
     <section style={{ margin: '14px 0 12px', padding: 16, background: 'var(--surface)', border: 'none', borderRadius: 'var(--radius-card)' }}>
-      <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: 'var(--text-muted)' }}>{heading}</h2>
+      <h2 style={{ margin: 0, fontSize: 'var(--fs-15)', fontWeight: 600, color: 'var(--text-muted)' }}>{heading}</h2>
       {/* The real days when they aren't the calendar's: "Octubre" paid on
           the 30th is 30 Sep – 29 Oct, and the screen says so. */}
-      {days && <p data-testid="range-days" style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--text-faint)' }}>{days}</p>}
+      {days && <p data-testid="range-days" style={{ margin: '2px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>{days}</p>}
       <p
         data-testid="analytics-balance"
         className="figures"
-        style={{ margin: '8px 0 4px', fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', color: balance >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}
+        style={{ margin: '8px 0 4px', fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.02em', color: balance >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}
       >
         {formatMoney(balance)}
       </p>
       {bar(t('filter.income'), income, 'var(--positive)')}
       {bar(t('filter.expenses'), spend, 'var(--danger)')}
       {saved > 0 && (
-        <p className="figures" style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+        <p className="figures" style={{ margin: '10px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
           {fill(t('analytics.savingApart'), { amount: formatMoney(saved) })}
         </p>
       )}
       {funded > 0 && (
-        <p data-testid="analytics-funded" className="figures" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+        <p data-testid="analytics-funded" className="figures" style={{ margin: '4px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
           {t('analytics.paidWithSavings')}: {formatMoney(funded)}
         </p>
       )}
       {gmf > 0 && (
-        <p data-testid="analytics-gmf" className="figures" style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
+        <p data-testid="analytics-gmf" className="figures" style={{ margin: '4px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
           {fill(t('analytics.gmf'), { amount: formatMoney(gmf) })}
         </p>
       )}
@@ -712,7 +712,7 @@ function SplitBar({ total, parts, onOpen }: {
         ))}
       </div>
       {/* Prototype 1a: "Fijos · $ 5.716.900", spread across the width. */}
-      <div className="figures" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
+      <div className="figures" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
         {parts.map((p) => (onOpen && p.value > 0 ? (
           <button
             key={p.key}

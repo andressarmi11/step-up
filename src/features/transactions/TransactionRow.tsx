@@ -129,7 +129,7 @@ export function TransactionRow({
         type="button"
         onClick={inSelection ? onSeleccionar : onTogglePaid}
         className="hit"
-        aria-pressed={inSelection ? Boolean(selected) : isPaid}
+        aria-pressed={inSelection ? Boolean(selected) : undefined}
         aria-label={inSelection
           ? t(selected ? 'transactions.removeFrom' : 'transactions.selectOne').replace('{c}', tx.concept)
           // The concept is put inside the label on purpose: with twenty
@@ -172,7 +172,7 @@ export function TransactionRow({
             <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 5 }}>
               <span
                 style={{
-                  minWidth: 0, fontSize: 17, fontWeight: 500, letterSpacing: '-0.01em',
+                  minWidth: 0, fontSize: 'var(--fs-17)', fontWeight: 500, letterSpacing: '-0.01em',
                   overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                   textDecoration: tx.status === 'cancelled' ? 'line-through' : undefined,
                 }}
@@ -186,7 +186,7 @@ export function TransactionRow({
             </span>
             <span
               className="figures"
-              style={{ flex: 'none', fontWeight: 600, fontSize: 17, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}
+              style={{ flex: 'none', fontWeight: 600, fontSize: 'var(--fs-17)', color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}
             >
               {isIncome ? '+ ' : ''}{formatMoney(tx.amount)}
             </span>
@@ -195,14 +195,14 @@ export function TransactionRow({
           <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 2 }}>
             <span
               style={{
-                flex: 1, minWidth: 0, fontSize: 13, color: 'var(--text-muted)',
+                flex: 1, minWidth: 0, fontSize: 'var(--fs-13)', color: 'var(--text-muted)',
                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
               }}
             >
               {meta}
             </span>
             {!hideStatus && (
-              <span style={{ flex: 'none', fontSize: 12, color: statusColor, fontWeight: 600 }}>
+              <span style={{ flex: 'none', fontSize: 'var(--fs-12)', color: statusColor, fontWeight: 600 }}>
                 {statusLabel}
               </span>
             )}
@@ -210,7 +210,7 @@ export function TransactionRow({
 
           {/* Entered in another currency: the original, as a note. */}
           {tx.currency && tx.originalAmount != null && tx.fxRate != null && (
-            <span className="figures" style={{ display: 'block', fontSize: 12, color: 'var(--text-faint)', marginTop: 1 }}>
+            <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-faint)', marginTop: 1 }}>
               {/* From a shared account: what it was there, "(equivale a 10 USD)". */}
               {fill(t(tx.sharedGroupId ? 'shared.equivalent' : 'form.originalNote'), {
                 original: formatMoneyCents(tx.originalAmount, tx.currency),
@@ -221,7 +221,7 @@ export function TransactionRow({
           )}
 
           {isCredit && tx.cyclePaymentDate && (
-            <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>
+            <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 1 }}>
               {capitalize(t('transactions.paidOnShort'))} {shortDate(tx.cyclePaymentDate)}
             </span>
           )}
@@ -282,7 +282,7 @@ export function TransactionTableRow({
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); if (inSelection) onSeleccionar?.(); else onTogglePaid(); }}
-        aria-pressed={inSelection ? Boolean(selected) : isPaid}
+        aria-pressed={inSelection ? Boolean(selected) : undefined}
         aria-label={inSelection
           ? t(selected ? 'transactions.removeFrom' : 'transactions.selectOne').replace('{c}', tx.concept)
           : t('transactions.markAs')
@@ -318,7 +318,7 @@ export function TransactionTableRow({
         <span style={{ minWidth: 0 }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
             <span style={{
-              minWidth: 0, fontSize: 15, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+              minWidth: 0, fontSize: 'var(--fs-15)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
               textDecoration: tx.status === 'cancelled' ? 'line-through' : undefined,
             }}>
               {tx.concept}
@@ -328,7 +328,7 @@ export function TransactionTableRow({
               {tx.tripId && <TripMark />}
             {hasReminder && <ReminderMark />}
           </span>
-          <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {category?.name ?? t('analytics.noCategory')}
             {tx.currency && tx.originalAmount != null && tx.fxRate != null
               ? ` · ${fill(t('form.originalNote'), { original: formatMoneyCents(tx.originalAmount, tx.currency), currency: tx.currency, rate: formatRate(tx.fxRate) })}`
@@ -337,12 +337,12 @@ export function TransactionTableRow({
         </span>
       </button>
 
-      <span className="figures" style={{ fontSize: 13, color: 'var(--text-muted)' }}>{shortDate(tx.date)}</span>
-      <span style={{ fontSize: 13, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+      <span className="figures" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{shortDate(tx.date)}</span>
+      <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         {paymentMethod?.name ?? '—'}
       </span>
-      <span style={{ fontSize: 12, fontWeight: 700, color: statusColor }}>{statusLabel}</span>
-      <span className="figures" style={{ textAlign: 'right', fontWeight: 700, fontSize: 15, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
+      <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: statusColor }}>{statusLabel}</span>
+      <span className="figures" style={{ textAlign: 'right', fontWeight: 700, fontSize: 'var(--fs-15)', color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
         {isIncome ? '+ ' : ''}{formatMoney(tx.amount)}
       </span>
     </div>

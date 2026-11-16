@@ -76,13 +76,13 @@ export function NavPill({ review, radius = 15 }: { review: InboxReview; radius?:
   const canPrev = idx > 0;
   const canNext = idx < items.length - 1;
   const arrow = (enabled: boolean): CSSProperties => ({
-    width: 28, height: 28, borderRadius: 14, border: 'none', background: 'none', fontSize: 17,
+    width: 28, height: 28, borderRadius: 14, border: 'none', background: 'none', fontSize: 'var(--fs-17)',
     cursor: enabled ? 'pointer' : 'default', color: enabled ? 'var(--text)' : 'var(--handle)', padding: 0,
   });
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap: 2, background: 'var(--paper)', borderRadius: radius, padding: 2 }}>
       <button type="button" onClick={() => review.move(-1)} disabled={!canPrev} aria-label={t('inbox.prev')} aria-keyshortcuts="ArrowUp" className="hit" style={arrow(canPrev)}>‹</button>
-      <span className="figures" style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600, minWidth: 44, textAlign: 'center' }}>
+      <span className="figures" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)', fontWeight: 600, minWidth: 44, textAlign: 'center' }}>
         {fill(t('inbox.position'), { n: idx + 1, total: items.length })}
       </span>
       <button type="button" onClick={() => review.move(1)} disabled={!canNext} aria-label={t('inbox.next')} aria-keyshortcuts="ArrowDown" className="hit" style={arrow(canNext)}>›</button>
@@ -175,13 +175,13 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
   const chip: CSSProperties = {
     height: 32, padding: '0 11px', borderRadius: 999, border: '1px solid var(--line-strong)',
     background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer',
-    fontWeight: 600, fontSize: 13, color: 'var(--text)', whiteSpace: 'nowrap',
+    fontWeight: 600, fontSize: 'var(--fs-13)', color: 'var(--text)', whiteSpace: 'nowrap',
   };
   const open = (p: Picker): CSSProperties => (picker === p ? { borderColor: 'var(--q10)', background: 'var(--q10-soft)' } : {});
 
   return (
     <div {...swipe} data-testid="inbox-card" style={{ background: 'var(--paper)', borderRadius: 20, padding, touchAction: 'pan-y' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
         <span style={{ display: 'flex', color: 'var(--q10)' }}><SourceIcon size={14} stroke={2} aria-hidden /></span>
         {sourceLine(d)}
       </div>
@@ -209,7 +209,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
               }}
               className="hit"
               style={{
-                height: 32, border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 12,
+                height: 32, border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-12)',
                 background: on ? 'var(--line-strong)' : 'transparent', color: on ? 'var(--text)' : 'var(--text-faint)',
               }}
             >
@@ -225,7 +225,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
           borderBottom: `1.5px solid ${d.missing === 'amount' ? 'var(--danger)' : 'var(--line-strong)'}`,
         }}
       >
-        <span style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-faint)' }}>
+        <span style={{ fontSize: 'var(--fs-22)', fontWeight: 700, color: 'var(--text-faint)' }}>
           {CURRENCY_SYMBOL[d.currency] ?? '$'}
         </span>
         <input
@@ -247,12 +247,12 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
         />
       </label>
       {d.missing === 'amount' && (
-        <div data-testid="inbox-amount-missing" style={{ fontSize: 12, color: 'var(--danger-text)', marginTop: 6 }}>
+        <div data-testid="inbox-amount-missing" style={{ fontSize: 'var(--fs-12)', color: 'var(--danger-text)', marginTop: 6 }}>
           {t('inbox.amountMissingNote')}
         </div>
       )}
       {foreign && fx.status === 'ready' && d.amount != null && (
-        <div className="figures" style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>
+        <div className="figures" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 6 }}>
           1 {d.currency} = {formatRate(fx.rate)} {mainCurrency}
         </div>
       )}
@@ -263,7 +263,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
         placeholder={t('inbox.conceptPlaceholder')}
         style={{
           width: '100%', marginTop: 8, border: 'none', background: 'none', outline: 'none', padding: 0,
-          fontSize: 17, fontWeight: 500, color: 'var(--text)',
+          fontSize: 'var(--fs-17)', fontWeight: 500, color: 'var(--text)',
         }}
       />
 
@@ -378,7 +378,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
 
       {pocketRow && (
         <div data-testid="inbox-pocket" style={{ display: 'grid', gap: 6, marginTop: 12 }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>{t('inbox.fromPocket')}</span>
+          <span style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-muted)' }}>{t('inbox.fromPocket')}</span>
           <PocketChips
             entries={[{ id: NO_POCKET, name: t('inbox.pocketNone'), color: 'var(--line-strong)', balance: 0 }, ...review.fundingPockets]}
             value={fromPocket ? fromPocket.id : NO_POCKET}
@@ -386,7 +386,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
             label={t('inbox.fromPocket')}
           />
           {fromPocket && d.amount != null && (
-            <span data-testid="inbox-pocket-note" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+            <span data-testid="inbox-pocket-note" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
               {fill(t('inbox.pocketNote'), { amount: formatMoney(Math.min(d.amount, fromPocket.balance), mainCurrency), pocket: fromPocket.name })}
             </span>
           )}
@@ -399,7 +399,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
         <div
           data-hint={d.hint}
           style={{
-            display: 'flex', gap: 6, alignItems: 'flex-start', marginTop: 12, fontSize: 13, lineHeight: 1.35,
+            display: 'flex', gap: 6, alignItems: 'flex-start', marginTop: 12, fontSize: 'var(--fs-13)', lineHeight: 1.35,
             fontWeight: hint.tone === 'muted' ? 400 : 500, color: HINT_COLOR[hint.tone],
           }}
         >
@@ -409,13 +409,13 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
       )}
 
       {originalAlwaysOpen ? (
-        <div style={{ marginTop: 12, fontSize: 12, color: 'var(--text-faint)' }}>{t('inbox.originalMessage')}</div>
+        <div style={{ marginTop: 12, fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>{t('inbox.originalMessage')}</div>
       ) : (
         <button
           type="button"
           onClick={() => setShowOrig((v) => !v)}
           aria-expanded={showOrig}
-          style={{ marginTop: 10, border: 'none', background: 'none', padding: 0, color: 'var(--text-faint)', fontSize: 12, cursor: 'pointer' }}
+          style={{ marginTop: 10, border: 'none', background: 'none', padding: 0, color: 'var(--text-faint)', fontSize: 'var(--fs-12)', cursor: 'pointer' }}
         >
           {showOrig ? '▾' : '▸'} {t(showOrig ? 'inbox.hideOriginal' : 'inbox.showOriginal')}
         </button>
@@ -448,8 +448,8 @@ export function AllDone({ review, compact = false }: { review: InboxReview; comp
       >
         <IconCheck size={26} stroke={2.6} />
       </span>
-      <h2 style={{ fontSize: 22, fontWeight: 700, margin: '12px 0 0' }}>{t('inbox.allReviewed')}</h2>
-      <div style={{ fontSize: 15, color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.4 }}>
+      <h2 style={{ fontSize: 'var(--fs-22)', fontWeight: 700, margin: '12px 0 0' }}>{t('inbox.allReviewed')}</h2>
+      <div style={{ fontSize: 'var(--fs-15)', color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.4 }}>
         {review.doneCount === 0 ? t('inbox.nothingToReview') : fill(t('inbox.doneSummary'), {
           done: fill(t(review.recorded === 1 ? 'inbox.doneRecordedOne' : 'inbox.doneRecorded'), { n: review.recorded }),
           discarded: fill(t(review.discarded === 1 ? 'inbox.doneDiscardedOne' : 'inbox.doneDiscarded'), { n: review.discarded }),
@@ -461,7 +461,7 @@ export function AllDone({ review, compact = false }: { review: InboxReview; comp
         style={{
           marginTop: 20, width: compact ? 'auto' : '100%', height: compact ? 44 : 50, padding: compact ? '0 28px' : 0,
           borderRadius: 14, border: 'none', background: 'var(--surface-sunken)',
-          fontWeight: 600, fontSize: 15, cursor: 'pointer', color: 'var(--text)',
+          fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer', color: 'var(--text)',
         }}
       >
         {t('action.close')}

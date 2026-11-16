@@ -32,7 +32,7 @@ export function InboxToast({ toast, sheetOpen, onUndo }: {
         transition: 'all .3s cubic-bezier(.22,1,.36,1)',
         background: 'var(--text)', color: 'var(--paper)', borderRadius: 14,
         padding: '0 6px 0 16px', height: desktop ? 46 : 48, display: 'flex', alignItems: 'center', gap: desktop ? 10 : 8,
-        fontSize: 15, fontWeight: 600,
+        fontSize: 'var(--fs-15)', fontWeight: 600,
       }}
     >
       <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -44,7 +44,7 @@ export function InboxToast({ toast, sheetOpen, onUndo }: {
           onClick={onUndo}
           style={{
             border: 'none', background: 'none', cursor: 'pointer', height: 36, padding: '0 10px',
-            color: 'var(--toast-action)', fontWeight: 700, fontSize: 15,
+            color: 'var(--toast-action)', fontWeight: 700, fontSize: 'var(--fs-15)',
           }}
         >
           {t('inbox.undo')}

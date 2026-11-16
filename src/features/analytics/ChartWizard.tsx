@@ -58,7 +58,7 @@ export function ChartWizard({ preview, onCreate, onClose }: {
               onClick={() => pick(d)}
               style={{
                 height: 48, padding: '0 16px', borderRadius: 14, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit',
-                fontSize: 15, fontWeight: 600, color: 'var(--text)',
+                fontSize: 'var(--fs-15)', fontWeight: 600, color: 'var(--text)',
                 border: `1px solid ${data === d ? 'var(--q10)' : 'var(--line-strong)'}`,
                 background: data === d ? 'var(--q10-soft)' : 'none',
               }}
@@ -77,7 +77,7 @@ export function ChartWizard({ preview, onCreate, onClose }: {
             onChange={(e) => setName(e.target.value.slice(0, 40))}
             placeholder={t('wizard.namePlaceholder')}
             style={{
-              width: '100%', boxSizing: 'border-box', height: 48, marginTop: 8, padding: '0 14px', borderRadius: 14, fontSize: 17,
+              width: '100%', boxSizing: 'border-box', height: 48, marginTop: 8, padding: '0 14px', borderRadius: 14, fontSize: 'var(--fs-17)',
               border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontFamily: 'inherit',
             }}
           />

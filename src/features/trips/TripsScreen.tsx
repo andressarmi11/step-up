@@ -47,7 +47,7 @@ function TripList() {
       {trips.length === 0 && <EmptyState title={t('trips.emptyTitle')} body={t('trips.emptyBody')} />}
       {groups.map((g) => (
         <section key={g.key} style={{ marginTop: 16 }}>
-          <h2 style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>{g.label}</h2>
+          <h2 style={{ margin: '0 0 8px', fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--text-muted)' }}>{g.label}</h2>
           <div style={{ display: 'grid', gap: 10 }}>
             {g.items.map((trip) => <TripCard key={trip.id} trip={trip} rows={rows} onOpen={() => navigate(`/viajes/${trip.id}`)} />)}
           </div>
@@ -92,15 +92,15 @@ function TripDetail({ id }: { id: string }) {
       backAction={(
         // A 44 px button around the 34 px pill (audit C-7).
         <button type="button" onClick={() => setEditing(true)} style={{ border: 'none', background: 'none', padding: '5px 0', cursor: 'pointer', color: 'inherit' }}>
-          <span style={{ ...pill, height: 34, padding: '0 12px', fontSize: 13, display: 'inline-flex', alignItems: 'center', boxSizing: 'border-box' }}>{t('trips.editTitle')}</span>
+          <span style={{ ...pill, height: 34, padding: '0 12px', fontSize: 'var(--fs-13)', display: 'inline-flex', alignItems: 'center', boxSizing: 'border-box' }}>{t('trips.editTitle')}</span>
         </button>
       )}
     >
       <section style={{ ...card, display: 'grid', gap: 10 }} data-testid="trip-summary">
-        <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t('trips.spentOnTrip')}</span>
-        <span className="figures" style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-0.02em' }}>{formatMoney(s.total)}</span>
+        <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('trips.spentOnTrip')}</span>
+        <span className="figures" style={{ fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.02em' }}>{formatMoney(s.total)}</span>
         {trip.budget ? (
-          <span className="figures" style={{ fontSize: 13, color: s.total > trip.budget ? 'var(--danger-text)' : 'var(--text-muted)' }}>
+          <span className="figures" style={{ fontSize: 'var(--fs-13)', color: s.total > trip.budget ? 'var(--danger-text)' : 'var(--text-muted)' }}>
             {fill(t(s.total > trip.budget ? 'trips.overBudget' : 'trips.leftOver'), { amount: formatMoney(Math.abs(trip.budget - s.total)) })}
           </span>
         ) : null}
@@ -116,12 +116,12 @@ function TripDetail({ id }: { id: string }) {
 
       {s.byCategory.length > 0 && (
         <section style={{ ...card, marginTop: 12, display: 'grid', gap: 8 }}>
-          <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>{t('trips.byCategory')}</h2>
+          <h2 style={{ margin: 0, fontSize: 'var(--fs-15)', fontWeight: 700 }}>{t('trips.byCategory')}</h2>
           {s.byCategory.map((c) => {
             const cat = c.categoryId ? byId.get(c.categoryId) : undefined;
             return (
               <span key={c.categoryId ?? 'none'} style={{ display: 'grid', gap: 4 }}>
-                <span className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13 }}>
+                <span className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 'var(--fs-13)' }}>
                   <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{cat?.name ?? t('analytics.noCategory')}</span><b style={{ flex: 'none' }}>{formatMoney(c.amount)}</b>
                 </span>
                 <span aria-hidden style={{ height: 6, borderRadius: 3, background: 'var(--surface-sunken)', overflow: 'hidden' }}>
@@ -133,21 +133,21 @@ function TripDetail({ id }: { id: string }) {
         </section>
       )}
 
-      <h2 style={{ margin: '18px 0 8px', fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>{t('trips.movements')}</h2>
+      <h2 style={{ margin: '18px 0 8px', fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--text-muted)' }}>{t('trips.movements')}</h2>
       {list.length === 0 ? (
-        <p style={{ margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>{t('trips.noMovements')}</p>
+        <p style={{ margin: 0, fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('trips.noMovements')}</p>
       ) : (
         <div className="divided" style={{ ...card, padding: 0, overflow: 'hidden' }}>
           {list.map((r) => (
             <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 14px' }}>
               <span style={{ flex: 1, minWidth: 0, display: 'grid', gap: 1 }}>
-                <span style={{ fontSize: 15, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.concept}</span>
-                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                <span style={{ fontSize: 'var(--fs-15)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.concept}</span>
+                <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
                   {dateLabel(r.date, t)}{r.categoryId && byId.get(r.categoryId) ? ` · ${byId.get(r.categoryId)!.name}` : ''}
                   {r.fundedAmount ? ` · ${fill(t('trips.fromSavings'), { pocket: pocket?.name ?? t('pk.unassigned') })}` : ''}
                 </span>
               </span>
-              <b className="figures" style={{ fontSize: 15, flex: 'none' }}>{formatMoney(r.amount)}</b>
+              <b className="figures" style={{ fontSize: 'var(--fs-15)', flex: 'none' }}>{formatMoney(r.amount)}</b>
             </div>
           ))}
         </div>
@@ -163,7 +163,7 @@ function TripDetail({ id }: { id: string }) {
 function Line({ color, label, amount, hidden }: { color: string; label: string; amount: number; hidden?: boolean }) {
   if (hidden) return null;
   return (
-    <span className="figures" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15 }}>
+    <span className="figures" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-15)' }}>
       <span aria-hidden style={{ width: 10, height: 10, borderRadius: 5, background: color, flex: 'none' }} />
       <span style={{ flex: 1, minWidth: 0 }}>{label}</span>
       <b style={{ flex: 'none' }}>{formatMoney(amount)}</b>

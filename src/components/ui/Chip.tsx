@@ -16,7 +16,7 @@ export function Chip({ on, onClick, children, label }: { on: boolean; onClick: (
         minHeight: 38, padding: '0 12px 0 6px', borderRadius: 999, display: 'flex', alignItems: 'center', gap: 7,
         border: `1px solid ${on ? 'var(--q10)' : 'var(--line-strong)'}`,
         background: on ? 'var(--q10-soft)' : 'var(--surface)',
-        color: 'var(--text)', fontWeight: 600, fontSize: 15, cursor: 'pointer',
+        color: 'var(--text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer',
       }}
     >
       {children}

@@ -35,7 +35,7 @@ export function InboxList({ review, onOpen }: { review: InboxReview; onOpen: (d:
           />
         ))}
       </div>
-      {!hintSeen && <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '8px 4px 0', lineHeight: 1.4 }}>{t('inbox.listHint')}</p>}
+      {!hintSeen && <p style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)', margin: '8px 4px 0', lineHeight: 1.4 }}>{t('inbox.listHint')}</p>}
       {review.bulkCount >= 2 && (
         <button
           type="button"
@@ -43,7 +43,7 @@ export function InboxList({ review, onOpen }: { review: InboxReview; onOpen: (d:
           disabled={review.busy}
           style={{
             width: '100%', marginTop: 12, height: 50, borderRadius: 999, border: 'none', cursor: 'pointer',
-            background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 600, fontSize: 17,
+            background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 600, fontSize: 'var(--fs-17)',
           }}
         >
           {fill(t('inbox.recordAllComplete'), { n: review.bulkCount })}
@@ -118,7 +118,7 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
 
   const action: React.CSSProperties = {
     position: 'absolute', top: 0, bottom: 0, width: REVEAL / 2, border: 'none', cursor: 'pointer',
-    display: 'grid', placeContent: 'center', justifyItems: 'center', gap: 2, fontSize: 12, fontWeight: 600,
+    display: 'grid', placeContent: 'center', justifyItems: 'center', gap: 2, fontSize: 'var(--fs-12)', fontWeight: 600,
   };
   return (
     <div style={{ position: 'relative', overflow: 'hidden', borderTop: first ? 'none' : '0.5px solid var(--line)' }}>
@@ -157,19 +157,19 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
         >
         <MovementAvatar concept={d.concept} icon={cat?.icon ?? (isIncome ? 'salary' : 'other')} color={cat ? categoryColor(cat) : UNCATEGORIZED_COLOR} size={38} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 17, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <span style={{ display: 'block', fontSize: 'var(--fs-17)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {d.concept || t('inbox.missingConceptRow')}
           </span>
-          <span style={{ display: 'block', fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: d.missing ? 'var(--danger-text)' : 'var(--text-muted)' }}>
+          <span style={{ display: 'block', fontSize: 'var(--fs-12)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: d.missing ? 'var(--danger-text)' : 'var(--text-muted)' }}>
             {d.missing === 'amount' ? t('inbox.missingAmountRow') : twin ? t('inbox.betweenHint') : cash ? t('inbox.cashRow') : sourceLine(d, false)}
           </span>
         </span>
         {d.amount == null || d.missing ? (
-          <span style={{ flex: 'none', padding: '0 8px', fontSize: 15, fontWeight: 600, color: 'var(--q10-text)' }}>
+          <span style={{ flex: 'none', padding: '0 8px', fontSize: 'var(--fs-15)', fontWeight: 600, color: 'var(--q10-text)' }}>
             {t('inbox.complete')}
           </span>
         ) : (
-          <span className="figures" style={{ flex: 'none', fontSize: 17, fontWeight: 600, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
+          <span className="figures" style={{ flex: 'none', fontSize: 'var(--fs-17)', fontWeight: 600, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
             {isIncome ? '+ ' : ''}{formatMoney(d.amount)}
           </span>
         )}

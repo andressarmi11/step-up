@@ -53,25 +53,25 @@ export function SuggestedRules({ rules, fixedPerMonth, onPick }: {
           style={{ ...rowStyle, padding: '12px 14px' }}
         >
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 17, fontWeight: 500 }}>{t(x.name)}</span>
+            <span style={{ display: 'block', fontSize: 'var(--fs-17)', fontWeight: 500 }}>{t(x.name)}</span>
             <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>
               {x.months.map((m) => monthName(m)).join(t('tpl.and'))} · {t(x.sub)}
             </span>
           </span>
-          <span style={{ color: 'var(--q10-text)', fontWeight: 600, fontSize: 15 }}>{t('tpl.add')}</span>
+          <span style={{ color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)' }}>{t('tpl.add')}</span>
         </button>
       ))}
       {fixedPerMonth > 0 && (
         <div style={{ ...rowStyle, padding: '12px 14px', cursor: 'default' }}>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 17, fontWeight: 500 }}>{fundName}</span>
+            <span style={{ display: 'block', fontSize: 'var(--fs-17)', fontWeight: 500 }}>{fundName}</span>
             <span className="figures" style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', lineHeight: 1.4 }}>
               {fill(t('tpl.fundSub'), { min: formatMoney(fixedPerMonth * 3), max: formatMoney(fixedPerMonth * 6) })}
             </span>
           </span>
           {!hasFund && (
             <button type="button" data-testid="tpl-fund" onClick={() => void createFund()}
-              style={{ border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer', minHeight: 44 }}>
+              style={{ border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer', minHeight: 44 }}>
               {t('tpl.fundCreate')}
             </button>
           )}

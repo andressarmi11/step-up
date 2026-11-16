@@ -220,7 +220,7 @@ export function MonthNav({
           // arrows, 13px on the phone and 14px in the desktop header.
           minWidth: compact && !bare ? (large ? 90 : 74) : undefined,
           color: compact ? 'var(--text)' : 'var(--text-muted)',
-          fontSize: headline ? 17 : compact ? (large ? 15 : 13) : 'var(--text-sm)',
+          fontSize: headline ? 'var(--fs-17)' : compact ? (large ? 'var(--fs-15)' : 'var(--fs-13)') : 'var(--text-sm)',
           fontWeight: 600,
           whiteSpace: 'nowrap',
         }}
@@ -353,7 +353,7 @@ function Arrow({ dir, unit, disabled = false, onClick, compact = false, large = 
       style={{
         width: compact ? (large ? 30 : 28) : 'var(--tap)', height: compact ? (large ? 30 : 28) : 'var(--tap)', display: 'grid', placeItems: 'center',
         border: 'none', background: 'none',
-        color: compact ? 'var(--text-muted)' : 'var(--q10-text)', fontSize: compact ? 17 : 22,
+        color: compact ? 'var(--text-muted)' : 'var(--q10-text)', fontSize: compact ? 'var(--fs-17)' : 'var(--fs-22)',
         cursor: disabled ? 'default' : 'pointer', borderRadius: 'var(--radius-s)',
         opacity: disabled ? 0.35 : 1,
         transition: disabled ? `opacity 120ms ease ${BUSY_DELAY_MS}ms` : 'none',

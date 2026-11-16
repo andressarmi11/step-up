@@ -1,11 +1,11 @@
 import { IconTile } from '@/components/ui/IconTile';
+import { useAllTransactions } from '@/data/local/allTransactions';
 import { useT } from '@/i18n/language';
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Screen } from '@/components/ui/Screen';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { localRepository } from '@/data/local/localRepository';
-import { db } from '@/data/db';
 import { formatMoney } from '@/domain/money/format';
 import { calculateSpendByCategory } from '@/domain/totals/byCategory';
 import { categoryColor } from '@/domain/seed/categoryColor';
@@ -25,7 +25,7 @@ export function CategoriesScreen() {
   const t = useT();
   const back = useSettingsBack();
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
-  const transactions = useLiveQuery(() => db.transactions.toArray(), []) ?? EMPTY;
+  const transactions = useAllTransactions() ?? EMPTY;
   const [editing, setEditing] = useState<Category | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -65,16 +65,16 @@ export function CategoriesScreen() {
               // Ahorro is fixed (Índigo §3): shown, never edited or archived.
               <button key={c.id} type="button" aria-disabled={fixed || undefined} onClick={() => { if (!fixed) setEditing(c); }} style={{ ...rowStyle, padding: '10px 14px', cursor: fixed ? 'default' : rowStyle.cursor }}>
                 <IconTile tint={color} size={30}><CategoryIcon icon={c.icon} size={19} /></IconTile>
-                <span style={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-17)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
                 {/* Income categories have no spend to add up (prototype: "Ingreso"). */}
                 {c.kind === 'income' ? (
-                  <span style={{ fontSize: 15, color: 'var(--text-faint)' }}>{t('set.kindIncome')}</span>
+                  <span style={{ fontSize: 'var(--fs-15)', color: 'var(--text-faint)' }}>{t('set.kindIncome')}</span>
                 ) : (
-                  <span style={{ fontSize: 15, color: total ? 'var(--text)' : 'var(--text-faint)' }}>
+                  <span style={{ fontSize: 'var(--fs-15)', color: total ? 'var(--text)' : 'var(--text-faint)' }}>
                     {formatMoney(total)}
                   </span>
                 )}
-                {fixed ? <span style={{ fontSize: 12, color: 'var(--text-faint)', marginLeft: 4 }}>{t('categories.fixed')}</span> : <RowChevron />}
+                {fixed ? <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)', marginLeft: 4 }}>{t('categories.fixed')}</span> : <RowChevron />}
               </button>
             );
           })}

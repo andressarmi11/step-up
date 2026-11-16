@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { syncErrorText } from '@/components/ui/syncErrorText';
 import { isSupabaseConfigured } from '@/data/supabase/client';
 import { createToken, savedToken } from '@/data/supabase/inbox';
 import { useSession } from '@/features/auth/useSession';
@@ -150,7 +151,7 @@ export function InstallShortcuts() {
     try {
       set(kind, { step: 'ready', key: await key, copied });
     } catch (e) {
-      set(kind, { step: 'error', message: e instanceof Error ? e.message : t('automation.couldNotGenerate') });
+      set(kind, { step: 'error', message: e instanceof Error ? syncErrorText(e.message) : t('automation.couldNotGenerate') });
     }
   }
 
@@ -163,7 +164,7 @@ export function InstallShortcuts() {
           <div key={kind} data-testid={`install-${kind}`} style={{ padding: '14px 14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 700, fontSize: 15 }}>{t(title)}</div>
+                <div style={{ fontWeight: 700, fontSize: 'var(--fs-15)' }}>{t(title)}</div>
                 <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-muted)', lineHeight: 1.4, marginTop: 2 }}>{t(body)}</div>
               </div>
               {s.step !== 'ready' && (
@@ -207,7 +208,7 @@ export function InstallShortcuts() {
                 ) : (
                   <>
                     <p style={{ margin: '0 0 6px', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>{t('shortcutInstall.copyByHand')}</p>
-                    <code style={{ display: 'block', fontSize: 12, wordBreak: 'break-all', marginBottom: 10, userSelect: 'all' }}>{s.key}</code>
+                    <code style={{ display: 'block', fontSize: 'var(--fs-12)', wordBreak: 'break-all', marginBottom: 10, userSelect: 'all' }}>{s.key}</code>
                   </>
                 )}
                 <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 14 }}>
@@ -260,7 +261,7 @@ export function InstallShortcuts() {
 function Step({ n, text, children }: { n: number; text: string; children?: React.ReactNode }) {
   return (
     <li style={{ display: 'grid', gridTemplateColumns: '24px 1fr', gap: 10 }}>
-      <span aria-hidden style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--q10-soft)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 13, display: 'grid', placeItems: 'center' }}>{n}</span>
+      <span aria-hidden style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--q10-soft)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 'var(--fs-13)', display: 'grid', placeItems: 'center' }}>{n}</span>
       <div style={{ minWidth: 0 }}>
         <p style={{ margin: '2px 0 8px', fontSize: 'var(--text-sm)', lineHeight: 1.45 }}>{text}</p>
         {children}
@@ -282,7 +283,7 @@ function Shot({ name, narrow }: { name: string; narrow?: boolean }) {
 
 const field: React.CSSProperties = {
   display: 'block', width: '100%', marginTop: 4, minHeight: 40, padding: '0 10px', borderRadius: 10,
-  border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontSize: 17,
+  border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontSize: 'var(--fs-17)',
 };
 
 const pill: React.CSSProperties = {

@@ -97,7 +97,7 @@ export function PaymentMethodForm({
 
       {hasNetwork && (
         <>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', margin: '14px 2px 6px' }}>{t('methods.network')}</div>
+          <div style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-muted)', margin: '14px 2px 6px' }}>{t('methods.network')}</div>
           <Segmented
             inset
             label={t('methods.network')}
@@ -110,7 +110,7 @@ export function PaymentMethodForm({
       )}
 
       {isCash ? <p style={hintStyle}>{t('methods.cashLook')}</p> : <>
-      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', margin: '14px 2px 6px' }}>{t('methods.color')}</div>
+      <div style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-muted)', margin: '14px 2px 6px' }}>{t('methods.color')}</div>
       <div role="radiogroup" aria-label={t('methods.color')} style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
         {CARD_COLOR_KEYS.map((c) => (
           <button
@@ -165,7 +165,7 @@ export function PaymentMethodForm({
       )}
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10, padding: '12px 14px', background: 'var(--paper)', borderRadius: 14 }}>
-        <span style={{ flex: 1, fontSize: 15 }}>{t('set.useAsDefault')}</span>
+        <span style={{ flex: 1, fontSize: 'var(--fs-15)' }}>{t('set.useAsDefault')}</span>
         <Switch label={t('set.useAsDefault')} on={useAsDefault} onChange={setUseAsDefault} />
       </div>
 
@@ -217,7 +217,7 @@ function CycleExplanation({ cutoff, payment }: { cutoff: number; payment: number
 const visuallyHidden: React.CSSProperties = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' };
 const fieldStyle: React.CSSProperties = {
   width: '100%', height: 52, marginTop: 14, padding: '0 14px', borderRadius: 14, border: 'none',
-  background: 'var(--paper)', color: 'var(--text)', fontSize: 17, outline: 'none',
+  background: 'var(--paper)', color: 'var(--text)', fontSize: 'var(--fs-17)', outline: 'none',
 };
-const errorStyle: React.CSSProperties = { margin: '6px 2px 0', fontSize: 12, color: 'var(--danger-text)' };
-const hintStyle: React.CSSProperties = { margin: '6px 2px 0', fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.45 };
+const errorStyle: React.CSSProperties = { margin: '6px 2px 0', fontSize: 'var(--fs-12)', color: 'var(--danger-text)' };
+const hintStyle: React.CSSProperties = { margin: '6px 2px 0', fontSize: 'var(--fs-12)', color: 'var(--text-faint)', lineHeight: 1.45 };

@@ -205,7 +205,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
                 ? <IconPlayerStopFilled size={28} aria-hidden />
                 : <IconMicrophone size={30} stroke={2} aria-hidden />}
             </button>
-            <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>
               {escuchando ? t('quick.listening') : t('quick.tapToSpeak')}
             </span>
           </div>
@@ -223,7 +223,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
           style={{
             width: '100%', height: 46, padding: '0 14px', marginTop: hasDictation() ? 0 : 14,
             borderRadius: 14, border: '1px solid var(--line-strong)', outline: 'none',
-            background: 'var(--paper)', color: 'var(--text)', fontSize: 17,
+            background: 'var(--paper)', color: 'var(--text)', fontSize: 'var(--fs-17)',
           }}
         />
 
@@ -242,7 +242,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
               style={{
                 flex: 'none', height: 36, padding: '0 14px', borderRadius: 999, whiteSpace: 'nowrap',
                 border: 'none', background: 'var(--surface-sunken)',
-                color: 'var(--text-muted)', fontSize: 12, cursor: 'pointer',
+                color: 'var(--text-muted)', fontSize: 'var(--fs-12)', cursor: 'pointer',
               }}
             >
               {e}
@@ -264,23 +264,23 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
                 size={38}
               />
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: 'block', fontSize: 17, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span style={{ display: 'block', fontSize: 'var(--fs-17)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {parsed.concept || chosenCat?.name || (parsed.type === 'income' ? t('quick.income') : t('quick.expense'))}
                 </span>
-                <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {[chosenCat?.name ?? (parsed.type === 'income' ? t('quick.income') : t('quick.expense')), dayWord(parsed.date), chosenMethodRow?.name]
                     .filter(Boolean).join(' · ')}
                 </span>
               </span>
               {parsed.amount != null && (
-                <span className="figures" style={{ flex: 'none', fontWeight: 700, fontSize: 17, color: parsed.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
+                <span className="figures" style={{ flex: 'none', fontWeight: 700, fontSize: 'var(--fs-17)', color: parsed.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
                   {parsed.type === 'income' ? '+ ' : ''}{formatMoneyIn(parsed.amount, currency)}
                 </span>
               )}
             </div>
             {isForeign && <div style={{ marginTop: 6 }}><FxLine fx={fx} amount={amount} main={mainCurrency} align="left" compact /></div>}
             {(missing || note) && (
-              <p style={{ margin: '8px 0 0', fontSize: 12, color: missing ? 'var(--danger-text)' : 'var(--text-muted)' }}>
+              <p style={{ margin: '8px 0 0', fontSize: 'var(--fs-12)', color: missing ? 'var(--danger-text)' : 'var(--text-muted)' }}>
                 {missing ?? note}
               </p>
             )}
@@ -309,7 +309,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
                     border: `1px solid ${categoryId === c.id ? categoryColor(c) : 'var(--line)'}`,
                     background: categoryId === c.id ? `color-mix(in srgb, ${categoryColor(c)} 18%, var(--surface))` : 'var(--paper)',
                     color: 'var(--text)',
-                    fontSize: 13, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
+                    fontSize: 'var(--fs-13)', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
                   }}
                 >
                   <span style={{ display: 'flex', color: categoryColor(c) }}><CategoryIcon icon={c.icon} size={16} /></span>{c.name}
@@ -341,7 +341,7 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
               height: 48, borderRadius: 14, border: 'none',
               background: canSubmit ? 'var(--q10)' : 'var(--surface-sunken)',
               color: canSubmit ? 'var(--on-accent)' : 'var(--text-faint)',
-              fontWeight: 700, fontSize: 15, cursor: canSubmit ? 'pointer' : 'not-allowed',
+              fontWeight: 700, fontSize: 'var(--fs-15)', cursor: canSubmit ? 'pointer' : 'not-allowed',
             }}
           >
             {t('action.save')}
@@ -355,5 +355,5 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
 const secondary: React.CSSProperties = {
   height: 48, borderRadius: 14, border: '1px solid var(--line-strong)',
   background: 'transparent', color: 'var(--text)', fontWeight: 600, cursor: 'pointer',
-  fontSize: 15,
+  fontSize: 'var(--fs-15)',
 };

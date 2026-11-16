@@ -11,7 +11,7 @@ export const NETWORK_LABEL: Record<CardNetwork, string> = { visa: 'Visa', mc: 'M
 export function CardNetworkLogo({ network }: { network: CardNetwork }) {
   if (network === 'visa') {
     return (
-      <span role="img" aria-label="Visa" style={{ fontStyle: 'italic', fontWeight: 800, fontSize: 22, letterSpacing: '-.02em', lineHeight: 1, color: '#fff' }}>
+      <span role="img" aria-label="Visa" style={{ fontStyle: 'italic', fontWeight: 800, fontSize: 'var(--fs-22)', letterSpacing: '-.02em', lineHeight: 1, color: '#fff' }}>
         VISA
       </span>
     );
@@ -27,7 +27,7 @@ export function CardNetworkLogo({ network }: { network: CardNetwork }) {
   }
   return (
     <span role="img" aria-label="American Express" style={{
-      display: 'block', background: '#2E77BC', color: '#fff', fontWeight: 800, fontSize: 12, letterSpacing: '.06em',
+      display: 'block', background: '#2E77BC', color: '#fff', fontWeight: 800, fontSize: 'var(--fs-12)', letterSpacing: '.06em',
       padding: '4px 6px', borderRadius: 4, lineHeight: 1.1, textAlign: 'center',
     }}>
       AMERICAN<br />EXPRESS

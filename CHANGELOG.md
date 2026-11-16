@@ -12,6 +12,44 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.32.0] — 2026-11-16
+
+### Added
+- Ajustes › Tema y barra › "Tamaño del texto: Normal / Grande". Grande makes
+  every letter in the app 12.5 % bigger on this phone; pinch zoom stays off.
+  The six text sizes are now in rem (`var(--fs-N)`), and a test fails if one
+  is written in px again (audit 2026-11-15 FE-4, decision D5).
+- Turning "Respuestas con IA" off after accepting leaves its own
+  `ai.2-revoked` row in `consents` (LEG-6).
+
+### Changed
+- A hand-built iOS Shortcut sends a POST with JSON: Ajustes › Atajos shows the
+  address and the three fields, and "Copiar" copies the key. The key and the
+  SMS no longer ride in the URL. ingest still takes the old GET, so Shortcuts
+  already installed keep working (SEC-4, decision D6).
+- The budget sheet has "Cancelar" at the top, the blue save button and a red
+  text "Quitar presupuesto", like the other sheets (FE-3).
+- The red "Eliminar" button of every confirmation passes AA contrast in the
+  light theme (FE-5).
+- The toast with "Deshacer" waits while the finger, pointer or keyboard is on
+  it, its button is 44 px to the finger, and screen readers announce the first
+  message too (FE-6).
+- "Marcar … como pagado" no longer says "selected" to VoiceOver (FE-8).
+- With two dialogs open, Escape and Tab act only on the top one (FE-7).
+- Errors in Sincronizar ahora, Cerrar sesión and the Shortcut keys show a
+  plain message instead of "Failed to fetch"; "Ahora mismo", "Hace 3 min"
+  start with a capital (FE-12).
+- Faster: eight screens share one read of the movements instead of their
+  own; Por revisar, the invite screen, "Repartir" and the period recap load
+  when opened; 153 unused texts removed, with a test that keeps it so
+  (FE-9, FE-10, FE-11).
+- After a second update in the same session the app reloads by itself again
+  instead of stopping on "La app se actualizó" (FE-13).
+- Migration 0062 (Root pastes it in the SQL Editor): drops the old
+  `shared_add_expense` and the 15-argument `shared_put_expense`, and takes
+  `shared_edit_expense` away from the app (it's still used inside
+  `shared_edit_movement`) (BE-6).
+
 ## [1.31.0] — 2026-11-16
 
 ### Added

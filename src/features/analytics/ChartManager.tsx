@@ -74,7 +74,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
           className="figures"
           style={{
             position: 'absolute', top: -6, right: -6, minWidth: 18, height: 18, padding: '0 5px', boxSizing: 'border-box',
-            borderRadius: 9, background: 'var(--q10)', color: 'var(--on-accent)', fontSize: 12, fontWeight: 700,
+            borderRadius: 9, background: 'var(--q10)', color: 'var(--on-accent)', fontSize: 'var(--fs-12)', fontWeight: 700,
             display: 'grid', placeItems: 'center',
           }}
         >
@@ -89,7 +89,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
       onClick={() => setAbierto(true)}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, padding: '0 2px', border: 'none', background: 'none',
-        color: 'var(--q10-text)', fontWeight: 600, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit',
+        color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer', fontFamily: 'inherit',
       }}
     >
       <IconAdjustmentsHorizontal size={16} stroke={2} aria-hidden />
@@ -103,7 +103,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
       <Sheet label={t('analytics.organize')} onClose={() => setAbierto(false)} padding="10px 20px calc(var(--safe-bottom) + 20px)" panelStyle={{ textAlign: 'left' }}>
 
           <SheetHeader title={t('analytics.organize')} onClose={() => setAbierto(false)} size={22} />
-          <p style={{ margin: '2px 0 12px', fontSize: 13, color: 'var(--text-muted)' }}>
+          <p style={{ margin: '2px 0 12px', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>
             {view === 'gallery' ? t('analytics.galleryNote') : t('analytics.organizeNote')}
           </p>
           <div style={{ marginBottom: 12 }}>
@@ -140,7 +140,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
                     <span aria-hidden style={{ display: 'block', height: 62, overflow: 'hidden', pointerEvents: 'none' }}>
                       {thumbs?.(id) ?? <FixedThumb />}
                     </span>
-                    <span style={{ fontSize: 13, fontWeight: 600, paddingRight: 22 }}>{titles[id]}</span>
+                    <span style={{ fontSize: 'var(--fs-13)', fontWeight: 600, paddingRight: 22 }}>{titles[id]}</span>
                     <span
                       aria-hidden
                       style={{
@@ -172,7 +172,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
               onClick={() => { setAbierto(false); onCreate(); }}
               style={{
                 width: '100%', height: 46, marginTop: 14, borderRadius: 14, border: '1px dashed var(--line-strong)',
-                background: 'none', color: 'var(--q10-text)', fontWeight: 700, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit',
+                background: 'none', color: 'var(--q10-text)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer', fontFamily: 'inherit',
               }}
             >
               {t('analytics.createOwn')}
@@ -185,7 +185,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
               width: '100%', height: 46, marginTop: 10,
               borderRadius: 14, border: '1px solid var(--line-strong)',
               background: 'none', color: 'var(--text-muted)',
-              fontWeight: 600, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit',
+              fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer', fontFamily: 'inherit',
             }}
           >
             {t('analytics.originalOrder')}
@@ -272,8 +272,8 @@ function Rows({ order, layout, titles, kinds, drag, onMove, onToggle }: {
               </button>
             ) : <span style={{ width: 10 }} />}
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', fontWeight: 600, fontSize: 15, color: 'var(--text)' }}>{titles[id]}</span>
-              {compact && kinds[id] && <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)' }}>{kinds[id]}</span>}
+              <span style={{ display: 'block', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--text)' }}>{titles[id]}</span>
+              {compact && kinds[id] && <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{kinds[id]}</span>}
             </span>
 
             <IconBtn

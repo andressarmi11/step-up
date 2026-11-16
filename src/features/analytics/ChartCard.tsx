@@ -20,7 +20,7 @@ export function ChartCard({ title, summary, collapsed, onToggle, onEdit, childre
         <span style={{ flex: 1, minWidth: 0 }}>
           <FoldButton title={title} collapsed={collapsed} onToggle={onToggle} label={fill(t('analytics.toggleCard'), { title })} padding={onEdit ? '16px 6px 16px 16px' : 16}>
             {summary && (
-              <span className="figures" style={{ flex: 'none', fontSize: 13, fontWeight: 400, color: 'var(--text-muted)' }}>{summary}</span>
+              <span className="figures" style={{ flex: 'none', fontSize: 'var(--fs-13)', fontWeight: 400, color: 'var(--text-muted)' }}>{summary}</span>
             )}
           </FoldButton>
         </span>
@@ -60,7 +60,7 @@ export function FoldButton({ title, collapsed, onToggle, label, children, paddin
         border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', textAlign: 'left',
       }}
     >
-      <span style={{ flex: grow ? 1 : 'none', minWidth: 0, fontSize: 17, fontWeight: 700 }}>{title}</span>
+      <span style={{ flex: grow ? 1 : 'none', minWidth: 0, fontSize: 'var(--fs-17)', fontWeight: 700 }}>{title}</span>
       {children}
       <IconChevronDown
         size={18}
@@ -90,7 +90,7 @@ export function CategoryRow({ row: r, first, total, onOpen }: {
         position: 'relative', width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 46, padding: '0 2px',
         border: 'none', borderTop: first ? 'none' : '1px solid var(--line)',
         background: 'none', cursor: disabled ? 'default' : 'pointer',
-        textAlign: 'left', color: 'var(--text)', fontSize: 17,
+        textAlign: 'left', color: 'var(--text)', fontSize: 'var(--fs-17)',
       }}
     >
       <span aria-hidden style={{ width: 10, height: 10, borderRadius: '50%', flex: 'none', background: r.color }} />
@@ -121,10 +121,10 @@ export function MerchantRow({ name, count, amount, total, first, onOpen }: {
     >
       <span aria-hidden style={{
         width: 34, height: 34, borderRadius: 10, flex: 'none', display: 'grid', placeItems: 'center',
-        background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 15,
+        background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 'var(--fs-15)',
       }}>{name.charAt(0).toUpperCase()}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 15 }}>
+        <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 'var(--fs-15)' }}>
           <span style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
           <span className="figures" style={{ fontWeight: 700, flex: 'none' }}>{formatMoney(amount)}</span>
         </span>
@@ -132,7 +132,7 @@ export function MerchantRow({ name, count, amount, total, first, onOpen }: {
           <span style={{ flex: 1, height: 5, borderRadius: 3, background: 'var(--line)', overflow: 'hidden' }}>
             <span style={{ display: 'block', width: `${pct}%`, height: '100%', borderRadius: 3, background: 'var(--q10)' }} />
           </span>
-          <span style={{ flex: 'none', fontSize: 12, color: 'var(--text-muted)' }}>
+          <span style={{ flex: 'none', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
             {fill(t(count === 1 ? 'analytics.purchase' : 'analytics.purchases'), { n: count })}
           </span>
         </span>
@@ -159,8 +159,8 @@ export function CategoryDonut({ rows, total }: { rows: CategoryRowData[]; total:
         })}
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'grid', placeContent: 'center', textAlign: 'center' }}>
-        <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('analytics.donutSpent')}</span>
-        <span className="figures" style={{ fontSize: 22, fontWeight: 700 }}>{formatCompact(total)}</span>
+        <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('analytics.donutSpent')}</span>
+        <span className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 700 }}>{formatCompact(total)}</span>
       </div>
     </div>
   );

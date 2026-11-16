@@ -160,5 +160,6 @@ La política promete responder consultas en 10 días hábiles y reclamos o bajas
 | 0059 eliminar cuenta siempre + `consents_archive` | SQL Editor (Root) | pendiente |
 | 0060 parte B (purga a 40 días) | SQL Editor (Root), tras un dump | pendiente |
 | 0061 topes por fila | SQL Editor (Root), 7 días después de 1.31.0 en prod | pendiente |
+| 0062 fuera API vieja de Compartidas | SQL Editor (Root), tras un dump | pendiente |
 
 Tras pegar a mano: `npx supabase migration repair --status applied <versiones>` y poner la fecha aquí.

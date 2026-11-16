@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { syncErrorText } from '@/components/ui/syncErrorText';
 import { isSupabaseConfigured } from '@/data/supabase/client';
 import { syncBidirectional } from '@/data/sync/syncService';
 import { lastSynced, markSynced } from '@/data/sync/lastSynced';
@@ -37,7 +38,7 @@ export function CloudSection() {
       );
     } catch (e) {
       setFailed(true);
-      setMessage(e instanceof Error ? e.message : t('cloud.couldNotSync'));
+      setMessage(e instanceof Error ? syncErrorText(e.message) : t('cloud.couldNotSync'));
     } finally {
       setBusy(false);
     }

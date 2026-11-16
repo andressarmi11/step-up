@@ -163,9 +163,9 @@ function BubbleChat({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={onClose}
-          style={{ display: 'flex', alignItems: 'center', gap: 4, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 17, fontWeight: 500, cursor: 'pointer', padding: 0 }}
+          style={{ display: 'flex', alignItems: 'center', gap: 4, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', fontWeight: 500, cursor: 'pointer', padding: 0 }}
         >
-          <span aria-hidden style={{ fontSize: 22, lineHeight: 1 }}>‹</span>{t('save.backAnalysis')}
+          <span aria-hidden style={{ fontSize: 'var(--fs-22)', lineHeight: 1 }}>‹</span>{t('save.backAnalysis')}
         </button>
       </div>
       <div style={{ flex: 'none', padding: '6px 0 4px' }}><AssistantHeader /></div>

@@ -53,7 +53,7 @@ export function ReminderChips({ value, onChange, wrap = false }: {
               border: `1px solid ${active ? 'var(--q10)' : 'var(--line)'}`,
               background: active ? 'var(--q10-soft)' : 'var(--paper)',
               color: active ? 'var(--text)' : 'var(--text-muted)',
-              fontSize: 12, fontWeight: 600,
+              fontSize: 'var(--fs-12)', fontWeight: 600,
             }}
           >
             {t(p.key)}

@@ -36,7 +36,7 @@ export function InboxButton({ desktop = false }: { desktop?: boolean }) {
           style={{
             position: 'absolute', top: desktop ? -5 : -4, right: desktop ? -5 : -4, minWidth: 18, height: 18,
             borderRadius: 9, padding: '0 4px', boxSizing: 'border-box', background: 'var(--danger-fill)', color: 'var(--on-accent)',
-            fontSize: 12, fontWeight: 700, display: 'grid', placeItems: 'center',
+            fontSize: 'var(--fs-12)', fontWeight: 700, display: 'grid', placeItems: 'center',
           }}
         >
           {n}
@@ -66,7 +66,7 @@ export function InboxNavItem() {
         className="row-hover"
         style={{
           display: 'flex', alignItems: 'center', gap: 12, height: 44, padding: '0 14px', borderRadius: 14,
-          border: 'none', cursor: 'pointer', textAlign: 'left', fontWeight: 600, fontSize: 15,
+          border: 'none', cursor: 'pointer', textAlign: 'left', fontWeight: 600, fontSize: 'var(--fs-15)',
           background: open ? 'var(--surface-sunken)' : 'transparent', color: open ? 'var(--text)' : 'var(--text-muted)',
         }}
       >
@@ -78,7 +78,7 @@ export function InboxNavItem() {
             className="figures"
             style={{
               minWidth: 22, height: 22, borderRadius: 999, padding: '0 6px', boxSizing: 'border-box',
-              background: 'var(--danger-fill)', color: 'var(--on-accent)', fontSize: 12, fontWeight: 700,
+              background: 'var(--danger-fill)', color: 'var(--on-accent)', fontSize: 'var(--fs-12)', fontWeight: 700,
               display: 'grid', placeItems: 'center',
             }}
           >

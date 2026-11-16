@@ -20,6 +20,18 @@ const FOCUSABLES = [
 ].join(',');
 
 /**
+ * The open dialogs, the newest last. Only the top one acts on a key: every
+ * listener on the same node runs whatever stopPropagation says, so with two
+ * stacked sheets Escape used to close both (audit 2026-11-15 FE-7).
+ */
+const stack: object[] = [];
+export const dialogStack = {
+  open(): object { const me = {}; stack.push(me); return me; },
+  isTop: (me: object) => stack[stack.length - 1] === me,
+  close(me: object) { const i = stack.indexOf(me); if (i !== -1) stack.splice(i, 1); },
+};
+
+/**
  * `activo` is needed for dialogs that are loose JSX inside a screen that
  * never unmounts: there the effect would only run once, when the screen
  * mounts, while the dialog doesn't exist yet. Ones that are their own
@@ -71,14 +83,16 @@ export function useDialogo<T extends HTMLElement = HTMLDivElement>(
         .filter((el) => el.offsetParent !== null);
     }
 
+    const me = dialogStack.open();
+
     function onKeyDown(e: KeyboardEvent) {
       const current = ref.current;
-      if (!current) return;
+      if (!current || !dialogStack.isTop(me)) return;
 
       if (e.key === 'Escape') {
         e.preventDefault();
-        // stopPropagation: with two modals open, Escape closes the top
-        // one, not both at once.
+        // Only the top dialog gets here (the stack); stopPropagation keeps
+        // the screen's own shortcuts out.
         e.stopPropagation();
         closeRef.current();
         return;
@@ -111,6 +125,7 @@ export function useDialogo<T extends HTMLElement = HTMLDivElement>(
     document.addEventListener('keydown', onKeyDown, true);
     return () => {
       document.removeEventListener('keydown', onKeyDown, true);
+      dialogStack.close(me);
       // isConnected: if whatever opened the modal is no longer in the DOM,
       // focusing it does nothing and throws focus to the body.
       if (previous?.isConnected) previous.focus({ preventScroll: true });

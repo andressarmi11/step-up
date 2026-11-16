@@ -36,10 +36,10 @@ const row: CSSProperties = {
 };
 const stepButton: CSSProperties = {
   width: 30, height: 30, flex: 'none', borderRadius: 9, border: 'none',
-  background: 'var(--surface-sunken)', color: 'var(--text)', fontSize: 17, cursor: 'pointer',
+  background: 'var(--surface-sunken)', color: 'var(--text)', fontSize: 'var(--fs-17)', cursor: 'pointer',
 };
 const groupTitle: CSSProperties = {
-  margin: '22px 6px 8px', fontSize: 13, fontWeight: 600, color: 'var(--text-faint)',
+  margin: '22px 6px 8px', fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--text-faint)',
 };
 
 function Stepper({ value, onLess, onMore, lessLabel, moreLabel, canLess, canMore, width = 28 }: {
@@ -49,7 +49,7 @@ function Stepper({ value, onLess, onMore, lessLabel, moreLabel, canLess, canMore
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 'none', background: 'var(--paper)', borderRadius: 14, padding: 3 }}>
       <button type="button" aria-label={lessLabel} disabled={!canLess} onClick={onLess} style={{ ...stepButton, opacity: canLess ? 1 : 0.4 }}>−</button>
-      <span aria-live="polite" className="figures" style={{ minWidth: width, textAlign: 'center', fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>
+      <span aria-live="polite" className="figures" style={{ minWidth: width, textAlign: 'center', fontSize: 'var(--fs-15)', fontWeight: 700, color: 'var(--text)' }}>
         {value}
       </span>
       <button type="button" aria-label={moreLabel} disabled={!canMore} onClick={onMore} style={{ ...stepButton, opacity: canMore ? 1 : 0.4 }}>+</button>
@@ -70,7 +70,7 @@ function TimeButton({ label, time, open, onToggle }: { label: string; time: stri
       className="figures"
       style={{
         flex: 'none', minWidth: 96, height: 36, padding: '0 12px', borderRadius: 14, cursor: 'pointer', fontFamily: 'inherit',
-        fontSize: 15, fontWeight: 700, color: open ? 'var(--q10-text)' : 'var(--text)',
+        fontSize: 'var(--fs-15)', fontWeight: 700, color: open ? 'var(--q10-text)' : 'var(--text)',
         border: `1px solid ${open ? 'var(--q10)' : 'transparent'}`, background: open ? 'var(--q10-soft)' : 'var(--paper)',
       }}
     >
@@ -105,7 +105,7 @@ function TimePanel({ time, onChange, onDone }: { time: string; onChange: (time: 
           autoFocus
           className="figures"
           style={{
-            width: 96, height: 40, boxSizing: 'border-box', borderRadius: 14, padding: '0 12px', fontSize: 17, fontWeight: 700,
+            width: 96, height: 40, boxSizing: 'border-box', borderRadius: 14, padding: '0 12px', fontSize: 'var(--fs-17)', fontWeight: 700,
             border: `1px solid ${bad ? 'var(--danger)' : 'var(--line-strong)'}`, background: 'var(--paper)', color: 'var(--text)', fontFamily: 'inherit',
           }}
         />
@@ -119,7 +119,7 @@ function TimePanel({ time, onChange, onDone }: { time: string; onChange: (time: 
           />
         </div>
       </div>
-      {bad && <p role="alert" style={{ margin: 0, fontSize: 12, color: 'var(--danger-text)' }}>{t('reminderRule.timeInvalid')}</p>}
+      {bad && <p role="alert" style={{ margin: 0, fontSize: 'var(--fs-12)', color: 'var(--danger-text)' }}>{t('reminderRule.timeInvalid')}</p>}
     </div>
   );
 }
@@ -176,7 +176,7 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
         {value.mode === 'days' ? (
           <>
             <div style={{ ...row, borderTop: 'none' }}>
-              <span style={{ flex: 1, fontSize: 17, color: 'var(--text)' }}>{t('reminderRule.daysBefore')}</span>
+              <span style={{ flex: 1, fontSize: 'var(--fs-17)', color: 'var(--text)' }}>{t('reminderRule.daysBefore')}</span>
               <Stepper
                 value={days}
                 lessLabel={t('reminderRule.fewerDays')} moreLabel={t('reminderRule.moreDays')}
@@ -186,7 +186,7 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
               />
             </div>
             <div style={row}>
-              <span style={{ flex: 1, fontSize: 17, color: 'var(--text)' }}>{t('reminderRule.time')}</span>
+              <span style={{ flex: 1, fontSize: 'var(--fs-17)', color: 'var(--text)' }}>{t('reminderRule.time')}</span>
               <TimeButton
                 label={t('reminderRule.time')} time={value.time} open={editingTime === 'days'}
                 onToggle={() => setEditingTime(editingTime === 'days' ? null : 'days')}
@@ -199,7 +199,7 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
         ) : (
           <>
             <div style={{ ...row, borderTop: 'none' }}>
-              <span style={{ flex: 1, fontSize: 17, color: 'var(--text)' }}>{t('reminderRule.sameDayAt')}</span>
+              <span style={{ flex: 1, fontSize: 'var(--fs-17)', color: 'var(--text)' }}>{t('reminderRule.sameDayAt')}</span>
               <TimeButton
                 label={t('reminderRule.sameDayAt')} time={atTime} open={editingTime === 'at'}
                 onToggle={() => setEditingTime(editingTime === 'at' ? null : 'at')}
@@ -213,7 +213,7 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
       </div>
 
       {value.mode === 'sameDay' && (
-        <p style={{ margin: '8px 6px 0', fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.45 }}>{t('reminderRule.sameDayHint')}</p>
+        <p style={{ margin: '8px 6px 0', fontSize: 'var(--fs-12)', color: 'var(--text-faint)', lineHeight: 1.45 }}>{t('reminderRule.sameDayHint')}</p>
       )}
 
       <p style={groupTitle}>{t('reminderRule.preview')}</p>
@@ -225,12 +225,12 @@ export function ReminderRuleEditor({ value, onChange }: ReminderRuleEditorProps)
       >
         <Logo size={38} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12, color: 'var(--text-muted)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
             <span style={{ fontWeight: 600, letterSpacing: '0.03em' }}>{t('reminderRule.appName')}</span>
             <span style={{ whiteSpace: 'nowrap' }}>{clock(preview.at)}</span>
           </div>
-          <p style={{ margin: '2px 0 0', fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>{headline}</p>
-          <p style={{ margin: 0, fontSize: 15, color: 'var(--text-muted)', overflowWrap: 'anywhere' }}>{previewBody}</p>
+          <p style={{ margin: '2px 0 0', fontSize: 'var(--fs-15)', fontWeight: 600, color: 'var(--text)' }}>{headline}</p>
+          <p style={{ margin: 0, fontSize: 'var(--fs-15)', color: 'var(--text-muted)', overflowWrap: 'anywhere' }}>{previewBody}</p>
         </div>
       </div>
     </div>
