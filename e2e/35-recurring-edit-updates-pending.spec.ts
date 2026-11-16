@@ -32,7 +32,7 @@ test('editing the amount updates upcoming pending payments but not a paid one', 
   await edit.getByLabel('Valor', { exact: true }).fill('150000');
   await expect(edit.getByRole('status')).toContainText(/Se actualizarán los \d+ pendientes desde el/);
   await edit.getByRole('button', { name: /^Guardar y actualizar \d+$/ }).click();
-  await expect(page.getByRole('status')).toContainText(/Se actualizaron \d+ pagos futuros/);
+  await expect(page.getByRole('status').filter({ hasText: /Se actualizaron/ })).toContainText(/Se actualizaron \d+ pagos futuros/);
 
   // This month: still 100.000 (paid, history). Next month: 150.000.
   await page.goto('movimientos');
