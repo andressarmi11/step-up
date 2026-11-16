@@ -213,3 +213,42 @@ end;
 $$;
 revoke all on function public.shared_join(text, text) from public, anon;
 grant execute on function public.shared_join(text, text) to authenticated;
+
+-- ── Invitar de nuevo (reemplaza la de 0022) ────────────────────────────
+-- Como el enlace ya no devuelve a quien salió, cualquier miembro activo
+-- puede invitarlo otra vez desde Miembros aunque no compartan otra cuenta:
+-- su fila pasa a 'pending' y entra aceptando o con el enlace.
+create or replace function public.shared_invite(p_group text, p_contact uuid)
+returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := public.shared_require_uid();
+  me text := public.shared_my_member(p_group);
+  existing text;
+  cname text;
+  mid text;
+begin
+  if me is null then raise exception 'shared:not_member' using errcode = '42501'; end if;
+  select id into existing from public.shared_members where group_id = p_group and user_id = p_contact;
+  if existing is not null then
+    update public.shared_members set status = case when status = 'active' then status else 'pending' end,
+      invited_by = me, updated_at = now()
+    where id = existing;
+    return existing;
+  end if;
+  if (select count(*) from public.shared_members where group_id = p_group) >= 50 then
+    raise exception 'shared:too_many' using errcode = '22023';
+  end if;
+
+  select b.display_name into cname
+  from public.shared_members a join public.shared_members b on b.group_id = a.group_id
+  where a.user_id = uid and a.status = 'active' and b.user_id = p_contact and b.status = 'active'
+  order by b.updated_at desc limit 1;
+  if cname is null then raise exception 'shared:not_contact' using errcode = '42501'; end if;
+  insert into public.shared_members (group_id, user_id, display_name, invited_by)
+  values (p_group, p_contact, cname, me) returning id into mid;
+  return mid;
+end;
+$$;
+revoke all on function public.shared_invite(text, uuid) from public, anon;
+grant execute on function public.shared_invite(text, uuid) to authenticated;
