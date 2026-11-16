@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cardPaidSince, expectedBalance, impliedBalance, type ReconcileMark } from './reconcile';
-import type { Transaction } from '../types';
+import { countsInAnalytics, isCashMove, type Transaction } from '../types';
+import { cardPaymentRow } from '../credit-card/cardPayment';
 
 const row = (o: Partial<Transaction>): Transaction => ({
   id: crypto.randomUUID(), type: 'expense', concept: 'x', amount: 10_000, date: '2026-10-10', categoryId: null,
@@ -102,5 +103,30 @@ describe('saldo esperado del cuadre', () => {
     const github = row({ amount: 80_000, paymentMethodId: null, sharedKind: 'share', date: '2026-09-20' });
     const mark = markAt(1_000_000, [github]);
     expect(expectedBalance([github], NO_CARDS, mark, TODAY)).toBe(1_000_000);
+  });
+
+  it('the card paid as a movement (1.30.0, FIN-1b): right expected figure, never counted twice', () => {
+    const cards = new Set(['tc']);
+    const mark: ReconcileMark = { date: '2026-11-01', at: '2026-11-01T15:00:00Z', balance: 2_000_000, implied: 0 };
+    const purchases = [
+      row({ amount: 500_000, paymentMethodId: 'tc', date: '2026-11-05', cyclePaymentDate: '2026-12-02' }),
+      row({ amount: 300_000, paymentMethodId: 'tc', date: '2026-11-12', cyclePaymentDate: '2026-12-02' }),
+    ];
+    const payment = cardPaymentRow({
+      cardId: 'tc', paymentDate: '2026-12-02', fromId: 'bc', amount: 800_000, concept: 'Pago tarjeta Visa',
+      today: '2026-12-02', now: '2026-12-02T15:00:00Z',
+    });
+    const today = '2026-12-05';
+    const txs = [...purchases, payment];
+    // The movement takes the money out; the T-03 notice no longer adds it again.
+    expect(cardPaidSince(txs, cards, mark, today)).toBe(0);
+    expect(impliedBalance(txs, cards, today)).toBe(-800_000);
+    expect(expectedBalance(txs, cards, mark, today)).toBe(1_200_000);
+    // Neutral for "Te queda" and spending, like a cash move, but not one.
+    expect(payment.savingsOut).toBe(true);
+    expect(isCashMove(payment)).toBe(false);
+    expect(countsInAnalytics(payment)).toBe(false);
+    // Undone (cancelled): the notice takes over again.
+    expect(expectedBalance([...purchases, { ...payment, status: 'cancelled' }], cards, mark, today)).toBe(1_200_000);
   });
 });

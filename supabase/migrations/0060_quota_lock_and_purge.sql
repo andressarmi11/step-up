@@ -1,4 +1,4 @@
--- 0059 · Cupos atómicos y purga de contadores (auditoría 2026-11-15, SEC-2, LEG-3/BE-8, LEG-4).
+-- 0060 · Cupos atómicos y purga de contadores (auditoría 2026-11-15, SEC-2, LEG-3/BE-8, LEG-4).
 --
 -- Parte A (SEC-2, aditiva, va por el conector): los *_take_quota leían el
 -- conteo, comparaban y sumaban sin bloqueo; N peticiones en paralelo pasaban

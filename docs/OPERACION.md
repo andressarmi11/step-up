@@ -103,7 +103,7 @@ La política promete responder consultas en 10 días hábiles y reclamos o bajas
    select * from public.shared_members  where user_id = ':uid';
    ```
 
-5. **Dar de baja** (migración 0058): hace lo mismo que "Eliminar mi cuenta" en la app, aunque tenga saldos en compartidas (quedan congelados a su nombre para los demás) y guarda la prueba de sus aceptaciones sin el correo (`consents_archive`, 2 años):
+5. **Dar de baja** (migración 0059): hace lo mismo que "Eliminar mi cuenta" en la app, aunque tenga saldos en compartidas (quedan congelados a su nombre para los demás) y guarda la prueba de sus aceptaciones sin el correo (`consents_archive`, 2 años):
 
    ```sql
    select public.admin_delete_account(':uid');
@@ -116,10 +116,10 @@ La política promete responder consultas en 10 días hábiles y reclamos o bajas
 
 | Migración | Cómo | Fecha |
 |---|---|---|
-| 0057 compartidas: enlace, sacar, invitar | Conector | 2026-11-16 |
-| 0059 parte A (cupos con candado) | Conector | 2026-11-16 |
-| 0058 eliminar cuenta siempre + `consents_archive` | SQL Editor (Root) | pendiente |
-| 0059 parte B (purga a 40 días) | SQL Editor (Root), tras un dump | pendiente |
-| 0060 topes por fila | SQL Editor (Root), 7 días después de 1.29.0 en prod | pendiente |
+| 0058 compartidas: enlace, sacar, invitar | Conector | 2026-11-16 |
+| 0060 parte A (cupos con candado) | Conector | 2026-11-16 |
+| 0059 eliminar cuenta siempre + `consents_archive` | SQL Editor (Root) | pendiente |
+| 0060 parte B (purga a 40 días) | SQL Editor (Root), tras un dump | pendiente |
+| 0061 topes por fila | SQL Editor (Root), 7 días después de 1.31.0 en prod | pendiente |
 
 Tras pegar a mano: `npx supabase migration repair --status applied <versiones>` y poner la fecha aquí.

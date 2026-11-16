@@ -195,7 +195,7 @@ class FakeShared {
       case 'shared_join': {
         const g = this.groups.find((x) => x.invite_code === a.p_code);
         if (!g) return { status: 404, body: { code: 'P0002', message: 'shared:bad_code' } };
-        // Migration 0057: who left or was taken out comes back only invited.
+        // Migration 0058: who left or was taken out comes back only invited.
         const mine = g.members.find((m) => m.user_id === USER_ID);
         if (mine?.status === 'left') return { status: 403, body: { code: '42501', message: 'shared:removed' } };
         if (mine) { mine.status = 'active'; return { status: 200, body: g.id }; }

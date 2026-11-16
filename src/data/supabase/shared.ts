@@ -325,13 +325,13 @@ export async function leaveGroup(groupId: string): Promise<true> {
   return true;
 }
 
-/** Takes someone else out of the account, same settled-up rule as leaving (migration 0057). */
+/** Takes someone else out of the account, same settled-up rule as leaving (migration 0058). */
 export async function removeMember(groupId: string, memberId: string): Promise<true> {
   await rpc<void>('shared_remove_member', { p_group: groupId, p_member: memberId });
   return true;
 }
 
-/** A new invite link; the old one stops working (migration 0057). */
+/** A new invite link; the old one stops working (migration 0058). */
 export function regenerateInviteCode(groupId: string): Promise<string> {
   return rpc<string>('shared_regenerate_code', { p_group: groupId });
 }

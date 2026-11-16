@@ -12,13 +12,13 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
-## [1.29.0] — 2026-11-16
+## [1.31.0] — 2026-11-16
 
 ### Added
 - Compartidas: "Cambiar enlace" makes a new invite link and the old one stops
   working; "Sacar" takes someone out of the account, with the same
   settled-up rule as leaving; "Invitar de nuevo" brings back someone who left
-  or was taken out (audit 2026-11-15, SEC-1, decision D2). Migration 0057.
+  or was taken out (audit 2026-11-15, SEC-1, decision D2). Migration 0058.
 - Proof of consent after deleting the account: the acceptances are copied to
   `consents_archive` with only a hash of the email, for 2 years (LEG-4, D7).
 - `admin_delete_account(uid)` and the "Solicitudes de datos personales"
@@ -29,7 +29,7 @@ so each heading is unique; the dates are the real ones.
 ### Changed
 - Deleting the account is always allowed, even with balances in a shared
   account: they stay frozen under your name for the others to see and settle
-  (LEG-1, D1). Migration 0058.
+  (LEG-1, D1). Migration 0059.
 - Opening an old invite link after leaving or being taken out says "Ya no
   estás en esta cuenta" instead of rejoining.
 - Privacy policy and "Eliminar tu cuenta" mention the imported bank
@@ -38,12 +38,34 @@ so each heading is unique; the dates are the real ones.
   `UPDATED`/`CONSENT_VERSION` move to 2026-11-15 because what stays after
   deleting the account changed, so everyone accepts again.
 - Concepts are capped at 200 characters, notes at 2000 and names at 80 before
-  syncing, the same limits migration 0060 adds on the server (SEC-3).
+  syncing, the same limits migration 0061 adds on the server (SEC-3).
 
 ### Fixed
 - AI, Claude and dictation quotas can no longer be skipped with parallel
-  requests (SEC-2). Migration 0059 also purges usage counts older than 40
+  requests (SEC-2). Migration 0060 also purges usage counts older than 40
   days and old pg_cron history (LEG-3, BE-8).
+
+## [1.30.0] — 2026-11-16
+
+### Added
+- Tarjetas: "Marcar pagado" asks which account the payment left and records
+  it as a "Pago tarjeta …" movement (audit 2026-11-15, FIN-1b, Root's D11 a).
+  It is not spending: "Te queda", Análisis, budgets and "Hoy llevas" ignore
+  it, since the purchases already counted; the cuadre con el banco and the
+  cash wallet do subtract it, so the cuadre matches without an adjustment and
+  the "Pagaste la tarjeta" notice no longer adds that statement again.
+  "Solo marcar pagado" keeps the old behaviour. "Pagué otro monto" asks the
+  account too.
+- Bank SMS: more ways of paying the card are recognised as a card payment
+  ("abono a tu tarjeta de credito *1234", "pagaste … a tu T.Cred *6648",
+  with the bank's name in between), never as income or a new expense
+  (FIN-6). Card purchases ("Compraste … con tu T.Cred") are unchanged.
+
+### Fixed
+- Sync between phones: the last cuadre, the pay accounts and the ignored
+  merchants are merged field by field (migration 0057, `fields_updated_at`),
+  so a theme change made offline on another phone no longer wipes them
+  (audit 2026-11-15, BE-3).
 
 ## [1.28.0] — 2026-11-15
 

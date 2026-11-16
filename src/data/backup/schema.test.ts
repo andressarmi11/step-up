@@ -26,7 +26,8 @@ const settings: Required<Settings> = {
   reminderDefaultDaysBefore: 1, reminder: RULE, theme: 'dark', quickCurrencies: ['USD'], extraCurrencies: ['JPY'], onboardedAt: 'o',
   payInfo: { bank: 'B', accountType: 'savings', number: '1' }, payAccounts: [{ bank: 'B', accountType: 'savings', number: '1' }],
   savingsOpening: 500_000, savingsOpeningSince: '2026-01-01', ignoredMerchants: ['RAPPI'], payDayShift: 'before',
-  reconcileMark: { date: '2026-11-10', at: '2026-11-10T15:00:00Z', balance: 1_000_000, implied: 250_000, adjustId: 'adj' }, updatedAt: 'u',
+  reconcileMark: { date: '2026-11-10', at: '2026-11-10T15:00:00Z', balance: 1_000_000, implied: 250_000, adjustId: 'adj' },
+  fieldsAt: { reconcileMark: '2026-11-10T15:00:00Z' }, updatedAt: 'u',
 };
 
 const rule: Required<RecurringRule> = {

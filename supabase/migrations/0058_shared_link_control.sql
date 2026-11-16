@@ -1,4 +1,4 @@
--- 0057 · Control del enlace y de quién está en una cuenta compartida
+-- 0058 · Control del enlace y de quién está en una cuenta compartida
 -- (auditoría 2026-11-15, SEC-1; decisión D2 (a) de Root).
 --
 -- Antes, el enlace /u/<código> no cambiaba nunca, nadie podía sacar a otro
@@ -12,7 +12,7 @@
 --   · shared_join ya no reactiva a quien salió o fue sacado: para volver,
 --     alguien lo invita de nuevo (shared_invite lo deja en 'pending').
 -- El cuerpo de shared_leave (0039) pasa a shared_drop_member, que sirve
--- para salir, sacar a otro y, sin la regla (0058), eliminar la cuenta.
+-- para salir, sacar a otro y, sin la regla (0059), eliminar la cuenta.
 -- Solo create or replace: se aplica por el conector.
 
 -- ── Sacar a un miembro de la cuenta (interna, sin grant) ───────────────

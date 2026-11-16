@@ -684,7 +684,7 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
       onLeft();
     });
   };
-  // Take someone out: same settled-up rule as leaving (migration 0057).
+  // Take someone out: same settled-up rule as leaving (migration 0058).
   const remove = async (m: SharedGroup['members'][number]) => {
     if (!canLeaveGroup({ ...group, meId: m.id })) {
       showToast(fill(t('shared.removeSettleFirst'), { name: m.displayName }));

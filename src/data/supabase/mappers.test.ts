@@ -336,7 +336,7 @@ describe('payment details (migration 0028)', () => {
   });
 });
 
-describe('size caps (migration 0060)', () => {
+describe('size caps (migration 0061)', () => {
   it('cuts a 500-character concept to 200 and long notes to 2000 before upload', () => {
     const tx: Transaction = {
       id: 't9', type: 'expense', concept: 'x'.repeat(500), amount: 1_000, date: '2026-11-15',

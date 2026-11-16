@@ -13,15 +13,19 @@
  * enters the wallet, net zero. Credit cards and savings pockets are not in
  * it (cards have their own screen; pockets are Mis ahorros).
  */
-import { balanceAmount, carriedFrom, CARD_REST_PREFIX, type Id, type ISODate, type ReconcileMark, type Transaction } from '../types';
+import { balanceAmount, cardPaymentKey, carriedFrom, CARD_REST_PREFIX, isCardPayment, type Id, type ISODate, type ReconcileMark, type Transaction } from '../types';
 
 export type { ReconcileMark };
 
-/** Paid income minus paid expenses up to `today`, outside credit cards and savings moves. */
+/**
+ * Paid income minus paid expenses up to `today`, outside credit cards and
+ * savings moves. A card payment (isCardPayment) does count: it is the
+ * statement's money leaving an account.
+ */
 export function impliedBalance(txs: readonly Transaction[], creditIds: ReadonlySet<Id>, today: ISODate): number {
   let net = 0;
   for (const t of txs) {
-    if (t.status !== 'paid' || t.savingsOut || t.date > today) continue;
+    if (t.status !== 'paid' || (t.savingsOut && !isCardPayment(t)) || t.date > today) continue;
     if (t.paymentMethodId && creditIds.has(t.paymentMethodId)) continue;
     if (carriedFrom(t) !== null || t.id.startsWith(CARD_REST_PREFIX)) continue;
     net += t.type === 'income' ? t.amount : -balanceAmount(t);
@@ -38,14 +42,18 @@ const since = (d: ISODate | undefined, mark: ReconcileMark, today: ISODate) => !
  * money out of an account. Without this the cuadre found it "missing" and
  * proposed an adjustment that took those purchases out of "Te queda" again.
  * Net of the statement's credits (refunds, the rest moved to next month).
+ * Statements paid with a card payment row (1.30.0) are left out: that row
+ * already takes the money out of `impliedBalance`, once.
  */
 export function cardPaidSince(
   txs: readonly Transaction[], creditIds: ReadonlySet<Id>, mark: ReconcileMark, today: ISODate,
 ): number {
+  const recorded = new Set(txs.filter((t) => t.status !== 'cancelled').map(cardPaymentKey).filter((k) => k !== null));
   let paid = 0;
   for (const t of txs) {
     if (t.status !== 'paid' || !t.paymentMethodId || !creditIds.has(t.paymentMethodId)) continue;
     if (!since(t.cyclePaymentDate, mark, today)) continue;
+    if (recorded.has(`${t.paymentMethodId}:${t.cyclePaymentDate}`)) continue;
     paid += t.type === 'income' ? -t.amount : balanceAmount(t);
   }
   return Math.max(0, paid);

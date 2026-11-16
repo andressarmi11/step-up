@@ -142,7 +142,7 @@ function parseBankSms(text) {
   return { type, amount, concept: concept ?? "", ...currency ? { currency } : {} };
 }
 function cardPayment(text) {
-  const m = /pagaste\s.{0,40}?\sen\s+(?:la\s+|tu\s+)?tarjeta(?:\s+de\s+credito)?\s+\*?(\d{3,4})/.exec(text);
+  const m = /\b(?:pagaste|abono|pago)\b.{0,60}?\s(?:a|en)\s+(?:la\s+|tu\s+)?(?:t\.\s?cred|tarjeta(?:\s+de)?(?:\s+credito)?)(?:\s+[a-z]+){0,2}?\s+\*?(\d{3,4})\b/.exec(text);
   return m ? `Pago tarjeta *${m[1]}` : null;
 }
 function cutAtMovementVerb(text) {
@@ -3299,6 +3299,11 @@ var ES = {
   "card.partialRest": "Pasan {amount} al siguiente extracto. Lo que no pagas genera intereses.",
   "card.partialDone": "Listo: el resto pas\xF3 al siguiente extracto",
   "card.restHere": "Pasa al siguiente extracto",
+  "card.payFromTitle": "\xBFDe qu\xE9 cuenta sali\xF3 el pago?",
+  "card.payFromHint": "Lo anotamos como pago de la tarjeta: no es un gasto nuevo, porque las compras ya contaron, y as\xED el cuadre con el banco te da.",
+  "card.payFromNone": "Solo marcar pagado",
+  "card.payFromLabel": "Sali\xF3 de",
+  "card.paymentConcept": "Pago tarjeta {name}",
   "card.restNext": "Saldo del extracto anterior",
   "card.alertNear": "{name} va en {pct} % del cupo",
   "card.alertFull": "{name} lleg\xF3 al tope del cupo",
@@ -5752,6 +5757,11 @@ var EN = {
   "card.partialRest": "{amount} moves to the next statement. What you don\u2019t pay accrues interest.",
   "card.partialDone": "Done: the rest moved to the next statement",
   "card.restHere": "Moved to the next statement",
+  "card.payFromTitle": "Which account did the payment come from?",
+  "card.payFromHint": "We record it as a card payment: not a new expense, since the purchases already counted, and your bank match stays right.",
+  "card.payFromNone": "Just mark paid",
+  "card.payFromLabel": "Paid from",
+  "card.paymentConcept": "Card payment {name}",
   "card.restNext": "Balance from the previous statement",
   "card.alertNear": "{name} is at {pct} % of its limit",
   "card.alertFull": "{name} reached its credit limit",

@@ -1,13 +1,13 @@
--- 0060 · Tope de tamaño por fila (auditoría 2026-11-15, SEC-3).
+-- 0061 · Tope de tamaño por fila (auditoría 2026-11-15, SEC-3).
 --
 -- Con RLS cualquiera puede hacer upsert directo por PostgREST: unas cientos
 -- de filas de varios MB llenaban los 500 MB del plan Free y dejaban la base
--- en solo lectura para todos. La app ya recorta antes de subir (1.29.0,
+-- en solo lectura para todos. La app ya recorta antes de subir (1.31.0,
 -- mappers.ts: concepto 200, notas 2000, nombres 80).
 --
 -- `not valid`: no revisa las filas viejas (en prod la más larga tiene 83
 -- caracteres), solo lo nuevo. Lleva `alter … constraint`: Root la pega en
--- el SQL Editor al menos 7 días después de que 1.29.0 esté en prod, para
+-- el SQL Editor al menos 7 días después de que 1.31.0 esté en prod, para
 -- que ningún teléfono con una versión vieja falle al sincronizar (23514).
 -- Re-ejecutable.
 

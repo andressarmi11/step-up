@@ -72,6 +72,8 @@ const SettingsBase = z.object({
   reconcileMark: z.object({
     date: isoDate, at: z.string(), balance: z.number(), implied: z.number(), adjustId: z.string().optional(),
   }).nullable().optional(),
+  // 1.30.0: when each own field last changed (sync merges them one by one).
+  fieldsAt: z.object({ reconcileMark: z.string(), payAccounts: z.string(), ignoredMerchants: z.string() }).partial().optional(),
 });
 
 /**

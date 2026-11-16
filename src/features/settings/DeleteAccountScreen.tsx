@@ -61,7 +61,7 @@ function DeleteAccountForm({ email }: { email: string }) {
   const waitingForCaptcha = captcha.enabled && !captcha.token;
   // Deleting is always allowed (Ley 1581, audit 2026-11-15 D1): what's
   // unsettled in a shared account stays there, frozen under my name, for the
-  // others to see and settle (migration 0058). We only say so first.
+  // others to see and settle (migration 0059). We only say so first.
   const { snapshot } = useSharedState();
   const unsettled = snapshot.groups.filter((g) => !canLeaveGroup(g));
   const canDelete = !busy && !waitingForCaptcha && password.length > 0;

@@ -1,4 +1,4 @@
--- 0058 · Eliminar la cuenta siempre, baja por correo y prueba del consentimiento
+-- 0059 · Eliminar la cuenta siempre, baja por correo y prueba del consentimiento
 -- (auditoría 2026-11-15, LEG-1, LEG-2, LEG-4; decisiones D1 (a) y D7 (a) de Root).
 --
 -- · LEG-1: delete_account ya no se niega por saldos en compartidas (Ley 1581,
@@ -9,7 +9,7 @@
 --   correo. Sin grant: solo desde el SQL Editor (docs/OPERACION.md).
 -- · LEG-4: antes de borrar, las aceptaciones se copian a consents_archive
 --   sin user_id (hash del correo, versión, fecha, adulto, plataforma). Se
---   guardan 2 años (la purga está en 0059) como prueba de la autorización.
+--   guardan 2 años (la purga está en 0060) como prueba de la autorización.
 -- Solo create / create or replace.
 
 create table if not exists public.consents_archive (
