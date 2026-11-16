@@ -48,3 +48,20 @@ test('duplicating a recurring occurrence makes a copy instead of doing nothing',
   await expect(page.getByText('Gimnasio E2E')).toHaveCount(2);
 });
 });
+
+test('"Dos veces al mes" saves two monthly repeats on fixed days (audit FIN-4, D12)', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-10-15T12:00:00'));
+  await page.goto('ajustes/recurrentes');
+  await page.getByRole('button', { name: '+ Nuevo recurrente' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Nuevo recurrente' });
+  await dialog.getByPlaceholder('¿En qué fue? ej. Almuerzo').fill('Arriendo E2E');
+  await dialog.getByLabel('Valor', { exact: true }).fill('600000');
+  await dialog.getByRole('button', { name: 'Más opciones' }).click();
+  await dialog.getByRole('button', { name: 'Dos veces al mes' }).click();
+  await dialog.getByLabel('Primer pago, el día').fill('10');
+  await dialog.getByLabel('Segundo pago, el día').fill('25');
+  await expect(dialog.getByText('Cada pago es por este valor', { exact: false })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('Arriendo E2E')).toHaveCount(2);
+});

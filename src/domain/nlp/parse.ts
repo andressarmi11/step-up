@@ -357,7 +357,8 @@ export function parseUtterance(originalText: string, today: ISODate): Parsed {
 
   return {
     type,
-    amount: bank?.amount ?? amount?.value ?? null,
+    // Pesos are whole; a foreign currency keeps its cents ("12,5 dólares", FIN-13).
+    amount: bank?.amount ?? (amount ? (currency && currency !== 'COP' ? amount.value : Math.round(amount.value)) : null),
     // "Recibí 400 mil" says nothing else, and an entry without a concept
     // can't be logged — it sat in the inbox with the button off. For
     // money coming in, "Ingreso" is an honest name; an expense still asks.

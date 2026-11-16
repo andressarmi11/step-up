@@ -49,10 +49,20 @@ describe('saldo esperado del cuadre', () => {
     expect(expectedBalance([row({ amount: 70_000, paymentMethodId: 'tc' })], new Set(['tc']), mark, TODAY)).toBe(100);
   });
 
-  it('a retiro to efectivo and savings moves are neutral', () => {
+  it('a retiro to efectivo is neutral; "Sacar" from savings comes back to the pot (D10)', () => {
     const mark = markAt(100, []);
     const txs = [row({ amount: 50_000, savingsOut: true }), row({ amount: 20_000, savingsOut: true, categoryId: 'cat-ahorro' })];
-    expect(expectedBalance(txs, NO_CARDS, mark, TODAY)).toBe(100);
+    expect(expectedBalance(txs, NO_CARDS, mark, TODAY)).toBe(100 + 20_000);
+  });
+
+  it('"Sacar" mirrors "Ahorrar": only after the mark, never to a card (FIN-11)', () => {
+    const save = row({ amount: 500_000, categoryId: 'cat-ahorro', paymentMethodId: null });
+    const out = row({ amount: 500_000, categoryId: 'cat-ahorro', paymentMethodId: null, savingsOut: true });
+    const mark = markAt(1_000_000, []);
+    expect(expectedBalance([save, out], NO_CARDS, mark, TODAY)).toBe(1_000_000);
+    // Before the last cuadre: already in the balance typed then.
+    expect(expectedBalance([{ ...out, date: '2026-09-30' }], NO_CARDS, mark, TODAY)).toBe(1_000_000);
+    expect(expectedBalance([{ ...out, paymentMethodId: 'tc' }], new Set(['tc']), mark, TODAY)).toBe(1_000_000);
   });
 
   it('a row paid partly by a savings pocket only takes the rest from the pot', () => {

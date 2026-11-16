@@ -74,7 +74,7 @@ export function RecurringRulesScreen() {
     }
   }, [params, setParams]);
 
-  async function handleSave(rule: RecurringRule) {
+  async function handleSave(rule: RecurringRule, second?: RecurringRule) {
     if (editing) {
       // Also carries the edit to the pending copies already generated.
       const { updated, removed } = await saveRecurringRule(rule);
@@ -82,6 +82,7 @@ export function RecurringRulesScreen() {
       if (n > 0) setNotice(n === 1 ? t('recurring.updatedOne') : fill(t('recurring.updatedN'), { n }));
     } else {
       await localRepository.saveRecurringRule(rule);
+      if (second) await localRepository.saveRecurringRule(second);
     }
     setEditing(null);
     setCreating(false);

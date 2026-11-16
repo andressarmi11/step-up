@@ -5,7 +5,7 @@
  *   "45000"  "45.000"  "$ 45.000"  "45 mil"  "45k"  "45 lucas"
  *   "cuarenta y cinco mil"  "un millon"  "1.2 millones"  "dos millones y medio"
  *
- * Returns whole pesos, like the rest of the domain.
+ * Returns the value with cents: pesos are rounded by the caller (parse.ts).
  */
 
 const UNIDADES: Record<string, number> = {
@@ -121,42 +121,78 @@ export interface FoundAmount {
   text: string;
 }
 
+/** Rounds to cents: dollars and euros keep them; pesos are rounded by the caller. */
+const cents = (v: number): number => Math.round(v * 100) / 100;
+
 /**
- * Finds the first amount in the text. Returns null if there is none.
+ * "Tu saldo es $1.500.000. Compraste $20.000": a "$" with "saldo" or "cupo"
+ * in the three words before it is the balance, not the movement (FIN-12).
+ */
+export function isBalanceFigure(text: string, at: number): boolean {
+  const before = text.slice(Math.max(0, at - 60), at).split(/\s+/).filter(Boolean).slice(-3);
+  return before.some((w) => /^(saldo|cupo)/.test(w));
+}
+
+const DOLLAR_AMOUNT = /\$\s{0,2}(\d[\d.,]{0,20})\s*(millions?|millon(?:es)?|thousands?|mil(?:es)?|k)?(?![a-z])/g;
+// The alternatives go from LONGEST to shortest on purpose: regex alternation
+// is ordered, so having 'mil' before 'millones' made '2 millones' match 'mil'.
+// "(?![a-z])": "2 kilos" or "2 milanesas" are not 2000.
+const WITH_DIGITS = /\$?\s*(\d[\d.,]*)\s*(millions?|millon(?:es)?|thousands?|mil(?:es)?|luca(?:s)?|palo(?:s)?|k)?(?![a-z])(\s+y\s+medio|\s+and\s+a\s+half)?/g;
+
+interface Figure { value: number; text: string; at: number; end: number; scale: number }
+
+function scaleOf(word: string | undefined): number {
+  if (!word) return 1;
+  return word === 'k' ? 1_000 : (SCALES[word] ?? 1);
+}
+
+/**
+ * Finds the amount in the text. Returns null if there is none.
+ *
+ * With several figures (audit 2026-11-15, FIN-5): "2 pizzas de 30 mil" is
+ * $30.000, not $2. A figure with a scale ("mil", "millones") wins; without
+ * one, the first of four digits or more; otherwise the first. "1 millón 200
+ * mil" and "15 mil 500" are one figure. Values keep cents ("12,5 dólares"):
+ * the caller rounds pesos.
  */
 export function findAmount(originalText: string): FoundAmount | null {
   const text = normalizeText(originalText);
 
   // 0. A figure after "$" is the amount, whatever came before it: in a bank
   // SMS "recibiste una transferencia ... por $300,000.00" the old first-match
-  // read "una" or an account number (*7145) instead.
-  const dollar = /\$\s{0,2}(\d[\d.,]{0,20})\s*(millions?|millon(?:es)?|thousands?|mil(?:es)?|k)?/.exec(text);
-  if (dollar) {
+  // read "una" or an account number (*7145) instead. A balance is skipped.
+  for (const dollar of text.matchAll(DOLLAR_AMOUNT)) {
+    if (isBalanceFigure(text, dollar.index)) continue;
     const base = digitsToNumber(dollar[1]!.replace(/[.,]$/, ''));
-    if (base !== null) {
-      const scale = dollar[2];
-      const value = scale === 'k' ? base * 1_000 : scale ? base * (SCALES[scale] ?? 1) : base;
-      return { value: Math.round(value), text: dollar[0]!.trim() };
-    }
+    if (base !== null) return { value: cents(base * scaleOf(dollar[2])), text: dollar[0]!.trim() };
   }
 
   // 1. Digits, with an optional scale: "45.000", "$45.000", "45 mil", "1.2 millones", "45k"
-  // The alternatives go from LONGEST to shortest on purpose: regex
-  // alternation is ordered, so having 'mil' before 'millones' made
-  // '2 millones' match 'mil' and give 2,000.
-  const withDigits = /\$?\s*(\d[\d.,]*)\s*(millions?|millon(?:es)?|thousands?|milesimo|mil(?:es)?|luca(?:s)?|palo(?:s)?|k)?(\s+y\s+medio|\s+and\s+a\s+half)?/i;
-  const m = withDigits.exec(text);
-  if (m) {
+  const figures: Figure[] = [];
+  for (const m of text.matchAll(WITH_DIGITS)) {
     const base = digitsToNumber(m[1]!);
-    if (base !== null) {
-      let value = base;
-      const scale = m[2];
-      if (scale === 'k') value = base * 1_000;
-      else if (scale) value = base * (SCALES[scale] ?? 1);
-      if (m[3]) value += (scale ? (SCALES[scale] ?? (scale === 'k' ? 1000 : 1)) : 1) / 2;
-      return { value: Math.round(value), text: m[0]!.trim() };
+    if (base === null) continue;
+    if (m[0]!.trimStart().startsWith('$') && isBalanceFigure(text, m.index + m[0]!.indexOf('$'))) continue;
+    const scale = m[2] ? scaleOf(m[2]) : 0;
+    let value = base * (scale || 1);
+    if (m[3]) value += (scale || 1) / 2;
+    const prev = figures[figures.length - 1];
+    const gap = prev ? text.slice(prev.end, m.index) : '';
+    // "1 millón 200 mil", "15 mil 500": a smaller part right after ("90 mil 3 personas" is not).
+    if (prev && prev.scale >= 1_000 && /^\s*(y\s+)?$/.test(gap) && /^\s*\d/.test(m[0]!) && value >= 100 && value < prev.scale && !m[3]) {
+      prev.value += value;
+      prev.text = text.slice(prev.at, m.index + m[0]!.length).trim();
+      prev.end = m.index + m[0]!.length;
+      prev.scale = scale || 1;
+      continue;
     }
+    const lead = m[0]!.length - m[0]!.trimStart().length;
+    figures.push({ value, text: m[0]!.trim(), at: m.index + lead, end: m.index + m[0]!.length, scale });
   }
+  const best = figures.find((f) => f.scale >= 1_000 || f.text.startsWith('$'))
+    ?? figures.find((f) => f.value >= 1_000)
+    ?? figures[0];
+  if (best) return { value: cents(best.value), text: best.text };
 
   // 2. Fully in words: "cuarenta y cinco mil", "dos millones y medio"
   const tokens = text.split(/\s+/);

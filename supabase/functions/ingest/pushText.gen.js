@@ -25,147 +25,6 @@ function formatMoney(amount, currency = current.currency) {
   return f.sufijo ? `${sign}${body}${sep}${f.simbolo}` : `${sign}${f.simbolo}${sep}${body}`;
 }
 
-// src/domain/nlp/bankSms.ts
-var OUT = [
-  "compraste",
-  "pagaste",
-  "enviaste",
-  "transferiste",
-  "retiraste",
-  "sacaste",
-  "giraste",
-  "debitamos",
-  "se debito",
-  "realizaste un pago",
-  "realizaste una compra",
-  "realizaste una transferencia",
-  "compra aprobada",
-  "pago aprobado"
-];
-var IN = [
-  "recibiste",
-  "te consignaron",
-  "te transfirieron",
-  "te enviaron",
-  "te llego",
-  "te llegaron",
-  "abono",
-  "abonamos",
-  "consignacion",
-  "recibio",
-  "deposito"
-];
-function moneyAfterDollar(raw, cents = false) {
-  const s = raw.replace(/\s/g, "").replace(/[.,]+$/, "");
-  if (!/^\d[\d.,]{0,20}$/.test(s)) return null;
-  const seps = [...s.matchAll(/[.,]/g)].map((m) => m.index);
-  if (seps.length === 0) return Number(s);
-  const last = seps[seps.length - 1];
-  const tail = s.slice(last + 1);
-  const decimal = tail.length === 2 || tail.length === 1;
-  const whole = decimal ? s.slice(0, last) : s;
-  const n = Number(whole.replace(/[.,]/g, "")) + (cents && decimal ? Number(tail.padEnd(2, "0")) / 100 : 0);
-  return Number.isFinite(n) ? n : null;
-}
-var FOREIGN = { usd: "USD", "us$": "USD", eur: "EUR" };
-function firstIndex(text, words) {
-  let best = null;
-  for (const w of words) {
-    const re = new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, "\\s+")}(?=[\\s,:;.]|$)`);
-    const m = re.exec(text);
-    if (m && (best === null || m.index < best.at)) best = { word: w, at: m.index };
-  }
-  return best;
-}
-function cleanMerchant(raw) {
-  let s = raw.trim();
-  if (s.includes("*")) {
-    const [head, ...rest] = s.split("*");
-    const tailPart = rest.join(" ").trim();
-    s = head.trim().length <= 3 && tailPart ? tailPart : head.trim();
-  }
-  s = s.replace(/[._-]+(com|co|net)\b.*$/, "").replace(/[^\p{L}\p{N}&\s'.-]/gu, " ").replace(/\s+/g, " ").trim();
-  return titleCase(s);
-}
-function titleCase(s) {
-  return s.split(" ").filter(Boolean).map((w) => w.length <= 2 && /^(de|la|el|y|en|del)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-}
-var STOP = String.raw`(?=\s+(?:con|en tu|desde|a la|a tu|por|el\s+\d{1,2}|a las|si tienes|el dia|aut|autorizacion|ref|referencia|saldo|cupo|trans|hora)\b|[,;]|\.(?=\s|$)|$)`;
-function counterpart(text, after, kind) {
-  const rest = text.slice(after, after + 240);
-  const lead = kind === "merchant" ? String.raw`\s(?:en|a)\s` : kind === "from" ? String.raw`\s(?:de|desde)\s` : String.raw`\s(?:a)\s`;
-  const re = new RegExp(`${lead}(?:el\\s+)?([\\p{L}\\p{N}*&'.\\- ]{2,60}?)${STOP}`, "u");
-  const m = re.exec(rest);
-  if (!m) return null;
-  const got = m[1].trim();
-  if (/^(tu|su|la|el)\s+(cuenta|tarjeta|producto|llave|t\.|bolsillo|nequi|daviplata)|^(la|el)\s|^\d/.test(got) || /^(cuenta|llave|corresponsal)$/.test(got)) return null;
-  return got;
-}
-var DOLLAR = /(us\$|\busd|\beur|\$|\bcop)\s{0,2}(\d[\d.,]{0,20})/;
-function hasBankAmount(text) {
-  const m = DOLLAR.exec(text);
-  return !!m && (moneyAfterDollar(m[2]) ?? 0) > 0;
-}
-function parseBankSms(text) {
-  const dollar = DOLLAR.exec(text);
-  if (!dollar) return null;
-  const currency = FOREIGN[dollar[1]];
-  const amount = moneyAfterDollar(dollar[2], currency !== void 0);
-  if (amount == null || amount <= 0) return null;
-  const outVerb = firstIndex(text, OUT);
-  const inVerb = firstIndex(text, IN);
-  if (!outVerb && !inVerb) return null;
-  const type = inVerb && (!outVerb || inVerb.at < outVerb.at) ? "income" : "expense";
-  const verb = type === "income" ? inVerb : outVerb;
-  const from = verb.at + verb.word.length;
-  let concept = null;
-  if (type === "expense") {
-    const card = cardPayment(text);
-    if (card) concept = card;
-    else if (/codigo\s+qr|\bqr\b/.test(text) && verb.word === "pagaste") concept = "Pago QR";
-    else if (verb.word === "retiraste" || verb.word === "sacaste") concept = "Retiro";
-    else if (verb.word === "enviaste" || verb.word === "transferiste" || verb.word === "realizaste una transferencia") {
-      const to = counterpart(text, from, "to") ?? (/\sa la llave\s/.test(text) && text.indexOf(" desde ", from) > 0 ? counterpart(text, text.indexOf(" desde ", from) + 1, "to") : null);
-      concept = to ? cleanMerchant(to) : "Transferencia";
-    } else {
-      const m = counterpart(text, dollar.index, "merchant") ?? counterpart(text, from, "merchant");
-      concept = m ? cleanMerchant(m) : null;
-    }
-  } else {
-    const corresponsal = /corresponsal\s+([\p{L}\p{N} ]{2,60}?)(?=\s+en\s|[,.]|$)/u.exec(text);
-    if (verb.word === "consignacion" || corresponsal) concept = "Consignaci\xF3n";
-    else {
-      const who = counterpart(text, from, "from") ?? counterpart(text, dollar.index, "from");
-      concept = who ? cleanMerchant(who) : null;
-    }
-  }
-  return { type, amount, concept: concept ?? "", ...currency ? { currency } : {} };
-}
-function cardPayment(text) {
-  const m = /\b(?:pagaste|abono|pago)\b.{0,60}?\s(?:a|en)\s+(?:la\s+|tu\s+)?(?:t\.\s?cred|tarjeta(?:\s+de)?(?:\s+credito)?)(?:\s+[a-z]+){0,2}?\s+\*?(\d{3,4})\b/.exec(text);
-  return m ? `Pago tarjeta *${m[1]}` : null;
-}
-function cutAtMovementVerb(text) {
-  if (text.includes("$")) return false;
-  if (!/[.!?]\s*$/.test(text) && firstIndex(text, [...OUT, ...IN]) !== null) return true;
-  return [...OUT, ...IN, "recibiste una transferencia"].some((w) => new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, "\\s+")}[\\s,:;.]{0,3}$`).test(text));
-}
-
-// src/domain/inference/conceptInference.ts
-function normalize(text) {
-  return text.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ");
-}
-
-// src/domain/nlp/merchant.ts
-function merchantKey(concept) {
-  return normalize(concept);
-}
-var GENERIC = /* @__PURE__ */ new Set(["transferencia", "transferencia recibida", "retiro", "pago qr", "consignacion", "ingreso"]);
-function canRemember(concept) {
-  const key = merchantKey(concept);
-  return key !== "" && !GENERIC.has(key) && !key.startsWith("pago tarjeta");
-}
-
 // src/domain/nlp/numbers.ts
 var UNIDADES = {
   cero: 0,
@@ -309,30 +168,46 @@ function wordsToNumber(words) {
   if (!sawSomething) return null;
   return total + partial;
 }
+var cents = (v) => Math.round(v * 100) / 100;
+function isBalanceFigure(text, at) {
+  const before = text.slice(Math.max(0, at - 60), at).split(/\s+/).filter(Boolean).slice(-3);
+  return before.some((w) => /^(saldo|cupo)/.test(w));
+}
+var DOLLAR_AMOUNT = /\$\s{0,2}(\d[\d.,]{0,20})\s*(millions?|millon(?:es)?|thousands?|mil(?:es)?|k)?(?![a-z])/g;
+var WITH_DIGITS = /\$?\s*(\d[\d.,]*)\s*(millions?|millon(?:es)?|thousands?|mil(?:es)?|luca(?:s)?|palo(?:s)?|k)?(?![a-z])(\s+y\s+medio|\s+and\s+a\s+half)?/g;
+function scaleOf(word) {
+  if (!word) return 1;
+  return word === "k" ? 1e3 : SCALES[word] ?? 1;
+}
 function findAmount(originalText) {
   const text = normalizeText(originalText);
-  const dollar = /\$\s{0,2}(\d[\d.,]{0,20})\s*(millions?|millon(?:es)?|thousands?|mil(?:es)?|k)?/.exec(text);
-  if (dollar) {
+  for (const dollar of text.matchAll(DOLLAR_AMOUNT)) {
+    if (isBalanceFigure(text, dollar.index)) continue;
     const base = digitsToNumber(dollar[1].replace(/[.,]$/, ""));
-    if (base !== null) {
-      const scale = dollar[2];
-      const value = scale === "k" ? base * 1e3 : scale ? base * (SCALES[scale] ?? 1) : base;
-      return { value: Math.round(value), text: dollar[0].trim() };
-    }
+    if (base !== null) return { value: cents(base * scaleOf(dollar[2])), text: dollar[0].trim() };
   }
-  const withDigits = /\$?\s*(\d[\d.,]*)\s*(millions?|millon(?:es)?|thousands?|milesimo|mil(?:es)?|luca(?:s)?|palo(?:s)?|k)?(\s+y\s+medio|\s+and\s+a\s+half)?/i;
-  const m = withDigits.exec(text);
-  if (m) {
+  const figures = [];
+  for (const m of text.matchAll(WITH_DIGITS)) {
     const base = digitsToNumber(m[1]);
-    if (base !== null) {
-      let value = base;
-      const scale = m[2];
-      if (scale === "k") value = base * 1e3;
-      else if (scale) value = base * (SCALES[scale] ?? 1);
-      if (m[3]) value += (scale ? SCALES[scale] ?? (scale === "k" ? 1e3 : 1) : 1) / 2;
-      return { value: Math.round(value), text: m[0].trim() };
+    if (base === null) continue;
+    if (m[0].trimStart().startsWith("$") && isBalanceFigure(text, m.index + m[0].indexOf("$"))) continue;
+    const scale = m[2] ? scaleOf(m[2]) : 0;
+    let value = base * (scale || 1);
+    if (m[3]) value += (scale || 1) / 2;
+    const prev = figures[figures.length - 1];
+    const gap = prev ? text.slice(prev.end, m.index) : "";
+    if (prev && prev.scale >= 1e3 && /^\s*(y\s+)?$/.test(gap) && /^\s*\d/.test(m[0]) && value >= 100 && value < prev.scale && !m[3]) {
+      prev.value += value;
+      prev.text = text.slice(prev.at, m.index + m[0].length).trim();
+      prev.end = m.index + m[0].length;
+      prev.scale = scale || 1;
+      continue;
     }
+    const lead = m[0].length - m[0].trimStart().length;
+    figures.push({ value, text: m[0].trim(), at: m.index + lead, end: m.index + m[0].length, scale });
   }
+  const best = figures.find((f) => f.scale >= 1e3 || f.text.startsWith("$")) ?? figures.find((f) => f.value >= 1e3) ?? figures[0];
+  if (best) return { value: cents(best.value), text: best.text };
   const tokens = text.split(/\s+/);
   for (let start = 0; start < tokens.length; start++) {
     for (let end = Math.min(tokens.length, start + 8); end > start; end--) {
@@ -349,6 +224,155 @@ function findAmount(originalText) {
     }
   }
   return null;
+}
+
+// src/domain/nlp/bankSms.ts
+var OUT = [
+  "compraste",
+  "pagaste",
+  "enviaste",
+  "transferiste",
+  "retiraste",
+  "sacaste",
+  "giraste",
+  "debitamos",
+  "se debito",
+  "realizaste un pago",
+  "realizaste una compra",
+  "realizaste una transferencia",
+  "compra aprobada",
+  "pago aprobado"
+];
+var IN = [
+  "recibiste",
+  "te consignaron",
+  "te transfirieron",
+  "te enviaron",
+  "te llego",
+  "te llegaron",
+  "abono",
+  "abonamos",
+  "consignacion",
+  "recibio",
+  "deposito"
+];
+function moneyAfterDollar(raw, cents2 = false) {
+  const s = raw.replace(/\s/g, "").replace(/[.,]+$/, "");
+  if (!/^\d[\d.,]{0,20}$/.test(s)) return null;
+  const seps = [...s.matchAll(/[.,]/g)].map((m) => m.index);
+  if (seps.length === 0) return Number(s);
+  const last = seps[seps.length - 1];
+  const tail = s.slice(last + 1);
+  const decimal = tail.length === 2 || tail.length === 1;
+  const whole = decimal ? s.slice(0, last) : s;
+  const n = Number(whole.replace(/[.,]/g, "")) + (cents2 && decimal ? Number(tail.padEnd(2, "0")) / 100 : 0);
+  return Number.isFinite(n) ? n : null;
+}
+var FOREIGN = { usd: "USD", "us$": "USD", eur: "EUR" };
+function firstIndex(text, words) {
+  let best = null;
+  for (const w of words) {
+    const re = new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, "\\s+")}(?=[\\s,:;.]|$)`);
+    const m = re.exec(text);
+    if (m && (best === null || m.index < best.at)) best = { word: w, at: m.index };
+  }
+  return best;
+}
+function cleanMerchant(raw) {
+  let s = raw.trim();
+  if (s.includes("*")) {
+    const [head, ...rest] = s.split("*");
+    const tailPart = rest.join(" ").trim();
+    s = head.trim().length <= 3 && tailPart ? tailPart : head.trim();
+  }
+  s = s.replace(/[._-]+(com|co|net)\b.*$/, "").replace(/[^\p{L}\p{N}&\s'.-]/gu, " ").replace(/\s+/g, " ").trim();
+  return titleCase(s);
+}
+function titleCase(s) {
+  return s.split(" ").filter(Boolean).map((w) => w.length <= 2 && /^(de|la|el|y|en|del)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
+var STOP = String.raw`(?=\s+(?:con|en tu|desde|a la|a tu|por|el\s+\d{1,2}|a las|si tienes|el dia|aut|autorizacion|ref|referencia|saldo|cupo|trans|hora)\b|[,;]|\.(?=\s|$)|$)`;
+function counterpart(text, after, kind) {
+  const rest = text.slice(after, after + 240);
+  const lead = kind === "merchant" ? String.raw`\s(?:en|a)\s` : kind === "from" ? String.raw`\s(?:de|desde)\s` : String.raw`\s(?:a)\s`;
+  const re = new RegExp(`${lead}(?:el\\s+)?([\\p{L}\\p{N}*&'.\\- ]{2,60}?)${STOP}`, "u");
+  const m = re.exec(rest);
+  if (!m) return null;
+  const got = m[1].trim();
+  if (/^(tu|su|la|el)\s+(cuenta|tarjeta|producto|llave|t\.|bolsillo|nequi|daviplata)|^(la|el)\s|^\d/.test(got) || /^(cuenta|llave|corresponsal)$/.test(got)) return null;
+  return got;
+}
+var DOLLAR = /(us\$|\busd|\beur|\$|\bcop)\s{0,2}(\d[\d.,]{0,20})/g;
+function movementFigure(text) {
+  let first = null;
+  for (const m of text.matchAll(DOLLAR)) {
+    first ??= m;
+    if (!isBalanceFigure(text, m.index)) return m;
+  }
+  return first;
+}
+function hasBankAmount(text) {
+  const m = movementFigure(text);
+  return !!m && (moneyAfterDollar(m[2]) ?? 0) > 0;
+}
+function parseBankSms(text) {
+  const dollar = movementFigure(text);
+  if (!dollar) return null;
+  const currency = FOREIGN[dollar[1]];
+  const amount = moneyAfterDollar(dollar[2], currency !== void 0);
+  if (amount == null || amount <= 0) return null;
+  const outVerb = firstIndex(text, OUT);
+  const inVerb = firstIndex(text, IN);
+  if (!outVerb && !inVerb) return null;
+  const type = inVerb && (!outVerb || inVerb.at < outVerb.at) ? "income" : "expense";
+  const verb = type === "income" ? inVerb : outVerb;
+  const from = verb.at + verb.word.length;
+  let concept = null;
+  if (type === "expense") {
+    const card = cardPayment(text);
+    if (card) concept = card;
+    else if (/codigo\s+qr|\bqr\b/.test(text) && verb.word === "pagaste") concept = "Pago QR";
+    else if (verb.word === "retiraste" || verb.word === "sacaste") concept = "Retiro";
+    else if (verb.word === "enviaste" || verb.word === "transferiste" || verb.word === "realizaste una transferencia") {
+      const to = counterpart(text, from, "to") ?? (/\sa la llave\s/.test(text) && text.indexOf(" desde ", from) > 0 ? counterpart(text, text.indexOf(" desde ", from) + 1, "to") : null);
+      concept = to ? cleanMerchant(to) : "Transferencia";
+    } else {
+      const m = counterpart(text, dollar.index, "merchant") ?? counterpart(text, from, "merchant");
+      concept = m ? cleanMerchant(m) : null;
+    }
+  } else {
+    const corresponsal = /corresponsal\s+([\p{L}\p{N} ]{2,60}?)(?=\s+en\s|[,.]|$)/u.exec(text);
+    if (verb.word === "consignacion" || corresponsal) concept = "Consignaci\xF3n";
+    else {
+      const who = counterpart(text, from, "from") ?? counterpart(text, dollar.index, "from");
+      concept = who ? cleanMerchant(who) : null;
+    }
+  }
+  return { type, amount, concept: concept ?? "", ...currency ? { currency } : {} };
+}
+function cardPayment(text) {
+  const m = /\b(?:pagaste|abono|pago)\b.{0,60}?\s(?:a|en)\s+(?:la\s+|tu\s+)?(?:t\.\s?cred|tarjeta(?:\s+de)?(?:\s+credito)?)(?:\s+[a-z]+){0,2}?\s+\*?(\d{3,4})\b/.exec(text);
+  return m ? `Pago tarjeta *${m[1]}` : null;
+}
+function cutAtMovementVerb(text) {
+  if (text.includes("$")) return false;
+  if (!/[.!?]\s*$/.test(text) && firstIndex(text, [...OUT, ...IN]) !== null) return true;
+  return [...OUT, ...IN, "recibiste una transferencia"].some((w) => new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, "\\s+")}[\\s,:;.]{0,3}$`).test(text));
+}
+
+// src/domain/inference/conceptInference.ts
+function normalize(text) {
+  return text.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ");
+}
+
+// src/domain/nlp/merchant.ts
+function merchantKey(concept) {
+  return normalize(concept);
+}
+var GENERIC = /* @__PURE__ */ new Set(["transferencia", "transferencia recibida", "retiro", "pago qr", "consignacion", "ingreso"]);
+function canRemember(concept) {
+  const key = merchantKey(concept);
+  return key !== "" && !GENERIC.has(key) && !key.startsWith("pago tarjeta");
 }
 
 // src/domain/dates.ts
@@ -962,7 +986,8 @@ function parseUtterance(originalText, today) {
   ]);
   return {
     type,
-    amount: bank?.amount ?? amount?.value ?? null,
+    // Pesos are whole; a foreign currency keeps its cents ("12,5 dólares", FIN-13).
+    amount: bank?.amount ?? (amount ? currency && currency !== "COP" ? amount.value : Math.round(amount.value) : null),
     // "Recibí 400 mil" says nothing else, and an entry without a concept
     // can't be logged — it sat in the inbox with the button off. For
     // money coming in, "Ingreso" is an honest name; an expense still asks.
@@ -1203,6 +1228,7 @@ var ES = {
   // Forms
   "form.name": "Nombre",
   "form.concept": "Concepto",
+  "form.carryAutomatic": "Se calcula solo con lo que qued\xF3 de la quincena anterior. Para cambiarlo, edita los movimientos de esa quincena.",
   "form.amount": "Valor",
   "form.howMuchOut": "Cu\xE1nto sale",
   "form.howMuchIn": "Cu\xE1nto entra",
@@ -1986,6 +2012,10 @@ var ES = {
   "methods.subDebit": "sale al instante",
   "methods.subTransfer": "sale al instante",
   "budgets.soFar": "Llevas {spent} de {limit}",
+  "recurring.twiceAMonth": "Dos veces al mes",
+  "recurring.twiceFirstDay": "Primer pago, el d\xEDa",
+  "recurring.twiceSecondDay": "Segundo pago, el d\xEDa",
+  "recurring.twiceHint": "Cada pago es por este valor. Quedan dos repetidos mensuales, uno por d\xEDa.",
   "recurring.everyMonthOnDay": "Cada mes, el d\xEDa",
   "recurring.dayLess": "Un d\xEDa antes",
   "recurring.dayMore": "Un d\xEDa despu\xE9s",
@@ -3320,6 +3350,7 @@ var ES = {
   "reconcile.exact": "Cuadra exacto. Nada que ajustar",
   "reconcile.dialogTitle": "Cuadrar saldo",
   "reconcile.since": "Desde el cuadre del {date}, sumando tus cuentas y efectivo. Las compras con tarjeta cuentan cuando pagas la tarjeta; los ahorros no cuentan.",
+  "reconcile.savingsBack": "Sacaste {amount} de tus ahorros desde el \xFAltimo cuadre. Volvi\xF3 a tus cuentas o al efectivo: ya lo sumamos a lo esperado.",
   "reconcile.cardPaid": "Pagaste la tarjeta por {amount} desde el \xFAltimo cuadre. Ese pago no es un gasto nuevo: ya lo restamos de lo esperado.",
   "reconcile.sharedNoMethod": "Estos gastos compartidos no tienen m\xE9todo de pago y no cuentan aqu\xED. Si los pagaste de una cuenta o en efectivo, ponle el m\xE9todo y vuelve a cuadrar.",
   "reconcile.negative": "Tus movimientos dicen que tendr\xEDas {expected}: falta anotar o marcar algo. Guardamos tu saldo de {real} sin crear ning\xFAn ajuste.",
@@ -3663,6 +3694,7 @@ var EN = {
   "cards.newMethod": "+ New payment method",
   "form.name": "Name",
   "form.concept": "Description",
+  "form.carryAutomatic": "It is worked out from what was left of the period before. To change it, edit that period's movements.",
   "form.amount": "Amount",
   "form.howMuchOut": "How much",
   "form.howMuchIn": "How much comes in",
@@ -4444,6 +4476,10 @@ var EN = {
   "methods.subDebit": "instant",
   "methods.subTransfer": "instant",
   "budgets.soFar": "Spent {spent} of {limit}",
+  "recurring.twiceAMonth": "Twice a month",
+  "recurring.twiceFirstDay": "First payment, on day",
+  "recurring.twiceSecondDay": "Second payment, on day",
+  "recurring.twiceHint": "Each payment is this amount. It saves as two monthly repeats, one per day.",
   "recurring.everyMonthOnDay": "Every month, on day",
   "recurring.dayLess": "One day earlier",
   "recurring.dayMore": "One day later",
@@ -5778,6 +5814,7 @@ var EN = {
   "reconcile.exact": "Exact match. Nothing to adjust",
   "reconcile.dialogTitle": "Match balance",
   "reconcile.since": "Since the match on {date}, adding your accounts and cash. Card purchases count when you pay the card; savings don't count.",
+  "reconcile.savingsBack": "You took {amount} out of your savings since the last match. It came back to your accounts or cash: it is already added to what was expected.",
   "reconcile.cardPaid": "You paid {amount} on your card since the last match. That payment is not a new expense: it is already taken off what was expected.",
   "reconcile.sharedNoMethod": "These shared expenses have no payment method and don't count here. If you paid them from an account or in cash, set the method and match again.",
   "reconcile.negative": "Your movements say you would have {expected}: something is missing or unmarked. We save your balance of {real} without creating any adjustment.",

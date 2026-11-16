@@ -7,7 +7,7 @@ import { showToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
 import { localRepository } from '@/data/local/localRepository';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
-import { cardPaidSince, expectedBalance, impliedBalance, sharedWithoutMethodSince, type ReconcileMark } from '@/domain/reconcile/reconcile';
+import { cardPaidSince, expectedBalance, impliedBalance, savingsBackSince, sharedWithoutMethodSince, type ReconcileMark } from '@/domain/reconcile/reconcile';
 import type { Transaction } from '@/domain/types';
 import { useT } from '@/i18n/language';
 import { dateLabel, fill } from '@/lib/dateLabels';
@@ -43,6 +43,7 @@ export function ReconcileScreen() {
   const creditIds = useMemo(() => new Set(methods.filter((m) => m.type === 'credit').map((m) => m.id)), [methods]);
   const expected = mark ? expectedBalance(transactions, creditIds, mark, today) : 0;
   const cardPaid = mark ? cardPaidSince(transactions, creditIds, mark, today) : 0;
+  const savingsBack = mark ? savingsBackSince(transactions, creditIds, mark, today).reduce((n, x) => n + x.amount, 0) : 0;
   const sharedLoose = mark ? sharedWithoutMethodSince(transactions, mark, today).slice(0, 4) : [];
   const waiting = transactions
     .filter((x) => x.status === 'pending' && x.date <= today && !x.savingsOut && !(x.paymentMethodId && creditIds.has(x.paymentMethodId)))
@@ -134,6 +135,11 @@ export function ReconcileScreen() {
       {!negative && cardPaid > 0 && (
         <p data-testid="reconcile-card-paid" style={{ margin: '14px 0 0', fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.4 }}>
           {fill(t('reconcile.cardPaid'), { amount: formatMoney(cardPaid) })}
+        </p>
+      )}
+      {!negative && savingsBack > 0 && (
+        <p data-testid="reconcile-savings-back" style={{ margin: '14px 0 0', fontSize: 15, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+          {fill(t('reconcile.savingsBack'), { amount: formatMoney(savingsBack) })}
         </p>
       )}
       {sharedLoose.length > 0 && (
