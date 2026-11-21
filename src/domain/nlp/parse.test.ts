@@ -331,4 +331,9 @@ describe('several figures in one sentence (audit 2026-11-15, FIN-5, FIN-13)', ()
     expect(parseUtterance('gasté 1.5 mil en pan', today).amount).toBe(1_500);
     expect(parseUtterance('pan 2500,5', today).amount).toBe(2_501);
   });
+
+  it('2026-11-21: a QR SMS iOS cut before its verb asks for the amount, not a purchase at the holder', () => {
+    expect(parseUtterance('Bancolombia: ANDRES FELIPE PALACIOS SARMIENTO', '2026-11-21'))
+      .toMatchObject({ type: 'expense', amount: null, concept: 'Pago qr', date: '2026-11-21' });
+  });
 });

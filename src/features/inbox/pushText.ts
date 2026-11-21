@@ -8,7 +8,7 @@
  * Hence no React and nothing that needs the browser here.
  */
 import { formatMoney } from '@/domain/money/format';
-import { cardPayment, cutAtMovementVerb, hasBankAmount, parseBankSms } from '@/domain/nlp/bankSms';
+import { cardPayment, cutAtMovementVerb, cutBeforeVerb, hasBankAmount, parseBankSms } from '@/domain/nlp/bankSms';
 import { canRemember, merchantKey } from '@/domain/nlp/merchant';
 import { normalizeText } from '@/domain/nlp/numbers';
 import { parseUtterance } from '@/domain/nlp/parse';
@@ -34,7 +34,8 @@ export function smsIsMovement(text: string): boolean {
   if (cardPayment(normalized)) return false;
   // Any amount after "$" goes on too, even with a verb we don't know yet
   // (Root, 2026-11-10): a movement is never lost; an ad is one tap away.
-  return parseBankSms(normalized) !== null || hasBankAmount(normalized) || cutAtMovementVerb(normalized);
+  return parseBankSms(normalized) !== null || hasBankAmount(normalized) || cutAtMovementVerb(normalized)
+    || cutBeforeVerb(text);
 }
 
 /**
@@ -58,7 +59,7 @@ export function sameSmsReading(nuevo: string, previo: string): 'duplicate' | 'co
   if (n === p) return 'duplicate';
   const amount = (s: string) => hasBankAmount(normalizeText(s));
   if (p.startsWith(n)) return amount(previo) ? null : 'duplicate';
-  if (n.startsWith(p) && cutAtMovementVerb(normalizeText(previo)) && amount(nuevo)) return 'complete';
+  if (n.startsWith(p) && (cutAtMovementVerb(normalizeText(previo)) || cutBeforeVerb(previo)) && amount(nuevo)) return 'complete';
   return null;
 }
 

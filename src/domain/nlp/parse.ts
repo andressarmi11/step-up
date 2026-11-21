@@ -16,7 +16,7 @@ import { addDays, clampDay, parseISO, shiftMonth, toISO } from '../dates';
 import type { ISODate, PaymentMethodType, TransactionType } from '../types';
 import { guessCategory } from './categories';
 import { findAmount, normalizeText } from './numbers';
-import { cutAtMovementVerb, parseBankSms } from './bankSms';
+import { cutAtMovementVerb, cutBeforeVerb, parseBankSms } from './bankSms';
 
 export interface Parsed {
   type: TransactionType;
@@ -312,7 +312,11 @@ export function parseUtterance(originalText: string, today: ISODate): Parsed {
   // verb for the direction, the merchant or person it names. It always
   // reports something that already happened, which also dates "el 28".
   const bank = parseBankSms(text);
-  const past = futureVerb === null && (income !== null || expense !== null || bank !== null || cutAtMovementVerb(text));
+  // "Bancolombia: NAME" and nothing more: an SMS cut before its verb. The
+  // name is the holder's own, not a merchant; the full name with no comma
+  // is the QR template, as in bankConcept (2026-11-21).
+  const cutEarly = cutBeforeVerb(originalText);
+  const past = futureVerb === null && (income !== null || expense !== null || bank !== null || cutEarly || cutAtMovementVerb(text));
   const date = findDate(text, today, futureVerb !== null, past);
   // The date text goes BEFORE the amount search: "el 15" must never be read
   // as the amount, nor steal digits from "200 mil".
@@ -344,7 +348,7 @@ export function parseUtterance(originalText: string, today: ISODate): Parsed {
   if (bank) type = bank.type;
   if (bank?.currency) currency = bank.currency;
 
-  const concept = bank?.concept || bankConcept(text) || extractConcept(rest, [
+  const concept = cutEarly ? 'pago qr' : bank?.concept || bankConcept(text) || extractConcept(rest, [
     amount ? normalizeText(amount.text) : null,
     methodText,
     currencyText,
