@@ -107,6 +107,33 @@ describe('smsIsMovement (Root, 2026-10-19: only movements from the bank go on)',
   });
 });
 
+describe('2026-11-21: a QR payment iOS cut before its verb', () => {
+  // Word for word what the Shortcut sent at 9:17 (ingest logs): three readings, all cut.
+  const readings = ['Bancolombia: ANDRES FELIPE PALACIOS SARMIENTO', 'Bancolombia: ANDRES FELIPE PALACIOS'];
+  const full = 'Bancolombia: ANDRES FELIPE PALACIOS SARMIENTO pagaste $30,000.00 por codigo QR desde tu cuenta *7145 a la llave 0040602260 el 21/11/2026 a las 09:17. Con codigo QR es facil y de una. Dudas al 018000912345';
+
+  it('goes to the inbox to ask for the amount, also from the deployed bundle', async () => {
+    // @ts-expect-error generated plain JS, no types
+    const bundled = (await import('../../../supabase/functions/ingest/pushText.gen.js')) as { smsIsMovement: typeof smsIsMovement };
+    for (const r of readings) {
+      expect(smsIsMovement(r)).toBe(true);
+      expect(bundled.smsIsMovement(r)).toBe(true);
+    }
+    expect(smsIsMovement(full)).toBe(true);
+  });
+
+  it('the shorter readings are the same SMS, and the full one completes it', () => {
+    expect(sameSmsReading(readings[1]!, readings[0]!)).toBe('duplicate');
+    expect(sameSmsReading(full, readings[0]!)).toBe('complete');
+  });
+
+  it('a notice, a code or a sentence in lowercase is still not a movement', () => {
+    expect(smsIsMovement('Bancolombia: Tu clave dinamica es')).toBe(false);
+    expect(smsIsMovement('Bancolombia: ANDRES')).toBe(false);
+    expect(smsIsMovement('Bancolombia: TU CLAVE ES 482913.')).toBe(false);
+  });
+});
+
 describe('sameSmsReading: several readings of one SMS (audit 2026-11-15, FIN-7)', () => {
   const full = 'Bancolombia: Andres pagaste $22.000 en UBER RIDES con tu T.Deb *4521.';
   const cut = 'Bancolombia: Andres pagaste';

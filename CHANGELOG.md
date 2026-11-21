@@ -12,6 +12,16 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.33.1] — 2026-11-21
+
+### Fixed
+- A Bancolombia QR payment SMS ("NAME pagaste $30,000.00 por codigo QR desde
+  tu cuenta *7145 a la llave …") that iOS hands to the Shortcut cut before
+  its verb ("Bancolombia: ANDRES FELIPE PALACIOS SARMIENTO" and nothing more)
+  was dropped by ingest as "not a movement". It now enters Buzón as "Pago QR"
+  asking "¿Cuánto fue?", and a longer reading with the amount completes it.
+  The holder's name is never taken as the merchant.
+
 ## [1.33.0] — 2026-11-16
 
 Audit 2026-11-15 tasks T-12 to T-18 in one release.

@@ -359,6 +359,9 @@ function cutAtMovementVerb(text) {
   if (!/[.!?]\s*$/.test(text) && firstIndex(text, [...OUT, ...IN]) !== null) return true;
   return [...OUT, ...IN, "recibiste una transferencia"].some((w) => new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, "\\s+")}[\\s,:;.]{0,3}$`).test(text));
 }
+function cutBeforeVerb(raw) {
+  return /^\s{0,5}[Bb]ancolombia\s{0,3}:\s{0,5}\p{Lu}{2,30}(?:\s{1,3}\p{Lu}{2,30}){1,6}\s{0,5}$/u.test(raw);
+}
 
 // src/domain/inference/conceptInference.ts
 function normalize(text) {
@@ -938,7 +941,8 @@ function parseUtterance(originalText, today) {
   let type = "expense";
   if (income && (!expense || text.indexOf(income) < text.indexOf(expense))) type = "income";
   const bank = parseBankSms(text);
-  const past = futureVerb === null && (income !== null || expense !== null || bank !== null || cutAtMovementVerb(text));
+  const cutEarly = cutBeforeVerb(originalText);
+  const past = futureVerb === null && (income !== null || expense !== null || bank !== null || cutEarly || cutAtMovementVerb(text));
   const date = findDate(text, today, futureVerb !== null, past);
   const rest = date.text ? text.replace(date.text, " ") : text;
   const amount = findAmount(rest);
@@ -964,7 +968,7 @@ function parseUtterance(originalText, today) {
   }
   if (bank) type = bank.type;
   if (bank?.currency) currency = bank.currency;
-  const concept = bank?.concept || bankConcept(text) || extractConcept(rest, [
+  const concept = cutEarly ? "pago qr" : bank?.concept || bankConcept(text) || extractConcept(rest, [
     amount ? normalizeText(amount.text) : null,
     methodText,
     currencyText,
@@ -5665,7 +5669,7 @@ var TEXTS = { es: ES, en: EN };
 function smsIsMovement(text) {
   const normalized = normalizeText(text);
   if (cardPayment(normalized)) return false;
-  return parseBankSms(normalized) !== null || hasBankAmount(normalized) || cutAtMovementVerb(normalized);
+  return parseBankSms(normalized) !== null || hasBankAmount(normalized) || cutAtMovementVerb(normalized) || cutBeforeVerb(text);
 }
 function sameSmsReading(nuevo, previo) {
   const clave = (s) => s.replace(/[^\p{L}\p{N}]+/gu, "");
@@ -5675,7 +5679,7 @@ function sameSmsReading(nuevo, previo) {
   if (n === p) return "duplicate";
   const amount = (s) => hasBankAmount(normalizeText(s));
   if (p.startsWith(n)) return amount(previo) ? null : "duplicate";
-  if (n.startsWith(p) && cutAtMovementVerb(normalizeText(previo)) && amount(nuevo)) return "complete";
+  if (n.startsWith(p) && (cutAtMovementVerb(normalizeText(previo)) || cutBeforeVerb(previo)) && amount(nuevo)) return "complete";
   return null;
 }
 function ignoredMerchant(text, today, ignored) {

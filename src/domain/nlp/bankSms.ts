@@ -198,3 +198,14 @@ export function cutAtMovementVerb(text: string): boolean {
   // Also "Andrés, recibiste una transferencia": cut right after the object.
   return [...OUT, ...IN, 'recibiste una transferencia'].some((w) => new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, '\\s+')}[\\s,:;.]{0,3}$`).test(text));
 }
+
+/**
+ * A bank SMS iOS cut even before its verb (2026-11-21): "Bancolombia: ANDRES
+ * FELIPE PALACIOS SARMIENTO" and nothing more (the QR payment "… pagaste
+ * $30,000.00 por codigo QR …"). Bancolombia writes the holder's name in
+ * capitals before the verb; a notice or a code writes a sentence. Takes the
+ * text as it came (case matters), not normalizeText() output.
+ */
+export function cutBeforeVerb(raw: string): boolean {
+  return /^\s{0,5}[Bb]ancolombia\s{0,3}:\s{0,5}\p{Lu}{2,30}(?:\s{1,3}\p{Lu}{2,30}){1,6}\s{0,5}$/u.test(raw);
+}
