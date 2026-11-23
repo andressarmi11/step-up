@@ -85,3 +85,40 @@ test('the card purchase still appears in the list for the month it was made', as
   await expect(page.getByText('Compra con TC')).toBeVisible();
   await expect(page.getByText(/se paga el/i)).toBeVisible();
 });
+
+// Root, 2026-11-23: the purchase shows where it was bought as a grey echo
+// that can't be ticked, and where it's paid as a row that can. Ticking it
+// there (the last of its statement) asks the account, and it stops being
+// pending in both periods.
+test('a card purchase is ticked where it is paid, and its echo leads there', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-12T12:00:00'));
+  await conSueldo(page);
+  await agregar(page, 'Smart Fit', '86460', 'Crédito');
+  await page.goto('movimientos');
+
+  const echo = page.locator('[data-testid="tx-row"][data-echo]').filter({ hasText: 'Smart Fit' });
+  const payRow = page.locator('[data-testid="tx-row"]:not([data-echo])').filter({ hasText: 'Smart Fit' });
+  await expect(echo).toBeVisible();
+  await expect(echo.getByTestId('echo-label')).toHaveText(/Se paga el 2 Dic/);
+  await expect(echo.getByRole('button', { name: /Marcar/ })).toHaveCount(0);
+  // The purchase day doesn't add it to its net: it says it apart.
+  await expect(page.getByTestId('day-header').filter({ has: page.getByTestId('day-on-card') })).toContainText('En tarjeta');
+
+  // Where it's paid: under 2 Dic, named after the card, with the purchase day.
+  await expect(payRow).toContainText('Compra del 12 Nov');
+  await expect(page.getByTestId('day-header').filter({ hasText: 'Pago Tarjeta de crédito' })).toBeVisible();
+
+  // The echo's card takes you to the payment row.
+  await echo.getByTestId('echo-go').click();
+  await expect(payRow).toBeInViewport();
+
+  // Ticked there: the last of its statement asks which account paid it.
+  await payRow.locator('button').first().click();
+  await expect(page.getByTestId('pay-from')).toBeVisible();
+  await page.getByTestId('pay-from').getByRole('button', { name: 'Débito' }).click();
+  await expect(page.getByText('Smart Fit')).toHaveCount(0);
+
+  // Under Todos, both are there, paid; the echo says so.
+  await page.getByRole('button', { name: 'Todos', exact: true }).first().click();
+  await expect(echo.getByTestId('echo-label')).toHaveText(/Pagado · extracto del 2 Dic/);
+});

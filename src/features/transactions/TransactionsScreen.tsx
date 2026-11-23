@@ -35,7 +35,12 @@ import { shiftMonth } from '@/domain/dates';
 import { todayISO } from '@/lib/todayISO';
 import { interpretText } from '@/domain/nlp/interpret';
 import { isEmptyCarry, type Transaction } from '@/domain/types';
-import { groupByDay, groupByPeriod } from './groupByPeriod';
+import { groupByDay, groupByPeriod, splitsAcrossPeriods, type ListTx } from './groupByPeriod';
+import { closesStatement } from '@/domain/credit-card/closesStatement';
+import { cardPaymentRow } from '@/domain/credit-card/cardPayment';
+import { PayFromSheet } from '@/features/credit-card/PayFromSheet';
+import { nowISO } from '@/lib/todayISO';
+import { shortDay } from '@/lib/formatShortDate';
 import { applyFilters, type StatusFilter, type TypeFilter } from './filters';
 import { canDeleteHere, useActiveSharedGroups } from './sharedDeletable';
 import { TABLE_COLUMNS, TransactionRow, TransactionTableRow } from './TransactionRow';
@@ -219,18 +224,21 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   const [searchLimit, setSearchLimit] = useState(SEARCH_PAGE);
   useEffect(() => { setSearchLimit(SEARCH_PAGE); }, [needle]);
 
+  const windowKeys = useMemo(() => periodsOfMonth(cursor.y, cursor.m, schedule), [cursor, schedule]);
   const visibleRows = useMemo(() => {
     const inWindow = searching
       ? transactions.filter((t) => t.concept.toLowerCase().includes(needle))
       // As many keys as the month has periods. Asking for Q1 and Q2 by
       // hand left out transactions as soon as the periods weren't exactly two.
+      // A card purchase also shows where it's PAID (Root, 2026-11-23), so
+      // the month takes in purchases from earlier months paid in it.
       : withResolvedPeriods(transactions, schedule)
-          .filter((t) => periodsOfMonth(cursor.y, cursor.m, schedule).includes(t.recordPeriodKey));
+          .filter((t) => windowKeys.includes(t.recordPeriodKey) || (splitsAcrossPeriods(t) && windowKeys.includes(t.chargePeriodKey)));
     const filtered = applyFilters(inWindow, typeFilter, statusFilter);
     return filtered.filter((t) =>
       (!cardOnly || (t.paymentMethodId != null && methodById.get(t.paymentMethodId)?.type === 'credit'))
       && (!inboxOnly || Boolean(t.source)));
-  }, [transactions, needle, searching, cursor, schedule, typeFilter, statusFilter, cardOnly, inboxOnly, methodById]);
+  }, [transactions, needle, searching, windowKeys, schedule, typeFilter, statusFilter, cardOnly, inboxOnly, methodById]);
   // A search draws the newest matches first, up to the limit.
   const shownRows = useMemo(() => (searching && visibleRows.length > searchLimit
     ? [...visibleRows].sort((a, b) => b.date.localeCompare(a.date)).slice(0, searchLimit)
@@ -243,11 +251,11 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   // order underneath.
   const nowKey = calculatePeriod(today, schedule).key;
   const groups = useMemo(() => {
-    const all = groupByPeriod(shownRows, schedule, transactions, searching ? undefined : today);
+    const all = groupByPeriod(shownRows, schedule, transactions, searching ? undefined : today, searching ? undefined : windowKeys);
     if (searching) return all;
     const current = all.filter((g) => g.key === nowKey);
     return [...current, ...all.filter((g) => g.key !== nowKey)];
-  }, [shownRows, schedule, transactions, searching, nowKey, today]);
+  }, [shownRows, schedule, transactions, searching, nowKey, today, windowKeys]);
   const seeMore = hiddenMatches > 0 ? (
     <button
       type="button"
@@ -268,16 +276,56 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   }, [loadedTransactions, searching, visibleRows]);
   const nowDaysLeft = (end: string) => daysLeftText(t, daysLeft(today, end));
 
+  // What leaves your pocket this month (D3, 2026-11-23): a card purchase
+  // counts where it's paid, never in its grey echo.
   const monthTotal = useMemo(() => {
     let income = 0;
     let expense = 0;
-    for (const t of visibleRows) {
+    const rows: Transaction[] = searching ? visibleRows : groups.flatMap((g) => g.transactions.filter((tx) => !tx.echo));
+    for (const t of rows) {
       if (t.status === 'cancelled') continue;
       if (t.type === 'income') income += t.amount;
       else expense += t.amount;
     }
-    return { income, expense, count: visibleRows.length };
-  }, [visibleRows]);
+    return { income, expense, count: rows.length };
+  }, [visibleRows, groups, searching]);
+
+  // The echo's card takes you to its payment row: the month it's paid in,
+  // that period unfolded, the row in view and lit for a moment.
+  const [goTo, setGoTo] = useState<string | null>(null);
+  function goToPayment(tx: Transaction) {
+    if (!tx.cyclePaymentDate) return;
+    if (!embedded) setCursor(periodMonthOf(tx.cyclePaymentDate, schedule));
+    const key = calculatePeriod(tx.cyclePaymentDate, schedule).key;
+    setCollapsed((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      saveCollapsed(next);
+      return next;
+    });
+    setGoTo(tx.id);
+  }
+  useEffect(() => {
+    if (!goTo) return;
+    const el = document.getElementById(`pay-${goTo}`);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.animate?.([{ background: 'color-mix(in srgb, var(--q10) 18%, transparent)' }, { background: 'transparent' }], { duration: 1600, easing: 'ease-out' });
+    setGoTo(null);
+  }, [goTo, groups]); // groups: after a month change, wait for the new list
+  /** The colour of the period a date falls in, as groupByPeriod paints it (even periods ochre). */
+  const periodColorOf = (date: string) => (calculatePeriod(date, schedule).index % 2 === 0 ? 'var(--q25-text)' : 'var(--q10-text)');
+  /** The echo of a card purchase, or nothing for any other row. */
+  const echoOf = (tx: ListTx) => (tx.echo && tx.cyclePaymentDate ? {
+    label: fill(t(tx.status === 'paid' ? 'transactions.echoPaid' : 'transactions.echoDue'), { date: shortDay(tx.cyclePaymentDate) }),
+    color: periodColorOf(tx.cyclePaymentDate),
+    onGo: () => goToPayment(tx),
+  } : undefined);
+  /** "2 Dic · Pago Mastercard Black", or "Pago de tarjetas" when two cards are paid that day. */
+  const cardsPaidLabel = (ids: string[]) => (ids.length === 0 ? null
+    : ids.length > 1 ? t('transactions.dayCardsPaid')
+    : fill(t('transactions.dayCardPaid'), { card: methodById.get(ids[0]!)?.name ?? '' }));
 
   const inSelection = selection !== null;
 
@@ -410,8 +458,30 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     else { setEditing(tx); setFormOpen(true); }
   }
 
+  // The last pending purchase of a statement asks which account paid it (D2, 2026-11-23).
+  const accounts = useMemo(() => paymentMethods.filter((m) => m.type !== 'credit'), [paymentMethods]);
+  const [closing, setClosing] = useState<{ tx: Transaction; cardId: string; paymentDate: string; amount: number } | null>(null);
+  async function closeStatement(fromId: string | null) {
+    if (!closing) return;
+    const { tx, cardId, paymentDate, amount } = closing;
+    setClosing(null);
+    const now = nowISO();
+    const payment = fromId ? cardPaymentRow({
+      cardId, paymentDate, fromId, amount, today,
+      concept: fill(t('card.paymentConcept'), { name: methodById.get(cardId)?.name ?? '' }), now,
+    }) : null;
+    await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: now });
+    if (payment) await localRepository.saveTransaction(payment);
+    showToast(t('cf.paidOne'), () => {
+      void localRepository.saveTransaction({ ...tx, updatedAt: nowISO() });
+      if (payment) void localRepository.deleteTransaction(payment.id);
+    });
+  }
+
   async function togglePaid(tx: Transaction) {
     if (isSharedMonth(tx)) return openTx(tx);
+    const closes = accounts.length > 0 ? closesStatement(tx, transactions) : null;
+    if (closes) { setClosing({ tx, ...closes }); return; }
     const paid = tx.status !== 'paid';
     await localRepository.saveTransaction({ ...tx, status: paid ? 'paid' : 'pending', updatedAt: new Date().toISOString() });
     // Reversible: no confirmation, a Deshacer instead (DIALOGOS.md §1).
@@ -528,6 +598,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     .replace('{n}', String(selectedIds.length))
     .replace('{s}', selectedIds.length === 1 ? '' : 's');
   const dialogs = (<>
+      {closing && <PayFromSheet accounts={accounts} onPick={(id) => void closeStatement(id)} onClose={() => setClosing(null)} />}
       {formOpen && (
         <TransactionForm
           existing={editing}
@@ -695,7 +766,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                     <span style={{ flex: 1 }} />
                     <span className="figures" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>
                       {isCollapsed
-                        ? fill(t(group.transactions.length === 1 ? 'transactions.collapsedSummaryOne' : 'transactions.collapsedSummary'), { n: group.transactions.length, amount: formatMoney(group.balance.remainder) })
+                        ? fill(t(realCount(group.transactions) === 1 ? 'transactions.collapsedSummaryOne' : 'transactions.collapsedSummary'), { n: realCount(group.transactions), amount: formatMoney(group.balance.remainder) })
                         : <>{t('transactions.remaining')}{' '}
                             <b style={{ color: group.balance.remainder >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
                               {formatMoney(group.balance.remainder)}
@@ -714,7 +785,9 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                   </button>
                   {!isCollapsed && withFreshFirst(group.transactions, fresh).map((tx) => (
                     <TransactionTableRow
-                      key={tx.id}
+                      key={`${tx.id}${tx.echo ? ':echo' : ''}`}
+                      echo={echoOf(tx)}
+                      boughtOn={tx.listDate ? tx.date : undefined}
                       tx={tx}
                       fresh={fresh.has(tx.id)}
                       category={tx.categoryId ? categoryById.get(tx.categoryId) : undefined}
@@ -922,7 +995,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                     {formatMoney(group.balance.remainder)}
                   </span>
                   <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>
-                    {fill(t(group.transactions.length === 1 ? 'transactions.nTxOne' : 'transactions.nTx'), { n: group.transactions.length })}
+                    {fill(t(realCount(group.transactions) === 1 ? 'transactions.nTxOne' : 'transactions.nTx'), { n: realCount(group.transactions) })}
                   </span>
                 </span>
               )}
@@ -964,14 +1037,26 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                     color: 'var(--text-faint)', textTransform: 'uppercase',
                   }}
                 >
-                  <span>{relativeDayLabel(day.date, today, t)}</span>
-                  <span style={{ color: day.net > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>
-                    {formatSigned(day.net)}
+                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {relativeDayLabel(day.date, today, t)}
+                    {cardsPaidLabel(day.cardsPaid) && <> · <span style={{ color: periodColorOf(day.date) }}>{cardsPaidLabel(day.cardsPaid)}</span></>}
+                  </span>
+                  <span style={{ flex: 'none' }}>
+                    {(day.net !== 0 || day.onCard === 0) && (
+                      <span style={{ color: day.net > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>{formatSigned(day.net)}</span>
+                    )}
+                    {day.onCard > 0 && (
+                      <span data-testid="day-on-card" style={{ color: 'var(--text-faint)', fontWeight: 500 }}>
+                        {day.net !== 0 ? ' · ' : ''}{fill(t('transactions.dayOnCard'), { amount: formatMoney(day.onCard) })}
+                      </span>
+                    )}
                   </span>
                 </div>
                 {day.transactions.map((tx) => (
                   <TransactionRow
-                    key={tx.id}
+                    key={`${tx.id}${tx.echo ? ':echo' : ''}`}
+                    echo={echoOf(tx)}
+                    boughtOn={tx.listDate ? tx.date : undefined}
                     tx={tx}
                     category={tx.categoryId ? categoryById.get(tx.categoryId) : undefined}
                     paymentMethod={tx.paymentMethodId ? methodById.get(tx.paymentMethodId) : undefined}
@@ -1046,6 +1131,11 @@ const roundButton: React.CSSProperties = {
 };
 
 /** A movement with a reminder of its own (not the general one): only those show the bell. */
+/** Rows that are movements of this period: a card echo is counted where it's paid. */
+function realCount(list: readonly ListTx[]): number {
+  return list.filter((tx) => !tx.echo).length;
+}
+
 function ownReminder(tx: Transaction): boolean {
   return typeof tx.reminder === 'object' && tx.reminder !== null;
 }
@@ -1130,7 +1220,7 @@ function saveCollapsed(value: Record<string, boolean>): void {
 }
 
 /** What was just recorded from the inbox goes first; the rest keep their order. */
-function withFreshFirst(list: Transaction[], fresh: ReadonlySet<string>): Transaction[] {
+function withFreshFirst<T extends Transaction>(list: T[], fresh: ReadonlySet<string>): T[] {
   if (fresh.size === 0) return list;
   return [...list].sort((a, b) => Number(fresh.has(b.id)) - Number(fresh.has(a.id)));
 }

@@ -1,5 +1,5 @@
 import { useT } from '@/i18n/language';
-import { IconBell, IconBolt, IconCheck, IconLuggage } from '@tabler/icons-react';
+import { IconBell, IconBolt, IconCheck, IconCreditCard, IconLuggage } from '@tabler/icons-react';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { MovementAvatar } from '@/components/ui/BrandIcon';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
@@ -54,6 +54,39 @@ export function TripMark() {
   );
 }
 
+/**
+ * A card purchase seen from the period it was bought in (Root, 2026-11-23):
+ * it's ticked where it's paid, so instead of the circle a card in a dashed
+ * ring that takes you there. Never looks tickable, never ticks.
+ */
+export interface Echo {
+  /** "Se paga el 2 Dic" / "Pagado · extracto del 2 Dic". */
+  label: string;
+  /** The colour of the period where it's paid (its quincena's text colour). */
+  color: string;
+  onGo: () => void;
+}
+
+function EchoButton({ echo, size }: { echo: Echo; size: number }) {
+  const t = useT();
+  return (
+    <button
+      type="button"
+      onClick={(e) => { e.stopPropagation(); echo.onGo(); }}
+      className="hit"
+      data-testid="echo-go"
+      aria-label={fill(t('transactions.echoGo'), { label: echo.label })}
+      style={{
+        width: size, height: size, minWidth: size, borderRadius: 999, flex: 'none', padding: 0,
+        border: '1.5px dashed var(--line-strong)', background: 'transparent', color: 'var(--text-muted)',
+        display: 'grid', placeItems: 'center', cursor: 'pointer',
+      }}
+    >
+      <IconCreditCard size={size - 9} stroke={2} aria-hidden />
+    </button>
+  );
+}
+
 /** Starts uppercase when it opens a line (UI copy rule). */
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -71,9 +104,14 @@ function shortDate(iso: string): string {
  */
 export function TransactionRow({
   tx, category, paymentMethod, onTogglePaid, onOpen, selected, onSeleccionar, hasReminder = false, hideStatus = false,
+  echo, boughtOn,
 }: {
   /** Under the Pendientes filter every row is pending: the word isn't repeated. */
   hideStatus?: boolean;
+  /** The purchase-period copy of a card purchase (see Echo). */
+  echo?: Echo;
+  /** The payment-period copy: the day it was bought ("Compra del 12 Nov") instead of "Se paga el". */
+  boughtOn?: string;
   tx: Transaction;
   /** Its reminder is still to fire: shows the bell. */
   hasReminder?: boolean;
@@ -87,10 +125,12 @@ export function TransactionRow({
   onSeleccionar?: () => void;
 }) {
   const t = useT();
-  const inSelection = onSeleccionar !== undefined;
+  // An echo can't be chosen: its payment row is the same movement (counting it twice).
+  const inSelection = onSeleccionar !== undefined && !echo;
   const isIncome = tx.type === 'income';
   const isPaid = tx.status === 'paid';
   const isCredit = paymentMethod?.type === 'credit';
+  const textColor = echo ? 'var(--text-muted)' : 'var(--text)';
 
   // In selection mode the circle is blue (select); outside of it, green
   // (already paid). Two meanings, two colors.
@@ -120,12 +160,15 @@ export function TransactionRow({
   return (
     <div
       data-testid="tx-row"
+      data-echo={echo ? '' : undefined}
+      id={boughtOn ? `pay-${tx.id}` : undefined}
       style={{
         display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px 10px 12px', minHeight: 60,
         background: inSelection && selected ? 'color-mix(in srgb, var(--q10) 8%, transparent)' : 'transparent',
+        opacity: echo && onSeleccionar ? 0.5 : 1,
       }}
     >
-      <button
+      {echo ? <EchoButton echo={echo} size={22} /> : <button
         type="button"
         onClick={inSelection ? onSeleccionar : onTogglePaid}
         className="hit"
@@ -150,14 +193,15 @@ export function TransactionRow({
         }}
       >
         <IconCheck size={13} stroke={3} aria-hidden />
-      </button>
+      </button>}
 
       <button
         type="button"
+        disabled={echo && onSeleccionar !== undefined}
         onClick={inSelection ? onSeleccionar : onOpen}
         style={{
           flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 'none',
-          padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, color: 'var(--text)',
+          padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, color: textColor,
         }}
       >
         <MovementAvatar
@@ -186,7 +230,7 @@ export function TransactionRow({
             </span>
             <span
               className="figures"
-              style={{ flex: 'none', fontWeight: 600, fontSize: 'var(--fs-17)', color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}
+              style={{ flex: 'none', fontWeight: 600, fontSize: 'var(--fs-17)', color: isIncome ? 'var(--positive-text)' : textColor }}
             >
               {isIncome ? '+ ' : ''}{formatMoney(tx.amount)}
             </span>
@@ -201,7 +245,7 @@ export function TransactionRow({
             >
               {meta}
             </span>
-            {!hideStatus && (
+            {!hideStatus && !echo && (
               <span style={{ flex: 'none', fontSize: 'var(--fs-12)', color: statusColor, fontWeight: 600 }}>
                 {statusLabel}
               </span>
@@ -220,7 +264,15 @@ export function TransactionRow({
             </span>
           )}
 
-          {isCredit && tx.cyclePaymentDate && (
+          {echo ? (
+            <span data-testid="echo-label" style={{ display: 'block', fontSize: 'var(--fs-12)', color: echo.color, fontWeight: 600, marginTop: 1 }}>
+              {echo.label} ›
+            </span>
+          ) : boughtOn ? (
+            <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 1 }}>
+              {fill(t('transactions.boughtOn'), { date: shortDate(boughtOn) })}
+            </span>
+          ) : isCredit && tx.cyclePaymentDate && (
             <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 1 }}>
               {capitalize(t('transactions.paidOnShort'))} {shortDate(tx.cyclePaymentDate)}
             </span>
@@ -241,18 +293,20 @@ export const TABLE_COLUMNS = '32px minmax(0, 1fr) 90px 100px 96px 140px';
  * nothing about what a row does changes with the width.
  */
 export function TransactionTableRow({
-  tx, category, paymentMethod, onTogglePaid, onOpen, selected, onSeleccionar, fresh = false, hasReminder = false,
+  tx, category, paymentMethod, onTogglePaid, onOpen, selected, onSeleccionar: select, fresh = false, hasReminder = false, echo, boughtOn,
 }: Parameters<typeof TransactionRow>[0] & {
   /** Just recorded from the inbox: a faint amber wash for a few seconds. */
   fresh?: boolean;
 }) {
   const t = useT();
+  // An echo can't be chosen (see TransactionRow).
+  const onSeleccionar = echo ? undefined : select;
   const inSelection = onSeleccionar !== undefined;
   const isIncome = tx.type === 'income';
   const isPaid = tx.status === 'paid';
   const marked = inSelection ? Boolean(selected) : isPaid;
   const brandColor = inSelection ? 'var(--q10)' : 'var(--positive)';
-  const primary = inSelection ? onSeleccionar : onOpen;
+  const primary = echo && select ? undefined : inSelection ? onSeleccionar : onOpen;
 
   const statusLabel =
     isPaid ? (isIncome ? t('status.received') : t('status.paid'))
@@ -271,15 +325,18 @@ export function TransactionTableRow({
       className="row-hover"
       data-testid="tx-table-row"
       data-fresh={fresh || undefined}
+      data-echo={echo ? '' : undefined}
+      id={boughtOn ? `pay-${tx.id}` : undefined}
       onClick={primary}
       style={{
+        opacity: echo && select ? 0.5 : 1, color: echo ? 'var(--text-muted)' : undefined,
         display: 'grid', gridTemplateColumns: TABLE_COLUMNS, gap: 12, alignItems: 'center',
         padding: 8, borderRadius: 14,
         background: selected ? 'var(--q10-soft)' : fresh ? 'color-mix(in srgb, var(--q10) 5%, transparent)' : 'transparent',
         transition: 'background 1s ease',
       }}
     >
-      <button
+      {echo ? <EchoButton echo={echo} size={24} /> : <button
         type="button"
         onClick={(e) => { e.stopPropagation(); if (inSelection) onSeleccionar?.(); else onTogglePaid(); }}
         aria-pressed={inSelection ? Boolean(selected) : undefined}
@@ -300,14 +357,14 @@ export function TransactionTableRow({
         }}
       >
         <IconCheck size={14} stroke={2.6} aria-hidden />
-      </button>
+      </button>}
 
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); primary?.(); }}
         style={{
           display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, padding: 0,
-          border: 'none', background: 'none', textAlign: 'left', cursor: 'pointer', color: 'var(--text)',
+          border: 'none', background: 'none', textAlign: 'left', cursor: 'pointer', color: echo ? 'var(--text-muted)' : 'var(--text)',
         }}
       >
         <CategoryAvatar
@@ -337,12 +394,12 @@ export function TransactionTableRow({
         </span>
       </button>
 
-      <span className="figures" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{shortDate(tx.date)}</span>
+      <span className="figures" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{shortDate(boughtOn ? tx.cyclePaymentDate ?? tx.date : tx.date)}</span>
       <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         {paymentMethod?.name ?? '—'}
       </span>
-      <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: statusColor }}>{statusLabel}</span>
-      <span className="figures" style={{ textAlign: 'right', fontWeight: 700, fontSize: 'var(--fs-15)', color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
+      <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: echo ? echo.color : statusColor }}>{echo ? `${echo.label} ›` : statusLabel}</span>
+      <span className="figures" style={{ textAlign: 'right', fontWeight: 700, fontSize: 'var(--fs-15)', color: isIncome ? 'var(--positive-text)' : echo ? 'var(--text-muted)' : 'var(--text)' }}>
         {isIncome ? '+ ' : ''}{formatMoney(tx.amount)}
       </span>
     </div>

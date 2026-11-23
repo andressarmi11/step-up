@@ -23,6 +23,7 @@ import { EMPTY } from '@/lib/empty';
 import { ChipRow } from '@/components/ui/ChipRow';
 import { cardAmount } from '@/domain/credit-card/availableCredit';
 import { cardPaymentRow } from '@/domain/credit-card/cardPayment';
+import { PayFromSheet } from './PayFromSheet';
 
 /**
  * One section per card, with the cycles inside it.
@@ -178,36 +179,7 @@ export function CreditCardScreen() {
       )}
 
       {paying && (
-        <BottomSheet label={t('card.payFromTitle')} onClose={() => setPaying(null)}>
-          <SheetTopBar title={t('card.payFromTitle')} onCancel={() => setPaying(null)} />
-          <p style={{ margin: '14px 0 12px', fontSize: 'var(--text-sm)', lineHeight: 1.45, color: 'var(--text-muted)' }}>
-            {t('card.payFromHint')}
-          </p>
-          <div data-testid="pay-from" style={{ display: 'grid', gap: 8 }}>
-            {accounts.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => void markCyclePaid(paying.card, paying.cycle, m.id)}
-                style={{
-                  minHeight: 50, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)',
-                  color: 'var(--text)', fontWeight: 600, fontSize: 'var(--text-md)', fontFamily: 'inherit', cursor: 'pointer',
-                  textAlign: 'left', padding: '0 16px',
-                }}
-              >
-                {m.name}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            data-testid="pay-from-none"
-            onClick={() => void markCyclePaid(paying.card, paying.cycle, null)}
-            style={{ marginTop: 8, width: '100%', minHeight: 44, border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--text-md)', cursor: 'pointer' }}
-          >
-            {t('card.payFromNone')}
-          </button>
-        </BottomSheet>
+        <PayFromSheet accounts={accounts} onPick={(id) => void markCyclePaid(paying.card, paying.cycle, id)} onClose={() => setPaying(null)} />
       )}
     </Screen>
   );
