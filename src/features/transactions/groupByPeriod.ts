@@ -11,7 +11,7 @@ import { compareISO } from '@/domain/dates';
 import { calculatePeriodBalance, type PeriodBalance } from '@/domain/period/balance';
 import { rangeFromKey, normalizePayDays, DEFAULT_PAY_DAYS, type PayDays } from '@/domain/period/period';
 import { withResolvedPeriods } from '@/domain/period/resolve';
-import type { PeriodKey, Transaction } from '@/domain/types';
+import type { ISODate, PeriodKey, Transaction } from '@/domain/types';
 import { monthName } from '@/components/ui/MonthNav';
 import { monthFromLabel, payPeriodLabel } from '@/i18n/periodLabels';
 import { shortRange } from '@/lib/formatShortDate';
@@ -29,6 +29,28 @@ export function formatRangeLabel(start: string, end: string): string {
 const PERIOD_COLORS = ['--q10', '--q25'] as const;
 const SOFT = ['--q10-soft', '--q25-soft'] as const;
 
+/**
+ * A card purchase lives in TWO periods (Root, 2026-11-23): where it was
+ * bought, as a grey "echo" that can't be ticked and adds to nothing, and
+ * where its statement is paid, as a normal row under the payment day. It's
+ * the same movement drawn twice; no number changes (the Restante already
+ * counted it in the payment period, see domain/period/resolve.ts).
+ */
+export type ListTx = Transaction & {
+  /** The purchase-period copy: no circle, not in any total. */
+  echo?: boolean;
+  /** The payment-period copy: listed on this day (cyclePaymentDate), not on the purchase day. */
+  listDate?: ISODate;
+};
+
+/** The day a row is drawn under. */
+export const listDateOf = (tx: ListTx): ISODate => tx.listDate ?? tx.date;
+
+/** Bought in one period and paid in another: the only rows that split. */
+export function splitsAcrossPeriods(tx: Transaction & { recordPeriodKey: PeriodKey; chargePeriodKey: PeriodKey }): boolean {
+  return Boolean(tx.cyclePaymentDate) && tx.recordPeriodKey !== tx.chargePeriodKey;
+}
+
 export interface PeriodGroup {
   key: PeriodKey;
   label: string;
@@ -38,7 +60,7 @@ export interface PeriodGroup {
   colorVar: (typeof PERIOD_COLORS)[number];
   softVar: (typeof SOFT)[number];
   balance: PeriodBalance;
-  transactions: Transaction[];
+  transactions: ListTx[];
 }
 
 /**
@@ -80,6 +102,13 @@ export function groupByPeriod(
    * as history, newest first. Without it (search), always newest first.
    */
   today?: string,
+  /**
+   * The periods on screen. With them, a card purchase splits into its echo
+   * (purchase period) and its payment row (payment period), each only if
+   * that period is one of these. Without them (search, tests), every row
+   * shows once, where it was recorded.
+   */
+  windowKeys?: readonly PeriodKey[],
 ): PeriodGroup[] {
   // The schedule (with its weekend/holiday rule) for the dates; the plain days for the names.
   const payments = normalizePayDays(payDays);
@@ -88,11 +117,19 @@ export function groupByPeriod(
     ? resolved
     : withResolvedPeriods(paraBalance, payDays);
 
-  const byKey = new Map<PeriodKey, Transaction[]>();
-  for (const tx of resolved) {
-    const list = byKey.get(tx.recordPeriodKey) ?? [];
+  const byKey = new Map<PeriodKey, ListTx[]>();
+  const put = (key: PeriodKey, tx: ListTx) => {
+    const list = byKey.get(key) ?? [];
     list.push(tx);
-    byKey.set(tx.recordPeriodKey, list);
+    byKey.set(key, list);
+  };
+  for (const tx of resolved) {
+    if (!windowKeys || !splitsAcrossPeriods(tx)) {
+      if (!windowKeys || windowKeys.includes(tx.recordPeriodKey)) put(tx.recordPeriodKey, tx);
+      continue;
+    }
+    if (windowKeys.includes(tx.recordPeriodKey)) put(tx.recordPeriodKey, { ...tx, echo: true });
+    if (windowKeys.includes(tx.chargePeriodKey)) put(tx.chargePeriodKey, { ...tx, listDate: tx.cyclePaymentDate! });
   }
 
   const groups: PeriodGroup[] = [];
@@ -101,7 +138,7 @@ export function groupByPeriod(
     const i = range.index;
     const ascending = today !== undefined && range.end >= today;
     const txs = (byKey.get(key) ?? []).slice()
-      .sort((x, y) => (ascending ? compareISO(x.date, y.date) : compareISO(y.date, x.date)));
+      .sort((x, y) => (ascending ? compareISO(listDateOf(x), listDateOf(y)) : compareISO(listDateOf(y), listDateOf(x))));
     groups.push({
       key,
       label: periodGroupLabel(payments, i, key),
@@ -125,27 +162,35 @@ export function groupByPeriod(
   return groups.sort((x, y) => compareISO(x.start, y.start));
 }
 
-export interface DayGroup {
+export interface DayGroup<T extends ListTx = ListTx> {
   date: string;
-  transactions: Transaction[];
-  /** Incomes minus expenses of the day, leaving out the cancelled ones. */
+  transactions: T[];
+  /** Incomes minus expenses of the day, leaving out the cancelled ones and the card echoes. */
   net: number;
+  /** Card purchases made this day and paid later (echoes): shown apart, "En tarjeta $X". */
+  onCard: number;
+  /** Cards whose statement is paid this day ("2 Dic · Pago Mastercard Black"). */
+  cardsPaid: string[];
 }
 
 /**
  * Splits a period's rows by day (Esencial: "HOY · +$219.100"), keeping
  * their order: consecutive rows with the same date make one day.
  */
-export function groupByDay(list: readonly Transaction[]): DayGroup[] {
-  const days: DayGroup[] = [];
+export function groupByDay<T extends ListTx>(list: readonly T[]): DayGroup<T>[] {
+  const days: DayGroup<T>[] = [];
   for (const tx of list) {
+    const date = listDateOf(tx);
     let day = days[days.length - 1];
-    if (!day || day.date !== tx.date) {
-      day = { date: tx.date, transactions: [], net: 0 };
+    if (!day || day.date !== date) {
+      day = { date, transactions: [], net: 0, onCard: 0, cardsPaid: [] };
       days.push(day);
     }
     day.transactions.push(tx);
-    if (tx.status !== 'cancelled') day.net += tx.type === 'income' ? tx.amount : -tx.amount;
+    if (tx.status === 'cancelled') continue;
+    if (tx.echo) { day.onCard += tx.amount; continue; }
+    day.net += tx.type === 'income' ? tx.amount : -tx.amount;
+    if (tx.listDate && tx.paymentMethodId && !day.cardsPaid.includes(tx.paymentMethodId)) day.cardsPaid.push(tx.paymentMethodId);
   }
   return days;
 }

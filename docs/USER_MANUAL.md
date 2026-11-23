@@ -67,6 +67,13 @@ see the total paid on each cycle (the calculated equivalent of what
 you used to write by hand as "Pago compras TC" / credit card purchase
 payment).
 
+In Movimientos a card purchase shows twice: in the pay period you bought
+it, grey and without a circle ("Se paga el 2 Dic ›" takes you to where
+it's paid), and in the pay period it's paid, under the payment day
+("2 Dic · Pago Mastercard Black"). You tick it there; ticking the last
+one of a statement asks which account paid it. Once paid it leaves
+Pendientes in both.
+
 ## Calendar
 
 Every day with something shows a dot: green for income, gray for an

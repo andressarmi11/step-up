@@ -33,6 +33,8 @@ const ALLOWED = [
     '/src/features/shared/SharedList.tsx',
     '/src/features/shared/SplitSection.tsx',
     '/src/features/transactions/TransactionForm.tsx',
+    // The payment period's colour on a card echo and its payment day (2026-11-23).
+    '/src/features/transactions/TransactionsScreen.tsx',
     '/src/features/trips/TripSheet.tsx',
     '/src/features/trips/TripsScreen.tsx',
 ];

@@ -12,6 +12,27 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.34.0] — 2026-11-23
+
+### Added
+- Movimientos: a credit-card purchase now shows in two places (Root,
+  2026-11-23). Where it was bought it's a grey row with a card in a dashed
+  ring instead of the circle: it can't be ticked, it adds to nothing, and
+  "Se paga el 2 Dic ›" (in the colour of the payment period) takes you to
+  where it's paid. There it's a normal row under the payment day ("2 Dic ·
+  Pago Mastercard Black", "Compra del 12 Nov") and that's where it's ticked;
+  once paid it leaves Pendientes in both. Council reports in
+  `docs/consejo/audits/2026-11-23/`.
+- Ticking the last pending purchase of a statement in Movimientos asks which
+  account paid it, like "Marcar pagado" in Tarjetas (D11 a), so the cuadre
+  con el banco still matches. Selecting several and marking them doesn't ask.
+
+### Changed
+- The day header no longer adds card purchases made that day (the Restante
+  never did): it says "En tarjeta $X" apart. The month's count and +/− count
+  card purchases where they're paid. No total, Restante, "Te queda",
+  Análisis, budget or cuadre changes; a search still shows each purchase once.
+
 ## [1.33.1] — 2026-11-21
 
 ### Fixed

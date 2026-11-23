@@ -94,3 +94,52 @@ describe('groupByDay', () => {
     ]);
   });
 });
+
+// Root, 2026-11-23: a card purchase shows where it was bought (grey echo)
+// and where it's paid (a normal row under the payment day). His real case:
+// Smart Fit bought 12 Nov on the Mastercard, paid 2 Dic.
+describe('a card purchase in two periods', () => {
+  const income = tx({ id: 'sal', date: '2026-11-25', type: 'income', amount: 3_952_000 });
+  const smartFit = tx({ id: 'sf', date: '2026-11-12', amount: 86_460, paymentMethodId: 'mc', cyclePaymentDate: '2026-12-02', cycleCutoffDate: '2026-11-15' });
+  const playstation = tx({ id: 'ps', date: '2026-11-16', amount: 304_129, paymentMethodId: 'mc', cyclePaymentDate: '2027-01-02', cycleCutoffDate: '2026-12-15' });
+  const all = [income, smartFit, playstation];
+  const nov = ['2026-11-Q1', '2026-11-Q2'];
+  const groups = groupByPeriod(all, [10, 25], all, '2026-11-23', nov);
+  const of = (k: string) => groups.find((g) => g.key === k)!;
+
+  it('the purchase period lists it as an echo; the payment period as a row on the payment day', () => {
+    expect(of('2026-11-Q1').transactions.map((t) => [t.id, Boolean(t.echo)])).toEqual([['sf', true], ['ps', true]]);
+    const paid = of('2026-11-Q2').transactions.find((t) => t.id === 'sf')!;
+    expect(paid.echo).toBeUndefined();
+    expect(paid.listDate).toBe('2026-12-02');
+  });
+
+  it('a payment period outside the window gets no row (Playstation is paid in January)', () => {
+    expect(groups.some((g) => g.transactions.some((t) => t.id === 'ps' && !t.echo))).toBe(false);
+  });
+
+  it('no Restante changes: the echo is drawing only', () => {
+    const before = groupByPeriod(all, [10, 25], all, '2026-11-23');
+    expect(of('2026-11-Q1').balance.remainder).toBe(before.find((g) => g.key === '2026-11-Q1')!.balance.remainder);
+    expect(of('2026-11-Q2').balance.remainder).toBe(3_952_000 - 86_460);
+  });
+
+  it("the day's net leaves the echo out and says it apart; the payment day names the card", () => {
+    const [buyDay] = groupByDay(of('2026-11-Q1').transactions);
+    expect(buyDay).toMatchObject({ date: '2026-11-12', net: 0, onCard: 86_460, cardsPaid: [] });
+    const payDay = groupByDay(of('2026-11-Q2').transactions).find((d) => d.date === '2026-12-02')!;
+    expect(payDay).toMatchObject({ net: -86_460, onCard: 0, cardsPaid: ['mc'] });
+  });
+
+  it('bought and paid in the same period, or moved there by hand: one row only', () => {
+    const same = tx({ id: 'x', date: '2026-11-25', amount: 1, paymentMethodId: 'mc', cyclePaymentDate: '2026-12-02' });
+    const pinned = { ...smartFit, id: 'pin', quincenaKey: '2026-11-Q1' };
+    const g = groupByPeriod([same, pinned], [10, 25], undefined, '2026-11-23', nov);
+    expect(g.flatMap((x) => x.transactions.map((t) => [t.id, Boolean(t.echo)]))).toEqual([['pin', false], ['x', false]]);
+  });
+
+  it('without a window (search) every purchase shows once, where it was bought', () => {
+    const g = groupByPeriod(all, [10, 25], all);
+    expect(g.flatMap((x) => x.transactions).filter((t) => t.id === 'sf')).toHaveLength(1);
+  });
+});
