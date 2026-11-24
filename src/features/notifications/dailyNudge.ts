@@ -3,6 +3,9 @@
  * notice at the hour the person picks, only on a day nothing came in (typed or
  * from the Buzón). Off by default. A local notification of the phone app: the
  * week ahead is scheduled, and today's is dropped as soon as something lands.
+ *
+ * Retired in 1.35.0: the server sends it now at 8 p. m. to every device
+ * (send-reminders, digest mode; Settings.dailyNudge). Kept for its tests.
  */
 import type { Transaction } from '@/domain/types';
 

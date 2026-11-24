@@ -74,6 +74,13 @@ export interface Settings {
   payDays: number[];
   /** A pay day on a weekend or holiday moves to the business day before or after it (absent = it doesn't move). */
   payDayShift?: 'same' | 'before' | 'after';
+  /**
+   * The daily notices the server sends (migration 0063; absent = on):
+   * "Tienes N movimientos por confirmar" at 10 a. m. and "¿Anotaste lo de
+   * hoy?" at 8 p. m. Each only when it has something to say.
+   */
+  inboxDigest?: boolean;
+  dailyNudge?: boolean;
   defaultPaymentMethodId: Id | null;
   reminderDefaultDaysBefore: number;
   /**

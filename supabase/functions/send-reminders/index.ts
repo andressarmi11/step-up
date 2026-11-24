@@ -33,8 +33,10 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { isFcm, sendFcm } from '../_shared/fcm.ts';
+import { dailyPush } from '../ingest/pushText.gen.js';
 import {
-  CLAIMABLE_STATUS, LIMITS, chunk, dueWindow, mapWithLimit, outOfTime, reminderPayload,
+  CLAIMABLE_STATUS, DIGEST, LIMITS, bogotaDayStart, chunk, digestKind, dueWindow, mapWithLimit, outOfTime, reminderPayload,
+  type DigestKind,
 } from './policy.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -124,6 +126,10 @@ Deno.serve(async (req) => {
     }
     return new Response(JSON.stringify({ subscriptions: subs?.length ?? 0, delivered, errors }), { status: 200 });
   }
+
+  // The daily notices (migration 0063): their own crons, once a day.
+  const kind = digestKind(body);
+  if (kind) return new Response(JSON.stringify(await sendDigest(supabase, kind)), { status: 200 });
 
   const startedAt = Date.now();
   const { from, to } = dueWindow(new Date(startedAt));
@@ -252,3 +258,52 @@ Deno.serve(async (req) => {
 
   return new Response(JSON.stringify({ sent, failed, deferred }), { status: 200 });
 });
+
+/**
+ * "Tienes N movimientos por confirmar" (10 a. m.) or "¿Anotaste lo de hoy?"
+ * (8 p. m.) to every device of whoever has something to hear: the database
+ * picks them (inbox_digest_targets / daily_nudge_targets, 0063). Browsers and
+ * the Android app alike; one fixed tag, so today's replaces yesterday's.
+ */
+async function sendDigest(supabase: ReturnType<typeof createClient>, kind: DigestKind) {
+  const startedAt = Date.now();
+  const { data, error } = kind === 'inbox'
+    ? await supabase.rpc('inbox_digest_targets', { p_fresh_days: DIGEST.freshDays, p_limit: DIGEST.maxUsers })
+    : await supabase.rpc('daily_nudge_targets', { p_since: bogotaDayStart(new Date(startedAt)), p_limit: DIGEST.maxUsers });
+  if (error) return { kind, error: error.message };
+  const targets = (data ?? []) as Array<{ user_id: string; pending?: number }>;
+  const pendingByUser = new Map(targets.map((r) => [r.user_id, r.pending ?? 0]));
+
+  let users = 0;
+  let sent = 0;
+  for (const ids of chunk([...pendingByUser.keys()], LIMITS.chunkSize)) {
+    if (outOfTime(startedAt, Date.now())) break;
+    const { data: subs } = await supabase
+      .from('push_subscriptions').select('id, user_id, endpoint, p256dh, auth, language').in('user_id', ids);
+    const reached = new Set<string>();
+    await mapWithLimit((subs ?? []) as Array<SubscriptionRow & { user_id: string }>, LIMITS.pushConcurrency, async (sub) => {
+      const message = dailyPush(kind, { language: sub.language === 'en' ? 'en' : 'es', pending: pendingByUser.get(sub.user_id) });
+      if (isFcm(sub.endpoint)) {
+        const result = await sendFcm(sub.endpoint, message);
+        if (result.ok) { sent += 1; reached.add(sub.user_id); }
+        else if (result.gone) await supabase.from('push_subscriptions').delete().eq('id', sub.id);
+        return;
+      }
+      try {
+        await webpush.sendNotification(
+          { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+          JSON.stringify(message),
+          { timeout: LIMITS.pushTimeoutMs, TTL: DIGEST.ttlSeconds, urgency: 'normal' },
+        );
+        sent += 1;
+        reached.add(sub.user_id);
+      } catch (err) {
+        const status = (err as { statusCode?: number }).statusCode;
+        if (status === 404 || status === 410) await supabase.from('push_subscriptions').delete().eq('id', sub.id);
+        else console.error(`Aviso diario fallido para suscripcion ${sub.id}: ${status ?? 'sin código'}`);
+      }
+    });
+    users += reached.size;
+  }
+  return { kind, targets: targets.length, users, sent };
+}

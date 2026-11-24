@@ -122,3 +122,30 @@ function money(amount: number, currency: string, en: boolean): string {
     return `$${amount.toLocaleString('es-CO')}`;
   }
 }
+
+/**
+ * The two daily notices (migration 0063): {"digest": "inbox"} at 10 a. m.
+ * and {"digest": "nudge"} at 8 p. m., Colombia. Each run sends once and
+ * never retries: a missed summary is better than a repeated one.
+ */
+export type DigestKind = 'inbox' | 'nudge';
+
+export const DIGEST = {
+  /** The summary stops when nothing new reached the Buzón in this many days. */
+  freshDays: 3,
+  /** People per run. */
+  maxUsers: 2000,
+  /** A phone that was off doesn't show this morning's notice tomorrow. */
+  ttlSeconds: 3 * 60 * 60,
+} as const;
+
+export function digestKind(body: unknown): DigestKind | null {
+  const kind = (body as { digest?: unknown } | null)?.digest;
+  return kind === 'inbox' || kind === 'nudge' ? kind : null;
+}
+
+/** Midnight of today in Colombia (UTC-5, no daylight saving), as an ISO instant. */
+export function bogotaDayStart(now: Date): string {
+  const day = new Date(now.getTime() - 5 * 60 * 60_000).toISOString().slice(0, 10);
+  return `${day}T05:00:00.000Z`;
+}

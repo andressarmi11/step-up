@@ -88,6 +88,9 @@ export interface SettingsRow {
   extra_currencies?: string[] | null;
   /** Migration 0041: a pay day on a weekend or holiday moves ('same' | 'before' | 'after'). */
   pay_day_shift?: string | null;
+  /** Migration 0063: the daily notices (null = on). */
+  inbox_digest?: boolean | null;
+  daily_nudge?: boolean | null;
   updated_at: string;
 }
 /** The cloud's jsonb, checked: anything that isn't a whole mark is ignored. */
@@ -139,6 +142,8 @@ export function settingsFromRow(row: SettingsRow): Settings {
     ...(row.extra_currencies?.length ? { extraCurrencies: [...row.extra_currencies] } : {}),
     ...(row.pay_day_shift === 'before' || row.pay_day_shift === 'after' || row.pay_day_shift === 'same'
       ? { payDayShift: row.pay_day_shift } : {}),
+    ...(typeof row.inbox_digest === 'boolean' ? { inboxDigest: row.inbox_digest } : {}),
+    ...(typeof row.daily_nudge === 'boolean' ? { dailyNudge: row.daily_nudge } : {}),
     updatedAt: row.updated_at,
   };
 }
@@ -174,6 +179,9 @@ export function settingsToRow(userId: string, s: Settings): SettingsRow {
     ...(s.extraCurrencies !== undefined ? { extra_currencies: [...s.extraCurrencies] } : {}),
     // Only once chosen, for the same reason as payInfo (migration 0041).
     ...(s.payDayShift !== undefined ? { pay_day_shift: s.payDayShift } : {}),
+    // Only once switched, for the same reason as payInfo (migration 0063).
+    ...(s.inboxDigest !== undefined ? { inbox_digest: s.inboxDigest } : {}),
+    ...(s.dailyNudge !== undefined ? { daily_nudge: s.dailyNudge } : {}),
     // Explicit: if it's not sent, Postgres's now() default overwrites the
     // date and the remote row always looks newer than the local one.
     updated_at: s.updatedAt || new Date().toISOString(),

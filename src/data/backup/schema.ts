@@ -40,6 +40,9 @@ const SettingsBase = z.object({
   payDays: z.array(z.number().int().min(1).max(31)).min(1).max(4).default([10, 25]),
   // 1.4.0: a pay day on a weekend or holiday moves. Absent = it doesn't.
   payDayShift: z.enum(['same', 'before', 'after']).optional(),
+  // Migration 0063: the daily notices. Absent = on.
+  inboxDigest: z.boolean().optional(),
+  dailyNudge: z.boolean().optional(),
   defaultPaymentMethodId: z.string().nullable(),
   reminderDefaultDaysBefore: z.number().int().min(0),
   theme: z.enum(['system', 'light', 'dark']),

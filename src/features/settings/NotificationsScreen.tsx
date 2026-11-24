@@ -8,7 +8,8 @@ import { IS_NATIVE } from '@/lib/native';
 import type { TextKey } from '@/i18n/texts';
 import { useState } from 'react';
 import { closingNoticeOn, setClosingNotice } from '@/features/dashboard/PeriodClosing';
-import { readNudge, writeNudge } from '@/features/notifications/dailyNudge';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { localRepository } from '@/data/local/localRepository';
 import { ControlRow, RowChevron, SettingsGroup, Switch, useSettingsBack } from './ui';
 
 /** What reaches this device once push is on; reminders link to their rule. */
@@ -65,7 +66,7 @@ export function NotificationsScreen() {
       )}
 
       <ClosingGroup />
-      {IS_NATIVE && <NudgeGroup />}
+      <DailyGroup />
 
       <SettingsGroup title={t('set.notifyWhat')}>
         {WHAT.map(({ title, sub, to }) => {
@@ -107,35 +108,31 @@ function ClosingGroup() {
 }
 
 /**
- * ¿Anotaste lo de hoy? (propuesta 9): off by default, at the hour chosen, only
- * on a day nothing came in. A local notice of the phone app (dailyNudge.ts).
+ * The two daily notices the server sends (migration 0063, Root 2026-11-24),
+ * on by default: the Buzón summary at 10 a. m. and "¿Anotaste lo de hoy?"
+ * at 8 p. m. Saved in the account, so every device follows one switch.
  */
-function NudgeGroup() {
+function DailyGroup() {
   const t = useT();
-  const [time, setTime] = useState(readNudge);
-  const change = (next: string | null) => {
-    setTime(next);
-    writeNudge(next);
-    void import('@/lib/nativeNotifications').then((n) => n.scheduleLocalReminders()).catch(() => {});
-  };
-  return (
-    <SettingsGroup title={t('nudge.setTitle')} note={t('nudge.setNote')}>
-      <div data-testid="daily-nudge">
-        <ControlRow label={t('nudge.setLabel')}>
-          <Switch on={time !== null} onChange={(on) => change(on ? '20:00' : null)} label={t('nudge.setLabel')} />
-        </ControlRow>
-        {time !== null && (
-          <ControlRow label={t('nudge.setTime')}>
-            <input
-              type="time"
-              aria-label={t('nudge.setTime')}
-              value={time}
-              onChange={(e) => { if (/^\d{2}:\d{2}$/.test(e.target.value)) change(e.target.value); }}
-              style={{ border: 'none', background: 'var(--surface-sunken)', color: 'var(--text)', borderRadius: 8, padding: '6px 10px', fontSize: 'var(--fs-17)', fontFamily: 'inherit' }}
+  const settings = useLiveQuery(() => localRepository.getSettings(), []);
+  if (!settings) return null;
+  const rows = [
+    { key: 'inboxDigest', id: 'inbox-digest', title: 'inbox.digestSetTitle', label: 'inbox.digestSetLabel', note: 'inbox.digestSetNote' },
+    { key: 'dailyNudge', id: 'daily-nudge', title: 'nudge.setTitle', label: 'nudge.setLabel', note: 'nudge.setNote' },
+  ] as const;
+  return (<>
+    {rows.map((r) => (
+      <SettingsGroup key={r.id} title={t(r.title)} note={t(r.note)}>
+        <div data-testid={r.id}>
+          <ControlRow label={t(r.label)}>
+            <Switch
+              on={settings[r.key] !== false}
+              onChange={(on) => void localRepository.saveSettings({ ...settings, [r.key]: on })}
+              label={t(r.label)}
             />
           </ControlRow>
-        )}
-      </div>
-    </SettingsGroup>
-  );
+        </div>
+      </SettingsGroup>
+    ))}
+  </>);
 }

@@ -12,6 +12,25 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.35.0] — 2026-11-24
+
+### Added
+- Avisos diarios (Root, 2026-11-24), on by default for anyone with
+  notifications, one switch each in Ajustes › Notificaciones, saved in the
+  account:
+  - 10 a. m. (Colombia): "Tienes N movimientos por confirmar", only if the
+    Buzón has entries waiting and one arrived in the last 3 days. The count
+    only, no amounts; tapping opens the Buzón.
+  - 8 p. m.: "¿Anotaste lo de hoy?", only on a day nothing came in, typed or
+    through the Buzón. It now reaches the iPhone too.
+- Both are sent by `send-reminders` in a new digest mode, from two daily
+  crons (migration 0063: `settings.inbox_digest`, `settings.daily_nudge`,
+  `inbox_digest_targets()`, `daily_nudge_targets()`).
+
+### Changed
+- "¿Anotaste lo de hoy?" is no longer a local notification of the Android
+  app with its own hour: the server sends it at 8 p. m. to every device.
+
 ## [1.34.0] — 2026-11-23
 
 ### Added
