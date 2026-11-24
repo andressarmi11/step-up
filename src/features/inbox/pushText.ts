@@ -106,3 +106,26 @@ export function pushText(text: string, opts: {
   const tap = opts.pending > 1 ? fill(t('inbox.pushTapMany'), { n: opts.pending }) : t('inbox.pushTapOne');
   return { title: 'Step up', body: `${what}\n${tap}` };
 }
+
+/**
+ * The two daily notices (send-reminders, digest mode; Root 2026-11-24):
+ * 'inbox' at 10 a. m. when the Buzón has entries waiting, 'nudge' at 8 p. m.
+ * on a day nothing came in. The count only: no amount on a locked screen.
+ */
+export function dailyPush(kind: 'inbox' | 'nudge', opts: { language: PushLanguage; pending?: number }): {
+  title: string; body: string; tag: string; url: string;
+} {
+  const dict = TEXTS[opts.language] as Record<TextKey, string>;
+  const t = (key: TextKey) => dict[key] ?? TEXTS.es[key];
+  if (kind === 'nudge') {
+    return { title: t('nudge.title'), body: t('nudge.body'), tag: 'daily-nudge', url: '/movimientos?nuevo=1' };
+  }
+  const n = opts.pending ?? 1;
+  return {
+    title: n > 1 ? fill(t('inbox.digestMany'), { n }) : t('inbox.digestOne'),
+    body: t(n > 1 ? 'inbox.digestTapMany' : 'inbox.digestTapOne'),
+    tag: 'inbox-digest',
+    // An id no entry has: the review just opens on the list (InboxProvider).
+    url: '/?revisar=todos',
+  };
+}

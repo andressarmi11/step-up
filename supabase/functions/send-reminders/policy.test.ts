@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLAIMABLE_STATUS, LIMITS, chunk, dueWindow, mapWithLimit, outOfTime, reminderPayload } from './policy';
+import { CLAIMABLE_STATUS, DIGEST, LIMITS, bogotaDayStart, chunk, digestKind, dueWindow, mapWithLimit, outOfTime, reminderPayload } from './policy';
 
 describe('LIMITS (cost safety)', () => {
   it('are finite, positive and sized for a 10-minute cron', () => {
@@ -103,5 +103,27 @@ describe('reminderPayload', () => {
   it('tags each reminder on its own, so iOS shows every one', () => {
     expect(reminderPayload(null, 'abc').tag).toBe('reminder-abc');
     expect(reminderPayload(null).tag).toBeUndefined();
+  });
+});
+
+describe('daily notices (digest mode, 1.35.0)', () => {
+  it('only the two known kinds start a digest run', () => {
+    expect(digestKind({ digest: 'inbox' })).toBe('inbox');
+    expect(digestKind({ digest: 'nudge' })).toBe('nudge');
+    expect(digestKind({})).toBeNull();
+    expect(digestKind({ digest: 'all' })).toBeNull();
+    expect(digestKind(null)).toBeNull();
+  });
+
+  it('today starts at midnight in Colombia, also between 7 p. m. and midnight', () => {
+    // 8 p. m. Bogotá on the 24th is 01:00 UTC on the 25th: still the 24th there.
+    expect(bogotaDayStart(new Date('2026-11-25T01:00:00Z'))).toBe('2026-11-24T05:00:00.000Z');
+    expect(bogotaDayStart(new Date('2026-11-24T15:00:00Z'))).toBe('2026-11-24T05:00:00.000Z');
+    expect(bogotaDayStart(new Date('2026-11-24T04:59:00Z'))).toBe('2026-11-23T05:00:00.000Z');
+  });
+
+  it('a phone that was off never shows it the next day, and ignored entries stop it', () => {
+    expect(DIGEST.ttlSeconds).toBeLessThanOrEqual(6 * 60 * 60);
+    expect(DIGEST.freshDays).toBe(3);
   });
 });

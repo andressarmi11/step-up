@@ -1991,6 +1991,13 @@ var ES = {
   "inbox.pushUnreadable": "Lleg\xF3 un movimiento. No pude leer el monto.",
   "inbox.pushTapOne": "Toca para revisarlo antes de anotarlo.",
   "inbox.pushTapMany": "{n} por revisar. Toca para verlos.",
+  "inbox.digestOne": "Tienes 1 movimiento por confirmar",
+  "inbox.digestMany": "Tienes {n} movimientos por confirmar",
+  "inbox.digestTapOne": "Toca para revisarlo en el Buz\xF3n.",
+  "inbox.digestTapMany": "Toca para revisarlos en el Buz\xF3n.",
+  "inbox.digestSetTitle": "Resumen del Buz\xF3n",
+  "inbox.digestSetLabel": "Avisarme cada ma\xF1ana",
+  "inbox.digestSetNote": "A las 10 a. m., solo si tienes movimientos por confirmar y lleg\xF3 alguno en los \xFAltimos 3 d\xEDas.",
   "inbox.typeLabel": "Gasto o ingreso",
   // Bandeja web (BANDEJA-WEB.md)
   "inbox.navTitle": "Por revisar",
@@ -3263,8 +3270,7 @@ var ES = {
   "nudge.body": "Hoy no ha entrado nada. Toca para anotar.",
   "nudge.setTitle": "\xBFAnotaste lo de hoy?",
   "nudge.setLabel": "Record\xE1rmelo cada d\xEDa",
-  "nudge.setTime": "Hora",
-  "nudge.setNote": "Solo suena si ese d\xEDa no entr\xF3 nada, ni anotado ni por el buz\xF3n. Apagado por defecto.",
+  "nudge.setNote": "A las 8 p. m., solo si ese d\xEDa no entr\xF3 nada, ni anotado ni por el Buz\xF3n.",
   "statement.title": "Importar extracto",
   "statement.button": "Importar extracto del banco",
   "statement.sub": "CSV o Excel (.xlsx): cada fila llega al buz\xF3n para revisarla",
@@ -4314,6 +4320,13 @@ var EN = {
   "inbox.pushUnreadable": "A transaction arrived. I couldn't read the amount.",
   "inbox.pushTapOne": "Tap to review it before recording it.",
   "inbox.pushTapMany": "{n} to review. Tap to see them.",
+  "inbox.digestOne": "You have 1 movement to confirm",
+  "inbox.digestMany": "You have {n} movements to confirm",
+  "inbox.digestTapOne": "Tap to review it in your Inbox.",
+  "inbox.digestTapMany": "Tap to review them in your Inbox.",
+  "inbox.digestSetTitle": "Inbox summary",
+  "inbox.digestSetLabel": "Remind me every morning",
+  "inbox.digestSetNote": "At 10 a.m., only if you have movements to confirm and one arrived in the last 3 days.",
   "inbox.typeLabel": "Expense or income",
   // Bandeja web (BANDEJA-WEB.md)
   "inbox.navTitle": "To review",
@@ -5586,8 +5599,7 @@ var EN = {
   "nudge.body": "Nothing came in today. Tap to add it.",
   "nudge.setTitle": "Did you log today?",
   "nudge.setLabel": "Remind me every day",
-  "nudge.setTime": "Time",
-  "nudge.setNote": "Only rings on a day nothing came in, typed or from the inbox. Off by default.",
+  "nudge.setNote": "At 8 p.m., only on a day nothing came in, typed or from the Inbox.",
   "statement.title": "Import a statement",
   "statement.button": "Import a bank statement",
   "statement.sub": "CSV or Excel (.xlsx): each row lands in the inbox to review",
@@ -5721,7 +5733,23 @@ function pushText(text, opts) {
   return { title: "Step up", body: `${what}
 ${tap}` };
 }
+function dailyPush(kind, opts) {
+  const dict = TEXTS[opts.language];
+  const t = (key) => dict[key] ?? TEXTS.es[key];
+  if (kind === "nudge") {
+    return { title: t("nudge.title"), body: t("nudge.body"), tag: "daily-nudge", url: "/movimientos?nuevo=1" };
+  }
+  const n = opts.pending ?? 1;
+  return {
+    title: n > 1 ? fill(t("inbox.digestMany"), { n }) : t("inbox.digestOne"),
+    body: t(n > 1 ? "inbox.digestTapMany" : "inbox.digestTapOne"),
+    tag: "inbox-digest",
+    // An id no entry has: the review just opens on the list (InboxProvider).
+    url: "/?revisar=todos"
+  };
+}
 export {
+  dailyPush,
   ignoredMerchant,
   pushText,
   sameSmsReading,

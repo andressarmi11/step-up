@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ignoredMerchant, pushText, sameSmsReading, smsIsMovement } from './pushText';
+import { dailyPush, ignoredMerchant, pushText, sameSmsReading, smsIsMovement } from './pushText';
 
 const base = { today: '2026-09-30', currency: 'COP', pending: 1 } as const;
 
@@ -161,5 +161,23 @@ describe('sameSmsReading: several readings of one SMS (audit 2026-11-15, FIN-7)'
 
   it('two different full SMS are two entries', () => {
     expect(sameSmsReading('Bancolombia: Andres pagaste $9.000 en DIDI.', full)).toBeNull();
+  });
+});
+
+describe('dailyPush (avisos diarios, 1.35.0)', () => {
+  it('the morning summary says how many, never an amount, and opens the Buzón', () => {
+    const many = dailyPush('inbox', { language: 'es', pending: 4 });
+    expect(many.title).toBe('Tienes 4 movimientos por confirmar');
+    expect(many.body).toBe('Toca para revisarlos en el Buzón.');
+    expect(many.url).toBe('/?revisar=todos');
+    expect(many.tag).toBe('inbox-digest');
+    expect(dailyPush('inbox', { language: 'es', pending: 1 }).title).toBe('Tienes 1 movimiento por confirmar');
+    expect(dailyPush('inbox', { language: 'en', pending: 2 }).title).toBe('You have 2 movements to confirm');
+  });
+
+  it('the evening nudge opens Nuevo movimiento', () => {
+    const nudge = dailyPush('nudge', { language: 'es' });
+    expect(nudge.title).toBe('¿Anotaste lo de hoy?');
+    expect(nudge.url).toBe('/movimientos?nuevo=1');
   });
 });
