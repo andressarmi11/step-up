@@ -1,0 +1,201 @@
+import { useState } from 'react';
+import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
+import { useT } from '@/i18n/language';
+import { formatMoney } from '@/domain/money/format';
+import { fill } from '@/lib/dateLabels';
+import { haptic } from '@/lib/haptic';
+import { FREE_SLICE, type IncomeCircle } from './incomeSlices';
+
+const HINT_KEY = 'analytics.donutHintSeen';
+
+function hintSeen(): boolean {
+  try { return localStorage.getItem(HINT_KEY) === '1'; } catch { return true; }
+}
+
+/**
+ * "Balance de <periodo>" (X5, Root 2026-11-24): the period's income as a
+ * circle with only "Libre 25%" in the middle, and under it the sum that
+ * makes the balance (Ingresos − Egresos − Ahorro = Balance). Tapping a
+ * part lights it and the middle says what it is, with "Ver movimientos".
+ * Amounts are always whole pesos, never "M".
+ */
+export function IncomeBalanceCard({ days, circle, names, income, spend, saved, funded, gmf, onOpen }: {
+  days: string;
+  circle: IncomeCircle;
+  /** Each slice's name, by id. */
+  names: Record<string, string>;
+  income: number; spend: number; saved: number; funded: number; gmf: number;
+  /** "Ver movimientos" of a part (not Libre). */
+  onOpen: (id: string) => void;
+}) {
+  const t = useT();
+  const { slices, total, pcts, balance } = circle;
+  const [picked, setPicked] = useState<string | null>(null);
+  const [hint, setHint] = useState(() => !hintSeen());
+  // A part that isn't in this period any more (the range changed) unselects itself.
+  const index = picked === null ? -1 : slices.findIndex((s) => s.id === picked);
+  const sel = index >= 0 ? slices[index]! : null;
+
+  const pick = (id: string | null) => {
+    haptic();
+    setPicked(id);
+    if (hint) {
+      setHint(false);
+      try { localStorage.setItem(HINT_KEY, '1'); } catch { /* shows again next time */ }
+    }
+  };
+  const step = (delta: 1 | -1) => {
+    const i = index < 0 ? 0 : (index + delta + slices.length) % slices.length;
+    pick(slices[i]!.id);
+  };
+
+  const size = 220, w = 22, R = (size - w) / 2 - 7, C = 2 * Math.PI * R;
+  const gap = slices.length > 1 ? 3 : 0;
+  // Where each part starts: the sum of the ones before it.
+  const starts = slices.map((_, i) => slices.slice(0, i).reduce((a, x) => a + (x.amount / total) * C, 0));
+  const pctOf = (i: number) => pcts[i] ?? 0;
+  const freePct = (() => {
+    const i = slices.findIndex((s) => s.id === FREE_SLICE);
+    return i >= 0 ? pctOf(i) : 0;
+  })();
+
+  const center = sel ? (
+    <>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', maxWidth: 140 }}>
+        <span aria-hidden style={{ width: 9, height: 9, borderRadius: '50%', flex: 'none', background: sel.id === FREE_SLICE ? 'var(--positive)' : sel.color }} />
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{names[sel.id]}</span>
+      </span>
+      <span className="figures" style={{ fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.02em' }}>{pctOf(index)}%</span>
+      <span className="figures" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{formatMoney(sel.amount)}</span>
+      {sel.id === FREE_SLICE ? (
+        <span style={{ marginTop: 4, fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('analytics.freeNote')}</span>
+      ) : (
+        <button
+          type="button"
+          data-testid="donut-open"
+          onClick={() => onOpen(sel.id)}
+          style={{
+            marginTop: 6, padding: '6px 14px', minHeight: 36, borderRadius: 999, border: 'none', cursor: 'pointer',
+            background: 'var(--text)', color: 'var(--surface)', fontSize: 'var(--fs-12)', fontWeight: 600,
+          }}
+        >
+          {t('analytics.seeMovements')} ›
+        </button>
+      )}
+    </>
+  ) : balance >= 0 && income > 0 ? (
+    <>
+      <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('analytics.free')}</span>
+      <span className="figures" data-testid="donut-free" style={{ fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--positive-text)' }}>{freePct}%</span>
+      <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('analytics.freeOfIncome')}</span>
+    </>
+  ) : (
+    <>
+      <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('analytics.balanceCard')}</span>
+      <span className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--danger-text)' }}>{formatMoney(balance)}</span>
+      <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', maxWidth: 130 }}>{t('analytics.overspent')}</span>
+    </>
+  );
+
+  const arrow = (delta: 1 | -1) => (
+    <button
+      type="button"
+      onClick={() => step(delta)}
+      aria-label={t(delta === 1 ? 'analytics.nextPart' : 'analytics.prevPart')}
+      style={{
+        position: 'absolute', top: '50%', [delta === 1 ? 'right' : 'left']: -6, transform: 'translateY(-50%)',
+        width: 40, height: 40, borderRadius: '50%', border: 'none', display: 'grid', placeItems: 'center', cursor: 'pointer',
+        background: 'var(--surface-sunken)', color: 'var(--text-muted)',
+      }}
+    >
+      {delta === 1 ? <IconChevronRight size={18} stroke={2} aria-hidden /> : <IconChevronLeft size={18} stroke={2} aria-hidden />}
+    </button>
+  );
+
+  const line = (label: string, value: string, opts: { strong?: boolean; color?: string; testId?: string } = {}) => (
+    <div className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '5px 2px', fontSize: 'var(--fs-15)', fontWeight: opts.strong ? 700 : 400 }}>
+      <span style={{ color: opts.strong ? 'var(--text)' : 'var(--text-muted)' }}>{label}</span>
+      <span style={{ color: opts.color ?? 'var(--text)' }}>{value}</span>
+    </div>
+  );
+
+  return (
+    <div data-testid="income-circle">
+      {days && <p data-testid="range-days" style={{ margin: '-10px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>{days}</p>}
+      {total > 0 && (
+        <div style={{ position: 'relative', width: size + 72, maxWidth: '100%', margin: '8px auto 0' }}>
+          <div style={{ position: 'relative', width: size, height: size, margin: '0 auto' }}>
+            <svg aria-hidden viewBox={`0 0 ${size} ${size}`} width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
+              {slices.map((s, i) => {
+                const len = Math.max(0.5, (s.amount / total) * C - gap);
+                const offset = -starts[i]!;
+                const on = sel === null || sel.id === s.id;
+                return (
+                  <circle
+                    key={s.id}
+                    data-slice={s.id}
+                    cx={size / 2} cy={size / 2} r={R} fill="none"
+                    stroke={s.color}
+                    strokeWidth={sel?.id === s.id ? w + 8 : w}
+                    strokeDasharray={`${len} ${C - len}`}
+                    strokeDashoffset={offset}
+                    opacity={on ? 1 : 0.25}
+                    onClick={() => pick(sel?.id === s.id ? null : s.id)}
+                    style={{ cursor: 'pointer', transition: 'stroke-width 150ms ease, opacity 150ms ease' }}
+                    data-index={i}
+                  />
+                );
+              })}
+            </svg>
+            <div
+              onClick={(e) => { if (sel && e.target === e.currentTarget) pick(null); }}
+              style={{ position: 'absolute', inset: w + 10, borderRadius: '50%', display: 'grid', placeContent: 'center', justifyItems: 'center', textAlign: 'center', gap: 1 }}
+            >
+              {center}
+            </div>
+          </div>
+          {sel && arrow(-1)}
+          {sel && arrow(1)}
+          {/* The parts, for a screen reader: the drawing itself is hidden from it. */}
+          <ul style={SR_ONLY}>
+            {slices.map((s, i) => (
+              <li key={s.id}>
+                <button type="button" onClick={() => pick(s.id)}>
+                  {fill(t('analytics.partLabel'), { name: names[s.id] ?? '', pct: pctOf(i), amount: formatMoney(s.amount) })}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {hint && total > 0 && !sel && (
+        <p style={{ margin: '6px 0 0', textAlign: 'center', fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>{t('analytics.tapPart')}</p>
+      )}
+
+      <div style={{ marginTop: 10 }}>
+        {line(t('filter.income'), `+ ${formatMoney(income)}`)}
+        {line(t('analytics.expensesRow'), `− ${formatMoney(spend)}`)}
+        {saved > 0 && line(t('analytics.savingsSlice'), `− ${formatMoney(saved)}`)}
+        {funded > 0 && (
+          <div data-testid="analytics-funded">{line(t('analytics.paidWithSavings'), `+ ${formatMoney(funded)}`)}</div>
+        )}
+        <div style={{ height: 1, margin: '4px 0', background: 'var(--line)' }} />
+        <div className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '5px 2px', fontSize: 'var(--fs-15)', fontWeight: 700 }}>
+          <span>{t('analytics.balanceCard')}</span>
+          <span style={{ color: balance >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
+            = <span data-testid="analytics-balance">{formatMoney(balance)}</span>
+          </span>
+        </div>
+      </div>
+      {gmf > 0 && (
+        <p data-testid="analytics-gmf" className="figures" style={{ margin: '6px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
+          {fill(t('analytics.gmf'), { amount: formatMoney(gmf) })}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const SR_ONLY: React.CSSProperties = {
+  position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0,
+};

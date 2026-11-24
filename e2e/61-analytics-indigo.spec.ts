@@ -14,7 +14,7 @@ async function sample(page: Page) {
   await page.getByRole('button', { name: /Cargar datos de ejemplo/ }).click();
   await page.waitForTimeout(800);
   await page.goto('analisis');
-  await expect(page.getByRole('heading', { name: /Gastos por categoría/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Balance de / })).toBeVisible();
 }
 
 const cardTitles = (page: Page) => page.locator('.analytics-grid h2 button[aria-expanded]').evaluateAll(
@@ -39,17 +39,18 @@ test('Ahorro is apart from Gastos, and the balance takes it', async ({ page }) =
   await expect(sheet).toBeHidden();
 
   await page.goto('analisis');
-  const card = page.locator('section').filter({ has: page.getByRole('heading', { name: /^Balance de/ }) });
-  await expect(card).toContainText(/Gastos\s*\$\s?23\.000/);
-  await expect(card).toContainText('Ahorro $ 100.000 aparte, no cuenta como gasto.');
+  const card = page.locator('section').filter({ has: page.getByRole('heading', { name: /Balance de / }) });
+  // X5: the sum under the circle. Ahorro is its own line, not spending.
+  await expect(card).toContainText(/Egresos\s*−\s*\$\s?23\.000/);
+  await expect(card).toContainText(/Ahorro\s*−\s*\$\s?100\.000/);
   await expect(page.getByTestId('analytics-balance')).toHaveText('-$ 123.000');
-  // Gastos por categoría has no Ahorro row.
-  await expect(page.getByRole('button', { name: /^Ahorro \$/ })).toHaveCount(0);
 });
 
 test('the default order, a pencil only on the drawn charts, and the detail on tap', async ({ page }) => {
   await sample(page);
-  expect(await cardTitles(page)).toEqual(['Presupuestos', 'Gastos por categoría', 'Ingresos vs. gastos', 'Fijos vs. variables', 'Por método de pago']);
+  const titles = await cardTitles(page);
+  expect(titles[0]).toMatch(/^Balance de /);
+  expect(titles.slice(1)).toEqual(['Presupuestos', 'Ingresos vs. gastos', 'Fijos vs. variables', 'Por método de pago']);
   await expect(page.getByRole('button', { name: /^Editar / })).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Editar Ingresos vs. gastos' })).toBeVisible();
 
@@ -108,7 +109,7 @@ test('Organizar: Galería adds a chart, the wizard (E3) makes one second, and it
   await wizard.getByRole('button', { name: 'Crear gráfico' }).click();
   await expect(wizard).toBeHidden();
 
-  expect((await cardTitles(page)).slice(0, 2)).toEqual(['Presupuestos', 'Mi día a día']);
+  expect((await cardTitles(page))[1]).toBe('Mi día a día');
   await expect(page.getByRole('heading', { name: /Tendencia del gasto/ })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: /^Día \d+, ver detalle$/ })).toHaveCount(14);

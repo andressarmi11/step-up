@@ -114,13 +114,13 @@ test.describe('organizing charts', () => {
 
   test('hiding a chart removes it, and it survives a reload', async ({ page }) => {
     await page.goto('analisis');
-    // Redesign §6: the donut and the balance bar are one "Gastos por categoría" card.
-    const card = page.getByRole('heading', { name: /Gastos por categoría/ });
+    // X5: the Balance circle took the place of "Gastos por categoría".
+    const card = page.getByRole('heading', { name: /Balance de / });
     await expect(card).toBeVisible();
 
     await page.getByRole('button', { name: /Organizar gráficos/ }).click();
     const sheet = page.getByRole('dialog', { name: 'Organizar gráficos' });
-    await sheet.getByRole('button', { name: 'Ocultar Gastos por categoría' }).click();
+    await sheet.getByRole('button', { name: 'Ocultar Balance' }).click();
     // Scoped to the sheet: the install banner, which only shows on mobile
     // Safari, has another button with the same accessible name.
     await sheet.getByRole('button', { name: 'Cerrar' }).click();

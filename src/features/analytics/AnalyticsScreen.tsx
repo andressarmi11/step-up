@@ -46,9 +46,11 @@ import { showToast } from '@/components/ui/Toast';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { IconTrash } from '@tabler/icons-react';
 import type { TextKey } from '@/i18n/texts';
-import { CategoryDonut, CategoryRow, ChartCard, MerchantRow } from './ChartCard';
+import { ChartCard, MerchantRow } from './ChartCard';
 import { merchantGroups } from './byMerchant';
 import { AnalyticsDesktopLayout } from './AnalyticsDesktopLayout';
+import { IncomeBalanceCard } from './IncomeBalanceCard';
+import { FREE_SLICE, SAVINGS_SLICE, incomeCircle } from './incomeSlices';
 import {
   addCustom, isCustom, removeCustom, saveChartLayout, readChartLayout, readCollapsed, saveCollapsed, SERIES_CHARTS,
   type BuiltinChartId, type ChartLayout, type ChartId,
@@ -279,6 +281,33 @@ export function AnalyticsScreen() {
     ...(spendOtherAmount > 0 ? [{ id: '__other__', name: t('analytics.others'), icon: 'other', color: 'var(--text-faint)', amount: spendOtherAmount }] : []),
   ];
 
+  const circle = incomeCircle({
+    categories: categoryRows.map((r) => ({ id: r.id, amount: r.amount, color: r.color })),
+    income: incomeTotal, saved: savedInRange, funded: fundedInRange,
+    savingsColor: 'var(--q10)', freeColor: 'var(--positive-ring)',
+  });
+  const sliceNames: Record<string, string> = {
+    ...Object.fromEntries(categoryRows.map((r) => [r.id, r.name])),
+    [SAVINGS_SLICE]: t('analytics.savingsSlice'),
+    [FREE_SLICE]: t('analytics.free'),
+  };
+  const shownIds = new Set(spendTop.map((c) => c.categoryId ?? 'none'));
+  const openSlice = (id: string) => {
+    if (id === SAVINGS_SLICE) {
+      setListDetail({
+        title: t('analytics.savingsSlice'),
+        transactions: rangedTransactions.filter((tx) => tx.categoryId === SAVINGS_CATEGORY_ID && tx.type === 'expense' && tx.status !== 'cancelled'),
+      });
+    } else if (id === '__other__') {
+      setListDetail({
+        title: t('analytics.others'),
+        transactions: spendTransactions.filter((tx) => tx.type === 'expense' && tx.status !== 'cancelled' && !shownIds.has(tx.categoryId ?? 'none')),
+      });
+    } else {
+      setDetailCategoryId(id === 'none' ? null : id);
+    }
+  };
+
   const budgetCols = budgetColumns(categories, budgets, transactions, schedule);
   const budgetSummary = summarizeColumns(budgetCols);
   const budgetsEmpty = range === 'mes' ? undefined : t('analytics.noBudgetsRange');
@@ -312,16 +341,25 @@ export function AnalyticsScreen() {
   // Each card, indexed by id, with the summary its folded header shows.
   // PAINTED in whatever order the user chose.
   const sections: Partial<Record<ChartId, { title: string; summary: string; content: React.ReactNode; onEdit?: () => void }>> = {
+    // X5 (Root 2026-11-24): the period's income as one circle, the balance's
+    // sum under it. It took the place of "Gastos por categoría" and of the
+    // balance card, and goes first.
     'spend-by-category': {
-      title: t('analytics.spendByCategory'),
-      summary: formatMoney(spendTotal),
-      content: spendTotal > 0 ? (<>
-        {/* Esencial: the donut, then one row per category. Tapping a row opens its detail. */}
-        <CategoryDonut rows={categoryRows} total={spendTotal} />
-        {categoryRows.map((r, i) => (
-          <CategoryRow key={r.id} row={r} first={i === 0} total={spendTotal} onOpen={setDetailCategoryId} />
-        ))}
-      </>) : <p style={emptyNote}>{t('analytics.noData')}</p>,
+      title: fill(t('analytics.balanceOf'), { period: heroRangeLabel(range, anchor, schedule) }),
+      summary: formatMoney(balance),
+      content: incomeTotal > 0 || spendTotal > 0 || savedInRange > 0 ? (
+        <IncomeBalanceCard
+          days={rangeDays(range, anchor, schedule)}
+          circle={circle}
+          names={sliceNames}
+          income={incomeTotal}
+          spend={spendTotal}
+          saved={savedInRange}
+          funded={fundedInRange}
+          gmf={gmf}
+          onOpen={openSlice}
+        />
+      ) : <p style={emptyNote}>{t('analytics.noData')}</p>,
     },
     'budgets': {
       title: t('analytics.monthBudgets'),
@@ -409,7 +447,9 @@ export function AnalyticsScreen() {
     return { value: r, label: label.charAt(0).toUpperCase() + label.slice(1) };
   });
   const chartTitles = Object.fromEntries(
-    (Object.keys(sections) as ChartId[]).map((id) => [id, sections[id]!.title]),
+    (Object.keys(sections) as ChartId[]).map((id) => [id, id === 'spend-by-category'
+      ? t(desktop ? 'analytics.spendByCategory' : 'analytics.balanceCard')
+      : sections[id]!.title]),
   ) as Record<ChartId, string>;
   const chartKinds = Object.fromEntries(layout.order.map((id) => {
     const spec = specOf(id);
@@ -535,6 +575,7 @@ export function AnalyticsScreen() {
         } : null}
         categories={shown('spend-by-category') ? {
           ...card('spend-by-category'),
+          title: t('analytics.spendByCategory'), summary: formatMoney(spendTotal),
           rows: categoryRows, total: spendTotal, onOpen: setDetailCategoryId,
           empty: <p style={emptyNote}>{t('analytics.noData')}</p>,
         } : null}
@@ -595,16 +636,6 @@ export function AnalyticsScreen() {
           transition: busy ? 'opacity 150ms ease 150ms' : 'opacity 100ms ease',
         }}
       >
-        <BalanceCard
-          heading={fill(t('analytics.balanceOf'), { period: heroRangeLabel(range, anchor, schedule) })}
-          days={rangeDays(range, anchor, schedule)}
-          income={incomeTotal}
-          spend={spendTotal}
-          saved={savedInRange}
-          funded={fundedInRange}
-          gmf={gmf}
-          balance={balance}
-        />
 
         <PlanCard range={range} from={rangeFrom} to={rangeTo} />
         <SubscriptionsEntry />
@@ -637,63 +668,6 @@ export function AnalyticsScreen() {
       {/* Step up AI floats over Análisis only, and hides under any sheet or screen. */}
       <AssistantBubble hidden={planRoute || subsRoute || editing !== null || creating || detailCategoryId !== undefined || budgetDetailId !== null || listDetail !== null} />
     </Screen>
-  );
-}
-
-/**
- * Análisis's balance (Índigo §5), not Inicio's: left-aligned, "Balance de
- * Septiembre" with the days it covers when they aren't the calendar's, the
- * balance at 26px, and a bar each for Ingresos and Gastos. What was set
- * aside is said apart: it left the money but isn't spending. The Saldo a
- * favor never counts as income here.
- */
-function BalanceCard({ heading, days, income, spend, saved, funded, gmf, balance }: {
-  heading: string; days: string; income: number; spend: number; saved: number; funded: number; gmf: number; balance: number;
-}) {
-  const t = useT();
-  const top = Math.max(income, spend, 1);
-  const bar = (label: string, value: number, color: string) => (
-    <div style={{ marginTop: 10 }}>
-      <div className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 'var(--fs-13)' }}>
-        <span style={{ color: 'var(--text-muted)' }}>{label}</span>
-        <b style={{ color: 'var(--text)' }}>{formatMoney(value)}</b>
-      </div>
-      <div style={{ height: 8, marginTop: 5, borderRadius: 4, background: 'var(--surface-sunken)', overflow: 'hidden' }}>
-        <span style={{ display: 'block', height: '100%', width: `${(value / top) * 100}%`, minWidth: value > 0 ? 4 : 0, borderRadius: 4, background: color }} />
-      </div>
-    </div>
-  );
-  return (
-    <section style={{ margin: '14px 0 12px', padding: 16, background: 'var(--surface)', border: 'none', borderRadius: 'var(--radius-card)' }}>
-      <h2 style={{ margin: 0, fontSize: 'var(--fs-15)', fontWeight: 600, color: 'var(--text-muted)' }}>{heading}</h2>
-      {/* The real days when they aren't the calendar's: "Octubre" paid on
-          the 30th is 30 Sep – 29 Oct, and the screen says so. */}
-      {days && <p data-testid="range-days" style={{ margin: '2px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>{days}</p>}
-      <p
-        data-testid="analytics-balance"
-        className="figures"
-        style={{ margin: '8px 0 4px', fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.02em', color: balance >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}
-      >
-        {formatMoney(balance)}
-      </p>
-      {bar(t('filter.income'), income, 'var(--positive)')}
-      {bar(t('filter.expenses'), spend, 'var(--danger)')}
-      {saved > 0 && (
-        <p className="figures" style={{ margin: '10px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
-          {fill(t('analytics.savingApart'), { amount: formatMoney(saved) })}
-        </p>
-      )}
-      {funded > 0 && (
-        <p data-testid="analytics-funded" className="figures" style={{ margin: '4px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
-          {t('analytics.paidWithSavings')}: {formatMoney(funded)}
-        </p>
-      )}
-      {gmf > 0 && (
-        <p data-testid="analytics-gmf" className="figures" style={{ margin: '4px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
-          {fill(t('analytics.gmf'), { amount: formatMoney(gmf) })}
-        </p>
-      )}
-    </section>
   );
 }
 
