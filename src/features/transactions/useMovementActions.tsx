@@ -22,7 +22,7 @@ import { TransactionForm, type Prefill } from './TransactionForm';
 
 /**
  * What a movement row can do, wherever it's listed (Movimientos and, since
- * 1.36.0, Inicio's Lista and Calendario): open its form (Editar, Duplicar,
+ * 1.37.0, Inicio's Lista and Calendario): open its form (Editar, Duplicar,
  * Eliminar with "¿Seguro?"), tick it paid with Deshacer (asking which
  * account paid when it closes a card statement), and mark or delete a
  * selection. `dialogs` holds the sheets these open: render it once.

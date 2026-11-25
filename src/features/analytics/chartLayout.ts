@@ -31,13 +31,14 @@ export interface Chart {
 }
 
 /**
- * The factory order (Índigo §5): Presupuestos, Gastos por categoría,
+ * The factory order (Índigo §5, and since 1.36.0 the Balance circle first):
+ * Balance (id 'spend-by-category', it took that card's place), Presupuestos,
  * Ingresos vs. gastos, Fijos vs. variables, Por método de pago. The last
  * three exist but start hidden; they're added from the Galería.
  */
 export const DEFAULT_ORDER: BuiltinChartId[] = [
-  'budgets',
   'spend-by-category',
+  'budgets',
   'income-vs-expenses',
   'fixed-vs-variable',
   'by-method',
@@ -86,9 +87,14 @@ export interface ChartLayout {
   hiddenIds: ChartId[];
   /** How a series chart is drawn when the user changed it, and every chart they made. */
   specs?: Partial<Record<ChartId, ChartSpec>>;
+  /** Saved by 1.36.0 or later. Older ones get the Balance circle moved to the top, once. */
+  v?: number;
 }
 
-export const FACTORY_LAYOUT: ChartLayout = { order: DEFAULT_ORDER, hiddenIds: OPTIONAL_CHARTS, specs: {} };
+/** 2: the Balance circle (1.36.0) goes first and shown, once, in a layout saved before it. */
+export const LAYOUT_VERSION = 2;
+
+export const FACTORY_LAYOUT: ChartLayout = { order: DEFAULT_ORDER, hiddenIds: OPTIONAL_CHARTS, specs: {}, v: LAYOUT_VERSION };
 
 /**
  * Reads what's saved and RECONCILES it with the charts that exist today:
@@ -128,11 +134,19 @@ export function readChartLayout(): ChartLayout {
     const fromOld = hiddenRaw.filter((h) => sources.includes(h));
     return fromOld.length === 0 || fromOld.length === sources.length;
   });
-  return { order, hiddenIds: [...hiddenIds, ...added], specs };
+  let hidden = [...hiddenIds, ...added];
+  if ((stored.v ?? 1) < LAYOUT_VERSION) {
+    // The Balance circle replaced the balance card that always sat on top:
+    // it starts there, shown, even for whoever had moved or hidden the old card.
+    order.splice(order.indexOf('spend-by-category'), 1);
+    order.unshift('spend-by-category');
+    hidden = hidden.filter((id) => id !== 'spend-by-category');
+  }
+  return { order, hiddenIds: hidden, specs, v: LAYOUT_VERSION };
 }
 
 export function saveChartLayout(d: ChartLayout): void {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch { /* no-op */ }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...d, v: LAYOUT_VERSION })); } catch { /* no-op */ }
 }
 
 /** Moves a chart one position up or down. The edges don't move. */
@@ -197,7 +211,7 @@ export function removeCustom(layout: ChartLayout, id: ChartId): ChartLayout {
 /** "Orden original": the factory order, the optional ones hidden; one's own charts stay, at the end. */
 export function originalLayout(layout: ChartLayout): ChartLayout {
   const custom = layout.order.filter(isCustom);
-  return { order: [...DEFAULT_ORDER, ...custom], hiddenIds: [...OPTIONAL_CHARTS], specs: layout.specs ?? {} };
+  return { order: [...DEFAULT_ORDER, ...custom], hiddenIds: [...OPTIONAL_CHARTS], specs: layout.specs ?? {}, v: LAYOUT_VERSION };
 }
 
 /**

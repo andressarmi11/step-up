@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures';
 import type { Page } from '@playwright/test';
 
-// Inicio's three views (1.36.0): Resumen (as before), Lista and Calendario,
+// Inicio's three views (1.37.0): Resumen (as before), Lista and Calendario,
 // chosen in Ajustes › Inicio. Phone layout.
 test.use({ viewport: { width: 390, height: 844 } });
 

@@ -1,4 +1,4 @@
--- Vistas de Inicio (1.36.0, Root 2026-11-24). Re-ejecutable y solo aditiva.
+-- Vistas de Inicio (1.37.0, Root 2026-11-24). Re-ejecutable y solo aditiva.
 --
 -- settings.home_view: cómo muestra Inicio los movimientos, elegido en la
 -- bienvenida o en Ajustes › Inicio. null = 'summary' (el Inicio de siempre).

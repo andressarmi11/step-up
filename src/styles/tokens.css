@@ -108,6 +108,7 @@
   /* ────────────── Semánticos ────────────── */
   --positive: #12A150;           /* Índigo pos: rellenos e íconos; el texto usa --positive-text */
   --positive-soft: #E9F4EF;
+  --positive-ring: #B5E2C6;      /* Libre in Análisis's circle: green, but quieter than any category */
   --committed: #AF52DE;          /* SystemPurple */
   --danger: #D9453A;             /* Índigo neg: rellenos e íconos; el texto usa --danger-text */
   --danger-soft: #FCEDEB;
@@ -332,6 +333,8 @@
     /* Semánticos */
     --positive: #3DD16B;           /* 9.48:1 */
     --positive-soft: #0D2F17;
+  --positive-ring: #2A6B42;
+    --positive-ring: #2A6B42;
     --committed: #BF5AF2;
     --danger: #FF7A70;             /* 7.45:1 */
     --danger-soft: #3A0F0C;

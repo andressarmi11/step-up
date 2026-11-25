@@ -4,7 +4,7 @@ import { useT } from '@/i18n/language';
 /**
  * Design review 2026-11-10: while selecting on the phone, the bar at the
  * bottom is the actions bar. It covers the tab bar and its +: one blue
- * button, red only as text. Movimientos and Inicio (1.36.0) share it.
+ * button, red only as text. Movimientos and Inicio (1.37.0) share it.
  */
 export function SelectionBar({ enabled, onDelete, onMarkPaid }: {
   enabled: boolean;

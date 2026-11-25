@@ -27,7 +27,7 @@ const RECENT_ROWS = 8;
 const LONG_PRESS = 500;
 
 /**
- * Inicio's Lista and Calendario (1.36.0, /mnt/project-files/inicio-movimientos).
+ * Inicio's Lista and Calendario (1.37.0, /mnt/project-files/inicio-movimientos).
  * The rows are Movimientos' own: the circle marks paid with Deshacer, the
  * row opens Editar (Eliminar asks "¿Seguro?"), a long press starts
  * Seleccionar with the same bar. ⋯ holds the rest of Movimientos.

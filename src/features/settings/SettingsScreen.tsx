@@ -154,7 +154,7 @@ export function SettingsScreen({ asNav = false }: {
       </SettingsGroup>
 
       <SettingsGroup title={t('set.preferences')}>
-        {/* How Inicio shows the movements (1.36.0). The phone's Inicio only: desktop has its own layout. */}
+        {/* How Inicio shows the movements (1.37.0). The phone's Inicio only: desktop has its own layout. */}
         {!asNav && row({ icon: <IconHome {...ICON} />, tint: 'var(--q10)', label: t('nav.home'),
           value: t(HOME_VIEW_LABEL[settings.homeView ?? 'summary']), onClick: () => setSheet('home') })}
         {!asNav && row({ icon: <IconMoon {...ICON} />, tint: 'var(--gray-800)', label: t('settings.themeAndBar'),

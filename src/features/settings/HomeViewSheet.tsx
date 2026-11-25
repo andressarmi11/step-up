@@ -11,7 +11,7 @@ const VIEWS: Array<{ value: HomeView; label: TextKey; note: TextKey }> = [
 ];
 
 /**
- * How Inicio looks, as a drawing of the screen (1.36.0): Resumen (the
+ * How Inicio looks, as a drawing of the screen (1.37.0): Resumen (the
  * cards and what's left to pay), Lista or Calendario. `row` = three
  * thumbnails side by side like the iPhone's Apariencia (Ajustes); `list` =
  * one per line with its note (the welcome).
