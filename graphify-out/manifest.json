@@ -3264,8 +3264,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/ingest/pushText.gen.js": {
-    "mtime": 1795569143.459954,
-    "seen": 1795569154.4667766,
+    "mtime": 1795569204.0319576,
+    "seen": 1795570169.0146983,
     "ast_hash": "66249f7f8cc9fb91b82f0abb5336b4cb",
     "semantic_hash": ""
   },
@@ -3624,9 +3624,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795569143.3941088,
-    "seen": 1795569154.4668994,
-    "ast_hash": "bd5600d27a49e31d496eefe9970763d2",
+    "mtime": 1795570120.8694396,
+    "seen": 1795570169.0147743,
+    "ast_hash": "0c791968f0497174156d217d89f6f215",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -5094,9 +5094,9 @@
     "semantic_hash": ""
   },
   "src/features/dashboard/HomeMovements.tsx": {
-    "mtime": 1795569041.4192395,
-    "seen": 1795569154.4661744,
-    "ast_hash": "d1b5d8365807fb0ba5bcfe9f647e194a",
+    "mtime": 1795570095.7064068,
+    "seen": 1795570169.0144744,
+    "ast_hash": "bd9d3cda154e512cde6a6951293231a5",
     "semantic_hash": ""
   },
   "src/features/settings/HomeViewSheet.tsx": {

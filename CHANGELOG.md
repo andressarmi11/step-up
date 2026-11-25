@@ -21,10 +21,11 @@ so each heading is unique; the dates are the real ones.
   there's no room below, and "Ver todos los movimientos" fits on one line.
 
 ### Changed
-- The calendar days lose the "más color, más gasto" fill: a grey dot under
-  a day with spending, a green one with income, the orange ring when
-  something is left to pay (as in the first design). Ajustes › Inicio's
-  drawing shows the dots too.
+- The calendar looks like the first design (0-comparacion.png, Root
+  2026-11-24): no "más color, más gasto" fill; one small dot per movement
+  under the day (three at most): grey spent, green income, an orange ring
+  for what's left to pay. Today, or the day picked, is a black circle.
+  Ajustes › Inicio's drawing shows the dots too.
 
 ## [1.37.0] — 2026-11-25
 

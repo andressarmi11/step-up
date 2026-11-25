@@ -93,12 +93,15 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
     let spent = 0;
     let due = false;
     let income = false;
+    // One dot per movement, three at most (as in 0-comparacion.png): grey
+    // spent, green income, an orange ring for what's left to pay.
+    const dots: Array<'spent' | 'income' | 'due'> = [];
     for (const tx of list) {
-      if (tx.type === 'income') { income = true; continue; }
+      if (tx.type === 'income') { income = true; dots.push('income'); continue; }
       if (!tx.listDate) spent += tx.amount;
-      if (!tx.echo && tx.status === 'pending') due = true;
+      if (!tx.echo && tx.status === 'pending') { due = true; dots.push('due'); } else dots.push('spent');
     }
-    return { spent, due, income };
+    return { spent, due, income, dots: dots.slice(0, 3) };
   };
 
   const pending = useMemo(
@@ -256,6 +259,8 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
           const isToday = date === today;
           const isDay = date === day;
           const tripDay = inTrip(date);
+          // The day in black: the one picked, or today while none is.
+          const dark = !out && (isDay || (isToday && !day));
           return (
             <button
               key={date}
@@ -279,19 +284,17 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
               <span
                 className="figures"
                 style={{
-                  width: 34, height: 34, borderRadius: 10, display: 'grid', placeItems: 'center',
-                  fontSize: 'var(--fs-15)', fontWeight: isToday || isDay ? 700 : 500,
-                  boxShadow: !out && info.due ? 'inset 0 0 0 2px var(--warning)' : undefined,
-                  outline: isDay ? '2.5px solid var(--q10)' : isToday ? '2px solid var(--text)' : undefined,
-                  outlineOffset: 1,
+                  width: 34, height: 34, borderRadius: 999, display: 'grid', placeItems: 'center',
+                  fontSize: 'var(--fs-15)', fontWeight: dark ? 700 : 500,
+                  background: dark ? 'var(--text)' : 'transparent',
+                  color: dark ? 'var(--paper)' : isToday ? 'var(--q10-text)' : undefined,
                 }}
               >
                 {Number(date.slice(8, 10))}
               </span>
               <span aria-hidden style={{ height: 8, display: 'flex', alignItems: 'center', gap: 3, color: 'var(--q10-text)' }}>
-                {!out && info.spent > 0 && <span style={dot('var(--text-faint)')} />}
-                {!out && info.income && <span style={dot('var(--positive)')} />}
-                {!out && tripDay && !info.spent && !info.income && <IconPlane size={9} stroke={2} />}
+                {!out && info.dots.map((k, i) => <span key={i} style={dot(k)} />)}
+                {!out && tripDay && info.dots.length === 0 && <IconPlane size={9} stroke={2} />}
               </span>
             </button>
           );
@@ -320,9 +323,9 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
         {seeAll}
       </>) : (
         <p style={{ margin: 0, padding: '4px 14px 14px', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px 14px', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
-          <span><span aria-hidden style={{ ...dot('var(--text-faint)'), display: 'inline-block', marginRight: 5 }} />{t('home.legendSpent')}</span>
-          <span><span aria-hidden style={{ display: 'inline-block', width: 9, height: 9, borderRadius: 3, boxShadow: 'inset 0 0 0 2px var(--warning)', marginRight: 5 }} />{t('home.leftToPay')}</span>
-          <span><span aria-hidden style={{ ...dot('var(--positive)'), display: 'inline-block', marginRight: 5 }} />{t('home.legendIncome')}</span>
+          <span><span aria-hidden style={{ ...dot('spent'), display: 'inline-block', marginRight: 5 }} />{t('home.legendSpent')}</span>
+          <span><span aria-hidden style={{ ...dot('income'), display: 'inline-block', marginRight: 5 }} />{t('home.legendIncome')}</span>
+          <span><span aria-hidden style={{ ...dot('due'), display: 'inline-block', marginRight: 5 }} />{t('home.leftToPay')}</span>
           <span style={{ flexBasis: '100%', textAlign: 'center' }}>{t('home.tapADay')}</span>
         </p>
       )}
@@ -429,7 +432,11 @@ function weekOf(date: string): string[] {
   return Array.from({ length: 7 }, (_, i) => toISO(addDays(start, i)));
 }
 
-const dot = (background: string): React.CSSProperties => ({ width: 6, height: 6, borderRadius: 999, background, flex: 'none' });
+const dot = (kind: 'spent' | 'income' | 'due'): React.CSSProperties => ({
+  width: 6, height: 6, borderRadius: 999, flex: 'none', boxSizing: 'border-box',
+  background: kind === 'spent' ? 'var(--text-faint)' : kind === 'income' ? 'var(--positive)' : 'transparent',
+  border: kind === 'due' ? '1.5px solid var(--warning)' : 'none',
+});
 
 const card: React.CSSProperties = { background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden' };
 const textButton: React.CSSProperties = {
