@@ -25,7 +25,7 @@ const settings: Required<Settings> = {
   id: 'singleton', displayName: 'Root', currency: 'COP', locale: 'es-CO', payDays: [15, 30], defaultPaymentMethodId: null,
   reminderDefaultDaysBefore: 1, reminder: RULE, theme: 'dark', quickCurrencies: ['USD'], extraCurrencies: ['JPY'], onboardedAt: 'o',
   payInfo: { bank: 'B', accountType: 'savings', number: '1' }, payAccounts: [{ bank: 'B', accountType: 'savings', number: '1' }],
-  savingsOpening: 500_000, savingsOpeningSince: '2026-01-01', ignoredMerchants: ['RAPPI'], payDayShift: 'before', inboxDigest: false, dailyNudge: true,
+  savingsOpening: 500_000, savingsOpeningSince: '2026-01-01', ignoredMerchants: ['RAPPI'], payDayShift: 'before', inboxDigest: false, dailyNudge: true, homeView: 'calendar',
   reconcileMark: { date: '2026-11-10', at: '2026-11-10T15:00:00Z', balance: 1_000_000, implied: 250_000, adjustId: 'adj' },
   fieldsAt: { reconcileMark: '2026-11-10T15:00:00Z' }, updatedAt: 'u',
 };

@@ -38,6 +38,13 @@ base('the initial setup asks for name, currency, pay periods and categories', as
   // 5. Categories — remove one and finish.
   await expect(page.getByText('¿Cuáles categorías usas?')).toBeVisible();
   await page.getByRole('button', { name: /Viajes/ }).click();
+  // The count is in Spanish (it used to read "13 selectedIds").
+  await expect(page.getByText(/^\d+ seleccionadas$/)).toBeVisible();
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+
+  // 6. How Inicio looks: Resumen comes chosen (1.36.0).
+  await expect(page.getByText('¿Cómo quieres ver tu Inicio?')).toBeVisible();
+  await expect(page.getByRole('radio', { name: /Resumen/ })).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('button', { name: 'Empezar' }).click();
 
   // It's in the app, greets by name and already uses the chosen currency.
@@ -70,6 +77,7 @@ base('the pay asked in the setup fills "Puedes gastar hoy" from the first day', 
   await page.getByLabel('Lo que te entra').fill('2000000');
   await expect(page.getByLabel('Lo que te entra')).toHaveValue('2.000.000');
   await page.getByRole('button', { name: 'Siguiente' }).click();
+  await page.getByRole('button', { name: 'Siguiente' }).click(); // how Inicio looks (Resumen)
   await page.getByRole('button', { name: 'Empezar' }).click();
   await page.getByRole('button', { name: 'Omitir' }).click();
   // The 10th's pay already came in (received), so there's an allowance for today.
@@ -81,6 +89,7 @@ base('it does not ask again once configured', async ({ page }) => {
   await page.goto('');
   await page.getByLabel('Tu nombre').fill('Andrés');
   for (let i = 0; i < 4; i += 1) await page.getByRole('button', { name: 'Siguiente' }).click();
+  await page.getByRole('button', { name: 'Siguiente' }).click(); // how Inicio looks (Resumen)
   await page.getByRole('button', { name: 'Empezar' }).click();
   await expect(page.getByRole('heading', { name: 'Hola, Andrés' })).toBeVisible();
 
@@ -115,6 +124,7 @@ base('you can choose to be paid once a month', async ({ page }) => {
   await page.getByRole('button', { name: 'Siguiente' }).click();
   await expect(page.getByText('¿Cuánto te entra cada mes?')).toBeVisible();
   await page.getByRole('button', { name: 'Siguiente' }).click();
+  await page.getByRole('button', { name: 'Siguiente' }).click(); // how Inicio looks (Resumen)
   await page.getByRole('button', { name: 'Empezar' }).click();
   await expect(page.getByRole('heading', { name: 'Hola, Andrés' })).toBeVisible();
   await page.getByRole('button', { name: 'Omitir' }).click();
@@ -143,6 +153,7 @@ base('you can switch to monthly later, from Settings', async ({ page }) => {
   await page.goto('');
   await page.getByLabel('Tu nombre').fill('Andrés');
   for (let i = 0; i < 4; i += 1) await page.getByRole('button', { name: 'Siguiente' }).click();
+  await page.getByRole('button', { name: 'Siguiente' }).click(); // how Inicio looks (Resumen)
   await page.getByRole('button', { name: 'Empezar' }).click();
   await expect(page.getByRole('heading', { name: 'Hola, Andrés' })).toBeVisible();
 

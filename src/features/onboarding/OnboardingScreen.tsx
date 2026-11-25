@@ -5,23 +5,27 @@ import { localRepository } from '@/data/local/localRepository';
 import { db } from '@/data/db';
 import { CURRENCIES, currencySample, safeDisplayNames } from '@/domain/money/currencies';
 import { DEFAULT_CATEGORIES } from '@/domain/seed/defaultCategories';
-import { setMoneyLocale, formatMoney, groupTyped, symbolOf } from '@/domain/money/format';
+import { setMoneyLocale, groupTyped, symbolOf } from '@/domain/money/format';
 import { savePayRules } from './payRules';
 import { haptic } from '@/lib/haptic';
 import { requestSync } from '@/data/sync/useCloudSync';
-import type { Settings } from '@/domain/types';
+import type { HomeView, Settings } from '@/domain/types';
+import { CategoryIcon } from '@/components/ui/CategoryIcon';
+import { HomeViewPicker } from '@/features/settings/HomeViewSheet';
+import { fill } from '@/lib/dateLabels';
 import { categoryColor } from '@/domain/seed/categoryColor';
 import { useLanguage } from '@/i18n/language';
 import { requestTour } from '@/features/tour/tourFlag';
 
-const STEPS = ['nombre', 'moneda', 'quincenas', 'pago', 'categorias'] as const;
+const STEPS = ['nombre', 'moneda', 'quincenas', 'pago', 'categorias', 'inicio'] as const;
 type Step = typeof STEPS[number];
 
 /**
- * Initial setup: five questions, one per screen.
+ * Initial setup: six questions, one per screen.
  *
  * It only asks what changes how the app looks from the first second
- * (name, currency, pay-period days, how much comes in, categories). The pay
+ * (name, currency, pay-period days, how much comes in, categories, how
+ * Inicio shows the movements). The pay
  * can be skipped: without it "Puedes gastar hoy" stays empty (P-1). Everything else has a
  * reasonable default and gets changed later in Settings — a long
  * questionnaire before being able to use anything is the fastest way to
@@ -41,6 +45,8 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
   const [saving, setGuardando] = useState(false);
   // What comes in each pay, as typed (digits only). Empty = skipped.
   const [pay, setPay] = useState('');
+  // How Inicio shows the movements (1.36.0). Resumen unless they pick another.
+  const [homeView, setHomeView] = useState<HomeView>(settings.homeView ?? 'summary');
 
   const currentStep: Step = STEPS[step] ?? 'nombre';
   const chosenCurrency = CURRENCIES.find((c) => c.code === moneda) ?? CURRENCIES[0]!;
@@ -62,6 +68,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
         locale: chosenCurrency.locale,
         payDays: payDays,
         payDayShift,
+        homeView,
         onboardedAt: new Date().toISOString(),
       });
       // Categories are already seeded: the ones not chosen get removed.
@@ -251,14 +258,20 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
                         fontSize: 'var(--text-base)', fontWeight: 600, cursor: 'pointer',
                       }}
                     >
-                      <span aria-hidden>{c.icon}</span>{c.name}
+                      <CategoryIcon icon={c.icon} size={17} />{c.name}
                     </button>
                   );
                 })}
               </div>
               <p style={{ marginTop: 14, fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>
-                {chosen.size} selectedIds · ejemplo: {formatMoney(125_000, chosenCurrency.code)}
+                {fill(t('onboarding.nSelected'), { n: chosen.size })}
               </p>
+            </Question>
+          )}
+
+          {currentStep === 'inicio' && (
+            <Question title={t('home.viewQuestion')} help={t('home.viewChangeLater')}>
+              <HomeViewPicker value={homeView} onChange={(v) => { haptic('light'); setHomeView(v); }} layout="list" />
             </Question>
           )}
         </div>

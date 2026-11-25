@@ -1,0 +1,47 @@
+import { IconCheck, IconTrash } from '@tabler/icons-react';
+import { useT } from '@/i18n/language';
+
+/**
+ * Design review 2026-11-10: while selecting on the phone, the bar at the
+ * bottom is the actions bar. It covers the tab bar and its +: one blue
+ * button, red only as text. Movimientos and Inicio (1.37.0) share it.
+ */
+export function SelectionBar({ enabled, onDelete, onMarkPaid }: {
+  enabled: boolean;
+  onDelete: () => void;
+  onMarkPaid: () => void;
+}) {
+  const t = useT();
+  return (
+    <div
+      role="toolbar"
+      aria-label={t('transactions.selectionActions')}
+      style={{
+        position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 45,
+        padding: '12px 14px calc(var(--safe-bottom) + 12px)',
+        background: 'var(--surface)', borderTop: '1px solid var(--line)',
+      }}
+    >
+      <div style={{ maxWidth: 560, marginInline: 'auto', display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: 10 }}>
+        <button type="button" onClick={onDelete} disabled={!enabled} style={barAction(enabled, false)}>
+          <IconTrash size={17} stroke={2} aria-hidden />
+          {t('action.delete')}
+        </button>
+        <button type="button" onClick={onMarkPaid} disabled={!enabled} style={barAction(enabled, true)}>
+          <IconCheck size={17} stroke={2.4} aria-hidden />
+          {t('transactions.markPaidMany')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function barAction(on: boolean, primary: boolean): React.CSSProperties {
+  return {
+    height: 50, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+    border: primary ? 'none' : '1px solid var(--line-strong)',
+    background: primary ? (on ? 'var(--q10)' : 'var(--surface-sunken)') : 'none',
+    color: !on ? 'var(--text-faint)' : primary ? 'var(--on-accent)' : 'var(--danger-text)',
+    fontWeight: 700, fontSize: 'var(--fs-15)', cursor: on ? 'pointer' : 'not-allowed',
+  };
+}

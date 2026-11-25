@@ -1,17 +1,13 @@
 import { payDaysOf } from '@/domain/period/period';
 import { useLanguage } from '@/i18n/language';
-import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { runSafe } from '@/lib/runSafe';
-import { useConfirm } from '@/components/ui/ConfirmSheet';
-import { showToast } from '@/components/ui/Toast';
+import { Fragment, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { isSharedMonth } from '@/domain/shared/effect';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { MonthNav, monthName, widestMonthLabel } from '@/components/ui/MonthNav';
 import { Segmented } from '@/components/ui/Segmented';
-import { IconCalendar, IconCheck, IconChevronDown, IconListCheck, IconPlane, IconSearch, IconTrash } from '@tabler/icons-react';
+import { IconCalendar, IconChevronDown, IconListCheck, IconPlane, IconSearch } from '@tabler/icons-react';
 import { relativeDayLabel } from '@/components/ui/MiniCalendar';
 import { useTrips } from '@/data/local/trips';
 import { tripOn } from '@/features/trips/funding';
@@ -21,10 +17,8 @@ import { CalendarView } from '@/features/calendar/CalendarView';
 import { MovementsSkeletonBody, rememberMovementsShape } from '@/components/ui/Skeleton';
 import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
-import { deleteInstallmentPlan, createInstallmentPlan } from '@/data/local/installmentPlans';
 import { seedDemoTransactions } from '@/data/local/demoData';
 import { ensureMonthMaterialized } from '@/data/local/materialize';
-import { maybeScheduleReminder } from '@/features/notifications/scheduleReminder';
 import { useReminderIds } from '@/features/notifications/useReminderIds';
 import { formatMoney, formatSigned } from '@/domain/money/format';
 import { calculatePeriod, periodMonthOf, periodsOfMonth } from '@/domain/period/period';
@@ -36,16 +30,13 @@ import { todayISO } from '@/lib/todayISO';
 import { interpretText } from '@/domain/nlp/interpret';
 import { isEmptyCarry, type Transaction } from '@/domain/types';
 import { groupByDay, groupByPeriod, splitsAcrossPeriods, type ListTx } from './groupByPeriod';
-import { closesStatement } from '@/domain/credit-card/closesStatement';
-import { cardPaymentRow } from '@/domain/credit-card/cardPayment';
-import { PayFromSheet } from '@/features/credit-card/PayFromSheet';
-import { nowISO } from '@/lib/todayISO';
 import { shortDay } from '@/lib/formatShortDate';
 import { applyFilters, type StatusFilter, type TypeFilter } from './filters';
-import { canDeleteHere, useActiveSharedGroups } from './sharedDeletable';
 import { TABLE_COLUMNS, TransactionRow, TransactionTableRow } from './TransactionRow';
 import { useInboxContext } from '@/features/inbox/InboxProvider';
-import { TransactionForm, type Prefill } from './TransactionForm';
+import { type Prefill } from './TransactionForm';
+import { useMovementActions } from './useMovementActions';
+import { SelectionBar } from './SelectionBar';
 import { EMPTY } from '@/lib/empty';
 import { useAllTransactions } from '@/data/local/allTransactions';
 
@@ -68,9 +59,6 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   const monthInSentence = (m: number) => monthName(m);
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const [editing, setEditing] = useState<Transaction | null>(null);
-  const [formOpen, setFormOpen] = useState(false);
-  const [prefill, setPrefill] = useState<Prefill | undefined>();
   const [ownQuery, setOwnQuery] = useState('');
   const query = embedded ? embedded.query : ownQuery;
   const setQuery = embedded ? embedded.onQueryChange : setOwnQuery;
@@ -87,17 +75,16 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   // null = we're not selecting. An empty Set = selection mode, with nothing
   // chosen yet. modify
   const [selection, setSelection] = useState<Set<string> | null>(null);
-  const confirm = useConfirm();
-  const [applying, setApplying] = useState(false);
   const [loadingDemo, setLoadingDemo] = useState(false);
 
-  const today = todayISO();
+  // A template string: the React Compiler then knows it is a primitive and keeps the memos below.
+  const today = `${todayISO()}`;
   // A trip running today: Viajes reads "En viaje" and its card sits over the list.
   const tripNow = tripOn(useTrips(), today);
   const tripRows = useLiveQuery(() => (tripNow ? db.transactions.where('tripId').equals(tripNow.id).toArray() : []), [tripNow?.id]) ?? EMPTY;
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
   // Pay days plus the weekend/holiday rule: what every period calculation takes.
-  const schedule = payDaysOf(settings);
+  const schedule = useMemo(() => payDaysOf(settings), [settings]);
   const reminderIds = useReminderIds();
   // The month of today's PERIOD, not the calendar's (periodMonthOf): on the
   // 1st–9th, paid on the 10th/25th, today still sits in last month's view.
@@ -136,77 +123,6 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   // was learned gets lost.
   const conceptIndex = useLiveQuery(() => db.conceptIndex.toArray(), []);
 
-  // Open the form from a URL. Two forms, both for iOS Shortcuts:
-  //
-  //   field by field:
-  //     /movimientos?nuevo=1&tipo=ingreso&monto=3000000&concepto=Sueldo
-  //   in Spanish, which the app interprets:
-  //     /movimientos?texto=gasté 45 mil en el almuerzo
-  //     /movimientos?texto=<the whole bank SMS>
-  //
-  // The second exists because building the URL field by field forces the
-  // Shortcut to pull the amount out with a regular expression, and the
-  // SMS format is the bank's call. Sending the raw text, the app is the
-  // one that interprets it — and it already knows what category you
-  // assigned last time.
-  useEffect(() => {
-    const text = params.get('texto') ?? params.get('sms');
-    if (params.get('nuevo') !== '1' && !text) return;
-
-    // Wait for Dexie to return the payment methods before consuming the
-    // URL. The effect runs on the first render, when useLiveQuery hasn't
-    // resolved yet and `paymentMethods` is []; if we cleared the params
-    // right then, `metodoPorTipo` returned null and the second pass —
-    // this time with the methods loaded — no longer found anything in
-    // the URL. It showed up right where it hurts most: an iOS Shortcut
-    // opening the app cold left the expense with no payment method, with
-    // no way to recover it.
-    if (paymentMethods.length === 0) return;
-    // And wait for what's been learned too, for the same reason: if the
-    // effect runs before Dexie answers, the index arrives empty and the
-    // category the user had already corrected gets silently lost. It
-    // showed up as flakiness: sometimes the Shortcut got it right and
-    // sometimes it didn't.
-    if (conceptIndex === undefined) return;
-
-    let next: Prefill;
-    if (text) {
-      // Same interpretation as quick entry and the inbox. This used to
-      // only use the keyword table, so whatever the user had corrected
-      // in the app got ignored when coming in through the Shortcut.
-      const { parsed: read, categoryId, paymentMethodId } = interpretText(text, todayISO(), {
-        conceptIndex,
-        categoryIds: categories.map((c) => c.id),
-        methodRows: paymentMethods,
-        defaultMethodId: settings.defaultPaymentMethodId ?? null,
-      });
-      next = {
-        type: read.type,
-        concept: read.concept || undefined,
-        amountText: read.amount != null ? String(read.amount) : undefined,
-        date: read.date,
-        categoryId,
-        paymentMethodId,
-        markPaidNow: read.yaOcurrio,
-        currency: read.currency,
-      };
-    } else {
-      next = {
-        type: params.get('tipo') === 'ingreso' ? 'income' : 'expense',
-        concept: params.get('concepto') ?? undefined,
-        amountText: (params.get('monto') ?? '').replace(/[^0-9]/g, '') || undefined,
-        date: params.get('fecha') ?? undefined,
-        markPaidNow: params.get('pagado') === '1' ? true : undefined,
-      };
-    }
-
-    setEditing(null);
-    setPrefill(next);
-    setFormOpen(true);
-    const cleaned = new URLSearchParams(params);
-    for (const k of ['nuevo', 'tipo', 'monto', 'concepto', 'fecha', 'pagado', 'texto', 'sms']) cleaned.delete(k);
-    setParams(cleaned, { replace: true });
-  }, [params, setParams, paymentMethods, categories, conceptIndex, settings]);
 
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
   const methodById = useMemo(() => new Map(paymentMethods.map((m) => [m.id, m])), [paymentMethods]);
@@ -368,208 +284,12 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     () => (selection ? shownRows.filter((t) => selection.has(t.id)) : []),
     [selection, shownRows],
   );
-  // A shared account's rows come back from the account: they're deleted
-  // there, not here (unless the user already left it). The confirmation
-  // only counts what will really go.
-  const activeShared = useActiveSharedGroups();
-  const deletable = useMemo(
-    () => selectedIds.filter((tx) => canDeleteHere(tx, activeShared)),
-    [selectedIds, activeShared],
-  );
-  const sharedSelected = selectedIds.length - deletable.length;
-
   async function markSelectedPaid() {
-    const pending = selectedIds.filter((tx) => tx.status !== 'paid');
-    if (pending.length > 0) {
-      const n = pending.length;
-      const ok = await confirm({
-        tone: 'pos', icon: <IconCheck size={22} stroke={2} />,
-        title: t('cf.sure'),
-        body: fill(t('cf.markPaidBody'), { n }),
-        rows: [
-          ...pending.slice(0, 3).map((tx) => ({ label: tx.concept, value: formatMoney(tx.amount) })),
-          ...(n > 3 ? [{ label: fill(t('cf.andMore'), { n: n - 3 }), value: formatMoney(pending.slice(3).reduce((a, tx) => a + tx.amount, 0)) }] : []),
-          { label: t('analytics.total'), value: formatMoney(pending.reduce((a, tx) => a + tx.amount, 0)) },
-        ],
-        confirmLabel: n === 1 ? t('cf.markPaidOne') : fill(t('cf.markPaidN'), { n }),
-      });
-      if (!ok) return;
-    }
-    setApplying(true);
-    try {
-      const now = new Date().toISOString();
-      const changed = selectedIds.filter((tx) => tx.status !== 'paid'); // already paid: don't move its date
-      for (const tx of changed) await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: now });
-      setSelection(null);
-      // Reversible: no confirmation, a Deshacer instead (DIALOGOS.md §1).
-      if (changed.length) {
-        showToast(fill(t('cf.paidMany'), { n: changed.length }), () => {
-          const later = new Date().toISOString();
-          void Promise.all(changed.map((tx) => localRepository.saveTransaction({ ...tx, updatedAt: later })));
-        });
-      }
-    } finally {
-      setApplying(false);
-    }
+    if (await markPaid(selectedIds)) setSelection(null);
   }
 
   async function deleteSelected() {
-    const skipped = sharedSelected > 0
-      ? ' ' + fill(t(sharedSelected === 1 ? 'transactions.sharedSkippedOne' : 'transactions.sharedSkippedMany'), { n: sharedSelected })
-      : '';
-    if (deletable.length === 0) {
-      showToast(t('transactions.sharedOnlyTitle') + '.' + skipped);
-      return;
-    }
-    const expenses = deletable.filter((tx) => tx.type !== 'income');
-    const incomes = deletable.filter((tx) => tx.type === 'income');
-    const sum = (list: Transaction[]) => list.reduce((a, tx) => a + tx.amount, 0);
-    // Deleting an expense gives the money back; deleting an income takes it away.
-    const effect = sum(expenses) - sum(incomes);
-    const n = deletable.length;
-    const ok = await confirm({
-      tone: 'neg', icon: <IconTrash size={22} stroke={1.8} />,
-      title: n === 1 ? t('cf.deleteTxTitle') : fill(t('cf.deleteManyTitle'), { n }),
-      // Which ones, not only how many: the first three by name.
-      body: `${deletable.slice(0, 3).map((tx) => tx.concept).join(', ')}${n > 3 ? ` ${fill(t('cf.andMore'), { n: n - 3 })}` : ''}. ${t('cf.deleteManyBody')}${skipped}`,
-      rows: [
-        ...(expenses.length ? [{ label: fill(t('cf.rowExpenses'), { n: expenses.length }), value: formatMoney(sum(expenses)), tone: 'neg' as const }] : []),
-        ...(incomes.length ? [{ label: fill(t('cf.rowIncomes'), { n: incomes.length }), value: formatMoney(sum(incomes)), tone: 'pos' as const }] : []),
-        { label: t('cf.rowEffect'), value: formatSigned(effect, effect < 0 ? -1 : 1) },
-      ],
-      confirmLabel: n === 1 ? t('action.delete') : fill(t('cf.deleteN'), { n }),
-    });
-    if (!ok) return;
-    setApplying(true);
-    try {
-      // All or nothing: a reload half way must not leave part of the selection behind.
-      await db.transaction('rw', [db.transactions, db.reminders, db.deletions], async () => {
-        for (const tx of deletable) await localRepository.deleteTransaction(tx.id);
-      });
-      setSelection(null);
-    } finally {
-      setApplying(false);
-    }
-  }
-
-  // A shared account's month row opens the account; everything else, its form.
-  function openTx(tx: Transaction) {
-    if (isSharedMonth(tx) && tx.sharedGroupId) navigate(`/compartidas/${tx.sharedGroupId}`);
-    else { setEditing(tx); setFormOpen(true); }
-  }
-
-  // The last pending purchase of a statement asks which account paid it (D2, 2026-11-23).
-  const accounts = useMemo(() => paymentMethods.filter((m) => m.type !== 'credit'), [paymentMethods]);
-  const [closing, setClosing] = useState<{ tx: Transaction; cardId: string; paymentDate: string; amount: number } | null>(null);
-  async function closeStatement(fromId: string | null) {
-    if (!closing) return;
-    const { tx, cardId, paymentDate, amount } = closing;
-    setClosing(null);
-    const now = nowISO();
-    const payment = fromId ? cardPaymentRow({
-      cardId, paymentDate, fromId, amount, today,
-      concept: fill(t('card.paymentConcept'), { name: methodById.get(cardId)?.name ?? '' }), now,
-    }) : null;
-    await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: now });
-    if (payment) await localRepository.saveTransaction(payment);
-    showToast(t('cf.paidOne'), () => {
-      void localRepository.saveTransaction({ ...tx, updatedAt: nowISO() });
-      if (payment) void localRepository.deleteTransaction(payment.id);
-    });
-  }
-
-  async function togglePaid(tx: Transaction) {
-    if (isSharedMonth(tx)) return openTx(tx);
-    const closes = accounts.length > 0 ? closesStatement(tx, transactions) : null;
-    if (closes) { setClosing({ tx, ...closes }); return; }
-    const paid = tx.status !== 'paid';
-    await localRepository.saveTransaction({ ...tx, status: paid ? 'paid' : 'pending', updatedAt: new Date().toISOString() });
-    // Reversible: no confirmation, a Deshacer instead (DIALOGOS.md §1).
-    showToast(t(paid ? (tx.type === 'income' ? 'cf.receivedOne' : 'cf.paidOne') : 'cf.pendingOne'), () => {
-      void localRepository.saveTransaction({ ...tx, updatedAt: new Date().toISOString() });
-    });
-  }
-
-  // One write at a time (audit FE-2): a double tap on Guardar, Duplicar or
-  // Eliminar wrote twice. A failure says so and the form stays open.
-  const writingRef = useRef(false);
-  async function once(fn: () => Promise<void>) {
-    if (writingRef.current) return;
-    writingRef.current = true;
-    try { await runSafe(fn); } finally { writingRef.current = false; }
-  }
-
-  function handleSave(tx: Transaction, installmentPlan?: { installments: number; installmentAmount?: number }) {
-    return once(() => saveTx(tx, installmentPlan));
-  }
-
-  async function saveTx(tx: Transaction, installmentPlan?: { installments: number; installmentAmount?: number }) {
-    if (installmentPlan && installmentPlan.installments > 1) {
-      const method = tx.paymentMethodId ? paymentMethods.find((m) => m.id === tx.paymentMethodId) : undefined;
-      await createInstallmentPlan(tx, installmentPlan.installments, method, installmentPlan.installmentAmount);
-      closeForm();
-      return;
-    }
-    await localRepository.saveTransaction(tx);
-    void maybeScheduleReminder(tx, settings).catch((e: unknown) => {
-      console.error(t('transactions.couldNotScheduleReminder'), e);
-    });
-    closeForm();
-  }
-
-  /** Deleting one installment deletes the entire plan: one with a hole
-   *  at installment 7 means nothing, and silently throws off the limit. */
-  function handleDelete() {
-    return once(deleteTx);
-  }
-
-  async function deleteTx() {
-    if (!editing) return;
-    const plan = editing.installmentGroupId && (editing.installmentCount ?? 1) > 1;
-    const ok = await confirm({
-      tone: 'neg', icon: <IconTrash size={22} stroke={1.8} />,
-      title: t('cf.deleteTxTitle'),
-      body: fill(t(plan ? 'cf.deletePlanBody' : 'cf.deleteTxBody'), {
-        concept: editing.concept, amount: formatMoney(editing.amount), n: editing.installmentCount ?? 1,
-      }),
-      confirmLabel: t('action.delete'),
-    });
-    if (!ok) return;
-    await deleteInstallmentPlan(editing);
-    closeForm();
-  }
-
-  function handleDuplicate() {
-    return once(duplicateTx);
-  }
-
-  async function duplicateTx() {
-    if (!editing) return;
-    const now = new Date().toISOString();
-    await localRepository.saveTransaction({
-      ...editing,
-      id: crypto.randomUUID(),
-      // A copy is a plain movement of its own: kept as an occurrence it
-      // collides with the original on [recurringRuleId+periodKey] and the
-      // save throws; kept in an installment plan it doubles one installment.
-      recurringRuleId: undefined,
-      periodKey: undefined,
-      installmentGroupId: undefined,
-      installmentNumber: undefined,
-      installmentCount: undefined,
-      purchaseDate: undefined,
-      status: 'pending',
-      quincenaKey: null,
-      createdAt: now,
-      updatedAt: now,
-    });
-    closeForm();
-  }
-
-  function closeForm() {
-    setFormOpen(false);
-    setEditing(null);
-    setPrefill(undefined);
+    if (await deleteMany(selectedIds)) setSelection(null);
   }
 
   async function handleLoadDemo() {
@@ -594,28 +314,82 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     />
   );
 
+  const { openTx, openNew, togglePaid, markPaid, deleteMany, applying, dialogs } = useMovementActions({ transactions, categories, paymentMethods, settings });
+
+  // Open the form from a URL. Two forms, both for iOS Shortcuts:
+  //
+  //   field by field:
+  //     /movimientos?nuevo=1&tipo=ingreso&monto=3000000&concepto=Sueldo
+  //   in Spanish, which the app interprets:
+  //     /movimientos?texto=gasté 45 mil en el almuerzo
+  //     /movimientos?texto=<the whole bank SMS>
+  //
+  // The second exists because building the URL field by field forces the
+  // Shortcut to pull the amount out with a regular expression, and the
+  // SMS format is the bank's call. Sending the raw text, the app is the
+  // one that interprets it — and it already knows what category you
+  // assigned last time.
+  useEffect(() => {
+    const text = params.get('texto') ?? params.get('sms');
+    if (params.get('nuevo') !== '1' && !text) return;
+
+    // Wait for Dexie to return the payment methods before consuming the
+    // URL. The effect runs on the first render, when useLiveQuery hasn't
+    // resolved yet and `paymentMethods` is []; if we cleared the params
+    // right then, `metodoPorTipo` returned null and the second pass —
+    // this time with the methods loaded — no longer found anything in
+    // the URL. It showed up right where it hurts most: an iOS Shortcut
+    // opening the app cold left the expense with no payment method, with
+    // no way to recover it.
+    if (paymentMethods.length === 0) return;
+    // And wait for what's been learned too, for the same reason: if the
+    // effect runs before Dexie answers, the index arrives empty and the
+    // category the user had already corrected gets silently lost. It
+    // showed up as flakiness: sometimes the Shortcut got it right and
+    // sometimes it didn't.
+    if (conceptIndex === undefined) return;
+
+    let next: Prefill;
+    if (text) {
+      // Same interpretation as quick entry and the inbox. This used to
+      // only use the keyword table, so whatever the user had corrected
+      // in the app got ignored when coming in through the Shortcut.
+      const { parsed: read, categoryId, paymentMethodId } = interpretText(text, todayISO(), {
+        conceptIndex,
+        categoryIds: categories.map((c) => c.id),
+        methodRows: paymentMethods,
+        defaultMethodId: settings.defaultPaymentMethodId ?? null,
+      });
+      next = {
+        type: read.type,
+        concept: read.concept || undefined,
+        amountText: read.amount != null ? String(read.amount) : undefined,
+        date: read.date,
+        categoryId,
+        paymentMethodId,
+        markPaidNow: read.yaOcurrio,
+        currency: read.currency,
+      };
+    } else {
+      next = {
+        type: params.get('tipo') === 'ingreso' ? 'income' : 'expense',
+        concept: params.get('concepto') ?? undefined,
+        amountText: (params.get('monto') ?? '').replace(/[^0-9]/g, '') || undefined,
+        date: params.get('fecha') ?? undefined,
+        markPaidNow: params.get('pagado') === '1' ? true : undefined,
+      };
+    }
+
+    openNew(next);
+    const cleaned = new URLSearchParams(params);
+    for (const k of ['nuevo', 'tipo', 'monto', 'concepto', 'fecha', 'pagado', 'texto', 'sms']) cleaned.delete(k);
+    setParams(cleaned, { replace: true });
+  }, [params, setParams, paymentMethods, categories, conceptIndex, settings, openNew]);
+
   const selectedLabel = t('transactions.nSelected')
     .replace('{n}', String(selectedIds.length))
     .replace('{s}', selectedIds.length === 1 ? '' : 's');
-  const dialogs = (<>
-      {closing && <PayFromSheet accounts={accounts} onPick={(id) => void closeStatement(id)} onClose={() => setClosing(null)} />}
-      {formOpen && (
-        <TransactionForm
-          existing={editing}
-          prefill={editing ? undefined : prefill}
-          categories={categories}
-          paymentMethods={paymentMethods}
-          defaultPaymentMethodId={settings.defaultPaymentMethodId ?? paymentMethods.find((m) => m.isDefault)?.id ?? null}
-          mainCurrency={settings.currency}
-          quickCurrencies={settings.quickCurrencies}
-          onSave={handleSave}
-          onDelete={editing ? handleDelete : undefined}
-          onDuplicate={editing ? handleDuplicate : undefined}
-          onCancel={closeForm}
-          onRecurring={editing ? undefined : () => { closeForm(); navigate('/ajustes/recurrentes?nuevo=1'); }}
-        />
-      )}
-  </>);
+
 
   if (embedded) {
     const filterChips = transactions.length > 0 && (
@@ -889,6 +663,8 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
             // Short placeholder so it isn't cut at 390 px; the label keeps the scope (F-19).
             placeholder={t('transactions.searchShort')}
             aria-label={t('transactions.search')}
+            // Inicio's ⋯ › Buscar lands here with the keyboard up (1.36.0).
+            autoFocus={params.get('buscar') === '1'}
             type="search"
             style={{
               flex: 1, minWidth: 0, height: '100%', border: 'none', outline: 'none',
@@ -1085,38 +861,11 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       </>)}
 
       {inSelection && !embedded && (
-        // Design review 2026-11-10: while selecting, the bar at the bottom is the
-        // actions bar. It covers the tab bar and its +: one blue button, red only as text.
-        <div
-          role="toolbar"
-          aria-label={t('transactions.selectionActions')}
-          style={{
-            position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 45,
-            padding: '12px 14px calc(var(--safe-bottom) + 12px)',
-            background: 'var(--surface)', borderTop: '1px solid var(--line)',
-          }}
-        >
-          <div style={{ maxWidth: 560, marginInline: 'auto', display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: 10 }}>
-            <button
-              type="button"
-              onClick={() => void deleteSelected()}
-              disabled={selectedIds.length === 0 || applying}
-              style={barAction(selectedIds.length > 0 && !applying, false)}
-            >
-              <IconTrash size={17} stroke={2} aria-hidden />
-              {t('action.delete')}
-            </button>
-            <button
-              type="button"
-              onClick={() => void markSelectedPaid()}
-              disabled={selectedIds.length === 0 || applying}
-              style={barAction(selectedIds.length > 0 && !applying, true)}
-            >
-              <IconCheck size={17} stroke={2.4} aria-hidden />
-              {t('transactions.markPaidMany')}
-            </button>
-          </div>
-        </div>
+        <SelectionBar
+          enabled={selectedIds.length > 0 && !applying}
+          onDelete={() => void deleteSelected()}
+          onMarkPaid={() => void markSelectedPaid()}
+        />
       )}
 
       {dialogs}
@@ -1141,16 +890,6 @@ function ownReminder(tx: Transaction): boolean {
 }
 
 /** The selection bar's buttons: the blue one acts, deleting is an outline with red text. */
-function barAction(on: boolean, primary: boolean): React.CSSProperties {
-  return {
-    height: 50, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-    border: primary ? 'none' : '1px solid var(--line-strong)',
-    background: primary ? (on ? 'var(--q10)' : 'var(--surface-sunken)') : 'none',
-    color: !on ? 'var(--text-faint)' : primary ? 'var(--on-accent)' : 'var(--danger-text)',
-    fontWeight: 700, fontSize: 'var(--fs-15)', cursor: on ? 'pointer' : 'not-allowed',
-  };
-}
-
 const buttonText: React.CSSProperties = {
   border: 'none', background: 'none', color: 'var(--q10-text)',
   fontSize: 'var(--fs-15)', fontWeight: 600, cursor: 'pointer',
