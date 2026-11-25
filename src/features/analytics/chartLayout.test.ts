@@ -60,7 +60,7 @@ describe('leerDisposicion', () => {
      reconciling, that chart would stay invisible forever. */
   it("appends at the end the charts that weren't there when it was saved", () => {
     localStorage.setItem('step-up:analytics-layout',
-      JSON.stringify({ order: ['by-method', 'spend-by-category'], hiddenIds: [] }));
+      JSON.stringify({ order: ['by-method', 'spend-by-category'], hiddenIds: [], v: 2 }));
     const { order } = readChartLayout();
     expect(order.slice(0, 2)).toEqual(['by-method', 'spend-by-category']);
     expect(order).toHaveLength(DEFAULT_ORDER.length);
@@ -89,16 +89,31 @@ describe('ids from before the redesign', () => {
       hiddenIds: [],
     }));
     // "income-vs-expenses" came back in Índigo with the same id, so it keeps its place.
+    // And, saved before 1.36.0, the Balance circle (that id) moves to the top.
     expect(readChartLayout().order).toEqual([
-      'by-method', 'spend-by-category', 'budgets', 'income-vs-expenses', 'fixed-vs-variable', ...OPTIONAL_CHARTS,
+      'spend-by-category', 'by-method', 'budgets', 'income-vs-expenses', 'fixed-vs-variable', ...OPTIONAL_CHARTS,
     ]);
   });
 
   it('a merged card stays visible unless everything it replaced was hidden', () => {
     localStorage.setItem('step-up:analytics-layout', JSON.stringify({ order: [], hiddenIds: ['distribution'] }));
     expect(readChartLayout().hiddenIds).toEqual(OPTIONAL_CHARTS);
-    localStorage.setItem('step-up:analytics-layout', JSON.stringify({ order: [], hiddenIds: ['distribution', 'balance-by-category', 'debit-vs-credit'] }));
+    localStorage.setItem('step-up:analytics-layout', JSON.stringify({ order: [], hiddenIds: ['distribution', 'balance-by-category', 'debit-vs-credit'], v: 2 }));
     expect(readChartLayout().hiddenIds).toEqual(['spend-by-category', 'by-method', ...OPTIONAL_CHARTS]);
+  });
+});
+
+describe('the Balance circle (1.36.0)', () => {
+  it('goes first and shown in a layout saved before it, once', () => {
+    localStorage.setItem('step-up:analytics-layout', JSON.stringify({
+      order: ['budgets', 'income-vs-expenses', 'spend-by-category', 'by-method'], hiddenIds: ['spend-by-category'],
+    }));
+    const d = readChartLayout();
+    expect(d.order.slice(0, 3)).toEqual(['spend-by-category', 'budgets', 'income-vs-expenses']);
+    expect(d.hiddenIds).not.toContain('spend-by-category');
+    // Moved down and saved again: it stays where the user put it.
+    saveChartLayout({ ...d, order: move(d.order, 'spend-by-category', 1) });
+    expect(readChartLayout().order.slice(0, 2)).toEqual(['budgets', 'spend-by-category']);
   });
 });
 
@@ -112,9 +127,9 @@ describe('folded cards', () => {
 });
 
 describe('Índigo: optional, drawn and own charts', () => {
-  it('the factory order starts with Presupuestos and hides the three optional ones', () => {
+  it('the factory order starts with the Balance circle and hides the optional ones', () => {
     expect(readChartLayout()).toEqual(FACTORY_LAYOUT);
-    expect(DEFAULT_ORDER.slice(0, 5)).toEqual(['budgets', 'spend-by-category', 'income-vs-expenses', 'fixed-vs-variable', 'by-method']);
+    expect(DEFAULT_ORDER.slice(0, 5)).toEqual(['spend-by-category', 'budgets', 'income-vs-expenses', 'fixed-vs-variable', 'by-method']);
   });
 
   it('an optional chart the user turned on stays on after a reload', () => {

@@ -54,8 +54,9 @@ test('paid on the 30th, Inicio, Análisis and Movimientos show the same month, n
   await expect(page.getByText(/^Oct(ubre)? 2026$/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Balance de Octubre' })).toBeVisible();
   await expect(page.getByTestId('range-days')).toHaveText('30 Sep – 29 Oct');
-  await expect(page.getByText(/Ingresos\s*\$\s*4\.185\.000/)).toBeVisible();
-  await expect(page.getByText(/Gastos\s*\$\s*1\.000\.000/).first()).toBeVisible();
+  // X5: the sum under the circle.
+  await expect(page.getByText(/Ingresos\s*\+\s*\$\s*4\.185\.000/)).toBeVisible();
+  await expect(page.getByText(/Egresos\s*−\s*\$\s*1\.000\.000/).first()).toBeVisible();
   // Paid monthly, a "quincena" would be the month again: no such option.
   await expect(page.getByText('Quincena', { exact: true })).toHaveCount(0);
 

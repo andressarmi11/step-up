@@ -12,6 +12,22 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.36.0] — 2026-11-24
+
+### Changed
+- Análisis: the first card is now "Balance de <periodo>", a circle of what
+  came in (Root, 2026-11-24, design X5). Each spending category takes its
+  part in its own color, then Ahorro and what is left (Libre, soft green).
+  The middle says only "Libre N%"; under it, the sum that makes the balance:
+  Ingresos + / Egresos − / Ahorro − / Pagado con ahorros + / = Balance, in
+  whole pesos. Tapping a part (or the ‹ › arrows) lights it and the middle
+  says its name, share and amount, with "Ver movimientos" (Ahorro and
+  "Otros" open their list; Libre only explains). More out than in: the
+  balance in red in the middle and no Libre. It replaces both the balance
+  card and "Gastos por categoría" on the phone; desktop keeps its layout.
+- A layout saved before 1.36.0 gets this card moved to the top and shown,
+  once; after that it stays wherever the user moves it.
+
 ## [1.35.0] — 2026-11-24
 
 ### Added
