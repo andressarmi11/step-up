@@ -3373,7 +3373,7 @@ var ES = {
   "home.noMovementsYet": "Todav\xEDa no hay movimientos este mes.",
   "home.daySpent": "Gastaste {amount}",
   "home.legendIncome": "Ingreso",
-  "home.legendSpent": "M\xE1s color, m\xE1s gasto",
+  "home.legendSpent": "Gasto",
   "home.backToMonth": "Ver el mes completo",
   "home.dayEmpty": "Nada este d\xEDa.",
   "home.tapADay": "Toca un d\xEDa para ver sus movimientos.",
@@ -3390,7 +3390,7 @@ var ES = {
   "home.viewList": "Lista",
   "home.viewListNote": "Tus movimientos, del m\xE1s nuevo al m\xE1s viejo",
   "home.viewCalendar": "Calendario",
-  "home.viewCalendarNote": "Tu mes d\xEDa a d\xEDa, a color",
+  "home.viewCalendarNote": "Tu mes d\xEDa a d\xEDa, con puntos",
   "onboarding.nSelected": "{n} seleccionadas"
 };
 
@@ -5737,7 +5737,7 @@ var EN = {
   "home.noMovementsYet": "No transactions this month yet.",
   "home.daySpent": "You spent {amount}",
   "home.legendIncome": "Income",
-  "home.legendSpent": "More colour, more spending",
+  "home.legendSpent": "Spending",
   "home.backToMonth": "See the whole month",
   "home.dayEmpty": "Nothing on this day.",
   "home.tapADay": "Tap a day to see its transactions.",
@@ -5754,7 +5754,7 @@ var EN = {
   "home.viewList": "List",
   "home.viewListNote": "Your transactions, newest first",
   "home.viewCalendar": "Calendar",
-  "home.viewCalendarNote": "Your month day by day, in colour",
+  "home.viewCalendarNote": "Your month day by day, with dots",
   "onboarding.nSelected": "{n} selected"
 };
 

@@ -12,6 +12,20 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.37.1] — 2026-11-25
+
+### Fixed
+- Inicio › Calendario (Root, 2026-11-24): the ⋯ menu opened under the tab
+  bar and the + button and blended into the calendar. It now opens over
+  everything with a dimmed background and its own edge, above the ⋯ when
+  there's no room below, and "Ver todos los movimientos" fits on one line.
+
+### Changed
+- The calendar days lose the "más color, más gasto" fill: a grey dot under
+  a day with spending, a green one with income, the orange ring when
+  something is left to pay (as in the first design). Ajustes › Inicio's
+  drawing shows the dots too.
+
 ## [1.37.0] — 2026-11-25
 
 ### Added

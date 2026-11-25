@@ -2376,7 +2376,7 @@ export const ES = {
     'home.noMovementsYet': 'Todavía no hay movimientos este mes.',
     'home.daySpent': 'Gastaste {amount}',
     'home.legendIncome': 'Ingreso',
-    'home.legendSpent': 'Más color, más gasto',
+    'home.legendSpent': 'Gasto',
     'home.backToMonth': 'Ver el mes completo',
     'home.dayEmpty': 'Nada este día.',
     'home.tapADay': 'Toca un día para ver sus movimientos.',
@@ -2393,7 +2393,7 @@ export const ES = {
     'home.viewList': 'Lista',
     'home.viewListNote': 'Tus movimientos, del más nuevo al más viejo',
     'home.viewCalendar': 'Calendario',
-    'home.viewCalendarNote': 'Tu mes día a día, a color',
+    'home.viewCalendarNote': 'Tu mes día a día, con puntos',
     'onboarding.nSelected': '{n} seleccionadas',
 } as const;
 
