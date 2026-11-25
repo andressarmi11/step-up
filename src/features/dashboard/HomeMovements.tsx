@@ -284,7 +284,7 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
                   background: out || heat === 0 ? 'transparent' : `color-mix(in srgb, var(--q10) ${Math.round(heat * 100)}%, transparent)`,
                   color: !out && heat > 0.5 ? 'var(--on-accent)' : undefined,
                   boxShadow: !out && info.due ? 'inset 0 0 0 2px var(--warning)' : undefined,
-                  outline: isDay ? '2.5px solid var(--warning)' : isToday ? '2px solid var(--text)' : undefined,
+                  outline: isDay ? '2.5px solid var(--q10)' : isToday ? '2px solid var(--text)' : undefined,
                   outlineOffset: 1,
                 }}
               >
