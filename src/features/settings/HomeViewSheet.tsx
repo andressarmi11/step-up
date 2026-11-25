@@ -93,7 +93,8 @@ function Check({ active }: { active: boolean }) {
 function Thumb({ view, active }: { view: HomeView; active: boolean }) {
   const line = (w: string, h = 4, bg = 'var(--line-strong)') => <span style={{ display: 'block', height: h, width: w, borderRadius: 2, background: bg }} />;
   const box: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 3, padding: 4, borderRadius: 5, background: 'var(--surface)' };
-  const heat = [0, 0.3, 0, 0.6, 0, 0.2, 0, 0.1, 0, 0.5, 0.8, 0, 0.3, 0, 0, 0.2, 0.4, 0, 0.9, 0, 0.2];
+  // 0 nothing, 1 spent (grey dot), 2 income (green dot).
+  const marks = [0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 1, 0, 1, 0, 0, 2, 1, 0, 1, 0, 1];
   return (
     <span aria-hidden style={{
       display: 'flex', flexDirection: 'column', gap: 4, width: 58, height: 104, borderRadius: 14, flex: 'none',
@@ -117,8 +118,11 @@ function Thumb({ view, active }: { view: HomeView; active: boolean }) {
       )}
       {view === 'calendar' && (
         <span style={{ ...box, display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 1.5 }}>
-          {heat.map((a, i) => (
-            <span key={i} style={{ aspectRatio: '1', borderRadius: 1.5, background: a ? `color-mix(in srgb, var(--q10) ${a * 100}%, transparent)` : 'var(--surface-sunken)' }} />
+          {marks.map((m, i) => (
+            <span key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+              <span style={{ width: 4, height: 2.5, borderRadius: 1, background: 'var(--line-strong)' }} />
+              <span style={{ width: 2.5, height: 2.5, borderRadius: 999, background: m === 2 ? 'var(--positive)' : m ? 'var(--text-faint)' : 'transparent' }} />
+            </span>
           ))}
         </span>
       )}

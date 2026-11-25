@@ -2361,7 +2361,7 @@ export const EN: Partial<Record<TextKey, string>> = {
     'home.noMovementsYet': 'No transactions this month yet.',
     'home.daySpent': 'You spent {amount}',
     'home.legendIncome': 'Income',
-    'home.legendSpent': 'More colour, more spending',
+    'home.legendSpent': 'Spending',
     'home.backToMonth': 'See the whole month',
     'home.dayEmpty': 'Nothing on this day.',
     'home.tapADay': 'Tap a day to see its transactions.',
@@ -2378,6 +2378,6 @@ export const EN: Partial<Record<TextKey, string>> = {
     'home.viewList': 'List',
     'home.viewListNote': 'Your transactions, newest first',
     'home.viewCalendar': 'Calendar',
-    'home.viewCalendarNote': 'Your month day by day, in colour',
+    'home.viewCalendarNote': 'Your month day by day, with dots',
     'onboarding.nSelected': '{n} selected',
 };

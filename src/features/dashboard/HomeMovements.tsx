@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { IconArrowRight, IconCalendar, IconCircleCheck, IconDots, IconList, IconPlane, IconSearch } from '@tabler/icons-react';
 import { useT } from '@/i18n/language';
@@ -55,6 +56,7 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
   const methodById = useMemo(() => new Map(paymentMethods.map((m) => [m.id, m])), [paymentMethods]);
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuAt, setMenuAt] = useState<{ right: number; y: number; up: boolean } | null>(null);
   const [selection, setSelection] = useState<Set<string> | null>(null);
   const inSelection = selection !== null;
   // Calendario: null = the whole month; a date = folded to its week.
@@ -91,12 +93,15 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
     let spent = 0;
     let due = false;
     let income = false;
+    // One dot per movement, three at most (as in 0-comparacion.png): grey
+    // spent, green income, an orange ring for what's left to pay.
+    const dots: Array<'spent' | 'income' | 'due'> = [];
     for (const tx of list) {
-      if (tx.type === 'income') { income = true; continue; }
+      if (tx.type === 'income') { income = true; dots.push('income'); continue; }
       if (!tx.listDate) spent += tx.amount;
-      if (!tx.echo && tx.status === 'pending') due = true;
+      if (!tx.echo && tx.status === 'pending') { due = true; dots.push('due'); } else dots.push('spent');
     }
-    return { spent, due, income };
+    return { spent, due, income, dots: dots.slice(0, 3) };
   };
 
   const pending = useMemo(
@@ -223,7 +228,6 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
   // ── Calendario ──────────────────────────────────────────────────────
   // Six rows always fit; a last row wholly in the next month is left out.
   const grid = buildCalendarGrid(calYear, calMonth).filter((_, i, all) => i < 35 || all.slice(35).some((c) => c.inMonth));
-  const maxSpent = Math.max(1, ...grid.filter((c) => c.inMonth).map((c) => dayInfo(c.date).spent));
   const week = day ? weekOf(day) : null;
   const cells = week ?? grid.map((c) => c.date);
   const inTrip = (date: string) => Boolean(trip && trip.startDate <= date && date <= trip.endDate);
@@ -252,10 +256,11 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
         {cells.map((date) => {
           const info = dayInfo(date);
           const out = !week && !grid.find((c) => c.date === date)?.inMonth;
-          const heat = info.spent > 0 ? 0.14 + 0.7 * (info.spent / maxSpent) : 0;
           const isToday = date === today;
           const isDay = date === day;
           const tripDay = inTrip(date);
+          // The day in black: the one picked, or today while none is.
+          const dark = !out && (isDay || (isToday && !day));
           return (
             <button
               key={date}
@@ -279,19 +284,17 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
               <span
                 className="figures"
                 style={{
-                  width: 34, height: 34, borderRadius: 10, display: 'grid', placeItems: 'center',
-                  fontSize: 'var(--fs-15)', fontWeight: isToday || isDay ? 700 : 500,
-                  background: out || heat === 0 ? 'transparent' : `color-mix(in srgb, var(--q10) ${Math.round(heat * 100)}%, transparent)`,
-                  color: !out && heat > 0.5 ? 'var(--on-accent)' : undefined,
-                  boxShadow: !out && info.due ? 'inset 0 0 0 2px var(--warning)' : undefined,
-                  outline: isDay ? '2.5px solid var(--q10)' : isToday ? '2px solid var(--text)' : undefined,
-                  outlineOffset: 1,
+                  width: 34, height: 34, borderRadius: 999, display: 'grid', placeItems: 'center',
+                  fontSize: 'var(--fs-15)', fontWeight: dark ? 700 : 500,
+                  background: dark ? 'var(--text)' : 'transparent',
+                  color: dark ? 'var(--paper)' : isToday ? 'var(--q10-text)' : undefined,
                 }}
               >
                 {Number(date.slice(8, 10))}
               </span>
-              <span aria-hidden style={{ height: 12, fontSize: 'var(--fs-12)', lineHeight: 1, color: info.income ? 'var(--positive-text)' : 'var(--q10-text)' }}>
-                {!out && (info.income ? '+' : tripDay ? <IconPlane size={10} stroke={2} /> : '')}
+              <span aria-hidden style={{ height: 8, display: 'flex', alignItems: 'center', gap: 3, color: 'var(--q10-text)' }}>
+                {!out && info.dots.map((k, i) => <span key={i} style={dot(k)} />)}
+                {!out && tripDay && info.dots.length === 0 && <IconPlane size={9} stroke={2} />}
               </span>
             </button>
           );
@@ -320,9 +323,9 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
         {seeAll}
       </>) : (
         <p style={{ margin: 0, padding: '4px 14px 14px', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px 14px', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
-          <span><span aria-hidden style={{ display: 'inline-block', width: 9, height: 9, borderRadius: 3, background: 'var(--q10)', marginRight: 5 }} />{t('home.legendSpent')}</span>
-          <span><span aria-hidden style={{ display: 'inline-block', width: 9, height: 9, borderRadius: 3, boxShadow: 'inset 0 0 0 2px var(--warning)', marginRight: 5 }} />{t('home.leftToPay')}</span>
-          <span style={{ color: 'var(--positive-text)' }}>+ {t('home.legendIncome')}</span>
+          <span><span aria-hidden style={{ ...dot('spent'), display: 'inline-block', marginRight: 5 }} />{t('home.legendSpent')}</span>
+          <span><span aria-hidden style={{ ...dot('income'), display: 'inline-block', marginRight: 5 }} />{t('home.legendIncome')}</span>
+          <span><span aria-hidden style={{ ...dot('due'), display: 'inline-block', marginRight: 5 }} />{t('home.leftToPay')}</span>
           <span style={{ flexBasis: '100%', textAlign: 'center' }}>{t('home.tapADay')}</span>
         </p>
       )}
@@ -357,7 +360,14 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
             type="button"
             aria-label={t('home.moreActions')}
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((v) => !v)}
+            onClick={(e) => {
+              // The menu opens over everything (the tab bar too), below the ⋯
+              // or above it when the screen has no room left underneath.
+              const r = e.currentTarget.getBoundingClientRect();
+              const up = window.innerHeight - r.bottom < 300;
+              setMenuAt({ right: Math.max(16, window.innerWidth - r.right), y: up ? window.innerHeight - r.top + 8 : r.bottom + 8, up });
+              setMenuOpen((v) => !v);
+            }}
             className="hit"
             style={{
               width: 36, height: 36, padding: 0, borderRadius: 999, border: 'none', cursor: 'pointer',
@@ -367,33 +377,38 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
             <IconDots size={18} stroke={2} aria-hidden />
           </button>
         )}
-        {menuOpen && (<>
-          <button type="button" aria-label={t('action.close')} onClick={() => setMenuOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'transparent', border: 'none' }} />
-          <div
-            role="menu"
-            style={{
-              position: 'absolute', right: 0, top: 44, zIndex: 41, width: 250, borderRadius: 14, overflow: 'hidden',
-              background: 'var(--surface)', boxShadow: '0 12px 40px rgba(0,0,0,.22)',
-            }}
-          >
-            {menuItems.filter((m) => !m.hidden).map((m, i) => (
-              <button
-                key={m.label}
-                type="button"
-                role="menuitem"
-                onClick={() => { setMenuOpen(false); m.onClick(); }}
-                style={{
-                  width: '100%', minHeight: 48, display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px',
-                  border: 'none', borderTop: i ? '0.5px solid var(--line)' : 'none', background: 'none',
-                  color: 'var(--text)', font: 'inherit', fontSize: 'var(--fs-17)', textAlign: 'left', cursor: 'pointer',
-                }}
-              >
-                <span style={{ flex: 1 }}>{m.label}</span>
-                <span aria-hidden style={{ color: 'var(--text-muted)', display: 'grid' }}>{m.icon}</span>
-              </button>
-            ))}
-          </div>
-        </>)}
+        {menuOpen && menuAt && createPortal(
+          <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
+            <button type="button" aria-label={t('action.close')} onClick={() => setMenuOpen(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,.32)', border: 'none', padding: 0 }} />
+            <div
+              role="menu"
+              aria-label={t('home.moreActions')}
+              style={{
+                position: 'absolute', right: menuAt.right, ...(menuAt.up ? { bottom: menuAt.y } : { top: menuAt.y }),
+                width: 'max-content', minWidth: 230, maxWidth: 'calc(100vw - 32px)', borderRadius: 14, overflow: 'hidden',
+                background: 'var(--surface)', border: '0.5px solid var(--line-strong)', boxShadow: '0 12px 40px rgba(0,0,0,.35)',
+              }}
+            >
+              {menuItems.filter((m) => !m.hidden).map((m, i) => (
+                <button
+                  key={m.label}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { setMenuOpen(false); m.onClick(); }}
+                  style={{
+                    width: '100%', minHeight: 48, display: 'flex', alignItems: 'center', gap: 16, padding: '0 16px',
+                    border: 'none', borderTop: i ? '0.5px solid var(--line)' : 'none', background: 'none', whiteSpace: 'nowrap',
+                    color: 'var(--text)', font: 'inherit', fontSize: 'var(--fs-17)', textAlign: 'left', cursor: 'pointer',
+                  }}
+                >
+                  <span style={{ flex: 1 }}>{m.label}</span>
+                  <span aria-hidden style={{ color: 'var(--text-muted)', display: 'grid' }}>{m.icon}</span>
+                </button>
+              ))}
+            </div>
+          </div>,
+          document.body,
+        )}
       </div>
 
       {view === 'list' ? list : calendar}
@@ -416,6 +431,12 @@ function weekOf(date: string): string[] {
   const start = addDays(ymd, -weekdayOf(ymd));
   return Array.from({ length: 7 }, (_, i) => toISO(addDays(start, i)));
 }
+
+const dot = (kind: 'spent' | 'income' | 'due'): React.CSSProperties => ({
+  width: 6, height: 6, borderRadius: 999, flex: 'none', boxSizing: 'border-box',
+  background: kind === 'spent' ? 'var(--text-faint)' : kind === 'income' ? 'var(--positive)' : 'transparent',
+  border: kind === 'due' ? '1.5px solid var(--warning)' : 'none',
+});
 
 const card: React.CSSProperties = { background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden' };
 const textButton: React.CSSProperties = {
