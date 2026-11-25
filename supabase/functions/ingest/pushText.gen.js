@@ -3356,7 +3356,30 @@ var ES = {
   "cf.clearChatBody": "Se borran los mensajes de este tel\xE9fono. Tus planes y presupuestos se quedan.",
   "cf.deleteMethodTitle": "\xBFEliminar {name}?",
   "cf.deleteMethodBody": "Tus movimientos no se borran; quedan sin m\xE9todo de pago. No se puede deshacer.",
-  "cf.deleteMethodUnpaid": "Tiene {n} compras sin pagar: seguir\xE1n en Falta pagar hasta que las marques como pagadas."
+  "cf.deleteMethodUnpaid": "Tiene {n} compras sin pagar: seguir\xE1n en Falta pagar hasta que las marques como pagadas.",
+  "home.seeAllMovements": "Ver todos los movimientos",
+  "home.noMovementsYet": "Todav\xEDa no hay movimientos este mes.",
+  "home.daySpent": "Gastaste {amount}",
+  "home.legendIncome": "Ingreso",
+  "home.legendSpent": "M\xE1s color, m\xE1s gasto",
+  "home.backToMonth": "Ver el mes completo",
+  "home.dayEmpty": "Nada este d\xEDa.",
+  "home.tapADay": "Toca un d\xEDa para ver sus movimientos.",
+  "home.viewAsCalendar": "Ver como calendario",
+  "home.viewAsList": "Ver como lista",
+  "home.moreActions": "M\xE1s opciones",
+  "home.savingsShort": "Ahorros",
+  "home.viewTitle": "C\xF3mo ves tu Inicio",
+  "home.viewQuestion": "\xBFC\xF3mo quieres ver tu Inicio?",
+  "home.viewChangeLater": "Puedes cambiarlo cuando quieras en Ajustes \u203A Inicio.",
+  "home.viewSettingsNote": "Cambia al instante. Tus datos no cambian, solo c\xF3mo los ves.",
+  "home.viewSummary": "Resumen",
+  "home.viewSummaryNote": "Tus cuentas y lo que falta pagar",
+  "home.viewList": "Lista",
+  "home.viewListNote": "Tus movimientos, del m\xE1s nuevo al m\xE1s viejo",
+  "home.viewCalendar": "Calendario",
+  "home.viewCalendarNote": "Tu mes d\xEDa a d\xEDa, a color",
+  "onboarding.nSelected": "{n} seleccionadas"
 };
 
 // src/i18n/texts.en.ts
@@ -5685,7 +5708,30 @@ var EN = {
   "cf.clearChatBody": "The messages on this phone are deleted. Your plans and budgets stay.",
   "cf.deleteMethodTitle": "Delete {name}?",
   "cf.deleteMethodBody": "Your transactions stay; they're left without a payment method. This cannot be undone.",
-  "cf.deleteMethodUnpaid": "It has {n} unpaid purchases: they stay in To pay until you mark them paid."
+  "cf.deleteMethodUnpaid": "It has {n} unpaid purchases: they stay in To pay until you mark them paid.",
+  "home.seeAllMovements": "See all transactions",
+  "home.noMovementsYet": "No transactions this month yet.",
+  "home.daySpent": "You spent {amount}",
+  "home.legendIncome": "Income",
+  "home.legendSpent": "More colour, more spending",
+  "home.backToMonth": "See the whole month",
+  "home.dayEmpty": "Nothing on this day.",
+  "home.tapADay": "Tap a day to see its transactions.",
+  "home.viewAsCalendar": "View as calendar",
+  "home.viewAsList": "View as list",
+  "home.moreActions": "More options",
+  "home.savingsShort": "Savings",
+  "home.viewTitle": "How you see Home",
+  "home.viewQuestion": "How do you want to see Home?",
+  "home.viewChangeLater": "You can change it any time in Settings \u203A Home.",
+  "home.viewSettingsNote": "Changes right away. Your data stays the same, only how you see it.",
+  "home.viewSummary": "Summary",
+  "home.viewSummaryNote": "Your totals and what is left to pay",
+  "home.viewList": "List",
+  "home.viewListNote": "Your transactions, newest first",
+  "home.viewCalendar": "Calendar",
+  "home.viewCalendarNote": "Your month day by day, in colour",
+  "onboarding.nSelected": "{n} selected"
 };
 
 // src/i18n/texts.ts

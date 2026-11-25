@@ -72,6 +72,8 @@ const PaySplitSheet = lazy(() => import('./PaySplitSheet').then((m) => ({ defaul
 const ClosingSheet = lazy(() => import('./ClosingSheet').then((m) => ({ default: m.ClosingSheet })));
 import { closingKey, periodClosing } from '@/domain/period/closing';
 import { periodNameOf } from './periodName';
+import { HomeMovements } from './HomeMovements';
+import { isEmptyCarry } from '@/domain/types';
 import { useAllTransactions } from '@/data/local/allTransactions';
 
 
@@ -223,6 +225,9 @@ export function DashboardScreen() {
   // Upcoming: the SAME month list that feeds the hero, so "left to pay"
   // up top and "expect to spend" down below always agree.
   const upcoming = useMemo(() => selectUpcoming(monthTransactions, 8), [monthTransactions]);
+  // How Inicio shows the movements (Ajustes › Inicio, 1.36.0).
+  const homeView = settings.homeView ?? 'summary';
+  const homeRows = useMemo(() => transactions.filter((tx) => !isEmptyCarry(tx)), [transactions]);
 
   // Active pay period: asked from the domain instead of recalculated
   // here. The by-hand version (`dia < quincenaStartDays[1] ? 0 : 1`) was
@@ -825,8 +830,37 @@ export function DashboardScreen() {
 
       <CurrentTripCard />
 
+      {/* Lista and Calendario (1.36.0): the three totals in one row, so the
+          movements sit right under "Puedes gastar hoy". */}
+      {homeView !== 'summary' && (
+        <div data-testid="home-totals" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden' }}>
+          {([
+            { label: t('home.inRow'), value: flow.received, color: 'var(--positive-text)' },
+            { label: t('home.outRow'), value: flow.paid, color: 'var(--danger-text)', onClick: toPay.count > 0 ? () => setPorPagarOpen(true) : undefined },
+            { label: t('home.savingsShort'), value: savedReal, color: 'var(--q10-text)', onClick: () => setSavingOpen(true) },
+          ] as Array<{ label: string; value: number; color: string; onClick?: () => void }>).map((c, i) => (
+            <button
+              key={c.label}
+              type="button"
+              disabled={!c.onClick}
+              onClick={c.onClick}
+              style={{
+                padding: '11px 4px', minHeight: 56, border: 'none', borderLeft: i ? '0.5px solid var(--line)' : 'none',
+                background: 'none', color: 'var(--text)', font: 'inherit', cursor: c.onClick ? 'pointer' : 'default',
+              }}
+            >
+              <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{c.label}</span>
+              <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 700, color: c.value === 0 ? 'var(--text-faint)' : c.color }}>
+                {formatMoney(c.value)}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Ingresos, Egresos and Mis ahorros: one iOS grouped list. What's still to
           come rides under each as its second line. */}
+      {homeView === 'summary' && (
       <div style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden', marginBottom: 8 }}>
         <SummaryRow
           icon={<IconArrowDown size={17} stroke={2.4} aria-hidden />}
@@ -887,7 +921,23 @@ export function DashboardScreen() {
           <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 'var(--fs-22)', flex: 'none' }}>›</span>
         </button>
       </div>
+      )}
 
+      {homeView !== 'summary' ? (
+        <HomeMovements
+          view={homeView}
+          year={year}
+          month={month}
+          calYear={shownYear}
+          calMonth={shownMonth}
+          schedule={schedule}
+          transactions={homeRows}
+          categories={categories}
+          paymentMethods={paymentMethods}
+          settings={settings}
+          today={today}
+        />
+      ) : (<>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '22px 4px 8px' }}>
         <h2 style={{ fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>
           {t('home.leftThisMonth')}
@@ -903,6 +953,7 @@ export function DashboardScreen() {
       </div>
 
       {upcomingList}
+      </>)}
 
       <Suspense fallback={null}>
       {closing && closingOpen && (

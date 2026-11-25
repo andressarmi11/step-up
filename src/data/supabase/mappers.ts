@@ -91,6 +91,8 @@ export interface SettingsRow {
   /** Migration 0063: the daily notices (null = on). */
   inbox_digest?: boolean | null;
   daily_nudge?: boolean | null;
+  /** Migration 0064: how Inicio shows the movements (null = summary). */
+  home_view?: string | null;
   updated_at: string;
 }
 /** The cloud's jsonb, checked: anything that isn't a whole mark is ignored. */
@@ -144,6 +146,7 @@ export function settingsFromRow(row: SettingsRow): Settings {
       ? { payDayShift: row.pay_day_shift } : {}),
     ...(typeof row.inbox_digest === 'boolean' ? { inboxDigest: row.inbox_digest } : {}),
     ...(typeof row.daily_nudge === 'boolean' ? { dailyNudge: row.daily_nudge } : {}),
+    ...(row.home_view === 'summary' || row.home_view === 'list' || row.home_view === 'calendar' ? { homeView: row.home_view } : {}),
     updatedAt: row.updated_at,
   };
 }
@@ -182,6 +185,8 @@ export function settingsToRow(userId: string, s: Settings): SettingsRow {
     // Only once switched, for the same reason as payInfo (migration 0063).
     ...(s.inboxDigest !== undefined ? { inbox_digest: s.inboxDigest } : {}),
     ...(s.dailyNudge !== undefined ? { daily_nudge: s.dailyNudge } : {}),
+    // Only once chosen, for the same reason as payInfo (migration 0064).
+    ...(s.homeView !== undefined ? { home_view: s.homeView } : {}),
     // Explicit: if it's not sent, Postgres's now() default overwrites the
     // date and the remote row always looks newer than the local one.
     updated_at: s.updatedAt || new Date().toISOString(),

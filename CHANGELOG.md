@@ -12,6 +12,30 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.36.0] — 2026-11-25
+
+### Added
+- Inicio in three views (Root, 2026-11-24), chosen in Ajustes › Inicio with
+  drawings of each screen (like the iPhone's Apariencia) and in a new last
+  step of the welcome, "¿Cómo quieres ver tu Inicio?":
+  - Resumen: Inicio as before (the default).
+  - Lista: under "Puedes gastar hoy", one row with Ingresos, Egresos and
+    Ahorros, then what's left to pay this month and the latest days, with
+    the same rows as Movimientos.
+  - Calendario: the month big, each day colored by how much was spent, an
+    orange ring on days with something to pay and a band on trip days.
+    Tapping a day folds the month to its week (swipe for the next one) and
+    lists that day; "Ver el mes completo" opens it again.
+- In both views a row opens its form, a long press or ⋯ › Seleccionar starts
+  the selection bar (Eliminar, Marcar pagados), and ⋯ has Buscar, Viajes,
+  the other view and Ver todos. The Buzón and shared accounts stay where
+  they are.
+- Settings sync `home_view` (migration 0064).
+
+### Fixed
+- The welcome's category chips showed the icon's name instead of the icon,
+  and the count read "13 selectedIds".
+
 ## [1.35.0] — 2026-11-24
 
 ### Added

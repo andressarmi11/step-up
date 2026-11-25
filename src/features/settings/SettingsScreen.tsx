@@ -8,7 +8,7 @@ import { SettingsSkeletonBody } from '@/components/ui/Skeleton';
 import {
   IconBell, IconBolt, IconCalendar, IconCash, IconClock, IconCreditCard,
   IconBuildingBank, IconDatabase, IconFileText, IconLogout, IconMail, IconMoon, IconRepeat, IconRoute, IconTag, IconWorld,
-  IconSparkles,
+  IconSparkles, IconHome,
 } from '@tabler/icons-react';
 import { feedbackHref } from '@/lib/feedback';
 import { daysSinceReconcile, markOf } from '@/features/reconcile/marks';
@@ -28,9 +28,14 @@ import type { Settings } from '@/domain/types';
 import { useAssistantEnabled } from '@/features/savings/assistant/useAssistant';
 import { RowChevron, SettingsGroup, SettingsRow } from './ui';
 import { LanguageSheet } from './LanguageSheet';
+import { HomeViewSheet } from './HomeViewSheet';
 import { useNavBarLabel } from './NavBarSection';
 import { LogoutSheet } from './LogoutSheet';
 import { requestTour } from '@/features/tour/tourFlag';
+
+const HOME_VIEW_LABEL: Record<NonNullable<Settings['homeView']>, TextKey> = {
+  summary: 'home.viewSummary', list: 'home.viewList', calendar: 'home.viewCalendar',
+};
 
 const THEME_LABEL: Record<Settings['theme'], TextKey> = {
   system: 'settings.themeSystem',
@@ -75,7 +80,7 @@ export function SettingsScreen({ asNav = false }: {
     recurring: await db.recurringRules.count(),
     budgets: (await localRepository.listBudgets(year, month)).filter((b) => b.amount > 0).length,
   }), [year, month]);
-  const [sheet, setSheet] = useState<'language' | 'logout' | null>(null);
+  const [sheet, setSheet] = useState<'language' | 'logout' | 'home' | null>(null);
   const navBarLabel = useNavBarLabel();
   const push = usePushNotifications();
   const navigate = useNavigate();
@@ -149,6 +154,9 @@ export function SettingsScreen({ asNav = false }: {
       </SettingsGroup>
 
       <SettingsGroup title={t('set.preferences')}>
+        {/* How Inicio shows the movements (1.36.0). The phone's Inicio only: desktop has its own layout. */}
+        {!asNav && row({ icon: <IconHome {...ICON} />, tint: 'var(--q10)', label: t('nav.home'),
+          value: t(HOME_VIEW_LABEL[settings.homeView ?? 'summary']), onClick: () => setSheet('home') })}
         {!asNav && row({ icon: <IconMoon {...ICON} />, tint: 'var(--gray-800)', label: t('settings.themeAndBar'),
           value: `${t(THEME_LABEL[settings.theme])} · ${navBarLabel}`, to: '/ajustes/tema' })}
         {row(asNav
@@ -186,6 +194,13 @@ export function SettingsScreen({ asNav = false }: {
       </p>
 
       {sheet === 'language' && <LanguageSheet onClose={() => setSheet(null)} />}
+      {sheet === 'home' && (
+        <HomeViewSheet
+          value={settings.homeView ?? 'summary'}
+          onChange={(homeView) => void localRepository.saveSettings({ ...settings, homeView })}
+          onClose={() => setSheet(null)}
+        />
+      )}
       {sheet === 'logout' && <LogoutSheet email={session?.user.email ?? ''} onClose={() => setSheet(null)} />}
   </>);
 

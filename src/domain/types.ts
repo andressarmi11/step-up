@@ -55,6 +55,8 @@ export interface ForeignAmount {
   fxRate?: number;
 }
 
+export type HomeView = 'summary' | 'list' | 'calendar';
+
 export interface Settings {
   id: 'singleton';
   /** What they want to be called. Empty = not asked yet. */
@@ -81,6 +83,13 @@ export interface Settings {
    */
   inboxDigest?: boolean;
   dailyNudge?: boolean;
+  /**
+   * How Inicio shows the month's movements (1.36.0, migration 0064):
+   * 'summary' = the cards and only what's left to pay (absent = this),
+   * 'list' = the movements under "Puedes gastar hoy", 'calendar' = the
+   * month as a heat calendar. Chosen at onboarding, changed in Ajustes › Inicio.
+   */
+  homeView?: HomeView;
   defaultPaymentMethodId: Id | null;
   reminderDefaultDaysBefore: number;
   /**
