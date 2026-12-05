@@ -51,18 +51,19 @@ export function ReconcileScreen() {
     .slice(0, 4);
 
   /** Saved in Settings, so it syncs to every device. */
-  function remember(next: typeof mark) {
+  function remember(next: typeof mark): Promise<unknown> {
     setText('');
-    if (settings) void localRepository.saveSettings(withMark(settings, next, nowISO()));
+    return settings ? runSafe(() => localRepository.saveSettings(withMark(settings, next, nowISO()))) : Promise.resolve();
   }
 
   /** The tap on "Cuadrar saldo": the first one, or an exact one, saves at once; the rest ask. */
-  function square() {
+  async function square() {
     if (real === null) return;
     if (mark && real !== expected) { setAsked(real); return; }
     const previous = mark;
-    remember({ date: today, at: nowISO(), balance: real, implied: impliedBalance(transactions, creditIds, today) });
-    showToast(previous ? t('reconcile.exact') : fill(t('reconcile.first'), { amount: formatMoney(real) }), () => remember(previous));
+    // The toast says it's saved once it is (a reload right after kept the old mark).
+    await remember({ date: today, at: nowISO(), balance: real, implied: impliedBalance(transactions, creditIds, today) });
+    showToast(previous ? t('reconcile.exact') : fill(t('reconcile.first'), { amount: formatMoney(real) }), () => void remember(previous));
   }
 
   /** One write at a time; a failure says so and leaves the dialog open. */
@@ -94,11 +95,11 @@ export function ReconcileScreen() {
     }
     // The adjustment is saved first: it is inside `implied`, so the next cuadre never counts it twice.
     const implied = impliedBalance(adjust ? [...transactions, adjust] : transactions, creditIds, today);
-    remember({ date: today, at: now, balance: asked, implied, ...(adjust ? { adjustId: adjust.id } : {}) });
+    await remember({ date: today, at: now, balance: asked, implied, ...(adjust ? { adjustId: adjust.id } : {}) });
     setAsked(null);
     showToast(
       adjust ? fill(t(diff < 0 ? 'reconcile.adjustDown' : 'reconcile.adjustUp'), { amount: formatMoney(Math.abs(diff)) }) : t('reconcile.savedOnly'),
-      () => { remember(previous); if (adjust) void localRepository.deleteTransaction(adjust.id); },
+      () => { void remember(previous); if (adjust) void localRepository.deleteTransaction(adjust.id); },
     );
   }
 

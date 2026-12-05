@@ -47,6 +47,34 @@ Edge Function
     calls itself — leftovers wait for the next tick)
 ```
 
+## Daily notices (1.35.0, adjusted in 1.37.3)
+
+Two notices the server sends once a day, on by default and switched off
+in Ajustes › Notificaciones (`settings.inbox_digest`, `settings.daily_nudge`,
+saved in the account, so every device follows one switch). Two pg_cron jobs
+(`inbox-digest-daily` 15:00 UTC, `daily-nudge-daily` 01:00 UTC) call
+`send-reminders` with `{"digest": "inbox" | "nudge"}`.
+
+- **10 a. m. — "Tienes N movimientos por confirmar"**
+  (`inbox_digest_targets`, 0063): pending Buzón entries, at least one from
+  the last 3 days, and a device with notifications.
+- **8 p. m. — "¿Anotaste lo de hoy?"** (`daily_nudge_targets`, 0063 and
+  0065): finished onboarding, nothing typed or received in the Buzón since
+  midnight in Colombia, a device with notifications, and something added in
+  the last 14 days (or onboarding finished in the last 14 days). After 14
+  quiet days it stops; it comes back on its own once something is added.
+- Both expire after 3 hours on every channel (Web Push `TTL`, FCM `ttl`,
+  normal priority): a phone that was off doesn't get yesterday's nudge the
+  next morning. Android failures are logged by the function.
+- Times are Colombia's for everyone (Root's D6, 2026-12-05): the accounts
+  today are in Colombia and Mexico. Revisit if people in other time zones
+  join.
+- On a device without push on, Ajustes shows both switches with a note that
+  this device won't get them.
+- The texts come from `pushText.gen.js` (only the `inbox.push*`,
+  `inbox.digest*` and `nudge.*` keys): when it changes, redeploy `ingest`
+  AND `send-reminders`.
+
 ## Limitations you have to accept
 
 - **±10 minute precision**, not to the second — the cron runs every 10

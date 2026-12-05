@@ -1,4 +1,5 @@
 import { payDaysOf } from '@/domain/period/period';
+import { runSafe } from '@/lib/runSafe';
 import { BANK_NOTICES_ON } from '@/lib/bankNotifications';
 import { useState } from 'react';
 import { generalReminderRule } from '@/domain/reminders/schedule';
@@ -197,7 +198,7 @@ export function SettingsScreen({ asNav = false }: {
       {sheet === 'home' && (
         <HomeViewSheet
           value={settings.homeView ?? 'summary'}
-          onChange={(homeView) => void localRepository.saveSettings({ ...settings, homeView })}
+          onChange={(homeView) => void runSafe(() => localRepository.saveSettings({ ...settings, homeView }))}
           onClose={() => setSheet(null)}
         />
       )}

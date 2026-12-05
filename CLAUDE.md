@@ -28,7 +28,9 @@
   table, then `migration repair` and the row in §9.
 - If `src/features/inbox/pushText.ts` or the `inbox.push*` texts change,
   regenerate `supabase/functions/ingest/pushText.gen.js`
-  (`node scripts/build-push-text.mjs`) and the Edge Function has to be redeployed.
+  (`node scripts/build-push-text.mjs`) and both Edge Functions that import it,
+  `ingest` and `send-reminders`, have to be redeployed (`npm run check` fails
+  if the file is stale).
 
 ## How to work (every request)
 

@@ -21,7 +21,7 @@ async function sample(page: Page) {
 
 /** A real tap on the ring, just past 12 o'clock: the first part. */
 async function tapFirstPart(page: Page) {
-  const box = (await page.getByTestId('income-circle').locator('svg').boundingBox())!;
+  const box = (await page.getByTestId('donut').boundingBox())!;
   const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
   const r = box.width / 2 - 18; // on the stroke (w 22, inset 7)
   const a = (6 * Math.PI) / 180;
@@ -81,6 +81,8 @@ test('the arrows go through every part and back to the first', async ({ page }) 
   await sample(page);
   const parts = await page.getByTestId('income-circle').locator('[data-slice]').count();
   expect(parts).toBeGreaterThan(1);
+  // The arrows are there before any part is picked, so the thin ones can be reached (audit 2026-12-05, FE-4).
+  await expect(page.getByRole('button', { name: 'Parte siguiente' })).toBeVisible();
   await tapFirstPart(page);
   const center = page.getByTestId('income-circle');
   const firstText = await center.innerText();

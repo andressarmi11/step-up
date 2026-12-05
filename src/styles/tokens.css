@@ -129,6 +129,7 @@
      cualquier cosa que se LEA usa su -text. */
   --positive-text: #0C6B47;      /* 6.54:1 sobre blanco */
   --danger-text:   #B02D24;      /* 6.47:1 */
+  --warning-text:  #9A6700;      /* 4.9:1: the "Falta pagar" ring of the calendar (FE-6) */
   --q10-text:      #2A47CC;      /* 7.31:1 */
   --q25-text:      #9C520E;      /* 5.79:1 — el #E07B26 de identidad da 2.99:1
                                     y no pasa ni el 3:1 no textual */
@@ -346,6 +347,7 @@
        asi que los -text son el mismo color y no hay dos sistemas. */
     --positive-text: var(--positive);
     --danger-text:   var(--danger);
+    --warning-text:  var(--warning);
     --q10-text:      var(--q10);
     --q25-text:      var(--q25);
 
@@ -440,6 +442,7 @@
 
   --positive-text: var(--positive);
   --danger-text:   var(--danger);
+  --warning-text:  var(--warning);
   --q10-text:      var(--q10);
   --q25-text:      var(--q25);
 

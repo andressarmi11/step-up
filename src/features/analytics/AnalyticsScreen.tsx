@@ -281,9 +281,19 @@ export function AnalyticsScreen() {
     ...(spendOtherAmount > 0 ? [{ id: '__other__', name: t('analytics.others'), icon: 'other', color: 'var(--text-faint)', amount: spendOtherAmount }] : []),
   ];
 
+  // In the circle each part is what left the period's money: a trip pocket's
+  // share is taken out of its category, so the parts add up to what came in
+  // (audit 2026-12-05, FIN-6: it read 120 %). La cuenta still shows it apart.
+  const fundedBy = new Map<string, number>();
+  for (const tx of spendTransactions) {
+    const part = tx.status === 'cancelled' ? 0 : fundedPart(tx);
+    if (part > 0) fundedBy.set(tx.categoryId ?? 'none', (fundedBy.get(tx.categoryId ?? 'none') ?? 0) + part);
+  }
+  const fundedOfTop = categoryRows.reduce((a, r) => a + (r.id === '__other__' ? 0 : fundedBy.get(r.id) ?? 0), 0);
+  const fundedOf = (id: string) => (id === '__other__' ? fundedInRange - fundedOfTop : fundedBy.get(id) ?? 0);
   const circle = incomeCircle({
-    categories: categoryRows.map((r) => ({ id: r.id, amount: r.amount, color: r.color })),
-    income: incomeTotal, saved: savedInRange, funded: fundedInRange,
+    categories: categoryRows.map((r) => ({ id: r.id, amount: r.amount - fundedOf(r.id), color: r.color })),
+    income: incomeTotal, saved: savedInRange, funded: 0,
     savingsColor: 'var(--q10)', freeColor: 'var(--positive-ring)',
   });
   const sliceNames: Record<string, string> = {

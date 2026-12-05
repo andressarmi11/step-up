@@ -59,6 +59,21 @@ Excel. Each pay period shows its remainder at the end. Tap the
 checkmark on the left of any row to mark it paid or pending without
 opening anything. Tap the whole row to edit, duplicate, or delete it.
 
+### How Home looks: Summary, List or Calendar
+
+Chosen in the welcome and in Settings › Home (1.37.0):
+
+- **Summary** — the cards above, as always.
+- **List** — under "You can spend today", the month's income, expenses
+  and savings in one row, then what's left to pay and the movements by
+  day, as in Movimientos. ⋯ › Select marks or deletes several at once.
+- **Calendar** — the pay-cycle month its title names (paid on the 10th
+  and 25th, "November" runs 10 Nov to 9 Dec), today in black, a dot per
+  movement (grey spent, green income, an orange ring for what's still to
+  pay). "Spent" counts what was bought that day, not card payments,
+  withdrawals or bills still to pay. Tapping a day folds the month to its
+  week and lists that day.
+
 ## Credit card
 
 Accessible from the "On card" chip on the Dashboard. Each purchase
@@ -71,8 +86,12 @@ In Movimientos a card purchase shows twice: in the pay period you bought
 it, grey and without a circle ("Se paga el 2 Dic ›" takes you to where
 it's paid), and in the pay period it's paid, under the payment day
 ("2 Dic · Pago Mastercard Black"). You tick it there; ticking the last
-one of a statement asks which account paid it. Once paid it leaves
-Pendientes in both.
+one of a statement asks which account paid it, and so does "Mark paid"
+on a selection that leaves a statement paid. The "Card payment" it
+records is always the whole statement less what was already recorded for
+it, however many purchases you ticked before. That payment row is listed
+but not added to the day's or the month's totals: the purchases already
+count there. Once paid it leaves Pendientes in both.
 
 ## Calendar
 
@@ -99,6 +118,21 @@ or "Off" at the bottom of Budgets.
 
 Charts of income vs. expenses (month/quarter/year), spending by
 category, fixed vs. variable, and debit vs. credit card.
+
+## Notifications
+
+Settings › Notifications. "Notify me on this device" lets this phone or
+browser receive push. Then:
+
+- **Reminders** of payments, one day before by default.
+- **Inbox summary**, 10 a.m.: only if you have movements to confirm and
+  one arrived in the last 3 days.
+- **"Did you add today's?"**, 8 p.m.: only on a day nothing came in. After
+  14 days with nothing added it stops, and comes back when you add
+  something.
+- **Pay-period close** and the 80 % / 100 % budget warnings.
+
+Both daily notices are on by default and saved in your account.
 
 ## Settings
 

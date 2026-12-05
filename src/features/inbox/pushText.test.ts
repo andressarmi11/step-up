@@ -127,6 +127,11 @@ describe('2026-11-21: a QR payment iOS cut before its verb', () => {
     expect(sameSmsReading(full, readings[0]!)).toBe('complete');
   });
 
+  it('another SMS of the same holder that is not the QR template stays a movement of its own (audit 2026-12-05, FIN-8)', () => {
+    const transfer = 'Bancolombia: ANDRES FELIPE PALACIOS SARMIENTO recibiste $50,000.00 de JUAN en tu cuenta *7145 el 21/11/2026 a las 09:18.';
+    expect(sameSmsReading(transfer, readings[0]!)).toBeNull();
+  });
+
   it('a notice, a code or a sentence in lowercase is still not a movement', () => {
     expect(smsIsMovement('Bancolombia: Tu clave dinamica es')).toBe(false);
     expect(smsIsMovement('Bancolombia: ANDRES')).toBe(false);
@@ -172,7 +177,7 @@ describe('dailyPush (avisos diarios, 1.35.0)', () => {
     expect(many.url).toBe('/?revisar=todos');
     expect(many.tag).toBe('inbox-digest');
     expect(dailyPush('inbox', { language: 'es', pending: 1 }).title).toBe('Tienes 1 movimiento por confirmar');
-    expect(dailyPush('inbox', { language: 'en', pending: 2 }).title).toBe('You have 2 movements to confirm');
+    expect(dailyPush('inbox', { language: 'en', pending: 2 }).title).toBe('You have 2 transactions to confirm');
   });
 
   it('the evening nudge opens Nuevo movimiento', () => {

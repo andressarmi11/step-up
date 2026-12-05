@@ -3,6 +3,7 @@ import { Screen } from '@/components/ui/Screen';
 import { NotificationsSection } from '@/features/notifications/NotificationsSection';
 import { usePushNotifications } from '@/features/notifications/usePushNotifications';
 import { showToast } from '@/components/ui/Toast';
+import { runSafe } from '@/lib/runSafe';
 import { useT } from '@/i18n/language';
 import { IS_NATIVE } from '@/lib/native';
 import type { TextKey } from '@/i18n/texts';
@@ -66,7 +67,7 @@ export function NotificationsScreen() {
       )}
 
       <ClosingGroup />
-      <DailyGroup />
+      <DailyGroup reachesHere={push.state === 'granted'} />
 
       <SettingsGroup title={t('set.notifyWhat')}>
         {WHAT.map(({ title, sub, to }) => {
@@ -111,8 +112,10 @@ function ClosingGroup() {
  * The two daily notices the server sends (migration 0063, Root 2026-11-24),
  * on by default: the Buzón summary at 10 a. m. and "¿Anotaste lo de hoy?"
  * at 8 p. m. Saved in the account, so every device follows one switch.
+ * Without push on this device they still show (the other phone may get
+ * them), with a note that this one won't (audit 2026-12-05, FE-2).
  */
-function DailyGroup() {
+function DailyGroup({ reachesHere }: { reachesHere: boolean }) {
   const t = useT();
   const settings = useLiveQuery(() => localRepository.getSettings(), []);
   if (!settings) return null;
@@ -122,12 +125,12 @@ function DailyGroup() {
   ] as const;
   return (<>
     {rows.map((r) => (
-      <SettingsGroup key={r.id} title={t(r.title)} note={t(r.note)}>
+      <SettingsGroup key={r.id} title={t(r.title)} note={reachesHere ? t(r.note) : `${t(r.note)} ${t('set.notifyNeedsDevice')}`}>
         <div data-testid={r.id}>
           <ControlRow label={t(r.label)}>
             <Switch
               on={settings[r.key] !== false}
-              onChange={(on) => void localRepository.saveSettings({ ...settings, [r.key]: on })}
+              onChange={(on) => void runSafe(() => localRepository.saveSettings({ ...settings, [r.key]: on }))}
               label={t(r.label)}
             />
           </ControlRow>

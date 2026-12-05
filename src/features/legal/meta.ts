@@ -2,7 +2,7 @@
 // (46 KB, both languages): they load with the Legal screens (audit F-8).
 // UPDATED / CONSENT_VERSION: see documents.ts for when to bump them.
 
-export const UPDATED = '2026-11-15';
+export const UPDATED = '2026-12-05';
 /**
  * What an acceptance is recorded against. Usually UPDATED; it moves on its
  * own when a material change ships the same day as the last one, so everyone
