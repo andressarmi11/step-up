@@ -13,7 +13,15 @@ npx supabase db dump --linked -f esquema-$(date +%Y-%m).sql
 
 Guarda los dos archivos fuera del repo (Drive o disco externo). Nunca los subas a GitHub: tienen datos de personas.
 
-`db dump` necesita Docker Desktop (o Podman) abierto en la Mac; sin él falla con "docker: command not found". Si no está instalado, el respaldo mensual espera a instalarlo; para un cambio solo de esquema (llaves, índices) basta un archivo `deshacer-*.sql` con las definiciones de antes, como se hizo con la 0056.
+`db dump` necesita Docker Desktop (o Podman) abierto en la Mac; sin él falla con "docker: command not found". Sin Docker, el mismo respaldo sale con `pg_dump` (auditoría 2026-12-05, OPS-3):
+
+```bash
+brew install libpq   # una vez; deja pg_dump en /opt/homebrew/opt/libpq/bin
+/opt/homebrew/opt/libpq/bin/pg_dump "<cadena de conexión>" --schema=public --data-only -f ~/respaldo-$(date +%Y-%m).sql
+/opt/homebrew/opt/libpq/bin/pg_dump "<cadena de conexión>" --schema=public --schema-only -f ~/esquema-$(date +%Y-%m).sql
+```
+
+La cadena está en Supabase › Connect › "Session pooler" (`postgresql://postgres.<ref>:<clave>@…pooler.supabase.com:5432/postgres`); la clave es la de la base de datos (Project Settings › Database). Para un cambio solo de esquema (llaves, índices, `check`) basta además un archivo `deshacer-*.sql` con las definiciones de antes, como con la 0056 y la 0061.
 
 ### Registro de respaldos y restauraciones de prueba (OPS-6)
 
@@ -21,7 +29,7 @@ Un respaldo que nunca se restauró no está probado. Una vez, y luego cada 6 mes
 
 | Fecha | Qué | Resultado |
 |---|---|---|
-| — | Último dump (`respaldo-AAAA-MM.sql`) | Pendiente |
+| — | Último dump (`respaldo-AAAA-MM.sql`) | Pendiente (ninguno anotado al 2026-12-05; hacerlo antes de pegar 0061) |
 | — | Restauración de prueba | Pendiente |
 
 ### Restaurar un dump
@@ -156,13 +164,24 @@ La política promete responder consultas en 10 días hábiles y reclamos o bajas
 
 ## 9. Migraciones aplicadas a mano
 
-| Migración | Cómo | Fecha |
+Estado comprobado en prod el 2026-12-05 (auditoría, `list_migrations` y restricciones, solo lectura).
+
+| Migración | Cómo | Estado |
 |---|---|---|
-| 0058 compartidas: enlace, sacar, invitar | Conector | 2026-11-16 |
-| 0060 parte A (cupos con candado) | Conector | 2026-11-16 |
-| 0059 eliminar cuenta siempre + `consents_archive` | SQL Editor (Root) | pendiente |
-| 0060 parte B (purga a 40 días) | SQL Editor (Root), tras un dump | pendiente |
-| 0061 topes por fila | SQL Editor (Root), 7 días después de 1.31.0 en prod | pendiente |
-| 0062 fuera API vieja de Compartidas | SQL Editor (Root), tras un dump | pendiente |
+| 0057 settings por campo | Conector | Aplicada y registrada (2026-11-16) |
+| 0058 compartidas: enlace, sacar, invitar | Conector | Aplicada; registrada con otro nombre (`0057_shared_link_control`). Falta `migration repair 0058` |
+| 0060 parte A (cupos con candado) | Conector | Aplicada y registrada (`0059a_quota_lock`) |
+| 0059 eliminar cuenta siempre + `consents_archive` | SQL Editor (Root) | Aplicada y registrada |
+| 0060 parte B (purga a 40 días) | SQL Editor (Root) | Aplicada y registrada |
+| 0061 topes por fila | SQL Editor (Root), tras un dump | **Pendiente.** Seguro de aplicar: las filas de hoy están lejos de los topes. Deshacer: `supabase/manual/deshacer-0061.sql` |
+| 0062 fuera API vieja de Compartidas | SQL Editor (Root) | Aplicada y registrada |
+| 0063 avisos diarios | Conector | Aplicada y registrada (2026-11-24) |
+| 0064 vista de Inicio | Conector | Aplicada; **sin registrar**. Falta `migration repair 0064` |
+
+Pendiente de Root (una sola sesión en la Mac): respaldo (sección 1), pegar `supabase/migrations/0061_row_size_checks.sql` en el SQL Editor y luego
+
+```bash
+cd /Users/anfe/Projects/step-up && git checkout main && git pull && npx supabase migration repair --status applied 0058 0061 0064
+```
 
 Tras pegar a mano: `npx supabase migration repair --status applied <versiones>` y poner la fecha aquí.

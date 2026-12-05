@@ -189,6 +189,10 @@ export function groupByDay<T extends ListTx>(list: readonly T[]): DayGroup<T>[] 
     day.transactions.push(tx);
     if (tx.status === 'cancelled') continue;
     if (tx.echo) { day.onCard += tx.amount; continue; }
+    // A card payment, a cash withdrawal or "Sacar" moves money between your own
+    // places: listed, never summed (audit 2026-12-05, FIN-2: the day a card
+    // is paid showed its purchases twice).
+    if (tx.savingsOut) continue;
     day.net += tx.type === 'income' ? tx.amount : -tx.amount;
     if (tx.listDate && tx.paymentMethodId && !day.cardsPaid.includes(tx.paymentMethodId)) day.cardsPaid.push(tx.paymentMethodId);
   }

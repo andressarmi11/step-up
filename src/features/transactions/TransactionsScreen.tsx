@@ -199,7 +199,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     let expense = 0;
     const rows: Transaction[] = searching ? visibleRows : groups.flatMap((g) => g.transactions.filter((tx) => !tx.echo));
     for (const t of rows) {
-      if (t.status === 'cancelled') continue;
+      if (t.status === 'cancelled' || t.savingsOut) continue; // moves between your own places, like calculateMonthFlow (FIN-2)
       if (t.type === 'income') income += t.amount;
       else expense += t.amount;
     }

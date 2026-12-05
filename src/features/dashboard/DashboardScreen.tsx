@@ -928,8 +928,6 @@ export function DashboardScreen() {
           view={homeView}
           year={year}
           month={month}
-          calYear={shownYear}
-          calMonth={shownMonth}
           schedule={schedule}
           transactions={homeRows}
           categories={categories}

@@ -93,6 +93,15 @@ describe('groupByDay', () => {
       ['2026-09-11', 1, -5_000],
     ]);
   });
+
+  it('the day a card is paid counts its purchases once: the "Pago tarjeta" row is listed, not summed (audit 2026-12-05, FIN-2)', () => {
+    const [day] = groupByDay([
+      tx({ id: 'cardpay:mc:2026-12-02:x', date: '2026-12-02', amount: 1_000_000, savingsOut: true, paymentMethodId: 'bank' }),
+      { ...tx({ id: 'a', date: '2026-11-12', amount: 600_000, paymentMethodId: 'mc', cyclePaymentDate: '2026-12-02' }), listDate: '2026-12-02' },
+      { ...tx({ id: 'b', date: '2026-11-14', amount: 400_000, paymentMethodId: 'mc', cyclePaymentDate: '2026-12-02' }), listDate: '2026-12-02' },
+    ]);
+    expect([day!.transactions.length, day!.net]).toEqual([3, -1_000_000]);
+  });
 });
 
 // Root, 2026-11-23: a card purchase shows where it was bought (grey echo)

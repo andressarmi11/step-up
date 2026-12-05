@@ -9,13 +9,13 @@ import { tripOn } from '@/features/trips/funding';
 import { useReminderIds } from '@/features/notifications/useReminderIds';
 import { relativeDayLabel } from '@/components/ui/MiniCalendar';
 import { formatMoney, formatSigned } from '@/domain/money/format';
-import { periodsOfMonth, type PayDays } from '@/domain/period/period';
+import { periodsOfMonth, rangeFromKey, type PayDays } from '@/domain/period/period';
 import { withResolvedPeriods } from '@/domain/period/resolve';
 import { addDays, parseISO, toISO, weekdayOf } from '@/domain/dates';
 import { fill } from '@/lib/dateLabels';
 import { shortDay } from '@/lib/formatShortDate';
 import type { Category, HomeView, PaymentMethod, Settings, Transaction } from '@/domain/types';
-import { buildCalendarGrid } from '@/features/calendar/calendarGrid';
+import { buildRangeGrid } from '@/features/calendar/calendarGrid';
 import { groupByDay, groupByPeriod, listDateOf, splitsAcrossPeriods, type ListTx } from '@/features/transactions/groupByPeriod';
 import { TransactionRow } from '@/features/transactions/TransactionRow';
 import { SelectionBar } from '@/features/transactions/SelectionBar';
@@ -36,10 +36,10 @@ const LONG_PRESS = 500;
  * Calendario shows the month big, each day tinted by what was spent; a tap
  * folds it to that day's week with the day's rows under it.
  */
-export function HomeMovements({ view, year, month, calYear, calMonth, schedule, transactions, categories, paymentMethods, settings, today }: {
+export function HomeMovements({ view, year, month, schedule, transactions, categories, paymentMethods, settings, today }: {
   view: Exclude<HomeView, 'summary'>;
   /** The pay-cycle month on screen (its keys), and the calendar month it's named after. */
-  year: number; month: number; calYear: number; calMonth: number;
+  year: number; month: number;
   schedule: PayDays;
   transactions: readonly Transaction[];
   categories: readonly Category[];
@@ -98,7 +98,11 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
     const dots: Array<'spent' | 'income' | 'due'> = [];
     for (const tx of list) {
       if (tx.type === 'income') { income = true; dots.push('income'); continue; }
-      if (!tx.listDate) spent += tx.amount;
+      // "Gastaste": what was bought that day. Not a card payment, a withdrawal
+      // or "Sacar" (money moving between your own places), nor a bill still
+      // to pay; a card purchase counts on the day it was made (FIN-7).
+      const onCard = methodById.get(tx.paymentMethodId ?? '')?.type === 'credit';
+      if (!tx.listDate && !tx.savingsOut && (tx.status === 'paid' || tx.echo || onCard)) spent += tx.amount;
       if (!tx.echo && tx.status === 'pending') { due = true; dots.push('due'); } else dots.push('spent');
     }
     return { spent, due, income, dots: dots.slice(0, 3) };
@@ -227,7 +231,9 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
 
   // ── Calendario ──────────────────────────────────────────────────────
   // Six rows always fit; a last row wholly in the next month is left out.
-  const grid = buildCalendarGrid(calYear, calMonth).filter((_, i, all) => i < 35 || all.slice(35).some((c) => c.inMonth));
+  // The pay-cycle month the title names, in whole weeks (FE-1).
+  const keys = periodsOfMonth(year, month, schedule);
+  const grid = buildRangeGrid(rangeFromKey(keys[0]!, schedule).start, rangeFromKey(keys[keys.length - 1]!, schedule).end);
   const week = day ? weekOf(day) : null;
   const cells = week ?? grid.map((c) => c.date);
   const inTrip = (date: string) => Boolean(trip && trip.startDate <= date && date <= trip.endDate);
@@ -268,6 +274,7 @@ export function HomeMovements({ view, year, month, calYear, calMonth, schedule, 
               role="gridcell"
               data-testid={`home-day-${date}`}
               aria-selected={isDay}
+              aria-current={isToday && !out ? 'date' : undefined}
               aria-label={[
                 shortDay(date),
                 info.spent > 0 ? fill(t('home.daySpent'), { amount: formatMoney(info.spent) }) : '',

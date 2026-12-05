@@ -81,3 +81,13 @@ test('Calendario: the month big; a day folds it to its week and lists that day',
   await page.getByRole('menuitem', { name: 'Ver como lista' }).click();
   await expect(section).toHaveAttribute('data-view', 'list');
 });
+
+// Audit 2026-12-05, FE-1: between the 1st and the pay day the grid showed the
+// calendar month before, with today grey and without its dots. It now draws
+// the pay-cycle month its title names, so today is always in it.
+test('Calendario at the start of a month: today is in the grid, in black', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-05T12:00:00'));
+  await withView(page, 'Calendario');
+  const section = page.getByTestId('home-movements');
+  await expect(section.getByTestId('home-day-2026-12-05')).toHaveAttribute('aria-current', 'date');
+});

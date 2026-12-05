@@ -29,3 +29,23 @@ export function shiftMonthISO(year: number, month: number, delta: number): { yea
   const m = total - y * 12 + 1;
   return { year: y, month: m };
 }
+
+/**
+ * The weeks from `start` to `end`, whole (Sunday to Saturday): Inicio's
+ * Calendario draws the pay-cycle month its title names, so paid on the 10th
+ * and the 25th, "Noviembre" runs 10 Nov → 9 Dic and today (5 Dic) is in it
+ * (audit 2026-12-05, FE-1; it showed calendar November, with today grey).
+ */
+export function buildRangeGrid(start: string, end: string): CalendarCell[] {
+  const first = parseISO(start);
+  const last = parseISO(end);
+  let day = addDays(first, -weekdayOf(first));
+  const stop = toISO(addDays(last, 6 - weekdayOf(last)));
+  const cells: CalendarCell[] = [];
+  for (;;) {
+    const date = toISO(day);
+    cells.push({ date, inMonth: date >= start && date <= end });
+    if (date === stop) return cells;
+    day = addDays(day, 1);
+  }
+}

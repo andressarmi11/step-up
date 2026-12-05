@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import { BottomSheet, SheetTopBar } from '@/features/settings/ui';
 import { SheetSave } from '@/components/ui/SheetHeader';
 import { partialPayment } from '@/domain/credit-card/partialPayment';
+import { statementOwed } from '@/domain/credit-card/closesStatement';
 import { parseMoney } from '@/domain/money/format';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Screen } from '@/components/ui/Screen';
@@ -21,7 +22,6 @@ import { nowISO, todayISO } from '@/lib/todayISO';
 import { haptic } from '@/lib/haptic';
 import { EMPTY } from '@/lib/empty';
 import { ChipRow } from '@/components/ui/ChipRow';
-import { cardAmount } from '@/domain/credit-card/availableCredit';
 import { cardPaymentRow } from '@/domain/credit-card/cardPayment';
 import { PayFromSheet } from './PayFromSheet';
 
@@ -68,7 +68,8 @@ export function CreditCardScreen() {
     haptic('medium');
     setPaying(null);
     const changed = cycle.transactions.filter((tx) => tx.status !== 'paid');
-    const owed = changed.reduce((a, tx) => a + cardAmount(tx), 0);
+    // The whole statement less what's already recorded, not only the rows still pending (audit 2026-12-05, FIN-1).
+    const owed = statementOwed(card.id, cycle.paymentDate, transactions);
     const payment = fromId && owed > 0 ? paymentRow(card, cycle, fromId, owed) : null;
     for (const tx of changed) await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: nowISO() });
     if (payment) await localRepository.saveTransaction(payment);

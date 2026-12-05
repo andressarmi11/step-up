@@ -12,6 +12,32 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.37.2] — 2026-12-05
+
+### Fixed
+- Tarjetas (audit 2026-12-05, FIN-1): paying a statement whose purchases
+  were partly ticked in Movimientos recorded a "Pago tarjeta" for the
+  pending part only, and the cuadre showed a shortfall that wasn't there.
+  The payment is now always the whole statement less the payments already
+  recorded for it; unticking a purchase and paying again no longer records
+  the money twice (FIN-5).
+- Movimientos and Inicio › "Marcar pagados" (FIN-4): a selection that leaves
+  a card statement paid asks which account paid it, like ticking its last
+  purchase, and records the payment.
+- Movimientos and Inicio › Lista (FIN-2): the day a card is paid showed its
+  purchases twice (the purchases plus the "Pago tarjeta" row) in the day's
+  header and the month's total. Card payments, cash withdrawals and "Sacar"
+  are listed but no longer summed, as in Análisis.
+- Inicio › Calendario (FE-1): between the 1st and the pay day it showed the
+  calendar month before, with today grey and without dots. It now draws the
+  pay-cycle month its title names, in whole weeks; today carries
+  `aria-current`. "Gastaste" no longer counts card payments, withdrawals or
+  bills still to pay (FIN-7).
+
+### Docs
+- OPERACION: real state of the migrations in prod, `pg_dump` backup without
+  Docker, and `supabase/manual/deshacer-0061.sql`.
+
 ## [1.37.1] — 2026-11-25
 
 ### Fixed
