@@ -9,7 +9,7 @@
  */
 import { compareISO } from '@/domain/dates';
 import { calculatePeriodBalance, type PeriodBalance } from '@/domain/period/balance';
-import { rangeFromKey, normalizePayDays, DEFAULT_PAY_DAYS, type PayDays } from '@/domain/period/period';
+import { calculatePeriod, rangeFromKey, normalizePayDays, DEFAULT_PAY_DAYS, type PayDays } from '@/domain/period/period';
 import { withResolvedPeriods } from '@/domain/period/resolve';
 import type { ISODate, PeriodKey, Transaction } from '@/domain/types';
 import { monthName } from '@/components/ui/MonthNav';
@@ -197,4 +197,9 @@ export function groupByDay<T extends ListTx>(list: readonly T[]): DayGroup<T>[] 
     if (tx.listDate && tx.paymentMethodId && !day.cardsPaid.includes(tx.paymentMethodId)) day.cardsPaid.push(tx.paymentMethodId);
   }
   return days;
+}
+
+/** The colour of the period a date falls in, as the lists paint it (even periods ochre). Movimientos and Inicio share it (FE-7). */
+export function periodColorOf(date: ISODate, payDays: PayDays): string {
+  return calculatePeriod(date, payDays).index % 2 === 0 ? 'var(--q25-text)' : 'var(--q10-text)';
 }

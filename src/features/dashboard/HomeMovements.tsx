@@ -1,5 +1,7 @@
 import { Fragment, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useDialogo } from '@/components/ui/useDialogo';
+import { runSafe } from '@/lib/runSafe';
 import { useNavigate } from 'react-router-dom';
 import { IconArrowRight, IconCalendar, IconCircleCheck, IconDots, IconList, IconPlane, IconSearch } from '@tabler/icons-react';
 import { useT } from '@/i18n/language';
@@ -16,7 +18,7 @@ import { fill } from '@/lib/dateLabels';
 import { shortDay } from '@/lib/formatShortDate';
 import type { Category, HomeView, PaymentMethod, Settings, Transaction } from '@/domain/types';
 import { buildRangeGrid } from '@/features/calendar/calendarGrid';
-import { groupByDay, groupByPeriod, listDateOf, splitsAcrossPeriods, type ListTx } from '@/features/transactions/groupByPeriod';
+import { groupByDay, groupByPeriod, listDateOf, periodColorOf, splitsAcrossPeriods, type ListTx } from '@/features/transactions/groupByPeriod';
 import { TransactionRow } from '@/features/transactions/TransactionRow';
 import { SelectionBar } from '@/features/transactions/SelectionBar';
 import { useMovementActions } from '@/features/transactions/useMovementActions';
@@ -164,8 +166,9 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
       <TransactionRow
         echo={tx.echo && tx.cyclePaymentDate ? {
           label: fill(t(tx.status === 'paid' ? 'transactions.echoPaid' : 'transactions.echoDue'), { date: shortDay(tx.cyclePaymentDate) }),
-          color: 'var(--q10-text)',
-          onGo: () => (view === 'calendar' ? setDay(tx.cyclePaymentDate!) : navigate('/movimientos')),
+          color: periodColorOf(tx.cyclePaymentDate, schedule),
+          // Lista: Movimientos opens on its payment row, as its own echo does (FE-7).
+          onGo: () => (view === 'calendar' ? setDay(tx.cyclePaymentDate!) : navigate(`/movimientos?ir=${encodeURIComponent(tx.id)}`)),
         } : undefined}
         boughtOn={tx.listDate ? tx.date : undefined}
         tx={tx}
@@ -256,10 +259,15 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
         }}
         style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', padding: '10px 6px 4px', rowGap: 4 }}
       >
+        {/* Rows of the grid (FE-6), without boxes of their own: the cells stay on the 7-column grid. */}
+        <div role="row" style={{ display: 'contents' }}>
         {weekdays.map((w, i) => (
           <div key={i} role="columnheader" style={{ textAlign: 'center', fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-muted)', paddingBottom: 4 }}>{w}</div>
         ))}
-        {cells.map((date) => {
+        </div>
+        {Array.from({ length: Math.ceil(cells.length / 7) }, (_, r) => cells.slice(r * 7, r * 7 + 7)).map((weekCells) => (
+        <div key={weekCells[0]} role="row" style={{ display: 'contents' }}>
+        {weekCells.map((date) => {
           const info = dayInfo(date);
           const out = !week && !grid.find((c) => c.date === date)?.inMonth;
           const isToday = date === today;
@@ -306,6 +314,8 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
             </button>
           );
         })}
+        </div>
+        ))}
       </div>
 
       {day ? (<>
@@ -344,8 +354,8 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
     { label: t('transactions.searchShort'), icon: <IconSearch size={18} stroke={1.9} />, onClick: () => navigate('/movimientos?buscar=1') },
     { label: t('trips.title'), icon: <IconPlane size={18} stroke={1.9} />, onClick: () => navigate(trip ? `/viajes/${trip.id}` : '/viajes') },
     view === 'list'
-      ? { label: t('home.viewAsCalendar'), icon: <IconCalendar size={18} stroke={1.9} />, onClick: () => void setView('calendar') }
-      : { label: t('home.viewAsList'), icon: <IconList size={18} stroke={1.9} />, onClick: () => void setView('list') },
+      ? { label: t('home.viewAsCalendar'), icon: <IconCalendar size={18} stroke={1.9} />, onClick: () => void runSafe(() => setView('calendar')) }
+      : { label: t('home.viewAsList'), icon: <IconList size={18} stroke={1.9} />, onClick: () => void runSafe(() => setView('list')) },
     { label: t('home.seeAllMovements'), icon: <IconArrowRight size={18} stroke={1.9} />, onClick: () => navigate('/movimientos') },
   ];
   async function setView(next: Exclude<HomeView, 'summary'>) {
@@ -384,37 +394,8 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
             <IconDots size={18} stroke={2} aria-hidden />
           </button>
         )}
-        {menuOpen && menuAt && createPortal(
-          <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
-            <button type="button" aria-label={t('action.close')} onClick={() => setMenuOpen(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,.32)', border: 'none', padding: 0 }} />
-            <div
-              role="menu"
-              aria-label={t('home.moreActions')}
-              style={{
-                position: 'absolute', right: menuAt.right, ...(menuAt.up ? { bottom: menuAt.y } : { top: menuAt.y }),
-                width: 'max-content', minWidth: 230, maxWidth: 'calc(100vw - 32px)', borderRadius: 14, overflow: 'hidden',
-                background: 'var(--surface)', border: '0.5px solid var(--line-strong)', boxShadow: '0 12px 40px rgba(0,0,0,.35)',
-              }}
-            >
-              {menuItems.filter((m) => !m.hidden).map((m, i) => (
-                <button
-                  key={m.label}
-                  type="button"
-                  role="menuitem"
-                  onClick={() => { setMenuOpen(false); m.onClick(); }}
-                  style={{
-                    width: '100%', minHeight: 48, display: 'flex', alignItems: 'center', gap: 16, padding: '0 16px',
-                    border: 'none', borderTop: i ? '0.5px solid var(--line)' : 'none', background: 'none', whiteSpace: 'nowrap',
-                    color: 'var(--text)', font: 'inherit', fontSize: 'var(--fs-17)', textAlign: 'left', cursor: 'pointer',
-                  }}
-                >
-                  <span style={{ flex: 1 }}>{m.label}</span>
-                  <span aria-hidden style={{ color: 'var(--text-muted)', display: 'grid' }}>{m.icon}</span>
-                </button>
-              ))}
-            </div>
-          </div>,
-          document.body,
+        {menuOpen && menuAt && (
+          <MoreMenu at={menuAt} label={t('home.moreActions')} closeLabel={t('action.close')} items={menuItems.filter((m) => !m.hidden)} onClose={() => setMenuOpen(false)} />
         )}
       </div>
 
@@ -442,7 +423,8 @@ function weekOf(date: string): string[] {
 const dot = (kind: 'spent' | 'income' | 'due'): React.CSSProperties => ({
   width: 6, height: 6, borderRadius: 999, flex: 'none', boxSizing: 'border-box',
   background: kind === 'spent' ? 'var(--text-faint)' : kind === 'income' ? 'var(--positive)' : 'transparent',
-  border: kind === 'due' ? '1.5px solid var(--warning)' : 'none',
+  // --warning-text: 3:1 on white, the ring has to be seen (FE-6).
+  border: kind === 'due' ? '1.5px solid var(--warning-text)' : 'none',
 });
 
 const card: React.CSSProperties = { background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden' };
@@ -450,3 +432,53 @@ const textButton: React.CSSProperties = {
   border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-15)', fontWeight: 600,
   cursor: 'pointer', minHeight: 44, padding: '0 4px',
 };
+
+type MenuItem = { label: string; icon: React.ReactNode; onClick: () => void };
+
+/**
+ * The ⋯ menu, over everything (the tab bar too). Like the app's sheets
+ * (useDialogo): focus goes to its first item, Tab stays inside, Escape
+ * closes it and gives focus back to ⋯ (audit 2026-12-05, FE-3).
+ */
+function MoreMenu({ at, label, closeLabel, items, onClose }: {
+  at: { right: number; y: number; up: boolean };
+  label: string;
+  closeLabel: string;
+  items: readonly MenuItem[];
+  onClose: () => void;
+}) {
+  const ref = useDialogo<HTMLDivElement>(onClose);
+  return createPortal(
+    <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
+      <button type="button" tabIndex={-1} aria-label={closeLabel} onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,.32)', border: 'none', padding: 0 }} />
+      <div
+        ref={ref}
+        role="menu"
+        aria-label={label}
+        style={{
+          position: 'absolute', right: at.right, ...(at.up ? { bottom: at.y } : { top: at.y }),
+          width: 'max-content', minWidth: 230, maxWidth: 'calc(100vw - 32px)', borderRadius: 14, overflow: 'hidden',
+          background: 'var(--surface)', border: '0.5px solid var(--line-strong)', boxShadow: '0 12px 40px rgba(0,0,0,.35)',
+        }}
+      >
+        {items.map((m, i) => (
+          <button
+            key={m.label}
+            type="button"
+            role="menuitem"
+            onClick={() => { onClose(); m.onClick(); }}
+            style={{
+              width: '100%', minHeight: 48, display: 'flex', alignItems: 'center', gap: 16, padding: '0 16px',
+              border: 'none', borderTop: i ? '0.5px solid var(--line)' : 'none', background: 'none', whiteSpace: 'nowrap',
+              color: 'var(--text)', font: 'inherit', fontSize: 'var(--fs-17)', textAlign: 'left', cursor: 'pointer',
+            }}
+          >
+            <span style={{ flex: 1 }}>{m.label}</span>
+            <span aria-hidden style={{ color: 'var(--text-muted)', display: 'grid' }}>{m.icon}</span>
+          </button>
+        ))}
+      </div>
+    </div>,
+    document.body,
+  );
+}

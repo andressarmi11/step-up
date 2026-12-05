@@ -1,4 +1,5 @@
 import { IconTile } from '@/components/ui/IconTile';
+import { WhatsNew } from './WhatsNew';
 import { payDaysOf } from '@/domain/period/period';
 import { useLanguage, useT } from '@/i18n/language';
 import { periodLabel } from './periodName';
@@ -20,6 +21,7 @@ import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { calculateMonthBalance } from '@/domain/period/balance';
 import { calculateMonthFlow } from '@/domain/totals/available';
+import { balanceTotals } from '@/domain/totals/balanceTotals';
 import { calculateOutstanding } from '@/domain/totals/outstanding';
 import { unpaidBalances } from '@/domain/credit-card/availableCredit';
 import { calculatePeriod, periodMonthOf, periodsOfMonth, rangeFromKey } from '@/domain/period/period';
@@ -207,6 +209,8 @@ export function DashboardScreen() {
     [resolved, year, month, schedule],
   );
   const flow = useMemo(() => calculateMonthFlow(monthTransactions), [monthTransactions]);
+  // Lista and Calendario: the month's three totals as Análisis counts them (FIN-3, Root's D1 a).
+  const totals = useMemo(() => balanceTotals(monthTransactions), [monthTransactions]);
 
   // Disjoint sets: a card expense counts ONCE, under card. The three
   // filters used to overlap and the chip showed an inflated count next
@@ -824,6 +828,8 @@ export function DashboardScreen() {
       {/* The "Ahora" slot: whatever is happening right now, one row each. */}
       <ArrivedStrip example={tourOn} />
 
+      {!tourOn && <WhatsNew />}
+
       {pay && <PayStrip pay={pay} onOpen={() => setPayOpen(true)} />}
 
       {closing && <ClosingStrip closing={closing} name={periodNameOf(closing.key, schedule)} onOpen={() => setClosingOpen(true)} />}
@@ -831,30 +837,31 @@ export function DashboardScreen() {
       <CurrentTripCard />
 
       {/* Lista and Calendario (1.36.0): the three totals in one row, so the
-          movements sit right under "Puedes gastar hoy". */}
+          movements sit right under "Puedes gastar hoy". The same figures as
+          Análisis › Balance (audit 2026-12-05, FIN-3). */}
       {homeView !== 'summary' && (
         <div data-testid="home-totals" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden' }}>
           {([
-            { label: t('home.inRow'), value: flow.received, color: 'var(--positive-text)' },
-            { label: t('home.outRow'), value: flow.paid, color: 'var(--danger-text)', onClick: toPay.count > 0 ? () => setPorPagarOpen(true) : undefined },
-            { label: t('home.savingsShort'), value: savedReal, color: 'var(--q10-text)', onClick: () => setSavingOpen(true) },
-          ] as Array<{ label: string; value: number; color: string; onClick?: () => void }>).map((c, i) => (
-            <button
-              key={c.label}
-              type="button"
-              disabled={!c.onClick}
-              onClick={c.onClick}
-              style={{
-                padding: '11px 4px', minHeight: 56, border: 'none', borderLeft: i ? '0.5px solid var(--line)' : 'none',
-                background: 'none', color: 'var(--text)', font: 'inherit', cursor: c.onClick ? 'pointer' : 'default',
-              }}
-            >
+            { label: t('home.inRow'), value: totals.income, color: 'var(--positive-text)' },
+            { label: t('home.outRow'), value: totals.expense, color: 'var(--danger-text)', onClick: toPay.count > 0 ? () => setPorPagarOpen(true) : undefined },
+            { label: t('home.savingsShort'), value: totals.saved, color: 'var(--q10-text)', onClick: () => setSavingOpen(true) },
+          ] as Array<{ label: string; value: number; color: string; onClick?: () => void }>).map((c, i) => {
+            const style = {
+              padding: '11px 4px', minHeight: 56, border: 'none', borderLeft: i ? '0.5px solid var(--line)' : 'none', minWidth: 0,
+              background: 'none', color: 'var(--text)', font: 'inherit', cursor: c.onClick ? 'pointer' : 'default', textAlign: 'center',
+            } as const;
+            const body = (<>
               <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{c.label}</span>
-              <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 700, color: c.value === 0 ? 'var(--text-faint)' : c.color }}>
+              {/* One line even with Texto grande on 360 px (FE-8). */}
+              <span className="figures" style={{ display: 'block', whiteSpace: 'nowrap', fontSize: 'min(var(--fs-15), 4vw)', fontWeight: 700, color: c.value === 0 ? 'var(--text-faint)' : c.color }}>
                 {formatMoney(c.value)}
               </span>
-            </button>
-          ))}
+            </>);
+            // A figure you can't tap is a figure, not a dimmed button (FE-8).
+            return c.onClick
+              ? <button key={c.label} type="button" onClick={c.onClick} style={style}>{body}</button>
+              : <div key={c.label} style={style}>{body}</div>;
+          })}
         </div>
       )}
 

@@ -29,7 +29,7 @@ import { shiftMonth } from '@/domain/dates';
 import { todayISO } from '@/lib/todayISO';
 import { interpretText } from '@/domain/nlp/interpret';
 import { isEmptyCarry, type Transaction } from '@/domain/types';
-import { groupByDay, groupByPeriod, splitsAcrossPeriods, type ListTx } from './groupByPeriod';
+import { groupByDay, groupByPeriod, periodColorOf as periodColorAt, splitsAcrossPeriods, type ListTx } from './groupByPeriod';
 import { shortDay } from '@/lib/formatShortDate';
 import { applyFilters, type StatusFilter, type TypeFilter } from './filters';
 import { TABLE_COLUMNS, TransactionRow, TransactionTableRow } from './TransactionRow';
@@ -230,8 +230,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     el.animate?.([{ background: 'color-mix(in srgb, var(--q10) 18%, transparent)' }, { background: 'transparent' }], { duration: 1600, easing: 'ease-out' });
     setGoTo(null);
   }, [goTo, groups]); // groups: after a month change, wait for the new list
-  /** The colour of the period a date falls in, as groupByPeriod paints it (even periods ochre). */
-  const periodColorOf = (date: string) => (calculatePeriod(date, schedule).index % 2 === 0 ? 'var(--q25-text)' : 'var(--q10-text)');
+  const periodColorOf = (date: string) => periodColorAt(date, schedule);
   /** The echo of a card purchase, or nothing for any other row. */
   const echoOf = (tx: ListTx) => (tx.echo && tx.cyclePaymentDate ? {
     label: fill(t(tx.status === 'paid' ? 'transactions.echoPaid' : 'transactions.echoDue'), { date: shortDay(tx.cyclePaymentDate) }),
@@ -266,6 +265,18 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       return next;
     });
   }
+  // Inicio's echo opens Movimientos with ?ir=<id>: go to that purchase's payment row (FE-7).
+  const goParam = params.get('ir');
+  useEffect(() => {
+    if (!goParam) return;
+    const tx = transactions.find((x) => x.id === goParam);
+    if (!tx) return;
+    goToPayment(tx);
+    const next = new URLSearchParams(params);
+    next.delete('ir');
+    setParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per ?ir=, when the row has loaded
+  }, [goParam, transactions]);
 
   function selectAllVisible() {
     setSelection(new Set(shownRows.map((tx) => tx.id)));

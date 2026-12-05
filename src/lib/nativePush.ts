@@ -5,6 +5,7 @@
  * config is in the repo (VITE_FCM, vite.config.ts); iOS would need APNs.
  */
 import { Capacitor } from '@capacitor/core';
+import { isAppPath } from './appPath';
 import { IS_NATIVE } from '@/lib/native';
 
 export const FCM_ON = IS_NATIVE && import.meta.env.VITE_FCM === '1' && Capacitor.getPlatform() === 'android';
@@ -27,7 +28,7 @@ export function registerNativePush(): Promise<void> {
     // Tapping it opens what it's about, like the web push (public/push-sw.js).
     await PushNotifications.addListener('pushNotificationActionPerformed', ({ notification }) => {
       const url = (notification.data as { url?: string } | undefined)?.url;
-      if (url?.startsWith('/') && !url.startsWith('//')) window.location.assign(url);
+      if (isAppPath(url, window.location.origin)) window.location.assign(url);
     });
     await PushNotifications.register();
   })().catch(() => { started = undefined; });

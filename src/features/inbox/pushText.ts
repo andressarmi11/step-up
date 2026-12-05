@@ -59,7 +59,10 @@ export function sameSmsReading(nuevo: string, previo: string): 'duplicate' | 'co
   if (n === p) return 'duplicate';
   const amount = (s: string) => hasBankAmount(normalizeText(s));
   if (p.startsWith(n)) return amount(previo) ? null : 'duplicate';
-  if (n.startsWith(p) && (cutAtMovementVerb(normalizeText(previo)) || cutBeforeVerb(previo)) && amount(nuevo)) return 'complete';
+  // Cut before the verb ("Bancolombia: NAME") only completes with the QR template it came from:
+  // every SMS of that holder starts with the name, so two payments in a row stay two (FIN-8).
+  const qr = cutBeforeVerb(previo) && /codigo qr/.test(normalizeText(nuevo));
+  if (n.startsWith(p) && (cutAtMovementVerb(normalizeText(previo)) || qr) && amount(nuevo)) return 'complete';
   return null;
 }
 

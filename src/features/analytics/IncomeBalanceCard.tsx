@@ -45,7 +45,8 @@ export function IncomeBalanceCard({ days, circle, names, income, spend, saved, f
     }
   };
   const step = (delta: 1 | -1) => {
-    const i = index < 0 ? 0 : (index + delta + slices.length) % slices.length;
+    // Nothing picked yet: › starts at the biggest part, ‹ at the last (FE-4).
+    const i = index < 0 ? (delta === 1 ? 0 : slices.length - 1) : (index + delta + slices.length) % slices.length;
     pick(slices[i]!.id);
   };
 
@@ -73,6 +74,7 @@ export function IncomeBalanceCard({ days, circle, names, income, spend, saved, f
         <button
           type="button"
           data-testid="donut-open"
+          className="hit"
           onClick={() => onOpen(sel.id)}
           style={{
             marginTop: 6, padding: '6px 14px', minHeight: 36, borderRadius: 999, border: 'none', cursor: 'pointer',
@@ -103,8 +105,8 @@ export function IncomeBalanceCard({ days, circle, names, income, spend, saved, f
       onClick={() => step(delta)}
       aria-label={t(delta === 1 ? 'analytics.nextPart' : 'analytics.prevPart')}
       style={{
-        position: 'absolute', top: '50%', [delta === 1 ? 'right' : 'left']: -6, transform: 'translateY(-50%)',
-        width: 40, height: 40, borderRadius: '50%', border: 'none', display: 'grid', placeItems: 'center', cursor: 'pointer',
+        position: 'absolute', top: '50%', [delta === 1 ? 'right' : 'left']: -8, transform: 'translateY(-50%)',
+        width: 44, height: 44, borderRadius: '50%', border: 'none', display: 'grid', placeItems: 'center', cursor: 'pointer',
         background: 'var(--surface-sunken)', color: 'var(--text-muted)',
       }}
     >
@@ -125,7 +127,7 @@ export function IncomeBalanceCard({ days, circle, names, income, spend, saved, f
       {total > 0 && (
         <div style={{ position: 'relative', width: size + 72, maxWidth: '100%', margin: '8px auto 0' }}>
           <div style={{ position: 'relative', width: size, height: size, margin: '0 auto' }}>
-            <svg aria-hidden viewBox={`0 0 ${size} ${size}`} width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
+            <svg aria-hidden data-testid="donut" viewBox={`0 0 ${size} ${size}`} width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
               {slices.map((s, i) => {
                 const len = Math.max(0.5, (s.amount / total) * C - gap);
                 const offset = -starts[i]!;
@@ -146,6 +148,25 @@ export function IncomeBalanceCard({ days, circle, names, income, spend, saved, f
                   />
                 );
               })}
+              {/* A part too thin for a finger gets an invisible band of 14 px
+                  around it, drawn last so it wins over its neighbours (FE-4). */}
+              {slices.map((s, i) => {
+                const len = Math.max(0.5, (s.amount / total) * C - gap);
+                if (len >= 14 || slices.length < 2) return null;
+                return (
+                  <circle
+                    key={`hit-${s.id}`}
+                    data-hit={s.id}
+                    cx={size / 2} cy={size / 2} r={R} fill="none" stroke="transparent"
+                    strokeWidth={w + 16}
+                    strokeDasharray={`14 ${C - 14}`}
+                    strokeDashoffset={-(starts[i]! - (14 - len) / 2)}
+                    pointerEvents="stroke"
+                    onClick={() => pick(sel?.id === s.id ? null : s.id)}
+                    style={{ cursor: 'pointer' }}
+                  />
+                );
+              })}
             </svg>
             <div
               onClick={(e) => { if (sel && e.target === e.currentTarget) pick(null); }}
@@ -154,13 +175,15 @@ export function IncomeBalanceCard({ days, circle, names, income, spend, saved, f
               {center}
             </div>
           </div>
-          {sel && arrow(-1)}
-          {sel && arrow(1)}
+          {/* Always there, so the small parts are reachable (FE-4, Root's D2 a+b). */}
+          {slices.length > 1 && arrow(-1)}
+          {slices.length > 1 && arrow(1)}
           {/* The parts, for a screen reader: the drawing itself is hidden from it. */}
           <ul style={SR_ONLY}>
             {slices.map((s, i) => (
               <li key={s.id}>
-                <button type="button" onClick={() => pick(s.id)}>
+                {/* Out of the Tab order (its focus can't be seen): keyboards use ‹ › (FE-5). */}
+                <button type="button" tabIndex={-1} onClick={() => pick(s.id)}>
                   {fill(t('analytics.partLabel'), { name: names[s.id] ?? '', pct: pctOf(i), amount: formatMoney(s.amount) })}
                 </button>
               </li>

@@ -264,7 +264,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
                 })}
               </div>
               <p style={{ marginTop: 14, fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>
-                {fill(t('onboarding.nSelected'), { n: chosen.size })}
+                {fill(t('onboarding.nSelected'), { n: chosen.size, s: chosen.size === 1 ? '' : 's' })}
               </p>
             </Question>
           )}

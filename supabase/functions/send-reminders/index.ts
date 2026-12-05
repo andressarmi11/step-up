@@ -284,9 +284,10 @@ async function sendDigest(supabase: ReturnType<typeof createClient>, kind: Diges
     await mapWithLimit((subs ?? []) as Array<SubscriptionRow & { user_id: string }>, LIMITS.pushConcurrency, async (sub) => {
       const message = dailyPush(kind, { language: sub.language === 'en' ? 'en' : 'es', pending: pendingByUser.get(sub.user_id) });
       if (isFcm(sub.endpoint)) {
-        const result = await sendFcm(sub.endpoint, message);
+        const result = await sendFcm(sub.endpoint, message, LIMITS.pushTimeoutMs, { ttlSeconds: DIGEST.ttlSeconds, priority: 'NORMAL' });
         if (result.ok) { sent += 1; reached.add(sub.user_id); }
         else if (result.gone) await supabase.from('push_subscriptions').delete().eq('id', sub.id);
+        else console.error(`Aviso diario fallido (Android) para suscripcion ${sub.id}: ${result.error}`);
         return;
       }
       try {

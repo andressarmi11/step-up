@@ -66,3 +66,5 @@ jobs:
       # answer themselves (two-browser sync, the login screen): nothing leaves
       # the runner.
       - run: npm run test:e2e -- --project=chromium --project=isolation --project=cloud-sync --project=landing
+      # The app's first chunk under Vite's limit (audit 2026-12-05, FE-11); dist/ comes from the e2e build.
+      - run: node scripts/check-bundle-size.mjs

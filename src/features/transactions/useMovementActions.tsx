@@ -63,7 +63,10 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
   const accounts = useMemo(() => paymentMethods.filter((m) => m.type !== 'credit'), [paymentMethods]);
   // What's being marked paid and the statements it closes, while the account is picked.
   const [closing, setClosing] = useState<{ txs: Transaction[]; statements: ClosedStatement[] } | null>(null);
-  async function closeStatement(fromId: string | null) {
+  function closeStatement(fromId: string | null) {
+    return runSafe(() => saveClosing(fromId));
+  }
+  async function saveClosing(fromId: string | null) {
     if (!closing) return;
     const { txs, statements } = closing;
     setClosing(null);
@@ -129,6 +132,11 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
         });
       }
       return true;
+    } catch (err) {
+      // Not in silence (FE-10): the selection stays, with the reason.
+      console.error(err);
+      showToast(t('error.saveFailed'));
+      return false;
     } finally {
       setApplying(false);
     }
@@ -171,6 +179,11 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
         for (const tx of deletable) await localRepository.deleteTransaction(tx.id);
       });
       return true;
+    } catch (err) {
+      // Not in silence (FE-10): the selection stays, with the reason.
+      console.error(err);
+      showToast(t('error.saveFailed'));
+      return false;
     } finally {
       setApplying(false);
     }

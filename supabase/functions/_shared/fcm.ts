@@ -49,7 +49,15 @@ async function accessToken(sa: ServiceAccount): Promise<string> {
   return access_token;
 }
 
-export async function sendFcm(endpoint: string, msg: FcmMessage, timeoutMs = 10_000): Promise<FcmResult> {
+/**
+ * `ttlSeconds`: how long FCM keeps it for a phone that's off. A daily notice
+ * passes a few hours (as Web Push does), so "¿Anotaste lo de hoy?" never
+ * lands the next morning (audit 2026-12-05, NAT-1); a reminder keeps a day.
+ */
+export async function sendFcm(
+  endpoint: string, msg: FcmMessage, timeoutMs = 10_000,
+  { ttlSeconds = 86_400, priority = 'HIGH' }: { ttlSeconds?: number; priority?: 'HIGH' | 'NORMAL' } = {},
+): Promise<FcmResult> {
   const sa = serviceAccount();
   if (!sa) return { ok: false, gone: false, error: 'Falta el secret FCM_SERVICE_ACCOUNT.' };
   try {
@@ -61,7 +69,7 @@ export async function sendFcm(endpoint: string, msg: FcmMessage, timeoutMs = 10_
           token: endpoint.slice('fcm:'.length),
           notification: { title: msg.title, body: msg.body },
           data: { url: msg.url },
-          android: { priority: 'HIGH', ttl: '86400s', notification: { tag: msg.tag } },
+          android: { priority, ttl: `${ttlSeconds}s`, notification: { tag: msg.tag } },
         },
       }),
       signal: AbortSignal.timeout(timeoutMs),
