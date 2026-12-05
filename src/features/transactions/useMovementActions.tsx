@@ -13,7 +13,7 @@ import { maybeScheduleReminder } from '@/features/notifications/scheduleReminder
 import { formatMoney, formatSigned } from '@/domain/money/format';
 import { fill } from '@/lib/dateLabels';
 import { nowISO, todayISO } from '@/lib/todayISO';
-import { closesStatement } from '@/domain/credit-card/closesStatement';
+import { closedBySelection, closesStatement, type ClosedStatement } from '@/domain/credit-card/closesStatement';
 import { cardPaymentRow } from '@/domain/credit-card/cardPayment';
 import { PayFromSheet } from '@/features/credit-card/PayFromSheet';
 import type { Category, PaymentMethod, Settings, Transaction } from '@/domain/types';
@@ -61,28 +61,32 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
 
   // The last pending purchase of a statement asks which account paid it (D2, 2026-11-23).
   const accounts = useMemo(() => paymentMethods.filter((m) => m.type !== 'credit'), [paymentMethods]);
-  const [closing, setClosing] = useState<{ tx: Transaction; cardId: string; paymentDate: string; amount: number } | null>(null);
+  // What's being marked paid and the statements it closes, while the account is picked.
+  const [closing, setClosing] = useState<{ txs: Transaction[]; statements: ClosedStatement[] } | null>(null);
   async function closeStatement(fromId: string | null) {
     if (!closing) return;
-    const { tx, cardId, paymentDate, amount } = closing;
+    const { txs, statements } = closing;
     setClosing(null);
     const now = nowISO();
-    const payment = fromId ? cardPaymentRow({
+    const payments = fromId ? statements.map(({ cardId, paymentDate, amount }) => cardPaymentRow({
       cardId, paymentDate, fromId, amount, today,
       concept: fill(t('card.paymentConcept'), { name: methodById.get(cardId)?.name ?? '' }), now,
-    }) : null;
-    await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: now });
-    if (payment) await localRepository.saveTransaction(payment);
-    showToast(t('cf.paidOne'), () => {
-      void localRepository.saveTransaction({ ...tx, updatedAt: nowISO() });
-      if (payment) void localRepository.deleteTransaction(payment.id);
+    })) : [];
+    for (const tx of txs) await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: now });
+    for (const payment of payments) await localRepository.saveTransaction(payment);
+    showToast(txs.length === 1 ? t('cf.paidOne') : fill(t('cf.paidMany'), { n: txs.length }), () => {
+      const later = nowISO();
+      void Promise.all([
+        ...txs.map((tx) => localRepository.saveTransaction({ ...tx, updatedAt: later })),
+        ...payments.map((payment) => localRepository.deleteTransaction(payment.id)),
+      ]);
     });
   }
 
   async function togglePaid(tx: Transaction) {
     if (isSharedMonth(tx)) return openTx(tx);
-    const closes = accounts.length > 0 ? closesStatement(tx, transactions as Transaction[]) : null;
-    if (closes) { setClosing({ tx, ...closes }); return; }
+    const closes = accounts.length > 0 ? closesStatement(tx, transactions) : null;
+    if (closes) { setClosing({ txs: [tx], statements: [closes] }); return; }
     const paid = tx.status !== 'paid';
     await localRepository.saveTransaction({ ...tx, status: paid ? 'paid' : 'pending', updatedAt: new Date().toISOString() });
     // Reversible: no confirmation, a Deshacer instead (DIALOGOS.md §1).
@@ -109,10 +113,13 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
       });
       if (!ok) return false;
     }
+    const changed = selected.filter((tx) => tx.status !== 'paid'); // already paid: don't move its date
+    // A selection that leaves a card statement paid asks which account paid it, like ticking its last purchase (FIN-4).
+    const closes = accounts.length > 0 ? closedBySelection(changed, transactions) : [];
+    if (closes.length > 0) { setClosing({ txs: changed, statements: closes }); return true; }
     setApplying(true);
     try {
       const now = new Date().toISOString();
-      const changed = selected.filter((tx) => tx.status !== 'paid'); // already paid: don't move its date
       for (const tx of changed) await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: now });
       // Reversible: no confirmation, a Deshacer instead (DIALOGOS.md §1).
       if (changed.length) {

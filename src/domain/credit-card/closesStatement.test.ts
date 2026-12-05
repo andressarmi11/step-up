@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closesStatement } from './closesStatement';
+import { closedBySelection, closesStatement, statementOwed } from './closesStatement';
 import { CARD_PAYMENT_PREFIX, type Transaction } from '../types';
 
 const base = { type: 'expense', categoryId: null, quincenaKey: null, createdAt: '2026-11-12T10:00:00Z', updatedAt: '2026-11-12T10:00:00Z' } as const;
@@ -36,5 +36,53 @@ describe('closesStatement', () => {
     expect(closesStatement(buy('sf', 1, 'paid'), [buy('sf', 1, 'paid')])).toBeNull();
     const cash = { ...buy('x', 1), cyclePaymentDate: undefined };
     expect(closesStatement(cash, [cash])).toBeNull();
+  });
+
+  it('purchases ticked earlier still count: the payment is the whole statement (audit 2026-12-05, FIN-1)', () => {
+    const a = buy('a', 300_000, 'paid');
+    const b = buy('b', 200_000, 'paid');
+    const c = buy('c', 500_000);
+    expect(statementOwed('mc', '2026-12-02', [a, b, c])).toBe(1_000_000);
+    expect(closesStatement(c, [a, b, c])?.amount).toBe(1_000_000);
+  });
+});
+
+const pay = (amount: number, suffix = 'x'): Transaction => ({
+  ...base, id: `${CARD_PAYMENT_PREFIX}mc:2026-12-02:${suffix}`, concept: 'Pago tarjeta', amount, date: '2026-12-02', status: 'paid', paymentMethodId: 'bank', savingsOut: true,
+});
+
+describe('statementOwed', () => {
+  it('takes away the payments already recorded, so paying again after unticking adds nothing (FIN-5)', () => {
+    const rows = [buy('a', 300_000, 'paid'), buy('b', 700_000), pay(1_000_000)];
+    expect(statementOwed('mc', '2026-12-02', rows)).toBe(0);
+  });
+
+  it('refunds and another statement do not count; a cancelled payment does not either', () => {
+    const refund = { ...buy('r', 50_000, 'paid'), type: 'income' } as Transaction;
+    const next = buy('n', 999, 'pending', '2027-01-02');
+    const undone = { ...pay(400_000, 'y'), status: 'cancelled' } as Transaction;
+    expect(statementOwed('mc', '2026-12-02', [buy('a', 450_000), refund, next, undone])).toBe(400_000);
+  });
+});
+
+describe('closedBySelection (FIN-4)', () => {
+  it('selecting every pending purchase of a statement closes it once, for the whole statement', () => {
+    const a = buy('a', 300_000, 'paid');
+    const b = buy('b', 200_000);
+    const c = buy('c', 500_000);
+    expect(closedBySelection([b, c], [a, b, c])).toEqual([{ cardId: 'mc', paymentDate: '2026-12-02', amount: 1_000_000 }]);
+  });
+
+  it('a selection that leaves something pending, or a paid statement, asks nothing', () => {
+    const b = buy('b', 200_000);
+    const c = buy('c', 500_000);
+    expect(closedBySelection([b], [b, c])).toEqual([]);
+    expect(closedBySelection([b, c], [b, c, pay(700_000)])).toEqual([]);
+  });
+
+  it('two statements in one selection give two payments', () => {
+    const b = buy('b', 200_000);
+    const n = buy('n', 80_000, 'pending', '2027-01-02');
+    expect(closedBySelection([b, n], [b, n]).map((s) => s.amount)).toEqual([200_000, 80_000]);
   });
 });

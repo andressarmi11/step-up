@@ -23,6 +23,9 @@
   `shared_*` functions, `delete_account`) needs `supabase/tests/` green
   locally first (`npx supabase test db`, or `scripts/pgtap/run.sh` without
   Docker; see docs/TESTING.md).
+- SQL that Root pastes by hand (`drop`, `delete`, `alter … constraint`): a dump
+  first (docs/OPERACION.md §1, `pg_dump` works without Docker) noted in §1's
+  table, then `migration repair` and the row in §9.
 - If `src/features/inbox/pushText.ts` or the `inbox.push*` texts change,
   regenerate `supabase/functions/ingest/pushText.gen.js`
   (`node scripts/build-push-text.mjs`) and the Edge Function has to be redeployed.
