@@ -1,0 +1,14 @@
+import { describe, expect, it } from 'vitest';
+import { notesFor } from './WhatsNew';
+
+describe('notesFor ("Qué cambió", audit 2026-12-05 PRD-2)', () => {
+  it('shows the notes once the app moves to a MINOR that has them', () => {
+    expect(notesFor('1.38.0', '1.37.3')).toHaveLength(3);
+    expect(notesFor('1.38.2', '1.37.3')).toHaveLength(3);
+  });
+  it('nothing for a first open, a PATCH or a MINOR without notes', () => {
+    expect(notesFor('1.38.0', null)).toBeNull();
+    expect(notesFor('1.38.1', '1.38.0')).toBeNull();
+    expect(notesFor('1.39.0', '1.38.0')).toBeNull();
+  });
+});

@@ -12,6 +12,60 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.38.0] — 2026-12-05
+
+Audit 2026-12-05, T-05 to T-09 (Root chose every council recommendation, D1–D9).
+
+### Added
+- "Qué cambió" (T-09, PRD-2): once at the top of Inicio after the app moves
+  to a new MINOR, with two or three lines; never on a first open or a PATCH.
+
+### Changed
+- Inicio › Lista and Calendario (FIN-3, D1 a): Ingresos, Egresos and Ahorro
+  are the month's figures exactly as Análisis › Balance counts them (pending
+  included, Ahorro apart and what was set aside this month, not the savings
+  balance). A figure you can't tap is no longer a dimmed button, and the
+  amounts stay on one line with Texto grande on 360 px (FE-8).
+- "¿Anotaste lo de hoy?" goes quiet after 14 days with nothing added, and
+  comes back once something is (BE-2, D7 a; migration 0065).
+- Daily notices on Android expire after 3 hours with normal priority, like the
+  web ones (NAT-1), and Android failures are logged.
+- Ajustes › Notificaciones: without push on this device the daily notices say
+  they won't reach it (FE-2); new intro text.
+- Privacy policy (LEG-1, D5 a; D8 a): the two daily notices, FCM delivering
+  them, and the iOS Shortcut URL in Supabase's logs. UPDATED moves to
+  2026-12-05; no new acceptance asked.
+- Análisis › Balance (FE-4, D2 a+b): the ‹ › arrows are there from the start
+  and a thin part has a 14 px band to tap; arrows 44 px (FE-5). In the circle a
+  trip pocket's share comes out of its category, so the parts add up to 100 %
+  (FIN-6).
+- Inicio: the ⋯ menu takes focus, keeps Tab inside and closes with Escape
+  (FE-3); the grey echo of a card purchase opens Movimientos on its payment
+  row, in the colour of its period (FE-7); calendar rows for screen readers
+  and a darker "Falta pagar" ring (FE-6).
+- react-router 7 (T-08, SEC-3): `npm audit` clean.
+
+### Fixed
+- Cuadre con el banco: the toast appears once the cuadre is saved, so a reload
+  right after no longer loses it (a flaky e2e found it).
+- A push URL like `/\otro.com` no longer opens another site from the Android
+  app (SEC-3).
+- A QR payment cut before its verb only completes with the QR SMS, not any
+  other SMS of the same holder (FIN-8).
+- Saves from Inicio's views, Notificaciones and the selection bar show an
+  error instead of failing in silence (FE-10).
+- Texts: "1 seleccionada", the Lista note, "transactions to confirm" in
+  English (FE-9).
+
+### Internal
+- `pushText.gen.js` carries only the push texts (35 KB instead of 302 KB) and
+  says that both `ingest` and `send-reminders` import it (OPS-1).
+- pgTAP for who gets the daily notices (QA-2); CI fails if the first chunk
+  passes 1 200 kB (FE-11); `dailyNudge.ts` removed (D9 a); the second spec 82
+  is now 83.
+- NOTIFICATIONS.md and USER_MANUAL.md cover the daily notices and Inicio's
+  views (PRD-1).
+
 ## [1.37.2] — 2026-12-05
 
 ### Fixed

@@ -1,4 +1,5 @@
 import { IconTile } from '@/components/ui/IconTile';
+import { WhatsNew } from './WhatsNew';
 import { payDaysOf } from '@/domain/period/period';
 import { useLanguage, useT } from '@/i18n/language';
 import { periodLabel } from './periodName';
@@ -826,6 +827,8 @@ export function DashboardScreen() {
 
       {/* The "Ahora" slot: whatever is happening right now, one row each. */}
       <ArrivedStrip example={tourOn} />
+
+      {!tourOn && <WhatsNew />}
 
       {pay && <PayStrip pay={pay} onOpen={() => setPayOpen(true)} />}
 
