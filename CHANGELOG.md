@@ -12,6 +12,12 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.38.2] — 2026-12-06
+
+### Arreglado
+
+- Una transferencia por QR que el atajo lee dos veces, cortada en sitios distintos pero ambas con el monto ("…$43,500.00 a" y "…$43,500.00"), ya no entra dos veces al Buzón: segundos después es el mismo SMS y queda la lectura más larga. Pide redesplegar `ingest`.
+
 ## [1.38.1] — 2026-12-06
 
 The three details left from the 2026-12-05 audit.

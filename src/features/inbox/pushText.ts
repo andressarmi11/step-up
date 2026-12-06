@@ -72,11 +72,14 @@ export function sameSmsReading(nuevo: string, previo: string, ageMs = 0): 'dupli
   const amount = (s: string) => hasBankAmount(normalizeText(s));
   if (ageMs > READINGS_WINDOW_MS && !amount(previo)) return null;
   if (n === p) return 'duplicate';
-  if (p.startsWith(n)) return amount(previo) ? null : 'duplicate';
+  // Both readings cut after the amount ("…$43,500.00 a" and "…$43,500.00"), seconds apart:
+  // one SMS, the longer reading stays (QR transfer read twice, 2026-12-06).
+  const sameAmountCut = ageMs <= READINGS_WINDOW_MS && amount(previo) && amount(nuevo);
+  if (p.startsWith(n)) return amount(previo) && !sameAmountCut ? null : 'duplicate';
   // Cut before the verb ("Bancolombia: NAME") only completes with the QR template it came from:
   // every SMS of that holder starts with the name, so two payments in a row stay two (FIN-8).
   const qr = cutBeforeVerb(previo) && /codigo qr/.test(normalizeText(nuevo));
-  if (n.startsWith(p) && (cutAtMovementVerb(normalizeText(previo)) || qr) && amount(nuevo)) return 'complete';
+  if (n.startsWith(p) && (cutAtMovementVerb(normalizeText(previo)) || qr || sameAmountCut) && amount(nuevo)) return 'complete';
   return null;
 }
 
