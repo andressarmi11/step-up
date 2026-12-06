@@ -8,7 +8,7 @@ import { showToast } from '@/components/ui/Toast';
 import { localRepository } from '@/data/local/localRepository';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
 import { cardPaidSince, expectedBalance, impliedBalance, savingsBackSince, sharedWithoutMethodSince, type ReconcileMark } from '@/domain/reconcile/reconcile';
-import type { Transaction } from '@/domain/types';
+import { isCardPayment, type Transaction } from '@/domain/types';
 import { useT } from '@/i18n/language';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { EMPTY } from '@/lib/empty';
@@ -45,6 +45,8 @@ export function ReconcileScreen() {
   const cardPaid = mark ? cardPaidSince(transactions, creditIds, mark, today) : 0;
   const savingsBack = mark ? savingsBackSince(transactions, creditIds, mark, today).reduce((n, x) => n + x.amount, 0) : 0;
   const sharedLoose = mark ? sharedWithoutMethodSince(transactions, mark, today).slice(0, 4) : [];
+  // A card payment recorded on two phones offline: the sync cancelled the repeat (BE-6). Said until the next cuadre.
+  const repeated = transactions.filter((x) => isCardPayment(x) && x.status === 'cancelled' && (!mark || x.updatedAt.slice(0, 10) >= mark.date));
   const waiting = transactions
     .filter((x) => x.status === 'pending' && x.date <= today && !x.savingsOut && !(x.paymentMethodId && creditIds.has(x.paymentMethodId)))
     .sort((x, y) => x.date.localeCompare(y.date))
@@ -202,6 +204,11 @@ export function ReconcileScreen() {
             style={{ width: '100%', height: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', padding: '0 12px', fontSize: 'var(--fs-17)', fontFamily: 'inherit' }}
           />
           <Button full disabled={real === null || !settings} onClick={square}>{t('reconcile.button')}</Button>
+          {repeated.map((x) => (
+            <p key={x.id} data-testid="reconcile-repeated" style={{ margin: 0, fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.4 }}>
+              {fill(t('reconcile.repeatedPayment'), { concept: x.concept, amount: formatMoney(x.amount) })}
+            </p>
+          ))}
         </div>
       </SettingsGroup>
       {dialog}

@@ -129,7 +129,7 @@ export const LANDING_TEXTS = {
     'landing.p.quarter': 'Trimestre',
     'landing.p.year': 'Año',
     'landing.p.balance': 'Balance de octubre',
-    'landing.p.byCategory': 'Gastos por categoría',
+    'landing.p.byCategory': 'Egresos por categoría',
     'landing.p.rent': 'Arriendo',
     'landing.p.groceries': 'Mercado',
     'landing.p.transport': 'Transporte',

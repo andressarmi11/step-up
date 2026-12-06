@@ -12,6 +12,25 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.38.1] — 2026-12-06
+
+The three details left from the 2026-12-05 audit.
+
+### Fixed
+- Two phones offline paying the same card statement (BE-6): on sync the
+  older payment stays and the repeat is cancelled, so the account isn't
+  charged twice; Cuadre con el banco says "Pago repetido" until the next cuadre.
+- Two QR payments in a row (FIN-8): a pending entry cut to "Bancolombia: NAME"
+  only joins a reading that arrives within 30 seconds; a later SMS, even cut
+  the same way, is its own entry. A notice in capitals ("CODIGO DE SEGURIDAD")
+  no longer enters the Buzón as a QR payment. Needs `ingest` redeployed.
+- Análisis says "Egresos" everywhere: "Ingresos vs. egresos", its legend and
+  "Egresos por categoría", and the Balance card on a computer (FE-9).
+
+### Internal
+- e2e: the setup fixture waits until "Guardando…" is gone, so a test that
+  reloads right after no longer lands on the setup again.
+
 ## [1.38.0] — 2026-12-05
 
 Audit 2026-12-05, T-05 to T-09 (Root chose every council recommendation, D1–D9).

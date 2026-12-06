@@ -86,7 +86,7 @@ test('the bubble hides while a sheet is open', async ({ page }) => {
   await page.goto('analisis');
   const bubble = page.getByRole('button', { name: 'Abrir Step up AI' });
   await expect(bubble).toBeVisible();
-  await page.getByRole('button', { name: 'Editar Ingresos vs. gastos' }).click();
+  await page.getByRole('button', { name: 'Editar Ingresos vs. egresos' }).click();
   await expect(bubble).toHaveCount(0);
   await page.getByRole('button', { name: 'Listo' }).click();
   await expect(bubble).toBeVisible();

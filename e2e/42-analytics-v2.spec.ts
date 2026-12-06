@@ -3,7 +3,7 @@ import { test, expect } from './fixtures';
 /**
  * Redesign §6/§9c: the balance is the hero, every card folds (and stays
  * folded), a category row opens its detail, and an empty budgets card
- * offers "Definir". "Ingresos vs. gastos" came back in Índigo (§5) as a
+ * offers "Definir". "Ingresos vs. egresos" came back in Índigo (§5) as a
  * drawn chart with a pencil (e2e 61).
  */
 test.beforeEach(async ({ page }) => {
@@ -20,7 +20,7 @@ test('balance card, and income vs. expenses is a drawn chart', async ({ page }) 
   // on desktop, from 1100px, they sit in the balance card).
   const hero = page.locator('section').filter({ has: heading });
   await expect(hero).toContainText(/Ingresos\s*\$/);
-  await expect(hero).toContainText(/Gastos\s*\$/);
+  await expect(hero).toContainText(/Egresos\s*\$/);
   // On the phone it's a drawn chart; desktop's rows (from 1100px) don't have it yet.
   const wide = (page.viewportSize()?.width ?? 0) >= 1100;
   await expect(page.getByRole('heading', { name: /Ingresos vs\. gastos/ })).toHaveCount(wide ? 0 : 1);

@@ -50,6 +50,7 @@ import { reconcileOccurrences } from './duplicateOccurrences';
 import { syncSavingsPlans } from './savingsPlans';
 import { syncPockets } from './pockets';
 import { refreshShared } from './shared';
+import { repeatedCardPayments } from '@/domain/credit-card/closesStatement';
 import { OWN_SETTINGS_FIELDS, type Budget, type Category, type PaymentMethod, type RecurringRule, type Reminder, type Settings, type Transaction } from '@/domain/types';
 
 export interface SyncResult {
@@ -593,6 +594,9 @@ export async function syncBidirectional(): Promise<SyncResult> {
   // after the pull, so they merge with what's there, and before the push,
   // so what they write goes up in this same cycle. Never throws.
   const shared = await refreshShared();
+  // Two phones offline paid the same card statement (audit 2026-12-05,
+  // BE-6): the repeat is cancelled here, before the push, so it travels.
+  await cancelRepeatedCardPayments();
   const push = await pushLocalToCloud(pull.remote);
   // After budgets: a plan's budgets travel with the budgets' own sync.
   const plans = await syncSavingsPlans(staleCursor);
@@ -604,6 +608,14 @@ export async function syncBidirectional(): Promise<SyncResult> {
     pulled: pull.pulled + plans.pulled + pockets.pulled + shared.changed,
     deleted: pull.deleted,
   };
+}
+
+async function cancelRepeatedCardPayments(): Promise<void> {
+  const ids = repeatedCardPayments(await db.transactions.toArray());
+  if (ids.length === 0) return;
+  const now = new Date().toISOString();
+  const rows = await db.transactions.bulkGet(ids);
+  await db.transactions.bulkPut(rows.filter((r): r is Transaction => !!r).map((r) => ({ ...r, status: 'cancelled' as const, updatedAt: now })));
 }
 
 /**

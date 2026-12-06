@@ -207,5 +207,8 @@ export function cutAtMovementVerb(text: string): boolean {
  * text as it came (case matters), not normalizeText() output.
  */
 export function cutBeforeVerb(raw: string): boolean {
-  return /^\s{0,5}[Bb]ancolombia\s{0,3}:\s{0,5}\p{Lu}{2,30}(?:\s{1,3}\p{Lu}{2,30}){1,6}\s{0,5}$/u.test(raw);
+  return /^\s{0,5}[Bb]ancolombia\s{0,3}:\s{0,5}\p{Lu}{2,30}(?:\s{1,3}\p{Lu}{2,30}){1,6}\s{0,5}$/u.test(raw)
+    // A notice in capitals ("CODIGO DE SEGURIDAD") is not a name (audit 2026-12-05, FIN-8).
+    && !NOT_A_NAME.test(raw.normalize('NFD').replace(/\p{M}/gu, ''));
 }
+const NOT_A_NAME = /\b(CODIGO|CLAVE|SEGURIDAD|DINAMICA|ALERTA|AVISO|BLOQUEO|BLOQUEADA|TARJETA|CUENTA|TRANSACCION|COMPRA|PAGO|BANCO|APP|INFORMA|RECUERDA)\b/;

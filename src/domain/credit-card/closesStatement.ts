@@ -64,3 +64,37 @@ export function closedBySelection(selected: readonly Transaction[], all: readonl
   }
   return out;
 }
+
+/**
+ * Two phones offline paying the same statement (audit 2026-12-05, BE-6):
+ * each writes its own "Pago tarjeta" and the sync brings both. When the live
+ * payments of one statement add up to more than it charged, the oldest ones
+ * stay and the rest are the repeat: their ids, to cancel. Oldest by
+ * createdAt (then id), so every device picks the same one. One payment
+ * alone is never touched, nor partial payments that fit in the statement.
+ */
+export function repeatedCardPayments(all: readonly Transaction[]): string[] {
+  const total = new Map<string, number>();
+  const payments = new Map<string, Transaction[]>();
+  for (const t of all) {
+    if (t.status === 'cancelled') continue;
+    const key = cardPaymentKey(t);
+    if (key) payments.set(key, [...(payments.get(key) ?? []), t]);
+    else if (t.paymentMethodId && t.cyclePaymentDate) {
+      const k = `${t.paymentMethodId}:${t.cyclePaymentDate}`;
+      total.set(k, (total.get(k) ?? 0) + cardAmount(t));
+    }
+  }
+  const out: string[] = [];
+  for (const [key, rows] of payments) {
+    if (rows.length < 2) continue;
+    rows.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+    const charged = Math.max(0, total.get(key) ?? 0);
+    let paid = rows[0]!.amount;
+    for (const row of rows.slice(1)) {
+      if (paid + row.amount > charged + 0.5) out.push(row.id);
+      else paid += row.amount;
+    }
+  }
+  return out;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyPush, ignoredMerchant, pushText, sameSmsReading, smsIsMovement } from './pushText';
+import { cutReading, dailyPush, ignoredMerchant, pushText, READINGS_WINDOW_MS, sameSmsReading, smsIsMovement } from './pushText';
 
 const base = { today: '2026-09-30', currency: 'COP', pending: 1 } as const;
 
@@ -132,10 +132,29 @@ describe('2026-11-21: a QR payment iOS cut before its verb', () => {
     expect(sameSmsReading(transfer, readings[0]!)).toBeNull();
   });
 
+  it('two QR payments in a row, the first cut: the second stays its own entry (audit 2026-12-05, FIN-8)', () => {
+    const later = READINGS_WINDOW_MS + 1;
+    const second = full.replace('$30,000.00', '$12,500.00').replace('09:17', '09:19');
+    // Seconds apart it is the same SMS read again; a minute later it is another payment.
+    expect(sameSmsReading(full, readings[0]!, 3_000)).toBe('complete');
+    expect(sameSmsReading(second, readings[0]!, later)).toBeNull();
+    // Both cut the same way: the second "Bancolombia: NAME" is a payment too, not a repeat.
+    expect(sameSmsReading(readings[0]!, readings[0]!, later)).toBeNull();
+    expect(sameSmsReading(readings[1]!, readings[0]!, later)).toBeNull();
+    expect(cutReading(readings[0]!)).toBe(true);
+    expect(cutReading(full)).toBe(false);
+  });
+
+  it('a full SMS sent twice is still one, however late', () => {
+    expect(sameSmsReading(full, full, 90_000)).toBe('duplicate');
+  });
+
   it('a notice, a code or a sentence in lowercase is still not a movement', () => {
     expect(smsIsMovement('Bancolombia: Tu clave dinamica es')).toBe(false);
     expect(smsIsMovement('Bancolombia: ANDRES')).toBe(false);
     expect(smsIsMovement('Bancolombia: TU CLAVE ES 482913.')).toBe(false);
+    expect(smsIsMovement('Bancolombia: CODIGO DE SEGURIDAD')).toBe(false);
+    expect(smsIsMovement('Bancolombia: CLAVE DINÁMICA')).toBe(false);
   });
 });
 
