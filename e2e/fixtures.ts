@@ -35,6 +35,9 @@ export async function completeOnboarding(page: Page): Promise<void> {
   // "Tu nombre" input, so a test that starts on /ajustes found it visible
   // right after the setup closed and failed on a race.
   await expect(startButton).toBeHidden();
+  // "Empezar" turns into "Guardando…" while the setup saves: a test that
+  // reloads right away found the setup again (17-dictation, 2026-12-06).
+  await expect(page.getByRole('button', { name: /^(Empezar|Guardando…)$/ })).toHaveCount(0, { timeout: 15_000 });
   // The welcome tour follows the setup (64-guided-tour tests it). Marked
   // done for every user key, so it doesn't show up later on Inicio either,
   // and skipped if it's already on screen (phone, starting on Inicio).

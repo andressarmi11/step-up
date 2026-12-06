@@ -57,7 +57,7 @@ test('the default order, a pencil only on the drawn charts, and the detail on ta
   const months = page.getByRole('button', { name: /, ver detalle$/ });
   await expect(months).toHaveCount(6);
   await months.last().click();
-  await expect(page.getByTestId('chart-detail')).toContainText(/Ingresos \$.* · Gastos \$.* · Sobra/);
+  await expect(page.getByTestId('chart-detail')).toContainText(/Ingresos \$.* · Egresos \$.* · Sobra/);
   await expect(page.getByTestId('chart-reading')).toContainText(/^Ingresos en /);
 });
 
@@ -71,8 +71,8 @@ test('editing a chart (E1): live, saved, and back to the original', async ({ pag
   await expect(sheet.getByRole('button', { name: '8 semanas' })).toHaveAttribute('aria-pressed', 'true');
   // At least one series stays on.
   await sheet.getByRole('button', { name: 'Ingresos', exact: true }).click();
-  await sheet.getByRole('button', { name: 'Gastos', exact: true }).click();
-  await expect(sheet.getByRole('button', { name: 'Gastos', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await sheet.getByRole('button', { name: 'Egresos', exact: true }).click();
+  await expect(sheet.getByRole('button', { name: 'Egresos', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await sheet.getByRole('button', { name: 'Listo' }).click();
 
   await page.reload();

@@ -25,7 +25,11 @@ The three details left from the 2026-12-05 audit.
   the same way, is its own entry. A notice in capitals ("CODIGO DE SEGURIDAD")
   no longer enters the Buzón as a QR payment. Needs `ingest` redeployed.
 - Análisis says "Egresos" everywhere: "Ingresos vs. egresos", its legend and
-  "Egresos por categoría" (FE-9).
+  "Egresos por categoría", and the Balance card on a computer (FE-9).
+
+### Internal
+- e2e: the setup fixture waits until "Guardando…" is gone, so a test that
+  reloads right after no longer lands on the setup again.
 
 ## [1.38.0] — 2026-12-05
 

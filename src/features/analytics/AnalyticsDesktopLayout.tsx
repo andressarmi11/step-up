@@ -149,7 +149,7 @@ function BalanceCard({ heading, days, income, spend, saved, balance }: {
       </div>
       <dl className="insights-figures" style={{ margin: 'auto 0 0', paddingTop: 18 }}>
         <Figure label={t('filter.income')} value={formatMoney(income)} color="var(--positive-text)" />
-        <Figure label={t('filter.expenses')} value={formatMoney(spend)} />
+        <Figure label={t('analytics.expensesRow')} value={formatMoney(spend)} />
         <Figure label={t('analytics.leftOver')} value={`${leftPct} %`} color={balance < 0 ? 'var(--danger-text)' : undefined} />
       </dl>
       {saved > 0 && (
