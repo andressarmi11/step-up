@@ -1078,9 +1078,10 @@ function sameSmsReading(nuevo, previo, ageMs = 0) {
   const amount = (s) => hasBankAmount(normalizeText(s));
   if (ageMs > READINGS_WINDOW_MS && !amount(previo)) return null;
   if (n === p) return "duplicate";
-  if (p.startsWith(n)) return amount(previo) ? null : "duplicate";
+  const sameAmountCut = ageMs <= READINGS_WINDOW_MS && amount(previo) && amount(nuevo);
+  if (p.startsWith(n)) return amount(previo) && !sameAmountCut ? null : "duplicate";
   const qr = cutBeforeVerb(previo) && /codigo qr/.test(normalizeText(nuevo));
-  if (n.startsWith(p) && (cutAtMovementVerb(normalizeText(previo)) || qr) && amount(nuevo)) return "complete";
+  if (n.startsWith(p) && (cutAtMovementVerb(normalizeText(previo)) || qr || sameAmountCut) && amount(nuevo)) return "complete";
   return null;
 }
 function ignoredMerchant(text, today, ignored) {

@@ -183,6 +183,16 @@ describe('sameSmsReading: several readings of one SMS (audit 2026-11-15, FIN-7)'
     expect(sameSmsReading('Bancolombia: Andres pagaste en UBER', cut)).toBeNull();
   });
 
+  it('two readings cut after the amount, seconds apart, are one SMS (QR transfer, 2026-12-06)', () => {
+    const long = 'Bancolombia: ANDRES, transferiste $43,500.00 a';
+    const short = 'Bancolombia: ANDRES, transferiste $43,500.00';
+    expect(sameSmsReading(short, long, 4_000)).toBe('duplicate');
+    expect(sameSmsReading(long, short, 4_000)).toBe('complete');
+    // A minute later the same amount again is another transfer.
+    expect(sameSmsReading(short, long, 60_000)).toBeNull();
+    expect(sameSmsReading(long, short, 60_000)).toBeNull();
+  });
+
   it('two different full SMS are two entries', () => {
     expect(sameSmsReading('Bancolombia: Andres pagaste $9.000 en DIDI.', full)).toBeNull();
   });
