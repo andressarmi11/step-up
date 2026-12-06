@@ -27,7 +27,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
-import { ignoredMerchant, pushText, sameSmsReading, smsIsMovement } from './pushText.gen.js';
+import { cutReading, ignoredMerchant, pushText, READINGS_WINDOW_MS, sameSmsReading, smsIsMovement } from './pushText.gen.js';
 import { sendFcm } from '../_shared/fcm.ts';
 // Pure rules (validation, caps, duplicates, push payload): ./policy.ts, tested in policy.test.ts.
 import {
@@ -206,12 +206,12 @@ Deno.serve(async (req) => {
   // sameSmsReading (pushText.ts, tested there) decides when a reading is the
   // pending entry of the last 2 minutes, and when it completes it (FIN-7).
   if (origen === 'sms') {
-    const { data: cercanas } = await admin.from('inbox').select('id, texto')
+    const { data: cercanas } = await admin.from('inbox').select('id, texto, created_at')
       .eq('user_id', fila.user_id).eq('status', 'pending').eq('origen', 'sms')
       .gte('created_at', new Date(Date.now() - 2 * 60_000).toISOString()).limit(20);
     for (const fila2 of cercanas ?? []) {
       const previo = String(fila2.texto ?? '');
-      const same = sameSmsReading(texto, previo);
+      const same = sameSmsReading(texto, previo, Date.now() - Date.parse(String(fila2.created_at)));
       if (same === 'duplicate') {
         console.log('ingest reading already in');
         return responder(200, { ok: true, duplicate: true });
@@ -227,7 +227,10 @@ Deno.serve(async (req) => {
   // Same text from the same user a moment ago: already in the inbox (audit C4).
   const { count: twin } = await admin.from('inbox').select('id', { count: 'exact', head: true })
     .eq('user_id', fila.user_id).eq('texto', texto)
-    .gte('created_at', duplicateSince(Date.now()));
+    // A cut reading only within seconds: the same cut text later is another payment (FIN-8).
+    .gte('created_at', origen === 'sms' && cutReading(texto)
+      ? new Date(Date.now() - READINGS_WINDOW_MS).toISOString()
+      : duplicateSince(Date.now()));
   if ((twin ?? 0) > 0) {
     console.log('ingest duplicate ignored');
     return responder(200, { ok: true, duplicate: true });

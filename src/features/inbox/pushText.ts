@@ -49,15 +49,29 @@ export function smsIsMovement(text: string): boolean {
  *   longer reading carries the amount: it replaces the text.
  * - null: another movement. A cut text after a pending entry that already
  *   has its amount goes in on its own ("¿Cuánto fue?"): never lost.
+ *
+ * The readings of one SMS arrive seconds apart. A cut entry (no amount)
+ * older than READINGS_WINDOW_MS is another payment, even with the same
+ * text: two QR payments in a row at the market, each cut to "Bancolombia:
+ * NAME", stay two (audit 2026-12-05, FIN-8). `ageMs`: how old `previo` is.
  */
-export function sameSmsReading(nuevo: string, previo: string): 'duplicate' | 'complete' | null {
+export const READINGS_WINDOW_MS = 30_000;
+
+/** A reading iOS cut before its amount: only another reading within seconds can be the same SMS. */
+export function cutReading(text: string): boolean {
+  const normalized = normalizeText(text);
+  return !hasBankAmount(normalized) && (cutBeforeVerb(text) || cutAtMovementVerb(normalized));
+}
+
+export function sameSmsReading(nuevo: string, previo: string, ageMs = 0): 'duplicate' | 'complete' | null {
   // Letters and digits only: one reading keeps line breaks and symbols the other cleaned up.
   const clave = (s: string) => s.replace(/[^\p{L}\p{N}]+/gu, '');
   const n = clave(nuevo);
   const p = clave(previo);
   if (!n || !p) return null;
-  if (n === p) return 'duplicate';
   const amount = (s: string) => hasBankAmount(normalizeText(s));
+  if (ageMs > READINGS_WINDOW_MS && !amount(previo)) return null;
+  if (n === p) return 'duplicate';
   if (p.startsWith(n)) return amount(previo) ? null : 'duplicate';
   // Cut before the verb ("Bancolombia: NAME") only completes with the QR template it came from:
   // every SMS of that holder starts with the name, so two payments in a row stay two (FIN-8).

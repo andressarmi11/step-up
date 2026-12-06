@@ -361,8 +361,9 @@ function cutAtMovementVerb(text) {
   return [...OUT, ...IN, "recibiste una transferencia"].some((w) => new RegExp(`(^|[\\s,:;.])${w.replace(/\s/g, "\\s+")}[\\s,:;.]{0,3}$`).test(text));
 }
 function cutBeforeVerb(raw) {
-  return /^\s{0,5}[Bb]ancolombia\s{0,3}:\s{0,5}\p{Lu}{2,30}(?:\s{1,3}\p{Lu}{2,30}){1,6}\s{0,5}$/u.test(raw);
+  return /^\s{0,5}[Bb]ancolombia\s{0,3}:\s{0,5}\p{Lu}{2,30}(?:\s{1,3}\p{Lu}{2,30}){1,6}\s{0,5}$/u.test(raw) && !NOT_A_NAME.test(raw.normalize("NFD").replace(/\p{M}/gu, ""));
 }
+var NOT_A_NAME = /\b(CODIGO|CLAVE|SEGURIDAD|DINAMICA|ALERTA|AVISO|BLOQUEO|BLOQUEADA|TARJETA|CUENTA|TRANSACCION|COMPRA|PAGO|BANCO|APP|INFORMA|RECUERDA)\b/;
 
 // src/domain/inference/conceptInference.ts
 function normalize(text) {
@@ -1064,13 +1065,19 @@ function smsIsMovement(text) {
   if (cardPayment(normalized)) return false;
   return parseBankSms(normalized) !== null || hasBankAmount(normalized) || cutAtMovementVerb(normalized) || cutBeforeVerb(text);
 }
-function sameSmsReading(nuevo, previo) {
+var READINGS_WINDOW_MS = 3e4;
+function cutReading(text) {
+  const normalized = normalizeText(text);
+  return !hasBankAmount(normalized) && (cutBeforeVerb(text) || cutAtMovementVerb(normalized));
+}
+function sameSmsReading(nuevo, previo, ageMs = 0) {
   const clave = (s) => s.replace(/[^\p{L}\p{N}]+/gu, "");
   const n = clave(nuevo);
   const p = clave(previo);
   if (!n || !p) return null;
-  if (n === p) return "duplicate";
   const amount = (s) => hasBankAmount(normalizeText(s));
+  if (ageMs > READINGS_WINDOW_MS && !amount(previo)) return null;
+  if (n === p) return "duplicate";
   if (p.startsWith(n)) return amount(previo) ? null : "duplicate";
   const qr = cutBeforeVerb(previo) && /codigo qr/.test(normalizeText(nuevo));
   if (n.startsWith(p) && (cutAtMovementVerb(normalizeText(previo)) || qr) && amount(nuevo)) return "complete";
@@ -1117,6 +1124,8 @@ function dailyPush(kind, opts) {
   };
 }
 export {
+  READINGS_WINDOW_MS,
+  cutReading,
   dailyPush,
   ignoredMerchant,
   pushText,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closedBySelection, closesStatement, statementOwed } from './closesStatement';
+import { closedBySelection, closesStatement, repeatedCardPayments, statementOwed } from './closesStatement';
 import { CARD_PAYMENT_PREFIX, type Transaction } from '../types';
 
 const base = { type: 'expense', categoryId: null, quincenaKey: null, createdAt: '2026-11-12T10:00:00Z', updatedAt: '2026-11-12T10:00:00Z' } as const;
@@ -84,5 +84,33 @@ describe('closedBySelection (FIN-4)', () => {
     const b = buy('b', 200_000);
     const n = buy('n', 80_000, 'pending', '2027-01-02');
     expect(closedBySelection([b, n], [b, n]).map((s) => s.amount)).toEqual([200_000, 80_000]);
+  });
+});
+
+describe('repeatedCardPayments (two phones offline, audit 2026-12-05 BE-6)', () => {
+  const pay = (suffix: string, amount: number, createdAt: string): Transaction => ({
+    ...base, id: `${CARD_PAYMENT_PREFIX}mc:2026-12-02:${suffix}`, concept: 'Pago tarjeta', amount, date: '2026-12-02',
+    status: 'paid', paymentMethodId: 'bank', savingsOut: true, createdAt, updatedAt: createdAt,
+  });
+  const statement = [buy('a', 500_000, 'paid'), buy('b', 350_000, 'paid')];
+
+  it('the same statement paid on two phones: the later payment is the repeat', () => {
+    const phone = pay('p1', 850_000, '2026-12-01T10:00:00Z');
+    const tablet = pay('t1', 850_000, '2026-12-01T10:05:00Z');
+    expect(repeatedCardPayments([...statement, tablet, phone])).toEqual([tablet.id]);
+  });
+
+  it('one payment, or partial payments that fit in the statement, stay', () => {
+    expect(repeatedCardPayments([...statement, pay('p1', 850_000, '2026-12-01T10:00:00Z')])).toEqual([]);
+    expect(repeatedCardPayments([
+      ...statement, pay('p1', 500_000, '2026-12-01T10:00:00Z'), pay('p2', 350_000, '2026-12-01T11:00:00Z'),
+    ])).toEqual([]);
+  });
+
+  it('a repeat already cancelled, or another statement, is left alone', () => {
+    const phone = pay('p1', 850_000, '2026-12-01T10:00:00Z');
+    const cancelled = { ...pay('t1', 850_000, '2026-12-01T10:05:00Z'), status: 'cancelled' as const };
+    const other = { ...pay('o1', 850_000, '2026-12-01T10:05:00Z'), id: `${CARD_PAYMENT_PREFIX}mc:2027-01-02:o1` };
+    expect(repeatedCardPayments([...statement, phone, cancelled, other])).toEqual([]);
   });
 });

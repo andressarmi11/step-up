@@ -115,7 +115,7 @@ test('desktop: the rows of prototype 4a, with the organise icon in the header', 
   // Over the limit it says by how much, not only in red.
   await expect(page.getByTestId('budget-over-by')).toHaveCount(1);
   await expect(columns.filter({ hasText: 'Alimentación' }).getByTestId('budget-over-by')).toHaveText('+100K de más');
-  // Tapping a column opens its movements (the Gastos por categoría sheet), not the editor.
+  // Tapping a column opens its movements (the Egresos por categoría sheet), not the editor.
   await columns.filter({ hasText: 'Alimentación' }).click();
   const detail = page.getByRole('dialog', { name: 'Alimentación' });
   await expect(detail.getByTestId('budget-detail-line')).toContainText('Presupuesto:');
@@ -154,7 +154,7 @@ test('desktop: folding and hiding leave no gaps', async ({ page }) => {
   await sheet.getByRole('button', { name: 'Ocultar Por método de pago' }).click();
   await sheet.getByRole('button', { name: 'Cerrar' }).click();
   await expect(page.getByRole('button', { name: 'Organizar gráficos · 2 ocultos' })).toBeVisible();
-  const cats = await box(page.getByRole('button', { name: 'Plegar o desplegar Gastos por categoría' }));
+  const cats = await box(page.getByRole('button', { name: 'Plegar o desplegar Egresos por categoría' }));
   const budgets = await box(page.getByTestId('budgets-card'));
   expect(Math.abs(cats.width - budgets.width)).toBeLessThan(40);
 
@@ -164,7 +164,7 @@ test('desktop: folding and hiding leave no gaps', async ({ page }) => {
   await sheet.getByRole('button', { name: 'Cerrar' }).click();
   await expect(page.getByTestId('budgets-card')).toHaveCount(0);
   const balance = await box(page.getByTestId('balance-card'));
-  const catsAfter = await box(page.getByRole('button', { name: 'Plegar o desplegar Gastos por categoría' }));
+  const catsAfter = await box(page.getByRole('button', { name: 'Plegar o desplegar Egresos por categoría' }));
   expect(catsAfter.y - (balance.y + balance.height)).toBeLessThan(40);
 });
 
@@ -223,5 +223,5 @@ test('an ad blocker hides nothing: no class looks like an ad slot', async ({ pag
   await openAnalytics(page, 1440);
   await expect(page.getByTestId('balance-card')).toBeVisible();
   await expect(page.getByTestId('budgets-card')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Plegar o desplegar Gastos por categoría' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Plegar o desplegar Egresos por categoría' })).toBeVisible();
 });

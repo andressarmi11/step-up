@@ -50,9 +50,9 @@ test('the default order, a pencil only on the drawn charts, and the detail on ta
   await sample(page);
   const titles = await cardTitles(page);
   expect(titles[0]).toMatch(/^Balance de /);
-  expect(titles.slice(1)).toEqual(['Presupuestos', 'Ingresos vs. gastos', 'Fijos vs. variables', 'Por método de pago']);
+  expect(titles.slice(1)).toEqual(['Presupuestos', 'Ingresos vs. egresos', 'Fijos vs. variables', 'Por método de pago']);
   await expect(page.getByRole('button', { name: /^Editar / })).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'Editar Ingresos vs. gastos' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Editar Ingresos vs. egresos' })).toBeVisible();
 
   const months = page.getByRole('button', { name: /, ver detalle$/ });
   await expect(months).toHaveCount(6);
@@ -63,8 +63,8 @@ test('the default order, a pencil only on the drawn charts, and the detail on ta
 
 test('editing a chart (E1): live, saved, and back to the original', async ({ page }) => {
   await sample(page);
-  await page.getByRole('button', { name: 'Editar Ingresos vs. gastos' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Editar Ingresos vs. gastos' });
+  await page.getByRole('button', { name: 'Editar Ingresos vs. egresos' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Editar Ingresos vs. egresos' });
   await expect(sheet.getByRole('group', { name: 'Vista previa' }).locator('svg')).toBeVisible();
   await sheet.getByRole('group', { name: 'Tipo' }).getByRole('button', { name: 'Línea' }).click();
   await sheet.getByRole('group', { name: 'Agrupar por' }).getByRole('button', { name: 'Semana' }).click();
@@ -77,10 +77,10 @@ test('editing a chart (E1): live, saved, and back to the original', async ({ pag
 
   await page.reload();
   await expect(page.getByRole('button', { name: /^Semana del .*, ver detalle$/ })).toHaveCount(8);
-  await page.getByRole('button', { name: 'Editar Ingresos vs. gastos' }).click();
+  await page.getByRole('button', { name: 'Editar Ingresos vs. egresos' }).click();
   await page.getByRole('button', { name: 'Restablecer el original' }).click();
   // Amber: it says what comes back (DIALOGOS.md 2f).
-  const reset = page.getByRole('alertdialog', { name: '¿Restablecer "Ingresos vs. gastos"?' });
+  const reset = page.getByRole('alertdialog', { name: '¿Restablecer "Ingresos vs. egresos"?' });
   await expect(reset).toContainText('Línea · Semana · 8');
   await expect(reset).toContainText('Barras · Mes · 6');
   await reset.getByRole('button', { name: 'Restablecer' }).click();

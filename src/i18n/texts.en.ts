@@ -2222,6 +2222,7 @@ export const EN: Partial<Record<TextKey, string>> = {
     'reconcile.dialogTitle': 'Match balance',
     'reconcile.since': 'Since the match on {date}, adding your accounts and cash. Card purchases count when you pay the card; savings don\'t count.',
     'reconcile.savingsBack': 'You took {amount} out of your savings since the last match. It came back to your accounts or cash: it is already added to what was expected.',
+    'reconcile.repeatedPayment': 'Repeated payment: "{concept}" for {amount} was recorded on two offline devices. We kept one and cancelled the other.',
     'reconcile.cardPaid': 'You paid {amount} on your card since the last match. That payment is not a new expense: it is already taken off what was expected.',
     'reconcile.sharedNoMethod': 'These shared expenses have no payment method and don\'t count here. If you paid them from an account or in cash, set the method and match again.',
     'reconcile.negative': 'Your movements say you would have {expected}: something is missing or unmarked. We save your balance of {real} without creating any adjustment.',

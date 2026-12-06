@@ -52,7 +52,7 @@ test('the Balance circle is the first card, with Libre in the middle and the sum
   await sample(page);
   const first = page.locator('.analytics-grid h2 button[aria-expanded]').first();
   await expect(first).toHaveAttribute('aria-label', /Plegar o desplegar Balance de /);
-  await expect(page.getByRole('heading', { name: /Gastos por categoría/ })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /Egresos por categoría/ })).toHaveCount(0);
   const circle = page.getByTestId('income-circle');
   await expect(circle).toBeVisible();
   // Whole pesos, never "M".
