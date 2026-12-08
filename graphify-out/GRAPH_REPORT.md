@@ -1,7 +1,7 @@
 # Graph Report - step-up  (2026-12-08)
 
 ## Corpus Check
-- 775 files · ~851,829 words
+- 775 files · ~851,927 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 51 file(s) not represented in the graph (top: (none) 16, .xml 14, .properties 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `59ab6ba2`
+- Built from commit: `d9937107`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -272,7 +272,7 @@
 - [1.36.0] — 2026-11-24
 - [1.0.0-beta.3] — 2026-10-15
 - build-push-text.mjs
-- [1.4.0] — 2026-11-04 · series 1
+- [1.0.2] — 2026-10-26 · series 3
 - [1.33.0] — 2026-11-16
 - [1.37.1] — 2026-11-25
 - [1.14.3] — 2026-11-10
@@ -306,7 +306,7 @@
 - [1.1.0] — 2026-10-28 · series 2
 - [1.2.0] — 2026-11-04 · series 1
 - [1.1.1] — 2026-11-04 · series 1
-- [1.24.0] — 2026-10-14 · series 6
+- [1.16.1] — 2026-10-09 · series 6
 - [1.9.0] — 2026-11-05
 - [1.27.2] — 2026-10-14 · series 6
 - [1.9.1] — 2026-10-04 · series 6
@@ -314,10 +314,11 @@
 - [1.10.2] — 2026-10-07 · series 6
 - 66-cloud-sync-no-setup-flash.spec.ts
 - [1.13.3] — 2026-10-08 · series 6
-- [1.9.1] — 2026-11-05
+- [1.16.1] — 2026-11-10
 - [1.4.1] — 2026-10-26 · series 4
+- [1.2.2] — 2026-10-26 · series 4
 - [1.11.0] — 2026-10-08 · series 6
-- [1.7.0] — 2026-10-26 · series 4
+- [1.38.2] — 2026-12-06
 - [1.6.1] — 2026-10-20 · series 5
 - 49-budget-goals.spec.ts
 - [1.37.2] — 2026-12-05
@@ -329,8 +330,10 @@
 - [1.2.3] — 2026-10-19 · series 5
 - [1.14.1] — 2026-11-10
 - [1.3.1] — 2026-10-26 · series 4
+- [1.9.0] — 2026-10-26 · series 4
 - [1.4.1] — 2026-10-19 · series 5
-- [1.6.1] — 2026-10-01 · series 6
+- [1.9.1] — 2026-10-26 · series 4
+- [1.9.2] — 2026-10-04 · series 6
 - [1.9.2] — 2026-11-05
 - [1.8.0] — 2026-10-26 · series 4
 - [1.1.2] — 2026-10-20 · series 4
@@ -344,9 +347,6 @@
 - [1.2.1] — 2026-10-19 · series 5
 - [1.2.0] — 2026-10-28 · series 2
 - [1.6.0] — 2026-10-20 · series 5
-- [1.3.0] — 2026-10-26 · series 4
-- [1.4.0] — 2026-11-03 · series 2
-- [1.7.0] — 2026-10-20 · series 5
 - [1.2.1] — 2026-11-04 · series 1
 - [1.20.1] — 2026-10-12 · series 6
 - [1.2.1] — 2026-11-04
@@ -427,7 +427,7 @@ Nodes (31): daysBetween(), navItems(), SHARED_ITEM, Sidebar(), TradeMark(), allT
 
 ### Community 10 - "Changelog"
 Cohesion: 0.02
-Nodes (81): [1.0.0-beta.5] — 2026-10-15, [1.0.2] — 2026-10-26 · series 3, [1.0.2] — 2026-10-27 · series 2, [1.0.4] — 2026-10-26 · series 3, [1.0.4] — 2026-10-27 · series 2, [1.11.0] — 2026-11-05, [1.12.0] — 2026-10-08 · series 6, [1.12.0] — 2026-11-06 (+73 more)
+Nodes (81): [1.0.0-beta.5] — 2026-10-15, [1.0.2] — 2026-10-27 · series 2, [1.0.4] — 2026-10-26 · series 3, [1.0.4] — 2026-10-27 · series 2, [1.11.0] — 2026-11-05, [1.12.0] — 2026-10-08 · series 6, [1.12.0] — 2026-11-06, [1.13.0] — 2026-11-06 (+73 more)
 
 ### Community 11 - "ChartEditor.tsx"
 Cohesion: 0.11
@@ -1297,8 +1297,8 @@ Nodes (3): [1.6.0] — 2026-10-01 · series 6, Added, Tests
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Changelog` connect `Changelog` to `materialize.ts`, `[0.3.0] — Phases 3 to 12: complete local-first MVP`, `[1.37.0] — 2026-11-25`, `useT`, `[1.11.1] — 2026-11-05`, `[1.4.0] — 2026-09-30 · series 6`, `[1.38.0] — 2026-12-05`, `[1.4.1] — 2026-11-03 · series 2`, `[1.12.2] — 2026-10-08 · series 6`, `[1.12.3] — 2026-10-08 · series 6`, `[0.4.0] — Phases 15 to 17: E2E, deployment and final documentation`, `[1.0.0] — 2026-10-19 · series 5`, `[1.2.0] — 2026-10-19 · series 5`, `[1.13.2] — 2026-10-08 · series 6`, `[1.14.2] — 2026-11-10`, `[1.17.9] — 2026-10-09 · series 6`, `[1.10.0] — 2026-11-05`, `[1.38.1] — 2026-12-06`, `[1.0.1] — 2026-10-26 · series 3`, `[1.0.1] — 2026-10-27 · series 2`, `[1.17.0] — 2026-10-09 · series 6`, `[1.20.0] — 2026-10-12 · series 6`, `[1.31.0] — 2026-11-16`, `[1.35.0] — 2026-11-24`, `[1.3.0] — 2026-11-04 · series 1`, `[1.3.0] — Scheduling by voice, flexible budgets and recurring items · series 6`, `[1.6.0] — 2026-10-26 · series 4`, `[1.7.0] — 2026-11-05`, `[1.39.0] — 2026-12-08`, `[1.12.1] — 2026-10-08 · series 6`, `[1.0.0-beta.1] — 2026-10-15`, `[1.0.0-beta.2] — 2026-10-15`, `[1.0.0-beta.4] — 2026-10-15`, `[1.0.0-beta.6] — 2026-10-15`, `[1.0.0-beta.7] — 2026-10-15`, `[1.0.0-beta.8] — 2026-10-15`, `[1.10.0] — 2026-10-07 · series 6`, `[1.13.0] — 2026-10-08 · series 6`, `[1.15.0] — 2026-10-08 · series 6`, `[1.15.0] — 2026-11-10`, `[1.16.0] — 2026-11-10`, `[1.18.0] — 2026-10-09 · series 6`, `[1.19.0] — 2026-10-12 · series 6`, `[1.1.0] — 2026-10-20 · series 4`, `[1.1.0] — 2026-11-04 · series 1`, `[1.20.0] — 2026-11-10`, `[1.23.0] — 2026-10-13 · series 6`, `[1.23.2] — 2026-10-13 · series 6`, `[1.26.0] — 2026-10-14 · series 6`, `[1.27.0] — 2026-11-10`, `[1.27.2] — 2026-11-15`, `[1.28.0] — 2026-10-14 · series 6`, `[1.28.0] — 2026-11-15`, `[1.2.0] — 2026-10-25 · series 4`, `[1.30.0] — 2026-11-16`, `[1.3.0] — 2026-10-19 · series 5`, `[1.4.0] — 2026-10-19 · series 5`, `[1.4.0] — 2026-10-26 · series 4`, `[1.4.1] — 2026-10-01 · series 6`, `[1.5.0] — 2026-11-04 · series 1`, `[1.6.0] — 2026-11-04 · series 1`, `[1.6.0] — 2026-11-05`, `[1.7.0] — 2026-10-03 · series 6`, `[1.8.0] — 2026-10-04 · series 6`, `[1.12.1] — 2026-11-06`, `[1.18.0] — 2026-11-10`, `README.md`, `[1.1.3] — 2026-10-21 · series 4`, `[1.13.2] — 2026-11-10`, `[1.0.2] — 2026-11-04 · series 1`, `[1.0.3] — 2026-10-26 · series 3`, `[1.23.3] — 2026-10-14 · series 6`, `[1.34.0] — 2026-11-23`, `[1.24.0] — 2026-11-10`, `[1.26.1] — 2026-11-10`, `[1.27.1] — 2026-10-14 · series 6`, `[1.18.1] — 2026-10-09 · series 6`, `[1.10.1] — 2026-10-07 · series 6`, `[1.1.1] — 2026-10-20 · series 4`, `[1.36.0] — 2026-11-24`, `[1.0.0-beta.3] — 2026-10-15`, `[1.4.0] — 2026-11-04 · series 1`, `[1.33.0] — 2026-11-16`, `[1.37.1] — 2026-11-25`, `[1.14.3] — 2026-11-10`, `[1.11.2] — 2026-11-05`, `[1.25.0] — 2026-10-14 · series 6`, `[1.13.1] — 2026-10-08 · series 6`, `[1.13.3] — 2026-11-10`, `[1.25.0] — 2026-11-10`, `[1.6.2] — 2026-10-20 · series 5`, `[1.5.0] — 2026-10-01 · series 6`, `[1.27.1] — 2026-11-10`, `[1.20.2] — 2026-10-12 · series 6`, `[1.4.1] — 2026-11-04 · series 1`, `[1.5.0] — 2026-10-20 · series 5`, `[1.4.2] — 2026-11-04 · series 1`, `ConfirmSheet`, `[1.7.0] — 2026-11-04 · series 1`, `[1.6.2] — 2026-10-03 · series 6`, `[1.7.1] — 2026-10-03 · series 6`, `[1.9.0] — 2026-10-04 · series 6`, `[1.14.0] — 2026-11-10`, `[1.15.1] — 2026-10-08 · series 6`, `[1.17.0] — 2026-11-10`, `[1.16.0] — 2026-10-08 · series 6`, `[1.1.0] — 2026-10-28 · series 2`, `[1.2.0] — 2026-11-04 · series 1`, `[1.1.1] — 2026-11-04 · series 1`, `[1.24.0] — 2026-10-14 · series 6`, `[1.9.0] — 2026-11-05`, `[1.27.2] — 2026-10-14 · series 6`, `[1.9.1] — 2026-10-04 · series 6`, `[1.2.1] — 2026-10-25 · series 4`, `[1.10.2] — 2026-10-07 · series 6`, `[1.13.3] — 2026-10-08 · series 6`, `[1.9.1] — 2026-11-05`, `[1.4.1] — 2026-10-26 · series 4`, `[1.11.0] — 2026-10-08 · series 6`, `[1.7.0] — 2026-10-26 · series 4`, `[1.6.1] — 2026-10-20 · series 5`, `[1.37.2] — 2026-12-05`, `[1.13.1] — 2026-11-10`, `[1.7.1] — 2026-11-04 · series 1`, `[1.3.0] — 2026-10-28 · series 2`, `[1.6.0] — 2026-10-01 · series 6`, `[1.7.2] — 2026-11-04 · series 1`, `[1.2.3] — 2026-10-19 · series 5`, `[1.14.1] — 2026-11-10`, `[1.3.1] — 2026-10-26 · series 4`, `[1.4.1] — 2026-10-19 · series 5`, `[1.6.1] — 2026-10-01 · series 6`, `[1.9.2] — 2026-11-05`, `[1.8.0] — 2026-10-26 · series 4`, `[1.1.2] — 2026-10-20 · series 4`, `[1.26.0] — 2026-11-10`, `[1.0.3] — 2026-10-27 · series 2`, `[1.22.0] — 2026-10-13 · series 6`, `[1.26.2] — 2026-11-10`, `[1.2.1] — 2026-10-19 · series 5`, `[1.2.0] — 2026-10-28 · series 2`, `[1.6.0] — 2026-10-20 · series 5`, `[1.3.0] — 2026-10-26 · series 4`, `[1.4.0] — 2026-11-03 · series 2`, `[1.7.0] — 2026-10-20 · series 5`, `[1.2.1] — 2026-11-04 · series 1`, `[1.20.1] — 2026-10-12 · series 6`, `[1.2.1] — 2026-11-04`, `[1.6.1] — 2026-10-26 · series 4`, `[1.8.1] — 2026-10-04 · series 6`, `[1.6.1] — 2026-11-04 · series 1`?**
-  _High betweenness centrality (0.183) - this node is a cross-community bridge._
+- **Why does `Changelog` connect `Changelog` to `materialize.ts`, `[0.3.0] — Phases 3 to 12: complete local-first MVP`, `[1.37.0] — 2026-11-25`, `useT`, `[1.11.1] — 2026-11-05`, `[1.4.0] — 2026-09-30 · series 6`, `[1.38.0] — 2026-12-05`, `[1.4.1] — 2026-11-03 · series 2`, `[1.12.2] — 2026-10-08 · series 6`, `[1.12.3] — 2026-10-08 · series 6`, `[0.4.0] — Phases 15 to 17: E2E, deployment and final documentation`, `[1.0.0] — 2026-10-19 · series 5`, `[1.2.0] — 2026-10-19 · series 5`, `[1.13.2] — 2026-10-08 · series 6`, `[1.14.2] — 2026-11-10`, `[1.17.9] — 2026-10-09 · series 6`, `[1.10.0] — 2026-11-05`, `[1.38.1] — 2026-12-06`, `[1.0.1] — 2026-10-26 · series 3`, `[1.0.1] — 2026-10-27 · series 2`, `[1.17.0] — 2026-10-09 · series 6`, `[1.20.0] — 2026-10-12 · series 6`, `[1.31.0] — 2026-11-16`, `[1.35.0] — 2026-11-24`, `[1.3.0] — 2026-11-04 · series 1`, `[1.3.0] — Scheduling by voice, flexible budgets and recurring items · series 6`, `[1.6.0] — 2026-10-26 · series 4`, `[1.7.0] — 2026-11-05`, `[1.39.0] — 2026-12-08`, `[1.12.1] — 2026-10-08 · series 6`, `[1.0.0-beta.1] — 2026-10-15`, `[1.0.0-beta.2] — 2026-10-15`, `[1.0.0-beta.4] — 2026-10-15`, `[1.0.0-beta.6] — 2026-10-15`, `[1.0.0-beta.7] — 2026-10-15`, `[1.0.0-beta.8] — 2026-10-15`, `[1.10.0] — 2026-10-07 · series 6`, `[1.13.0] — 2026-10-08 · series 6`, `[1.15.0] — 2026-10-08 · series 6`, `[1.15.0] — 2026-11-10`, `[1.16.0] — 2026-11-10`, `[1.18.0] — 2026-10-09 · series 6`, `[1.19.0] — 2026-10-12 · series 6`, `[1.1.0] — 2026-10-20 · series 4`, `[1.1.0] — 2026-11-04 · series 1`, `[1.20.0] — 2026-11-10`, `[1.23.0] — 2026-10-13 · series 6`, `[1.23.2] — 2026-10-13 · series 6`, `[1.26.0] — 2026-10-14 · series 6`, `[1.27.0] — 2026-11-10`, `[1.27.2] — 2026-11-15`, `[1.28.0] — 2026-10-14 · series 6`, `[1.28.0] — 2026-11-15`, `[1.2.0] — 2026-10-25 · series 4`, `[1.30.0] — 2026-11-16`, `[1.3.0] — 2026-10-19 · series 5`, `[1.4.0] — 2026-10-19 · series 5`, `[1.4.0] — 2026-10-26 · series 4`, `[1.4.1] — 2026-10-01 · series 6`, `[1.5.0] — 2026-11-04 · series 1`, `[1.6.0] — 2026-11-04 · series 1`, `[1.6.0] — 2026-11-05`, `[1.7.0] — 2026-10-03 · series 6`, `[1.8.0] — 2026-10-04 · series 6`, `[1.12.1] — 2026-11-06`, `[1.18.0] — 2026-11-10`, `README.md`, `[1.1.3] — 2026-10-21 · series 4`, `[1.13.2] — 2026-11-10`, `[1.0.2] — 2026-11-04 · series 1`, `[1.0.3] — 2026-10-26 · series 3`, `[1.23.3] — 2026-10-14 · series 6`, `[1.34.0] — 2026-11-23`, `[1.24.0] — 2026-11-10`, `[1.26.1] — 2026-11-10`, `[1.27.1] — 2026-10-14 · series 6`, `[1.18.1] — 2026-10-09 · series 6`, `[1.10.1] — 2026-10-07 · series 6`, `[1.1.1] — 2026-10-20 · series 4`, `[1.36.0] — 2026-11-24`, `[1.0.0-beta.3] — 2026-10-15`, `[1.0.2] — 2026-10-26 · series 3`, `[1.33.0] — 2026-11-16`, `[1.37.1] — 2026-11-25`, `[1.14.3] — 2026-11-10`, `[1.11.2] — 2026-11-05`, `[1.25.0] — 2026-10-14 · series 6`, `[1.13.1] — 2026-10-08 · series 6`, `[1.13.3] — 2026-11-10`, `[1.25.0] — 2026-11-10`, `[1.6.2] — 2026-10-20 · series 5`, `[1.5.0] — 2026-10-01 · series 6`, `[1.27.1] — 2026-11-10`, `[1.20.2] — 2026-10-12 · series 6`, `[1.4.1] — 2026-11-04 · series 1`, `[1.5.0] — 2026-10-20 · series 5`, `[1.4.2] — 2026-11-04 · series 1`, `ConfirmSheet`, `[1.7.0] — 2026-11-04 · series 1`, `[1.6.2] — 2026-10-03 · series 6`, `[1.7.1] — 2026-10-03 · series 6`, `[1.9.0] — 2026-10-04 · series 6`, `[1.14.0] — 2026-11-10`, `[1.15.1] — 2026-10-08 · series 6`, `[1.17.0] — 2026-11-10`, `[1.16.0] — 2026-10-08 · series 6`, `[1.1.0] — 2026-10-28 · series 2`, `[1.2.0] — 2026-11-04 · series 1`, `[1.1.1] — 2026-11-04 · series 1`, `[1.16.1] — 2026-10-09 · series 6`, `[1.9.0] — 2026-11-05`, `[1.27.2] — 2026-10-14 · series 6`, `[1.9.1] — 2026-10-04 · series 6`, `[1.2.1] — 2026-10-25 · series 4`, `[1.10.2] — 2026-10-07 · series 6`, `[1.13.3] — 2026-10-08 · series 6`, `[1.16.1] — 2026-11-10`, `[1.4.1] — 2026-10-26 · series 4`, `[1.2.2] — 2026-10-26 · series 4`, `[1.11.0] — 2026-10-08 · series 6`, `[1.38.2] — 2026-12-06`, `[1.6.1] — 2026-10-20 · series 5`, `[1.37.2] — 2026-12-05`, `[1.13.1] — 2026-11-10`, `[1.7.1] — 2026-11-04 · series 1`, `[1.3.0] — 2026-10-28 · series 2`, `[1.6.0] — 2026-10-01 · series 6`, `[1.7.2] — 2026-11-04 · series 1`, `[1.2.3] — 2026-10-19 · series 5`, `[1.14.1] — 2026-11-10`, `[1.3.1] — 2026-10-26 · series 4`, `[1.9.0] — 2026-10-26 · series 4`, `[1.4.1] — 2026-10-19 · series 5`, `[1.9.1] — 2026-10-26 · series 4`, `[1.9.2] — 2026-10-04 · series 6`, `[1.9.2] — 2026-11-05`, `[1.8.0] — 2026-10-26 · series 4`, `[1.1.2] — 2026-10-20 · series 4`, `[1.26.0] — 2026-11-10`, `[1.0.3] — 2026-10-27 · series 2`, `[1.22.0] — 2026-10-13 · series 6`, `[1.26.2] — 2026-11-10`, `[1.2.1] — 2026-10-19 · series 5`, `[1.2.0] — 2026-10-28 · series 2`, `[1.6.0] — 2026-10-20 · series 5`, `[1.2.1] — 2026-11-04 · series 1`, `[1.20.1] — 2026-10-12 · series 6`, `[1.2.1] — 2026-11-04`, `[1.6.1] — 2026-10-26 · series 4`, `[1.8.1] — 2026-10-04 · series 6`, `[1.6.1] — 2026-11-04 · series 1`?**
+  _High betweenness centrality (0.177) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `Transaction` (e.g. with `Added` and `Data model`) actually correct?**
   _`Transaction` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PackageDescription` to the rest of the system?**
@@ -1306,8 +1306,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `PeriodClosing.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08127721335268505 - nodes in this community are weakly interconnected._
 - **Why does `[1.23.0] — 2026-11-10` connect `useT` to `Changelog`?**
-  _High betweenness centrality (0.118) - this node is a cross-community bridge._
+  _High betweenness centrality (0.114) - this node is a cross-community bridge._
 - **Should `vitest` be split into smaller, more focused modules?**
   _Cohesion score 0.07777777777777778 - nodes in this community are weakly interconnected._
-- **Why does `vitest` connect `vitest` to `PeriodClosing.tsx`, `SignInScreen.tsx`, `parseISO`, `review.ts`, `period.ts`, `ConfirmSheet.tsx`, `GuidedTour.tsx`, `usePlanDraft.ts`, `InstallShortcuts.tsx`, `total.ts`, `categoryColor`, `main.tsx`, `supabase/shared.ts`, `ReminderRuleEditor.tsx`, `db.ts`, `syncService.ts`, `nlp/parse.ts`, `AnalyticsScreen.tsx`, `SettingsScreen.tsx`, `mappers.ts`, `usePlanDraft.ts`, `simplify.ts`, `effect.ts`, `fill`, `HomeMovements`, `exportImport.ts`, `materialize.ts`, `speech.ts`, `pushText.ts`, `useAssistant.ts`, `answers.ts`, `numbers.ts`, `dates.ts`, `context.ts`, `todayISO`, `alerts.ts`, `BudgetColumns.tsx`, `llm.ts`, `duplicateOccurrences.ts`, `SplitSection.tsx`, `answers.test.ts`, `chartLayout.ts`, `ingest/index.ts`, `schema.ts`, `replaceCloud.ts`, `useT`, `devDependencies`, `NavBarSection.tsx`, `statement.ts`, `reportError.ts`, `BudgetsScreen.tsx`, `domain/types.ts`, `send-reminders/index.ts`, `usePlanDraft`, `interpret.ts`, `monthName`, `NewMovementSheet.tsx`, `describe.ts`, `owner.ts`, `byMerchant.ts`, `status.ts`, `package.json`, `AppLayout.tsx`, `supabase/savingsPlans.ts`, `WhatsNew.tsx`, `pushSw.test.ts`, `client.ts`, `typeAndRadiusScale.test.ts`?**
-  _High betweenness centrality (0.090) - this node is a cross-community bridge._
+- **Why does `useT()` connect `useT` to `PeriodClosing.tsx`, `AnalyticsDesktopLayout.tsx`, `SignInScreen.tsx`, `GroupParts.tsx`, `period.ts`, `SubscriptionsScreen.tsx`, `localRepository.ts`, `TransactionsScreen.tsx`, `ChartEditor.tsx`, `ConfirmSheet.tsx`, `PaymentMethodsScreen.tsx`, `InstallShortcuts.tsx`, `GuidedTour.tsx`, `categoryColor`, `main.tsx`, `Forms.tsx`, `ConfirmSheet`, `useInboxReview`, `ReminderRuleEditor.tsx`, `SettingsScreen.tsx`, `AnalyticsScreen.tsx`, `simplify.ts`, `fill`, `HomeMovements`, `exportImport.ts`, `router.tsx`, `todayISO`, `BudgetColumns.tsx`, `SplitSection.tsx`, `chartLayout.ts`, `settings/ui.tsx`, `NavBarSection.tsx`, `BudgetsScreen.tsx`, `AnalyticsScreen`, `NewMovementSheet.tsx`, `DashboardScreen.tsx`, `AppLayout.tsx`, `WhatsNew.tsx`, `Step up — Rediseño v4 (oscuro, minimalista)`, `client.ts`, `LegalScreen.tsx`, `format.ts`?**
+  _High betweenness centrality (0.082) - this node is a cross-community bridge._

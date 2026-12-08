@@ -2422,6 +2422,8 @@ export const EN: Partial<Record<TextKey, string>> = {
     'whatsNew.v138a': 'Home in List and Calendar shows the month’s income, expenses and savings just like Analytics.',
     'whatsNew.v138b': 'Paying the card always records the whole statement, and the payment day no longer shows twice.',
     'whatsNew.v138c': '“Did you add today’s?” goes quiet after 14 days with nothing added.',
+    'whatsNew.v139a': 'When editing a movement, “Money leaves” moves it to another pay period or day; also from Select › Move.',
+    'whatsNew.v139b': 'In Cards, “Pay it early” picks the day you pay the statement, and its money leaves that pay period.',
     'home.viewListNote': 'What’s left to pay and your latest transactions',
     'home.viewCalendar': 'Calendar',
     'home.viewCalendarNote': 'Your month day by day, with dots',

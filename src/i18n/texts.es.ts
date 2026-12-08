@@ -2437,6 +2437,8 @@ export const ES = {
     'whatsNew.v138a': 'Inicio en Lista y Calendario muestra Ingresos, Egresos y Ahorro del mes igual que Análisis.',
     'whatsNew.v138b': 'Pagar la tarjeta anota siempre el extracto completo, y el día de pago ya no se ve doble.',
     'whatsNew.v138c': '«¿Anotaste lo de hoy?» se calla si pasan 14 días sin anotar nada.',
+    'whatsNew.v139a': 'Al editar un movimiento, «Sale la plata» lo pasa a otra quincena o a otro día; también desde Seleccionar › Mover.',
+    'whatsNew.v139b': 'En Tarjetas, «Pagarla antes» elige el día en que pagas el extracto, y su plata sale de esa quincena.',
     'home.viewListNote': 'Lo que falta pagar y tus últimos movimientos',
     'home.viewCalendar': 'Calendario',
     'home.viewCalendarNote': 'Tu mes día a día, con puntos',

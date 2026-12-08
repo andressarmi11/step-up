@@ -23,6 +23,7 @@ Mover un movimiento a otra quincena o mes, incluso el pago de una tarjeta (pedid
 - **Pago de la tarjeta**: tocar "Pago <tarjeta>" en Movimientos o "Pagarla antes" en Tarjetas abre el pago con "¿Lo pagas antes?" (hoy, cada día de pago antes del vencimiento, otro día o el del banco). Todo el extracto sale de esa quincena, Tarjetas muestra "Lo pagas el …" y el vencimiento del banco no cambia. "Ya la pagué" lo marca como siempre.
 - Si marcas pagado un extracto antes de su fecha, la plata pasa sola a la quincena en que pagaste, con Deshacer.
 - La fila movida lleva la etiqueta "Del 2 Ene" y donde estaba queda el eco gris "Se movió al …". El recordatorio sigue al día nuevo.
+- "Novedades de la versión 1.39" en Inicio cuenta lo nuevo una vez.
 
 ### Interno
 

@@ -3264,8 +3264,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/ingest/pushText.gen.js": {
-    "mtime": 1796698801.9805222,
-    "seen": 1796698847.5165825,
+    "mtime": 1796699102.68054,
+    "seen": 1796699111.539829,
     "ast_hash": "1b18f3318b9585b94da33afec4ac907a",
     "semantic_hash": ""
   },
@@ -3624,9 +3624,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796698750.7598724,
-    "seen": 1796698847.51668,
-    "ast_hash": "bcd7b93cb9a6bf1682e0f270519ea067",
+    "mtime": 1796699107.5396066,
+    "seen": 1796699111.539936,
+    "ast_hash": "9aaefca336d62fe27f1fa454d3d6b863",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -4638,15 +4638,15 @@
     "semantic_hash": ""
   },
   "src/i18n/texts.en.ts": {
-    "mtime": 1796698497.144152,
-    "seen": 1796698847.5165112,
-    "ast_hash": "bbfaf3c538fa55bac6d1854522addc2a",
+    "mtime": 1796698959.70368,
+    "seen": 1796699111.5397577,
+    "ast_hash": "88c1185036b61ab6689bfff70988a013",
     "semantic_hash": ""
   },
   "src/i18n/texts.es.ts": {
-    "mtime": 1796698497.138862,
-    "seen": 1796698847.5165124,
-    "ast_hash": "8935138871123d7ee9cf18db951e3e50",
+    "mtime": 1796698959.7027135,
+    "seen": 1796699111.5397594,
+    "ast_hash": "b52c0a7b38230b8aa5f549aea43f2d49",
     "semantic_hash": ""
   },
   "e2e/75-card-reconcile-templates.spec.ts": {
@@ -5136,9 +5136,9 @@
     "semantic_hash": ""
   },
   "e2e/84-whats-new.spec.ts": {
-    "mtime": 1796696070.8491898,
-    "seen": 1796698084.6591535,
-    "ast_hash": "fa0923c964100489babb446180835590",
+    "mtime": 1796698959.7040951,
+    "seen": 1796699111.5390549,
+    "ast_hash": "29a4b5b98bdbce98f2bb395c48b0365d",
     "semantic_hash": ""
   },
   "scripts/check-bundle-size.mjs": {
@@ -5160,15 +5160,15 @@
     "semantic_hash": ""
   },
   "src/features/dashboard/WhatsNew.test.ts": {
-    "mtime": 1796696070.9390583,
-    "seen": 1796698084.6599739,
-    "ast_hash": "e1c8b07baefa6cb6dc25d86b6e6eb9e8",
+    "mtime": 1796698959.7039218,
+    "seen": 1796699111.5395505,
+    "ast_hash": "524dbda6dd7dec942bf51211803a985a",
     "semantic_hash": ""
   },
   "src/features/dashboard/WhatsNew.tsx": {
-    "mtime": 1796696070.9390583,
-    "seen": 1796698084.6599765,
-    "ast_hash": "b457f1528f7e6a90deb2a0eaae7e2864",
+    "mtime": 1796698959.7011933,
+    "seen": 1796699111.5395517,
+    "ast_hash": "663da67d648e06fd424e920e8650b267",
     "semantic_hash": ""
   },
   "src/lib/appPath.test.ts": {
