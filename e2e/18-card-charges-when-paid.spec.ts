@@ -116,9 +116,13 @@ test('a card purchase is ticked where it is paid, and its echo leads there', asy
   await payRow.locator('button').first().click();
   await expect(page.getByTestId('pay-from')).toBeVisible();
   await page.getByTestId('pay-from').getByRole('button', { name: 'Débito' }).click();
+  // Paid on 12 Nov, before its 2 Dic (2026-12-08, Root's C): the money left
+  // today, so the purchase comes out of this quincena and says where it was.
+  await expect(page.getByText('La pagaste antes del 2 Dic: la plata sale de esta quincena')).toBeVisible();
   await expect(page.getByText('Smart Fit')).toHaveCount(0);
 
-  // Under Todos, both are there, paid; the echo says so.
+  // Under Todos it's one paid row (no echo: bought and paid in the same quincena), "Del 2 Dic".
   await page.getByRole('button', { name: 'Todos', exact: true }).first().click();
-  await expect(echo.getByTestId('echo-label')).toHaveText(/Pagado · extracto del 2 Dic/);
+  await expect(echo).toHaveCount(0);
+  await expect(payRow.getByTestId('moved-chip')).toHaveText(/Del 2 Dic/);
 });

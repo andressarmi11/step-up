@@ -367,6 +367,16 @@ export interface Transaction extends ForeignAmount {
   /** null = computed from the date. A value means the user moved it by hand. */
   quincenaKey: PeriodKey | null;
 
+  /**
+   * "Sale la plata" (Root, 2026-12-08, migration 0066): the day the person
+   * moved this movement to, or the day they paid a card statement early.
+   * It wins over cyclePaymentDate and date for WHEN the money leaves (Te
+   * queda, Puedes gastar, Análisis, the list and reminders), but never
+   * changes the purchase (budgets, A-7) or the statement owed to the bank
+   * (cyclePaymentDate stays the bank's due date). Missing/null = not moved.
+   */
+  payOn?: ISODate | null;
+
   /** Optional time of day, 'HH:MM'. Same-day reminders count from it (or 09:00). */
   time?: string;
   /** This transaction's reminder: its own rule, 'none', or null/absent = the general one. */

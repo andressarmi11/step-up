@@ -24,6 +24,9 @@ import { EMPTY } from '@/lib/empty';
 import { ChipRow } from '@/components/ui/ChipRow';
 import { cardPaymentRow } from '@/domain/credit-card/cardPayment';
 import { PayFromSheet } from './PayFromSheet';
+import { CardPaySheet } from './CardPaySheet';
+import { movedTo, paidEarly, statementRows } from '@/domain/period/move';
+import { payDaysOf } from '@/domain/period/period';
 
 /**
  * One section per card, with the cycles inside it.
@@ -71,17 +74,36 @@ export function CreditCardScreen() {
     // The whole statement less what's already recorded, not only the rows still pending (audit 2026-12-05, FIN-1).
     const owed = statementOwed(card.id, cycle.paymentDate, transactions);
     const payment = fromId && owed > 0 ? paymentRow(card, cycle, fromId, owed) : null;
-    for (const tx of changed) await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: nowISO() });
+    const now = nowISO();
+    const ticked = new Map(changed.map((tx) => [tx.id, { ...tx, status: 'paid' as const, updatedAt: now }]));
+    // Paid before its day (Root's C, 2026-12-08): the statement's money leaves today.
+    const early = payment && cycle.paymentDate > today
+      ? paidEarly(statementRows(card.id, cycle.paymentDate, transactions).map((r) => ticked.get(r.id) ?? r), today, now) : [];
+    const touched = [...new Map([...ticked, ...early.map((e) => [e.id, e] as const)]).values()];
+    for (const tx of touched) await localRepository.saveTransaction(tx);
     if (payment) await localRepository.saveTransaction(payment);
+    const before = touched.map((tx) => transactions.find((x) => x.id === tx.id)!).filter(Boolean);
     // Reversible: a Deshacer instead of a confirmation (DIALOGOS.md §1).
-    if (changed.length) {
-      showToast(fill(t('cf.paidMany'), { n: changed.length }), () => {
+    if (touched.length) {
+      showToast(early.length ? fill(t('move.paidEarly'), { date: shortDay(cycle.paymentDate) }) : fill(t('cf.paidMany'), { n: changed.length }), () => {
         void Promise.all([
-          ...changed.map((tx) => localRepository.saveTransaction({ ...tx, updatedAt: nowISO() })),
+          ...before.map((tx) => localRepository.saveTransaction({ ...tx, updatedAt: nowISO() })),
           ...(payment ? [localRepository.deleteTransaction(payment.id)] : []),
         ]);
       });
     }
+  }
+
+  // "Pagarla antes" (2026-12-08): the card with its ruler of days.
+  const [early, setEarly] = useState<{ card: PaymentMethod; cycle: CreditCycleGroup } | null>(null);
+  async function moveCycle(card: PaymentMethod, cycle: CreditCycleGroup, day: string) {
+    setEarly(null);
+    const rows = statementRows(card.id, cycle.paymentDate, transactions);
+    const now = nowISO();
+    for (const tx of rows) await localRepository.saveTransaction(movedTo(tx, day, now));
+    showToast(fill(t(day === cycle.paymentDate ? 'move.back' : 'move.done'), { date: shortDay(day) }), () => {
+      void Promise.all(rows.map((tx) => localRepository.saveTransaction({ ...tx, updatedAt: nowISO() })));
+    });
   }
 
   function askFrom(card: PaymentMethod, cycle: CreditCycleGroup) {
@@ -136,6 +158,7 @@ export function CreditCardScreen() {
             categoryById={categoryById}
             onMarkPaid={(cycle) => askFrom(card, cycle)}
             onPartial={(cycle) => { setPaidText(''); setPartialFrom(defaultFrom); setPartial({ card, cycle }); }}
+            onEarly={(cycle) => setEarly({ card, cycle })}
           />
         ))
       )}
@@ -179,6 +202,21 @@ export function CreditCardScreen() {
         </BottomSheet>
       )}
 
+      {early && settings && (
+        <CardPaySheet
+          cardName={early.card.name}
+          amount={statementOwed(early.card.id, early.cycle.paymentDate, transactions)}
+          count={early.cycle.count}
+          due={early.cycle.paymentDate}
+          current={early.cycle.transactions.find((x) => x.payOn)?.payOn ?? early.cycle.paymentDate}
+          today={today}
+          payDays={payDaysOf(settings)}
+          onMove={(day) => void moveCycle(early.card, early.cycle, day)}
+          onPaid={() => { const { card, cycle } = early; setEarly(null); askFrom(card, cycle); }}
+          onClose={() => setEarly(null)}
+        />
+      )}
+
       {paying && (
         <PayFromSheet accounts={accounts} onPick={(id) => void markCyclePaid(paying.card, paying.cycle, id)} onClose={() => setPaying(null)} />
       )}
@@ -186,7 +224,7 @@ export function CreditCardScreen() {
   );
 }
 
-function CardSection({ card, available, cycles, today, categoryById, onMarkPaid, onPartial }: {
+function CardSection({ card, available, cycles, today, categoryById, onMarkPaid, onPartial, onEarly }: {
   card: PaymentMethod;
   available: AvailableCredit | null;
   cycles: CreditCycleGroup[];
@@ -194,6 +232,7 @@ function CardSection({ card, available, cycles, today, categoryById, onMarkPaid,
   categoryById: Map<string, { icon: string }>;
   onMarkPaid: (cycle: CreditCycleGroup) => void;
   onPartial: (cycle: CreditCycleGroup) => void;
+  onEarly: (cycle: CreditCycleGroup) => void;
 }) {
   const t = useT();
   // When the open cycle closes: what's bought after it is paid a month later.
@@ -245,12 +284,19 @@ function CardSection({ card, available, cycles, today, categoryById, onMarkPaid,
           const isNext = cycle.paymentDate >= today;
           const unpaid = cycle.transactions.some((t) => t.status !== 'paid');
           const overdue = cycle.paymentDate < today && unpaid;
+          const plannedOn = cycle.transactions.find((x) => x.payOn && x.status !== 'paid')?.payOn;
           return (
             <div key={cycle.paymentDate} style={{
               background: overdue ? 'var(--danger-soft)' : 'var(--surface)', borderRadius: 14, padding: '14px 16px 12px', marginBottom: 12,
             }}>
-              <span style={{ display: 'block', fontSize: 'var(--text-sm)', fontWeight: 500, color: overdue ? 'var(--danger-text)' : isNext ? 'var(--text)' : 'var(--text-muted)' }}>
-                {overdue ? t('cards.overdueOn') : t('cards.dueOn')} {shortDay(cycle.paymentDate)}
+              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 'var(--text-sm)', fontWeight: 500, color: overdue ? 'var(--danger-text)' : isNext ? 'var(--text)' : 'var(--text-muted)' }}>
+                <span>{overdue ? t('cards.overdueOn') : t('cards.dueOn')} {shortDay(cycle.paymentDate)}</span>
+                {/* Moved with "Pagarla el…": the day you'll pay it, the bank's date stays. */}
+                {unpaid && plannedOn && (
+                  <span data-testid="card-stamp" style={{ fontSize: 'var(--fs-12)', fontWeight: 700, padding: '3px 9px', borderRadius: 999, color: 'var(--q10-text)', background: 'color-mix(in srgb, var(--q10) 14%, transparent)' }}>
+                    {fill(t('cardPay.stamp'), { date: shortDay(plannedOn) })}
+                  </span>
+                )}
               </span>
               <span className="figures" style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-34)', letterSpacing: '-.02em', lineHeight: 1.15, margin: '2px 0 8px' }}>
                 {formatMoney(cycle.total)}
@@ -273,6 +319,16 @@ function CardSection({ card, available, cycles, today, categoryById, onMarkPaid,
                   }}
                 >
                   {t('cards.markPaid')}
+                </button>
+              )}
+              {unpaid && cycle.paymentDate > today && (
+                <button
+                  type="button"
+                  data-testid="card-pay-early"
+                  onClick={() => onEarly(cycle)}
+                  style={{ marginTop: 4, width: '100%', minHeight: 44, border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--text-md)', cursor: 'pointer' }}
+                >
+                  {t('cardPay.payEarly')}
                 </button>
               )}
               {unpaid && cycle.total > 0 && (

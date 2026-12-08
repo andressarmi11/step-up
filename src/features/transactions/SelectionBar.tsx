@@ -1,4 +1,4 @@
-import { IconCheck, IconTrash } from '@tabler/icons-react';
+import { IconArrowBackUp, IconCheck, IconTrash } from '@tabler/icons-react';
 import { useT } from '@/i18n/language';
 
 /**
@@ -6,10 +6,12 @@ import { useT } from '@/i18n/language';
  * bottom is the actions bar. It covers the tab bar and its +: one blue
  * button, red only as text. Movimientos and Inicio (1.37.0) share it.
  */
-export function SelectionBar({ enabled, onDelete, onMarkPaid }: {
+export function SelectionBar({ enabled, onDelete, onMarkPaid, onMove }: {
   enabled: boolean;
   onDelete: () => void;
   onMarkPaid: () => void;
+  /** "Mover" (2026-12-08): the chosen ones to another quincena. */
+  onMove?: () => void;
 }) {
   const t = useT();
   return (
@@ -22,11 +24,17 @@ export function SelectionBar({ enabled, onDelete, onMarkPaid }: {
         background: 'var(--surface)', borderTop: '1px solid var(--line)',
       }}
     >
-      <div style={{ maxWidth: 560, marginInline: 'auto', display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: 10 }}>
+      <div style={{ maxWidth: 560, marginInline: 'auto', display: 'grid', gridTemplateColumns: onMove ? '1fr 1fr 1.4fr' : '1fr 1.5fr', gap: 10 }}>
         <button type="button" onClick={onDelete} disabled={!enabled} style={barAction(enabled, false)}>
           <IconTrash size={17} stroke={2} aria-hidden />
           {t('action.delete')}
         </button>
+        {onMove && (
+          <button type="button" onClick={onMove} disabled={!enabled} style={{ ...barAction(enabled, false), color: enabled ? 'var(--q10-text)' : 'var(--text-faint)' }}>
+            <IconArrowBackUp size={17} stroke={2} aria-hidden />
+            {t('move.selected')}
+          </button>
+        )}
         <button type="button" onClick={onMarkPaid} disabled={!enabled} style={barAction(enabled, true)}>
           <IconCheck size={17} stroke={2.4} aria-hidden />
           {t('transactions.markPaidMany')}

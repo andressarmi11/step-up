@@ -9,6 +9,6 @@ describe('notesFor ("Qué cambió", audit 2026-12-05 PRD-2)', () => {
   it('nothing for a first open, a PATCH or a MINOR without notes', () => {
     expect(notesFor('1.38.0', null)).toBeNull();
     expect(notesFor('1.38.1', '1.38.0')).toBeNull();
-    expect(notesFor('1.39.0', '1.38.0')).toBeNull();
+    expect(notesFor('1.99.0', '1.98.0')).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 import { useT } from '@/i18n/language';
+import { chargeDate } from '@/domain/period/chargeDate';
 import { useAllTransactions } from '@/data/local/allTransactions';
 import { ArrivedAloneMark } from '@/features/transactions/TransactionRow';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
@@ -57,7 +58,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
       if (tx.status === 'cancelled') continue;
       const m = ensure(tx.date);
       if (tx.type === 'income') m.income = true; else m.expense = true;
-      if (tx.cyclePaymentDate) ensure(tx.cyclePaymentDate).tcPayment = true;
+      if (tx.cyclePaymentDate || tx.payOn) ensure(chargeDate(tx)).tcPayment = true;
     }
     return map;
   }, [transactions]);
@@ -78,7 +79,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
   }, [transactions, wide]);
 
   const dayTransactions = transactions.filter((t) => t.date === selected);
-  const dayPayments = transactions.filter((t) => t.cyclePaymentDate === selected && t.date !== selected);
+  const dayPayments = transactions.filter((t) => (t.cyclePaymentDate || t.payOn) && chargeDate(t) === selected && t.date !== selected);
   // The day's net: what came in minus what went out (cancelled ones aside).
   const dayNet = dayTransactions.reduce(
     (sum, tx) => (tx.status === 'cancelled' ? sum : sum + (tx.type === 'income' ? tx.amount : -tx.amount)),

@@ -16,6 +16,13 @@ import { nowISO, todayISO } from '@/lib/todayISO';
 import { closedBySelection, closesStatement, type ClosedStatement } from '@/domain/credit-card/closesStatement';
 import { cardPaymentRow } from '@/domain/credit-card/cardPayment';
 import { PayFromSheet } from '@/features/credit-card/PayFromSheet';
+import { CardPaySheet } from '@/features/credit-card/CardPaySheet';
+import { statementOwed } from '@/domain/credit-card/closesStatement';
+import { movedTo, paidEarly, statementRows } from '@/domain/period/move';
+import { payDaysOf } from '@/domain/period/period';
+import { shortDay } from '@/lib/formatShortDate';
+import { isCardPayment } from '@/domain/types';
+import { MoveSheet } from './MoveSheet';
 import type { Category, PaymentMethod, Settings, Transaction } from '@/domain/types';
 import { canDeleteHere, useActiveSharedGroups } from './sharedDeletable';
 import { TransactionForm, type Prefill } from './TransactionForm';
@@ -75,12 +82,20 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
       cardId, paymentDate, fromId, amount, today,
       concept: fill(t('card.paymentConcept'), { name: methodById.get(cardId)?.name ?? '' }), now,
     })) : [];
-    for (const tx of txs) await localRepository.saveTransaction({ ...tx, status: 'paid', updatedAt: now });
+    const ticked = new Map(txs.map((tx) => [tx.id, { ...tx, status: 'paid' as const, updatedAt: now }]));
+    // Paid before its day (Root's C, 2026-12-08): the statement's money leaves today.
+    const early = fromId ? statements.flatMap(({ cardId, paymentDate }) => (paymentDate > today
+      ? paidEarly(statementRows(cardId, paymentDate, transactions).map((r) => ticked.get(r.id) ?? r), today, now) : [])) : [];
+    for (const tx of [...ticked.values()].filter((x) => !early.some((e) => e.id === x.id))) await localRepository.saveTransaction(tx);
+    for (const tx of early) await localRepository.saveTransaction(tx);
     for (const payment of payments) await localRepository.saveTransaction(payment);
-    showToast(txs.length === 1 ? t('cf.paidOne') : fill(t('cf.paidMany'), { n: txs.length }), () => {
+    const undoEarly = early.filter((e) => !ticked.has(e.id)).map((e) => transactions.find((x) => x.id === e.id)!).filter(Boolean);
+    const firstDue = statements.find((s) => s.paymentDate > today)?.paymentDate;
+    showToast(early.length && firstDue ? fill(t('move.paidEarly'), { date: shortDay(firstDue) })
+      : txs.length === 1 ? t('cf.paidOne') : fill(t('cf.paidMany'), { n: txs.length }), () => {
       const later = nowISO();
       void Promise.all([
-        ...txs.map((tx) => localRepository.saveTransaction({ ...tx, updatedAt: later })),
+        ...[...txs, ...undoEarly].map((tx) => localRepository.saveTransaction({ ...tx, updatedAt: later })),
         ...payments.map((payment) => localRepository.deleteTransaction(payment.id)),
       ]);
     });
@@ -253,6 +268,49 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
     closeForm();
   }
 
+  // "Mover a…" (Root, 2026-12-08): the glass menu of a long press, and
+  // "Pagarla el…" for a card statement. Every move has its Deshacer.
+  const payDays = payDaysOf(settings);
+  const [cardPay, setCardPay] = useState<{ cardId: string; due: string } | null>(null);
+
+  async function saveMoves(rows: readonly Transaction[], day: string) {
+    const now = nowISO();
+    const moved = rows.map((tx) => movedTo(tx, day, now));
+    for (const tx of moved) {
+      await localRepository.saveTransaction(tx);
+      void maybeScheduleReminder(tx, settings).catch((e: unknown) => console.error(e));
+    }
+    const back = moved.every((tx) => !tx.payOn);
+    showToast(back ? fill(t('move.back'), { date: shortDay(day) })
+      : rows.length === 1 ? fill(t('move.done'), { date: shortDay(day) }) : fill(t('move.doneMany'), { n: rows.length, date: shortDay(day) }), () => {
+      const later = nowISO();
+      void Promise.all(rows.map((tx) => localRepository.saveTransaction({ ...tx, updatedAt: later })));
+    });
+  }
+
+
+  /** Can it be moved from here: not a shared account's row, a card payment or cancelled. */
+  const movable = (tx: Transaction) => !tx.sharedGroupId && !tx.sharedKind && !isCardPayment(tx) && tx.status !== 'cancelled';
+  // "¿Cuándo sale la plata?" (first-round design): from "Sale la plata" in the form or "Mover" in a selection.
+  const [moving, setMoving] = useState<{ rows: Transaction[]; done?: () => void } | null>(null);
+  /** Opens the sheet for these; false when none can be moved here. */
+  function openMove(rows: readonly Transaction[], done?: () => void): boolean {
+    const ok = rows.filter(movable);
+    if (ok.length === 0) { showToast(t('move.sharedHint')); return false; }
+    setMoving({ rows: ok, done });
+    return true;
+  }
+  /** The whole statement to `day` ("Pagarla el…"); its due date stays. */
+  const moveStatement = (cardId: string, due: string, day: string) =>
+    runSafe(() => saveMoves(statementRows(cardId, due, transactions), day));
+  function openCardPay(cardId: string, due: string) {
+    if (due > today) setCardPay({ cardId, due });
+  }
+
+  /** A card purchase whose statement isn't paid yet and is still to come. */
+  const cardOf = (tx: Transaction) => (tx.cyclePaymentDate && tx.paymentMethodId && methodById.get(tx.paymentMethodId)?.type === 'credit'
+    && tx.cyclePaymentDate > today ? { cardId: tx.paymentMethodId, due: tx.cyclePaymentDate } : null);
+
   function closeForm() {
     setFormOpen(false);
     setEditing(null);
@@ -260,6 +318,43 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
   }
 
   const dialogs = (<>
+    {moving && (() => {
+      const one = moving.rows.length === 1 ? moving.rows[0]! : null;
+      const card = one ? cardOf(one) : null;
+      return (
+        <MoveSheet
+          rows={moving.rows}
+          statement={card ? { due: card.due, rows: statementRows(card.cardId, card.due, transactions) } : undefined}
+          today={today}
+          payDays={payDays}
+          onConfirm={(day, scope) => {
+            const rows = scope === 'all' && card ? statementRows(card.cardId, card.due, transactions) : moving.rows;
+            const done = moving.done;
+            setMoving(null);
+            void runSafe(() => saveMoves(rows, day)).then(() => done?.());
+          }}
+          onClose={() => setMoving(null)}
+        />
+      );
+    })()}
+    {cardPay && (() => {
+      const rows = statementRows(cardPay.cardId, cardPay.due, transactions);
+      const pending = rows.filter((r) => r.status !== 'paid');
+      return (
+        <CardPaySheet
+          cardName={methodById.get(cardPay.cardId)?.name ?? ''}
+          amount={statementOwed(cardPay.cardId, cardPay.due, transactions)}
+          count={rows.filter((r) => r.type === 'expense').length}
+          due={cardPay.due}
+          current={rows.find((r) => r.payOn)?.payOn ?? cardPay.due}
+          today={today}
+          payDays={payDays}
+          onMove={(day) => { setCardPay(null); void moveStatement(cardPay.cardId, cardPay.due, day); }}
+          onPaid={() => { setCardPay(null); void markPaid(pending); }}
+          onClose={() => setCardPay(null)}
+        />
+      );
+    })()}
     {closing && <PayFromSheet accounts={accounts} onPick={(id) => void closeStatement(id)} onClose={() => setClosing(null)} />}
     {formOpen && (
       <TransactionForm
@@ -275,9 +370,10 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
         onDuplicate={editing ? () => once(duplicateTx) : undefined}
         onCancel={closeForm}
         onRecurring={editing ? undefined : () => { closeForm(); navigate('/ajustes/recurrentes?nuevo=1'); }}
+        onMove={editing && movable(editing) ? () => { const tx = editing; closeForm(); openMove([tx]); } : undefined}
       />
     )}
   </>);
 
-  return { openTx, openNew, togglePaid, markPaid, deleteMany, applying, dialogs };
+  return { openTx, openNew, togglePaid, markPaid, deleteMany, applying, dialogs, openCardPay, moveStatement, openMove };
 }

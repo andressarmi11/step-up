@@ -1,5 +1,5 @@
 import { useT } from '@/i18n/language';
-import { IconBell, IconBolt, IconCheck, IconCreditCard, IconLuggage } from '@tabler/icons-react';
+import { IconArrowBackUp, IconBell, IconBolt, IconCheck, IconCreditCard, IconLuggage } from '@tabler/icons-react';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { MovementAvatar } from '@/components/ui/BrandIcon';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
@@ -65,6 +65,8 @@ export interface Echo {
   /** The colour of the period where it's paid (its quincena's text colour). */
   color: string;
   onGo: () => void;
+  /** Moved by hand (payOn), not a card purchase: the arrow instead of the card. */
+  moved?: boolean;
 }
 
 function EchoButton({ echo, size }: { echo: Echo; size: number }) {
@@ -82,8 +84,29 @@ function EchoButton({ echo, size }: { echo: Echo; size: number }) {
         display: 'grid', placeItems: 'center', cursor: 'pointer',
       }}
     >
-      <IconCreditCard size={size - 9} stroke={2} aria-hidden />
+      {echo.moved ? <IconArrowBackUp size={size - 9} stroke={2} aria-hidden /> : <IconCreditCard size={size - 9} stroke={2} aria-hidden />}
     </button>
+  );
+}
+
+/**
+ * "Del 2 Ene": the row was moved by hand to another day (payOn, 2026-12-08);
+ * the date is where it was before.
+ */
+export function MovedChip({ from }: { from: string }) {
+  const t = useT();
+  return (
+    <span
+      data-testid="moved-chip"
+      aria-label={fill(t('transactions.movedFromLabel'), { date: shortDay(from) })}
+      style={{
+        display: 'inline-flex', alignItems: 'center', gap: 3, marginTop: 3, padding: '1px 8px 1px 6px', borderRadius: 999,
+        fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--q10-text)', background: 'color-mix(in srgb, var(--q10) 14%, transparent)',
+      }}
+    >
+      <IconArrowBackUp size={11} stroke={2.6} aria-hidden />
+      {fill(t('transactions.movedFrom'), { date: shortDay(from) })}
+    </span>
   );
 }
 
@@ -274,9 +297,10 @@ export function TransactionRow({
             </span>
           ) : isCredit && tx.cyclePaymentDate && (
             <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 1 }}>
-              {capitalize(t('transactions.paidOnShort'))} {shortDate(tx.cyclePaymentDate)}
+              {capitalize(t('transactions.paidOnShort'))} {shortDate(tx.payOn ?? tx.cyclePaymentDate)}
             </span>
           )}
+          {!echo && tx.payOn && <MovedChip from={tx.cyclePaymentDate ?? tx.date} />}
         </span>
       </button>
     </div>
@@ -394,7 +418,7 @@ export function TransactionTableRow({
         </span>
       </button>
 
-      <span className="figures" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{shortDate(boughtOn ? tx.cyclePaymentDate ?? tx.date : tx.date)}</span>
+      <span className="figures" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{shortDate(boughtOn ? tx.payOn ?? tx.cyclePaymentDate ?? tx.date : tx.date)}</span>
       <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         {paymentMethod?.name ?? '—'}
       </span>

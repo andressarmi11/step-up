@@ -15,7 +15,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDialogo } from '@/components/ui/useDialogo';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { calculateCreditCardCycle } from '@/domain/credit-card/cycle';
-import { payDaysOf } from '@/domain/period/period';
+import { calculatePeriod, normalizePayDays, payDaysOf } from '@/domain/period/period';
+import { chargeDate } from '@/domain/period/chargeDate';
+import { periodGroupLabel } from './groupByPeriod';
+import { IconChevronRight } from '@tabler/icons-react';
 import { keepScheduledPeriod } from '@/domain/period/resolve';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { expandInstallments } from '@/domain/credit-card/installments';
@@ -129,7 +132,7 @@ function initialValue(
 export function TransactionForm({
   existing, prefill, categories, paymentMethods, defaultPaymentMethodId,
   mainCurrency = 'COP', quickCurrencies,
-  onSave, onDelete, onDuplicate, onCancel, onRecurring,
+  onSave, onDelete, onDuplicate, onCancel, onRecurring, onMove,
 }: {
   existing: Transaction | null;
   prefill?: Prefill;
@@ -145,6 +148,8 @@ export function TransactionForm({
   onCancel: () => void;
   /** Desktop: "Recurrente" in the type switch hands over to the recurring form. */
   onRecurring?: () => void;
+  /** "Sale la plata" (2026-12-08): opens "¿Cuándo sale la plata?" for this movement. */
+  onMove?: () => void;
 }) {
   const t = useT();
   // Desktop (§9g 2d): the same form, laid out as a centred 780px dialog with
@@ -315,6 +320,7 @@ export function TransactionForm({
       status: value.markPaidNow ? 'paid' : (existing?.status === 'scheduled' ? 'scheduled' : 'pending'),
       notes: existing?.notes,
       quincenaKey: existing?.quincenaKey ?? null,
+      payOn: existing?.payOn ?? null,
       cycleCutoffDate: cycle?.cycleCutoff,
       cyclePaymentDate: cycle?.paymentDate,
       recurringRuleId: existing?.recurringRuleId,
@@ -645,7 +651,31 @@ export function TransactionForm({
     </p>
   );
 
-  const originLine = <>{sourceLine}{sharedLine}</>;
+  // "Sale la plata" (Root, 2026-12-08): when the money leaves, and the door to move it.
+  const moneyRow = existing && onMove && (() => {
+    const day = chargeDate(existing);
+    const period = calculatePeriod(day, payDaysOf(settings));
+    return (
+      <button
+        type="button"
+        data-testid="money-leaves"
+        onClick={onMove}
+        style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, width: '100%', minHeight: 48, marginTop: 14,
+          padding: '0 14px', borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)',
+          fontFamily: 'inherit', fontSize: 'var(--fs-15)', cursor: 'pointer',
+        }}
+      >
+        <span>{t('move.moneyLeaves')}</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--q10-text)', fontWeight: 600 }}>
+          {shortDay(day)} · {periodGroupLabel(normalizePayDays(payDaysOf(settings)), period.index, period.key)}
+          <IconChevronRight size={16} stroke={2} aria-hidden />
+        </span>
+      </button>
+    );
+  })();
+
+  const originLine = <>{moneyRow}{sourceLine}{sharedLine}</>;
 
   // A shared account's rows are deleted (or copied) from the account, not
   // here; once the user left it, they can delete theirs (never copy it).

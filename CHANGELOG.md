@@ -12,6 +12,23 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.39.0] — 2026-12-08
+
+Mover un movimiento a otra quincena o mes, incluso el pago de una tarjeta (pedido de Root; diseño de la primera ronda, el recomendado por el consejo).
+
+### Añadido
+
+- Al editar un movimiento, la fila **Sale la plata** (día y quincena) abre **¿Cuándo sale la plata?**: esta quincena, las dos siguientes, la de su fecha ("Como dice el banco" en una tarjeta) u "Otro día…" con el calendario del teléfono. En una compra con tarjeta pregunta si mueves solo esa compra o todo el pago, y antes de confirmar dice cómo cambia Te queda en cada quincena. Lo de una cuenta compartida no se mueve aquí.
+- **Mover** en la barra de selección, para varios a la vez.
+- **Pago de la tarjeta**: tocar "Pago <tarjeta>" en Movimientos o "Pagarla antes" en Tarjetas abre el pago con "¿Lo pagas antes?" (hoy, cada día de pago antes del vencimiento, otro día o el del banco). Todo el extracto sale de esa quincena, Tarjetas muestra "Lo pagas el …" y el vencimiento del banco no cambia. "Ya la pagué" lo marca como siempre.
+- Si marcas pagado un extracto antes de su fecha, la plata pasa sola a la quincena en que pagaste, con Deshacer.
+- La fila movida lleva la etiqueta "Del 2 Ene" y donde estaba queda el eco gris "Se movió al …". El recordatorio sigue al día nuevo.
+- "Novedades de la versión 1.39" en Inicio cuenta lo nuevo una vez.
+
+### Interno
+
+- Campo `payOn` / columna `transactions.pay_on` (migración 0066, aditiva): manda sobre la fecha de pago del extracto para Te queda, Puedes gastar, Análisis, la lista y recordatorios. Presupuestos siguen por fecha de compra (A-7) y el extracto que se le debe al banco no cambia.
+
 ## [1.38.2] — 2026-12-06
 
 ### Arreglado

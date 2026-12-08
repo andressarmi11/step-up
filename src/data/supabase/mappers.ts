@@ -256,6 +256,7 @@ export interface TransactionRow {
   id: string; user_id: string; type: string; concept: string; amount: number; date: string;
   category_id: string | null; payment_method_id: string | null; status: string; notes: string | null;
   cycle_cutoff_date: string | null; cycle_payment_date: string | null; quincena_key: string | null;
+  pay_on?: string | null;
   recurring_rule_id: string | null; period_key: string | null;
   installment_group_id: string | null; installment_number: number | null;
   installment_count: number | null; purchase_date: string | null;
@@ -296,6 +297,7 @@ export function transactionFromRow(row: TransactionRow): Transaction {
     installmentCount: row.installment_count ?? undefined,
     purchaseDate: row.purchase_date ?? undefined,
     cyclePaymentDate: row.cycle_payment_date ?? undefined, quincenaKey: row.quincena_key,
+    ...(row.pay_on ? { payOn: row.pay_on } : {}),
     recurringRuleId: row.recurring_rule_id ?? undefined, periodKey: row.period_key ?? undefined,
     ...foreignFromRow(row),
     ...(row.time ? { time: row.time } : {}),
@@ -322,7 +324,7 @@ export function transactionToRow(userId: string, t: Transaction): TransactionRow
     installment_number: t.installmentNumber ?? null,
     installment_count: t.installmentCount ?? null,
     purchase_date: t.purchaseDate ?? null,
-    quincena_key: t.quincenaKey, recurring_rule_id: t.recurringRuleId ?? null, period_key: t.periodKey ?? null,
+    quincena_key: t.quincenaKey, pay_on: t.payOn ?? null, recurring_rule_id: t.recurringRuleId ?? null, period_key: t.periodKey ?? null,
     ...foreignToRow(t),
     reminder: t.reminder ?? null,
     time: t.time ?? null,

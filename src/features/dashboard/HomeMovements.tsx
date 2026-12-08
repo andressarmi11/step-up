@@ -18,7 +18,8 @@ import { fill } from '@/lib/dateLabels';
 import { shortDay } from '@/lib/formatShortDate';
 import type { Category, HomeView, PaymentMethod, Settings, Transaction } from '@/domain/types';
 import { buildRangeGrid } from '@/features/calendar/calendarGrid';
-import { groupByDay, groupByPeriod, listDateOf, periodColorOf, splitsAcrossPeriods, type ListTx } from '@/features/transactions/groupByPeriod';
+import { echoTextKey, groupByDay, groupByPeriod, listDateOf, periodColorOf, splitsAcrossPeriods, type ListTx } from '@/features/transactions/groupByPeriod';
+import { chargeDate } from '@/domain/period/chargeDate';
 import { TransactionRow } from '@/features/transactions/TransactionRow';
 import { SelectionBar } from '@/features/transactions/SelectionBar';
 import { useMovementActions } from '@/features/transactions/useMovementActions';
@@ -82,7 +83,7 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
       if (tx.status === 'cancelled') continue;
       if (splitsAcrossPeriods(tx)) {
         put(tx.date, { ...tx, echo: true });
-        put(tx.cyclePaymentDate!, { ...tx, listDate: tx.cyclePaymentDate! });
+        put(chargeDate(tx), { ...tx, listDate: chargeDate(tx) });
       } else put(tx.date, tx);
     }
     return map;
@@ -164,11 +165,12 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
   const row = (tx: ListTx) => (
     <div key={`${tx.id}${tx.echo ? ':echo' : ''}${tx.listDate ? ':pay' : ''}`} {...pressProps(tx)}>
       <TransactionRow
-        echo={tx.echo && tx.cyclePaymentDate ? {
-          label: fill(t(tx.status === 'paid' ? 'transactions.echoPaid' : 'transactions.echoDue'), { date: shortDay(tx.cyclePaymentDate) }),
-          color: periodColorOf(tx.cyclePaymentDate, schedule),
+        echo={tx.echo ? {
+          label: fill(t(echoTextKey(tx)), { date: shortDay(chargeDate(tx)) }),
+    moved: Boolean(tx.payOn) && !tx.cyclePaymentDate,
+          color: periodColorOf(chargeDate(tx), schedule),
           // Lista: Movimientos opens on its payment row, as its own echo does (FE-7).
-          onGo: () => (view === 'calendar' ? setDay(tx.cyclePaymentDate!) : navigate(`/movimientos?ir=${encodeURIComponent(tx.id)}`)),
+          onGo: () => (view === 'calendar' ? setDay(chargeDate(tx)) : navigate(`/movimientos?ir=${encodeURIComponent(tx.id)}`)),
         } : undefined}
         boughtOn={tx.listDate ? tx.date : undefined}
         tx={tx}
@@ -406,6 +408,7 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
           enabled={chosen.length > 0 && !actions.applying}
           onDelete={() => void actions.deleteMany(chosen).then((done) => { if (done) setSelection(null); })}
           onMarkPaid={() => void actions.markPaid(chosen).then((done) => { if (done) setSelection(null); })}
+          onMove={() => actions.openMove(chosen, () => setSelection(null))}
         />
       )}
       {actions.dialogs}

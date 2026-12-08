@@ -13,6 +13,7 @@ import { fill } from '@/lib/dateLabels';
 const KEY = 'stepup.seenVersion';
 const NOTES: Record<string, TextKey[]> = {
   '1.38': ['whatsNew.v138a', 'whatsNew.v138b', 'whatsNew.v138c'],
+  '1.39': ['whatsNew.v139a', 'whatsNew.v139b'],
 };
 
 const minorOf = (v: string) => v.split('.').slice(0, 2).join('.');
