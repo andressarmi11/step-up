@@ -49,8 +49,7 @@ test('Lista: the movements under "Puedes gastar hoy", with the rows of Movimient
   await section.getByRole('button', { name: 'Cancelar' }).click();
   await expect(page.getByRole('toolbar', { name: 'Acciones sobre lo seleccionado' })).toHaveCount(0);
 
-  // A long press on a row opens the glass menu (2026-12-08); its
-  // Seleccionar starts a selection with that row chosen.
+  // A long press on a row starts Seleccionar with that row chosen.
   const row = section.getByRole('button', { name: /^Gasolina/ });
   await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   const box = (await row.boundingBox())!;
@@ -58,7 +57,6 @@ test('Lista: the movements under "Puedes gastar hoy", with the rows of Movimient
   await page.mouse.down();
   await page.waitForTimeout(700);
   await page.mouse.up();
-  await page.getByTestId('row-menu').getByRole('menuitem', { name: 'Seleccionar' }).click();
   await expect(section.getByRole('heading', { name: '1 seleccionado' })).toBeVisible();
 });
 

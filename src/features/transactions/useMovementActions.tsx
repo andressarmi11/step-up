@@ -18,13 +18,11 @@ import { cardPaymentRow } from '@/domain/credit-card/cardPayment';
 import { PayFromSheet } from '@/features/credit-card/PayFromSheet';
 import { CardPaySheet } from '@/features/credit-card/CardPaySheet';
 import { statementOwed } from '@/domain/credit-card/closesStatement';
-import { chargeDate } from '@/domain/period/chargeDate';
-import { moveTargets, movedTo, naturalDate, paidEarly, statementRows } from '@/domain/period/move';
-import { normalizePayDays, payDaysOf } from '@/domain/period/period';
+import { movedTo, paidEarly, statementRows } from '@/domain/period/move';
+import { payDaysOf } from '@/domain/period/period';
 import { shortDay } from '@/lib/formatShortDate';
 import { isCardPayment } from '@/domain/types';
-import { periodGroupLabel } from './groupByPeriod';
-import { RowMenu } from './RowMenu';
+import { MoveSheet } from './MoveSheet';
 import type { Category, PaymentMethod, Settings, Transaction } from '@/domain/types';
 import { canDeleteHere, useActiveSharedGroups } from './sharedDeletable';
 import { TransactionForm, type Prefill } from './TransactionForm';
@@ -273,13 +271,7 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
   // "Mover a…" (Root, 2026-12-08): the glass menu of a long press, and
   // "Pagarla el…" for a card statement. Every move has its Deshacer.
   const payDays = payDaysOf(settings);
-  const payments = normalizePayDays(payDays);
-  const [menu, setMenu] = useState<{ tx: Transaction; onSelect?: () => void } | null>(null);
   const [cardPay, setCardPay] = useState<{ cardId: string; due: string } | null>(null);
-
-  function openMenu(tx: Transaction, onSelect?: () => void) {
-    setMenu({ tx: transactions.find((x) => x.id === tx.id) ?? tx, onSelect });
-  }
 
   async function saveMoves(rows: readonly Transaction[], day: string) {
     const now = nowISO();
@@ -296,7 +288,18 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
     });
   }
 
-  const moveTx = (tx: Transaction, day: string) => runSafe(() => saveMoves([tx], day));
+
+  /** Can it be moved from here: not a shared account's row, a card payment or cancelled. */
+  const movable = (tx: Transaction) => !tx.sharedGroupId && !tx.sharedKind && !isCardPayment(tx) && tx.status !== 'cancelled';
+  // "¿Cuándo sale la plata?" (first-round design): from "Sale la plata" in the form or "Mover" in a selection.
+  const [moving, setMoving] = useState<{ rows: Transaction[]; done?: () => void } | null>(null);
+  /** Opens the sheet for these; false when none can be moved here. */
+  function openMove(rows: readonly Transaction[], done?: () => void): boolean {
+    const ok = rows.filter(movable);
+    if (ok.length === 0) { showToast(t('move.sharedHint')); return false; }
+    setMoving({ rows: ok, done });
+    return true;
+  }
   /** The whole statement to `day` ("Pagarla el…"); its due date stays. */
   const moveStatement = (cardId: string, due: string, day: string) =>
     runSafe(() => saveMoves(statementRows(cardId, due, transactions), day));
@@ -315,27 +318,22 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
   }
 
   const dialogs = (<>
-    {menu && (() => {
-      const tx = menu.tx;
-      const card = cardOf(tx);
-      const shared = Boolean(tx.sharedGroupId || tx.sharedKind);
-      const movable = !shared && !isCardPayment(tx) && tx.status !== 'cancelled';
-      const method = tx.paymentMethodId ? methodById.get(tx.paymentMethodId)?.name : undefined;
+    {moving && (() => {
+      const one = moving.rows.length === 1 ? moving.rows[0]! : null;
+      const card = one ? cardOf(one) : null;
       return (
-        <RowMenu
-          tx={tx}
-          subtitle={[method, card ? fill(t('cardPay.dueOn'), { date: shortDay(card.due) }) : shortDay(chargeDate(tx))].filter(Boolean).join(' · ')}
-          targets={moveTargets(today, payDays)}
-          periodName={(target) => periodGroupLabel(payments, target.period.index, target.period.key)}
+        <MoveSheet
+          rows={moving.rows}
+          statement={card ? { due: card.due, rows: statementRows(card.cardId, card.due, transactions) } : undefined}
           today={today}
-          natural={naturalDate(tx)}
-          move={movable ? (day) => void moveTx(tx, day) : null}
-          moveHint={shared ? t('move.sharedHint') : undefined}
-          onCardPayment={card ? () => openCardPay(card.cardId, card.due) : undefined}
-          onTogglePaid={() => void togglePaid(tx)}
-          onSelect={menu.onSelect}
-          onEdit={() => openTx(tx)}
-          onClose={() => setMenu(null)}
+          payDays={payDays}
+          onConfirm={(day, scope) => {
+            const rows = scope === 'all' && card ? statementRows(card.cardId, card.due, transactions) : moving.rows;
+            const done = moving.done;
+            setMoving(null);
+            void runSafe(() => saveMoves(rows, day)).then(() => done?.());
+          }}
+          onClose={() => setMoving(null)}
         />
       );
     })()}
@@ -372,9 +370,10 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
         onDuplicate={editing ? () => once(duplicateTx) : undefined}
         onCancel={closeForm}
         onRecurring={editing ? undefined : () => { closeForm(); navigate('/ajustes/recurrentes?nuevo=1'); }}
+        onMove={editing && movable(editing) ? () => { const tx = editing; closeForm(); openMove([tx]); } : undefined}
       />
     )}
   </>);
 
-  return { openTx, openNew, togglePaid, markPaid, deleteMany, applying, dialogs, openMenu, openCardPay, moveStatement };
+  return { openTx, openNew, togglePaid, markPaid, deleteMany, applying, dialogs, openCardPay, moveStatement, openMove };
 }

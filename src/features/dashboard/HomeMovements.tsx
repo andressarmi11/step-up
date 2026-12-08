@@ -137,8 +137,7 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
     });
   }
 
-  // Long press = the glass menu (2026-12-08): Marcar pagado, Mover a…,
-  // Seleccionar (choosing that row, as before) and Editar.
+  // Long press = Seleccionar, choosing that row (iOS lists do the same).
   const pressRef = useRef<number | null>(null);
   // The click that ends a long press must not also open the form.
   const pressedRef = useRef(false);
@@ -150,7 +149,7 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
       pressRef.current = window.setTimeout(() => {
         pressRef.current = null;
         pressedRef.current = true;
-        actions.openMenu(tx, () => setSelection(new Set([tx.id])));
+        setSelection(new Set([tx.id]));
       }, LONG_PRESS);
     },
     onClickCapture: (e: React.MouseEvent) => {
@@ -409,6 +408,7 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
           enabled={chosen.length > 0 && !actions.applying}
           onDelete={() => void actions.deleteMany(chosen).then((done) => { if (done) setSelection(null); })}
           onMarkPaid={() => void actions.markPaid(chosen).then((done) => { if (done) setSelection(null); })}
+          onMove={() => actions.openMove(chosen, () => setSelection(null))}
         />
       )}
       {actions.dialogs}

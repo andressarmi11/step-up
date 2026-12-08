@@ -37,7 +37,6 @@ import { TABLE_COLUMNS, TransactionRow, TransactionTableRow } from './Transactio
 import { useInboxContext } from '@/features/inbox/InboxProvider';
 import { type Prefill } from './TransactionForm';
 import { useMovementActions } from './useMovementActions';
-import { useLongPress } from './useLongPress';
 import { SelectionBar } from './SelectionBar';
 import { EMPTY } from '@/lib/empty';
 import { useAllTransactions } from '@/data/local/allTransactions';
@@ -328,9 +327,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     />
   );
 
-  const { openTx, openNew, togglePaid, markPaid, deleteMany, applying, dialogs, openMenu, openCardPay } = useMovementActions({ transactions, categories, paymentMethods, settings });
-  // Long press = the glass menu (2026-12-08); its Seleccionar starts a selection with that row.
-  const pressProps = useLongPress<Transaction>((tx) => openMenu(tx, () => setSelection(new Set([tx.id]))));
+  const { openTx, openNew, togglePaid, markPaid, deleteMany, applying, dialogs, openCardPay, openMove } = useMovementActions({ transactions, categories, paymentMethods, settings });
 
   // Open the form from a URL. Two forms, both for iOS Shortcuts:
   //
@@ -855,8 +852,8 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                   </span>
                 </div>
                 {day.transactions.map((tx) => (
-                  <div key={`${tx.id}${tx.echo ? ':echo' : ''}`} {...(tx.echo || inSelection ? {} : pressProps(tx))}>
                   <TransactionRow
+                    key={`${tx.id}${tx.echo ? ':echo' : ''}`}
                     echo={echoOf(tx)}
                     boughtOn={tx.listDate ? tx.date : undefined}
                     tx={tx}
@@ -869,7 +866,6 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                     selected={selection?.has(tx.id)}
                     onSeleccionar={inSelection ? () => toggleSelection(tx.id) : undefined}
                   />
-                  </div>
                 ))}
               </Fragment>))}
 
@@ -892,6 +888,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
           enabled={selectedIds.length > 0 && !applying}
           onDelete={() => void deleteSelected()}
           onMarkPaid={() => void markSelectedPaid()}
+          onMove={() => openMove(selectedIds.filter((tx) => !(tx as ListTx).echo), () => setSelection(null))}
         />
       )}
 

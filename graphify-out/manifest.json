@@ -2928,9 +2928,9 @@
     "semantic_hash": ""
   },
   "src/features/transactions/TransactionForm.tsx": {
-    "mtime": 1796696070.9487789,
-    "seen": 1796698084.6603112,
-    "ast_hash": "01ea833b1b026dabd5d0c631980a8f48",
+    "mtime": 1796698298.4587748,
+    "seen": 1796698847.516479,
+    "ast_hash": "fcb43d1483228ee4bc9089f3a9e36609",
     "semantic_hash": ""
   },
   "src/features/transactions/TransactionRow.tsx": {
@@ -2940,9 +2940,9 @@
     "semantic_hash": ""
   },
   "src/features/transactions/TransactionsScreen.tsx": {
-    "mtime": 1796697319.8890254,
-    "seen": 1796698084.6603167,
-    "ast_hash": "6108c460ffbc545f8a908808681f5890",
+    "mtime": 1796698401.3092973,
+    "seen": 1796698847.516483,
+    "ast_hash": "cbf4b0c14d2bc849bf57d0667b3b395a",
     "semantic_hash": ""
   },
   "src/features/transactions/filters.test.ts": {
@@ -3264,8 +3264,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/ingest/pushText.gen.js": {
-    "mtime": 1796697903.5324688,
-    "seen": 1796698084.6604984,
+    "mtime": 1796698801.9805222,
+    "seen": 1796698847.5165825,
     "ast_hash": "1b18f3318b9585b94da33afec4ac907a",
     "semantic_hash": ""
   },
@@ -3624,9 +3624,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796697853.216466,
-    "seen": 1796698084.6606822,
-    "ast_hash": "cdf78db23e09bf5582f2acbe07e2b9c9",
+    "mtime": 1796698750.7598724,
+    "seen": 1796698847.51668,
+    "ast_hash": "bcd7b93cb9a6bf1682e0f270519ea067",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -4638,15 +4638,15 @@
     "semantic_hash": ""
   },
   "src/i18n/texts.en.ts": {
-    "mtime": 1796697166.2993705,
-    "seen": 1796698084.6603673,
-    "ast_hash": "00502cb539c4f8f61859ff8d64779964",
+    "mtime": 1796698497.144152,
+    "seen": 1796698847.5165112,
+    "ast_hash": "bbfaf3c538fa55bac6d1854522addc2a",
     "semantic_hash": ""
   },
   "src/i18n/texts.es.ts": {
-    "mtime": 1796697166.298329,
-    "seen": 1796698084.6603703,
-    "ast_hash": "ce79a5173ac46cc7c0199c1fe44f0252",
+    "mtime": 1796698497.138862,
+    "seen": 1796698847.5165124,
+    "ast_hash": "8935138871123d7ee9cf18db951e3e50",
     "semantic_hash": ""
   },
   "e2e/75-card-reconcile-templates.spec.ts": {
@@ -4662,9 +4662,9 @@
     "semantic_hash": ""
   },
   "src/styles/amberOnlyForQuincena.test.ts": {
-    "mtime": 1796697233.8594208,
-    "seen": 1796698084.6604714,
-    "ast_hash": "a96805146d69ae8dabd6a7910c033229",
+    "mtime": 1796698516.9605052,
+    "seen": 1796698847.5165672,
+    "ast_hash": "9f5ebd39db166d19fbd33ebde5ccc901",
     "semantic_hash": ""
   },
   "e2e/76-tap-targets.spec.ts": {
@@ -5076,9 +5076,9 @@
     "semantic_hash": ""
   },
   "src/features/dashboard/HomeMovements.tsx": {
-    "mtime": 1796697297.4799354,
-    "seen": 1796698084.6599557,
-    "ast_hash": "7817deff798075e6cd9be5de91355f46",
+    "mtime": 1796698401.3098204,
+    "seen": 1796698847.5162942,
+    "ast_hash": "ce398632b401ebb214cf526a4bb86b04",
     "semantic_hash": ""
   },
   "src/features/settings/HomeViewSheet.tsx": {
@@ -5088,15 +5088,15 @@
     "semantic_hash": ""
   },
   "src/features/transactions/SelectionBar.tsx": {
-    "mtime": 1796696070.948719,
-    "seen": 1796698084.660309,
-    "ast_hash": "c023245fab37a1d7a816ab5a27ca5486",
+    "mtime": 1796698387.2326555,
+    "seen": 1796698847.5164773,
+    "ast_hash": "5ea6a52bdb3fc2e51b9ee633bfbc4c45",
     "semantic_hash": ""
   },
   "src/features/transactions/useMovementActions.tsx": {
-    "mtime": 1796697269.692466,
-    "seen": 1796698084.6603339,
-    "ast_hash": "69db55752ecd2697ff3fe598f3056711",
+    "mtime": 1796698422.1842344,
+    "seen": 1796698847.5164928,
+    "ast_hash": "a54025954c79dca2d032f6435ff67eee",
     "semantic_hash": ""
   },
   "supabase/migrations/0064_home_view.sql": {
@@ -5112,9 +5112,9 @@
     "semantic_hash": ""
   },
   "src/styles/index.css": {
-    "mtime": 1796697245.1229105,
-    "seen": 1796698084.660474,
-    "ast_hash": "c50c7203d0fcf81cd3124f37533c07a3",
+    "mtime": 1796698516.9605052,
+    "seen": 1796698847.516569,
+    "ast_hash": "a3340312c242bc42a0d0050bec4a277a",
     "semantic_hash": ""
   },
   "src/styles/tokens.css": {
@@ -5130,9 +5130,9 @@
     "semantic_hash": ""
   },
   "e2e/83-home-views.spec.ts": {
-    "mtime": 1796697433.759915,
-    "seen": 1796698084.6591506,
-    "ast_hash": "ab2511fa6e66bfc13e9d34fbea31b415",
+    "mtime": 1796698516.9565053,
+    "seen": 1796698847.5158002,
+    "ast_hash": "ad1f6d3d5dc50f3d6b8d791aeb26ffa2",
     "semantic_hash": ""
   },
   "e2e/84-whats-new.spec.ts": {
@@ -5196,9 +5196,9 @@
     "semantic_hash": ""
   },
   "e2e/87-move-movement.spec.ts": {
-    "mtime": 1796697643.9815059,
-    "seen": 1796698084.6591563,
-    "ast_hash": "b956ffd4c77a6db456ea7c710cc150af",
+    "mtime": 1796698702.5011902,
+    "seen": 1796698847.5158038,
+    "ast_hash": "0bfcae02e62fe2089e1b6234abc66d76",
     "semantic_hash": ""
   },
   "src/domain/period/move.test.ts": {
@@ -5214,27 +5214,21 @@
     "semantic_hash": ""
   },
   "src/features/credit-card/CardPaySheet.tsx": {
-    "mtime": 1796698037.451551,
-    "seen": 1796698084.6599374,
-    "ast_hash": "627fbc01b965287de234cb8fa00ff917",
-    "semantic_hash": ""
-  },
-  "src/features/transactions/RowMenu.tsx": {
-    "mtime": 1796697404.2758005,
-    "seen": 1796698084.6603057,
-    "ast_hash": "abf2d919f0e526eb1ab6259bcdd9d6d3",
-    "semantic_hash": ""
-  },
-  "src/features/transactions/useLongPress.ts": {
-    "mtime": 1796697310.1120474,
-    "seen": 1796698084.660331,
-    "ast_hash": "f260e241a8f916f3614239c3d0e0beb8",
+    "mtime": 1796698488.3205035,
+    "seen": 1796698847.5162818,
+    "ast_hash": "d95a468a5d8b95e457b9039b7366a755",
     "semantic_hash": ""
   },
   "supabase/migrations/0066_pay_on.sql": {
     "mtime": 1796696889.6951854,
     "seen": 1796698084.660662,
     "ast_hash": "04e3833758702a7b392886db3c832e6e",
+    "semantic_hash": ""
+  },
+  "src/features/transactions/MoveSheet.tsx": {
+    "mtime": 1796698350.9778154,
+    "seen": 1796698847.5164754,
+    "ast_hash": "1e14e277876fc2b3a52eeff18d21a557",
     "semantic_hash": ""
   },
   "package-lock.json": {

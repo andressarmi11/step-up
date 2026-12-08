@@ -13,8 +13,6 @@ const ALLOWED = [
     '/src/components/ui/TabBar.tsx',
     '/src/features/analytics/ChartManager.tsx',
     '/src/features/calendar/CalendarView.tsx',
-    // The ruler of "Pagarla el…" paints each quincena in its colour (2026-12-08).
-    '/src/features/credit-card/CardPaySheet.tsx',
     '/src/features/credit-card/CreditCardScreen.tsx',
     '/src/features/dashboard/DashboardScreen.tsx',
     '/src/features/dashboard/HomeSkeleton.tsx',

@@ -1,9 +1,10 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 
-// "Mover un movimiento" (Root, 2026-12-08): the glass menu of a long press
-// moves a row to another quincena; "Pagarla antes" moves a whole card
-// statement to the day you'll pay it. Only WHEN the money leaves changes.
+// "Mover un movimiento" (Root, 2026-12-08, first-round design): "Sale la
+// plata" in the form and "Mover" in a selection move a row to another
+// quincena; "Pagarla antes" moves a whole card statement to the day you'll
+// pay it. Only WHEN the money leaves changes.
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 
 async function teQueda(page: Page): Promise<number> {
@@ -23,19 +24,7 @@ async function add(page: Page, concept: string, amount: string, method: string, 
   await expect(dialog).toBeHidden();
 }
 
-async function longPress(page: Page, concept: string) {
-  // The row itself, not its grey echo where it was.
-  const row = page.locator('[data-testid="tx-row"]:not([data-echo])').filter({ hasText: concept }).first();
-  await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  const box = (await row.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(700);
-  await page.mouse.up();
-  return page.getByTestId('row-menu');
-}
-
-test('Mover a…: an expense moved to the next quincena leaves this one', async ({ page }) => {
+test('Sale la plata: an expense moved to another quincena, from its form and from a selection', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-10-20T12:00:00'));
   await add(page, 'Sueldo', '3000000', 'Débito', 'ingreso');
   await page.goto('');
@@ -44,27 +33,28 @@ test('Mover a…: an expense moved to the next quincena leaves this one', async 
   await page.goto('');
   expect(await teQueda(page)).toBe(before - 120_000);
 
+  // The form: "Sale la plata" opens "¿Cuándo sale la plata?".
   await page.goto('movimientos');
   await page.getByRole('button', { name: 'Todos', exact: true }).click();
-  const menu = await longPress(page, 'Mercado');
-  await menu.getByTestId('menu-move').click();
-  // Today, then the next two quincenas.
-  const targets = menu.getByTestId('move-target');
-  await expect(targets).toHaveCount(3);
-  await targets.nth(1).click();
-  await expect(page.getByText(/^Movido al/)).toBeVisible();
-  await expect(page.getByTestId('moved-chip').first()).toBeVisible();
+  const row = page.locator('[data-testid="tx-row"]:not([data-echo])').filter({ hasText: 'Mercado' }).first();
+  await row.getByRole('button', { name: /^Mercado/ }).click();
+  await page.getByTestId('money-leaves').click();
+  const sheet = page.getByTestId('move-sheet');
+  // This quincena (now), then the next two.
+  const radios = sheet.getByRole('radio');
+  await expect(radios).toHaveCount(3);
+  await radios.nth(1).click();
+  await expect(sheet.getByTestId('move-impact')).toContainText('Presupuestos no cambian');
+  await sheet.getByRole('button', { name: 'Mover' }).click();
+  await expect(page.getByText('Movido al 25 Oct')).toBeVisible();
+  await expect(row.getByTestId('moved-chip')).toHaveText(/Del 20 Oct/);
 
-  // "Volver al…" undoes the move.
-  const again = await longPress(page, 'Mercado');
-  await again.getByTestId('menu-move').click();
-  await again.getByTestId('move-back').click();
-  await expect(page.getByTestId('moved-chip')).toHaveCount(0);
-
-  // To the quincena of 10 Nov, the next pay-cycle month: October gets it back.
-  const third = await longPress(page, 'Mercado');
-  await third.getByTestId('menu-move').click();
-  await third.getByTestId('move-target').nth(2).click();
+  // A selection: "Mover" in the bar, to the quincena of 10 Nov (next pay-cycle month).
+  await page.getByRole('button', { name: 'Seleccionar' }).first().click();
+  await row.getByRole('button', { name: /^Mercado/ }).click();
+  await page.getByRole('toolbar', { name: 'Acciones sobre lo seleccionado' }).getByRole('button', { name: 'Mover' }).click();
+  await page.getByTestId('move-sheet').getByRole('radio').nth(2).click();
+  await page.getByTestId('move-sheet').getByRole('button', { name: 'Mover' }).click();
   await expect(page.getByText('Movido al 10 Nov')).toBeVisible();
   await page.goto('');
   expect(await teQueda(page)).toBe(before);
@@ -83,10 +73,10 @@ test('Pagarla antes: a card statement moved to today comes out of this quincena'
   await page.goto('tarjeta');
   await page.getByTestId('card-pay-early').first().click();
   const sheet = page.getByTestId('card-pay');
-  await expect(sheet.getByText('Vence el 2 Dic')).toBeVisible();
-  // The ruler is a native slider: Home = today.
-  await sheet.getByTestId('card-pay-ruler').focus();
-  await page.keyboard.press('Home');
+  await expect(sheet).toContainText('Vence el 2 Dic');
+  // "¿Lo pagas antes?": today first.
+  await sheet.getByRole('radio', { name: /El 20 Oct/ }).click();
+  await expect(sheet.getByTestId('card-pay-impact')).toContainText('Sale de la Quincena del 10 en vez de la Quincena del 25');
   await sheet.getByTestId('card-pay-move').click();
   await expect(page.getByTestId('card-stamp')).toContainText('Lo pagas el 20 Oct');
 
