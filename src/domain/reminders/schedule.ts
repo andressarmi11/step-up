@@ -88,22 +88,24 @@ function colombiaToUTC(date: ISODate, minutesOfDay: number): string {
  * back to 09:00 and an invalid count to the preset (0 days, 1 h, 30 min).
  */
 export function reminderInstant(
-  tx: Pick<Transaction, 'date' | 'time' | 'reminder'>,
+  tx: Pick<Transaction, 'date' | 'time' | 'reminder' | 'payOn'>,
   general: ReminderRule,
 ): string | null {
   const rule = effectiveReminderRule(general, tx.reminder);
   if (!rule) return null;
+  // A movement moved to another day (payOn) reminds before that day.
+  const day = tx.payOn ?? tx.date;
 
   if (rule.mode === 'days') {
-    const date = toISO(addDays(parseISO(tx.date), -wholeOr(rule.days, 0)));
+    const date = toISO(addDays(parseISO(day), -wholeOr(rule.days, 0)));
     return colombiaToUTC(date, parseHHMM(rule.time) ?? NINE_AM);
   }
 
   const { kind, value } = rule.sameDay;
-  if (kind === 'at') return colombiaToUTC(tx.date, parseHHMM(value) ?? NINE_AM);
+  if (kind === 'at') return colombiaToUTC(day, parseHHMM(value) ?? NINE_AM);
   const from = parseHHMM(tx.time) ?? NINE_AM;
   const before = kind === 'hours' ? wholeOr(value, 1) * 60 : wholeOr(value, 30);
-  return colombiaToUTC(tx.date, from - before);
+  return colombiaToUTC(day, from - before);
 }
 
 /**

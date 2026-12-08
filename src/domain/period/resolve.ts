@@ -59,9 +59,12 @@ function earlyPay(tx: Transaction, payDays: PayDays): PeriodKey | null {
  * quincenaKey still wins: if you moved the transaction by hand, that
  * decision outweighs the card's cycle — and it's the escape hatch for any
  * odd case (an instalment plan, a purchase you agreed to pay separately).
+ * Next comes payOn, the day picked with "Mover a…" or by paying a card early.
  */
 export function resolveChargePeriod(tx: Transaction, payDays: PayDays = DEFAULT_PAY_DAYS): PeriodKey {
-  return tx.quincenaKey ?? earlyPay(tx, payDays) ?? calculatePeriod(tx.cyclePaymentDate ?? tx.date, payDays).key;
+  if (tx.quincenaKey) return tx.quincenaKey;
+  if (tx.payOn) return calculatePeriod(tx.payOn, payDays).key;
+  return earlyPay(tx, payDays) ?? calculatePeriod(tx.cyclePaymentDate ?? tx.date, payDays).key;
 }
 
 export interface ResolvedPeriods {
@@ -90,7 +93,7 @@ export function withResolvedPeriods<T extends Transaction>(
  * purchase follows its statement instead, and a period chosen by hand wins.
  */
 export function keepScheduledPeriod(prev: Transaction | null | undefined, next: Transaction, payDays: PayDays): Transaction {
-  if (!prev?.recurringRuleId || next.quincenaKey || next.cyclePaymentDate || prev.date === next.date) return next;
+  if (!prev?.recurringRuleId || next.quincenaKey || next.payOn || next.cyclePaymentDate || prev.date === next.date) return next;
   const was = resolveChargePeriod(prev, payDays);
   return resolveChargePeriod(next, payDays) === was ? next : { ...next, quincenaKey: was };
 }

@@ -3,6 +3,7 @@
  * not domain: it takes what monthlySeries already computed and regroups
  * it for the selected view (Month / Quarter / Year).
  */
+import { chargeDate } from '@/domain/period/chargeDate';
 import type { MonthPoint } from '@/domain/analytics/series';
 
 export interface PeriodPoint {
@@ -216,7 +217,7 @@ export function filterByRange(
   // transaction was moved to another period by hand.
   if (range === 'trimestre') {
     return transactions.filter((t) => {
-      const day = t.quincenaKey ? rangeFromKey(t.quincenaKey, payDays).start : (t.cyclePaymentDate ?? t.date);
+      const day = t.quincenaKey ? rangeFromKey(t.quincenaKey, payDays).start : chargeDate(t);
       return day >= from && day <= to;
     });
   }

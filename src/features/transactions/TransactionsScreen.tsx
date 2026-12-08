@@ -29,13 +29,15 @@ import { shiftMonth } from '@/domain/dates';
 import { todayISO } from '@/lib/todayISO';
 import { interpretText } from '@/domain/nlp/interpret';
 import { isEmptyCarry, type Transaction } from '@/domain/types';
-import { groupByDay, groupByPeriod, periodColorOf as periodColorAt, splitsAcrossPeriods, type ListTx } from './groupByPeriod';
+import { echoTextKey, groupByDay, groupByPeriod, periodColorOf as periodColorAt, splitsAcrossPeriods, type ListTx } from './groupByPeriod';
+import { chargeDate } from '@/domain/period/chargeDate';
 import { shortDay } from '@/lib/formatShortDate';
 import { applyFilters, type StatusFilter, type TypeFilter } from './filters';
 import { TABLE_COLUMNS, TransactionRow, TransactionTableRow } from './TransactionRow';
 import { useInboxContext } from '@/features/inbox/InboxProvider';
 import { type Prefill } from './TransactionForm';
 import { useMovementActions } from './useMovementActions';
+import { useLongPress } from './useLongPress';
 import { SelectionBar } from './SelectionBar';
 import { EMPTY } from '@/lib/empty';
 import { useAllTransactions } from '@/data/local/allTransactions';
@@ -210,9 +212,9 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   // that period unfolded, the row in view and lit for a moment.
   const [goTo, setGoTo] = useState<string | null>(null);
   function goToPayment(tx: Transaction) {
-    if (!tx.cyclePaymentDate) return;
-    if (!embedded) setCursor(periodMonthOf(tx.cyclePaymentDate, schedule));
-    const key = calculatePeriod(tx.cyclePaymentDate, schedule).key;
+    const paid = chargeDate(tx);
+    if (!embedded) setCursor(periodMonthOf(paid, schedule));
+    const key = calculatePeriod(paid, schedule).key;
     setCollapsed((prev) => {
       if (!prev[key]) return prev;
       const next = { ...prev };
@@ -232,9 +234,10 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   }, [goTo, groups]); // groups: after a month change, wait for the new list
   const periodColorOf = (date: string) => periodColorAt(date, schedule);
   /** The echo of a card purchase, or nothing for any other row. */
-  const echoOf = (tx: ListTx) => (tx.echo && tx.cyclePaymentDate ? {
-    label: fill(t(tx.status === 'paid' ? 'transactions.echoPaid' : 'transactions.echoDue'), { date: shortDay(tx.cyclePaymentDate) }),
-    color: periodColorOf(tx.cyclePaymentDate),
+  const echoOf = (tx: ListTx) => (tx.echo ? {
+    label: fill(t(echoTextKey(tx)), { date: shortDay(chargeDate(tx)) }),
+    moved: Boolean(tx.payOn) && !tx.cyclePaymentDate,
+    color: periodColorOf(chargeDate(tx)),
     onGo: () => goToPayment(tx),
   } : undefined);
   /** "2 Dic · Pago Mastercard Black", or "Pago de tarjetas" when two cards are paid that day. */
@@ -325,7 +328,9 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     />
   );
 
-  const { openTx, openNew, togglePaid, markPaid, deleteMany, applying, dialogs } = useMovementActions({ transactions, categories, paymentMethods, settings });
+  const { openTx, openNew, togglePaid, markPaid, deleteMany, applying, dialogs, openMenu, openCardPay } = useMovementActions({ transactions, categories, paymentMethods, settings });
+  // Long press = the glass menu (2026-12-08); its Seleccionar starts a selection with that row.
+  const pressProps = useLongPress<Transaction>((tx) => openMenu(tx, () => setSelection(new Set([tx.id]))));
 
   // Open the form from a URL. Two forms, both for iOS Shortcuts:
   //
@@ -826,7 +831,17 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                 >
                   <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {relativeDayLabel(day.date, today, t)}
-                    {cardsPaidLabel(day.cardsPaid) && <> · <span style={{ color: periodColorOf(day.date) }}>{cardsPaidLabel(day.cardsPaid)}</span></>}
+                    {cardsPaidLabel(day.cardsPaid) && <> · {(() => {
+                      // One card paid that day and still to come: its label opens "Pagarla el…".
+                      const due = day.cardsPaid.length === 1 ? day.transactions.find((x) => x.listDate && x.paymentMethodId === day.cardsPaid[0])?.cyclePaymentDate : undefined;
+                      const label = <span style={{ color: periodColorOf(day.date) }}>{cardsPaidLabel(day.cardsPaid)}</span>;
+                      return due && due > today ? (
+                        <button type="button" data-testid="card-pay-open" onClick={() => openCardPay(day.cardsPaid[0]!, due)}
+                          style={{ border: 'none', background: 'none', padding: 0, font: 'inherit', textTransform: 'inherit', letterSpacing: 'inherit', cursor: 'pointer' }}>
+                          {label} ›
+                        </button>
+                      ) : label;
+                    })()}</>}
                   </span>
                   <span style={{ flex: 'none' }}>
                     {(day.net !== 0 || day.onCard === 0) && (
@@ -840,8 +855,8 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                   </span>
                 </div>
                 {day.transactions.map((tx) => (
+                  <div key={`${tx.id}${tx.echo ? ':echo' : ''}`} {...(tx.echo || inSelection ? {} : pressProps(tx))}>
                   <TransactionRow
-                    key={`${tx.id}${tx.echo ? ':echo' : ''}`}
                     echo={echoOf(tx)}
                     boughtOn={tx.listDate ? tx.date : undefined}
                     tx={tx}
@@ -854,6 +869,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                     selected={selection?.has(tx.id)}
                     onSeleccionar={inSelection ? () => toggleSelection(tx.id) : undefined}
                   />
+                  </div>
                 ))}
               </Fragment>))}
 

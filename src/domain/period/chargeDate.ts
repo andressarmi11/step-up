@@ -1,7 +1,8 @@
 /**
  * When the money for a transaction actually LEAVES.
  *
- * For almost everything it's its own date. For a card purchase it's the day
+ * A day the person picked by hand (payOn, "Mover a…" or paying a card
+ * early) wins. Otherwise, for almost everything it's its own date. For a card purchase it's the day
  * the statement gets paid, which can be two months later.
  *
  * It lives in domain/ and not in a feature folder because the answer has to
@@ -18,5 +19,5 @@
 import type { ISODate, Transaction } from '../types';
 
 export function chargeDate(tx: Transaction): ISODate {
-  return tx.cyclePaymentDate ?? tx.date;
+  return tx.payOn ?? tx.cyclePaymentDate ?? tx.date;
 }

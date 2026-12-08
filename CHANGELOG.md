@@ -12,6 +12,21 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.39.0] — 2026-12-08
+
+Mover un movimiento a otra quincena o mes, incluso el pago de una tarjeta (pedido de Root; diseño elegido: "Tarjeta + menú de cristal").
+
+### Añadido
+
+- Mantener presionada una fila (Inicio y Movimientos) abre un menú de cristal: Marcar pagado, **Mover a…** (hoy, las dos quincenas siguientes u "Otro día…" con el calendario del teléfono), Seleccionar y Editar. Una vez movido, "Volver al…" lo deshace. Lo de una cuenta compartida no se mueve aquí: lo dice el menú.
+- **Pagarla antes**: en Tarjetas, en el menú de una compra con tarjeta y tocando "Pago <tarjeta>" en Movimientos, la tarjeta se ve como en la billetera con una regla de días pintada por quincena; se desliza al día en que la vas a pagar y todo el extracto sale de esa quincena. Tarjetas muestra "Lo pagas el …" y el vencimiento del banco no cambia.
+- Si marcas pagado un extracto antes de su fecha, la plata pasa sola a la quincena en que pagaste, con Deshacer.
+- La fila movida lleva la etiqueta "Del 2 Ene"; donde estaba queda el eco gris "Se movió al …". El recordatorio sigue al día nuevo.
+
+### Interno
+
+- Campo `payOn` / columna `transactions.pay_on` (migración 0066, aditiva): manda sobre la fecha de pago del extracto para Te queda, Puedes gastar, Análisis, la lista y recordatorios. Presupuestos siguen por fecha de compra (A-7) y el extracto que se le debe al banco no cambia.
+
 ## [1.38.2] — 2026-12-06
 
 ### Arreglado

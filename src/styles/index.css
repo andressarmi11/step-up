@@ -282,6 +282,18 @@ body:has([role="dialog"]:not([data-tour-dialog])) .fab-add {
 }
 .intensity-range:focus-visible { outline: 2px solid var(--q10); outline-offset: 2px; border-radius: 14px; }
 
+/* "Pagarla el…" (CardPaySheet, 2026-12-08): a ruler of days painted by
+   quincena (--track) with a white thumb, like the iPhone's sliders. */
+.card-pay-ruler { -webkit-appearance: none; appearance: none; background: none !important; height: 28px; }
+.card-pay-ruler::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: var(--track); }
+.card-pay-ruler::-moz-range-track { height: 10px; border-radius: 999px; background: var(--track); }
+.card-pay-ruler::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 28px; height: 28px; margin-top: -9px; border-radius: 50%;
+  background: white; border: 0.5px solid rgb(0 0 0 / .08); box-shadow: 0 3px 10px rgb(0 0 0 / .3);
+}
+.card-pay-ruler::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: white; border: none; box-shadow: 0 3px 10px rgb(0 0 0 / .3); }
+.card-pay-ruler:focus-visible { outline: 2px solid var(--q10); outline-offset: 4px; border-radius: 14px; }
+
 /* One line of chips (ChipRow, Índigo §0): scrolls, never wraps; the inner
    box centres itself when it fits without clipping the start when it doesn't. */
 /* Sideways only (1.11.2): no vertical wobble when a chip is held and dragged. */

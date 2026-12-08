@@ -11,6 +11,7 @@ import { compareISO } from '@/domain/dates';
 import { calculatePeriodBalance, type PeriodBalance } from '@/domain/period/balance';
 import { calculatePeriod, rangeFromKey, normalizePayDays, DEFAULT_PAY_DAYS, type PayDays } from '@/domain/period/period';
 import { withResolvedPeriods } from '@/domain/period/resolve';
+import { chargeDate } from '@/domain/period/chargeDate';
 import type { ISODate, PeriodKey, Transaction } from '@/domain/types';
 import { monthName } from '@/components/ui/MonthNav';
 import { monthFromLabel, payPeriodLabel } from '@/i18n/periodLabels';
@@ -39,16 +40,26 @@ const SOFT = ['--q10-soft', '--q25-soft'] as const;
 export type ListTx = Transaction & {
   /** The purchase-period copy: no circle, not in any total. */
   echo?: boolean;
-  /** The payment-period copy: listed on this day (cyclePaymentDate), not on the purchase day. */
+  /** The payment-period copy: listed on this day (chargeDate: payOn or cyclePaymentDate), not on the purchase day. */
   listDate?: ISODate;
 };
 
 /** The day a row is drawn under. */
 export const listDateOf = (tx: ListTx): ISODate => tx.listDate ?? tx.date;
 
-/** Bought in one period and paid in another: the only rows that split. */
+/**
+ * Bought in one period and paid in another: the only rows that split. A
+ * card purchase, or anything moved by hand to another day (payOn, "Mover
+ * a…", 2026-12-08): its echo stays where it was, its row goes where the
+ * money leaves.
+ */
 export function splitsAcrossPeriods(tx: Transaction & { recordPeriodKey: PeriodKey; chargePeriodKey: PeriodKey }): boolean {
-  return Boolean(tx.cyclePaymentDate) && tx.recordPeriodKey !== tx.chargePeriodKey;
+  return Boolean(tx.cyclePaymentDate || tx.payOn) && tx.recordPeriodKey !== tx.chargePeriodKey;
+}
+
+/** The echo's line: where it was moved to, or the statement that pays it. */
+export function echoTextKey(tx: Transaction): 'transactions.echoMoved' | 'transactions.echoPaid' | 'transactions.echoDue' {
+  return tx.payOn ? 'transactions.echoMoved' : tx.status === 'paid' ? 'transactions.echoPaid' : 'transactions.echoDue';
 }
 
 export interface PeriodGroup {
@@ -129,7 +140,7 @@ export function groupByPeriod(
       continue;
     }
     if (windowKeys.includes(tx.recordPeriodKey)) put(tx.recordPeriodKey, { ...tx, echo: true });
-    if (windowKeys.includes(tx.chargePeriodKey)) put(tx.chargePeriodKey, { ...tx, listDate: tx.cyclePaymentDate! });
+    if (windowKeys.includes(tx.chargePeriodKey)) put(tx.chargePeriodKey, { ...tx, listDate: chargeDate(tx) });
   }
 
   const groups: PeriodGroup[] = [];
