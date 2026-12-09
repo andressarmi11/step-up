@@ -12,6 +12,32 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.39.2] — 2026-12-09
+
+Mover, pagar la tarjeta antes y pulido de la auditoría 2026-12-09 (PR 2), con las decisiones ★ de Root (D4, D5, D8).
+
+### Arreglado
+
+- Lo ya pagado no se mueve: su plata ya salió. El formulario dice "Salió la plata · 5 Dic" sin flecha (D4). Un ingreso dice "Entra la plata" / "¿Cuándo entra la plata?" (FE-2).
+- "¿Cuándo sale la plata?" muestra siempre el rango de cada quincena, así dos "Quincena del 25" ya no se confunden; el pago de tarjeta dice "Sale de: Quincena del 10 (10 – 24 Oct). Antes: …", que también sirve con un solo pago al mes (FE-3).
+- "Pagarla antes" ya no ofrece "Volver al…" si no la habías movido (FE-4). "Otro día…" ignora días pasados aunque el calendario del teléfono los deje elegir (FE-5).
+- Varios a la vez: sin "Donde está", "Mover" se activa si alguno cambia y el impacto en Te queda se separa por quincena de origen (FE-6).
+- Las opciones se recorren con un solo Tab y las flechas; "Otro día…" es una opción más para el lector de pantalla. "Mover" en la barra de selección ya no usa el icono de deshacer (FE-9).
+- Texto grande en 360 px: "Sale la plata" pone el valor debajo en vez de partirlo, y el concepto de un movimiento usa hasta dos líneas (FE-7).
+- "Qué cambió" tiene viñetas y, si te saltaste una versión, muestra también sus notas (máximo 4) (FE-8, PRD-1).
+- Deshacer un "Mover" devuelve también el recordatorio a su día y no falla en silencio (FE-11). En inglés lo nuevo dice "transaction" (FE-10).
+- `send-reminders` deja en el log un fallo de `due_reminders` (BE-2). **Redesplegar `send-reminders`.**
+
+### Quitado
+
+- El APK público de prueba (`/descargas/step-up.apk`, 1.4.1, sin 18+ y que no sube filas largas desde la 0061) (D5, NAT-1).
+
+### Otros
+
+- Migración `0067` (topes de tamaño en `push_subscriptions` y `deletions`, SEC-1) con su deshacer en `supabase/manual/`. La pega Root en el SQL Editor (D8).
+- Phone (WebKit) corre también las e2e 18, 83, 84 y 87, y CLAUDE.md pide correrlo antes de cada MINOR (QA-1).
+- Manual de usuario con "Money leaves", "Pay it early" y "What's new" (PRD-2).
+
 ## [1.39.1] — 2026-12-09
 
 Cifras de plata de la auditoría 2026-12-09 (PR 1), con las decisiones ★ de Root (D1, D2, D3, D7).

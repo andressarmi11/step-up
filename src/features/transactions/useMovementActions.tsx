@@ -283,20 +283,31 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
     const back = moved.every((tx) => !tx.payOn);
     showToast(back ? fill(t('move.back'), { date: shortDay(day) })
       : rows.length === 1 ? fill(t('move.done'), { date: shortDay(day) }) : fill(t('move.doneMany'), { n: rows.length, date: shortDay(day) }), () => {
+      // Undo puts the reminder back on the old day too (audit 2026-12-09, FE-11).
       const later = nowISO();
-      void Promise.all(rows.map((tx) => localRepository.saveTransaction({ ...tx, updatedAt: later })));
+      void runSafe(() => Promise.all(rows.map(async (tx) => {
+        const back = { ...tx, updatedAt: later };
+        await localRepository.saveTransaction(back);
+        void maybeScheduleReminder(back, settings).catch((e: unknown) => console.error(e));
+      })));
     });
   }
 
 
-  /** Can it be moved from here: not a shared account's row, a card payment or cancelled. */
-  const movable = (tx: Transaction) => !tx.sharedGroupId && !tx.sharedKind && !isCardPayment(tx) && tx.status !== 'cancelled';
+  /**
+   * Can it be moved from here: not a shared account's row, a card payment,
+   * cancelled, or already paid (its money already left: audit 2026-12-09, D4 a).
+   */
+  const movable = (tx: Transaction) => !tx.sharedGroupId && !tx.sharedKind && !isCardPayment(tx) && tx.status !== 'cancelled' && tx.status !== 'paid';
   // "¿Cuándo sale la plata?" (first-round design): from "Sale la plata" in the form or "Mover" in a selection.
   const [moving, setMoving] = useState<{ rows: Transaction[]; done?: () => void } | null>(null);
   /** Opens the sheet for these; false when none can be moved here. */
   function openMove(rows: readonly Transaction[], done?: () => void): boolean {
     const ok = rows.filter(movable);
-    if (ok.length === 0) { showToast(t('move.sharedHint')); return false; }
+    if (ok.length === 0) {
+      showToast(t(rows.some((r) => r.sharedGroupId || r.sharedKind) ? 'move.sharedHint' : 'move.paidHint'));
+      return false;
+    }
     setMoving({ rows: ok, done });
     return true;
   }

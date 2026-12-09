@@ -140,6 +140,9 @@ Deno.serve(async (req) => {
   });
 
   if (remindersError) {
+    // Logged: cron only says "succeeded" (pg_net queued it), so this line is
+    // the only trace of a failed run (audit 2026-12-09, BE-2).
+    console.error('due_reminders failed', remindersError.message);
     return new Response(JSON.stringify({ error: remindersError.message }), { status: 500 });
   }
   if (!dueReminders || dueReminders.length === 0) {

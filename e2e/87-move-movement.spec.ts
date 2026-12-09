@@ -33,16 +33,23 @@ test('Sale la plata: an expense moved to another quincena, from its form and fro
   await page.goto('');
   expect(await teQueda(page)).toBe(before - 120_000);
 
-  // The form: "Sale la plata" opens "¿Cuándo sale la plata?".
+  // The form: "Sale la plata" opens "¿Cuándo sale la plata?". Only what's
+  // still to pay moves (audit 2026-12-09, D4 a): today's debit is paid, so
+  // it's ticked back to pending first.
   await page.goto('movimientos');
   await page.getByRole('button', { name: 'Todos', exact: true }).click();
+  await page.getByRole('button', { name: 'Marcar Mercado como pendiente' }).click();
+  await expect(page.getByRole('button', { name: 'Marcar Mercado como pagado' })).toBeVisible();
   const row = page.locator('[data-testid="tx-row"]:not([data-echo])').filter({ hasText: 'Mercado' }).first();
   await row.getByRole('button', { name: /^Mercado/ }).click();
   await page.getByTestId('money-leaves').click();
   const sheet = page.getByTestId('move-sheet');
-  // This quincena (now), then the next two.
+  // This quincena (now), then the next two, then "Otro día…".
   const radios = sheet.getByRole('radio');
-  await expect(radios).toHaveCount(3);
+  await expect(radios).toHaveCount(4);
+  // One Tab stop and the arrows pick (FE-9).
+  await expect(radios.nth(0)).toHaveAttribute('tabindex', '0');
+  await expect(radios.nth(1)).toHaveAttribute('tabindex', '-1');
   await radios.nth(1).click();
   await expect(sheet.getByTestId('move-impact')).toContainText('Presupuestos no cambian');
   await sheet.getByRole('button', { name: 'Mover' }).click();
@@ -76,12 +83,33 @@ test('Pagarla antes: a card statement moved to today comes out of this quincena'
   await expect(sheet).toContainText('Vence el 2 Dic');
   // "¿Lo pagas antes?": today first.
   await sheet.getByRole('radio', { name: /El 20 Oct/ }).click();
-  await expect(sheet.getByTestId('card-pay-impact')).toContainText('Sale de la Quincena del 10 en vez de la Quincena del 25');
+  await expect(sheet.getByTestId('card-pay-impact')).toContainText('Sale de: Quincena del 10 (10 – 24 Oct). Antes: Quincena del 25');
   await sheet.getByTestId('card-pay-move').click();
   await expect(page.getByTestId('card-stamp')).toContainText('Lo pagas el 20 Oct');
 
   await page.goto('');
   expect(await teQueda(page)).toBe(before - 500_000);
+});
+
+test('Lo pagado no se mueve y un ingreso dice "Entró la plata" (audit 2026-12-09, D4 a, FE-2)', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-10-20T12:00:00'));
+  await add(page, 'Sueldo', '3000000', 'Débito', 'ingreso');
+  await add(page, 'Almuerzo', '20000', 'Débito');
+  await page.goto('movimientos');
+  await page.getByRole('button', { name: 'Todos', exact: true }).click();
+
+  const open = async (concept: string) => {
+    const row = page.locator('[data-testid="tx-row"]:not([data-echo])').filter({ hasText: concept }).first();
+    await row.getByRole('button', { name: new RegExp(`^${concept}`) }).click();
+  };
+  await open('Almuerzo');
+  const paid = page.getByTestId('money-leaves');
+  await expect(paid).toContainText('Salió la plata');
+  await expect(paid).not.toHaveRole('button');
+  await page.keyboard.press('Escape');
+
+  await open('Sueldo');
+  await expect(page.getByTestId('money-leaves')).toContainText('Entró la plata');
 });
 
 // Audit 2026-12-09, FE-1: a change not saved yet goes along with "Sale la plata".
@@ -90,6 +118,9 @@ test('Sale la plata with an unsaved amount saves it before moving', async ({ pag
   await add(page, 'Gasolina', '60000', 'Débito');
   await page.goto('movimientos');
   await page.getByRole('button', { name: 'Todos', exact: true }).click();
+  // Only what's still to pay moves (D4 a).
+  await page.getByRole('button', { name: 'Marcar Gasolina como pendiente' }).click();
+  await expect(page.getByRole('button', { name: 'Marcar Gasolina como pagado' })).toBeVisible();
   const row = page.locator('[data-testid="tx-row"]:not([data-echo])').filter({ hasText: 'Gasolina' }).first();
   await row.getByRole('button', { name: /^Gasolina/ }).click();
   const form = page.getByRole('dialog').filter({ has: page.getByTestId('money-leaves') });

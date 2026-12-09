@@ -1,4 +1,4 @@
-import { IconArrowBackUp, IconCheck, IconTrash } from '@tabler/icons-react';
+import { IconArrowsRightLeft, IconCheck, IconTrash } from '@tabler/icons-react';
 import { useT } from '@/i18n/language';
 
 /**
@@ -31,7 +31,7 @@ export function SelectionBar({ enabled, onDelete, onMarkPaid, onMove }: {
         </button>
         {onMove && (
           <button type="button" onClick={onMove} disabled={!enabled} style={{ ...barAction(enabled, false), color: enabled ? 'var(--q10-text)' : 'var(--text-faint)' }}>
-            <IconArrowBackUp size={17} stroke={2} aria-hidden />
+            <IconArrowsRightLeft size={17} stroke={2} aria-hidden />
             {t('move.selected')}
           </button>
         )}

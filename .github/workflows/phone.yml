@@ -34,3 +34,7 @@ jobs:
           e2e/73-period-closing.spec.ts
           e2e/77-filters-vertical-swipe.spec.ts
           e2e/76-tap-targets.spec.ts
+          e2e/18-card-charges-when-paid.spec.ts
+          e2e/83-home-views.spec.ts
+          e2e/84-whats-new.spec.ts
+          e2e/87-move-movement.spec.ts

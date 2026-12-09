@@ -9,6 +9,7 @@ import { calculatePeriod, normalizePayDays, type PayDays, type Period } from '@/
 import { chargeDate } from '@/domain/period/chargeDate';
 import { moveTargets, naturalDate } from '@/domain/period/move';
 import type { ISODate, Transaction } from '@/domain/types';
+import { onPickerKeys, onRadioKeys } from '@/components/ui/radioKeys';
 import { periodGroupLabel } from './groupByPeriod';
 
 export type MoveScope = 'one' | 'all';
@@ -38,38 +39,63 @@ export function MoveSheet({ rows, statement, today, payDays, onConfirm, onClose 
   const t = useT();
   const payments = normalizePayDays(payDays);
   const first = rows[0]!;
+  const many = rows.length > 1;
   const natural = naturalDate(first);
   const nameOf = (p: Period) => periodGroupLabel(payments, p.index, p.key);
+  // Money that comes in "entra", not "sale" (audit 2026-12-09, FE-2).
+  const title = rows.every((r) => r.type === 'income') ? t('move.sheetTitleIn') : t('move.sheetTitle');
 
   const options = useMemo<Option[]>(() => {
     const list: Option[] = moveTargets(today, payDays).map((target) => ({
       period: target.period, day: target.day,
       sub: shortRange(target.period.start, target.period.end) + (target.now ? ` · ${t('move.now')}` : ''),
     }));
-    // Its own day stays offered ("Como dice el banco" for a card).
+    // Its own day stays offered ("Como dice el banco" for a card). With
+    // several there's no single "Donde está" (audit 2026-12-09, FE-6).
+    if (many) return list;
     const own = calculatePeriod(natural, payDays);
     const asIs = statement ? t('move.asBank') : t('move.asIs');
+    // The range always shows, so two "Quincena del 25" never look alike (FE-3).
+    const ownSub = `${shortRange(own.start, own.end)} · ${shortDay(natural)} · ${asIs}`;
     const at = list.findIndex((o) => o.period.key === own.key);
-    if (at >= 0) list[at] = { ...list[at]!, day: natural, sub: `${shortDay(natural)} · ${asIs}` };
-    else if (natural >= today) list.push({ period: own, day: natural, sub: `${shortDay(natural)} · ${asIs}` });
+    if (at >= 0) list[at] = { ...list[at]!, day: natural, sub: ownSub };
+    else if (natural >= today) list.push({ period: own, day: natural, sub: ownSub });
     return list;
-  }, [today, payDays, natural, statement, t]);
+  }, [today, payDays, natural, statement, many, t]);
 
   const fromPeriod = calculatePeriod(chargeDate(first), payDays);
-  const [day, setDay] = useState<ISODate>(() => options.find((o) => o.period.key === fromPeriod.key)?.day ?? chargeDate(first));
+  const [day, setDay] = useState<ISODate>(() => options.find((o) => o.period.key === fromPeriod.key)?.day ?? options[0]?.day ?? chargeDate(first));
   const [scope, setScope] = useState<MoveScope>(statement ? 'all' : 'one');
   const toPeriod = calculatePeriod(day, payDays);
   const moved = scope === 'all' && statement ? statement.rows : rows;
-  const amount = moved.reduce((a, r) => a + (r.type === 'income' ? -r.amount : r.amount), 0);
-  const changes = toPeriod.key !== fromPeriod.key || day !== chargeDate(first);
+  const signed = (r: Transaction) => (r.type === 'income' ? -r.amount : r.amount);
+  const amount = moved.reduce((a, r) => a + signed(r), 0);
+  // What leaves each period it's in now (several can come from different ones).
+  const leaving = useMemo(() => {
+    const by = new Map<string, { period: Period; amount: number }>();
+    for (const r of moved) {
+      const p = calculatePeriod(chargeDate(r), payDays);
+      if (p.key === toPeriod.key) continue;
+      const cur = by.get(p.key) ?? { period: p, amount: 0 };
+      by.set(p.key, { ...cur, amount: cur.amount + signed(r) });
+    }
+    return [...by.values()].filter((x) => x.amount !== 0);
+  }, [moved, payDays, toPeriod.key]);
+  const arriving = leaving.reduce((a, x) => a + x.amount, 0);
+  const changes = many
+    ? rows.some((r) => chargeDate(r) !== day)
+    : toPeriod.key !== fromPeriod.key || day !== chargeDate(first);
   const isOther = !options.some((o) => o.day === day);
+  const anyOn = options.some((o) => o.day === day) || isOther;
+  const label = (p: Period) => `${nameOf(p)} (${shortRange(p.start, p.end)})`;
 
-  const radio = (on: boolean, title: string, sub: string, onPick: () => void, key: string, right?: string) => (
+  const radio = (on: boolean, title: string, sub: string, onPick: () => void, key: string, right?: string, firstOne = false) => (
     <button
       key={key}
       type="button"
       role="radio"
       aria-checked={on}
+      tabIndex={on || (firstOne && !anyOn) ? 0 : -1}
       onClick={onPick}
       style={{
         display: 'flex', alignItems: 'center', gap: 11, width: '100%', minHeight: 54, padding: '8px 12px', marginBottom: 8,
@@ -88,15 +114,22 @@ export function MoveSheet({ rows, statement, today, payDays, onConfirm, onClose 
   );
 
   return (
-    <Sheet label={t('move.sheetTitle')} onClose={onClose}>
+    <Sheet label={title} onClose={onClose}>
       <div data-testid="move-sheet">
-        <h2 style={{ margin: '0 0 4px', fontSize: 'var(--fs-17)' }}>{t('move.sheetTitle')}</h2>
+        <h2 style={{ margin: '0 0 4px', fontSize: 'var(--fs-17)', fontWeight: 700 }}>{title}</h2>
         <p style={{ margin: '0 0 14px', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.4 }}>
-          {statement ? fill(t('move.sheetBankHint'), { date: shortDay(statement.due) }) : t('move.sheetHint')}
+          {statement ? fill(t('move.sheetBankHint'), { date: shortDay(statement.due) })
+            : many && rows.some((r) => r.cyclePaymentDate) ? t('move.sheetHintCards') : t('move.sheetHint')}
         </p>
-        <div role="radiogroup" aria-label={t('move.sheetTitle')}>
-          {options.map((o) => radio(o.day === day, nameOf(o.period), o.sub, () => setDay(o.day), o.period.key))}
+        <div role="radiogroup" aria-label={title} onKeyDown={onRadioKeys}>
+          {options.map((o, i) => radio(o.day === day, nameOf(o.period), o.sub, () => setDay(o.day), o.period.key, undefined, i === 0))}
           <label
+            role="radio"
+            aria-checked={isOther}
+            aria-label={isOther ? `${shortDay(day)}, ${nameOf(toPeriod)}` : t('move.otherDayLabel')}
+            tabIndex={isOther ? 0 : -1}
+            data-picker=""
+            onKeyDown={onPickerKeys}
             style={{
               position: 'relative', display: 'flex', alignItems: 'center', gap: 11, minHeight: 54, padding: '8px 12px', marginBottom: 8,
               borderRadius: 14, border: `1.5px solid ${isOther ? 'var(--q10)' : 'var(--line-strong)'}`,
@@ -114,10 +147,12 @@ export function MoveSheet({ rows, statement, today, payDays, onConfirm, onClose 
             <input
               type="date"
               data-testid="move-date"
-              aria-label={t('move.otherDayLabel')}
+              aria-hidden
+              tabIndex={-1}
               min={today}
               value={isOther ? day : ''}
-              onChange={(e) => { if (e.target.value) setDay(e.target.value); }}
+              // Safari doesn't always keep to min: a past day would change a closed period (FE-5).
+              onChange={(e) => { const v = e.target.value; if (v && v >= today) setDay(v); }}
               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}
             />
           </label>
@@ -128,7 +163,7 @@ export function MoveSheet({ rows, statement, today, payDays, onConfirm, onClose 
             <p style={{ margin: '10px 2px 8px', fontSize: 'var(--fs-12)', fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
               {t('move.whatMoves')}
             </p>
-            <div role="radiogroup" aria-label={t('move.whatMoves')}>
+            <div role="radiogroup" aria-label={t('move.whatMoves')} onKeyDown={onRadioKeys}>
               {radio(scope === 'one', fill(t('move.onlyOne'), { concept: first.concept }), '', () => setScope('one'), 'one', formatMoney(first.amount))}
               {radio(scope === 'all', fill(t('move.wholePayment'), { date: shortDay(statement.due) }),
                 fill(t('cardPay.purchasesN'), { n: statement.rows.filter((r) => r.type === 'expense').length }), () => setScope('all'), 'all', formatMoney(statement.rows.reduce((a, r) => a + (r.type === 'income' ? -r.amount : r.amount), 0)))}
@@ -138,9 +173,13 @@ export function MoveSheet({ rows, statement, today, payDays, onConfirm, onClose 
 
         {changes && amount !== 0 && (
           <p data-testid="move-impact" style={{ margin: '6px 0 0', padding: '10px 12px', borderRadius: 14, background: 'var(--surface-sunken)', fontSize: 'var(--fs-13)', lineHeight: 1.5, color: 'var(--text-muted)' }}>
-            {toPeriod.key !== fromPeriod.key && <>
-              <b style={{ color: 'var(--text)' }}>{fill(t(amount > 0 ? 'move.impactOut' : 'move.impactIn'), { period: `${nameOf(toPeriod)} (${shortRange(toPeriod.start, toPeriod.end)})`, amount: formatMoney(Math.abs(amount)) })}</b><br />
-              <b style={{ color: 'var(--text)' }}>{fill(t(amount > 0 ? 'move.impactIn' : 'move.impactOut'), { period: `${nameOf(fromPeriod)} (${shortRange(fromPeriod.start, fromPeriod.end)})`, amount: formatMoney(Math.abs(amount)) })}</b><br />
+            {arriving !== 0 && <>
+              <b style={{ color: 'var(--text)' }}>{fill(t(arriving > 0 ? 'move.impactOut' : 'move.impactIn'), { period: label(toPeriod), amount: formatMoney(Math.abs(arriving)) })}</b><br />
+              {leaving.map((x) => (
+                <span key={x.period.key}>
+                  <b style={{ color: 'var(--text)' }}>{fill(t(x.amount > 0 ? 'move.impactIn' : 'move.impactOut'), { period: label(x.period), amount: formatMoney(Math.abs(x.amount)) })}</b><br />
+                </span>
+              ))}
             </>}
             {t('move.budgetsSame')}
           </p>

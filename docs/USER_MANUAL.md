@@ -59,6 +59,23 @@ Excel. Each pay period shows its remainder at the end. Tap the
 checkmark on the left of any row to mark it paid or pending without
 opening anything. Tap the whole row to edit, duplicate, or delete it.
 
+### Moving a transaction: "Money leaves" (1.39)
+
+When you edit something still to pay, a row says **Money leaves · 5 Dec ·
+Pay period 25**. Tap it to pick another pay period or day ("When does the
+money leave?"): this one, the next two, its own day, or "Other day…" on the
+phone's calendar. Before you confirm it shows how "You have left" changes in
+each period. Only *when* the money leaves changes: the date, the budgets and
+what you owe the card stay. Several at once: Select › Move. Income says
+"Money comes in". What's already paid can't be moved (its money already
+left): the row just says "Money left" and the day. Shared-account rows are
+moved from the shared account. Undo puts it back, reminder included.
+
+### What's new
+
+After an update with new features, a card at the top of Home lists them
+once ("What's new in 1.39"). If you skipped a version, its notes show too.
+
 ### How Home looks: Summary, List or Calendar
 
 Chosen in the welcome and in Settings › Home (1.37.0):
@@ -92,6 +109,13 @@ records is always the whole statement less what was already recorded for
 it, however many purchases you ticked before. That payment row is listed
 but not added to the day's or the month's totals: the purchases already
 count there. Once paid it leaves Pendientes in both.
+
+**Pay it early** (1.39): on the card, "Pay it early" opens the statement
+with the bank's due date and "Will you pay it sooner?": today, each payday
+before the due date, another day, or the bank's day. Picking a day moves the
+whole statement's money to that pay period (the due date doesn't change) and
+reminds you the day before. "I already paid it" asks which account paid, as
+always.
 
 ## Calendar
 
