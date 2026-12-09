@@ -29,7 +29,7 @@ Un respaldo que nunca se restauró no está probado. Una vez, y luego cada 6 mes
 
 | Fecha | Qué | Resultado |
 |---|---|---|
-| — | Último dump (`respaldo-AAAA-MM.sql`) | Pendiente (ninguno anotado al 2026-12-05; hacerlo antes de pegar 0061) |
+| — | Último dump (`respaldo-AAAA-MM.sql`) | Pendiente: ninguno anotado (0061 se pegó sin dump registrado). Hacerlo antes de pegar 0067 (auditoría 2026-12-09, D6) |
 | — | Restauración de prueba | Pendiente |
 
 ### Restaurar un dump
@@ -164,24 +164,27 @@ La política promete responder consultas en 10 días hábiles y reclamos o bajas
 
 ## 9. Migraciones aplicadas a mano
 
-Estado comprobado en prod el 2026-12-05 (auditoría, `list_migrations` y restricciones, solo lectura).
+Estado comprobado en prod el 2026-12-08 (auditoría 2026-12-09, `list_migrations` y restricciones, solo lectura).
 
 | Migración | Cómo | Estado |
 |---|---|---|
 | 0057 settings por campo | Conector | Aplicada y registrada (2026-11-16) |
-| 0058 compartidas: enlace, sacar, invitar | Conector | Aplicada; registrada con otro nombre (`0057_shared_link_control`). Falta `migration repair 0058` |
+| 0058 compartidas: enlace, sacar, invitar | Conector | Aplicada y registrada (aparece dos veces: `0058` y `20261116013713_0057_shared_link_control`) |
 | 0060 parte A (cupos con candado) | Conector | Aplicada y registrada (`0059a_quota_lock`) |
 | 0059 eliminar cuenta siempre + `consents_archive` | SQL Editor (Root) | Aplicada y registrada |
 | 0060 parte B (purga a 40 días) | SQL Editor (Root) | Aplicada y registrada |
-| 0061 topes por fila | SQL Editor (Root), tras un dump | **Pendiente.** Seguro de aplicar: las filas de hoy están lejos de los topes. Deshacer: `supabase/manual/deshacer-0061.sql` |
+| 0061 topes por fila | SQL Editor (Root) | Aplicada y registrada (6 `*_size_check`). Deshacer: `supabase/manual/deshacer-0061.sql` |
 | 0062 fuera API vieja de Compartidas | SQL Editor (Root) | Aplicada y registrada |
 | 0063 avisos diarios | Conector | Aplicada y registrada (2026-11-24) |
-| 0064 vista de Inicio | Conector | Aplicada; **sin registrar**. Falta `migration repair 0064` |
+| 0064 vista de Inicio | Conector | Aplicada y registrada |
+| 0065 el aviso de las 8 p. m. se calla a los 14 días | Conector | Aplicada y registrada como `20261205192822` (`migration list` la muestra con ese nombre) |
+| 0066 `pay_on` (mover un movimiento) | Conector | Aplicada y registrada como `20261208024747` |
+| 0067 topes en `push_subscriptions` y `deletions` | SQL Editor (Root), tras un dump | **Pendiente** (auditoría 2026-12-09, SEC-1). Archivo: `/mnt/project-files/auditoria-2026-12-09/pegar-en-supabase-0067-mesa-C.sql`, con su deshacer al final |
 
-Pendiente de Root (una sola sesión en la Mac): respaldo (sección 1), pegar `supabase/migrations/0061_row_size_checks.sql` en el SQL Editor y luego
+Pendiente de Root (una sola sesión en la Mac): respaldo (sección 1), pegar 0067 en el SQL Editor y luego
 
 ```bash
-cd /Users/anfe/Projects/step-up && git checkout main && git pull && npx supabase migration repair --status applied 0058 0061 0064
+cd /Users/anfe/Projects/step-up && git checkout main && git pull && npx supabase migration repair --status applied 0067
 ```
 
 Tras pegar a mano: `npx supabase migration repair --status applied <versiones>` y poner la fecha aquí.
