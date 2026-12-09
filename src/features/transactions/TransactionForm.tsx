@@ -652,26 +652,34 @@ export function TransactionForm({
   );
 
   // "Sale la plata" (Root, 2026-12-08): when the money leaves, and the door to move it.
-  const moneyRow = existing && onMove && (() => {
+  // Already paid: the money left, so it shows the day without the door
+  // (audit 2026-12-09, D4 a). Income "entra" (FE-2).
+  const paidStill = !!existing && existing.status === 'paid' && !existing.sharedGroupId && !existing.sharedKind;
+  const moneyRow = existing && (onMove || paidStill) && (() => {
     const day = chargeDate(existing);
     const period = calculatePeriod(day, payDaysOf(settings));
+    const income = existing.type === 'income';
+    const label = existing.status === 'paid'
+      ? t(income ? 'move.moneyEntered' : 'move.moneyLeft')
+      : t(income ? 'move.moneyEnters' : 'move.moneyLeaves');
+    const Tag = onMove ? 'button' : 'div';
     return (
-      <button
-        type="button"
+      <Tag
+        {...(onMove ? { type: 'button' as const, onClick: onMove } : {})}
         data-testid="money-leaves"
-        onClick={onMove}
         style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, width: '100%', minHeight: 48, marginTop: 14,
-          padding: '0 14px', borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)',
-          fontFamily: 'inherit', fontSize: 'var(--fs-15)', cursor: 'pointer',
+          // Texto grande in 360 px: the value drops under the label instead of breaking it (FE-7).
+          display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 10, rowGap: 2, width: '100%', minHeight: 48, marginTop: 14,
+          padding: '8px 14px', borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)',
+          fontFamily: 'inherit', fontSize: 'var(--fs-15)', textAlign: 'left', boxSizing: 'border-box', cursor: onMove ? 'pointer' : 'default',
         }}
       >
-        <span>{t('move.moneyLeaves')}</span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--q10-text)', fontWeight: 600 }}>
+        <span style={{ textAlign: 'left' }}>{label}</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 4, marginLeft: 'auto', color: onMove ? 'var(--q10-text)' : 'var(--text-muted)', fontWeight: 600 }}>
           {shortDay(day)} · {periodGroupLabel(normalizePayDays(payDaysOf(settings)), period.index, period.key)}
-          <IconChevronRight size={16} stroke={2} aria-hidden />
+          {onMove && <IconChevronRight size={16} stroke={2} aria-hidden />}
         </span>
-      </button>
+      </Tag>
     );
   })();
 

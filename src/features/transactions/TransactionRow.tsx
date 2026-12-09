@@ -398,8 +398,8 @@ export function TransactionTableRow({
         />
         <span style={{ minWidth: 0 }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-            <span style={{
-              minWidth: 0, fontSize: 'var(--fs-15)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+            <span className="tx-concept" style={{
+              minWidth: 0, fontSize: 'var(--fs-15)', fontWeight: 500,
               textDecoration: tx.status === 'cancelled' ? 'line-through' : undefined,
             }}>
               {tx.concept}

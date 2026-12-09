@@ -3,7 +3,8 @@ import { useT } from '@/i18n/language';
 import { Sheet } from '@/components/ui/Sheet';
 import { formatMoney } from '@/domain/money/format';
 import { fill } from '@/lib/dateLabels';
-import { shortDay } from '@/lib/formatShortDate';
+import { shortDay, shortRange } from '@/lib/formatShortDate';
+import { onPickerKeys, onRadioKeys } from '@/components/ui/radioKeys';
 import { addDays, parseISO, toISO } from '@/domain/dates';
 import { calculatePeriod, normalizePayDays, type PayDays } from '@/domain/period/period';
 import { moveTargets } from '@/domain/period/move';
@@ -35,6 +36,9 @@ export function CardPaySheet({ cardName, amount, count, due, current, today, pay
   const t = useT();
   const payments = normalizePayDays(payDays);
   const nameOf = (d: ISODate) => { const p = calculatePeriod(d, payDays); return periodGroupLabel(payments, p.index, p.key); };
+  /** With its range, so two "Quincena del 25" or two months never read alike (audit 2026-12-09, FE-3). */
+  const fullName = (d: ISODate) => { const p = calculatePeriod(d, payDays); return `${nameOf(d)} (${shortRange(p.start, p.end)})`; };
+  const min = today < due ? today : due;
 
   // Today, then each payday still before the bank's day.
   const options = useMemo(() => {
@@ -55,7 +59,7 @@ export function CardPaySheet({ cardName, amount, count, due, current, today, pay
   const remindOn = toISO(addDays(parseISO(day), -1));
 
   const radio = (on: boolean, title: string, sub: string, onPick: () => void, key: string) => (
-    <button key={key} type="button" role="radio" aria-checked={on} onClick={onPick} style={radioStyle(on)}>
+    <button key={key} type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} onClick={onPick} style={radioStyle(on)}>
       <span aria-hidden style={dot(on)} />
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontWeight: 650, fontSize: 'var(--fs-15)' }}>{title}</span>
@@ -68,16 +72,24 @@ export function CardPaySheet({ cardName, amount, count, due, current, today, pay
   return (
     <Sheet label={title} onClose={onClose}>
       <div data-testid="card-pay">
-        <h2 style={{ margin: '0 0 4px', fontSize: 'var(--fs-17)' }}>{title}</h2>
+        <h2 style={{ margin: '0 0 4px', fontSize: 'var(--fs-17)', fontWeight: 700 }}>{title}</h2>
         <p className="figures" style={{ margin: '0 0 14px', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>
           {formatMoney(amount)} · {count === 1 ? t('cardPay.purchasesOne') : fill(t('cardPay.purchasesN'), { n: count })} · {fill(t('cardPay.dueOn'), { date: shortDay(due) })}
         </p>
         <p style={{ margin: '0 2px 8px', fontSize: 'var(--fs-12)', fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
           {t('cardPay.early')}
         </p>
-        <div role="radiogroup" aria-label={t('cardPay.early')}>
+        <div role="radiogroup" aria-label={t('cardPay.early')} onKeyDown={onRadioKeys}>
           {options.map((o) => radio(day === o.day, fill(t('cardPay.on'), { date: shortDay(o.day) }), o.sub, () => setDay(o.day), o.day))}
-          <label style={{ ...radioStyle(isOther), position: 'relative' }}>
+          <label
+            role="radio"
+            aria-checked={isOther}
+            aria-label={isOther ? fill(t('cardPay.on'), { date: shortDay(day) }) : t('move.otherDayLabel')}
+            tabIndex={isOther ? 0 : -1}
+            data-picker=""
+            onKeyDown={onPickerKeys}
+            style={{ ...radioStyle(isOther), position: 'relative' }}
+          >
             <span aria-hidden style={dot(isOther)} />
             <span style={{ flex: 1 }}>
               <span style={{ display: 'block', fontWeight: 650, fontSize: 'var(--fs-15)' }}>{isOther ? fill(t('cardPay.on'), { date: shortDay(day) }) : t('move.otherDay')}</span>
@@ -87,11 +99,13 @@ export function CardPaySheet({ cardName, amount, count, due, current, today, pay
             <input
               type="date"
               data-testid="card-pay-date"
-              aria-label={t('move.otherDayLabel')}
-              min={today < due ? today : due}
+              aria-hidden
+              tabIndex={-1}
+              min={min}
               max={due}
               value={isOther ? day : ''}
-              onChange={(e) => { const v = e.target.value; if (v && v <= due) setDay(v); }}
+              // Safari doesn't always keep to min/max (audit 2026-12-09, FE-5).
+              onChange={(e) => { const v = e.target.value; if (v && v >= min && v <= due) setDay(v); }}
               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}
             />
           </label>
@@ -100,7 +114,7 @@ export function CardPaySheet({ cardName, amount, count, due, current, today, pay
 
         {day !== due && (
           <p data-testid="card-pay-impact" style={{ margin: '6px 0 0', padding: '10px 12px', borderRadius: 14, background: 'var(--surface-sunken)', fontSize: 'var(--fs-13)', lineHeight: 1.5, color: 'var(--text-muted)' }}>
-            {to.key !== from.key && <>{fill(t('cardPay.impact'), { to: nameOf(day), from: nameOf(due) })}<br /></>}
+            {to.key !== from.key && <>{fill(t('cardPay.impact'), { to: fullName(day), from: fullName(due) })}<br /></>}
             {remindOn >= today && fill(t('cardPay.remind'), { date: shortDay(remindOn) })}
           </p>
         )}
@@ -115,7 +129,8 @@ export function CardPaySheet({ cardName, amount, count, due, current, today, pay
             fontFamily: 'inherit', fontWeight: 650, fontSize: 'var(--text-md)', cursor: day === current ? 'default' : 'pointer', opacity: day === current ? 0.5 : 1,
           }}
         >
-          {fill(t(day === due ? 'cardPay.back' : 'cardPay.payOn'), { date: shortDay(day) })}
+          {/* "Volver al…" only once it was moved (FE-4). */}
+          {fill(t(day === due && current !== due ? 'cardPay.back' : 'cardPay.payOn'), { date: shortDay(day) })}
         </button>
         <button
           type="button"

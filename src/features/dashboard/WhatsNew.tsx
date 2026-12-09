@@ -18,10 +18,22 @@ const NOTES: Record<string, TextKey[]> = {
 
 const minorOf = (v: string) => v.split('.').slice(0, 2).join('.');
 
-/** The notes to show for `current`, given the version seen last (and remembers `current` when there are none). */
+const rank = (minor: string) => { const [a = 0, b = 0] = minor.split('.').map(Number); return a * 1000 + b; };
+
+/**
+ * The notes to show for `current`, given the version seen last (and remembers
+ * `current` when there are none). Someone who skipped a MINOR also gets its
+ * notes (audit 2026-12-09, FE-8/PRD-1): newest first, at most 4 lines.
+ */
 export function notesFor(current: string, seen: string | null): TextKey[] | null {
   if (!seen || minorOf(seen) === minorOf(current)) return null;
-  return NOTES[minorOf(current)] ?? null;
+  const from = rank(minorOf(seen));
+  const to = rank(minorOf(current));
+  const notes = Object.keys(NOTES)
+    .filter((m) => rank(m) > from && rank(m) <= to)
+    .sort((a, b) => rank(b) - rank(a))
+    .flatMap((m) => NOTES[m]!);
+  return notes.length ? notes.slice(0, 4) : null;
 }
 
 function readSeen(): string | null {
@@ -51,7 +63,7 @@ export function WhatsNew() {
         <IconSparkles size={17} stroke={2} aria-hidden style={{ color: 'var(--q10-text)' }} />
         {fill(t('whatsNew.title'), { version: minorOf(current) })}
       </h2>
-      <ul style={{ margin: '8px 0 0', paddingLeft: 18, fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.45 }}>
+      <ul style={{ listStyle: 'disc', margin: '8px 0 0', paddingLeft: 18, fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.45 }}>
         {notes.map((k) => <li key={k}>{t(k)}</li>)}
       </ul>
       <button

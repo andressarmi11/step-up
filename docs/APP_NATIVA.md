@@ -69,8 +69,10 @@ Only by hand: Actions → Android → Run workflow (it never runs on PRs or on
 `main`, to save Actions minutes). On the run's page, under *Artifacts*,
 `step-up-apk` is a zip with `step-up-<version>.apk`.
 
-A copy also lives at https://stepup-finance.com/descargas/step-up.apk
-(`public/descargas/`, replaced by hand when a new test APK is worth sharing).
+There is no public copy any more: the old one at `/descargas/step-up.apk`
+was 1.4.1 (no 18+ gate, and its long rows stop syncing since migration
+0061), so it was removed (audit 2026-12-09, NAT-1, Root's D5 a). It comes
+back with the signed APK and the version notice (T-10/T-11 of 2026-11-15).
 
 Installing on the phone: download the zip on the phone, open the `.apk`
 inside, allow "Install unknown apps" for the browser/Files when Android

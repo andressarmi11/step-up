@@ -6,7 +6,9 @@
   which also updates `package-lock.json`). The app shows it in Ajustes and the
   legal pages (`VITE_APP_VERSION`, from vite.config.ts).
   - PATCH (1.4.0 → 1.4.1): fixes only.
-  - MINOR (1.4.x → 1.5.0): new features, backwards compatible.
+  - MINOR (1.4.x → 1.5.0): new features, backwards compatible. Before a
+    MINOR reaches `main`, run Phone (WebKit) once (Actions › Phone › Run
+    workflow) and keep it green.
   - MAJOR (→ 2.0.0): breaks existing data, sync or flows.
 - Every PR that changes the app bumps the version and adds its entry to
   `CHANGELOG.md` under the new version with the date: `## [1.4.1] — YYYY-MM-DD`.
