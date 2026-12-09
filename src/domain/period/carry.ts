@@ -11,7 +11,7 @@
 import { addDays, parseISO, toISO } from '../dates';
 import { balanceAmount, CARRY_PREFIX, carriedFrom, type ISODate, type PeriodKey, type Transaction } from '../types';
 import { calculatePeriodBalance } from './balance';
-import { calculatePeriod, rangeFromKey, type PayDays } from './period';
+import { calculatePeriod, normalizePeriodKey, rangeFromKey, type PayDays } from './period';
 import { withResolvedPeriods, type ResolvedPeriods } from './resolve';
 
 export interface CarryPlan {
@@ -95,11 +95,21 @@ export function planCarries<T extends Transaction>(
 ): CarryWrite[] {
   const closed = closedPeriods(today, payDays, maxBack);
   const byId = new Map(transactions.filter((t) => carriedFrom(t) !== null).map((t) => [t.id, t]));
-  let first = closed.findIndex((key) => byId.has(`${CARRY_PREFIX}${key}`));
+  // A carry from a period that no longer exists (the Q2 of someone now paid
+  // once a month, audit 2026-12-09 FIN-3): its money is inside that month's
+  // last period now, so it goes to 0 and that period's carry is recalculated.
+  const orphans = [...byId.values()].filter((t) => {
+    const from = carriedFrom(t)!;
+    const now = normalizePeriodKey(from, payDays);
+    return now !== from && closed.includes(now) && t.amount !== 0 && t.status !== 'cancelled' && !deleted.has(t.id);
+  });
+  let first = closed.findIndex((key) => byId.has(`${CARRY_PREFIX}${key}`)
+    || orphans.some((t) => normalizePeriodKey(carriedFrom(t)!, payDays) === key));
   if (first < 0) first = closed.length - 1;
 
-  let working: Transaction[] = [...transactions];
-  const writes: CarryWrite[] = [];
+  const writes: CarryWrite[] = orphans.map((t) => ({ id: t.id, from: carriedFrom(t)!, date: t.date, amount: 0, ...(t.type === 'expense' ? { type: 'expense' as const } : {}) }));
+  const zeroed = new Set(orphans.map((t) => t.id));
+  let working: Transaction[] = transactions.map((t) => (zeroed.has(t.id) ? { ...t, amount: 0 } : t));
   for (const from of closed.slice(first)) {
     const id = `${CARRY_PREFIX}${from}`;
     const existing = byId.get(id);

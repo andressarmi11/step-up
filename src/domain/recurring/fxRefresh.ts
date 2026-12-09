@@ -7,12 +7,17 @@
  */
 import type { ISODate, Transaction } from '../types';
 
-export type FxCopy = Pick<Transaction, 'date' | 'status' | 'recurringRuleId' | 'currency' | 'originalAmount' | 'fxRate' | 'amount' | 'updatedAt'>;
+export type FxCopy = Pick<Transaction, 'date' | 'status' | 'recurringRuleId' | 'currency' | 'originalAmount' | 'fxRate' | 'amount' | 'updatedAt'> & Partial<Pick<Transaction, 'payOn'>>;
 
-/** Whether this copy still follows the market: generated, untouched, pending, in another currency, its day here. */
+/**
+ * Whether this copy still follows the market: generated, untouched, pending,
+ * in another currency, its day here. Moving it to another day ("Mover a…")
+ * touches it but isn't an edit of its amount: it keeps following the rate
+ * (audit 2026-12-09, FIN-12).
+ */
 export function needsDayRate(t: FxCopy, today: ISODate, generatedAt: string): boolean {
   return t.status === 'pending' && !!t.recurringRuleId && !!t.currency && t.originalAmount != null
-    && t.updatedAt === generatedAt && t.date <= today;
+    && (t.updatedAt === generatedAt || !!t.payOn) && t.date <= today;
 }
 
 /** The new amount and rate at `rate` (main currency per unit), or null if nothing changes. */

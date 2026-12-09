@@ -9,7 +9,7 @@
  * rewrites the same two rows instead of piling up new ones.
  */
 import { addDays, parseISO, toISO } from '../dates';
-import { CARD_REST_PREFIX, type ISODate, type PaymentMethod, type Transaction } from '../types';
+import { CARD_REST_PREFIX, cardPaymentKey, type ISODate, type PaymentMethod, type Transaction } from '../types';
 import { cardAmount } from './availableCredit';
 import { calculateCreditCardCycle } from './cycle';
 
@@ -27,17 +27,23 @@ export function statementTotal(cardId: string, paymentDate: ISODate, txs: readon
 /**
  * The rows to save for paying `paid` of the statement due on `paymentDate`.
  * null when it isn't a partial payment (nothing paid, or all of it).
+ * `txs` may include the statement's "Pago tarjeta" rows: what they already
+ * paid comes off the rest too (audit 2026-12-09, FIN-8), the same rule as
+ * statementOwed.
  */
 export function partialPayment(
   card: PaymentMethod,
   paymentDate: ISODate,
-  txs: readonly Transaction[],
+  all: readonly Transaction[],
   paid: number,
   concepts: { here: string; next: string },
   now: string,
 ): Transaction[] | null {
+  const key = `${card.id}:${paymentDate}`;
+  const paidBefore = all.filter((t) => t.status !== 'cancelled' && cardPaymentKey(t) === key).reduce((a, t) => a + t.amount, 0);
+  const txs = all.filter((t) => cardPaymentKey(t) === null);
   const total = statementTotal(card.id, paymentDate, txs);
-  const rest = total - paid;
+  const rest = total - paidBefore - paid;
   if (paid <= 0 || rest <= 0) return null;
   const ids = restIds(card.id, paymentDate);
   const cutoff = txs.find((t) => t.cycleCutoffDate)?.cycleCutoffDate

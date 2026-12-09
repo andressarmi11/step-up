@@ -72,7 +72,15 @@ export function closedBySelection(selected: readonly Transaction[], all: readonl
  * stay and the rest are the repeat: their ids, to cancel. Oldest by
  * createdAt (then id), so every device picks the same one. One payment
  * alone is never touched, nor partial payments that fit in the statement.
+ * Only a twin is a repeat (Root's D7, audit 2026-12-09 BE-1): the same amount
+ * written less than 24 h apart. Two real payments that later exceed a
+ * lowered statement both stay: the bank match shows the difference.
  */
+const DAY_MS = 24 * 60 * 60 * 1000;
+function isTwin(a: Transaction, b: Transaction): boolean {
+  return Math.abs(a.amount - b.amount) < 0.5 && Math.abs(Date.parse(a.createdAt) - Date.parse(b.createdAt)) < DAY_MS;
+}
+
 export function repeatedCardPayments(all: readonly Transaction[]): string[] {
   const total = new Map<string, number>();
   const payments = new Map<string, Transaction[]>();
@@ -91,9 +99,10 @@ export function repeatedCardPayments(all: readonly Transaction[]): string[] {
     rows.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
     const charged = Math.max(0, total.get(key) ?? 0);
     let paid = rows[0]!.amount;
+    const kept = [rows[0]!];
     for (const row of rows.slice(1)) {
-      if (paid + row.amount > charged + 0.5) out.push(row.id);
-      else paid += row.amount;
+      if (paid + row.amount > charged + 0.5 && kept.some((k) => isTwin(k, row))) out.push(row.id);
+      else { paid += row.amount; kept.push(row); }
     }
   }
   return out;

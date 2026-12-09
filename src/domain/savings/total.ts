@@ -10,7 +10,7 @@
  */
 import { fundedPart, SAVINGS_CATEGORY_ID, type ISODate, type Transaction } from '../types';
 
-type Row = Pick<Transaction, 'type' | 'amount' | 'date' | 'status' | 'categoryId' | 'savingsOut' | 'fundedAmount'>;
+type Row = Pick<Transaction, 'type' | 'amount' | 'date' | 'status' | 'categoryId' | 'savingsOut' | 'fundedAmount'> & Partial<Pick<Transaction, 'payOn'>>;
 
 /** The rows that move Mis ahorros: Ahorro ones, and expenses a pocket paid (VIAJES.md). */
 export function isSavingsRow(t: Pick<Transaction, 'categoryId' | 'fundedAmount'>): boolean {
@@ -24,9 +24,14 @@ export function savingsDelta(t: Row): number {
   return t.savingsOut ? -t.amount : t.amount;
 }
 
+/** The day the money moves: an "Ingresar" moved to another day counts there, like in Te queda (audit 2026-12-09, FIN-12). */
+function dayOf(t: Row): ISODate {
+  return t.payOn ?? t.date;
+}
+
 export function savingsTotal(transactions: readonly Row[], opening: number, today: ISODate): number {
   let total = opening;
-  for (const t of transactions) if (t.date <= today) total += savingsDelta(t);
+  for (const t of transactions) if (dayOf(t) <= today) total += savingsDelta(t);
   return total;
 }
 
@@ -34,7 +39,7 @@ export function savingsTotal(transactions: readonly Row[], opening: number, toda
 export function savingsChange(transactions: readonly Row[], from: ISODate, to: ISODate, today: ISODate): number {
   const end = to < today ? to : today;
   let change = 0;
-  for (const t of transactions) if (t.date >= from && t.date <= end) change += savingsDelta(t);
+  for (const t of transactions) { const d = dayOf(t); if (d >= from && d <= end) change += savingsDelta(t); }
   return change;
 }
 
@@ -45,13 +50,13 @@ export function savingsChange(transactions: readonly Row[], from: ISODate, to: I
  */
 export function savingsPlannedTotal(transactions: readonly Row[], opening: number, until: ISODate): number {
   let total = opening;
-  for (const t of transactions) if (t.date <= until) total += savingsDelta(t);
+  for (const t of transactions) if (dayOf(t) <= until) total += savingsDelta(t);
   return total;
 }
 
 /** What is planned to move in [from, to] (both inclusive), future dates included. */
 export function savingsPlannedChange(transactions: readonly Row[], from: ISODate, to: ISODate): number {
   let change = 0;
-  for (const t of transactions) if (t.date >= from && t.date <= to) change += savingsDelta(t);
+  for (const t of transactions) { const d = dayOf(t); if (d >= from && d <= to) change += savingsDelta(t); }
   return change;
 }

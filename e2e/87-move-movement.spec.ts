@@ -83,3 +83,21 @@ test('Pagarla antes: a card statement moved to today comes out of this quincena'
   await page.goto('');
   expect(await teQueda(page)).toBe(before - 500_000);
 });
+
+// Audit 2026-12-09, FE-1: a change not saved yet goes along with "Sale la plata".
+test('Sale la plata with an unsaved amount saves it before moving', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-10-20T12:00:00'));
+  await add(page, 'Gasolina', '60000', 'Débito');
+  await page.goto('movimientos');
+  await page.getByRole('button', { name: 'Todos', exact: true }).click();
+  const row = page.locator('[data-testid="tx-row"]:not([data-echo])').filter({ hasText: 'Gasolina' }).first();
+  await row.getByRole('button', { name: /^Gasolina/ }).click();
+  const form = page.getByRole('dialog').filter({ has: page.getByTestId('money-leaves') });
+  await form.getByLabel('Valor', { exact: true }).fill('99999');
+  await form.getByTestId('money-leaves').click();
+  const sheet = page.getByTestId('move-sheet');
+  await sheet.getByRole('radio').nth(1).click();
+  await sheet.getByRole('button', { name: 'Mover' }).click();
+  await expect(page.getByText('Movido al 25 Oct')).toBeVisible();
+  await expect(row).toContainText('99.999');
+});

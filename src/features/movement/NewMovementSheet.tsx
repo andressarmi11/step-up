@@ -442,7 +442,10 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const sample = formatMoney(0, cur);
   const symbol = sample.replace(/[\d\s]/g, '');
   // With cents (a shared one, or a personal one in a foreign currency, FIN-3) it shows as typed: "20,5".
-  const decimal = scaleOf(cur) > 1 && (!!group || cur !== mainCurrency);
+  // A main currency with cents too (audit 2026-12-09, FIN-4, Root's D2 b): "4,99" is never 499;
+  // it's kept as typed and saved rounded, with a line that says so.
+  const decimal = scaleOf(cur) > 1;
+  const rounded = !group && cur === mainCurrency && original !== null && amount !== null && original !== amount;
   const figure = !amountText ? '' : decimal ? amountText : formatMoney(Number(amountText), cur).replace(symbol, '').trim();
   const hasAmount = group ? sharedAmount > 0 : !!(amount && amount > 0);
   const amountColor = !hasAmount ? 'var(--text-dim)' : income ? 'var(--positive-text)' : 'var(--text)';
@@ -596,7 +599,9 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
             </label>
             {cur !== mainCurrency
               ? <FxLine fx={fx} amount={shownMain} main={mainCurrency} compact />
-              : <div aria-hidden style={{ height: 16, marginTop: 4 }} />}
+              : rounded
+                ? <p data-testid="amount-rounded" style={{ margin: '4px 0 0', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', textAlign: 'center' }}>{fill(t('form.savedAs'), { amount: formatMoney(amount!, mainCurrency) })}</p>
+                : <div aria-hidden style={{ height: 16, marginTop: 4 }} />}
             <input
               value={concept}
               onChange={(e) => setConcept(e.target.value)}
@@ -811,7 +816,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                       <label htmlFor="mv-cuotas" style={{ flex: 1, fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{t('form.installments')}</label>
                       <input id="mv-cuotas" inputMode="numeric" value={installments} onChange={(e) => setInstallments(Math.max(1, Math.min(48, Number(e.target.value.replace(/\D/g, '')) || 1)))} style={smallInput} />
                       {installments > 1 && (
-                        <input inputMode="numeric" aria-label={t('form.installmentAmount')} placeholder={t('form.installmentAmount')} value={installmentText} onChange={(e) => setInstallmentText(groupTyped(e.target.value))} style={{ ...smallInput, width: 130 }} />
+                        <input inputMode="numeric" aria-label={cur !== mainCurrency ? t('form.installmentAmountIn').replace('{currency}', mainCurrency) : t('form.installmentAmount')} placeholder={cur !== mainCurrency ? t('form.installmentAmountIn').replace('{currency}', mainCurrency) : t('form.installmentAmount')} value={installmentText} onChange={(e) => setInstallmentText(groupTyped(e.target.value))} style={{ ...smallInput, width: 130 }} />
                       )}
                     </div>}
                   </>

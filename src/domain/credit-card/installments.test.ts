@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expandInstallments } from './installments';
+import { expandInstallments, foreignInstallments } from './installments';
 
 describe('expandInstallments — splitting the money', () => {
   /* The case that catches the rounding bug. If the sum of the instalments
@@ -73,5 +73,34 @@ describe('expandInstallments — edge cases', () => {
   it('zero or negative is treated as a single instalment, does not blow up', () => {
     expect(expandInstallments('2026-09-20', 500_000, 0, 15, 2)).toHaveLength(1);
     expect(expandInstallments('2026-09-20', 500_000, -3, 15, 2)).toHaveLength(1);
+  });
+});
+
+describe('foreignInstallments (audit 2026-12-09, FIN-2)', () => {
+  const usd = { amount: 1_200_000, currency: 'USD', originalAmount: 300, fxRate: 4_000 };
+
+  it('splits USD 300 in three: each carries its own part and they add up', () => {
+    const parts = foreignInstallments(usd, expandInstallments('2026-12-01', usd.amount, 3).map((c) => c.amount));
+    expect(parts.map((p) => p.originalAmount)).toEqual([100, 100, 100]);
+    expect(parts.reduce((a, p) => a + p.originalAmount!, 0)).toBe(300);
+    expect(parts.reduce((a, p) => a + p.amount, 0)).toBe(1_200_000);
+    // Opening one and saving converts its own part: the amount doesn't change.
+    for (const p of parts) expect(Math.round(p.originalAmount! * p.fxRate!)).toBe(p.amount);
+  });
+
+  it('splits cents: USD 100 in three is 33,34 + 33,33 + 33,33', () => {
+    const base = { amount: 400_000, currency: 'USD', originalAmount: 100, fxRate: 4_000 };
+    const parts = foreignInstallments(base, expandInstallments('2026-12-01', base.amount, 3).map((c) => c.amount));
+    expect(parts.map((p) => p.originalAmount)).toEqual([33.34, 33.33, 33.33]);
+    expect(parts.reduce((a, p) => a + p.amount, 0)).toBe(400_000);
+  });
+
+  it('a bank installment amount is in pesos: the installments drop the foreign part', () => {
+    const parts = foreignInstallments(usd, [450_000, 450_000, 450_000], 450_000);
+    expect(parts.every((p) => p.originalAmount === undefined && p.currency === undefined)).toBe(true);
+  });
+
+  it('main currency: nothing to do', () => {
+    expect(foreignInstallments({ amount: 300 }, [100, 100, 100])).toEqual([]);
   });
 });

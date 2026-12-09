@@ -83,12 +83,18 @@ describe('filasDeMovimientos', () => {
       transactions: [tx({ installmentNumber: 3, installmentCount: 12 })] as never,
     }));
     expect(cell(row, 2).value).toBe('Mercado');
-    expect(cell(row, 8).value).toBe('3 de 12');
+    expect(cell(row, 9).value).toBe('3 de 12');
   });
 
   it('a normal transaction does not invent an installment', () => {
     const [, row] = transactionRows(backup({ transactions: [tx()] as never }));
-    expect(cell(row, 8).value).toBeUndefined();
+    expect(cell(row, 9).value).toBeUndefined();
+  });
+
+  it('exports "Sale la plata" when the money was moved (audit 2026-12-09, FIN-12)', () => {
+    const [header, row] = transactionRows(backup({ transactions: [tx({ payOn: '2026-10-25' })] as never }));
+    expect(cell(header, 8).value).toBe('Sale la plata');
+    expect((cell(row, 8).value as Date).getUTCDate()).toBe(25);
   });
 
   /* It's a file, not a balance: cancelled ones are kept too. */
