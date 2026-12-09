@@ -29,7 +29,7 @@ Un respaldo que nunca se restauró no está probado. Una vez, y luego cada 6 mes
 
 | Fecha | Qué | Resultado |
 |---|---|---|
-| — | Último dump (`respaldo-AAAA-MM.sql`) | Pendiente: ninguno anotado (0061 y 0067 se pegaron sin dump). Root lo hará después (2026-12-08) |
+| 2026-12-08 | Último dump (`~/respaldo-2026-12.sql` en la Mac de Root, `pg_dump` 19 por Session pooler, `--no-comments`) | Hecho, antes de pegar 0067. Ojo: no correr un SQL con `alter` mientras corre un dump (se bloquean); si un dump se corta, su conexión puede quedar "idle in transaction" con las tablas tomadas: `select pg_terminate_backend(<pid>)` |
 | — | Restauración de prueba | Pendiente |
 
 ### Restaurar un dump
@@ -179,9 +179,9 @@ Estado comprobado en prod el 2026-12-08 (auditoría 2026-12-09, `list_migrations
 | 0064 vista de Inicio | Conector | Aplicada y registrada |
 | 0065 el aviso de las 8 p. m. se calla a los 14 días | Conector | Aplicada y registrada como `20261205192822` (`migration list` la muestra con ese nombre) |
 | 0066 `pay_on` (mover un movimiento) | Conector | Aplicada y registrada como `20261208024747` |
-| 0067 topes en `push_subscriptions` y `deletions` | SQL Editor (Root), **sin dump previo** (Root, 2026-12-08: solo agrega `check … not valid`, no toca filas) | Pegar `supabase/migrations/0067_push_deletions_size_checks.sql` y registrar con `migration repair 0067`. Deshacer: `supabase/manual/deshacer-0067.sql` |
+| 0067 topes en `push_subscriptions` y `deletions` | SQL Editor (Root), 2026-12-08, tras el dump | Aplicada (2 `check … not valid`). Falta `migration repair --status applied 0067`. Deshacer: `supabase/manual/deshacer-0067.sql` |
 
-Pendiente de Root: pegar 0067 en el SQL Editor si aún no está y luego, en la Mac (el respaldo de la sección 1 sigue pendiente, para otro día):
+Pendiente de Root, en la Mac:
 
 ```bash
 cd /Users/anfe/Projects/step-up && git checkout main && git pull && npx supabase migration repair --status applied 0067
