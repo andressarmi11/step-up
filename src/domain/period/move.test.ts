@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysBetween, movedTo, moveTargets, paidEarly, statementRows } from './move';
+import { daysBetween, movedTo, moveTargets, paidEarly, samePayOn, statementRows } from './move';
 import { resolveChargePeriod, resolveRecordPeriod } from './resolve';
 import { chargeDate } from './chargeDate';
 import { CARD_PAYMENT_PREFIX, type Transaction } from '../types';
@@ -28,8 +28,19 @@ describe('movedTo', () => {
   });
 
   it('a hand-pinned period gives way to the new day', () => {
-    const rent = tx({ paymentMethodId: null, date: '2026-12-25', quincenaKey: '2026-12-2' });
-    expect(movedTo(rent, '2026-12-20', NOW).quincenaKey).toBeNull();
+    const rent = tx({ paymentMethodId: null, date: '2026-12-25', quincenaKey: '2026-12-Q2' });
+    expect(resolveChargePeriod(movedTo(rent, '2027-01-12', NOW), [10, 25])).toBe('2027-01-Q1');
+  });
+
+  it('there and back keeps the period a repeat was pinned to (audit 2026-12-09, FIN-6)', () => {
+    // The rent of the 25th paid on the 23rd counts in the period of the 25th.
+    const rent = tx({ paymentMethodId: null, date: '2026-11-23', quincenaKey: '2026-11-Q2', recurringRuleId: 'r' });
+    const away = movedTo(rent, '2026-12-10', NOW);
+    expect(resolveChargePeriod(away, [10, 25])).toBe('2026-12-Q1');
+    const back = movedTo(away, '2026-11-23', NOW);
+    expect(back.payOn).toBeNull();
+    expect(back.quincenaKey).toBe('2026-11-Q2');
+    expect(resolveChargePeriod(back, [10, 25])).toBe('2026-11-Q2');
   });
 });
 
@@ -61,4 +72,22 @@ describe('moveTargets', () => {
 
 it('daysBetween includes both ends', () => {
   expect(daysBetween('2026-12-30', '2027-01-02')).toEqual(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']);
+});
+
+describe('samePayOn (audit 2026-12-09, FIN-10)', () => {
+  it('one purchase moved alone does not stamp the statement', () => {
+    const a = tx({ id: 'a', payOn: '2026-12-20' });
+    const b = tx({ id: 'b' });
+    expect(samePayOn([a, b])).toBeUndefined();
+    expect(samePayOn([a, { ...b, payOn: '2026-12-20' }])).toBe('2026-12-20');
+    expect(samePayOn([])).toBeUndefined();
+  });
+});
+
+describe('moving keeps the money as it was (audit 2026-12-09, QA-2)', () => {
+  it('a dollar row moved keeps its amount in pesos and its date', () => {
+    const usd = tx({ paymentMethodId: null, currency: 'USD', originalAmount: 15, fxRate: 4_000, amount: 60_000, recurringRuleId: 'r', date: '2026-12-10' });
+    const m = movedTo(usd, '2026-12-26', NOW);
+    expect(m).toMatchObject({ amount: 60_000, originalAmount: 15, fxRate: 4_000, date: '2026-12-10', payOn: '2026-12-26' });
+  });
 });

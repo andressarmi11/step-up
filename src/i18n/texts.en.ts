@@ -218,6 +218,8 @@ export const EN: Partial<Record<TextKey, string>> = {
     'form.paymentMethod': 'Payment method',
     'form.installments': 'Installments',
     'form.installmentAmount': 'Amount per installment',
+    'form.installmentAmountIn': 'Amount per installment in {currency}',
+    'form.savedAs': 'Saved as {amount}',
     'form.alreadyPaid': 'Already paid',
     'form.alreadyReceived': 'Already received',
     'form.statementAlreadyPaid': 'Statement already paid',

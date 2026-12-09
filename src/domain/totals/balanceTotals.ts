@@ -4,18 +4,20 @@
  * the month, still pending included; Egresos without Ahorro; Ahorro what was
  * set aside this month (not the savings balance). Inicio › Lista and
  * Calendario show these, so the same month reads the same in both screens.
+ * Filtered with countsInAnalytics (audit 2026-12-09, FIN-1/FIN-5): "Sacar",
+ * Saldo a favor, shared loans, card rests and the Ajuste de cuadre stay out.
  */
-import { SAVINGS_CATEGORY_ID, type Transaction } from '../types';
+import { countsInAnalytics, SAVINGS_CATEGORY_ID, type Transaction } from '../types';
 
 export function balanceTotals(transactions: readonly Transaction[]): { income: number; expense: number; saved: number } {
   let income = 0;
   let expense = 0;
   let saved = 0;
   for (const t of transactions) {
-    if (t.status === 'cancelled') continue;
+    if (t.status === 'cancelled' || !countsInAnalytics(t)) continue;
     if (t.type === 'income') income += t.amount;
     else if (t.categoryId === SAVINGS_CATEGORY_ID) saved += t.amount;
-    else if (!t.savingsOut) expense += t.amount;
+    else expense += t.amount;
   }
   return { income, expense, saved };
 }

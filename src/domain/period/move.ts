@@ -19,11 +19,22 @@ export function naturalDate(tx: Transaction): ISODate {
 
 /**
  * The movement moved to `day`. Back on its own day clears the move. A
- * period pinned by hand (quincenaKey, a repeat's copy) gives way: the day
- * the person just picked is the newer decision.
+ * period pinned by hand (quincenaKey, a repeat's copy) stays stored but
+ * payOn wins over it (resolveChargePeriod), so going back to the natural day
+ * returns the row to the period it was pinned to (audit 2026-12-09, FIN-6).
  */
 export function movedTo(tx: Transaction, day: ISODate, now: string): Transaction {
-  return { ...tx, payOn: day === naturalDate(tx) ? null : day, quincenaKey: null, updatedAt: now };
+  return { ...tx, payOn: day === naturalDate(tx) ? null : day, updatedAt: now };
+}
+
+/**
+ * The day a statement was moved to, only when every row given shares it
+ * (audit 2026-12-09, FIN-10): one purchase moved alone doesn't stamp
+ * "Lo pagas el …" on the whole statement.
+ */
+export function samePayOn(rows: readonly Transaction[]): ISODate | undefined {
+  const first = rows[0]?.payOn;
+  return first && rows.every((r) => r.payOn === first) ? first : undefined;
 }
 
 /** A card statement's movements (its purchases, refunds and partial-payment rows), without its "Pago tarjeta". */

@@ -126,7 +126,8 @@ export function useInboxReview() {
 
   const idx = Math.max(0, items.findIndex((d) => d.entry.id === currentId));
   const current = items[idx] ?? null;
-  const fx = useFxRate(current?.currency ?? main, main);
+  // The rate of the day the movement happened, like the form (audit 2026-12-09, FIN-11).
+  const fx = useFxRate(current?.currency ?? main, main, undefined, current?.date);
   const fxRate = fx.status === 'same' ? 1 : fx.status === 'ready' ? fx.rate : null;
 
   const flash = useCallback((next: InboxToastState) => {

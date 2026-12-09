@@ -6,7 +6,7 @@
  * —how much each installment is worth and when it's paid— is pure and
  * lives in domain/credit-card/installments.ts.
  */
-import { expandInstallments } from '@/domain/credit-card/installments';
+import { expandInstallments, foreignInstallments } from '@/domain/credit-card/installments';
 import type { PaymentMethod, Transaction } from '@/domain/types';
 import { nowISO } from '@/lib/todayISO';
 import { db } from '../db';
@@ -41,11 +41,16 @@ export async function createInstallmentPlan(
     base.date, base.amount, installments, method?.cutoffDay, method?.paymentDay, installmentAmount,
   );
   const now = nowISO();
+  // Bought in another currency: each installment carries ITS part of the
+  // original amount, not the total (audit 2026-12-09, FIN-2), so opening one
+  // and saving keeps its amount.
+  const foreign = foreignInstallments(base, split.map((c) => c.amount), installmentAmount);
 
-  const rows: Transaction[] = split.map((c) => ({
+  const rows: Transaction[] = split.map((c, i) => ({
     ...base,
+    ...foreign[i],
     id: installmentId(groupId, c.toNumber),
-    amount: c.amount,
+    amount: foreign[i]?.amount ?? c.amount,
     date: c.date,
     // A card purchase isn't paid the day you make it: it's owed until the
     // statement. Same as in spec 1.

@@ -140,3 +140,24 @@ describe('Saldo a favor stays derived (audit A1, A2)', () => {
     });
   });
 });
+
+describe('From two pay days to one (audit 2026-12-09, FIN-3)', () => {
+  // The rent of the 25th paid on the 23rd stays pinned to the period of the 25th.
+  const pay = tx('pay', 'income', 1_000, '2026-11-10');
+  const rent = { ...tx('rent', 'expense', 600, '2026-11-23'), quincenaKey: '2026-11-Q2' };
+
+  it('a row pinned to Q2 still counts in the month with one pay day', () => {
+    const two = calculateMonthBalance(withResolvedPeriods([pay, rent], [10, 25]), 2026, 11, [10, 25]);
+    const one = calculateMonthBalance(withResolvedPeriods([pay, rent], [1]), 2026, 11, [1]);
+    expect(two.expense).toBe(600);
+    expect(one.expense).toBe(600);
+  });
+
+  it('a Saldo a favor from the old Q2 goes to 0 and the month gets its own carry', () => {
+    const oldCarry = { ...tx('carry:2026-11-Q2', 'income', 300, '2026-12-10') };
+    const month = [tx('pay', 'income', 1_000, '2026-11-01'), tx('rent', 'expense', 600, '2026-11-05'), oldCarry];
+    const writes = planCarries(month, '2026-12-03', [1], new Set());
+    expect(writes).toContainEqual({ id: 'carry:2026-11-Q2', from: '2026-11-Q2', date: '2026-12-10', amount: 0 });
+    expect(writes).toContainEqual({ id: 'carry:2026-11-Q1', from: '2026-11-Q1', date: '2026-12-01', amount: 400 });
+  });
+});

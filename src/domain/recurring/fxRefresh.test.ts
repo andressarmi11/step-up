@@ -26,3 +26,9 @@ describe('dollar copies take the rate of their day (FIN-8)', () => {
     expect(needsDayRate({ ...copy, recurringRuleId: undefined }, '2026-11-16', GEN)).toBe(false);
   });
 });
+
+describe('a moved dollar copy keeps following the rate (audit 2026-12-09, FIN-12)', () => {
+  it('moving touches the copy but is not an edit of its amount', () => {
+    expect(needsDayRate({ ...copy, updatedAt: '2026-11-11T10:00:00.000Z', payOn: '2026-11-25' }, '2026-11-16', GEN)).toBe(true);
+  });
+});

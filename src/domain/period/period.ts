@@ -173,9 +173,21 @@ export function rangeFromKey(key: PeriodKey, payDays: PayDays = DEFAULT_PAY_DAYS
   if (!match) throw new Error(`Invalid period key: "${key}"`);
   const y = Number(match[1]);
   const m = Number(match[2]);
-  const n = Math.min(Number(match[3]), normalizePayDays(payDays).length);
   const anchors = anchorsAround(y, m, payDays);
-  return periodAt(anchors, anchors.findIndex((a) => a.key === makePeriodKey(y, m, n)));
+  return periodAt(anchors, anchors.findIndex((a) => a.key === normalizePeriodKey(key, payDays)));
+}
+
+/**
+ * A saved key in the periods that exist now: the Q2 of someone who now gets
+ * paid once a month is that month's last period. rangeFromKey, the balances
+ * and the carries all read keys through here, so Inicio and Análisis keep
+ * counting the same rows after a change of pay days (audit 2026-12-09, FIN-3).
+ */
+export function normalizePeriodKey(key: PeriodKey, payDays: PayDays = DEFAULT_PAY_DAYS): PeriodKey {
+  const match = /^(\d{4})-(\d{2})-Q(\d+)$/.exec(key);
+  if (!match) return key;
+  const n = Math.min(Number(match[3]), normalizePayDays(payDays).length);
+  return n === Number(match[3]) ? key : makePeriodKey(Number(match[1]), Number(match[2]), n);
 }
 
 const scheduleCache = new Map<string, PayDays>();

@@ -9,7 +9,7 @@ import { periodLabelLanguage } from '@/i18n/periodLabels';
 
 const EN: Record<string, string> = {
   Fecha: 'Date', Tipo: 'Type', Concepto: 'Description', Categoría: 'Category', Método: 'Method',
-  Estado: 'Status', Valor: 'Amount', 'Se paga el': 'Paid on', Cuota: 'Installment', Notas: 'Notes',
+  Estado: 'Status', Valor: 'Amount', 'Se paga el': 'Paid on', 'Sale la plata': 'Money leaves', Cuota: 'Installment', Notas: 'Notes',
   Ingreso: 'Income', Gasto: 'Expense',
   Pagado: 'Paid', Pendiente: 'Pending', Programado: 'Scheduled', Cancelado: 'Cancelled',
   Débito: 'Debit', Crédito: 'Credit', Efectivo: 'Cash', Transferencia: 'Transfer',

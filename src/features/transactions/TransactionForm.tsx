@@ -149,7 +149,8 @@ export function TransactionForm({
   /** Desktop: "Recurrente" in the type switch hands over to the recurring form. */
   onRecurring?: () => void;
   /** "Sale la plata" (2026-12-08): opens "¿Cuándo sale la plata?" for this movement. */
-  onMove?: () => void;
+  /** The edited row when the form has unsaved changes, to save before moving. */
+  onMove?: (edited: Transaction | null) => void;
 }) {
   const t = useT();
   // Desktop (§9g 2d): the same form, laid out as a centred 780px dialog with
@@ -158,6 +159,15 @@ export function TransactionForm({
   const [value, setValue] = useState<TransactionFormValue>(() =>
     initialValue(existing, prefill, defaultPaymentMethodId, mainCurrency),
   );
+  // The settings can load after the form opened (a fresh page on ?nuevo=1):
+  // a new movement still in the old default follows the real main currency,
+  // or a dollar account got a peso amount (audit 2026-12-09, FIN-4).
+  const mainRef = useRef(mainCurrency);
+  useEffect(() => {
+    const was = mainRef.current;
+    mainRef.current = mainCurrency;
+    if (!existing && was !== mainCurrency) setValue((v) => (v.currency === was ? { ...v, currency: mainCurrency } : v));
+  }, [existing, mainCurrency]);
   const [touched, setTouched] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
   // Editing on the phone (design review 2026-11-10): the reminder and the currency fold
@@ -299,7 +309,29 @@ export function TransactionForm({
 
   function handleSubmit() {
     setTouched(true);
-    if (!canSave || amount === null) return;
+    const tx = buildTx();
+    if (!tx) return;
+    haptic('medium');
+    // Editing a single installment does NOT re-split the plan: that's
+    // what you do when you pay one. An installment plan is only built on create.
+    const isNewInstallmentPlan = !existing && isCredit && !isIncome && installments > 1;
+    onSave(tx, isNewInstallmentPlan ? { installments, installmentAmount: parseMoney(installmentAmountText) ?? undefined } : undefined);
+  }
+
+  /**
+   * "Sale la plata" with changes not saved yet (audit 2026-12-09, FE-1): the
+   * edited row goes along, to be saved before the move; null when nothing
+   * changed or it can't be saved.
+   */
+  function handleMove() {
+    const tx = buildTx();
+    const changed = tx && existing && (['type', 'concept', 'amount', 'date', 'categoryId', 'paymentMethodId', 'status', 'currency', 'originalAmount', 'reminder', 'tripId'] as const)
+      .some((k) => JSON.stringify(tx[k] ?? null) !== JSON.stringify(existing[k] ?? null));
+    onMove?.(changed ? tx : null);
+  }
+
+  function buildTx(): Transaction | null {
+    if (!canSave || amount === null) return null;
 
     const now = nowISO();
     const cycle = isCredit ? calculateCreditCardCycle(value.date, selectedMethod?.cutoffDay, selectedMethod?.paymentDay) : null;
@@ -320,7 +352,9 @@ export function TransactionForm({
       status: value.markPaidNow ? 'paid' : (existing?.status === 'scheduled' ? 'scheduled' : 'pending'),
       notes: existing?.notes,
       quincenaKey: existing?.quincenaKey ?? null,
-      payOn: existing?.payOn ?? null,
+      // A new date or another method is a new day for the money: the old
+      // move would keep ruling it (audit 2026-12-09, FIN-7).
+      payOn: existing && existing.date === value.date && existing.paymentMethodId === value.paymentMethodId ? existing.payOn ?? null : null,
       cycleCutoffDate: cycle?.cycleCutoff,
       cyclePaymentDate: cycle?.paymentDate,
       recurringRuleId: existing?.recurringRuleId,
@@ -344,12 +378,7 @@ export function TransactionForm({
         ? tripId && tripId === existing.tripId && value.type === 'expense' ? { fundedAmount: existing.fundedAmount } : { fundedAmount: null, pocketId: null }
         : {}),
     };
-    const tx = keepScheduledPeriod(existing, edited, payDaysOf(settings));
-    haptic('medium');
-    // Editing a single installment does NOT re-split the plan: that's
-    // what you do when you pay one. An installment plan is only built on create.
-    const isNewInstallmentPlan = !existing && isCredit && !isIncome && installments > 1;
-    onSave(tx, isNewInstallmentPlan ? { installments, installmentAmount: parseMoney(installmentAmountText) ?? undefined } : undefined);
+    return keepScheduledPeriod(existing, edited, payDaysOf(settings));
   }
 
   const headerLabel = existing
@@ -360,8 +389,10 @@ export function TransactionForm({
   const sample = formatMoney(0, value.currency);
   const symbol = sample.replace(/[\d\s]/g, '');
   const symbolAfter = sample.trimEnd().endsWith(symbol);
-  // A foreign currency with cents is typed and shown as is: "12,99" (FIN-3).
-  const decimal = isForeign && scaleOf(value.currency) > 1;
+  // A currency with cents is typed and shown as is: "12,99" (FIN-3). The main
+  // one too (audit 2026-12-09, FIN-4, Root's D2 b): saved rounded, and it says so.
+  const decimal = scaleOf(value.currency) > 1;
+  const rounded = !isForeign && originalAmount !== null && amount !== null && originalAmount !== amount;
   const figure = !value.amountText ? '' : decimal ? value.amountText : formatMoney(Number(value.amountText), value.currency).replace(symbol, '').trim();
   const quick = quickCurrencyList(mainCurrency, quickCurrencies);
 
@@ -429,6 +460,10 @@ export function TransactionForm({
     </p>
   ) : isForeign ? (
     <FxLine fx={fx} amount={amount} main={mainCurrency} align={wide ? 'left' : 'center'} compact={!wide} />
+  ) : rounded ? (
+    <p data-testid="amount-rounded" style={{ margin: wide ? '6px 0 0' : '4px 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', textAlign: wide ? 'left' : 'center' }}>
+      {fill(t('form.savedAs'), { amount: formatMoney(amount!, mainCurrency) })}
+    </p>
   ) : (
     // Keeps the line's height, so picking another currency doesn't push
     // the rest down.
@@ -560,7 +595,7 @@ export function TransactionForm({
 
           {installments > 1 && (
             <>
-              <Field label={t('form.installmentAmount')} htmlFor="tx-valor-cuota">
+              <Field label={isForeign ? t('form.installmentAmountIn').replace('{currency}', mainCurrency) : t('form.installmentAmount')} htmlFor="tx-valor-cuota">
                 <input
                   id="tx-valor-cuota" inputMode="numeric"
                   value={installmentAmountText}
@@ -659,7 +694,7 @@ export function TransactionForm({
       <button
         type="button"
         data-testid="money-leaves"
-        onClick={onMove}
+        onClick={handleMove}
         style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, width: '100%', minHeight: 48, marginTop: 14,
           padding: '0 14px', borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)',

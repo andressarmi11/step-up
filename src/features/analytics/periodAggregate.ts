@@ -217,7 +217,7 @@ export function filterByRange(
   // transaction was moved to another period by hand.
   if (range === 'trimestre') {
     return transactions.filter((t) => {
-      const day = t.quincenaKey ? rangeFromKey(t.quincenaKey, payDays).start : chargeDate(t);
+      const day = t.quincenaKey && !t.payOn ? rangeFromKey(t.quincenaKey, payDays).start : chargeDate(t);
       return day >= from && day <= to;
     });
   }

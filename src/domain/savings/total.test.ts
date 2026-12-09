@@ -55,3 +55,12 @@ describe('an expense a pocket paid (VIAJES.md)', () => {
     expect(savingsDelta({ ...paid, status: 'cancelled' })).toBe(0);
   });
 });
+
+describe('Mis ahorros follows "Sale la plata" (audit 2026-12-09, FIN-12)', () => {
+  it('an Ingresar moved to a later day counts on that day', () => {
+    const moved = row(100, '2026-12-05', { categoryId: SAVINGS_CATEGORY_ID, payOn: '2026-12-20' });
+    expect(savingsTotal([moved], 0, '2026-12-10')).toBe(0);
+    expect(savingsTotal([moved], 0, '2026-12-20')).toBe(100);
+    expect(savingsChange([moved], '2026-12-01', '2026-12-31', '2026-12-31')).toBe(100);
+  });
+});
