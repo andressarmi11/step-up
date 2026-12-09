@@ -113,4 +113,18 @@ describe('repeatedCardPayments (two phones offline, audit 2026-12-05 BE-6)', () 
     const other = { ...pay('o1', 850_000, '2026-12-01T10:05:00Z'), id: `${CARD_PAYMENT_PREFIX}mc:2027-01-02:o1` };
     expect(repeatedCardPayments([...statement, phone, cancelled, other])).toEqual([]);
   });
+
+  it('two real payments stay when a purchase is lowered later (audit 2026-12-09, BE-1, Root D7)', () => {
+    // Statement 1.000.000 paid 600.000 + 400.000; a refund lowers a purchase by 200.000.
+    const lowered = [buy('a', 600_000, 'paid'), buy('b', 200_000, 'paid')];
+    const p1 = pay('p1', 600_000, '2026-12-01T10:00:00Z');
+    const p2 = pay('p2', 400_000, '2026-12-03T10:00:00Z');
+    expect(repeatedCardPayments([...lowered, p1, p2])).toEqual([]);
+  });
+
+  it('the same amount a day or more apart is not a repeat', () => {
+    const p1 = pay('p1', 850_000, '2026-12-01T10:00:00Z');
+    const p2 = pay('p2', 850_000, '2026-12-02T10:00:01Z');
+    expect(repeatedCardPayments([...statement, p1, p2])).toEqual([]);
+  });
 });

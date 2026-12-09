@@ -16,7 +16,7 @@ import { formatMoney } from '@/domain/money/format';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { groupByCard, type CreditCycleGroup } from '@/domain/credit-card/groupByCycle';
 import type { AvailableCredit } from '@/domain/credit-card/availableCredit';
-import type { PaymentMethod, Transaction } from '@/domain/types';
+import { cardPaymentKey, type PaymentMethod, type Transaction } from '@/domain/types';
 import { shortDay } from '@/lib/formatShortDate';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { haptic } from '@/lib/haptic';
@@ -25,7 +25,7 @@ import { ChipRow } from '@/components/ui/ChipRow';
 import { cardPaymentRow } from '@/domain/credit-card/cardPayment';
 import { PayFromSheet } from './PayFromSheet';
 import { CardPaySheet } from './CardPaySheet';
-import { movedTo, paidEarly, statementRows } from '@/domain/period/move';
+import { movedTo, paidEarly, samePayOn, statementRows } from '@/domain/period/move';
 import { payDaysOf } from '@/domain/period/period';
 
 /**
@@ -117,16 +117,26 @@ export function CreditCardScreen() {
   const [partialFrom, setPartialFrom] = useState<string | null>(null);
   const paidAmount = parseMoney(paidText);
   const partialRows = partial && paidAmount
-    ? partialPayment(partial.card, partial.cycle.paymentDate, partial.cycle.transactions, paidAmount,
+    ? partialPayment(partial.card, partial.cycle.paymentDate,
+      [...partial.cycle.transactions, ...transactions.filter((x) => cardPaymentKey(x) === `${partial.card.id}:${partial.cycle.paymentDate}`)], paidAmount,
       { here: t('card.restHere'), next: t('card.restNext') }, nowISO())
     : null;
 
   async function savePartial() {
     if (!partialRows) return;
     haptic('medium');
-    for (const tx of partialRows) await localRepository.saveTransaction(tx);
+    const { card, cycle } = partial!;
+    const now = nowISO();
+    // Paid before its day (Root's D3, audit 2026-12-09 FIN-9): like "Marcar
+    // pagado", the statement's money leaves today; the rest still goes to the next one.
+    const byId = new Map(partialRows.map((r) => [r.id, r]));
+    const early = cycle.paymentDate > today
+      ? paidEarly([...new Map([...statementRows(card.id, cycle.paymentDate, transactions), ...partialRows.filter((r) => r.cyclePaymentDate === cycle.paymentDate)]
+        .map((r) => [r.id, byId.get(r.id) ?? r] as const)).values()], today, now)
+      : [];
+    for (const tx of [...new Map([...partialRows, ...early].map((r) => [r.id, r] as const)).values()]) await localRepository.saveTransaction(tx);
     const from = partialFrom ?? defaultFrom;
-    if (from && paidAmount) await localRepository.saveTransaction(paymentRow(partial!.card, partial!.cycle, from, paidAmount));
+    if (from && paidAmount) await localRepository.saveTransaction(paymentRow(card, cycle, from, paidAmount));
     setPartial(null);
     setPaidText('');
     showToast(t('card.partialDone'));
@@ -284,7 +294,7 @@ function CardSection({ card, available, cycles, today, categoryById, onMarkPaid,
           const isNext = cycle.paymentDate >= today;
           const unpaid = cycle.transactions.some((t) => t.status !== 'paid');
           const overdue = cycle.paymentDate < today && unpaid;
-          const plannedOn = cycle.transactions.find((x) => x.payOn && x.status !== 'paid')?.payOn;
+          const plannedOn = samePayOn(cycle.transactions.filter((x) => x.status !== 'paid'));
           return (
             <div key={cycle.paymentDate} style={{
               background: overdue ? 'var(--danger-soft)' : 'var(--surface)', borderRadius: 14, padding: '14px 16px 12px', marginBottom: 12,

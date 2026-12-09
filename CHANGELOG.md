@@ -12,6 +12,52 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.39.2] — 2026-12-09
+
+Mover, pagar la tarjeta antes y pulido de la auditoría 2026-12-09 (PR 2), con las decisiones ★ de Root (D4, D5, D8).
+
+### Arreglado
+
+- Lo ya pagado no se mueve: su plata ya salió. El formulario dice "Salió la plata · 5 Dic" sin flecha (D4). Un ingreso dice "Entra la plata" / "¿Cuándo entra la plata?" (FE-2).
+- "¿Cuándo sale la plata?" muestra siempre el rango de cada quincena, así dos "Quincena del 25" ya no se confunden; el pago de tarjeta dice "Sale de: Quincena del 10 (10 – 24 Oct). Antes: …", que también sirve con un solo pago al mes (FE-3).
+- "Pagarla antes" ya no ofrece "Volver al…" si no la habías movido (FE-4). "Otro día…" ignora días pasados aunque el calendario del teléfono los deje elegir (FE-5).
+- Varios a la vez: sin "Donde está", "Mover" se activa si alguno cambia y el impacto en Te queda se separa por quincena de origen (FE-6).
+- Las opciones se recorren con un solo Tab y las flechas; "Otro día…" es una opción más para el lector de pantalla. "Mover" en la barra de selección ya no usa el icono de deshacer (FE-9).
+- Texto grande en 360 px: "Sale la plata" pone el valor debajo en vez de partirlo, y el concepto de un movimiento usa hasta dos líneas (FE-7).
+- "Qué cambió" tiene viñetas y, si te saltaste una versión, muestra también sus notas (máximo 4) (FE-8, PRD-1).
+- Deshacer un "Mover" devuelve también el recordatorio a su día y no falla en silencio (FE-11). En inglés lo nuevo dice "transaction" (FE-10).
+- `send-reminders` deja en el log un fallo de `due_reminders` (BE-2). **Redesplegar `send-reminders`.**
+
+### Quitado
+
+- El APK público de prueba (`/descargas/step-up.apk`, 1.4.1, sin 18+ y que no sube filas largas desde la 0061) (D5, NAT-1).
+
+### Otros
+
+- Migración `0067` (topes de tamaño en `push_subscriptions` y `deletions`, SEC-1) con su deshacer en `supabase/manual/`. La pega Root en el SQL Editor (D8).
+- Phone (WebKit) corre también las e2e 18, 83, 84 y 87, y CLAUDE.md pide correrlo antes de cada MINOR (QA-1).
+- Manual de usuario con "Money leaves", "Pay it early" y "What's new" (PRD-2).
+
+## [1.39.1] — 2026-12-09
+
+Cifras de plata de la auditoría 2026-12-09 (PR 1), con las decisiones ★ de Root (D1, D2, D3, D7).
+
+### Arreglado
+
+- Inicio › Lista y Calendario dan las mismas cifras que Análisis: "Sacar" ya no sube el Ahorro (D1: Ahorro es lo ingresado en el mes), y Saldo a favor, préstamos de cuentas compartidas, el resto de un pago parcial y el Ajuste de cuadre no cuentan como ingreso o gasto (FIN-1, FIN-5).
+- Una compra a cuotas en otra moneda guarda en cada cuota su parte en esa moneda, no el total: abrir una cuota y guardarla ya no la triplica. Si escribes el valor de la cuota del banco, el campo dice que es en tu moneda principal (FIN-2).
+- Pasar de dos pagos al mes a uno ya no borra de Te queda lo fijado a la 2.ª quincena, y el Saldo a favor de esa quincena se recalcula con el mes (FIN-3).
+- Moneda principal con centavos (USD, EUR, MXN…): "4,99" ya no se guarda como 499. El campo acepta la coma, guarda redondeado y dice "Se guarda como $5" (D2). Un movimiento nuevo abierto antes de cargar los ajustes toma la moneda principal real.
+- Mover un repetido y volverlo a su día lo devuelve a la quincena a la que pertenecía (FIN-6). Cambiar la fecha o el método de un movimiento movido quita el día movido (FIN-7). "Sale la plata" con cambios sin guardar los guarda antes de mover (FE-1).
+- Dos "Pagué otro monto" del mismo extracto dejan el resto correcto: lo ya pagado se descuenta (FIN-8). Pagar una parte antes de la fecha también pasa la plata a hoy, como "Marcar pagado" (D3, FIN-9). "Lo pagas el …" solo si todo el extracto se movió a ese día (FIN-10).
+- Un segundo "Pago tarjeta" solo se anula como repetido si es del mismo monto y se anotó a menos de 24 h del otro (D7, BE-1): dos abonos reales quedan vivos.
+- Buzón convierte un SMS en otra moneda con la tasa del día del SMS (FIN-11). El Excel exporta "Sale la plata"; un repetido en dólares movido sigue la tasa del día; Mis ahorros cuenta un Ingresar movido en su día nuevo (FIN-12).
+
+### Interno
+
+- `normalizePeriodKey` (periodo guardado → periodo que existe hoy) en `rangeFromKey`, `resolveRecordPeriod`/`resolveChargePeriod` y `planCarries`. `payOn` manda sobre `quincenaKey` y mover ya no borra la fijación.
+- Unitarias nuevas: paridad Inicio/Análisis, cuotas en USD, dos pagos a uno, ida y vuelta de mover, dos pagos parciales, pago repetido, recordatorio con `payOn`, Excel. e2e 87 (FE-1) y 88 (centavos en la moneda principal).
+
 ## [1.39.0] — 2026-12-08
 
 Mover un movimiento a otra quincena o mes, incluso el pago de una tarjeta (pedido de Root; diseño de la primera ronda, el recomendado por el consejo).

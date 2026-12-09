@@ -42,3 +42,14 @@ describe('tarjeta: devoluciones y pago parcial', () => {
     expect(partialPayment(card, '2026-11-02', [tx('a', 100_000)], 0, words, 'now')).toBeNull();
   });
 });
+
+describe('dos pagos parciales del mismo extracto (audit 2026-12-09, FIN-8)', () => {
+  it('extracto 1.000, pago 300, compra 100, pago 200: el resto es 600', () => {
+    const first = partialPayment(card, '2026-11-02', [tx('a', 1_000)], 300, words, 'now')!;
+    const pay1 = { ...tx('cardpay:visa:2026-11-02:1', 300), paymentMethodId: 'bank', status: 'paid' as const, categoryId: null, savingsOut: true };
+    const here = [...first.filter((t) => t.cyclePaymentDate === '2026-11-02'), tx('b', 100), pay1];
+    const second = partialPayment(card, '2026-11-02', here, 200, words, 'now')!;
+    expect(second.find((t) => t.id.endsWith(':next'))!.amount).toBe(600);
+    expect(second.some((t) => t.id.startsWith('cardpay:'))).toBe(false);
+  });
+});

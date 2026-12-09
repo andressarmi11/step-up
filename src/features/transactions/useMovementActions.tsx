@@ -18,7 +18,7 @@ import { cardPaymentRow } from '@/domain/credit-card/cardPayment';
 import { PayFromSheet } from '@/features/credit-card/PayFromSheet';
 import { CardPaySheet } from '@/features/credit-card/CardPaySheet';
 import { statementOwed } from '@/domain/credit-card/closesStatement';
-import { movedTo, paidEarly, statementRows } from '@/domain/period/move';
+import { movedTo, paidEarly, samePayOn, statementRows } from '@/domain/period/move';
 import { payDaysOf } from '@/domain/period/period';
 import { shortDay } from '@/lib/formatShortDate';
 import { isCardPayment } from '@/domain/types';
@@ -357,7 +357,7 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
           amount={statementOwed(cardPay.cardId, cardPay.due, transactions)}
           count={rows.filter((r) => r.type === 'expense').length}
           due={cardPay.due}
-          current={rows.find((r) => r.payOn)?.payOn ?? cardPay.due}
+          current={samePayOn(pending.length ? pending : rows) ?? cardPay.due}
           today={today}
           payDays={payDays}
           onMove={(day) => { setCardPay(null); void moveStatement(cardPay.cardId, cardPay.due, day); }}
@@ -381,7 +381,7 @@ export function useMovementActions({ transactions, categories, paymentMethods, s
         onDuplicate={editing ? () => once(duplicateTx) : undefined}
         onCancel={closeForm}
         onRecurring={editing ? undefined : () => { closeForm(); navigate('/ajustes/recurrentes?nuevo=1'); }}
-        onMove={editing && movable(editing) ? () => { const tx = editing; closeForm(); openMove([tx]); } : undefined}
+        onMove={editing && movable(editing) ? (edited) => once(async () => { const tx = edited ?? editing; if (edited) await saveTx(edited); else closeForm(); openMove([tx]); }) : undefined}
       />
     )}
   </>);

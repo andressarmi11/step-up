@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { balanceTotals } from './balanceTotals';
-import { SAVINGS_CATEGORY_ID, type Transaction } from '../types';
+import { countsInAnalytics, SAVINGS_CATEGORY_ID, type Transaction } from '../types';
 
 const tx = (p: Partial<Transaction>): Transaction => ({
   id: Math.random().toString(36), type: 'expense', concept: 'x', amount: 0, date: '2026-11-12', categoryId: 'c', paymentMethodId: null,
@@ -20,5 +20,26 @@ describe('balanceTotals (audit 2026-12-05, FIN-3: the case of mesa A)', () => {
       tx({ amount: 99, status: 'cancelled' }),
     ]);
     expect(totals).toEqual({ income: 8_000_000, expense: 2_700_000, saved: 300_000 });
+  });
+});
+
+describe('balanceTotals (audit 2026-12-09, FIN-1/FIN-5: same as Análisis)', () => {
+  it('leaves out Sacar, Saldo a favor, card rests, Ajuste de cuadre and shared loans', () => {
+    const month = [
+      tx({ type: 'income', amount: 1_000_000 }),
+      tx({ id: 'carry:2026-10-Q2', type: 'income', amount: 50_000, categoryId: null }),
+      tx({ amount: 300_000, categoryId: SAVINGS_CATEGORY_ID }),
+      tx({ amount: 200_000, categoryId: SAVINGS_CATEGORY_ID, savingsOut: true }),
+      tx({ id: 'cardrest:mc:2026-11-15:out', amount: 70_000, categoryId: null }),
+      tx({ amount: 9_000, categoryId: null, concept: 'Ajuste de cuadre' }),
+      tx({ amount: 40_000, sharedKind: 'lent' }),
+      tx({ type: 'income', amount: 40_000, sharedKind: 'reimbursement' }),
+      tx({ amount: 100_000 }),
+    ];
+    const totals = balanceTotals(month);
+    expect(totals).toEqual({ income: 1_000_000, expense: 100_000, saved: 300_000 });
+    // Análisis sums what countsInAnalytics lets through: the same three numbers.
+    const counted = month.filter(countsInAnalytics);
+    expect(balanceTotals(counted)).toEqual(totals);
   });
 });

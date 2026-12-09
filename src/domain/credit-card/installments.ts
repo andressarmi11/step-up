@@ -83,3 +83,29 @@ function split(total: number, n: number): number[] {
   const rest = total - base * n;
   return Array.from({ length: n }, (_, i) => (i === 0 ? base + rest : base));
 }
+
+/**
+ * The foreign part of each installment of a purchase made in another currency
+ * (audit 2026-12-09, FIN-2): the original amount split in cents like the
+ * pesos, and each amount the conversion of its part (the first one takes the
+ * peso left over, so they still add up to the purchase). With a bank
+ * installment amount, that amount is in the main currency: the installments
+ * drop the foreign part, or editing one would convert the total again.
+ * Empty when the purchase is in the main currency.
+ */
+export function foreignInstallments(
+  base: { amount: number; currency?: string; originalAmount?: number; fxRate?: number },
+  amounts: readonly number[],
+  installmentAmount?: number,
+): Array<{ amount: number; currency?: string; originalAmount?: number; fxRate?: number }> {
+  if (base.originalAmount == null || !base.fxRate || !base.currency || amounts.length < 2) return [];
+  if (installmentAmount && installmentAmount > 0) {
+    return amounts.map((amount) => ({ amount, currency: undefined, originalAmount: undefined, fxRate: undefined }));
+  }
+  const rate = base.fxRate;
+  const parts = split(Math.round(base.originalAmount * 100), amounts.length).map((c) => c / 100);
+  const converted = parts.map((p) => Math.round(p * rate));
+  const restSum = converted.slice(1).reduce((a, b) => a + b, 0);
+  converted[0] = base.amount - restSum;
+  return parts.map((originalAmount, i) => ({ amount: converted[i]!, currency: base.currency, originalAmount, fxRate: rate }));
+}

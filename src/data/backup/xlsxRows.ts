@@ -73,7 +73,7 @@ export function transactionRows(backup: Backup): SheetData {
 
   const header = [
     'Fecha', 'Tipo', 'Concepto', 'Categoría', 'Método', 'Estado', 'Valor',
-    'Se paga el', 'Cuota', 'Notas',
+    'Se paga el', 'Sale la plata', 'Cuota', 'Notas',
   ].map(label);
 
   const rows = backup.transactions
@@ -88,6 +88,8 @@ export function transactionRows(backup: Backup): SheetData {
       label(STATUS_LABELS[t.status] ?? t.status),
       toNumber(t.amount),
       date(t.cyclePaymentDate),
+      // "Mover a…" (1.39.0): the day the money leaves, when it was moved (audit 2026-12-09, FIN-12).
+      date(t.payOn ?? undefined),
       // The installment number goes in its own column, not glued to the concept.
       text(t.installmentCount && t.installmentCount > 1
         ? `${t.installmentNumber} ${L('de')} ${t.installmentCount}`

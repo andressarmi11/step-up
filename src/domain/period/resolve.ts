@@ -15,7 +15,7 @@
  * For everything that isn't a card the two coincide, which is why the
  * distinction wasn't needed until now.
  */
-import { calculatePeriod, DEFAULT_PAY_DAYS, earlyPayPeriod, type PayDays } from './period';
+import { calculatePeriod, DEFAULT_PAY_DAYS, earlyPayPeriod, normalizePeriodKey, type PayDays } from './period';
 import { isBusinessDay } from '../holidays';
 import type { PeriodKey, Transaction } from '../types';
 
@@ -29,7 +29,8 @@ import type { PeriodKey, Transaction } from '../types';
  * is, and always was, the period key.
  */
 export function resolveRecordPeriod(tx: Transaction, payDays: PayDays = DEFAULT_PAY_DAYS): PeriodKey {
-  return tx.quincenaKey ?? earlyPay(tx, payDays) ?? calculatePeriod(tx.date, payDays).key;
+  if (tx.quincenaKey) return normalizePeriodKey(tx.quincenaKey, payDays);
+  return earlyPay(tx, payDays) ?? calculatePeriod(tx.date, payDays).key;
 }
 
 /**
@@ -56,14 +57,15 @@ function earlyPay(tx: Transaction, payDays: PayDays): PeriodKey | null {
  * period, which runs from the 25th to the 9th; if you get paid once a
  * month, it falls in November as a whole.
  *
- * quincenaKey still wins: if you moved the transaction by hand, that
- * decision outweighs the card's cycle — and it's the escape hatch for any
- * odd case (an instalment plan, a purchase you agreed to pay separately).
- * Next comes payOn, the day picked with "Mover a…" or by paying a card early.
+ * payOn wins: the day picked with "Mover a…" or by paying a card early is
+ * the newest decision. Next comes quincenaKey: a period pinned by hand (a
+ * repeat's copy paid early) outweighs the card's cycle, and it stays under a
+ * move, so moving back to the natural day returns the row to its pinned
+ * period (audit 2026-12-09, FIN-6).
  */
 export function resolveChargePeriod(tx: Transaction, payDays: PayDays = DEFAULT_PAY_DAYS): PeriodKey {
-  if (tx.quincenaKey) return tx.quincenaKey;
   if (tx.payOn) return calculatePeriod(tx.payOn, payDays).key;
+  if (tx.quincenaKey) return normalizePeriodKey(tx.quincenaKey, payDays);
   return earlyPay(tx, payDays) ?? calculatePeriod(tx.cyclePaymentDate ?? tx.date, payDays).key;
 }
 

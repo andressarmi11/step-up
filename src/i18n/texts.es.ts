@@ -232,6 +232,8 @@ export const ES = {
     'form.paymentMethod': 'Método de pago',
     'form.installments': 'Cuotas',
     'form.installmentAmount': 'Valor de cada cuota',
+    'form.installmentAmountIn': 'Valor de cada cuota en {currency}',
+    'form.savedAs': 'Se guarda como {amount}',
     'form.alreadyPaid': 'Ya está pagado',
     'form.alreadyReceived': 'Ya lo recibiste',
     'form.statementAlreadyPaid': 'Ya pagaste el extracto',

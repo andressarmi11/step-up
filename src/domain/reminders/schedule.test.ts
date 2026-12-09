@@ -272,3 +272,10 @@ describe('planAllReminders', () => {
     expect(planAllReminders([tx({ reminder: 'none' })], new Map([['t1', rem()]]), rule, now)[0]?.status).toBe('dismissed');
   });
 });
+
+describe('reminderInstant with "Sale la plata" (audit 2026-12-09, QA-2)', () => {
+  it('a moved movement reminds the day before its new day', () => {
+    expect(reminderInstant({ date: '2026-12-10', payOn: '2026-12-26' }, days(1))).toBe(calculateReminderTime('2026-12-26', 1));
+    expect(reminderInstant({ date: '2026-12-10', payOn: null }, days(1))).toBe(calculateReminderTime('2026-12-10', 1));
+  });
+});
