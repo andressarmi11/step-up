@@ -6,6 +6,10 @@ import { test, expect } from './fixtures';
 // 46-desktop-layout; this spec keeps checking the phone.
 test.use({ viewport: { width: 390, height: 844 } });
 
+// Fixed date: from the 10th to the card's cut day the purchase and its payment
+// fall in the same pay month and the list shows both (echo + payable row).
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date('2026-10-20T12:00:00')); });
+
 test('creates an expense on a credit card', async ({ page }) => {
   await page.goto('movimientos?nuevo=1');
   const dialog = page.getByRole('dialog', { name: 'Agregar movimiento' });

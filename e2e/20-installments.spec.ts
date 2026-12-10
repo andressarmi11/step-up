@@ -1,6 +1,10 @@
 import type { Page } from '@playwright/test';
 import { test, expect, openEditMenu } from './fixtures';
 
+// Fixed date: from the 10th to the card's cut day the purchase and its payment
+// fall in the same pay month and the list shows both (echo + payable row).
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date('2026-10-20T12:00:00')); });
+
 // Written against the phone layout (the + and its sheets, the Movimientos
 // screen, the grouped Ajustes list). The default project is Desktop Chrome,
 // which since phase 9 gets the desktop layout (§9g) — covered by

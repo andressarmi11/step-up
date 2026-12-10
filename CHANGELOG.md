@@ -12,6 +12,12 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.39.3] — 2026-12-10
+
+### Arreglado
+
+- "No se pudo sincronizar" en cada intento: al subir varios movimientos juntos y uno era un "Sacar" o un retiro a efectivo, los demás llegaban sin `savings_out` y el servidor los rechazaba (columna obligatoria). Ahora cada movimiento manda `savings_out` siempre.
+
 ## [1.39.2] — 2026-12-09
 
 Mover, pagar la tarjeta antes y pulido de la auditoría 2026-12-09 (PR 2), con las decisiones ★ de Root (D4, D5, D8).
