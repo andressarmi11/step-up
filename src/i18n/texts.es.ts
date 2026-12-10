@@ -215,7 +215,9 @@ export const ES = {
     // Forms
     'form.name': 'Nombre',
     'form.concept': 'Concepto',
-    'form.carryAutomatic': 'Se calcula solo con lo que quedó de la quincena anterior. Para cambiarlo, edita los movimientos de esa quincena.',
+    'form.carryAutomatic': 'Lo calcula la app con lo que quedó de la quincena anterior. Si no es lo que tienes, escribe tu cifra.',
+    'form.carryTyped': 'Lo pusiste tú: la app ya no lo recalcula.',
+    'form.carryBackToAuto': 'Volver a calcularlo',
     'form.amount': 'Valor',
 
     // Install banner
@@ -2447,6 +2449,8 @@ export const ES = {
     'whatsNew.v138c': '«¿Anotaste lo de hoy?» se calla si pasan 14 días sin anotar nada.',
     'whatsNew.v139a': 'Al editar un movimiento, «Sale la plata» lo pasa a otra quincena o a otro día; también desde Seleccionar › Mover.',
     'whatsNew.v139b': 'En Tarjetas, «Pagarla antes» elige el día en que pagas el extracto, y su plata sale de esa quincena.',
+    'whatsNew.v140a': 'Si tu Saldo a favor no es lo que tienes, tócalo y escribe tu cifra: la app ya no lo cambia.',
+    'whatsNew.v140b': 'Los «Pago tarjeta» ya no salen en Inicio: las compras ya están ahí. Siguen en Movimientos y en el cuadre con el banco.',
     'home.viewListNote': 'Lo que falta pagar y tus últimos movimientos',
     'home.viewCalendar': 'Calendario',
     'home.viewCalendarNote': 'Tu mes día a día, con puntos',

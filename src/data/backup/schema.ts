@@ -147,6 +147,7 @@ export const TransactionSchema = z.object({
   purchaseDate: isoDate.optional(),
   quincenaKey: z.string().nullable(),
   payOn: isoDate.nullable().optional(),
+  carryManual: z.boolean().optional(),
   recurringRuleId: z.string().optional(),
   periodKey: z.string().optional(),
   ...foreignAmount,

@@ -16,7 +16,7 @@ import { withResolvedPeriods } from '@/domain/period/resolve';
 import { addDays, parseISO, toISO, weekdayOf } from '@/domain/dates';
 import { fill } from '@/lib/dateLabels';
 import { shortDay } from '@/lib/formatShortDate';
-import type { Category, HomeView, PaymentMethod, Settings, Transaction } from '@/domain/types';
+import { isCardPayment, type Category, type HomeView, type PaymentMethod, type Settings, type Transaction } from '@/domain/types';
 import { buildRangeGrid } from '@/features/calendar/calendarGrid';
 import { echoTextKey, groupByDay, groupByPeriod, listDateOf, periodColorOf, splitsAcrossPeriods, type ListTx } from '@/features/transactions/groupByPeriod';
 import { chargeDate } from '@/domain/period/chargeDate';
@@ -65,21 +65,26 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
   // Calendario: null = the whole month; a date = folded to its week.
   const [day, setDay] = useState<string | null>(null);
 
+  // "Pago tarjeta" rows stay out of Inicio (Root, 2026-12-10): the purchases
+  // are already there and the payment only matters to the bank match. They
+  // still reach useMovementActions, so the statement owed counts them.
+  const listed = useMemo(() => transactions.filter((tx) => !isCardPayment(tx)), [transactions]);
+
   // Every row of the pay-cycle month as Movimientos draws them: a card
   // purchase paid in another period splits into its grey echo (bought) and
   // its payment row (listed on the day it's paid).
   const rows = useMemo(() => {
     const keys = periodsOfMonth(year, month, schedule);
-    const inWindow = withResolvedPeriods([...transactions], schedule)
+    const inWindow = withResolvedPeriods(listed, schedule)
       .filter((tx) => keys.includes(tx.recordPeriodKey) || (splitsAcrossPeriods(tx) && keys.includes(tx.chargePeriodKey)));
     return groupByPeriod(inWindow, schedule, [...transactions], undefined, keys).flatMap((g) => g.transactions);
-  }, [transactions, year, month, schedule]);
+  }, [transactions, listed, year, month, schedule]);
 
   // Calendario: the same split, by calendar day, for any date on the grid.
   const byDate = useMemo(() => {
     const map = new Map<string, ListTx[]>();
     const put = (date: string, tx: ListTx) => { const list = map.get(date) ?? []; list.push(tx); map.set(date, list); };
-    for (const tx of withResolvedPeriods([...transactions], schedule)) {
+    for (const tx of withResolvedPeriods(listed, schedule)) {
       if (tx.status === 'cancelled') continue;
       if (splitsAcrossPeriods(tx)) {
         put(tx.date, { ...tx, echo: true });
@@ -87,7 +92,7 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
       } else put(tx.date, tx);
     }
     return map;
-  }, [transactions, schedule]);
+  }, [listed, schedule]);
 
   // What each day shows: spent (purchases, on the day they were made),
   // still to pay and income.

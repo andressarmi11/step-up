@@ -83,8 +83,8 @@ function closedPeriods(today: ISODate, payDays: PayDays, count: number): PeriodK
  * none) up to the newest, oldest first, so a fixed carry feeds the next
  * period's remainder. A period nobody opened the app in gets its carry too
  * instead of losing it, but nothing older than the first carry is ever
- * invented. Deleted (tombstoned) and cancelled carries are left alone: that
- * is the person's decision.
+ * invented. Deleted (tombstoned), cancelled and typed (carryManual) carries
+ * are left alone: that is the person's decision.
  */
 export function planCarries<T extends Transaction>(
   transactions: readonly T[],
@@ -113,7 +113,8 @@ export function planCarries<T extends Transaction>(
   for (const from of closed.slice(first)) {
     const id = `${CARRY_PREFIX}${from}`;
     const existing = byId.get(id);
-    if (deleted.has(id) || existing?.status === 'cancelled') continue;
+    // Typed by the person (Root, 2026-12-10): theirs, never recounted.
+    if (deleted.has(id) || existing?.status === 'cancelled' || existing?.carryManual) continue;
     const others = working.filter((t) => t.id !== id);
     const resolved = withResolvedPeriods(others, payDays);
     const { remainder } = calculatePeriodBalance(resolved, from);

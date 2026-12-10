@@ -14,6 +14,7 @@ const KEY = 'stepup.seenVersion';
 const NOTES: Record<string, TextKey[]> = {
   '1.38': ['whatsNew.v138a', 'whatsNew.v138b', 'whatsNew.v138c'],
   '1.39': ['whatsNew.v139a', 'whatsNew.v139b'],
+  '1.40': ['whatsNew.v140a', 'whatsNew.v140b'],
 };
 
 const minorOf = (v: string) => v.split('.').slice(0, 2).join('.');
