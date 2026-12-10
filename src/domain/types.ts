@@ -377,6 +377,12 @@ export interface Transaction extends ForeignAmount {
    */
   payOn?: ISODate | null;
 
+  /**
+   * A "Saldo a favor" whose amount the person typed (Root, 2026-12-10,
+   * migration 0068): the recount (period/carry.ts) leaves it alone.
+   */
+  carryManual?: boolean;
+
   /** Optional time of day, 'HH:MM'. Same-day reminders count from it (or 09:00). */
   time?: string;
   /** This transaction's reminder: its own rule, 'none', or null/absent = the general one. */

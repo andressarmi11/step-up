@@ -12,6 +12,18 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.40.0] — 2026-12-10
+
+Saldo a favor a mano y menos ruido en Inicio (pedido de Root, 2026-12-10).
+
+### Añadido
+
+- El Saldo a favor se puede editar: la app lo propone y, si no es lo que tienes, escribes tu cifra. Desde ahí la app no lo recalcula («Lo pusiste tú»); «Volver a calcularlo» lo devuelve a automático. Columna nueva `transactions.carry_manual` (migración 0068, aditiva).
+
+### Cambiado
+
+- Las filas «Pago tarjeta …» ya no salen en la lista ni el calendario de Inicio: las compras ya están ahí y el pago solo sirve para cuadrar la cuenta. Siguen en Movimientos y en el cuadre con el banco.
+
 ## [1.39.2] — 2026-12-09
 
 Mover, pagar la tarjeta antes y pulido de la auditoría 2026-12-09 (PR 2), con las decisiones ★ de Root (D4, D5, D8).

@@ -71,6 +71,11 @@ describe('Saldo a favor stays derived (audit A1, A2)', () => {
     expect(planCarries(zero, '2026-10-26', P, new Set())[0]?.amount).toBe(300);
   });
 
+  it('an amount the person typed (carryManual) stays as typed (Root, 2026-12-10)', () => {
+    const rows = [...base, { ...tx('carry:2026-10-Q1', 'income', 900, '2026-10-25'), carryManual: true }];
+    expect(planCarries(rows, '2026-10-26', P, new Set())).toEqual([]);
+  });
+
   it('nothing to write when it already matches', () => {
     const rows = [...base, tx('carry:2026-10-Q1', 'income', 300, '2026-10-25')];
     expect(planCarries(rows, '2026-10-26', P, new Set())).toEqual([]);

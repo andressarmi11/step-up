@@ -202,7 +202,9 @@ export const EN: Partial<Record<TextKey, string>> = {
 
     'form.name': 'Name',
     'form.concept': 'Description',
-    'form.carryAutomatic': 'It is worked out from what was left of the period before. To change it, edit that period\'s movements.',
+    'form.carryAutomatic': 'The app works it out from what was left of the period before. If that is not what you have, type your own figure.',
+    'form.carryTyped': 'You typed it: the app no longer recalculates it.',
+    'form.carryBackToAuto': 'Work it out again',
     'form.amount': 'Amount',
 
     'install.how': 'Install it:',
@@ -2432,6 +2434,8 @@ export const EN: Partial<Record<TextKey, string>> = {
     'whatsNew.v138c': '“Did you add today’s?” goes quiet after 14 days with nothing added.',
     'whatsNew.v139a': 'When editing a transaction, “Money leaves” moves it to another pay period or day; also from Select › Move.',
     'whatsNew.v139b': 'In Cards, “Pay it early” picks the day you pay the statement, and its money leaves that pay period.',
+    'whatsNew.v140a': 'If your carried-over balance isn’t what you have, tap it and type your figure: the app won’t change it again.',
+    'whatsNew.v140b': 'Card payments no longer show on Home: the purchases are already there. They stay in Transactions and the bank match.',
     'home.viewListNote': 'What’s left to pay and your latest transactions',
     'home.viewCalendar': 'Calendar',
     'home.viewCalendarNote': 'Your month day by day, with dots',

@@ -169,6 +169,12 @@ export function TransactionForm({
     if (!existing && was !== mainCurrency) setValue((v) => (v.currency === was ? { ...v, currency: mainCurrency } : v));
   }, [existing, mainCurrency]);
   const [touched, setTouched] = useState(false);
+  // "Saldo a favor" is worked out from the period before (domain/period/carry.ts).
+  // Typing another amount makes it the person's own (Root, 2026-12-10): the
+  // recount leaves it alone until they ask for it back.
+  const carry = !!existing && carriedFrom(existing) !== null;
+  // "Volver a calcularlo" on a typed Saldo a favor: saved as automatic again.
+  const [carryAuto, setCarryAuto] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
   // Editing on the phone (design review 2026-11-10): the reminder and the currency fold
   // into two chips, and Duplicar / Eliminar wait behind ⋯.
@@ -194,6 +200,9 @@ export function TransactionForm({
   );
   const fxRate = fx.status === 'same' ? 1 : fx.status === 'ready' ? fx.rate : null;
   const amount = originalAmount !== null && fxRate !== null ? convert(originalAmount, fxRate) : null;
+  // After "Volver a calcularlo" only a new figure makes it typed again.
+  const carryChanged = amount !== null && amount !== existing?.amount;
+  const carryTyped = carry && (carryAuto ? carryChanged : !!existing?.carryManual || carryChanged);
   const selectedMethod = paymentMethods.find((m) => m.id === value.paymentMethodId);
   const isCredit = selectedMethod?.type === 'credit';
   const isIncome = value.type === 'income';
@@ -369,6 +378,8 @@ export function TransactionForm({
       sourceLabel: existing?.sourceLabel,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
+      // A Saldo a favor typed by hand stays as typed (Root, 2026-12-10).
+      ...(carryTyped ? { carryManual: true } : {}),
       // From a shared account (COMPARTIDAS.md): the account decides what,
       // how much and when; here only the category, method, paid and reminder.
       ...(existing?.sharedKind ? sharedLocked(existing) : {}),
@@ -397,16 +408,11 @@ export function TransactionForm({
   const quick = quickCurrencyList(mainCurrency, quickCurrencies);
 
   const dialogRef = useDialogo(onCancel);
-  // "Saldo a favor" is worked out from the period before (domain/period/carry.ts):
-  // an amount typed here was overwritten on the next recount, so it can't be
-  // typed, and the sheet says why (audit 2026-11-15, FIN-15).
-  const carry = !!existing && carriedFrom(existing) !== null;
 
   // The pieces, shared by the phone sheet and the desktop dialog.
   const amountInput = (
     <input
       value={figure}
-      readOnly={carry}
       onChange={(e) => setValue((v) => ({ ...v, amountText: decimal ? cleanTyped(e.target.value, v.currency) : e.target.value.replace(/[^0-9]/g, '').slice(0, 12) }))}
       placeholder="0"
       // The device's own number keyboard (Root, 2026-10-19: no built-in keypad).
@@ -455,8 +461,20 @@ export function TransactionForm({
 
   // Equivalence in the main currency, at today's rate.
   const amountHint = carry ? (
-    <p style={{ margin: wide ? '6px 0 0' : '4px 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', textAlign: wide ? 'left' : 'center' }}>
-      {t('form.carryAutomatic')}
+    <p data-testid="carry-hint" style={{ margin: wide ? '6px 0 0' : '4px 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', textAlign: wide ? 'left' : 'center' }}>
+      {t(carryTyped ? 'form.carryTyped' : 'form.carryAutomatic')}
+      {carryTyped && existing?.carryManual && (
+        <>
+          {' '}
+          <button
+            type="button"
+            onClick={() => { setCarryAuto(true); setValue((v) => ({ ...v, amountText: String(existing.amount) })); }}
+            style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'var(--accent)', fontWeight: 600, cursor: 'pointer', minHeight: 44 }}
+          >
+            {t('form.carryBackToAuto')}
+          </button>
+        </>
+      )}
     </p>
   ) : isForeign ? (
     <FxLine fx={fx} amount={amount} main={mainCurrency} align={wide ? 'left' : 'center'} compact={!wide} />
