@@ -80,8 +80,10 @@ export function CreditCardScreen() {
     const early = payment && cycle.paymentDate > today
       ? paidEarly(statementRows(card.id, cycle.paymentDate, transactions).map((r) => ticked.get(r.id) ?? r), today, now) : [];
     const touched = [...new Map([...ticked, ...early.map((e) => [e.id, e] as const)]).values()];
-    for (const tx of touched) await localRepository.saveTransaction(tx);
+    // The payment first: the statement stops showing "Marcar pagado" only
+    // once its money is recorded, so leaving the screen can't lose it.
     if (payment) await localRepository.saveTransaction(payment);
+    for (const tx of touched) await localRepository.saveTransaction(tx);
     const before = touched.map((tx) => transactions.find((x) => x.id === tx.id)!).filter(Boolean);
     // Reversible: a Deshacer instead of a confirmation (DIALOGOS.md §1).
     if (touched.length) {

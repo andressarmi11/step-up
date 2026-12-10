@@ -79,6 +79,8 @@ test('an expense without a card is deducted right away', async ({ page }) => {
 });
 
 test('the card purchase still appears in the list for the month it was made', async ({ page }) => {
+  // A fixed day after the cut: bought in November, paid in December's view.
+  await page.clock.setFixedTime(new Date('2026-11-20T12:00:00'));
   await agregar(page, 'Compra con TC', '500000', 'Crédito');
 
   await page.goto('movimientos');

@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "e2e/04-create-card-expense.spec.ts": {
-    "mtime": 1796772734.7433047,
-    "seen": 1796782802.4238205,
-    "ast_hash": "b1da42775c005c08b1c4c5c268350482",
+    "mtime": 1796929518.7126303,
+    "seen": 1796929673.598817,
+    "ast_hash": "b0d87b8dcd0c85ba6582abebd2671ec7",
     "semantic_hash": ""
   },
   "e2e/05-card-payment-date.spec.ts": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "e2e/18-card-charges-when-paid.spec.ts": {
-    "mtime": 1796772734.7433047,
-    "seen": 1796782802.4238398,
-    "ast_hash": "139538078c400b41af853e977d2a90d2",
+    "mtime": 1796929518.713589,
+    "seen": 1796929673.598855,
+    "ast_hash": "2cb0f53fac692a8ab2f90a52134e0c4b",
     "semantic_hash": ""
   },
   "e2e/19-several-cards.spec.ts": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "e2e/20-installments.spec.ts": {
-    "mtime": 1796772734.7433047,
-    "seen": 1796782802.423843,
-    "ast_hash": "61ad2b6d99b0033e266add49411217b4",
+    "mtime": 1796929518.7138922,
+    "seen": 1796929673.59886,
+    "ast_hash": "f365faefd58d69630d6e3359a9417a75",
     "semantic_hash": ""
   },
   "e2e/21-sync-duplicate-occurrences.spec.ts": {
@@ -2214,9 +2214,9 @@
     "semantic_hash": ""
   },
   "src/features/credit-card/CreditCardScreen.tsx": {
-    "mtime": 1796927050.2401204,
-    "seen": 1796928115.0676565,
-    "ast_hash": "e549b910fc7941e452f505ebfa3370e3",
+    "mtime": 1796929518.71473,
+    "seen": 1796929673.5999045,
+    "ast_hash": "5139770cda191a73b699f8ab20b80adf",
     "semantic_hash": ""
   },
   "src/features/dashboard/AnimatedNumber.tsx": {
@@ -3624,9 +3624,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796927931.4263654,
-    "seen": 1796928115.0681896,
-    "ast_hash": "d0955266f27421cd85d0f8864065ac01",
+    "mtime": 1796929666.8141587,
+    "seen": 1796929673.60077,
+    "ast_hash": "25addeb983ec79d54921465d54a44fb8",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -4782,8 +4782,8 @@
     "semantic_hash": ""
   },
   "e2e/79-card-payment-movement.spec.ts": {
-    "mtime": 1796772734.7433047,
-    "seen": 1796782802.4239337,
+    "mtime": 1796929270.5982456,
+    "seen": 1796929673.5990603,
     "ast_hash": "ae02fec25c080e654c5f6e1fdcd37ca6",
     "semantic_hash": ""
   },
@@ -5076,8 +5076,8 @@
     "semantic_hash": ""
   },
   "src/features/dashboard/HomeMovements.tsx": {
-    "mtime": 1796927741.4509037,
-    "seen": 1796928115.0676754,
+    "mtime": 1796928879.7542224,
+    "seen": 1796929673.5999246,
     "ast_hash": "497acec9ae88b39919c2277c0045f4eb",
     "semantic_hash": ""
   },

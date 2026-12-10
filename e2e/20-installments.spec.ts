@@ -17,6 +17,12 @@ test.use({ viewport: { width: 390, height: 844 } });
  */
 test.use({ reducedMotion: 'reduce' });
 
+// On the 10th to the 15th the first instalment is also paid inside the same
+// month view and shows twice (Root, 2026-11-23): a fixed day keeps it once.
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-20T12:00:00'));
+});
+
 async function crearTarjeta(page: Page, name: string, cutoff: string, payment: string, cupo?: string) {
   await page.goto('ajustes/metodos');
   await page.getByRole('button', { name: '+ Nuevo método de pago' }).click();

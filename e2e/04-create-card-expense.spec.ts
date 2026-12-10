@@ -7,6 +7,9 @@ import { test, expect } from './fixtures';
 test.use({ viewport: { width: 390, height: 844 } });
 
 test('creates an expense on a credit card', async ({ page }) => {
+  // On the 10th to the 15th the purchase is also paid inside the same month
+  // view and shows twice (Root, 2026-11-23): a fixed day keeps it once.
+  await page.clock.setFixedTime(new Date('2026-11-20T12:00:00'));
   await page.goto('movimientos?nuevo=1');
   const dialog = page.getByRole('dialog', { name: 'Agregar movimiento' });
 

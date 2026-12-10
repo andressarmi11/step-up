@@ -24,6 +24,11 @@ Saldo a favor a mano y menos ruido en Inicio (pedido de Root, 2026-12-10).
 
 - Las filas «Pago tarjeta …» ya no salen en la lista ni el calendario de Inicio: las compras ya están ahí y el pago solo sirve para cuadrar la cuenta. Siguen en Movimientos y en el cuadre con el banco.
 
+### Arreglado
+
+- «Marcar pagado» en Tarjetas guarda primero el «Pago tarjeta»: si salías de la pantalla enseguida, el pago se podía perder (e2e 79 fallaba a veces).
+- e2e 04, 18 y 20 fallaban del 10 al 15 de cada mes (la compra sale dos veces en el mismo mes, como decidió Root el 2026-11-23): ahora usan un día fijo.
+
 ## [1.39.2] — 2026-12-09
 
 Mover, pagar la tarjeta antes y pulido de la auditoría 2026-12-09 (PR 2), con las decisiones ★ de Root (D4, D5, D8).
