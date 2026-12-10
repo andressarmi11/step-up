@@ -55,7 +55,7 @@ export function InstallBanner() {
         {' '}{t('install.detail')}
       </p>
       <button
-        type="button" onClick={dismiss} aria-label={t('action.close')}
+        type="button" className="hit" onClick={dismiss} aria-label={t('action.close')}
         style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 'var(--fs-17)', cursor: 'pointer', padding: 0, lineHeight: 1 }}
       >
         ×

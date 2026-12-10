@@ -5,7 +5,12 @@ import { test, expect } from './fixtures';
 // screen, the grouped Ajustes list). The default project is Desktop Chrome,
 // which since phase 9 gets the desktop layout (§9g) — covered by
 // 46-desktop-layout; this spec keeps checking the phone.
-test.use({ viewport: { width: 390, height: 844 } });
+test.use({
+  viewport: { width: 390, height: 844 },
+  // WebKit: once the service worker controls the page, its fetches skip
+  // page.route() and the real rates API answered (Phone run 2026-12-10).
+  serviceWorkers: 'block',
+});
 
 /** The rates API, answered here: 1 COP = 0.00025 USD, so 1 USD = 4.000 COP. */
 async function rates(page: Page) {
