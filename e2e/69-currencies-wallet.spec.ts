@@ -2,7 +2,12 @@ import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 
 // Phone layout, like the other Ajustes specs (MONEDAS-Y-METODOS.md, prototype 1a).
-test.use({ viewport: { width: 390, height: 844 } });
+test.use({
+  viewport: { width: 390, height: 844 },
+  // WebKit: once the service worker controls the page, its fetches skip
+  // page.route() and the real rates API answered (Phone run 2026-12-10).
+  serviceWorkers: 'block',
+});
 
 /** The rates API, answered here: 1 USD = 4.000 COP, 1 BRL = 800, 1 JPY = 27. */
 async function rates(page: Page) {

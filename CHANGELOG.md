@@ -12,6 +12,15 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.40.1] — 2026-12-10
+
+Prueba Phone (WebKit) en verde otra vez.
+
+### Arreglado
+
+- La × del aviso «Instálala en tu pantalla de inicio» (solo iPhone en Safari) ahora tiene 44 px al dedo, como los demás botones.
+- Pruebas: las de monedas (41, 69) bloquean el service worker, que en WebKit hacía saltar el simulador de tasas y traía las reales.
+
 ## [1.40.0] — 2026-12-10
 
 Saldo a favor a mano y menos ruido en Inicio (pedido de Root, 2026-12-10).
