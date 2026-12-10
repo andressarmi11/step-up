@@ -185,6 +185,11 @@ describe('foreign currency and per-transaction reminder (migrations 0013/0014)',
     expect(transactionFromRow(row)).toEqual(tx);
   });
 
+  it('always sends savings_out, so a batch with one "Sacar" never sends NULL for the rest', () => {
+    expect(transactionToRow(USER, base)).toMatchObject({ savings_out: false });
+    expect(transactionToRow(USER, { ...base, savingsOut: true })).toMatchObject({ savings_out: true });
+  });
+
   it('a main-currency transaction sends nulls, so switching back clears the columns', () => {
     const row = transactionToRow(USER, base);
     expect(row).toMatchObject({ currency: null, original_amount: null, fx_rate: null, reminder: null, time: null });
