@@ -27,7 +27,12 @@ Saldo a favor a mano y menos ruido en Inicio (pedido de Root, 2026-12-10).
 ### Arreglado
 
 - «Marcar pagado» en Tarjetas guarda primero el «Pago tarjeta»: si salías de la pantalla enseguida, el pago se podía perder (e2e 79 fallaba a veces).
-- e2e 04, 18 y 20 fallaban del 10 al 15 de cada mes (la compra sale dos veces en el mismo mes, como decidió Root el 2026-11-23): ahora usan un día fijo.
+
+## [1.39.3] — 2026-12-10
+
+### Arreglado
+
+- "No se pudo sincronizar" en cada intento: al subir varios movimientos juntos y uno era un "Sacar" o un retiro a efectivo, los demás llegaban sin `savings_out` y el servidor los rechazaba (columna obligatoria). Ahora cada movimiento manda `savings_out` siempre.
 
 ## [1.39.2] — 2026-12-09
 

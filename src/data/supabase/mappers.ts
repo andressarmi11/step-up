@@ -339,7 +339,9 @@ export function transactionToRow(userId: string, t: Transaction): TransactionRow
       shared_expense_id: t.sharedExpenseId ?? null,
       shared_settlement_id: t.sharedSettlementId ?? null,
     } : {}),
-    ...(t.savingsOut ? { savings_out: true } : {}),
+    // Always sent: a batch upsert fills a key missing from one row with NULL,
+    // and savings_out is NOT NULL, so one "Sacar" in the batch broke the rest.
+    savings_out: !!t.savingsOut,
     ...(t.pocketId !== undefined ? { pocket_id: t.pocketId } : {}),
     ...(t.tripId !== undefined ? { trip_id: t.tripId } : {}),
     ...(t.fundedAmount !== undefined ? { funded_amount: t.fundedAmount } : {}),

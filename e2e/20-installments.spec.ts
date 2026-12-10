@@ -1,6 +1,10 @@
 import type { Page } from '@playwright/test';
 import { test, expect, openEditMenu } from './fixtures';
 
+// Fixed date: from the 10th to the card's cut day the purchase and its payment
+// fall in the same pay month and the list shows both (echo + payable row).
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date('2026-10-20T12:00:00')); });
+
 // Written against the phone layout (the + and its sheets, the Movimientos
 // screen, the grouped Ajustes list). The default project is Desktop Chrome,
 // which since phase 9 gets the desktop layout (§9g) — covered by
@@ -16,12 +20,6 @@ test.use({ viewport: { width: 390, height: 844 } });
  * instalment, which is how the bank does it.
  */
 test.use({ reducedMotion: 'reduce' });
-
-// On the 10th to the 15th the first instalment is also paid inside the same
-// month view and shows twice (Root, 2026-11-23): a fixed day keeps it once.
-test.beforeEach(async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2026-11-20T12:00:00'));
-});
 
 async function crearTarjeta(page: Page, name: string, cutoff: string, payment: string, cupo?: string) {
   await page.goto('ajustes/metodos');
