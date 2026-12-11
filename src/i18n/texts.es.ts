@@ -2590,6 +2590,8 @@ export const ES = {
     'whatsNew.v142c': 'Ajustes y Análisis quedan ordenados por grupos, con Tus gráficos y Nuevo gráfico al final.',
     'whatsNew.v143a': 'Al anotar, el método de pago y la moneda se eligen de una lista, con la tasa de hoy y un buscador.',
     'whatsNew.v143b': 'Junto al monto, la moneda se ve en una cápsula: tócala para cambiarla.',
+    'whatsNew.v144a': 'Ya puedes congelar una cuenta compartida: mientras esté congelada no se cobra nada nuevo y nada aparece en tus finanzas.',
+    'whatsNew.v144b': 'Al descongelarla vuelve a contar lo nuevo; lo de los días congelados no se cobra nunca.',
     'home.viewListNote': 'Lo que falta pagar y tus últimos movimientos',
     'home.viewCalendar': 'Calendario',
     'home.viewCalendarNote': 'Tu mes día a día, con puntos',
