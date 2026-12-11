@@ -22,6 +22,8 @@ import type { Look } from '@/lib/look';
  * "Hoy mejor no gastar" when what's due already takes the rest, and the
  * period with no income yet explains how to get a figure.
  */
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 export function HomeHero({ look, allowance, period, periodName, noIncome, bars, today, items, daysLeft }: {
   look: Look;
   allowance: DailyAllowance;
@@ -94,7 +96,8 @@ export function HomeHero({ look, allowance, period, periodName, noIncome, bars, 
   const tickLabels = bars.length > 1 && (
     <div aria-hidden style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 'var(--fs-12)', color: soft }}>
       <span>{shortDay(bars[0]!.date)}</span>
-      <span>{daysLeftText(t, daysLeft)}</span>
+      {/* Alone on its line, so it starts with a capital (copy rule). */}
+      <span>{capitalize(daysLeftText(t, daysLeft))}</span>
       <span>{shortDay(bars[bars.length - 1]!.date)}</span>
     </div>
   );
