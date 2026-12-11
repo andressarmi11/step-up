@@ -12,12 +12,12 @@ import { getSupabase } from './client';
 /** Why a write was refused, as the screens explain it (texts `shared.err.*`). */
 export type SharedErrorCode =
   | 'unavailable' | 'offline' | 'not_member' | 'not_contact' | 'bad_split' | 'bad_payer' | 'bad_expense'
-  | 'bad_settlement' | 'over_balance' | 'unsettled' | 'member_left' | 'not_creator' | 'simplified_payments' | 'no_rate' | 'bad_code' | 'no_invite' | 'too_many' | 'bad_name' | 'removed' | 'bad_member' | 'unknown';
+  | 'bad_settlement' | 'over_balance' | 'unsettled' | 'member_left' | 'not_creator' | 'simplified_payments' | 'no_rate' | 'bad_code' | 'no_invite' | 'too_many' | 'bad_name' | 'removed' | 'bad_member' | 'frozen' | 'unknown';
 
 const KNOWN: SharedErrorCode[] = [
   'not_member', 'not_contact', 'bad_split', 'bad_payer', 'bad_expense', 'bad_settlement', 'over_balance',
   'unsettled', 'member_left', 'not_creator', 'simplified_payments', 'no_rate', 'bad_code', 'no_invite', 'too_many', 'bad_name',
-  'removed', 'bad_member',
+  'removed', 'bad_member', 'frozen',
 ];
 
 export class SharedError extends Error {
@@ -169,6 +169,15 @@ export function snapshotFromJson(json: unknown): SharedSnapshot {
     settleRates: rates(g.settle_rates),
     settleSince: str(g.settle_since).slice(0, 10) || null,
     settleDay: typeof g.settle_day === 'number' && g.settle_day >= 1 && g.settle_day <= 31 ? g.settle_day : null,
+    freezes: arr(g.freezes).map((f) => ({
+      id: str(f.id), from: str(f.from).slice(0, 10), to: f.to ? str(f.to).slice(0, 10) : null,
+      frozenBy: f.frozen_by ? str(f.frozen_by) : null, thawedBy: f.thawed_by ? str(f.thawed_by) : null,
+    })),
+    dormant: arr(g.dormant).map((e) => ({
+      id: str(e.id), concept: str(e.concept), amount: num(e.amount), currency: str(e.currency) || str(g.currency) || 'COP',
+      paidBy: e.paid_by ? str(e.paid_by) : null, date: str(e.date).slice(0, 10),
+      kind: SHARED_KINDS.includes(e.kind as SharedKind) ? (e.kind as SharedKind) : 'expense', mine: e.mine === true,
+    })),
   }));
   const invites: SharedInvite[] = arr(root.invites).map((i) => ({
     memberId: str(i.member_id), groupId: str(i.group_id), groupName: str(i.group_name), groupType: asType(i.group_type),
@@ -289,6 +298,15 @@ export async function setSettleDay(groupId: string, day: number | null): Promise
  */
 export async function setSettleCurrency(groupId: string, currency: string | null): Promise<true> {
   await rpc<void>('shared_set_settle_currency', { p_group: groupId, p_currency: currency });
+  return true;
+}
+
+/**
+ * Freezes the account for everyone (migration 0069), or thaws it, from
+ * `today` (the phone's day: the server's runs five hours ahead).
+ */
+export async function setFrozen(groupId: string, frozen: boolean, today: string): Promise<true> {
+  await rpc<void>(frozen ? 'shared_freeze' : 'shared_thaw', { p_group: groupId, p_today: today });
   return true;
 }
 

@@ -142,6 +142,17 @@ propio de Compartidas vive en `src/features/shared/SplitSection.tsx`.
 - La fila del mes en una moneda convierte el total corrido por moneda: suma lo mismo que Saldos. Un pago cuyo gasto se borró cae en su propio mes (antes rompía la sincronización de todas las cuentas).
 - El margen de redondeo de "Todo en una moneda" cuenta solo a quienes no han salido.
 
+## Congelar una cuenta (1.43.0, migración 0069)
+
+Pedido de Root (2026-12-11). Plan y mesa: `/mnt/project-files/compartidas-congelar/`.
+
+- Cualquier miembro activo congela o descongela (Miembros, ConfirmSheet). El día es el del teléfono (`p_today`, con tope ±1 día: el servidor va en UTC). Todos los demás reciben un push (`shared_notices` → `send-reminders`).
+- **Días congelados**: estrictamente entre `from_date` y `to_date` (`shared_freezes`; `to_date` null = congelada ahora). El día en que se congela y el día en que se descongela cuentan normal; descongelar el mismo día borra la fila.
+- Un movimiento con fecha en un día congelado queda **dormido** (`shared_dormant`): no suma en `shared_pair`/`shared_net` (saldar, salir, sacar) ni en Saldos, y el snapshot lo manda aparte (`dormant`), así que la app nunca lo ve en `expenses` ni crea filas con él. Los pagos nunca quedan dormidos y se puede saldar congelada (lo de antes se debe).
+- Repetidos: `shared_materialize` salta para siempre las fechas congeladas. Con la cuenta todavía congelada solo salta las de antes de ayer (servidor) y espera, para no perder el día en que se descongele. El snapshot no manda repetidos mientras esté congelada (no hay copias próximas).
+- Congelada, el servidor rechaza agregar, editar, borrar y editar repetidos (`shared:frozen`). Las funciones de siempre quedaron como `*_0035`/`*_0039` detrás de una envoltura con el mismo nombre. Lo dormido lo puede borrar quien lo anotó una vez descongelada.
+- Lo que se debía antes de congelar sigue en Movimientos con la nota `shared.tx.frozenNote`.
+
 ## i18n (ES / EN)
 
 Cuentas compartidas / Shared accounts · Te deben / You are owed · Debes / You owe · Gastos / Expenses · Saldos / Balances · Miembros / Members · Saldar / Settle · Iguales / Equal · Porcentaje / Percent · Exacto / Exact · ¿Quién pagó? / Who paid? · ¿Cómo se divide? / How is it split? · A paz y salvo / Settled up · Invitar amigos / Invite friends · Gasto compartido / Shared expense · todos los mensajes de validación y las notas contables del prototipo.

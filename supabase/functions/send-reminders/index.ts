@@ -33,7 +33,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { isFcm, sendFcm } from '../_shared/fcm.ts';
-import { dailyPush } from '../ingest/pushText.gen.js';
+import { dailyPush, sharedPush } from '../ingest/pushText.gen.js';
 import {
   CLAIMABLE_STATUS, DIGEST, LIMITS, bogotaDayStart, chunk, digestKind, dueWindow, mapWithLimit, outOfTime, reminderPayload,
   type DigestKind,
@@ -131,6 +131,13 @@ Deno.serve(async (req) => {
   const kind = digestKind(body);
   if (kind) return new Response(JSON.stringify(await sendDigest(supabase, kind)), { status: 200 });
 
+  // "Mateo congeló Hogar" (migration 0069): before the reminders, so a run
+  // with none still sends them. A failure here never stops the reminders.
+  const notices = await sendSharedNotices(supabase).catch((err) => {
+    console.error('Avisos de compartidas fallidos:', String(err).slice(0, 120));
+    return 0;
+  });
+
   const startedAt = Date.now();
   const { from, to } = dueWindow(new Date(startedAt));
   // Oldest first, but at most perUserPerRun per user (migration 0027): one
@@ -146,7 +153,7 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ error: remindersError.message }), { status: 500 });
   }
   if (!dueReminders || dueReminders.length === 0) {
-    return new Response(JSON.stringify({ sent: 0, failed: 0, deferred: 0 }), { status: 200 });
+    return new Response(JSON.stringify({ sent: 0, failed: 0, deferred: 0, notices }), { status: 200 });
   }
 
   let sent = 0;
@@ -259,8 +266,48 @@ Deno.serve(async (req) => {
     failed += failedIds.length;
   }
 
-  return new Response(JSON.stringify({ sent, failed, deferred }), { status: 200 });
+  return new Response(JSON.stringify({ sent, failed, deferred, notices }), { status: 200 });
 });
+
+/**
+ * Someone froze or thawed a shared account (migration 0069): every other
+ * active member hears it, on every device. shared_notice_targets claims
+ * each notice once, so two overlapping runs never send it twice.
+ */
+async function sendSharedNotices(supabase: ReturnType<typeof createClient>): Promise<number> {
+  const { data, error } = await supabase.rpc('shared_notice_targets', { p_limit: 200 });
+  // Before 0069 the function isn't there: nothing to send.
+  if (error) return 0;
+  const targets = (data ?? []) as Array<{ user_id: string; kind: 'freeze' | 'thaw'; group_name: string; actor_name: string }>;
+  if (targets.length === 0) return 0;
+  const { data: subs } = await supabase
+    .from('push_subscriptions').select('id, user_id, endpoint, p256dh, auth, language')
+    .in('user_id', [...new Set(targets.map((x) => x.user_id))]);
+  const jobs = targets.flatMap((x) => ((subs ?? []) as Array<SubscriptionRow & { user_id: string }>)
+    .filter((sub) => sub.user_id === x.user_id).map((sub) => ({ sub, x })));
+  let sent = 0;
+  await mapWithLimit(jobs, LIMITS.pushConcurrency, async ({ sub, x }) => {
+    const message = sharedPush(x.kind, { language: sub.language === 'en' ? 'en' : 'es', actor: x.actor_name, group: x.group_name });
+    if (isFcm(sub.endpoint)) {
+      const result = await sendFcm(sub.endpoint, message, LIMITS.pushTimeoutMs);
+      if (result.ok) sent += 1;
+      else if (result.gone) await supabase.from('push_subscriptions').delete().eq('id', sub.id);
+      return;
+    }
+    try {
+      await webpush.sendNotification(
+        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+        JSON.stringify(message),
+        { timeout: LIMITS.pushTimeoutMs, TTL: 24 * 60 * 60, urgency: 'normal' },
+      );
+      sent += 1;
+    } catch (err) {
+      const status = (err as { statusCode?: number }).statusCode;
+      if (status === 404 || status === 410) await supabase.from('push_subscriptions').delete().eq('id', sub.id);
+    }
+  });
+  return sent;
+}
 
 /**
  * "Tienes N movimientos por confirmar" (10 a. m.) or "¿Anotaste lo de hoy?"

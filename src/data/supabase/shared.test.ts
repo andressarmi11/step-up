@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sharedErrorCode, snapshotFromJson, withPayAccounts } from './shared';
+import { frozenSince } from '@/domain/shared/types';
 
 describe('sharedErrorCode', () => {
   it('reads the shared:<code> the RPCs raise', () => {
@@ -45,6 +46,22 @@ describe('snapshotFromJson', () => {
     expect(g.expenses[0]!.splits[1]).toEqual({ memberId: 'm2', amount: 45000, pct: 50 });
     expect(g.settlements[0]).toMatchObject({ from: 'm2', to: 'm1', method: 'nequi' });
     expect(s.invites[0]).toEqual({ memberId: 'm9', groupId: 'g9', groupName: 'Viaje', groupType: 'viaje', inviterName: 'Leo', memberCount: 3 });
+  });
+  it('brings the freezes and what fell on frozen days apart (0069)', () => {
+    const g = snapshotFromJson({
+      groups: [{
+        id: 'g1', me_id: 'm1', currency: 'COP',
+        freezes: [{ id: 'f1', from: '2026-12-11', to: null, frozen_by: 'm2', thawed_by: null }],
+        dormant: [{ id: 'e9', concept: 'Internet', amount: 95000, currency: 'COP', paid_by: 'm1', date: '2026-12-15', kind: 'expense', mine: true }],
+      }],
+    }).groups[0]!;
+    expect(g.freezes).toEqual([{ id: 'f1', from: '2026-12-11', to: null, frozenBy: 'm2', thawedBy: null }]);
+    expect(frozenSince(g)).toBe('2026-12-11');
+    expect(g.dormant).toEqual([{ id: 'e9', concept: 'Internet', amount: 95000, currency: 'COP', paidBy: 'm1', date: '2026-12-15', kind: 'expense', mine: true }]);
+    expect(sharedErrorCode({ message: 'shared:frozen' })).toBe('frozen');
+  });
+  it('an older server sends no freezes: never frozen', () => {
+    expect(frozenSince(snapshotFromJson({ groups: [{ id: 'g1' }] }).groups[0]!)).toBeNull();
   });
   it('takes every active member\'s accounts from shared_pay_accounts (0036)', () => {
     const s = snapshotFromJson({

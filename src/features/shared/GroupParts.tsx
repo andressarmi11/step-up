@@ -10,11 +10,14 @@ import { scaleOf, sharedMoney } from '@/domain/shared/money';
 import { fundBalances, myBalances, timeline } from '@/domain/shared/balance';
 import { canLeaveGroup, missingRates, oneCurrency, passedDebts, simplifiedTransfers } from '@/domain/shared/simplify';
 import { groupCurrencies } from '@/domain/shared/balance';
-import { kindSign, type SharedExpense, type SharedGroup } from '@/domain/shared/types';
-import { deleteExpense, inviteContact, leaveGroup, regenerateInviteCode, removeMember, setSettleCurrency, setSettleDay, setSimplifyDebts, stopRecurring } from '@/data/supabase/shared';
+import { frozenSince, kindSign, type SharedExpense, type SharedGroup } from '@/domain/shared/types';
+import { upcoming } from '@/domain/shared/effect';
+import { todayISO } from '@/lib/todayISO';
+import { deleteExpense, inviteContact, leaveGroup, regenerateInviteCode, removeMember, setFrozen, setSettleCurrency, setSettleDay, setSimplifyDebts, stopRecurring } from '@/data/supabase/shared';
 import { db } from '@/data/db';
 import { memberName } from '@/data/sync/shared';
 import { useT } from '@/i18n/language';
+import type { TextKey } from '@/i18n/texts';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { showToast } from '@/components/ui/Toast';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
@@ -44,9 +47,68 @@ export function GroupHeader({ group, size = 'phone', actions }: { group: SharedG
           {group.name}
         </h1>
         <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{groupSub(group, t)}</span>
+        <FrozenChip group={group} long />
       </span>
       {actions}
     </div>
+  );
+}
+
+/** "Congelada desde el 11 dic" (migration 0069): the account is paused for everyone. */
+export function FrozenChip({ group, long = false }: { group: SharedGroup; long?: boolean }) {
+  const t = useT();
+  const since = frozenSince(group);
+  if (!since) return null;
+  return (
+    <span data-testid="shared-frozen" style={{
+      display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 4, padding: '3px 10px', borderRadius: 999,
+      background: 'color-mix(in srgb, var(--q10) 12%, transparent)', color: 'var(--q10-text)', fontSize: 'var(--fs-12)', fontWeight: 600,
+    }}>
+      <span aria-hidden style={{ display: 'inline-flex', gap: 2 }}>
+        <i style={{ width: 3, height: 10, borderRadius: 1, background: 'currentColor' }} />
+        <i style={{ width: 3, height: 10, borderRadius: 1, background: 'currentColor' }} />
+      </span>
+      {long ? fill(t('shared.frozenSince'), { date: dateLabel(since, t) }) : t('shared.frozenShort')}
+    </span>
+  );
+}
+
+/**
+ * Freeze or thaw the account (migration 0069): any active member, behind a
+ * "¿Seguro?". Freezing names the repeats it will skip.
+ */
+export function FreezeButton({ group, variant = 'phone' }: { group: SharedGroup; variant?: 'phone' | 'desktop' | 'cta' }) {
+  const t = useT();
+  const { busy, run } = useSharedAction();
+  const frozen = frozenSince(group) !== null;
+  const toggle = async () => {
+    const today = todayISO();
+    const skips = frozen ? [] : upcoming(group, today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3)
+      .map((e) => `${e.concept} ${dateLabel(e.date, t)}`);
+    if (!(await confirmAction({
+      tone: 'q10', title: fill(t(frozen ? 'cf.thawTitle' : 'cf.freezeTitle'), { group: group.name }),
+      body: [t(frozen ? 'shared.thawConfirm' : 'shared.freezeConfirm'), skips.length ? fill(t('shared.freezeSkips'), { list: skips.join(', ') }) : '']
+        .filter(Boolean).join(' '),
+      confirmLabel: t(frozen ? 'shared.thaw' : 'shared.freeze'),
+    }))) return;
+    void run(() => setFrozen(group.id, !frozen, today)).then((r) => {
+      if (r !== null) showToast(fill(t(frozen ? 'shared.thawedDone' : 'shared.frozenDone'), { group: group.name }));
+    });
+  };
+  const label = t(frozen ? 'shared.thaw' : 'shared.freeze');
+  if (variant === 'cta') {
+    return <button type="button" data-testid="shared-freeze" disabled={busy} onClick={() => void toggle()} style={{ width: '100%', minHeight: 50, borderRadius: 999, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--text)', fontWeight: 600, fontSize: 'var(--fs-17)', cursor: 'pointer' }}>{label}</button>;
+  }
+  if (variant === 'desktop') {
+    return <button type="button" data-testid="shared-freeze" disabled={busy} onClick={() => void toggle()} style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer' }}>{label}</button>;
+  }
+  return (
+    <>
+      <button type="button" data-testid="shared-freeze" disabled={busy} onClick={() => void toggle()} style={{ marginTop: 10, width: '100%', minHeight: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
+        {label}
+      </button>
+      <p style={{ margin: '6px 4px 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', lineHeight: 1.45 }}>{t(frozen ? 'shared.thawHint' : 'shared.freezeHint')}</p>
+    </>
   );
 }
 
@@ -486,11 +548,42 @@ export function History({ group, size = 'phone' }: { group: SharedGroup; size?: 
       {payments.length === 0 && <div style={faint}>{t('shared.historyPaymentsNone')}</div>}
     </div>
   );
+  // Each freeze (migration 0069) and what fell on its days, which never counts.
+  const freezes = group.freezes ?? [];
+  const dormant = group.dormant ?? [];
+  const who = (id: string | null, mine: TextKey, theirs: TextKey) => (id === me ? t(mine) : id ? fill(t(theirs), { name: name(id) }) : '');
+  const freezeList = (
+    <div data-testid="shared-history-freezes" style={desk ? undefined : card}>
+      {freezes.map((f, i) => (
+        <div key={f.id} style={row(i)}>
+          <span style={{ flex: 1, minWidth: 0, borderLeft: '2px solid var(--q10)', paddingLeft: 10 }}>
+            <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600 }}>
+              {f.to ? fill(t('shared.freezeRange'), { from: dateLabel(f.from, t), to: dateLabel(f.to, t) }) : fill(t('shared.frozenSince'), { date: dateLabel(f.from, t) })}
+            </span>
+            <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
+              {[who(f.frozenBy, 'shared.freezeByYou', 'shared.freezeBy'), who(f.thawedBy, 'shared.thawByYou', 'shared.thawBy')].filter(Boolean).join(' · ')}
+            </span>
+          </span>
+        </div>
+      ))}
+      {dormant.map((e, i) => (
+        <div key={e.id} style={{ ...row(freezes.length + i), opacity: 0.55 }}>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600 }}>{e.concept}</span>
+            <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{dateLabel(e.date, t)} · {t('shared.dormantNote')}</span>
+          </span>
+          <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 700, flex: 'none' }}>{money(e.amount, e.currency)}</span>
+        </div>
+      ))}
+    </div>
+  );
+  const showFreezes = freezes.length > 0 || dormant.length > 0;
   if (desk) {
     return (
       <div data-testid="shared-history" style={{ ...card, overflow: 'visible', padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div>{label(t('shared.historyPassed'))}{passedList}</div>
         <div>{label(t('shared.historyPayments'))}{paymentList}</div>
+        {showFreezes && <div>{label(t('shared.historyFreezes'))}{freezeList}</div>}
       </div>
     );
   }
@@ -500,6 +593,8 @@ export function History({ group, size = 'phone' }: { group: SharedGroup; size?: 
       {passedList}
       {label(t('shared.historyPayments'))}
       {paymentList}
+      {showFreezes && label(t('shared.historyFreezes'))}
+      {showFreezes && freezeList}
     </div>
   );
 }
@@ -752,6 +847,7 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
           <button type="button" disabled={busy} onClick={() => void newLink()} style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer' }}>
             {t('shared.newLink')}
           </button>
+          <FreezeButton group={group} variant="desktop" />
           <button type="button" disabled={busy} onClick={() => void leave()} style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer' }}>
             {t('shared.leaveShort')}
           </button>
@@ -769,6 +865,7 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
         {t('shared.newLink')}
       </button>
       <p style={{ margin: '6px 4px 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('shared.newLinkHint')}</p>
+      <FreezeButton group={group} />
       <button type="button" disabled={busy} onClick={() => void leave()} style={{ marginTop: 10, width: '100%', minHeight: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'none', color: 'var(--danger-text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
         {t('shared.leave')}
       </button>

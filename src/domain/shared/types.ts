@@ -199,6 +199,32 @@ export interface SharedGroup {
    * time (it falls on the member's next pay day).
    */
   settleDay?: number | null;
+  /**
+   * Its freezes (migration 0069), newest first; `to` null = frozen now.
+   * The days strictly between `from` and `to` are frozen: what falls on
+   * them never counts (it comes apart, in `dormant`).
+   */
+  freezes?: SharedFreeze[];
+  /** What falls on frozen days: shown, never counted. */
+  dormant?: SharedDormant[];
+}
+
+export interface SharedFreeze {
+  id: Id;
+  from: ISODate;
+  /** null while it's still frozen. */
+  to: ISODate | null;
+  /** Member ids; null once that member's account is gone. */
+  frozenBy: Id | null;
+  thawedBy: Id | null;
+}
+
+/** A movement dated on a frozen day (migration 0069): it doesn't count for anyone. */
+export type SharedDormant = Pick<SharedExpense, 'id' | 'concept' | 'amount' | 'currency' | 'paidBy' | 'date' | 'kind' | 'mine'>;
+
+/** Frozen now: nothing can be written down, edited or deleted. */
+export function frozenSince(group: Pick<SharedGroup, 'freezes'>): ISODate | null {
+  return group.freezes?.find((f) => f.to === null)?.from ?? null;
 }
 
 /** An invitation waiting for this user (by e-mail or as a contact). */

@@ -26,7 +26,7 @@ import { addDays, clampDay, parseISO, shiftMonth, toISO } from '../dates';
 import { SAVINGS_CATEGORY_ID, type ISODate, type Transaction } from '../types';
 import { scaleOf, toUnits } from './money';
 import { missingRates, oneCurrency } from './simplify';
-import { kindSign, type SharedExpense, type SharedFrequency, type SharedGroup } from './types';
+import { frozenSince, kindSign, type SharedExpense, type SharedFrequency, type SharedGroup } from './types';
 
 export interface EffectContext {
   /** The user's main currency. */
@@ -50,6 +50,8 @@ export interface EffectContext {
     monthWillBeOwedConcept: (groupName: string) => string;
     monthWillOweConcept: (groupName: string) => string;
     monthNote: (groupName: string) => string;
+    /** The same, while the account is frozen (migration 0069): it's from before and is settled as usual. */
+    frozenNote?: (groupName: string) => string;
   };
   /** Formats a shared amount (smallest units, shared/money.ts) in its currency, for the notes. */
   money: (amount: number, currency: string) => string;
@@ -188,6 +190,7 @@ export function drafts(
   // with a settle day, the first one on or after it (that same day
   // included), named by its month; else the user's month of pay periods.
   const day = group.settleDay ?? null;
+  const frozen = frozenSince(group) !== null;
   const monthOf = day ? (d: ISODate) => nextSettleDay(d, day).slice(0, 7) : (ctx.monthOf ?? calendarMonth);
   // Simplified, the account is one counterpart: the fewest payments go
   // through it. Not simplified, each person is settled apart (Saldos pair
@@ -338,7 +341,7 @@ export function drafts(
         concept: forecast.has(month)
           ? (m.value > 0 ? ctx.texts.monthWillBeOwedConcept(name) : ctx.texts.monthWillOweConcept(name))
           : (m.value > 0 ? ctx.texts.monthOwedConcept(name) : ctx.texts.monthOweConcept(name)),
-        date: dueOf(month, m.last), status: 'pending', notes: ctx.texts.monthNote(group.name), sharedKind: 'reimbursement',
+        date: dueOf(month, m.last), status: 'pending', notes: frozen && ctx.texts.frozenNote ? ctx.texts.frozenNote(group.name) : ctx.texts.monthNote(group.name), sharedKind: 'reimbursement',
         sharedGroupId: group.id, sharedExpenseId: undefined, sharedSettlementId: undefined, categoryKey: null,
         original: Math.abs(m.value), currency: b,
       });
