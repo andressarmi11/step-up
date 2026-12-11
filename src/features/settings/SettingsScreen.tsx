@@ -1,3 +1,5 @@
+import { IconCoffee, IconHeart, IconLeaf, IconMusic, IconStar, IconSun } from '@tabler/icons-react';
+import { AVATAR_COLORS, useAvatarStyle } from '@/lib/avatarStyle';
 import { payDaysOf } from '@/domain/period/period';
 import { runSafe } from '@/lib/runSafe';
 import { BANK_NOTICES_ON } from '@/lib/bankNotifications';
@@ -211,15 +213,22 @@ export function SettingsScreen({ asNav = false }: {
 
 /** Initials ("AP") in a solid --q10 disc (Esencial): the profile card (50px) and the profile screen (84px). */
 export function Avatar({ name, size }: { name: string; size: number }) {
+  const look = useAvatarStyle();
   const words = name.trim().split(/\s+/).filter(Boolean);
   const initial = (words.length > 1 ? words[0]!.charAt(0) + words[words.length - 1]!.charAt(0) : words[0]?.charAt(0) ?? '·').toUpperCase();
+  const Symbol = AVATAR_ICON[look.symbol];
+  const fill = AVATAR_COLORS[look.color];
   return (
     <span aria-hidden style={{
       width: size, height: size, borderRadius: size / 2, flex: 'none', display: 'grid', placeItems: 'center',
-      background: 'var(--action)', color: 'var(--on-action)', fontWeight: 600, letterSpacing: '.01em',
+      background: fill, color: look.color === 0 ? 'var(--on-action)' : 'var(--on-accent)', fontWeight: 600, letterSpacing: '.01em',
       fontSize: size <= 36 ? 'var(--fs-15)' : Math.round(size * 0.36),
     }}>
-      {initial}
+      {look.mode === 'symbol' ? <Symbol size={Math.round(size * 0.5)} stroke={1.9} /> : initial}
     </span>
   );
 }
+
+export const AVATAR_ICON = {
+  star: IconStar, heart: IconHeart, leaf: IconLeaf, bolt: IconBolt, moon: IconMoon, sun: IconSun, music: IconMusic, coffee: IconCoffee,
+} as const;
