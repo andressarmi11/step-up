@@ -12,6 +12,7 @@ import { EMPTY } from '@/lib/empty';
 import {
   applyPreset, clampOpacity, NAV_BAR_MIN, navBarVars, presetOf, useNavBar, type NavPreset,
 } from '@/lib/navBar';
+import { useLook } from '@/lib/look';
 import { Switch } from './ui';
 
 const PRESETS: Array<{ key: NavPreset; label: TextKey }> = [
@@ -44,7 +45,8 @@ export function NavBarSection() {
   const [nav, setNav] = useNavBar();
   const preset = presetOf(nav.opacity);
   // The preview draws the same variables the real bar reads, from this value.
-  const vars = navBarVars(nav) as CSSProperties;
+  const [look] = useLook();
+  const vars = navBarVars(nav, { look }) as CSSProperties;
 
   const recent = useLiveQuery(() => db.transactions.orderBy('date').reverse().limit(4).toArray(), []) ?? EMPTY;
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
@@ -96,7 +98,7 @@ export function NavBarSection() {
                   style={{
                     borderRadius: 20, display: 'grid', placeItems: 'center', fontSize: 'var(--fs-12)', fontWeight: 600,
                     background: i === 0 ? 'var(--nav-active)' : 'transparent',
-                    color: i === 0 ? 'var(--text)' : 'var(--nav-ink)',
+                    color: i === 0 ? 'var(--nav-active-ink)' : 'var(--nav-ink)',
                   }}
                 >
                   {t(tab.key)}

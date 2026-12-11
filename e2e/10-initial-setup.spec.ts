@@ -138,7 +138,9 @@ base('you can choose to be paid once a month', async ({ page }) => {
   // zero, because the month balance wasn't given the pay days.
   // (named after the current month, whichever it is when this runs).
   const monthNow = NOW.toLocaleString('es-CO', { month: 'long' });
-  await expect(page.getByText(monthNow.charAt(0).toUpperCase() + monthNow.slice(1), { exact: true })).toHaveCount(1);
+  // The hero names the period too (rediseño minimalista), so count the period pills.
+  await expect(page.getByTestId('home-period')).toHaveCount(1);
+  await expect(page.getByTestId('home-period')).toContainText(monthNow.charAt(0).toUpperCase() + monthNow.slice(1));
 
   // And the list groups by month, without mentioning pay periods.
   await page.goto('movimientos');

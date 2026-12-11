@@ -186,7 +186,7 @@ export function ClosingSheet({ closing, name, payDays, categories, onClose }: {
             <button
               type="button"
               onClick={keep}
-              style={{ width: '100%', marginTop: 14, height: 52, borderRadius: 14, border: 'none', fontSize: 'var(--fs-17)', fontWeight: 700, background: 'var(--q10)', color: 'var(--on-accent)', cursor: 'pointer' }}
+              style={{ width: '100%', marginTop: 14, height: 52, borderRadius: 14, border: 'none', fontSize: 'var(--fs-17)', fontWeight: 700, background: 'var(--action)', color: 'var(--on-action)', cursor: 'pointer' }}
             >
               {t('closing.done')}
             </button>
@@ -209,7 +209,7 @@ export function ClosingSheet({ closing, name, payDays, categories, onClose }: {
         <button
           type="button"
           onClick={() => setStep((s) => s + 1)}
-          style={{ width: '100%', marginTop: 14, height: 52, borderRadius: 14, border: 'none', fontSize: 'var(--fs-17)', fontWeight: 700, background: 'var(--q10)', color: 'var(--on-accent)', cursor: 'pointer' }}
+          style={{ width: '100%', marginTop: 14, height: 52, borderRadius: 14, border: 'none', fontSize: 'var(--fs-17)', fontWeight: 700, background: 'var(--action)', color: 'var(--on-action)', cursor: 'pointer' }}
         >
           {t('closing.next')}
         </button>

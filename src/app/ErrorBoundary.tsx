@@ -89,7 +89,7 @@ export class ErrorBoundary extends Component<Props, State> {
           }}
           style={{
             width: '100%', minHeight: 48, borderRadius: 'var(--radius-s)', border: 'none',
-            background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 'var(--fs-17)', cursor: 'pointer',
+            background: 'var(--action)', color: 'var(--on-action)', fontWeight: 700, fontSize: 'var(--fs-17)', cursor: 'pointer',
           }}
         >
           {translate('error.reload')}

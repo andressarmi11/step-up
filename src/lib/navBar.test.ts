@@ -37,13 +37,13 @@ describe('navBarVars (BARRA.md)', () => {
     const v = navBarVars({ opacity: 30, fabGlass: true }, { reducedTransparency: true });
     expect(v['--nav-filter']).toBe('none');
     expect(v['--nav-bg']).toBe('var(--surface)');
-    expect(v['--fab-bg']).toBe('var(--q10)');
+    expect(v['--fab-bg']).toBe('var(--action)');
   });
 
   it('the + takes the glass only when asked and the bar is not solid', () => {
     expect(navBarVars({ opacity: 30, fabGlass: true })['--fab-color']).toBe('var(--q10)');
-    expect(navBarVars({ opacity: 30, fabGlass: false })['--fab-bg']).toBe('var(--q10)');
-    expect(navBarVars({ opacity: 100, fabGlass: true })['--fab-bg']).toBe('var(--q10)');
+    expect(navBarVars({ opacity: 30, fabGlass: false })['--fab-bg']).toBe('var(--action)');
+    expect(navBarVars({ opacity: 100, fabGlass: true })['--fab-bg']).toBe('var(--action)');
   });
 });
 
@@ -87,5 +87,24 @@ describe('persistence', () => {
     expect(readNavBar()).toEqual({ opacity: 40, fabGlass: true });
     store.set('stepup.navBar', '{"opacity":"x"}');
     expect(readNavBar()).toEqual({ opacity: 50, fabGlass: false });
+  });
+});
+
+describe('looks (rediseño minimalista)', () => {
+  it('Tarjeta fills the active tab with the action colour', () => {
+    const v = navBarVars({ opacity: 100, fabGlass: false }, { look: 'a' });
+    expect(v['--nav-active']).toBe('var(--action)');
+    expect(v['--nav-active-ink']).toBe('var(--on-action)');
+    expect(v['--fab-bg']).toBe('var(--action)');
+  });
+  it('Al aire keeps the quiet grey tab', () => {
+    const v = navBarVars({ opacity: 100, fabGlass: false }, { look: 'b' });
+    expect(v['--nav-active']).toBe('var(--line-strong)');
+  });
+  it('Grafito is a dark pill with a white active tab, even as glass', () => {
+    const v = navBarVars({ opacity: 50, fabGlass: true }, { look: 'c' });
+    expect(v['--nav-bg']).toContain('--nav-graphite');
+    expect(v['--nav-active']).toBe('var(--nav-graphite-active)');
+    expect(v['--fab-bg']).toBe('var(--action)');
   });
 });

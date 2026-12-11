@@ -280,7 +280,7 @@ const linkButton: CSSProperties = {
 };
 const titleStyle: CSSProperties = { margin: '4px 0 4px', fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-.025em' };
 const primaryButton: CSSProperties = {
-  height: 52, borderRadius: 14, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 'var(--fs-17)', cursor: 'pointer',
+  height: 52, borderRadius: 14, border: 'none', background: 'var(--action)', color: 'var(--on-action)', fontWeight: 700, fontSize: 'var(--fs-17)', cursor: 'pointer',
 };
 const secondaryButton: CSSProperties = {
   height: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--paper)', fontWeight: 600, fontSize: 'var(--fs-15)',

@@ -138,7 +138,7 @@ function Notice({ text }: { text: string }) {
       <button
         type="button"
         onClick={() => navigate('/')}
-        style={{ marginTop: 16, minHeight: 44, padding: '0 18px', borderRadius: 14, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}
+        style={{ marginTop: 16, minHeight: 44, padding: '0 18px', borderRadius: 14, border: 'none', background: 'var(--action)', color: 'var(--on-action)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}
       >
         {t('nav.home')}
       </button>

@@ -43,7 +43,7 @@ export function InboxList({ review, onOpen }: { review: InboxReview; onOpen: (d:
           disabled={review.busy}
           style={{
             width: '100%', marginTop: 12, height: 50, borderRadius: 999, border: 'none', cursor: 'pointer',
-            background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 600, fontSize: 'var(--fs-17)',
+            background: 'var(--action)', color: 'var(--on-action)', fontWeight: 600, fontSize: 'var(--fs-17)',
           }}
         >
           {fill(t('inbox.recordAllComplete'), { n: review.bulkCount })}

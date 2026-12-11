@@ -15,6 +15,8 @@ const ALLOWED = [
     '/src/features/calendar/CalendarView.tsx',
     '/src/features/credit-card/CreditCardScreen.tsx',
     '/src/features/dashboard/DashboardScreen.tsx',
+    // Today's tick and day in Inicio's hero (rediseño minimalista).
+    '/src/features/dashboard/HomeHero.tsx',
     '/src/features/dashboard/HomeSkeleton.tsx',
     '/src/features/dashboard/PeriodClosing.tsx',
     '/src/features/inbox/InboxFields.tsx',
@@ -24,6 +26,8 @@ const ALLOWED = [
     '/src/features/savings/PlanCard.tsx',
     '/src/features/savings/assistant/AssistantChat.tsx',
     '/src/features/settings/GlassSheetsSection.tsx',
+    // Grafito's thumbnail: its strip of days has today in amber (look.ts).
+    '/src/features/settings/LookSection.tsx',
     '/src/features/settings/PayDaysScreen.tsx',
     '/src/features/settings/SettingsLayout.tsx',
     '/src/features/settings/SettingsScreen.tsx',

@@ -382,5 +382,5 @@ function optionStyle(divider: boolean): React.CSSProperties {
 
 const buttonStyle: React.CSSProperties = {
   flex: 1, minHeight: 52, borderRadius: 999, border: 'none',
-  background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 'var(--fs-17)', cursor: 'pointer',
+  background: 'var(--action)', color: 'var(--on-action)', fontWeight: 700, fontSize: 'var(--fs-17)', cursor: 'pointer',
 };

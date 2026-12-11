@@ -481,3 +481,49 @@
   --shadow-2: 0 2px 8px rgb(0 0 0 / 0.40);
   --shadow-3: 0 6px 20px rgb(0 0 0 / 0.50);
 }
+
+/* ────────────── Apariencia (lib/look.ts, rediseño minimalista 2026-12-10) ──────────────
+   --action is the colour of the main action: the primary button, the + and,
+   in Tarjeta, the active tab. Indigo in Tarjeta and Al aire; in Grafito the
+   action is ink (black on light, white on dark) and the bar is a dark pill.
+   The quincena colours (--q10, --q25) don't change with the look. */
+:root {
+  --action: var(--q10);
+  --on-action: var(--on-accent);
+  --nav-graphite: #111113;
+  --nav-graphite-ink: #8E8E93;
+  --nav-graphite-active: #FFFFFF;
+  --nav-graphite-active-ink: #0B0B0F;
+  /* Tarjeta's hero card (Inicio): indigo, darker towards the bottom. */
+  --hero-card: #2338B8;
+  --hero-card-2: #1C2D98;
+  --on-hero: #FFFFFF;
+  /* Amber action button (recalculates, DIALOGOS.md): white text 4.76:1. */
+  --q25-fill: #A86200;
+}
+:root[data-look='c'] {
+  --action: #0B0B0F;
+  --on-action: #FFFFFF;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --q25-fill: #FFB340;
+    --nav-graphite: #2C2C2E;
+    --hero-card: #2A3FC4;
+    --hero-card-2: #1A2788;
+  }
+  :root[data-look='c']:not([data-theme='light']) {
+    --action: #F5F5F7;
+    --on-action: #0B0B0F;
+  }
+}
+:root[data-theme='dark'] {
+  --q25-fill: #FFB340;
+  --nav-graphite: #2C2C2E;
+  --hero-card: #2A3FC4;
+  --hero-card-2: #1A2788;
+}
+:root[data-look='c'][data-theme='dark'] {
+  --action: #F5F5F7;
+  --on-action: #0B0B0F;
+}

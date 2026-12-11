@@ -152,7 +152,7 @@ export function Invites({ invites, myName, compact = false }: { invites: SharedI
                 type="button"
                 disabled={busy}
                 onClick={() => void run(() => answerInvite(iv.memberId, true, myName)).then((r) => { if (r) showToast(fill(t('shared.joined'), { group: iv.groupName })); })}
-                style={{ minHeight: 40, borderRadius: 14, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' }}
+                style={{ minHeight: 40, borderRadius: 14, border: 'none', background: 'var(--action)', color: 'var(--on-action)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' }}
               >
                 {t('shared.join')}
               </button>

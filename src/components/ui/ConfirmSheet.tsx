@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useT } from '@/i18n/language';
 
 /**
@@ -48,7 +48,11 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
   const { variant = 'sheet', tone = 'neg', icon, iconTone = tone, title, body, rows, confirmLabel, extraActions } = options;
   const cancelLabel = options.cancelLabel ?? t('action.cancel');
   const center = variant === 'center';
-  const stacked = !!extraActions?.length;
+  // Two buttons side by side, the same width. If either label doesn't fit
+  // (long words, English, big text) they stack instead of running into each
+  // other (Root, 2026-12-10: "que no queden sobrepuestos").
+  const [narrow, setNarrow] = useState(false);
+  const stacked = !!extraActions?.length || narrow;
   const flexOf = stacked ? 'none' : undefined;
   const ref = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -92,12 +96,21 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
     };
   }, [tone, stacked]);
 
+  useLayoutEffect(() => {
+    if (narrow || extraActions?.length) return;
+    const over = [cancelRef.current, confirmRef.current].some((b) => b && b.scrollWidth > b.clientWidth + 1);
+    if (over) setNarrow(true);
+  }, [narrow, extraActions, confirmLabel, cancelLabel]);
+
   const pill = (h: number) => ({
     height: h, borderRadius: h / 2, fontSize: 'var(--fs-15)', cursor: 'pointer', padding: '0 14px',
   });
-  const cancelStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? 1, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600 };
-  const actionStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? 1.3, border: 'none', background: tone === 'neg' ? 'var(--danger-fill)' : TONE.q10, color: 'var(--on-accent)', fontWeight: 700 };
-  // One colour for the main button (design review 2026-11-10): blue, red only to delete. The icon keeps its tone.
+  const cancelStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? '1 1 0', minWidth: 0, whiteSpace: 'nowrap' as const, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600 };
+  // The action's colour says what it does (DIALOGOS.md, prototype 2026-12-10): red deletes, amber
+  // recalculates, otherwise the look's action colour (indigo, or ink in Grafito).
+  const fill = tone === 'neg' ? 'var(--danger-fill)' : tone === 'q25' ? 'var(--q25-fill)' : 'var(--action)';
+  const ink = tone === 'neg' || tone === 'q25' ? 'var(--on-accent)' : 'var(--on-action)';
+  const actionStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? '1 1 0', minWidth: 0, whiteSpace: 'nowrap' as const, border: 'none', background: fill, color: ink, fontWeight: 700 };
 
   return (
     <div
@@ -119,7 +132,7 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
         style={{
           width: '100%', maxWidth: center ? 360 : 480, background: 'var(--surface)', color: 'var(--text)',
           border: '1px solid var(--line)', borderRadius: 20,
-          padding: center ? '22px 20px 18px' : '10px 20px 20px', textAlign: center ? 'center' : 'left',
+          padding: center ? '22px 20px 18px' : '10px 20px 20px', textAlign: 'center',
           maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto',
           animation: `${center ? 'dialogIn' : 'slideUp'} var(--dur-med) var(--ease-spring-out)`,
         }}
@@ -127,7 +140,7 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
         {!center && <div aria-hidden style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--line-strong)', margin: '0 auto 18px' }} />}
         {icon && (
           <div aria-hidden style={{
-            width: 44, height: 44, borderRadius: 999, display: 'grid', placeItems: 'center', marginBottom: 14,
+            width: 44, height: 44, borderRadius: 999, display: 'grid', placeItems: 'center', margin: '0 auto 14px',
             background: `color-mix(in srgb, ${TONE[iconTone]} 14%, var(--surface))`, color: TONE[iconTone],
             fontSize: 'var(--fs-22)', fontWeight: 700,
           }}>{icon}</div>
@@ -150,13 +163,17 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
         {children}
         {stacked ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 20 }}>
-            <button ref={confirmRef} type="button" disabled={busy} onClick={() => onResult('confirm')} style={actionStyle}>{confirmLabel}</button>
-            {extraActions!.map((a) => (
+            <button ref={confirmRef} type="button" disabled={busy} onClick={() => onResult('confirm')} style={actionStyle}>{busy ? t('auth.oneMoment') : confirmLabel}</button>
+            {(extraActions ?? []).map((a) => (
               <button key={a.key} type="button" disabled={busy} onClick={() => onResult(a.key)} style={cancelStyle}>{a.label}</button>
             ))}
-            <button ref={cancelRef} type="button" onClick={() => onResult(null)} style={{ flex: 'none', height: 44, border: 'none', background: 'none', color: 'var(--text-muted)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
-              {cancelLabel}
-            </button>
+            {extraActions?.length ? (
+              <button ref={cancelRef} type="button" onClick={() => onResult(null)} style={{ flex: 'none', height: 44, border: 'none', background: 'none', color: 'var(--text-muted)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
+                {cancelLabel}
+              </button>
+            ) : (
+              <button ref={cancelRef} type="button" disabled={busy} onClick={() => onResult(null)} style={cancelStyle}>{cancelLabel}</button>
+            )}
           </div>
         ) : (
           <div style={{ display: 'flex', gap: 10, marginTop: center ? 18 : 20 }}>

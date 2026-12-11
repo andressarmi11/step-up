@@ -125,7 +125,7 @@ export function CardPaySheet({ cardName, amount, count, due, current, today, pay
           disabled={day === current}
           onClick={() => onMove(day)}
           style={{
-            width: '100%', minHeight: 50, marginTop: 14, borderRadius: 999, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)',
+            width: '100%', minHeight: 50, marginTop: 14, borderRadius: 999, border: 'none', background: 'var(--action)', color: 'var(--on-action)',
             fontFamily: 'inherit', fontWeight: 650, fontSize: 'var(--text-md)', cursor: day === current ? 'default' : 'pointer', opacity: day === current ? 0.5 : 1,
           }}
         >

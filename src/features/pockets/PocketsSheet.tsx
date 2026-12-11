@@ -160,7 +160,7 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
         </div>
       )}
       <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: 8, margin: '16px 0' }}>
-        <button type="button" onClick={() => onMode('in')} style={{ ...pill, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)' }}>{t('move.setAside')}</button>
+        <button type="button" onClick={() => onMode('in')} style={{ ...pill, border: 'none', background: 'var(--action)', color: 'var(--on-action)' }}>{t('move.setAside')}</button>
         <button type="button" onClick={() => onMode('out')} style={pill}>{t('move.takeOut')}</button>
         <button type="button" onClick={() => onMode('move')} style={pill}>{t('pk.move')}</button>
       </div>
@@ -245,7 +245,7 @@ function PocketView({ entry, onBack, onEdit, onMode }: {
         </>
       ) : null}
       <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: 8, margin: '16px 0 4px' }}>
-        <button type="button" onClick={() => onMode('in')} style={{ ...pill, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)' }}>{t('move.setAside')}</button>
+        <button type="button" onClick={() => onMode('in')} style={{ ...pill, border: 'none', background: 'var(--action)', color: 'var(--on-action)' }}>{t('move.setAside')}</button>
         <button type="button" onClick={() => onMode('out')} style={pill}>{t('move.takeOut')}</button>
         <button type="button" onClick={() => onMode('move')} style={pill}>{t('pk.move')}</button>
       </div>
@@ -570,7 +570,7 @@ const pill: CSSProperties = {
   height: 44, borderRadius: 14, cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-15)',
   border: '1.5px solid var(--line)', background: 'transparent', color: 'var(--text)',
 };
-const mainButton: CSSProperties = { ...pill, width: '100%', height: 50, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)' };
+const mainButton: CSSProperties = { ...pill, width: '100%', height: 50, border: 'none', background: 'var(--action)', color: 'var(--on-action)' };
 const rowStyle: CSSProperties = {
   display: 'block', width: '100%', textAlign: 'left', padding: '13px 14px', border: 'none', background: 'none', color: 'var(--text)', cursor: 'pointer',
 };
