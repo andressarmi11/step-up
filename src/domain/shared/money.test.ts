@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanTyped, parseTyped, parseTypedUnits, sharedMoney, toUnits, unitsTyped } from './money';
+import { cleanTyped, installmentShown, installmentTyped, installmentValue, parseTyped, parseTypedUnits, retyped, sharedMoney, toUnits, unitsTyped } from './money';
 import { convert } from '@/lib/currencies';
 
 describe('shared money', () => {
@@ -36,5 +36,30 @@ describe('personal amount fields in a foreign currency (audit 2026-11-15, FIN-3)
     expect(parseTypedUnits('80000', 'COP')).toBe(80_000);
     expect(unitsTyped(80_000, 'COP')).toBe('80000');
     expect(parseTypedUnits('', 'USD')).toBeNull();
+  });
+});
+
+describe('retyped (audit 2026-12-11, FIN-3: what is seen is what is saved)', () => {
+  it('to a currency without cents rounds like the field shows it', () => {
+    expect(retyped('4.99', 'COP')).toBe('5');
+    expect(parseTypedUnits(retyped('4.99', 'COP'), 'COP')).toBe(5);
+    expect(retyped('4,4', 'COP')).toBe('4');
+  });
+  it('to a currency with cents keeps it as typed', () => {
+    expect(retyped('80000', 'USD')).toBe('80000');
+    expect(retyped('4.99', 'EUR')).toBe('4.99');
+    expect(retyped('', 'COP')).toBe('');
+  });
+});
+
+describe('Valor de la cuota (audit 2026-12-11, FIN-5)', () => {
+  it('with cents in the main currency "4,99" is 4,99, never 499', () => {
+    const text = installmentTyped('4,99', '', 'MXN');
+    expect(installmentValue(text, 'MXN')).toBe(4.99);
+    expect(installmentShown('20000.5', 'USD')).toBe('20,000.5');
+  });
+  it('in pesos it groups thousands as before', () => {
+    expect(installmentTyped('400000', '', 'COP')).toBe('400.000');
+    expect(installmentValue('400.000', 'COP')).toBe(400000);
   });
 });

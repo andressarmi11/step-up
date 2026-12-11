@@ -238,7 +238,7 @@ function DayStrip({ bars, today, picked, onPick }: { bars: Array<{ date: string;
 export function HeroFigureRow({ allowance, noIncome, period, items }: { allowance: DailyAllowance; noIncome: boolean; period: string; items: Transaction[] }) {
   const t = useT();
   const [list, setList] = useState(false);
-  const { perDay, spentToday, short } = allowance;
+  const { perDay, spentToday, cardToday, short } = allowance;
   const over = !short && perDay > 0 && spentToday > perDay;
   return (
     <div data-testid="today-allowance-row" style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minWidth: 0 }}>
@@ -254,10 +254,12 @@ export function HeroFigureRow({ allowance, noIncome, period, items }: { allowanc
           data-testid="today-spent-button"
           aria-expanded={list}
           onClick={() => setList((v) => !v)}
-          style={{ alignSelf: 'flex-start', padding: 0, minHeight: 32, border: 'none', background: 'none', font: 'inherit', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', cursor: 'pointer', textAlign: 'left' }}
+          style={{ alignSelf: 'flex-start', padding: 0, minHeight: 44, border: 'none', background: 'none', font: 'inherit', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', cursor: 'pointer', textAlign: 'left' }}
         >
           {t('today.spent')} <span className="figures" data-testid="today-spent" style={{ color: 'var(--text)' }}>{formatMoney(spentToday)}</span>
           {!short && perDay > 0 && <span className="figures"> {fill(t('today.ofTotal'), { amount: formatMoney(perDay) })}</span>}
+          {/* Grafito too says what went on the card today (audit 2026-12-11, FIN-6). */}
+          {cardToday > 0 && <span className="figures" data-testid="today-card">{' · '}{fill(t('today.card'), { amount: formatMoney(cardToday) })}</span>}
         </button>
         {list && (
           <ul data-testid="today-items" aria-label={t('today.spent')} style={{ listStyle: 'none', margin: 0, padding: 0 }}>

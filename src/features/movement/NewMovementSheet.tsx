@@ -18,14 +18,14 @@ import { materializeRecurringRules } from '@/data/local/materialize';
 import { isSupabaseConfigured } from '@/data/supabase/client';
 import { addExpense, editExpense, editRecurring } from '@/data/supabase/shared';
 import { shareTxId } from '@/domain/shared/effect';
-import { cleanTyped, parseTyped, parseTypedUnits, scaleOf, toUnits } from '@/domain/shared/money';
+import { cleanTyped, installmentShown, installmentTyped, installmentValue, parseTyped, parseTypedUnits, retyped, scaleOf, toUnits } from '@/domain/shared/money';
 import type { SharedExpense, SharedGroup, SharedKind } from '@/domain/shared/types';
 import { sharedCategory } from '@/features/shared/Forms';
 import { SplitSection, useSplit } from '@/features/shared/SplitSection';
 import { useSharedAction, useSharedState } from '@/features/shared/useShared';
 import { calculateCreditCardCycle, initialStatus } from '@/domain/credit-card/cycle';
 import { inferFromConcept, normalize } from '@/domain/inference/conceptInference';
-import { formatMoney, groupTyped, parseMoney, shownTyped, unshownTyped } from '@/domain/money/format';
+import { formatMoney, shownTyped, unshownTyped } from '@/domain/money/format';
 import { interpretText } from '@/domain/nlp/interpret';
 import { DEFAULT_CATEGORIES } from '@/domain/seed/defaultCategories';
 import { categoryColor } from '@/domain/seed/categoryColor';
@@ -388,7 +388,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     };
     if (isCredit && !income && installments > 1) {
       // Instalments are only tagged: a pocket paying months ahead isn't how a trip is paid.
-      await createInstallmentPlan(trip ? { ...tx, tripId: trip.id } : tx, installments, methodRow, parseMoney(installmentText) ?? undefined);
+      await createInstallmentPlan(trip ? { ...tx, tripId: trip.id } : tx, installments, methodRow, installmentValue(installmentText, mainCurrency) ?? undefined);
     } else {
       const stored = trip ? await putInTrip(tx, trip, payWith) : tx;
       await localRepository.saveTransaction(stored);
@@ -406,7 +406,8 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     const { parsed, categoryId: cat, paymentMethodId: pm } = interpretText(text, today, {
       conceptIndex, categoryIds: categories.map((c) => c.id), methodRows: methods, defaultMethodId: defaultMethodId,
     });
-    if (parsed.amount != null) setAmountText(String(parsed.amount));
+    const said = parsed.currency && CURRENCIES.some((c) => c.code === parsed.currency) ? parsed.currency : null;
+    if (parsed.amount != null) setAmountText(retyped(String(parsed.amount), (saving ? null : said) ?? cur));
     if (parsed.concept) setConcept(parsed.concept);
     if (parsed.date) setDate(parsed.date);
     // On Ahorro only the amount, the name and the date apply.
@@ -414,7 +415,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     setKind(parsed.type === 'income' ? 'income' : 'expense');
     setCategoryId(cat === SAVINGS_CATEGORY_ID ? null : cat);
     setMethodId(pm);
-    if (parsed.currency && CURRENCIES.some((c) => c.code === parsed.currency)) setCurrency(parsed.currency);
+    if (said) setCurrency(said);
   }
 
   useEffect(() => () => recRef.current?.stop(), []);
@@ -790,7 +791,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               {page === 'pocket' && (
                 <PocketList entries={pocketEntries} value={pocketId} label={t(takeOut ? 'pk.outPocket' : 'pk.inPocket')} onChange={(id) => { setPocketId(id); setPage(''); }} />
               )}
-              {page === 'currency' && <CurrencyList value={cur} quick={quick} main={mainCurrency} onChange={(c) => { setCurrency(c); setPage(''); }} />}
+              {page === 'currency' && <CurrencyList value={cur} quick={quick} main={mainCurrency} onChange={(c) => { setCurrency(c); setAmountText((a) => retyped(a, c)); setPage(''); }} />}
               {page === 'date' && (
                 <>
                   <MiniCalendar value={date} today={today} onChange={(iso) => { pickDate(iso); setPage(''); }} />
@@ -814,7 +815,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                     <input id="mv-cuotas" inputMode="numeric" value={installments} onChange={(e) => setInstallments(Math.max(1, Math.min(48, Number(e.target.value.replace(/\D/g, '')) || 1)))} style={smallInput} />
                   </div>
                   {installments > 1 && (
-                    <input inputMode="numeric" aria-label={cur !== mainCurrency ? t('form.installmentAmountIn').replace('{currency}', mainCurrency) : t('form.installmentAmount')} placeholder={cur !== mainCurrency ? t('form.installmentAmountIn').replace('{currency}', mainCurrency) : t('form.installmentAmount')} value={installmentText} onChange={(e) => setInstallmentText(groupTyped(e.target.value))} style={{ ...smallInput, width: '100%' }} />
+                    <input inputMode={scaleOf(mainCurrency) > 1 ? 'decimal' : 'numeric'} aria-label={cur !== mainCurrency ? t('form.installmentAmountIn').replace('{currency}', mainCurrency) : t('form.installmentAmount')} placeholder={cur !== mainCurrency ? t('form.installmentAmountIn').replace('{currency}', mainCurrency) : t('form.installmentAmount')} value={installmentShown(installmentText, mainCurrency)} onChange={(e) => setInstallmentText(installmentTyped(e.target.value, installmentShown(installmentText, mainCurrency), mainCurrency))} style={{ ...smallInput, width: '100%' }} />
                   )}
                 </div>
               )}
@@ -824,7 +825,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                     const on = pickedGroup === g.id;
                     return (
                       <button key={g.id ?? 'none'} type="button" role="radio" aria-checked={on}
-                        onClick={() => { setPickedGroup(g.id); const sg = snapshot.groups.find((x) => x.id === g.id); if (sg) setCurrency(sg.currency); setPage(''); }}
+                        onClick={() => { setPickedGroup(g.id); const sg = snapshot.groups.find((x) => x.id === g.id); if (sg) { setCurrency(sg.currency); setAmountText((a) => retyped(a, sg.currency)); } setPage(''); }}
                         style={listRow}>
                         <span style={{ flex: 1 }}>{g.name}</span>{on && <Check />}
                       </button>
