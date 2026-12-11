@@ -36,6 +36,10 @@ sabios en `/mnt/project-files/compartidas-congelar/`). Migración 0069.
 - El servidor manda lo dormido aparte y no manda repetidos mientras está
   congelada, así que las versiones viejas de la app también lo respetan.
 
+## [1.43.1] — 2026-12-11
+
+- En Nuevo movimiento, las monedas con centavos (dólar, euro…) también separan los miles mientras escribes: "20,000.5" en dólares, "20.000,5" en euros. Antes solo el peso lo hacía. La coma o el punto del teclado sirven para los centavos.
+
 ## [1.43.0] — 2026-12-11
 
 Método de pago y moneda en Nuevo movimiento, con las opciones que Root eligió el 2026-12-11 (1A, 2A y 3B).

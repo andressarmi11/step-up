@@ -46,6 +46,10 @@ test('currency and payment method are lists, and the capsule beside the amount s
   await list.getByRole('radio', { name: /USD/ }).click();
   await expect(list).toHaveCount(0);
   await expect(sheet.getByTestId('move-currency')).toHaveText(/USD/);
+  // Dollars group their thousands too, cents as typed (1.43.1).
+  const amount = sheet.getByLabel('Valor', { exact: true });
+  await amount.pressSequentially('20000,5');
+  await expect(amount).toHaveValue('20,000.5');
 
   // Método de pago: grouped rows with a check, one tap picks and goes back.
   await sheet.getByTestId('move-method').click();
