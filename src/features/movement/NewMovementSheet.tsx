@@ -33,7 +33,7 @@ import { categoryColor } from '@/domain/seed/categoryColor';
 import { savingsTotal } from '@/domain/savings/total';
 import { SAVINGS_CATEGORY_ID, type Category, type RecurringRule, type Transaction } from '@/domain/types';
 import { FxLine, type Prefill } from '@/features/transactions/TransactionForm';
-import { PocketChips, usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { type PocketEntry, usePocketEntries } from '@/features/pockets/PocketsSheet';
 import { putInTrip, useTrips } from '@/data/local/trips';
 import { fundLeft, tripOn, type PayWith } from '@/features/trips/funding';
 import { TripRows } from '@/features/trips/TripRows';
@@ -130,7 +130,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const repeat = freq !== '';
   const setRepeat = (on: boolean | ((r: boolean) => boolean)) => setFreq((f) => ((typeof on === 'function' ? on(f !== '') : on) ? f || 'monthly' : ''));
   // One detail at a time, as a page inside the sheet (‹ Atrás), never expanding in place.
-  const [page, setPage] = useState<'' | 'currency' | 'date' | 'method' | 'cuotas' | 'split' | 'repeat'>('');
+  const [page, setPage] = useState<'' | 'currency' | 'date' | 'method' | 'cuotas' | 'split' | 'repeat' | 'pocket'>('');
   const bodyRef = useRef<HTMLDivElement>(null);
   const [baseHeight, setBaseHeight] = useState(0);
   const openPage = (next: typeof page) => {
@@ -666,30 +666,14 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                   </div>
                 </div>
               )}
-              {!takeOut && !group && !editing && !showWelcome && (
-                <button type="button" role="switch" aria-checked={already} onClick={() => toggleAlready(!already)} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', borderRadius: 14, border: 'none', background: 'var(--surface-sunken)', cursor: 'pointer', color: 'var(--text)', textAlign: 'left' }}>
-                  <span style={{ flex: 1, display: 'grid', gap: 2 }}>
-                    <span style={{ fontSize: 'var(--fs-15)', fontWeight: 600 }}>{t('move.alreadyToggle')}</span>
-                    <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('move.alreadyHint')}</span>
-                  </span>
-                  <span aria-hidden style={{ width: 42, height: 26, borderRadius: 999, background: already ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
-                    <span style={{ position: 'absolute', top: 3, left: already ? 19 : 3, width: 20, height: 20, borderRadius: 10, background: 'var(--knob)', transition: 'left var(--dur-fast)' }} />
-                  </span>
-                </button>
-              )}
-              {!group && <div data-testid="savings-preview" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 14px', borderRadius: 14, background: 'color-mix(in srgb, var(--q10) 9%, var(--paper))' }}>
-                <span style={{ flex: 1, fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('move.yourSavings')}</span>
-                <span className="figures" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-faint)' }}>{money(saved)}</span>
+              {/* One line for "Tu ahorro" and one for what it does (Root, 2026-12-11: Ahorro was too tall). */}
+              {!group && <div data-testid="savings-preview" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 8, flexWrap: 'wrap', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>
+                <span>{t('move.yourSavings')}</span>
+                <span className="figures" style={{ color: 'var(--text-faint)' }}>{money(saved)}</span>
                 <span aria-hidden style={{ color: 'var(--text-faint)' }}>→</span>
                 <b className="figures" style={{ fontSize: 'var(--fs-15)', color: takeOut ? 'var(--danger-text)' : 'var(--positive-text)' }}>{money(Math.max(0, savedAfter))}</b>
               </div>}
-              {showPockets && (
-                <div style={{ display: 'grid', gap: 6 }}>
-                  <span style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-muted)' }}>{t(takeOut ? 'pk.outPocket' : 'pk.inPocket')}</span>
-                  <PocketChips entries={pocketEntries} value={pocketId} onChange={setPocketId} label={t(takeOut ? 'pk.outPocket' : 'pk.inPocket')} />
-                </div>
-              )}
-              {!group && <p style={{ margin: 0, fontSize: 'var(--fs-12)', color: tooMuch ? 'var(--danger-text)' : 'var(--text-muted)', textAlign: 'center' }}>
+              {!group && <p style={{ margin: 0, fontSize: 'var(--fs-12)', color: tooMuch ? 'var(--danger-text)' : 'var(--text-faint)', textAlign: 'center' }}>
                 {tooMuch
                   ? saved > 0 ? fill(t('move.notEnough'), { amount: money(saved) }) : t('move.nothingSaved')
                   : t(takeOut ? 'move.takeOutNote' : asOpening ? 'move.alreadyNote' : 'move.savingNote')}
@@ -740,6 +724,17 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
 
             {/* The details as small pills (prototype 2026-12-10): each opens its own page in the sheet. */}
             <div role="group" aria-label={t('move.details')} style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 6px', justifyContent: 'center' }}>
+              {showPockets && (
+                <button type="button" data-testid="move-pocket" onClick={() => openPage('pocket')} className="hit" style={pillStyle(pocketId !== null)}>
+                  <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: pocketEntries.find((e) => e.id === pocketId)?.color ?? 'var(--text-faint)' }} />
+                  {pocketEntries.find((e) => e.id === pocketId)?.name ?? t('pk.unassigned')}
+                </button>
+              )}
+              {saving && !takeOut && !group && !editing && !showWelcome && (
+                <button type="button" role="switch" aria-checked={already} aria-label={t('move.alreadyToggle')} title={t('move.alreadyHint')} onClick={() => toggleAlready(!already)} className="hit" style={pillStyle(already)}>
+                  {already && <IconCheck size={14} stroke={2.4} aria-hidden />}{t('move.alreadyPill')}
+                </button>
+              )}
               {income && !group && (
                 <button type="button" aria-pressed={pickedCategory === EXTRA_INCOME_ID} onClick={() => setCategoryId(pickedCategory === EXTRA_INCOME_ID ? null : EXTRA_INCOME_ID)} className="hit" style={pillStyle(pickedCategory === EXTRA_INCOME_ID)}>
                   {t('move.isExtra')}
@@ -796,6 +791,9 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               backLabel={t('nav.back')}
               doneLabel={t('set.done')}
             >
+              {page === 'pocket' && (
+                <PocketList entries={pocketEntries} value={pocketId} label={t(takeOut ? 'pk.outPocket' : 'pk.inPocket')} onChange={(id) => { setPocketId(id); setPage(''); }} />
+              )}
               {page === 'currency' && <CurrencyChips value={cur} quick={quick} onChange={(c) => { setCurrency(c); setPage(''); }} align="start" />}
               {page === 'date' && (
                 <>
@@ -914,7 +912,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
 const EXTRA_INCOME_ID = 'cat-extra';
 
 const PAGE_TITLE = {
-  currency: 'move.pageCurrency', date: 'move.pageDate', method: 'form.paymentMethod', cuotas: 'form.installments', split: 'move.split', repeat: 'rep.title',
+  currency: 'move.pageCurrency', date: 'move.pageDate', method: 'form.paymentMethod', cuotas: 'form.installments', split: 'move.split', repeat: 'rep.title', pocket: 'pk.pocket',
 } as const;
 
 const pillStyle = (on: boolean): React.CSSProperties => ({
@@ -927,6 +925,22 @@ const listRow: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 10, minHeight: 50, border: 'none', borderBottom: '0.5px solid var(--line)', background: 'none',
   color: 'var(--text)', fontSize: 'var(--fs-15)', textAlign: 'left', cursor: 'pointer', padding: 0,
 };
+/** Which pocket, as a list with a check like the other pages (it was a row of chips). */
+function PocketList({ entries, value, label, onChange }: { entries: PocketEntry[]; value: string | null; label: string; onChange: (id: string | null) => void }) {
+  return (
+    <div role="radiogroup" aria-label={label} style={listBox}>
+      {entries.map((e) => (
+        <button key={e.id ?? 'none'} type="button" role="radio" aria-checked={e.id === value} onClick={() => onChange(e.id)} style={listRow}>
+          <span aria-hidden style={{ width: 10, height: 10, borderRadius: 5, background: e.color, flex: 'none' }} />
+          <span style={{ flex: 1 }}>{e.name}</span>
+          <span className="figures" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{formatMoney(e.balance)}</span>
+          {e.id === value && <Check />}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Check() {
   return <IconCheck size={18} stroke={2.4} aria-hidden style={{ color: 'var(--q10-text)', flex: 'none' }} />;
 }

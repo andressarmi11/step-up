@@ -34,7 +34,7 @@ import { ToPaySheet } from './ToPaySheet';
 import { haptic } from '@/lib/haptic';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { showToast } from '@/components/ui/Toast';
-import { carriedFrom, countsInAnalytics, SAVINGS_CATEGORY_ID, type Transaction } from '@/domain/types';
+import { CARRY_PREFIX, carriedFrom, countsInAnalytics, SAVINGS_CATEGORY_ID, type Transaction } from '@/domain/types';
 import { EMPTY } from '@/lib/empty';
 import { IconPlus, IconSearch } from '@tabler/icons-react';
 import { useBreakpoint } from '@/app/useBreakpoint';
@@ -87,7 +87,6 @@ export function DashboardScreen() {
   const [porPagarOpen, setPorPagarOpen] = useState(false);
   const [savingOpen, setSavingOpen] = useState(false);
   const [datesOpen, setDatesOpen] = useState(false);
-  const [carryOpen, setCarryOpen] = useState(false);
   const [homeFilter, setHomeFilter] = useState<HomeFilter>('all');
   const [pickedDay, setPickedDay] = useState<string | null>(null);
   // "Llegó tu pago": the pays already split or skipped on this device.
@@ -491,6 +490,8 @@ export function DashboardScreen() {
   const closeKey = isCurrentMonth ? closingKey(today, schedule) : null;
   const closing = closeKey && !closingDone.has(closeKey) && !movedAtClose(resolved, closeKey)
     ? periodClosing(resolved, closeKey, today, schedule) : null;
+  // The Saldo a favor the closing sheet talks about, once the app wrote it.
+  const closingCarry = closing ? transactions.find((tx) => tx.id === `${CARRY_PREFIX}${closing.key}` && tx.status !== 'cancelled') : undefined;
 
   // The four numbers that make it up, in one card. None can be negative.
   // "Falta pagar" opens its breakdown.
@@ -783,9 +784,8 @@ export function DashboardScreen() {
       prevSpent={prevFlow.paid}
       left={linePeriod?.remainder ?? monthBalance.leftover}
       carry={carryAmount}
-      carryOpen={carryOpen}
       carryNote={carryLine}
-      onCarry={() => setCarryOpen((v) => !v)}
+      onCarry={carryTx ? () => homeActions.openTx(carryTx) : null}
       onOpen={() => navigate('/analisis')}
     />
   );
@@ -883,6 +883,7 @@ export function DashboardScreen() {
           name={periodNameOf(closing.key, schedule)}
           payDays={schedule}
           categories={categories}
+          onEditCarry={closingCarry ? () => homeActions.openTx(closingCarry) : undefined}
           onClose={() => setClosingOpen(false)}
         />
       )}

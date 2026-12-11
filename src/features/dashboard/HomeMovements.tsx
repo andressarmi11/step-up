@@ -436,7 +436,7 @@ const dot = (kind: 'spent' | 'income' | 'due'): React.CSSProperties => ({
 });
 
 const card: React.CSSProperties = { background: 'var(--surface)', borderRadius: 20, overflow: 'hidden' };
-const rowsCard: React.CSSProperties = { background: 'var(--surface)', borderRadius: 20, padding: '4px 16px' };
+const rowsCard: React.CSSProperties = { background: 'var(--surface)', borderRadius: 20, padding: '4px 16px', overflow: 'hidden' };
 const textButton: React.CSSProperties = {
   border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-15)', fontWeight: 600,
   cursor: 'pointer', minHeight: 44, padding: '0 4px',

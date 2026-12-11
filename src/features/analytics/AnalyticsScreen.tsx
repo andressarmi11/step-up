@@ -21,7 +21,6 @@ import { useBreakpoint } from '@/app/useBreakpoint';
 import { HelpMeSaveScreen } from '@/features/savings/HelpMeSaveScreen';
 import { PlanCard } from '@/features/savings/PlanCard';
 import { SubscriptionsEntry, SubscriptionsScreen } from './SubscriptionsScreen';
-import { AssistantBubble } from '@/features/savings/assistant/AssistantBubble';
 import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
@@ -687,7 +686,6 @@ export function AnalyticsScreen() {
       {listSheet}
       {chartSheets}
       {/* Step up AI floats over Análisis only, and hides under any sheet or screen. */}
-      <AssistantBubble hidden={planRoute || subsRoute || editing !== null || creating || detailCategoryId !== undefined || budgetDetailId !== null || listDetail !== null} />
     </Screen>
   );
 }

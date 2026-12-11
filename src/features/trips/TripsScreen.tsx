@@ -4,7 +4,7 @@
  * the money came from, by category and its expenses.
  */
 import { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { TripCard } from './TripCard';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -36,6 +36,8 @@ function TripList() {
   const trips = useTrips();
   const rows = useLiveQuery(() => db.transactions.where('tripId').above('').toArray(), []) ?? EMPTY;
   const [creating, setCreating] = useState(false);
+  // Opened from Ajustes: back goes to Ajustes, not Movimientos (Root, 2026-12-11).
+  const fromSettings = useSearchParams()[0].get('desde') === 'ajustes';
   const groups = [
     { key: 'current', label: t('trips.current'), items: trips.filter((x) => x.startDate <= today && today <= x.endDate) },
     { key: 'upcoming', label: t('trips.upcoming'), items: trips.filter((x) => x.startDate > today) },
@@ -43,13 +45,13 @@ function TripList() {
   ].filter((g) => g.items.length > 0);
 
   return (
-    <Screen title={t('trips.title')} subtitle={t('trips.subtitle')} back={{ label: t('transactions.title'), to: '/movimientos' }}>
+    <Screen title={t('trips.title')} subtitle={t('trips.subtitle')} back={fromSettings ? { label: t('nav.settings'), to: '/ajustes' } : { label: t('transactions.title'), to: '/movimientos' }}>
       {trips.length === 0 && <EmptyState title={t('trips.emptyTitle')} body={t('trips.emptyBody')} />}
       {groups.map((g) => (
         <section key={g.key} style={{ marginTop: 16 }}>
           <h2 style={{ margin: '0 0 8px', fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--text-muted)' }}>{g.label}</h2>
           <div style={{ display: 'grid', gap: 10 }}>
-            {g.items.map((trip) => <TripCard key={trip.id} trip={trip} rows={rows} onOpen={() => navigate(`/viajes/${trip.id}`)} />)}
+            {g.items.map((trip) => <TripCard key={trip.id} trip={trip} rows={rows} onOpen={() => navigate(`/viajes/${trip.id}${fromSettings ? '?desde=ajustes' : ''}`)} />)}
           </div>
         </section>
       ))}
@@ -75,9 +77,9 @@ function TripDetail({ id }: { id: string }) {
   const s = useMemo(() => (trip ? tripSummary(trip, rows) : null), [trip, rows]);
   const list = useMemo(() => rows.filter((r) => r.type === 'expense' && r.status !== 'cancelled').sort((a, b) => b.date.localeCompare(a.date)), [rows]);
 
-  if (trip === undefined) return <Screen title={t('trips.title')} back={{ label: t('trips.title'), to: '/viajes' }}>{null}</Screen>;
+  if (trip === undefined) return <Screen title={t('trips.title')} back={{ label: t('trips.title'), to: `/viajes${window.location.search}` }}>{null}</Screen>;
   if (!trip || !s) {
-    return <Screen title={t('trips.title')} back={{ label: t('trips.title'), to: '/viajes' }}><EmptyState title={t('trips.gone')} body="" /></Screen>;
+    return <Screen title={t('trips.title')} back={{ label: t('trips.title'), to: `/viajes${window.location.search}` }}><EmptyState title={t('trips.gone')} body="" /></Screen>;
   }
   const pocket = trip.fund ? entries.find((e) => e.id === trip.fund!.pocketId) : undefined;
   const byId = new Map(categories.map((c) => [c.id, c]));
@@ -88,7 +90,7 @@ function TripDetail({ id }: { id: string }) {
     <Screen
       title={trip.name}
       subtitle={sub}
-      back={{ label: t('trips.title'), to: '/viajes' }}
+      back={{ label: t('trips.title'), to: `/viajes${window.location.search}` }}
       backAction={(
         // A 44 px button around the 34 px pill (audit C-7).
         <button type="button" onClick={() => setEditing(true)} style={{ border: 'none', background: 'none', padding: '5px 0', cursor: 'pointer', color: 'inherit' }}>

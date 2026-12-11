@@ -19,12 +19,14 @@ import { nowISO, todayISO } from '@/lib/todayISO';
 import { setDone, monthly } from './PeriodClosing';
 
 /** The three-step recap sheet, in its own chunk: it opens once a period (audit FE-10). */
-export function ClosingSheet({ closing, name, payDays, categories, onClose }: {
+export function ClosingSheet({ closing, name, payDays, categories, onEditCarry, onClose }: {
   closing: PeriodClosing;
   /** "Quincena del 10" / "Octubre" */
   name: string;
   payDays: number[];
   categories: readonly Category[];
+  /** Opens the Saldo a favor this period left in its form, to type another amount; absent until the app writes it. */
+  onEditCarry?: () => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -158,6 +160,16 @@ export function ClosingSheet({ closing, name, payDays, categories, onClose }: {
           {leftover > 0 ? (<>
             <h3 className="figures" style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 700 }}>{fill(t('closing.what'), { amount: formatMoney(leftover) })}</h3>
             <Button full onClick={keep} style={{ marginTop: 14 }}>{t('closing.keep')}</Button>
+            {onEditCarry && (
+              <button
+                type="button"
+                data-testid="closing-edit-carry"
+                onClick={() => { setDone(closing.key); onClose(); onEditCarry(); }}
+                style={{ display: 'block', width: '100%', minHeight: 44, marginTop: 4, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-15)', fontWeight: 500, cursor: 'pointer' }}
+              >
+                {t('closing.editCarry')}
+              </button>
+            )}
             <p style={{ margin: '18px 0 0', fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--text-muted)' }}>{t('closing.orPocket')}</p>
             {entries.length > 2 && (
               <div role="group" aria-label={t('closing.pocket')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>

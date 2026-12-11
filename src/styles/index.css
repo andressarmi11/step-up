@@ -123,6 +123,17 @@ button { font: inherit; color: inherit; }
   border-top: 1px solid var(--line);
 }
 
+/* A row picked in Seleccionar: the blue fills the card edge to edge, past
+   its 16 px side padding and its 4 px top and bottom (Root, 2026-12-11).
+   The card clips it to its rounded corners (overflow: hidden). */
+.tx-picked { position: relative; z-index: 0; }
+.tx-picked::before {
+  content: ''; position: absolute; inset: 0 -16px; z-index: -1;
+  background: color-mix(in srgb, var(--q10) 10%, var(--surface));
+}
+.divided > .tx-picked:first-child::before { top: -4px; }
+.divided > .tx-picked:last-child::before { bottom: -4px; }
+
 /* Loading skeleton (HomeSkeleton): one diagonal light crosses the whole
    screen. Each block paints a viewport-sized gradient shifted by its own
    position (--sk-x/--sk-y, set by HomeSkeleton), so the band lines up across

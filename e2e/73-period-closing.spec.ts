@@ -81,3 +81,27 @@ test('Cierre de quincena: "Dejarlos como saldo a favor" closes it, and Ajustes h
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-checked', 'false');
 });
+
+test('Saldo a favor: the closing sheet and Resumen open it to type another amount (Root, 2026-12-11)', async ({ page }) => {
+  await page.clock.setFixedTime(NOW);
+  await page.goto('');
+  await seed(page);
+  // The app writes the Saldo a favor of the Quincena del 10 (800.000 left).
+  await expect(page.getByTestId('home-carry')).toContainText('$ 800.000');
+
+  await page.getByTestId('closing-strip').click();
+  const sheet = page.getByRole('dialog', { name: 'Cierre del periodo' });
+  await sheet.getByRole('button', { name: 'Qué hacer' }).click();
+  await sheet.getByTestId('closing-edit-carry').click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByTestId('closing-strip')).toBeHidden();
+  await expect(page.getByTestId('carry-hint')).toContainText('Si no es lo que tienes, escribe tu cifra');
+  await page.getByLabel('Valor', { exact: true }).fill('500000');
+  await expect(page.getByTestId('carry-hint')).toContainText('Lo pusiste tú');
+  await page.getByRole('button', { name: 'Guardar', exact: true }).last().click();
+  await expect(page.getByTestId('home-carry')).toContainText('$ 500.000');
+
+  // Resumen's row opens the same form.
+  await page.getByTestId('home-carry').click();
+  await expect(page.getByTestId('carry-hint')).toContainText('Lo pusiste tú');
+});
