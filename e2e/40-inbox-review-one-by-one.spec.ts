@@ -62,11 +62,11 @@ test('review one by one: type the missing amount, record, undo', async ({ browse
   await sheet.getByRole('button', { name: /^Restaurante el Cielo/ }).click();
   await page.getByRole('alertdialog', { name: /Restaurante el Cielo/i }).getByRole('button', { name: 'Editar' }).click();
   await expect(sheet.getByLabel('Concepto')).toHaveValue(/Restaurante/i);
-  // The undo toast doesn't cover the open one's buttons: the sheet makes room.
+  // The undo toast doesn't cover the open one's buttons: it sits at the top (1.42.2).
   await expect.poll(async () => {
     const button = (await record.boundingBox())!;
     const bar = (await toast.boundingBox())!;
-    return button.y + button.height <= bar.y;
+    return bar.y + bar.height <= button.y;
   }).toBe(true);
 
   // The concept takes spaces between words, as typed.

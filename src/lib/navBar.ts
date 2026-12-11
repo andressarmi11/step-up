@@ -44,6 +44,29 @@ export function presetOf(opacity: number): NavPreset | null {
   return hit ?? null;
 }
 
+/**
+ * The style an opacity draws (what navBarVars does with it): Sólida at 100,
+ * Cristal at or below GLASS_MAX, Translúcida in between. Every value is one.
+ */
+export function modeOf(opacity: number): NavPreset {
+  const o = clampOpacity(opacity);
+  return o >= 100 ? 'solid' : o <= GLASS_MAX ? 'glass' : 'translucent';
+}
+
+/**
+ * The opacities the slider can reach inside each style (Root, 2026-12-11):
+ * moving it tunes the chosen style and never jumps to another one.
+ */
+export const MODE_RANGE: Record<NavPreset, readonly [number, number]> = {
+  solid: [100, 100], translucent: [GLASS_MAX + 1, 99], glass: [NAV_BAR_MIN, GLASS_MAX],
+};
+
+/** A slider value, kept inside the style it was moved in. */
+export function opacityInMode(opacity: number, mode: NavPreset): number {
+  const [lo, hi] = MODE_RANGE[mode];
+  return Math.max(lo, Math.min(hi, clampOpacity(opacity)));
+}
+
 /** Choosing a shortcut: Glass turns the + glass too, Solid turns it off. */
 export function applyPreset(current: NavBarSettings, preset: NavPreset): NavBarSettings {
   return {

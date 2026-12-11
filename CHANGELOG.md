@@ -12,6 +12,17 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.42.2] — 2026-12-11
+
+Arreglos que Root pidió el 2026-12-11.
+
+### Arreglado
+
+- «Deshacer» sale arriba, en una píldora pequeña bajo la hora, y solo el botón recibe toques: la lista de abajo se puede seguir usando mientras se ve. Vale para todos los «Deshacer», el del Buzón incluido.
+- En Grafito el avatar respeta el color que elegiste (el primero era el color de acción, que en Grafito es negro; ahora es el índigo de Step up).
+- Ajustes › Barra de navegación: la Transparencia ajusta solo el estilo elegido y ya no salta entre Sólida, Translúcida y Cristal; en Sólida no hay nada que ajustar y no se muestra.
+- En Grafito, Inicio muestra los movimientos recientes como los otros estilos; tocar un día en la tira muestra ese día y tocarlo otra vez vuelve a los recientes.
+
 ## [1.42.1] — 2026-12-11
 
 Arreglos que Root encontró al probar la 1.42.0.

@@ -62,7 +62,9 @@ test('Toast: Deshacer is 44 px and the toast stays while touched', async ({ page
   const toast = page.getByRole('status').filter({ has: page.getByRole('button', { name: 'Deshacer' }) });
   await expect(toast).toBeVisible();
   expect(await smallButtons(page, '[role="status"]')).toEqual([]);
-  await toast.hover();
+  // At the top, out of the list's way (Root, 2026-12-11); only Deshacer holds it.
+  expect((await toast.boundingBox())!.y).toBeLessThan(80);
+  await toast.getByRole('button', { name: 'Deshacer' }).hover();
   await page.waitForTimeout(5_600);
   await expect(toast.getByRole('button', { name: 'Deshacer' })).toBeVisible();
 });

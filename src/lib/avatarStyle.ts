@@ -5,7 +5,8 @@ import { useSyncExternalStore } from 'react';
  * symbol, on one of eight colours. Kept on this phone only (no photos, Root
  * 2026-12-10); the name it draws from is the synced one.
  */
-export const AVATAR_COLORS = ['var(--action)', 'var(--cat-hogar)', 'var(--cat-alimentacion)', 'var(--cat-transporte)', 'var(--cat-viajes)', 'var(--cat-suscripciones)', 'var(--cat-educacion)', 'var(--cat-servicios)'] as const;
+// The first is Step up's indigo, never --action: Grafito turns --action black (Root, 2026-12-11).
+export const AVATAR_COLORS = ['var(--q10)', 'var(--cat-hogar)', 'var(--cat-alimentacion)', 'var(--cat-transporte)', 'var(--cat-viajes)', 'var(--cat-suscripciones)', 'var(--cat-educacion)', 'var(--cat-servicios)'] as const;
 export const AVATAR_SYMBOLS = ['star', 'heart', 'leaf', 'bolt', 'moon', 'sun', 'music', 'coffee'] as const;
 export type AvatarSymbol = typeof AVATAR_SYMBOLS[number];
 export interface AvatarStyle { mode: 'initials' | 'symbol'; symbol: AvatarSymbol; color: number }

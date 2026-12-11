@@ -755,13 +755,15 @@ export function DashboardScreen() {
   const prevTx = prevKey ? resolved.filter((tx) => tx.chargePeriodKey === prevKey) : EMPTY;
   const nowFlow = calculateMonthFlow(periodTx);
   const prevFlow = calculateMonthFlow(prevTx);
-  // Movimientos recientes: what already happened, newest first. Grafito: the day picked on the strip.
+  // Movimientos recientes: what already happened, newest first, in every look
+  // (Root, 2026-12-11). Grafito: a day tapped on the strip shows that day.
   const picked = pickedDay ?? today;
+  const dayView = look === 'c' && pickedDay !== null;
   const recentRows = homeRows
-    .filter((tx) => tx.status !== 'cancelled' && (look === 'c' ? tx.date === picked && tx.status === 'paid' : tx.date <= today && tx.status === 'paid'))
+    .filter((tx) => tx.status !== 'cancelled' && tx.status === 'paid' && (dayView ? tx.date === picked : tx.date <= today))
     .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
-    .slice(0, look === 'c' ? 20 : 5);
-  const recentTitle = look !== 'c' ? t('home.recent')
+    .slice(0, dayView ? 20 : 5);
+  const recentTitle = !dayView ? t('home.recent')
     : picked === today ? t('home.todayMovements') : fill(t('home.dayMovements'), { day: Number(picked.slice(8)) });
   const methodById = new Map(paymentMethods.map((m) => [m.id, m]));
   const pockets = pocketEntries.pockets.length;
@@ -827,7 +829,7 @@ export function DashboardScreen() {
       methods={methodById}
       onOpen={(tx) => homeActions.openTx(tx)}
       onSeeAll={() => navigate('/movimientos')}
-      emptyText={look === 'c' ? t(picked > today ? 'home.dayNotYet' : 'home.nothingThatDay') : undefined}
+      emptyText={dayView ? t(picked > today ? 'home.dayNotYet' : 'home.nothingThatDay') : undefined}
     />
   </>);
   const hero = allowance && running && lineRange ? (
@@ -842,7 +844,7 @@ export function DashboardScreen() {
       today={today}
       daysLeft={daysLeft(today, lineRange.end)}
       picked={picked}
-      onPick={setPickedDay}
+      onPick={(d) => setPickedDay((p) => (p === d ? null : d))}
     />
   ) : null;
 

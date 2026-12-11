@@ -40,7 +40,7 @@ export function AvatarPicker() {
           return (
             <button key={c} type="button" role="radio" aria-checked={on} aria-label={`${t('profile.color')} ${i + 1}`} onClick={() => saveAvatarStyle({ ...look, color: i })}
               style={{ ...dot(on), background: 'none' }}>
-              <span aria-hidden style={{ width: 32, height: 32, borderRadius: 999, background: c, display: 'grid', placeItems: 'center', color: i === 0 ? 'var(--on-action)' : 'var(--on-accent)' }}>
+              <span aria-hidden style={{ width: 32, height: 32, borderRadius: 999, background: c, display: 'grid', placeItems: 'center', color: 'var(--on-accent)' }}>
                 {on && <IconCheck size={16} stroke={2.6} />}
               </span>
             </button>
