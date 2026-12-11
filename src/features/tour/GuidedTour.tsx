@@ -173,7 +173,7 @@ function stepOneBody(t: (k: TextKey) => string, payDays: number[]): string {
 }
 
 const primary: CSSProperties = {
-  borderRadius: 999, border: 'none', cursor: 'pointer', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700,
+  borderRadius: 999, border: 'none', cursor: 'pointer', background: 'var(--action)', color: 'var(--on-action)', fontWeight: 700,
 };
 const quiet: CSSProperties = {
   border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontWeight: 600, fontSize: 'var(--fs-15)',

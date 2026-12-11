@@ -102,6 +102,11 @@ button { font: inherit; color: inherit; }
 
 /* Sign-in fields (§9f): the input inside has no outline of its own, so
    the frame shows where the focus is. */
+/* The login cover's days breathe, one after another, forever (Root, 2026-12-10). */
+.login-strip > span { animation: login-breathe 2.6s var(--ease-spring-out, ease-in-out) infinite alternate; }
+@keyframes login-breathe { from { transform: scaleY(1); } to { transform: scaleY(0.55); } }
+@media (prefers-reduced-motion: reduce) { .login-strip > span { animation: none; } }
+
 .login-field:focus-within {
   border-color: var(--q10) !important;
 }

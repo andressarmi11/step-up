@@ -5,6 +5,7 @@ import { Screen } from '@/components/ui/Screen';
 import { localRepository } from '@/data/local/localRepository';
 import { useT } from '@/i18n/language';
 import { GlassSheetsSection } from './GlassSheetsSection';
+import { LookSection } from './LookSection';
 import { NavBarSection } from './NavBarSection';
 import { TextSizeSection } from './TextSizeSection';
 import { ThemeOptions } from './ThemeSheet';
@@ -26,6 +27,7 @@ export function ThemeScreen() {
   if (!settings) return null;
   return (
     <Screen title={t('settings.themeAndBar')} subtitle={t('set.themeInstant')} back={back}>
+      <LookSection />
       <ThemeOptions settings={settings} />
       <TextSizeSection />
       <NavBarSection />

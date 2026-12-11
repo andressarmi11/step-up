@@ -1,12 +1,13 @@
 import type { CSSProperties } from 'react';
 import { useT } from '@/i18n/language';
 import { Block, SkeletonArea } from '@/components/ui/Skeleton';
+import { useLook } from '@/lib/look';
 
 /**
  * Inicio drawn as grey blocks while the data comes down, with one light
  * sweeping across (.skeleton-block in index.css; still under reduced motion).
- * Same shapes as today's Esencial Inicio (1.21.0): month and the two round
- * buttons, the centred hero with its pills, "Puedes gastar hoy", the grouped
+ * Same shapes as the minimalist Inicio: month and the two round buttons,
+ * "Puedes gastar hoy" as the look draws it, the "Te queda" card, the grouped
  * list (Ingresos, Egresos, Mis ahorros) and "Falta este mes". `HomeSkeleton`
  * is the whole screen (OnboardingGate); `HomeSkeletonBody` goes under
  * Inicio's real header while its queries load.
@@ -31,22 +32,32 @@ export function HomeSkeleton() {
 
 export function HomeSkeletonBody({ label }: { label?: string }) {
   const t = useT();
+  const [look] = useLook();
   return (
     <SkeletonArea label={label}>
-      <section style={{ padding: '14px 4px 18px', display: 'grid', justifyItems: 'center' }}>
-        <Block w={250} h={14} m="3px 0 10px" />
-        <Block w={230} h={50} r={12} />
-        <span style={{ ...heroPill, width: 280, marginTop: 12 }}><Block w="80%" h={11} /></span>
-        <span style={{ ...heroPill, width: 190, marginTop: 6 }}><Block w="75%" h={11} /></span>
-      </section>
+      {/* The hero as the look draws it (HomeHero): Tarjeta's card, Al aire on the background, Grafito's strip. */}
+      {look === 'c' ? (
+        <section style={{ marginBottom: 12 }}>
+          <Block w={120} h={11} /><Block w={170} h={20} m="8px 0 12px" />
+          <span style={{ display: 'flex', gap: 6, overflow: 'hidden' }}>
+            {Array.from({ length: 8 }, (_, i) => <span key={i} style={{ flex: 'none', width: 40, height: 58, borderRadius: 14, background: 'var(--surface)' }} />)}
+          </span>
+        </section>
+      ) : (
+        <section style={{ borderRadius: 'var(--radius-card)', padding: '18px 18px 14px', marginBottom: 12, background: look === 'a' ? 'var(--surface)' : 'transparent' }}>
+          <span style={{ display: 'flex', justifyContent: 'space-between' }}><Block w={130} h={14} /><Block w={96} h={20} r={10} /></span>
+          <Block w={200} h={44} r={12} m="12px 0 10px" />
+          <Block w={220} h={11} />
+          <span style={{ display: 'flex', gap: 3, alignItems: 'flex-end', height: 30, marginTop: 12 }}>
+            {Array.from({ length: 15 }, (_, i) => <span key={i} className="skeleton-block" style={{ flex: 1, height: i < 6 ? 10 + ((i * 7) % 16) : 6, borderRadius: 3 }} />)}
+          </span>
+        </section>
+      )}
 
-      <div style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', padding: '14px 16px 12px', marginBottom: 12 }}>
-        <Block w={130} h={14} />
-        <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 8 }}>
-          <Block w={96} h={22} /><Block w={110} h={11} />
-        </span>
-        <Block w="100%" h={6} r={3} m="12px 0 0" />
-        <Block w={70} h={10} m="14px 0 4px" />
+      <div style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', padding: '14px 16px 14px', marginBottom: 12, display: 'grid', justifyItems: 'center' }}>
+        <Block w={220} h={13} m="2px 0 10px" />
+        <Block w={170} h={34} r={10} />
+        <span style={{ ...heroPill, width: 260, marginTop: 10, background: 'var(--paper)' }}><Block w="80%" h={11} /></span>
       </div>
 
       <div style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden', marginBottom: 8 }}>

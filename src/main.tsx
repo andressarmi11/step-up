@@ -8,6 +8,7 @@ import { ensureSeedData } from './data/local/seed';
 import { materializeRecurringRules } from './data/local/materialize';
 import './styles/index.css';
 import { applyNavBar } from './lib/navBar';
+import { applyLook } from './lib/look';
 import { applyGlassSheets } from './lib/glassSheets';
 import { applyTextSize } from './lib/textSize';
 import { rememberPendingJoin } from './features/shared/pendingJoin';
@@ -18,6 +19,7 @@ import { watchUnhandledRejections } from './lib/reportError';
 // The tab bar's transparency (BARRA.md), before React paints anything.
 // A failure nobody caught reaches the Worker's logs (audit OPS-5).
 watchUnhandledRejections();
+applyLook();
 applyNavBar();
 applyGlassSheets();
 // Texto Normal / Grande (FE-4): <html>'s font-size, before the first paint.

@@ -3,7 +3,7 @@ import { runSafe } from '@/lib/runSafe';
 import { Sheet } from '@/components/ui/Sheet';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { IconBell, IconBellOff, IconCalendar, IconMicrophone, IconPlayerStopFilled } from '@tabler/icons-react';
+import { IconBell, IconBellOff, IconCalendar, IconCheck, IconChevronLeft, IconMicrophone, IconPlayerStopFilled, IconRepeat } from '@tabler/icons-react';
 import { choose, confirmAction } from '@/components/ui/ConfirmSheet';
 import { useVisualViewport } from '@/app/useVisualViewport';
 import { ChipRow } from '@/components/ui/ChipRow';
@@ -28,6 +28,7 @@ import { calculateCreditCardCycle, initialStatus } from '@/domain/credit-card/cy
 import { inferFromConcept, normalize } from '@/domain/inference/conceptInference';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
 import { interpretText } from '@/domain/nlp/interpret';
+import { DEFAULT_CATEGORIES } from '@/domain/seed/defaultCategories';
 import { categoryColor } from '@/domain/seed/categoryColor';
 import { savingsTotal } from '@/domain/savings/total';
 import { SAVINGS_CATEGORY_ID, type Category, type RecurringRule, type Transaction } from '@/domain/types';
@@ -97,7 +98,6 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const [savingNow, setSavingNow] = useState(false);
   const savingRef = useRef(false);
   const [pickedGroup, setPickedGroup] = useState<string | null>(null);
-  const [groupsOpen, setGroupsOpen] = useState(false);
   const group = shared?.group ?? snapshot.groups.find((g) => g.id === pickedGroup) ?? null;
 
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
@@ -123,14 +123,24 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     editing?.currency ?? (prefill?.currency && CURRENCIES.some((c) => c.code === prefill.currency) ? prefill.currency : ''),
   );
   const [date, setDate] = useState(editing?.date ?? prefill?.date ?? today);
-  const [repeat, setRepeat] = useState(false);
+  // Repetir (Root's option 3, 2026-12-10): none, weekly, every two weeks, monthly on a day, yearly, or every N weeks/months.
+  const [freq, setFreq] = useState<'' | 'weekly' | 'biweekly' | 'monthly' | 'yearly' | 'custom'>('');
+  const [every, setEvery] = useState('2');
+  const [unit, setUnit] = useState<'weeks' | 'months'>('months');
+  const repeat = freq !== '';
+  const setRepeat = (on: boolean | ((r: boolean) => boolean)) => setFreq((f) => ((typeof on === 'function' ? on(f !== '') : on) ? f || 'monthly' : ''));
+  // One detail at a time, as a page inside the sheet (‹ Atrás), never expanding in place.
+  const [page, setPage] = useState<'' | 'currency' | 'date' | 'method' | 'cuotas' | 'split' | 'repeat'>('');
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [baseHeight, setBaseHeight] = useState(0);
+  const openPage = (next: typeof page) => {
+    if (!page && next) setBaseHeight(bodyRef.current?.offsetHeight ?? 0);
+    setPage(next);
+  };
   const [repeatDay, setRepeatDay] = useState(String(Number((prefill?.date ?? today).slice(8, 10))));
   const [reminder, setReminder] = useState<Transaction['reminder']>(null);
   const [installments, setInstallments] = useState(1);
   const [installmentText, setInstallmentText] = useState('');
-  const [moreOpen, setMoreOpen] = useState(false);
-  const [curOpen, setCurOpen] = useState(false);
-  const [dateOpen, setDateOpen] = useState(false);
   // "¿Ya lo tenías ahorrado?": the amount becomes the savings starting point (Root, 2026-10-19).
   const [already, setAlready] = useState(false);
   // The pocket of this saving (BOLSILLOS.md §4); null = Sin asignar.
@@ -198,7 +208,10 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const savedAfter = already ? saved - (settings.savingsOpening ?? 0) + (amount ?? 0) : saved + (takeOut ? -(amount ?? 0) : amount ?? 0);
   const showWelcome = saving && !takeOut && !group && !editing && !welcomeDone && settings.savingsOpening === undefined && total === 0;
   const day = Number(repeatDay);
-  const dayOk = Number.isInteger(day) && day >= 1 && day <= 31;
+  const everyN = Number(every);
+  const dayOk = freq === 'custom'
+    ? Number.isInteger(everyN) && everyN >= 1 && everyN <= (unit === 'months' ? 12 : 26)
+    : freq !== 'monthly' || (Number.isInteger(day) && day >= 1 && day <= 31);
   // The savings check is only about my own: a shared one takes out the account's.
   const tooMuch = !group && saving && takeOut && amount !== null && amount > saved;
   // The concept is optional: an empty one takes the category's name, else Gasto/Ingreso.
@@ -343,12 +356,19 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     const foreign = cur !== mainCurrency ? { currency: cur, originalAmount: original, fxRate } : {};
     const name = concept.trim() || defaultName;
     const categoryOf = saving ? SAVINGS_CATEGORY_ID : categoryId;
+    // "Es extra" files the income under Extra, made the first time it's used.
+    if (categoryOf === EXTRA_INCOME_ID && !categories.some((c) => c.id === EXTRA_INCOME_ID && !c.isArchived)) {
+      await localRepository.saveCategory({ id: EXTRA_INCOME_ID, name: t('move.extraName'), icon: 'growth', color: DEFAULT_CATEGORIES.find((c) => c.id === 'cat-viajes')?.color ?? '', kind: 'income', isArchived: false, sortOrder: 13, updatedAt: '' });
+    }
 
     if (repeat) {
       const rule: RecurringRule = {
         id: crypto.randomUUID(), name, type: income ? 'income' : 'expense', amount, ...foreign,
-        categoryId: categoryOf, paymentMethodId: method, frequency: 'monthly', dayOfMonth: day,
-        startDate: today, isActive: true, updatedAt: '',
+        categoryId: categoryOf, paymentMethodId: method,
+        ...(freq === 'monthly' ? { frequency: 'monthly' as const, dayOfMonth: day, startDate: today }
+          : freq === 'custom' ? { frequency: 'custom' as const, interval: { every: everyN, unit }, dayOfMonth: Number(date.slice(8, 10)), startDate: date }
+            : { frequency: freq || 'monthly', startDate: date }),
+        isActive: true, updatedAt: '',
         ...(showPockets && pocketId ? { pocketId } : {}),
       };
       await localRepository.saveRecurringRule(rule);
@@ -472,11 +492,9 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     onClose();
   }
 
-  const summary = [
-    ...(saving && !group ? [] : [cur]),
-    repeat ? t('move.monthly') : asOpening ? fill(t('move.alreadySince'), { date: relativeDayLabel(date, today, t) }) : relativeDayLabel(date, today, t),
-    ...(saving ? [] : [methodRow?.name ?? '']),
-  ].filter(Boolean).join(' · ');
+  const repeatText = freq === 'weekly' ? t('rep.weekly') : freq === 'biweekly' ? t('rep.biweekly') : freq === 'yearly' ? t('rep.yearly')
+    : freq === 'custom' ? fill(t(unit === 'months' ? 'rep.everyMonths' : 'rep.everyWeeks'), { n: everyN || '…' })
+      : freq === 'monthly' ? fill(t('rep.monthlyDay'), { day: dayOk ? day : '…' }) : t('rep.none');
 
   return (
     <>
@@ -488,9 +506,11 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
         padding="0"
         panelStyle={{ display: 'flex', flexDirection: 'column', overflowY: 'hidden' }}
       >
-          <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', scrollbarWidth: 'none', padding: '10px 16px 0' }}>
+          {/* A page keeps the height the form had: the sheet doesn't jump (Root, 2026-12-10). */}
+          <div ref={bodyRef} style={{ flex: '1 1 auto', minHeight: page ? baseHeight : 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', scrollbarWidth: 'none', padding: '10px 16px 0' }}>
           <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 10px' }} />
 
+          {page === '' ? (<>
           {/* Cancelar · title · bell + mic */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center' }}>
             <button type="button" onClick={() => void requestClose()} style={{ justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', cursor: 'pointer' }}>
@@ -501,21 +521,6 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               {group && <span data-testid="move-group" style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{group.name}</span>}
             </span>
             <span style={{ justifySelf: 'end', display: 'flex', gap: 6 }}>
-              {!repeat && (
-                <button
-                  type="button"
-                  aria-label={t('move.reminder')}
-                  aria-pressed={reminderOn}
-                  onClick={toggleReminder}
-                  className="hit" style={{
-                    ...roundButton,
-                    background: reminderOn ? 'color-mix(in srgb, var(--q10) 18%, var(--surface))' : 'var(--surface-sunken)',
-                    color: reminderOn ? 'var(--q10-text)' : 'var(--text-muted)',
-                  }}
-                >
-                  {reminderOn ? <IconBell size={17} stroke={1.9} aria-hidden /> : <IconBellOff size={17} stroke={1.9} aria-hidden />}
-                </button>
-              )}
               <button
                 type="button"
                 aria-label={t(listening ? 'move.stopDictating' : 'move.dictate')}
@@ -574,8 +579,12 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
 
           {/* Amount (54px) and concept */}
           <div style={{ textAlign: 'center', padding: '26px 0 8px' }}>
-            <label style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-start', gap: 4 }}>
-              <span aria-hidden className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 700, marginTop: 7, color: 'var(--text-faint)', letterSpacing: '-0.035em' }}>{symbol}</span>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-start', gap: 4 }}>
+              {(!saving || group) ? (
+                <button type="button" data-testid="move-currency" className="hit figures" aria-label={fill(t('move.currencyIs'), { code: cur })} onClick={(e) => { e.preventDefault(); openPage('currency'); }} style={{ fontSize: 'var(--fs-22)', fontWeight: 700, marginTop: 4, padding: '2px 6px', borderRadius: 10, border: 'none', background: cur !== mainCurrency ? 'var(--q10-soft)' : 'transparent', color: cur !== mainCurrency ? 'var(--q10-text)' : 'var(--text-faint)', letterSpacing: '-0.035em', cursor: 'pointer' }}>{symbol}{cur !== mainCurrency && <span style={{ display: 'block', fontSize: 'var(--fs-12)', letterSpacing: 0 }}>{cur}</span>}</button>
+              ) : (
+                <span aria-hidden className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 700, marginTop: 7, color: 'var(--text-faint)', letterSpacing: '-0.035em' }}>{symbol}</span>
+              )}
               <span style={{ position: 'relative', display: 'inline-block', maxWidth: '100%' }}>
                 <span aria-hidden className="figures" style={{ display: 'block', visibility: 'hidden', whiteSpace: 'pre', fontSize: 54, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1, padding: '0 1px' }}>
                   {figure || '0'}
@@ -596,7 +605,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                   }}
                 />
               </span>
-            </label>
+            </div>
             {cur !== mainCurrency
               ? <FxLine fx={fx} amount={shownMain} main={mainCurrency} compact />
               : rounded
@@ -689,7 +698,8 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
           )}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 14 }}>
-            {!saving && (
+            {/* An income has no category (Root, 2026-12-10): only "Es extra", a pill below. */}
+            {!saving && (!income || group) && (
               <ChipRow<Category>
                 items={cats}
                 keyOf={(c) => c.id}
@@ -728,147 +738,212 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               />
             )}
 
-            {/* "COP · Hoy · Débito ▾" */}
-            <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} className="hit" style={{ alignSelf: 'center', ...linkButton, color: 'var(--text-faint)', fontSize: 'var(--fs-13)' }}>
-              {summary} {moreOpen ? '▴' : '▾'}
-            </button>
+            {/* The details as small pills (prototype 2026-12-10): each opens its own page in the sheet. */}
+            <div role="group" aria-label={t('move.details')} style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 6px', justifyContent: 'center' }}>
+              {income && !group && (
+                <button type="button" aria-pressed={pickedCategory === EXTRA_INCOME_ID} onClick={() => setCategoryId(pickedCategory === EXTRA_INCOME_ID ? null : EXTRA_INCOME_ID)} className="hit" style={pillStyle(pickedCategory === EXTRA_INCOME_ID)}>
+                  {t('move.isExtra')}
+                </button>
+              )}
+              {(!repeat || freq !== 'monthly') && (
+                <button type="button" data-testid="move-date" onClick={() => openPage('date')} aria-label={fill(t('form.chooseDate'), { date: relativeDayLabel(date, today, t) })} className="hit" style={pillStyle(date !== today)}>
+                  <IconCalendar size={14} stroke={2} aria-hidden />{fill(t(repeat ? 'rep.from' : asOpening ? 'move.alreadySince' : 'rep.on'), { date: relativeDayLabel(date, today, t) })}
+                </button>
+              )}
+              {!saving && !group && (
+                <button type="button" data-testid="move-method" onClick={() => openPage('method')} className="hit" style={pillStyle(methodId !== undefined && method !== defaultMethodId)}>
+                  {methodRow?.name ?? t('form.paymentMethod')}
+                </button>
+              )}
+              {isCredit && !income && !repeat && (
+                <button type="button" onClick={() => openPage('cuotas')} className="hit" style={pillStyle(installments > 1)}>
+                  {installments > 1 ? fill(t('move.nInstallments'), { n: installments }) : t('form.installments')}
+                </button>
+              )}
+              {!shared && isSupabaseConfigured() && !asOpening && (
+                <button
+                  type="button"
+                  onClick={() => (snapshot.groups.length ? openPage('split') : (onClose(), navigate('/compartidas?elegir=1')))}
+                  className="hit" style={pillStyle(!!pickedGroup)}
+                >
+                  {group ? group.name : t('move.splitShort')}
+                </button>
+              )}
+            </div>
 
-            {moreOpen && (
-              // Esencial: the details as one iOS grouped card (Moneda, Fecha, Método, Se repite).
-              <div data-testid="move-details" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 14, borderRadius: 14, background: 'var(--paper)' }}>
-                {/* "Dividir": pick the shared account right here, keeping what's typed. */}
-                {!shared && isSupabaseConfigured() && (
-                  <button
-                    type="button"
-                    aria-expanded={groupsOpen}
-                    onClick={() => (snapshot.groups.length ? setGroupsOpen((o) => !o) : (onClose(), navigate('/compartidas?elegir=1')))}
-                    style={{ height: 40, borderRadius: 14, border: '1px dashed var(--line-strong)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer' }}
-                  >
-                    {t('move.split')}
-                  </button>
-                )}
-                {!shared && groupsOpen && (
-                  <div role="radiogroup" aria-label={t('move.split')} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
-                    {snapshot.groups.map((g) => {
-                      const on = pickedGroup === g.id;
+            {/* The reminder, on one line, also for a repeating one (Root, 2026-12-10). */}
+            {!asOpening && !(saving && takeOut) && (
+              <button
+                type="button"
+                aria-label={t('move.reminder')}
+                aria-pressed={reminderOn}
+                onClick={toggleReminder}
+                style={{ alignSelf: 'center', display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, padding: '0 6px', border: 'none', background: 'none', cursor: 'pointer', fontSize: 'var(--fs-13)', color: reminderOn ? 'var(--q10-text)' : 'var(--text-faint)', whiteSpace: 'nowrap' }}
+              >
+                {reminderOn ? <IconBell size={15} stroke={1.9} aria-hidden /> : <IconBellOff size={15} stroke={1.9} aria-hidden />}
+                {t(reminderOn ? 'move.reminderLineOn' : 'move.reminderLineOff')}
+              </button>
+            )}
+            {!repeat && date > today && (
+              <p style={{ margin: 0, fontSize: 'var(--fs-12)', color: 'var(--q25-text)', textAlign: 'center' }}>{t('form.datePendingNote')}</p>
+            )}
+            {touched && repeat && !dayOk && <p style={errorText}>{t('move.dayInvalid')}</p>}
+          </div>
+          </>) : (
+            <MovementSubPage
+              title={t(PAGE_TITLE[page])}
+              onBack={() => setPage('')}
+              backLabel={t('nav.back')}
+              doneLabel={t('set.done')}
+            >
+              {page === 'currency' && <CurrencyChips value={cur} quick={quick} onChange={(c) => { setCurrency(c); setPage(''); }} align="start" />}
+              {page === 'date' && (
+                <>
+                  <MiniCalendar value={date} today={today} onChange={(iso) => { pickDate(iso); setPage(''); }} />
+                  {!repeat && date > today && <p style={{ margin: '10px 0 0', fontSize: 'var(--fs-12)', color: 'var(--q25-text)', textAlign: 'center' }}>{t('form.datePendingNote')}</p>}
+                </>
+              )}
+              {page === 'method' && (
+                <>
+                  <MethodPicker methods={methods} value={method} onChange={(id) => { setMethodId(id); setPage(''); }} />
+                  {isCredit && !repeat && (
+                    <p style={{ margin: '10px 0 0', fontSize: 'var(--fs-12)', color: 'var(--q25-text)', textAlign: 'center' }}>
+                      {fill(t(income ? 'card.refundCycle' : 'form.cardCycle'), { cutoff: methodRow?.cutoffDay ?? 15, payment: shortDay(calculateCreditCardCycle(date, methodRow?.cutoffDay, methodRow?.paymentDay).paymentDate) })}
+                    </p>
+                  )}
+                </>
+              )}
+              {page === 'cuotas' && (
+                <div style={{ display: 'grid', gap: 10 }}>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <label htmlFor="mv-cuotas" style={{ flex: 1, fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{t('form.installments')}</label>
+                    <input id="mv-cuotas" inputMode="numeric" value={installments} onChange={(e) => setInstallments(Math.max(1, Math.min(48, Number(e.target.value.replace(/\D/g, '')) || 1)))} style={smallInput} />
+                  </div>
+                  {installments > 1 && (
+                    <input inputMode="numeric" aria-label={cur !== mainCurrency ? t('form.installmentAmountIn').replace('{currency}', mainCurrency) : t('form.installmentAmount')} placeholder={cur !== mainCurrency ? t('form.installmentAmountIn').replace('{currency}', mainCurrency) : t('form.installmentAmount')} value={installmentText} onChange={(e) => setInstallmentText(groupTyped(e.target.value))} style={{ ...smallInput, width: '100%' }} />
+                  )}
+                </div>
+              )}
+              {page === 'split' && (
+                <div role="radiogroup" aria-label={t('move.split')} style={listBox}>
+                  {[{ id: null as string | null, name: t('move.noSplit') }, ...snapshot.groups.map((g) => ({ id: g.id as string | null, name: g.name }))].map((g) => {
+                    const on = pickedGroup === g.id;
+                    return (
+                      <button key={g.id ?? 'none'} type="button" role="radio" aria-checked={on}
+                        onClick={() => { setPickedGroup(g.id); const sg = snapshot.groups.find((x) => x.id === g.id); if (sg) setCurrency(sg.currency); setPage(''); }}
+                        style={listRow}>
+                        <span style={{ flex: 1 }}>{g.name}</span>{on && <Check />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {page === 'repeat' && (
+                <>
+                  <div role="radiogroup" aria-label={t('rep.title')} style={listBox}>
+                    {(group ? (['', 'monthly'] as const) : (['', 'weekly', 'biweekly', 'monthly', 'yearly', 'custom'] as const)).map((f) => {
+                      const on = freq === f;
+                      const label = f === '' ? t('rep.none') : f === 'weekly' ? t('rep.weekly') : f === 'biweekly' ? t('rep.biweekly') : f === 'monthly' ? t('rep.monthly') : f === 'yearly' ? t('rep.yearly') : t('rep.custom');
                       return (
-                        <button
-                          key={g.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={on}
-                          onClick={() => { setPickedGroup(on ? null : g.id); if (!on) setCurrency(g.currency); }}
-                          style={{
-                            minHeight: 36, padding: '0 14px', borderRadius: 999, cursor: 'pointer', fontSize: 'var(--fs-13)', fontWeight: 600,
-                            border: `1.5px solid ${on ? 'var(--q10)' : 'var(--line)'}`,
-                            background: on ? 'color-mix(in srgb, var(--q10) 14%, var(--surface))' : 'transparent',
-                            color: on ? 'var(--q10-text)' : 'var(--text)',
-                          }}
-                        >
-                          {g.name}
+                        <button key={f || 'none'} type="button" role="radio" aria-checked={on} onClick={() => { setFreq(f); if (f !== 'monthly' && f !== 'custom') setPage(''); }} style={listRow}>
+                          <span style={{ flex: 1 }}>{label}</span>{on && <Check />}
                         </button>
                       );
                     })}
                   </div>
-                )}
-                {(!saving || group) && (
-                  <>
-                    <button type="button" aria-expanded={curOpen} onClick={() => setCurOpen((o) => !o)} className="hit" style={{ alignSelf: 'center', ...linkButton, color: 'var(--text-faint)', fontSize: 'var(--fs-13)' }}>
-                      {cur} ▾
-                    </button>
-                    {curOpen && <CurrencyChips value={cur} quick={quick} onChange={setCurrency} />}
-                  </>
-                )}
-                <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
-                  {!saving && !group && (
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <MethodPicker inset methods={methods} value={method} onChange={(id) => setMethodId(id)} />
+                  {freq === 'monthly' && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--surface-sunken)', borderRadius: 14, padding: '4px 4px 4px 12px', marginTop: 12 }}>
+                      <label htmlFor="mv-dia" style={{ flex: 1, fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{t('move.everyMonthDay')}</label>
+                      <input id="mv-dia" value={repeatDay} onChange={(e) => { const v = parseInt(e.target.value.replace(/\D/g, '') || '0', 10); setRepeatDay(v ? String(Math.min(31, v)) : ''); }} inputMode="numeric" placeholder="1–31" maxLength={2} style={smallInput} />
                     </div>
                   )}
-                  {!repeat && (
-                    <button
-                      type="button"
-                      onClick={() => setDateOpen((o) => !o)}
-                      aria-expanded={dateOpen}
-                      aria-label={fill(t('form.chooseDate'), { date: relativeDayLabel(date, today, t) })}
-                      style={{
-                        flex: saving || group ? 1 : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40, padding: '0 12px',
-                        borderRadius: 14, cursor: 'pointer', fontSize: 'var(--fs-13)', fontWeight: 600,
-                        border: `1px solid ${dateOpen ? 'var(--q10)' : 'transparent'}`,
-                        background: dateOpen ? 'var(--q10-soft)' : 'var(--surface)', color: 'var(--text)',
-                      }}
-                    >
-                      <IconCalendar size={15} stroke={2} aria-hidden />
-                      {relativeDayLabel(date, today, t)}
-                    </button>
+                  {freq === 'custom' && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12 }}>
+                      <span style={{ fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{t('rep.every')}</span>
+                      <input aria-label={t('rep.every')} value={every} onChange={(e) => setEvery(e.target.value.replace(/\D/g, '').slice(0, 2))} inputMode="numeric" style={smallInput} />
+                      <Segmented label={t('rep.custom')} value={unit} onChange={setUnit} options={[{ value: 'weeks', label: t('rep.weeks') }, { value: 'months', label: t('rep.months') }]} />
+                    </div>
                   )}
-                </div>
-                {dateOpen && !repeat && <MiniCalendar value={date} today={today} onChange={pickDate} />}
-                {!repeat && date > today && (
-                  <p style={{ margin: 0, fontSize: 'var(--fs-12)', color: 'var(--q25-text)', textAlign: 'center' }}>{t('form.datePendingNote')}</p>
-                )}
-                {isCredit && !repeat && (
-                  <>
-                    <p style={{ margin: 0, fontSize: 'var(--fs-12)', color: 'var(--q25-text)', textAlign: 'center' }}>
-                      {fill(t(income ? 'card.refundCycle' : 'form.cardCycle'), { cutoff: methodRow?.cutoffDay ?? 15, payment: shortDay(calculateCreditCardCycle(date, methodRow?.cutoffDay, methodRow?.paymentDay).paymentDate) })}
-                    </p>
-                    {!income && <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                      <label htmlFor="mv-cuotas" style={{ flex: 1, fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{t('form.installments')}</label>
-                      <input id="mv-cuotas" inputMode="numeric" value={installments} onChange={(e) => setInstallments(Math.max(1, Math.min(48, Number(e.target.value.replace(/\D/g, '')) || 1)))} style={smallInput} />
-                      {installments > 1 && (
-                        <input inputMode="numeric" aria-label={cur !== mainCurrency ? t('form.installmentAmountIn').replace('{currency}', mainCurrency) : t('form.installmentAmount')} placeholder={cur !== mainCurrency ? t('form.installmentAmountIn').replace('{currency}', mainCurrency) : t('form.installmentAmount')} value={installmentText} onChange={(e) => setInstallmentText(groupTyped(e.target.value))} style={{ ...smallInput, width: 130 }} />
-                      )}
-                    </div>}
-                  </>
-                )}
-                {repeat && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--surface)', borderRadius: 14, padding: '4px 4px 4px 12px' }}>
-                    <label htmlFor="mv-dia" style={{ flex: 1, fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{t('move.everyMonthDay')}</label>
-                    <input
-                      id="mv-dia"
-                      value={repeatDay}
-                      onChange={(e) => {
-                        const v = parseInt(e.target.value.replace(/\D/g, '') || '0', 10);
-                        setRepeatDay(v ? String(Math.min(31, v)) : '');
-                      }}
-                      inputMode="numeric"
-                      placeholder="1–31"
-                      maxLength={2}
-                      style={smallInput}
-                    />
-                  </div>
-                )}
-                {touched && repeat && !dayOk && <p style={errorText}>{t('move.dayInvalid')}</p>}
-                {!(saving && takeOut) && !asOpening && !editing && (
-                  <button type="button" role="switch" aria-checked={repeat} onClick={() => { setRepeat((r) => !r); setDateOpen(false); }} style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', fontSize: 'var(--fs-15)', textAlign: 'left' }}>
-                    <span style={{ flex: 1 }}>{t('move.repeats')}</span>
-                    <span aria-hidden style={{ width: 42, height: 26, borderRadius: 999, background: repeat ? 'var(--q10)' : 'var(--handle)', position: 'relative', flex: 'none', transition: 'background var(--dur-fast)' }}>
-                      <span style={{ position: 'absolute', top: 3, left: repeat ? 19 : 3, width: 20, height: 20, borderRadius: 10, background: 'var(--knob)', transition: 'left var(--dur-fast)' }} />
-                    </span>
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+                  {repeat && !dayOk && <p style={errorText}>{t('move.dayInvalid')}</p>}
+                </>
+              )}
+            </MovementSubPage>
+          )}
 
           </div>
 
           <div style={{ flex: 'none', padding: `10px 16px ${box?.keyboard ? '10px' : 'calc(var(--safe-bottom) + 20px)'}` }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
+          {!(saving && takeOut) && !asOpening && !editing && (
+            <button
+              type="button"
+              data-testid="move-repeat"
+              aria-label={t('rep.title')}
+              aria-pressed={repeat}
+              onClick={() => openPage(page === 'repeat' ? '' : 'repeat')}
+              style={{
+                flex: 'none', width: 60, height: 52, borderRadius: 14, border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
+                background: repeat ? 'var(--q10-soft)' : 'var(--surface-sunken)', color: repeat ? 'var(--q10-text)' : 'var(--text-muted)', fontSize: 'var(--fs-12)', fontWeight: 600,
+              }}
+            >
+              <IconRepeat size={18} stroke={2} aria-hidden />
+              {t('rep.short')}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => void handleSave()}
             disabled={!canSave}
             style={{
-              width: '100%', height: 52, border: 'none', borderRadius: 999, fontWeight: 600, fontSize: 'var(--fs-17)',
+              flex: 1, height: 52, border: 'none', borderRadius: 999, fontWeight: 600, fontSize: 'var(--fs-17)',
               cursor: canSave ? 'pointer' : 'not-allowed',
-              background: canSave ? 'var(--q10)' : 'var(--surface-sunken)', color: canSave ? 'var(--on-accent)' : 'var(--text-faint)',
+              background: canSave ? 'var(--action)' : 'var(--surface-sunken)', color: canSave ? 'var(--on-action)' : 'var(--text-faint)',
             }}
           >
             {saveLabel}
           </button>
           </div>
+          {repeat && <p data-testid="move-repeat-text" style={{ margin: '6px 0 0', fontSize: 'var(--fs-12)', color: 'var(--q10-text)', textAlign: 'center' }}>{repeatText}</p>}
+          </div>
       </Sheet>
     </>
+  );
+}
+
+/** The category an "Es extra" income takes; any other income goes without one. */
+const EXTRA_INCOME_ID = 'cat-extra';
+
+const PAGE_TITLE = {
+  currency: 'move.pageCurrency', date: 'move.pageDate', method: 'form.paymentMethod', cuotas: 'form.installments', split: 'move.split', repeat: 'rep.title',
+} as const;
+
+const pillStyle = (on: boolean): React.CSSProperties => ({
+  display: 'inline-flex', alignItems: 'center', gap: 5, minHeight: 34, padding: '0 12px', borderRadius: 999, border: 'none', cursor: 'pointer',
+  fontSize: 'var(--fs-13)', fontWeight: 600, whiteSpace: 'nowrap',
+  background: on ? 'var(--q10-soft)' : 'var(--surface-sunken)', color: on ? 'var(--q10-text)' : 'var(--text-muted)',
+});
+const listBox: React.CSSProperties = { display: 'flex', flexDirection: 'column', background: 'var(--surface-sunken)', borderRadius: 14, padding: '0 14px' };
+const listRow: React.CSSProperties = {
+  display: 'flex', alignItems: 'center', gap: 10, minHeight: 50, border: 'none', borderBottom: '0.5px solid var(--line)', background: 'none',
+  color: 'var(--text)', fontSize: 'var(--fs-15)', textAlign: 'left', cursor: 'pointer', padding: 0,
+};
+function Check() {
+  return <IconCheck size={18} stroke={2.4} aria-hidden style={{ color: 'var(--q10-text)', flex: 'none' }} />;
+}
+
+/** A detail of the movement as its own page inside the sheet: ‹ Atrás, the title, Listo. Same height, no jump. */
+function MovementSubPage({ title, onBack, backLabel, doneLabel, children }: { title: string; onBack: () => void; backLabel: string; doneLabel: string; children: React.ReactNode }) {
+  return (
+    <div data-testid="move-subpage" style={{ animation: 'fadeIn var(--dur-fast) var(--ease-spring-out)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', marginBottom: 14 }}>
+        <button type="button" onClick={onBack} style={{ justifySelf: 'start', display: 'flex', alignItems: 'center', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', cursor: 'pointer' }}>
+          <IconChevronLeft size={20} stroke={2.2} aria-hidden />{backLabel}
+        </button>
+        <span style={{ fontSize: 'var(--fs-17)', fontWeight: 700 }}>{title}</span>
+        <button type="button" onClick={onBack} style={{ justifySelf: 'end', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', fontWeight: 600, cursor: 'pointer' }}>{doneLabel}</button>
+      </div>
+      {children}
+    </div>
   );
 }
 
@@ -879,9 +954,6 @@ const welcomeButton: React.CSSProperties = {
 
 const roundButton: React.CSSProperties = {
   width: 34, height: 34, borderRadius: 999, border: 'none', cursor: 'pointer', display: 'grid', placeItems: 'center',
-};
-const linkButton: React.CSSProperties = {
-  border: 'none', background: 'none', padding: '8px 6px', cursor: 'pointer', fontWeight: 600, color: 'var(--q10-text)', fontSize: 'var(--fs-13)',
 };
 const smallInput: React.CSSProperties = {
   width: 64, height: 38, borderRadius: 10, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)',

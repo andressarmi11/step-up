@@ -57,8 +57,10 @@ test('review one by one: type the missing amount, record, undo', async ({ browse
   await expect.poll(() => patches).toContainEqual({ id: 'e-uber', status: 'done' });
   await expect.poll(async () => (await saved(page)).find((t) => t.concept === 'Uber'))
     .toMatchObject({ amount: 18_000, source: 'sms', sourceLabel: 'Bancolombia' });
-  // Recorded, the sheet goes back to the Buzón list (Esencial); a tap opens the next one.
+  // Recorded, the sheet goes back to the Buzón list (Esencial); a tap shows the
+  // next one's summary (2026-12-10) and Editar opens it.
   await sheet.getByRole('button', { name: /^Restaurante el Cielo/ }).click();
+  await page.getByRole('alertdialog', { name: /Restaurante el Cielo/i }).getByRole('button', { name: 'Editar' }).click();
   await expect(sheet.getByLabel('Concepto')).toHaveValue(/Restaurante/i);
   // The undo toast doesn't cover the open one's buttons: the sheet makes room.
   await expect.poll(async () => {

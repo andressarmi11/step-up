@@ -101,7 +101,7 @@ export function FirstSteps() {
             type="button"
             onClick={() => void savePay()}
             disabled={!Number(digits) || saving}
-            style={{ minHeight: 44, padding: '0 16px', borderRadius: 999, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 600, cursor: 'pointer', opacity: Number(digits) ? 1 : 0.5 }}
+            style={{ minHeight: 44, padding: '0 16px', borderRadius: 999, border: 'none', background: 'var(--action)', color: 'var(--on-action)', fontWeight: 600, cursor: 'pointer', opacity: Number(digits) ? 1 : 0.5 }}
           >
             {t('action.save')}
           </button>

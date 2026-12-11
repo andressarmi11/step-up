@@ -45,7 +45,7 @@ export const pill: CSSProperties = {
   height: 44, borderRadius: 14, cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-15)',
   border: '1.5px solid var(--line)', background: 'transparent', color: 'var(--text)',
 };
-export const mainButton: CSSProperties = { ...pill, width: '100%', height: 50, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)' };
+export const mainButton: CSSProperties = { ...pill, width: '100%', height: 50, border: 'none', background: 'var(--action)', color: 'var(--on-action)' };
 export const input: CSSProperties = {
   height: 44, borderRadius: 14, border: '1px solid var(--line)', background: 'var(--paper)', color: 'var(--text)', padding: '0 12px', fontSize: 'var(--fs-17)', minWidth: 0, width: '100%', boxSizing: 'border-box',
 };

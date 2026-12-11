@@ -74,7 +74,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
           className="figures"
           style={{
             position: 'absolute', top: -6, right: -6, minWidth: 18, height: 18, padding: '0 5px', boxSizing: 'border-box',
-            borderRadius: 9, background: 'var(--q10)', color: 'var(--on-accent)', fontSize: 'var(--fs-12)', fontWeight: 700,
+            borderRadius: 9, background: 'var(--action)', color: 'var(--on-action)', fontSize: 'var(--fs-12)', fontWeight: 700,
             display: 'grid', placeItems: 'center',
           }}
         >

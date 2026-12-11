@@ -137,7 +137,7 @@ export function ReviewScreen() {
                       disabled={review.busy}
                       style={{
                         height: 36, padding: '0 16px', borderRadius: 999, border: 'none', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer',
-                        background: 'var(--q10)', color: 'var(--on-accent)',
+                        background: 'var(--action)', color: 'var(--on-action)',
                       }}
                     >
                       {ready ? t(d.status === 'pending' ? 'inbox.schedule' : 'inbox.record') : t('review.complete')}

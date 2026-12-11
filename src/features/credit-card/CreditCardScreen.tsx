@@ -327,7 +327,7 @@ function CardSection({ card, available, cycles, today, categoryById, onMarkPaid,
                   onClick={() => onMarkPaid(cycle)}
                   style={{
                     marginTop: 12, width: '100%', minHeight: 46, borderRadius: 999, border: 'none',
-                    background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 600, fontSize: 'var(--text-md)', cursor: 'pointer',
+                    background: 'var(--action)', color: 'var(--on-action)', fontWeight: 600, fontSize: 'var(--text-md)', cursor: 'pointer',
                   }}
                 >
                   {t('cards.markPaid')}

@@ -33,7 +33,7 @@ export function NowRow({ testId, tour, icon, tint, text, action, onClick, extra 
       </IconTile>
       <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-15)', fontWeight: 600 }}>{text}</span>
       {extra}
-      <span style={{ flex: 'none', height: 30, padding: '0 13px', borderRadius: 999, display: 'grid', placeItems: 'center', background: 'var(--q10)', color: 'var(--on-accent)', fontSize: 'var(--fs-13)', fontWeight: 600 }}>
+      <span style={{ flex: 'none', height: 30, padding: '0 13px', borderRadius: 999, display: 'grid', placeItems: 'center', background: 'var(--action)', color: 'var(--on-action)', fontSize: 'var(--fs-13)', fontWeight: 600 }}>
         {action}
       </span>
     </button>

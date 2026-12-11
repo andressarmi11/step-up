@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { IconLock } from '@tabler/icons-react';
+import { IconEye, IconEyeOff, IconLock } from '@tabler/icons-react';
 import { Screen } from '@/components/ui/Screen';
 import { PasswordStrength } from '@/components/ui/PasswordStrength';
 import { getSupabase, isSupabaseConfigured } from '@/data/supabase/client';
@@ -141,6 +141,8 @@ export function PasswordField({ id, label, placeholder, value, onChange, autoCom
   id: string; label: string; placeholder: string; value: string;
   onChange: (v: string) => void; autoComplete: string;
 }) {
+  const t = useT();
+  const [show, setShow] = useState(false);
   return (
     <div style={{ marginTop: 16 }}>
       <label htmlFor={id} style={{ display: 'block', fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-muted)', margin: '0 2px 6px' }}>
@@ -153,13 +155,24 @@ export function PasswordField({ id, label, placeholder, value, onChange, autoCom
         <IconLock aria-hidden size={19} stroke={1.8} style={{ color: 'var(--text-faint)', flex: 'none' }} />
         <input
           id={id}
-          type="password"
+          type={show ? 'text' : 'password'}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           autoComplete={autoComplete}
           style={{ flex: 1, minWidth: 0, border: 'none', background: 'none', outline: 'none', color: 'var(--text)', fontSize: 'var(--fs-17)' }}
         />
+        {/* The eye (Root, 2026-12-10): see what was typed, field by field. */}
+        <button
+          type="button"
+          className="hit"
+          aria-label={show ? t('login.hidePassword') : t('login.showPassword')}
+          aria-pressed={show}
+          onClick={() => setShow((v) => !v)}
+          style={{ flex: 'none', display: 'grid', placeItems: 'center', width: 32, height: 32, padding: 0, border: 'none', background: 'none', color: 'var(--text-faint)', cursor: 'pointer' }}
+        >
+          {show ? <IconEyeOff size={20} stroke={1.8} aria-hidden /> : <IconEye size={20} stroke={1.8} aria-hidden />}
+        </button>
       </span>
     </div>
   );

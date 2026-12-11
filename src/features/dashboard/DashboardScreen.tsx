@@ -64,7 +64,8 @@ import { HomeSkeletonBody } from './HomeSkeleton';
 import { dailyAllowance, dailySpending, everyday, payToSplit } from '@/domain/period/today';
 import { useSharedState } from '@/features/shared/useShared';
 import { SYSTEM_CONCEPTS } from '@/i18n/concepts';
-import { TodayCard } from './TodayCard';
+import { HomeHero } from './HomeHero';
+import { useLook } from '@/lib/look';
 import { FirstSteps } from './FirstSteps';
 import { CHANGED as PAY_SPLIT_CHANGED, PayStrip, readHandledPays } from './PaySplit';
 import { CLOSING_CHANGED, ClosingStrip, movedAtClose, readClosingDone } from './PeriodClosing';
@@ -80,6 +81,7 @@ import { useAllTransactions } from '@/data/local/allTransactions';
 
 
 export function DashboardScreen() {
+  const [look] = useLook();
   const { t, language } = useLanguage();
   const navigate = useNavigate();
   const [loadingDemo, setLoadingDemo] = useState(false);
@@ -685,7 +687,7 @@ export function DashboardScreen() {
               // and the month arrows beside it must not move with the language.
               width: 196, justifyContent: 'center',
               height: 40, padding: '0 16px', borderRadius: 14, border: 'none', cursor: 'pointer',
-              background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 'var(--fs-15)',
+              background: 'var(--action)', color: 'var(--on-action)', fontWeight: 700, fontSize: 'var(--fs-15)',
               display: 'flex', alignItems: 'center', gap: 6,
             }}
           >
@@ -773,9 +775,24 @@ export function DashboardScreen() {
 
       {overdueBanner}
 
-      {/* Hero: the greeting and "Te queda en …" centred over the one big
-          number, then the quincena and the saldo a favor under it. */}
-      <section data-tour="saldo" style={{ textAlign: 'center', padding: '14px 4px 18px' }}>
+      {/* Rediseño minimalista: on the period running now, "Puedes gastar hoy"
+          is the hero (HomeHero, by look) and "Te queda en …" moves into a card
+          under it. On another month there's no "today": Te queda stays the hero. */}
+      {allowance && running && lineRange && (
+        <HomeHero
+          look={look}
+          allowance={allowance}
+          period={periodWord}
+          periodName={periodLabel(schedule, linePeriodIdx, month)}
+          noIncome={running.income === 0}
+          bars={dailySpending(resolved, lineRange.start, lineRange.end, repeatingShared)}
+          items={todayItems}
+          today={today}
+          daysLeft={daysLeft(today, lineRange.end)}
+        />
+      )}
+
+      <section data-tour="saldo" style={allowance ? { textAlign: 'center', padding: '14px 12px 14px', background: 'var(--surface)', borderRadius: 'var(--radius-card)', marginBottom: 12 } : { textAlign: 'center', padding: '14px 4px 18px' }}>
         <h1 style={{ margin: 0, fontSize: 'var(--fs-15)', fontWeight: 400, color: 'var(--text-muted)' }}>
           {settings.displayName.trim()
             ? fill(t('home.heroLine'), { name: settings.displayName.trim(), month: monthInSentence })
@@ -784,7 +801,7 @@ export function DashboardScreen() {
         <div style={{ marginTop: 2, display: 'flex', justifyContent: 'center' }}>
           <BigAmount
             value={monthBalance.leftover}
-            size={50}
+            size={allowance ? 34 : 50}
             color={monthBalance.leftover >= 0 ? 'var(--text)' : 'var(--danger-text)'}
           />
         </div>
@@ -809,18 +826,6 @@ export function DashboardScreen() {
           <p data-testid="home-carry-from" style={{ margin: '6px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{carryLine}</p>
         )}
       </section>
-
-      {allowance && running && lineRange && (
-        <TodayCard
-          allowance={allowance}
-          period={periodWord}
-          noIncome={running.income === 0}
-          bars={dailySpending(resolved, lineRange.start, lineRange.end, repeatingShared)}
-          items={todayItems}
-          today={today}
-          color={lineColorVar}
-        />
-      )}
 
       {/* Primeros pasos (P-2): goes away once the three are done. */}
       {!tourOn && isCurrentMonth && <FirstSteps />}

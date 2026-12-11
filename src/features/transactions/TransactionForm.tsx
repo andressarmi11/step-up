@@ -7,6 +7,7 @@ import { MiniCalendar, relativeDayLabel } from '@/components/ui/MiniCalendar';
 import { MoreOptions } from '@/components/ui/MoreOptions';
 import { CurrencyChips } from '@/components/ui/CurrencyChips';
 import { MethodPicker } from '@/components/ui/MethodPicker';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { ReminderChips } from '@/components/ui/ReminderChips';
 import { CURRENCIES, convert, formatRate, quickCurrencyList } from '@/lib/currencies';
 import { useFxRate } from '@/lib/fxRates';
@@ -206,6 +207,21 @@ export function TransactionForm({
   const selectedMethod = paymentMethods.find((m) => m.id === value.paymentMethodId);
   const isCredit = selectedMethod?.type === 'credit';
   const isIncome = value.type === 'income';
+  // Editing: moving a movement to another method asks first (DIALOGOS.md, blue: it changes something).
+  const pickMethod = async (id: string | null) => {
+    if (existing && id !== value.paymentMethodId && id !== existing.paymentMethodId) {
+      const name = (mid: string | null) => paymentMethods.find((m) => m.id === mid)?.name ?? t('form.noMethod');
+      const ok = await confirmAction({
+        tone: 'q10',
+        title: t('form.changeMethodTitle'),
+        body: t('form.changeMethodBody'),
+        rows: [{ label: t('form.changeMethodFrom'), value: name(value.paymentMethodId) }, { label: t('form.changeMethodTo'), value: name(id) }],
+        confirmLabel: t('form.changeMethodOk'),
+      });
+      if (!ok) return;
+    }
+    setValue((v) => ({ ...v, paymentMethodId: id }));
+  };
 
   // Every method, cards too: an income on a card is a refund (propuesta 5) that lowers its statement.
   const availableMethods = paymentMethods;
@@ -837,7 +853,7 @@ export function TransactionForm({
                   inset
                   methods={availableMethods}
                   value={value.paymentMethodId}
-                  onChange={(id) => setValue((v) => ({ ...v, paymentMethodId: id }))}
+                  onChange={(id) => void pickMethod(id)}
                 />
               </div>
               {cardCycleLine}
@@ -950,7 +966,7 @@ export function TransactionForm({
                 inset
                 methods={availableMethods}
                 value={value.paymentMethodId}
-                onChange={(id) => setValue((v) => ({ ...v, paymentMethodId: id }))}
+                onChange={(id) => void pickMethod(id)}
               />
             </div>
             <button

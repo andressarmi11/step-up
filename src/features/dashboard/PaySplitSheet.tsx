@@ -210,7 +210,7 @@ export function PaySplitSheet({ pay, period, periodWord, periodColor, owned, rem
         aria-busy={busy}
         style={{
           width: '100%', marginTop: 16, height: 52, borderRadius: 14, border: 'none', fontSize: 'var(--fs-17)', fontWeight: 700,
-          background: 'var(--q10)', color: 'var(--on-accent)', cursor: toSave <= 0 || tooMuch || busy ? 'default' : 'pointer',
+          background: 'var(--action)', color: 'var(--on-action)', cursor: toSave <= 0 || tooMuch || busy ? 'default' : 'pointer',
           opacity: toSave <= 0 || tooMuch || busy ? 0.45 : 1,
         }}
       >

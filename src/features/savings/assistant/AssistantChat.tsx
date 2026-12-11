@@ -188,7 +188,7 @@ function CloudConsent({ onAnswer }: { onAnswer: (on: boolean) => void }) {
           flex: 1, height: 44, borderRadius: 999, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)', color: 'var(--text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer',
         }}>{t('ai.cloudNo')}</button>
         <button type="button" onClick={() => onAnswer(true)} style={{
-          flex: 1.4, height: 44, borderRadius: 999, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer',
+          flex: 1.4, height: 44, borderRadius: 999, border: 'none', background: 'var(--action)', color: 'var(--on-action)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer',
         }}>{t('ai.cloudYes')}</button>
       </div>
     </section>

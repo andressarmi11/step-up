@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { readLook, useLook, type Look } from './look';
 import { reducedTransparency } from './transparency';
 
 /**
@@ -81,7 +82,8 @@ export function saveNavBar(next: NavBarSettings): void {
  * `reducedTransparency` (prefers-reduced-transparency: reduce, or a phone
  * that can't afford the blur: lib/transparency.ts) forces 100.
  */
-export function navBarVars(s: NavBarSettings, opts: { reducedTransparency?: boolean } = {}): Record<string, string> {
+export function navBarVars(s: NavBarSettings, opts: { reducedTransparency?: boolean; look?: Look } = {}): Record<string, string> {
+  const look = opts.look ?? 'b';
   const o = opts.reducedTransparency ? 100 : clampOpacity(s.opacity);
   const solid = o >= 100;
   const glass = o <= GLASS_MAX;
@@ -93,18 +95,32 @@ export function navBarVars(s: NavBarSettings, opts: { reducedTransparency?: bool
     ? 'inset 0 1px 1px var(--nav-glass-highlight), 0 12px 34px var(--nav-glass-drop)'
     : 'var(--shadow-3)';
   const fabGlass = s.fabGlass && !solid;
+  // Grafito: a dark pill whatever the transparency, the active tab white.
+  if (look === 'c') {
+    const dark = (n: number) => `color-mix(in srgb, var(--nav-graphite) ${n}%, transparent)`;
+    const gbg = solid ? 'var(--nav-graphite)' : dark(Math.max(o, 72));
+    return {
+      '--nav-bg': gbg, '--nav-filter': filter, '--nav-border': 'transparent', '--nav-shadow': 'var(--shadow-3)',
+      '--nav-active': 'var(--nav-graphite-active)', '--nav-active-ink': 'var(--nav-graphite-active-ink)', '--nav-active-shadow': 'none',
+      '--nav-ink': 'var(--nav-graphite-ink)',
+      '--fab-bg': 'var(--action)', '--fab-color': 'var(--on-action)', '--fab-border': 'transparent',
+      '--fab-shadow': 'var(--shadow-3)', '--fab-filter': 'none',
+    };
+  }
+  // Tarjeta: the active tab filled with the action colour.
+  const filled = look === 'a';
   return {
     '--nav-bg': bg,
     '--nav-filter': filter,
     '--nav-border': border,
     '--nav-shadow': shadow,
-    '--nav-active': solid ? 'var(--line-strong)' : glass ? 'var(--glass-lens)' : `color-mix(in srgb, var(--line-strong) ${Math.max(o, 60)}%, transparent)`,
-    '--nav-active-ink': glass ? 'var(--q10)' : 'var(--text)',
-    '--nav-active-shadow': glass ? 'inset 0 1px 1px var(--nav-glass-highlight), 0 2px 8px rgba(0, 0, 0, .08)' : 'none',
+    '--nav-active': filled ? 'var(--action)' : solid ? 'var(--line-strong)' : glass ? 'var(--glass-lens)' : `color-mix(in srgb, var(--line-strong) ${Math.max(o, 60)}%, transparent)`,
+    '--nav-active-ink': filled ? 'var(--on-action)' : glass ? 'var(--q10)' : 'var(--text)',
+    '--nav-active-shadow': !filled && glass ? 'inset 0 1px 1px var(--nav-glass-highlight), 0 2px 8px rgba(0, 0, 0, .08)' : 'none',
     // Over whatever shows through, the idle tabs need more contrast than --text-faint.
     '--nav-ink': glass ? 'var(--text-2)' : 'var(--text-faint)',
-    '--fab-bg': fabGlass ? bg : 'var(--q10)',
-    '--fab-color': fabGlass ? 'var(--q10)' : 'var(--on-accent)',
+    '--fab-bg': fabGlass ? bg : 'var(--action)',
+    '--fab-color': fabGlass ? 'var(--q10)' : 'var(--on-action)',
     '--fab-border': fabGlass ? border : 'transparent',
     '--fab-shadow': fabGlass ? shadow : '0 10px 30px color-mix(in srgb, var(--q10) 35%, transparent)',
     '--fab-filter': fabGlass ? filter : 'none',
@@ -116,7 +132,7 @@ export function navBarVars(s: NavBarSettings, opts: { reducedTransparency?: bool
 /** Writes the variables on <html>. Called before the first paint and on every change. */
 export function applyNavBar(s: NavBarSettings = readNavBar()): void {
   const root = document.documentElement;
-  for (const [k, v] of Object.entries(navBarVars(s, { reducedTransparency: reducedTransparency() }))) {
+  for (const [k, v] of Object.entries(navBarVars(s, { reducedTransparency: reducedTransparency(), look: readLook() }))) {
     root.style.setProperty(k, v);
   }
 }
@@ -143,6 +159,7 @@ export function useNavBar(): [NavBarSettings, (next: NavBarSettings) => void] {
  */
 export function useNavBarStyle(): Record<string, string> {
   const [settings] = useNavBar();
+  const [look] = useLook();
   const [reduced, setReduced] = useState(reducedTransparency);
   useEffect(() => {
     let mq: MediaQueryList;
@@ -151,7 +168,7 @@ export function useNavBarStyle(): Record<string, string> {
     mq.addEventListener?.('change', on);
     return () => mq.removeEventListener?.('change', on);
   }, []);
-  const vars = navBarVars(settings, { reducedTransparency: reduced });
+  const vars = navBarVars(settings, { reducedTransparency: reduced, look });
   useEffect(() => {
     const root = document.documentElement;
     for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);

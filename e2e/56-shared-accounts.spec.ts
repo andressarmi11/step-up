@@ -296,6 +296,8 @@ async function fakeBackend(context: BrowserContext, shared: FakeShared) {
 async function signIn(page: Page, sidebar: boolean) {
   await page.goto('');
   await page.getByLabel(/^(Correo|Email)$/).fill(EMAIL);
+  // Step by step (2026-12-10): Continuar, then the password.
+  await page.getByRole('button', { name: /^(Continuar|Continue)$/ }).click();
   await page.getByLabel(/^(Contraseña|Password)$/).fill('clave-actual-123');
   await page.getByRole('button', { name: /^(Entrar|Sign in)$/ }).click();
   if (sidebar) await expect(page.getByRole('complementary', { name: 'Barra lateral' })).toBeVisible({ timeout: 15_000 });
@@ -430,14 +432,13 @@ test('phone, English: the + sheet, pick an account, my share', async ({ page, co
   await expect(page.getByText('Apartment').first()).toBeVisible();
   await page.goto('');
 
-  // The + sheet has "Split with friends" under its details: the account is
-  // picked right there, and what's typed stays (Root, 2026-10-19).
+  // The + sheet has a "Split" pill: the account is picked on its own page
+  // inside the sheet, and what's typed stays (Root, 2026-10-19 and 2026-12-10).
   await page.getByRole('button', { name: 'Add transaction' }).click();
   const sheet = page.getByRole('dialog', { name: 'New expense' });
   await sheet.getByLabel('Amount').fill('80000');
   await sheet.getByLabel('Description').fill('Groceries');
-  await sheet.getByRole('button', { name: /^COP · / }).click();
-  await sheet.getByRole('button', { name: 'Split with friends' }).click();
+  await sheet.getByRole('button', { name: 'Split', exact: true }).click();
   await sheet.getByRole('radio', { name: 'Apartment' }).click();
   await expect(sheet.getByTestId('move-group')).toHaveText('Apartment');
   await expect(sheet.getByLabel('Amount')).toHaveValue('80.000');
@@ -512,8 +513,8 @@ test('phone: an expense in dollars, in my own category, every month', async ({ p
   const sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
   await expect(sheet.getByTestId('move-group')).toHaveText('Casa');
   await expect(page.getByRole('group', { name: 'Moneda' })).toHaveCount(0);
-  await sheet.getByRole('button', { name: /^COP · Hoy/ }).click();
-  await sheet.getByRole('button', { name: 'COP ▾' }).click();
+  // The currency is the symbol beside the amount: it opens its own page.
+  await sheet.getByTestId('move-currency').click();
   await page.getByRole('group', { name: 'Moneda' }).getByRole('button', { name: /USD/ }).click();
   await page.getByLabel('Valor').fill('20');
   await expect(page.getByText(/≈ \$\s?80\.000/)).toBeVisible();
@@ -524,7 +525,9 @@ test('phone: an expense in dollars, in my own category, every month', async ({ p
   await cats.getByRole('button', { name: 'Ver más' }).click();
   await cats.getByRole('button', { name: 'Streaming' }).click();
   // "Se repite cada mes", like the +.
-  await page.getByRole('switch', { name: 'Se repite cada mes' }).click();
+  await page.getByTestId('move-repeat').click();
+  await page.getByRole('radio', { name: 'Cada mes' }).click();
+  await page.getByRole('button', { name: 'Listo' }).click();
   await page.getByTestId('split-summary').click();
   await expect(page.getByTestId('split-status')).toHaveText(/\$\s?10 por persona$/);
   await page.getByRole('button', { name: 'Guardar recurrente' }).click();
@@ -605,7 +608,6 @@ test('phone: an expense from another day, and where to pay each other', async ({
   await page.getByLabel('Concepto').fill('Mercado');
   await page.getByTestId('split-summary').click();
   await page.getByRole('radiogroup', { name: '¿Quién pagó?' }).getByRole('button', { name: /Vale/ }).click();
-  await page.getByRole('button', { name: /^COP · Hoy/ }).click();
   const chip = page.getByRole('button', { name: /^Elegir fecha/ });
   await expect(chip).toHaveText('Hoy');
   await chip.click();

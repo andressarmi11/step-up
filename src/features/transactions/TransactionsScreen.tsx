@@ -47,6 +47,8 @@ import { useAllTransactions } from '@/data/local/allTransactions';
  * (its header's MonthNav) and the search (its header's box, ⌘K), and this
  * renders as a card with the table.
  */
+const SCOPE_KEY = 'stepup.movScope';
+
 export interface EmbeddedMovimientos {
   year: number;
   month: number;
@@ -167,12 +169,18 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   // the one actually running (25 Sep – 9 Oct) below it. The rest stay in
   // order underneath.
   const nowKey = calculatePeriod(today, schedule).key;
+  // Esta quincena | Ambas (prototype 2026-12-10): only in a month of two or more
+  // periods that holds today's. Remembered on the phone.
+  const canScope = !searching && windowKeys.length > 1 && windowKeys.includes(nowKey);
+  const [scope, setScopeState] = useState<'now' | 'all'>(() => (localStorage.getItem(SCOPE_KEY) === 'now' ? 'now' : 'all'));
+  const setScope = (next: 'now' | 'all') => { setScopeState(next); localStorage.setItem(SCOPE_KEY, next); };
+  const onlyNow = canScope && scope === 'now';
   const groups = useMemo(() => {
     const all = groupByPeriod(shownRows, schedule, transactions, searching ? undefined : today, searching ? undefined : windowKeys);
     if (searching) return all;
     const current = all.filter((g) => g.key === nowKey);
-    return [...current, ...all.filter((g) => g.key !== nowKey)];
-  }, [shownRows, schedule, transactions, searching, nowKey, today, windowKeys]);
+    return onlyNow ? current : [...current, ...all.filter((g) => g.key !== nowKey)];
+  }, [shownRows, schedule, transactions, searching, nowKey, today, windowKeys, onlyNow]);
   const seeMore = hiddenMatches > 0 ? (
     <button
       type="button"
@@ -698,6 +706,17 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
           <Chip activeRecognizer={statusFilter === 'pagados'} onClick={() => setStatusFilter(statusFilter === 'pagados' ? 'todos' : 'pagados')}>{t('filter.paid')}</Chip>
           <Chip activeRecognizer={cardOnly} onClick={() => setCardOnly(!cardOnly)}>{t('filter.card')}</Chip>
           <Chip activeRecognizer={inboxOnly} onClick={() => setInboxOnly(!inboxOnly)}>{t('filter.inbox')}</Chip>
+        </div>
+      )}
+
+      {canScope && transactions.length > 0 && !inSelection && (
+        <div style={{ marginTop: 12 }}>
+          <Segmented
+            label={t('transactions.scope')}
+            value={scope}
+            onChange={setScope}
+            options={[{ value: 'now', label: t('transactions.scopeNow') }, { value: 'all', label: t('transactions.scopeAll') }]}
+          />
         </div>
       )}
 

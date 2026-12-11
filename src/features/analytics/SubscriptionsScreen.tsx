@@ -142,7 +142,7 @@ export function SubscriptionsScreen() {
                   <Row key={d.key} icon={avatar(d.categoryId)} name={d.name} sub={fill(t('subs.everyMonth'), { day: d.day })} amount={d.amount} />
                 ))}
                 <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
-                  <button type="button" disabled={busy} onClick={() => void make()} style={{ ...button, flex: 1, border: 'none', background: 'var(--q10)', color: 'var(--on-accent)' }}>{t('subs.make')}</button>
+                  <button type="button" disabled={busy} onClick={() => void make()} style={{ ...button, flex: 1, border: 'none', background: 'var(--action)', color: 'var(--on-action)' }}>{t('subs.make')}</button>
                   <button type="button" onClick={ignore} style={{ ...button, flex: 1, border: '1px solid var(--line)', background: 'var(--surface)', color: 'var(--text)' }}>{t('subs.ignore')}</button>
                 </div>
               </section>

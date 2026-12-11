@@ -205,7 +205,7 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
           onClick={() => navigate('/ajustes/presupuestos')}
           style={{
             flex: 'none', minHeight: 36, padding: '0 16px', borderRadius: 999, cursor: 'pointer',
-            border: 'none', background: 'var(--q10)', color: 'var(--on-accent)', fontWeight: 700,
+            border: 'none', background: 'var(--action)', color: 'var(--on-action)', fontWeight: 700,
             fontSize: 'var(--text-sm)',
           }}
         >

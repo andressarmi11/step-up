@@ -12,6 +12,42 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.41.0] — 2026-12-11
+
+Rediseño minimalista (prototipo del 2026-12-10), lotes 1 a 8. Cambia cómo se
+ve; todo lo que la app ya hacía sigue igual, con el logo y los íconos de marca.
+
+### Agregado
+- Ajustes › Tema y barra › Estilo: Tarjeta (A), Al aire (B) o Grafito (C). Cambia
+  el héroe de Inicio, la barra de abajo y el color de los botones principales.
+- Inicio: «Puedes gastar hoy» arriba, con los quince días de la quincena (hoy en
+  ámbar); «Te queda» pasa a una tarjeta debajo.
+- Nuevo movimiento compacto: la moneda se elige tocando el símbolo; fecha, método,
+  cuotas y dividir son botones pequeños que abren su página dentro de la hoja
+  (‹ Volver, misma altura); Repetir es un botón cuadrado junto a Guardar con
+  Cada semana, Cada 2 semanas, Cada mes (día N), Cada año y Personalizar.
+- Ingreso sin categoría, con «Es extra» opcional (categoría Extra, creada al usarla).
+- Movimientos: Esta quincena o Ambas, cuando el mes tiene dos quincenas.
+- Buzón: tocar un aviso completo abre su resumen con Anotar y Editar.
+- Editar un movimiento: cambiar el método de pago pregunta antes (diálogo azul).
+- Perfil: iniciales o símbolo, con ocho colores (en este teléfono); el correo se
+  muestra fijo. Contraseña y Eliminar cuenta con ojito en cada campo.
+- Entrar: portada con la tira de días animada (quieta si el teléfono pide menos
+  movimiento) y paso a paso en la misma pantalla: correo, luego contraseña o
+  «Crear cuenta con este correo». El correo solo nunca dice si tiene cuenta.
+- Página web: las pantallas del tutorial con el diseño nuevo, y el teclado del
+  teléfono en vez de uno propio.
+
+### Cambiado
+- Diálogos: los botones tienen el mismo ancho y se apilan cuando un texto no cabe.
+- Botón principal con el color de acción del estilo (`--action`); ámbar más oscuro
+  (`--q25-fill`) para que el texto blanco se lea.
+- «Hola, Vicent. Te queda en Octubre» con el mes en mayúscula.
+
+### Pruebas
+- e2e al día con el paso a paso de Entrar, Repetir, la moneda en el símbolo,
+  Dividir como botón y el resumen del Buzón.
+
 ## [1.40.1] — 2026-12-10
 
 Prueba Phone (WebKit) en verde otra vez.

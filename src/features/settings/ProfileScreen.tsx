@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from '@/data/supabase/client';
 import { useSession } from '@/features/auth/useSession';
 import { useT } from '@/i18n/language';
 import { Avatar } from './SettingsScreen';
+import { AvatarPicker } from './AvatarPicker';
 import { CloudSection } from './CloudSection';
 import { LogoutSheet } from './LogoutSheet';
 import { SettingsGroup, SettingsRow, card, noteStyle, useSettingsBack } from './ui';
@@ -23,6 +24,7 @@ export function ProfileScreen() {
   const { session } = useSession();
   const settings = useLiveQuery(() => localRepository.getSettings(), []);
   const [logout, setLogout] = useState(false);
+  const [editAvatar, setEditAvatar] = useState(false);
   const inPanel = useContext(SettingsPanelContext);
 
   if (!settings) return null;
@@ -110,9 +112,16 @@ export function ProfileScreen() {
     <Screen title={t('set.profile')} back={back} hideTitle>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '6px 0 8px' }}>
         <Avatar name={settings.displayName} size={84} />
-        <span style={{ fontSize: 'var(--text-xl)', fontWeight: 700, marginTop: 6 }}>{settings.displayName || '—'}</span>
-        <span style={{ fontSize: 'var(--text-base)', color: 'var(--text-muted)' }}>{cloud ? email : t('set.localOnlyShort')}</span>
+        <button type="button" aria-expanded={editAvatar} onClick={() => setEditAvatar((v) => !v)}
+          style={{ minHeight: 44, padding: '0 10px', border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
+          {editAvatar ? t('set.done') : t('profile.editAvatar')}
+        </button>
+        <span style={{ fontSize: 'var(--text-xl)', fontWeight: 700 }}>{settings.displayName || '—'}</span>
+        {/* The email can't be changed (Root, 2026-12-10): shown, not editable. */}
+        <span data-testid="profile-email" style={{ fontSize: 'var(--text-base)', color: 'var(--text-muted)' }}>{cloud ? email : t('set.localOnlyShort')}</span>
+        {cloud && <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>{t('profile.emailFixed')}</span>}
       </div>
+      {editAvatar && <AvatarPicker />}
 
       <div style={{ margin: '22px 6px 8px' }}>
         <label htmlFor="perfil-nombre" style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-faint)' }}>

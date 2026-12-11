@@ -206,10 +206,11 @@ async function openBrowser(browser: Browser, backend: Backend) {
   });
   await page.goto('');
   await page.getByLabel('Correo').fill('sync-test@example.test');
+  await page.getByRole('button', { name: 'Continuar' }).click();
   // exact: the eye next to it is "Mostrar contraseña".
   await page.getByLabel('Contraseña', { exact: true }).fill('test-password-123');
   await syncAfter(page, backend, () => page.getByRole('button', { name: 'Entrar', exact: true }).click());
-  await expect(page.getByLabel('Correo')).toBeHidden();
+  await expect(page.getByLabel('Contraseña', { exact: true })).toBeHidden();
   return { context, page };
 }
 
