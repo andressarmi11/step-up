@@ -36,7 +36,10 @@ test('marks several as paid at once', async ({ page }) => {
   await enterSelectionMode(page);
 
   await page.getByRole('button', { name: /^Seleccionar Mercado$/ }).click();
+  // One picked speaks in singular (Root, 2026-12-11).
+  await expect(page.getByRole('button', { name: 'Marcar pagado', exact: true })).toHaveText('Pagado');
   await page.getByRole('button', { name: /^Seleccionar Cine$/ }).click();
+  await expect(page.getByRole('button', { name: 'Marcar pagados', exact: true })).toHaveText('Pagados');
   await expect(page.getByRole('heading', { name: '2 seleccionados' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Marcar pagados', exact: true }).click();

@@ -218,10 +218,12 @@ export function TransactionRow({
     <div
       data-testid="tx-row"
       data-echo={echo ? '' : undefined}
+      // The blue reaches the card's edges (Root, 2026-12-11): .tx-picked in index.css.
+      className={inSelection && selected ? 'tx-picked' : undefined}
       id={boughtOn ? `pay-${tx.id}` : undefined}
       style={{
         display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', minHeight: 60,
-        background: inSelection && selected ? 'color-mix(in srgb, var(--q10) 8%, transparent)' : 'transparent',
+        background: 'transparent',
         opacity: echo && onSeleccionar ? 0.5 : 1,
       }}
     >

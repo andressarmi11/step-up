@@ -10,7 +10,7 @@ import { seedThreeMonths } from './savingsSeed';
  * Tus datos turns it on later (recording the consent then).
  *
  * Runs in the cloud-sync project (its name matches CLOUD_SYNC): it needs a
- * signed-in account. The bubble only shows over Análisis with data, so three
+ * signed-in account. The chat opens from Inicio's AI button, so three
  * months are seeded first.
  */
 
@@ -29,10 +29,10 @@ async function assistantAnswers(page: Page, answers: Answer[]) {
 }
 
 async function openChat(page: Page) {
-  await page.goto('analisis');
+  await page.goto('');
   const skipTour = page.getByRole('dialog', { name: 'Recorrido de bienvenida' }).getByRole('button', { name: 'Omitir' });
   if (await skipTour.isVisible().catch(() => false)) await skipTour.click();
-  await page.getByRole('button', { name: 'Abrir Step up AI' }).click();
+  await page.getByTestId('home-ai').click();
   const chat = page.getByRole('region', { name: 'Step up AI' });
   await expect(chat.getByTestId('ai-welcome')).toBeVisible();
   return chat;

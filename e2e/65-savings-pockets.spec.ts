@@ -133,11 +133,15 @@ test('the + Ahorro picks the pocket and "Tu ahorro" follows it', async ({ page }
   await page.getByRole('dialog', { name: 'Mis ahorros' }).getByRole('button', { name: 'Cerrar' }).click();
 
   let sheet = await newSaving(page);
-  const pick = sheet.getByRole('radiogroup', { name: 'Ingresar en el bolsillo' });
-  await expect(pick.getByRole('radio', { name: 'Sin asignar' })).toHaveAttribute('aria-checked', 'true');
+  // The pocket is a pill that opens its own page (Root, 2026-12-11: Ahorro was too tall).
+  await expect(sheet.getByTestId('move-pocket')).toHaveText('Sin asignar');
   await sheet.getByLabel('Valor', { exact: true }).fill('50000');
   await expect(sheet.getByTestId('savings-preview')).toContainText('$ 1.000.000');
+  await sheet.getByTestId('move-pocket').click();
+  const pick = sheet.getByRole('radiogroup', { name: 'Ingresar en el bolsillo' });
+  await expect(pick.getByRole('radio', { name: 'Sin asignar' })).toHaveAttribute('aria-checked', 'true');
   await pick.getByRole('radio', { name: 'Moto' }).click();
+  await expect(sheet.getByTestId('move-pocket')).toHaveText('Moto');
   await expect(sheet.getByTestId('savings-preview')).toContainText('$ 0');
   await expect(sheet.getByTestId('savings-preview')).toContainText('$ 50.000');
   await sheet.getByRole('button', { name: 'Ahorrar $ 50.000' }).click();
@@ -146,6 +150,7 @@ test('the + Ahorro picks the pocket and "Tu ahorro" follows it', async ({ page }
   // Sacar del bolsillo: limited to that pocket.
   sheet = await newSaving(page);
   await sheet.getByRole('button', { name: 'Sacar', exact: true }).click();
+  await sheet.getByTestId('move-pocket').click();
   await sheet.getByRole('radiogroup', { name: 'Sacar del bolsillo' }).getByRole('radio', { name: 'Moto' }).click();
   await sheet.getByLabel('Valor', { exact: true }).fill('80000');
   await expect(sheet.getByRole('button', { name: 'Sacar $ 80.000' })).toBeDisabled();

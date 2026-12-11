@@ -810,7 +810,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                   </span>
                 )}
               </div>
-              <div style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', padding: '4px 16px' }} className="divided">
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', padding: '4px 16px', overflow: 'hidden' }} className="divided">
                 {day.transactions.map((tx) => (
                   <TransactionRow
                     key={`${tx.id}${tx.echo ? ':echo' : ''}`}
@@ -839,6 +839,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       {inSelection && !embedded && (
         <SelectionBar
           enabled={selectedIds.length > 0 && !applying}
+          count={selectedIds.length}
           onDelete={() => void deleteSelected()}
           onMarkPaid={() => void markSelectedPaid()}
           onMove={() => openMove(selectedIds.filter((tx) => !(tx as ListTx).echo), () => setSelection(null))}

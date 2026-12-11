@@ -32,6 +32,7 @@ import { useAssistantEnabled } from '@/features/savings/assistant/useAssistant';
 import { RowChevron, SettingsGroup, SettingsRow } from './ui';
 import { LanguageSheet } from './LanguageSheet';
 import { HomeViewSheet } from './HomeViewSheet';
+import { PocketsSheet } from '@/features/pockets/PocketsSheet';
 import { useNavBarLabel } from './NavBarSection';
 import { LogoutSheet } from './LogoutSheet';
 import { requestTour } from '@/features/tour/tourFlag';
@@ -74,7 +75,7 @@ export function SettingsScreen({ asNav = false }: {
     recurring: await db.recurringRules.count(),
     budgets: (await localRepository.listBudgets(year, month)).filter((b) => b.amount > 0).length,
   }), [year, month]);
-  const [sheet, setSheet] = useState<'language' | 'logout' | 'home' | null>(null);
+  const [sheet, setSheet] = useState<'language' | 'logout' | 'home' | 'savings' | null>(null);
   const navBarLabel = useNavBarLabel();
   const push = usePushNotifications();
   const navigate = useNavigate();
@@ -130,8 +131,8 @@ export function SettingsScreen({ asNav = false }: {
           value: counts ? (counts.budgets ? String(counts.budgets) : t('set.none')) : '', to: '/ajustes/presupuestos' })}
         {row({ icon: <IconRepeat {...ICON} />, label: t('recurring.title'),
           value: counts ? String(counts.recurring) : '', to: '/ajustes/recurrentes' })}
-        {!asNav && row({ icon: <IconPigMoney {...ICON} />, label: t('set.savingsPockets'), to: '/analisis/ahorrar' })}
-        {!asNav && row({ icon: <IconPlane {...ICON} />, label: t('trips.title'), to: '/viajes' })}
+        {!asNav && row({ icon: <IconPigMoney {...ICON} />, label: t('set.savingsPockets'), onClick: () => setSheet('savings') })}
+        {!asNav && row({ icon: <IconPlane {...ICON} />, label: t('trips.title'), to: '/viajes?desde=ajustes' })}
         {!asNav && cloud && row({ icon: <IconUsers {...ICON} />, label: t('shared.title'), to: '/compartidas' })}
         {row({ icon: <IconScale {...ICON} />, label: t('reconcile.title'), value: reconcileValue, to: '/ajustes/cuadre' })}
       </SettingsGroup>
@@ -191,6 +192,7 @@ export function SettingsScreen({ asNav = false }: {
           onClose={() => setSheet(null)}
         />
       )}
+      {sheet === 'savings' && <PocketsSheet onClose={() => setSheet(null)} />}
       {sheet === 'logout' && <LogoutSheet email={session?.user.email ?? ''} onClose={() => setSheet(null)} />}
   </>);
 

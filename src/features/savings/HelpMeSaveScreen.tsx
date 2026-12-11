@@ -170,8 +170,9 @@ export function HelpMeSaveScreen() {
     return (
       <ViewportOverlay label={t('ai.name')}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 44, flex: 'none' }}>
-          <button type="button" onClick={() => go('main')} style={linkButton}>
-            <span aria-hidden style={{ fontSize: 'var(--fs-22)', lineHeight: 1 }}>‹</span>{t('ai.back')}
+          {/* Opened straight on the chat: back goes where you came from, not to the plan (Root, 2026-12-11). */}
+          <button type="button" onClick={() => (askFirst ? navigate(backTo) : go('main'))} style={linkButton}>
+            <span aria-hidden style={{ fontSize: 'var(--fs-22)', lineHeight: 1 }}>‹</span>{askFirst ? t(fromBudgets ? 'save.backBudgets' : 'save.backAnalysis') : t('ai.back')}
           </button>
           <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)', fontWeight: 600 }}>{t('ai.step')}</span>
         </div>

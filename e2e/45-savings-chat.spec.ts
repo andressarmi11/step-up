@@ -159,9 +159,20 @@ test.describe('phone', () => {
     // iOS's keyboard is see-through: below the chat there is only the backdrop, never the page.
     expect(await page.evaluate(() => document.elementFromPoint(100, 700)?.getAttribute('data-testid'))).toBe('ai-backdrop');
 
-    await chat.getByRole('button', { name: /Plan/ }).first().click();
-    await expect(page.getByRole('region', { name: 'Ayúdame a ahorrar' })).toBeVisible();
+    // Opened straight on the chat: back goes where it came from, not to the plan (Root, 2026-12-11).
+    await chat.getByRole('button', { name: 'Análisis', exact: true }).click();
+    await expect(page).toHaveURL(/\/analisis$/);
     expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
+  });
+
+  test('the AI button on Inicio opens the chat over Inicio and comes back to it', async ({ page }) => {
+    await page.goto('');
+    await page.getByTestId('home-ai').click();
+    const chat = page.getByRole('region', { name: 'Step up AI' });
+    await expect(chat.getByTestId('ai-welcome')).toBeVisible();
+    await chat.getByRole('button', { name: 'Inicio', exact: true }).click();
+    await expect(chat).toHaveCount(0);
+    await expect(page).toHaveURL(/\/$/);
   });
 
   test.describe('touch', () => {

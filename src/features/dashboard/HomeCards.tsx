@@ -1,4 +1,5 @@
 import { IconCalendar, IconCheck, IconChevronRight, IconMessageCircle, IconPigMoney, IconWallet } from '@tabler/icons-react';
+import { lazy, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MovementAvatar } from '@/components/ui/BrandIcon';
 import { formatMoney } from '@/domain/money/format';
@@ -44,9 +45,14 @@ const nameStyle: React.CSSProperties = { fontSize: 'var(--fs-17)', fontWeight: 5
 export const rowLine: React.CSSProperties = { boxShadow: 'inset 0 1px 0 var(--line)' };
 
 /** The avatar, the day (or "Hola" in Grafito) and the name; Step up AI, Compartidas and the buzón on the right. */
+// Its own chunk: the chat opens over Inicio, only when asked.
+const AssistantOverlay = lazy(() => import('@/features/savings/assistant/AssistantOverlay').then((m) => ({ default: m.AssistantOverlay })));
+
 export function HomeHeader({ name, today, hello }: { name: string; today: string; hello: boolean }) {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
+  // Over Inicio, not a route: "‹ Inicio" leaves you where you were (Root, 2026-12-11).
+  const [aiOpen, setAiOpen] = useState(false);
   return (
     <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 48 }}>
       <button
@@ -68,7 +74,7 @@ export function HomeHeader({ name, today, hello }: { name: string; today: string
         <button
           type="button"
           data-testid="home-ai"
-          onClick={() => navigate('/analisis/ahorrar?ai=1')}
+          onClick={() => setAiOpen(true)}
           aria-label={t('ai.name')}
           className="row-hover"
           style={{ width: 44, height: 44, borderRadius: 999, border: 'none', padding: 0, background: 'var(--surface)', color: 'var(--text)', display: 'grid', placeItems: 'center', cursor: 'pointer' }}
@@ -78,12 +84,13 @@ export function HomeHeader({ name, today, hello }: { name: string; today: string
         <SharedHeaderButton />
         <InboxButton />
       </span>
+      {aiOpen && <Suspense fallback={null}><AssistantOverlay backLabel={t('nav.home')} onClose={() => setAiOpen(false)} /></Suspense>}
     </header>
   );
 }
 
 /** "Resumen · Esta quincena": Recibido and Gastado against the period before, then Te queda and Saldo a favor. */
-export function SummaryCard({ periodTitle, received, spent, prevReceived, prevSpent, left, carry, carryOpen, carryNote, onCarry, onOpen }: {
+export function SummaryCard({ periodTitle, received, spent, prevReceived, prevSpent, left, carry, carryNote, onCarry, onOpen }: {
   periodTitle: string;
   received: number;
   spent: number;
@@ -91,9 +98,9 @@ export function SummaryCard({ periodTitle, received, spent, prevReceived, prevSp
   prevSpent: number;
   left: number;
   carry: number;
-  carryOpen: boolean;
   carryNote: string;
-  onCarry: () => void;
+  /** Opens the Saldo a favor in its form, where the amount can be typed (1.40.0); null when there is none. */
+  onCarry: (() => void) | null;
   onOpen: () => void;
 }) {
   const t = useT();
@@ -139,16 +146,20 @@ export function SummaryCard({ periodTitle, received, spent, prevReceived, prevSp
       <button
         type="button"
         data-testid="home-carry"
-        aria-expanded={carryNote ? carryOpen : undefined}
-        onClick={onCarry}
-        style={{ ...line, padding: 0, borderLeft: 'none', borderRight: 'none', borderBottom: 'none', background: 'none', font: 'inherit', cursor: 'pointer', textAlign: 'left' }}
+        onClick={onCarry ?? undefined}
+        disabled={!onCarry}
+        aria-label={onCarry ? `${t('home.carryLabel')} ${formatMoney(carry)}. ${t('home.carryEdit')}` : undefined}
+        style={{ ...line, gap: 8, padding: 0, borderLeft: 'none', borderRight: 'none', borderBottom: 'none', background: 'none', font: 'inherit', cursor: onCarry ? 'pointer' : 'default', textAlign: 'left', color: 'var(--text-muted)' }}
       >
-        <span>{t('home.carryLabel')}</span>
-        <span className="figures" style={{ fontWeight: 500, color: carry > 0 ? 'var(--text)' : 'var(--text-muted)' }}>{formatMoney(carry)}</span>
+        <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, padding: carryNote ? '8px 0' : 0 }}>
+          <span>{t('home.carryLabel')}</span>
+          {carryNote && <span data-testid="home-carry-from" style={{ fontSize: 'var(--fs-13)' }}>{carryNote}</span>}
+        </span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <span className="figures" style={{ fontWeight: 500, color: carry > 0 ? 'var(--text)' : 'var(--text-muted)' }}>{formatMoney(carry)}</span>
+          {onCarry && <IconChevronRight size={16} stroke={2} aria-hidden style={{ opacity: 0.6 }} />}
+        </span>
       </button>
-      {carryOpen && carryNote && (
-        <p data-testid="home-carry-from" style={{ margin: 0, fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{carryNote}</p>
-      )}
     </section>
   );
 }
