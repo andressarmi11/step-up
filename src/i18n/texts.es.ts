@@ -127,6 +127,7 @@ export const ES = {
     'transactions.remaining': 'Restante',
     'transactions.selectAll': 'Todos',
     'transactions.markPaidMany': 'Marcar pagados',
+    'transactions.markPaidShort': 'Pagados',
     'transactions.done': 'Listo',
     'transactions.collapsedSummary': '{n} mov. · Restante {amount}',
     'transactions.collapsedSummaryOne': '{n} mov. · Restante {amount}',

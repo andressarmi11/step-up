@@ -1,7 +1,7 @@
 # Graph Report - step-up  (2026-12-11)
 
 ## Corpus Check
-- 786 files · ~867,092 words
+- 786 files · ~867,143 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 50 file(s) not represented in the graph (top: (none) 16, .xml 14, .properties 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `da6a4f50`
+- Built from commit: `65bab65f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -382,24 +382,24 @@
 2. `fill()` - 301 edges
 3. `Changelog` - 212 edges
 4. `formatMoney()` - 172 edges
-5. `react` - 152 edges
-6. `Transaction` - 152 edges
+5. `Transaction` - 152 edges
+6. `react` - 152 edges
 7. `vitest` - 137 edges
 8. `todayISO()` - 109 edges
 9. `DashboardScreen()` - 107 edges
 10. `showToast()` - 103 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `How it works` --references--> `BankNotificationService`  [INFERRED]
-  docs/APP_NATIVA.md → android/app/src/main/java/com/stepupfinance/app/BankNotificationService.java
-- `Permisos del APK (manifiesto fusionado, revisado 2026-10-27)` --references--> `BankNotificationService`  [INFERRED]
-  docs/DATA_SAFETY.md → android/app/src/main/java/com/stepupfinance/app/BankNotificationService.java
 - `Added (auditoría 1.4.0, parte A)` --references--> `BankNoticeFilterTest`  [INFERRED]
   CHANGELOG.md → android/app/src/test/java/com/stepupfinance/app/BankNoticeFilterTest.java
-- `Tests` --references--> `switchLanguage()`  [INFERRED]
-  CHANGELOG.md → e2e/fixtures.ts
-- `Added` --references--> `useBreakpoint()`  [INFERRED]
-  CHANGELOG.md → src/app/useBreakpoint.ts
+- `Fixed` --references--> `useDialogo()`  [INFERRED]
+  CHANGELOG.md → src/components/ui/useDialogo.ts
+- `Added` --references--> `SavingsPlan`  [INFERRED]
+  CHANGELOG.md → src/domain/types.ts
+- `Tests` --references--> `planBudgetSet()`  [INFERRED]
+  CHANGELOG.md → src/domain/budget/months.ts
+- `Tests` --references--> `periodMonthOf()`  [INFERRED]
+  CHANGELOG.md → src/domain/period/period.ts
 
 ## Import Cycles
 - 2-file cycle: `src/components/ui/MonthNav.tsx -> src/i18n/language.tsx -> src/components/ui/MonthNav.tsx`
@@ -1397,16 +1397,16 @@ Nodes (3): [1.37.2] — 2026-12-05, Docs, Fixed
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Changelog` connect `Changelog` to `status.ts`, `RecurringRuleForm.tsx`, `[1.37.0] — 2026-11-25`, `README.md`, `[1.4.0] — 2026-09-30 · series 6`, `[1.38.0] — 2026-12-05`, `[1.4.1] — 2026-11-03 · series 2`, `[0.3.0] — Phases 3 to 12: complete local-first MVP`, `[0.4.0] — Phases 15 to 17: E2E, deployment and final documentation`, `[1.0.0] — 2026-10-19 · series 5`, `[1.2.0] — 2026-10-19 · series 5`, `[1.13.2] — 2026-10-08 · series 6`, `[1.39.0] — 2026-12-08`, `[1.10.0] — 2026-11-05`, `[1.38.1] — 2026-12-06`, `[1.0.1] — 2026-10-26 · series 3`, `[1.0.1] — 2026-10-27 · series 2`, `[1.17.0] — 2026-10-09 · series 6`, `[1.20.0] — 2026-10-12 · series 6`, `[1.31.0] — 2026-11-16`, `[1.35.0] — 2026-11-24`, `[1.3.0] — 2026-11-04 · series 1`, `[1.3.0] — Scheduling by voice, flexible budgets and recurring items · series 6`, `[1.6.0] — 2026-10-26 · series 4`, `[1.7.0] — 2026-11-05`, `[1.40.0] — 2026-12-10`, `[1.0.3] — 2026-10-26 · series 3`, `[1.12.1] — 2026-10-08 · series 6`, `[1.0.0-beta.1] — 2026-10-15`, `[1.0.0-beta.2] — 2026-10-15`, `[1.0.0-beta.6] — 2026-10-15`, `[1.0.0-beta.4] — 2026-10-15`, `[1.0.0-beta.7] — 2026-10-15`, `[1.0.0-beta.8] — 2026-10-15`, `[1.10.0] — 2026-10-07 · series 6`, `[1.13.0] — 2026-10-08 · series 6`, `[1.15.0] — 2026-10-08 · series 6`, `[1.15.0] — 2026-11-10`, `[1.16.0] — 2026-11-10`, `[1.18.0] — 2026-10-09 · series 6`, `[1.19.0] — 2026-10-12 · series 6`, `[1.1.0] — 2026-10-20 · series 4`, `[1.1.0] — 2026-11-04 · series 1`, `[1.20.0] — 2026-11-10`, `[1.41.0] — 2026-12-11`, `[1.23.2] — 2026-10-13 · series 6`, `[1.26.0] — 2026-10-14 · series 6`, `[1.27.0] — 2026-11-10`, `[1.27.2] — 2026-11-15`, `[1.28.0] — 2026-10-14 · series 6`, `[1.28.0] — 2026-11-15`, `[1.2.0] — 2026-10-25 · series 4`, `[1.30.0] — 2026-11-16`, `[1.3.0] — 2026-10-19 · series 5`, `[1.4.0] — 2026-10-19 · series 5`, `[1.4.0] — 2026-10-26 · series 4`, `[1.4.1] — 2026-10-01 · series 6`, `[1.5.0] — 2026-11-04 · series 1`, `[1.6.0] — 2026-11-04 · series 1`, `[1.6.0] — 2026-11-05`, `[1.7.0] — 2026-10-03 · series 6`, `[1.8.0] — 2026-10-04 · series 6`, `[1.6.0] — 2026-10-01 · series 6`, `useConfirm`, `[1.0.3] — 2026-10-27 · series 2`, `[1.34.0] — 2026-11-23`, `[1.11.0] — 2026-10-08 · series 6`, `[1.11.2] — 2026-11-05`, `[1.14.1] — 2026-11-10`, `[1.12.2] — 2026-10-08 · series 6`, `[1.16.0] — 2026-10-08 · series 6`, `[1.33.0] — 2026-11-16`, `[1.37.1] — 2026-11-25`, `[1.19.0] — 2026-11-10`, `[1.23.3] — 2026-10-14 · series 6`, `[1.0.2] — 2026-10-26 · series 3`, `[1.0.4] — 2026-10-27 · series 2`, `[1.23.1] — 2026-10-13 · series 6`, `[1.24.0] — 2026-10-14 · series 6`, `[1.27.2] — 2026-10-14 · series 6`, `[1.4.2] — 2026-11-04 · series 1`, `[1.24.0] — 2026-11-10`, `[1.12.0] — 2026-11-06`, `[1.13.2] — 2026-11-10`, `[1.2.1] — 2026-11-04 · series 1`, `[1.11.0] — 2026-11-05`, `[1.11.1] — 2026-11-05`, `[1.2.2] — 2026-10-19 · series 5`, `[1.38.2] — 2026-12-06`, `[1.5.0] — 2026-10-01 · series 6`, `[1.14.0] — 2026-10-08 · series 6`, `[1.2.1] — 2026-10-19 · series 5`, `[1.3.0] — 2026-10-26 · series 4`, `[1.42.1] — 2026-12-11`, `[1.18.1] — 2026-10-09 · series 6`, `[1.14.2] — 2026-11-10`, `[1.17.0] — 2026-11-10`, `[1.4.1] — 2026-10-26 · series 4`, `[1.20.1] — 2026-10-12 · series 6`, `[1.39.2] — 2026-12-09`, `[1.20.2] — 2026-10-12 · series 6`, `[1.23.0] — 2026-10-13 · series 6`, `[1.37.2] — 2026-12-05`, `[1.0.0-beta.3] — 2026-10-15`, `[1.7.1] — 2026-11-04 · series 1`, `[1.27.0] — 2026-10-14 · series 6`, `[1.27.1] — 2026-10-14 · series 6`, `[1.25.0] — 2026-11-10`, `[1.6.1] — 2026-10-01 · series 6`, `[1.13.1] — 2026-10-08 · series 6`, `[1.2.1] — 2026-10-28 · series 2`, `[1.3.1] — 2026-10-26 · series 4`, `[1.4.1] — 2026-11-04 · series 1`, `[1.2.0] — 2026-11-04 · series 1`, `[1.16.1] — 2026-11-10`, `[1.0.4] — 2026-10-26 · series 3`, `[1.18.0] — 2026-11-10`, `[1.13.3] — 2026-11-10`, `[1.16.1] — 2026-10-09 · series 6`, `[1.6.1] — 2026-10-26 · series 4`, `[1.14.0] — 2026-11-10`, `[1.9.1] — 2026-11-05`, `[1.1.0] — 2026-10-28 · series 2`, `[1.1.3] — 2026-10-21 · series 4`, `[1.26.1] — 2026-11-10`, `[1.2.1] — 2026-10-25 · series 4`, `[1.1.2] — 2026-10-20 · series 4`, `[1.36.0] — 2026-11-24`, `[1.22.0] — 2026-10-13 · series 6`, `[1.25.0] — 2026-10-14 · series 6`, `[1.3.0] — 2026-10-28 · series 2`, `[1.6.2] — 2026-10-03 · series 6`, `[1.2.0] — 2026-10-28 · series 2`, `[1.8.0] — 2026-10-26 · series 4`, `[1.9.1] — 2026-10-26 · series 4`, `[1.39.1] — 2026-12-09`, `[1.2.1] — 2026-11-04`, `[1.9.2] — 2026-10-04 · series 6`, `[1.2.3] — 2026-10-19 · series 5`, `[1.8.1] — 2026-10-04 · series 6`, `[1.33.1] — 2026-11-21`, `[1.39.3] — 2026-12-10`, `[1.40.1] — 2026-12-10`, `[1.4.0] — 2026-11-03 · series 2`, `[1.4.0] — 2026-11-04 · series 1`, `[1.42.0] — 2026-12-11`, `[1.15.1] — 2026-10-08 · series 6`, `[1.5.0] — 2026-10-20 · series 5`, `[1.6.1] — 2026-10-20 · series 5`, `[1.8.0] — 2026-11-05`, `[1.20.3] — 2026-10-13 · series 6`, `[1.26.0] — 2026-11-10`, `[1.27.1] — 2026-11-10`, `[1.7.2] — 2026-11-04 · series 1`, `[1.9.0] — 2026-10-26 · series 4`?**
-  _High betweenness centrality (0.174) - this node is a cross-community bridge._
+  _High betweenness centrality (0.187) - this node is a cross-community bridge._
+- **Are the 8 inferred relationships involving `Transaction` (e.g. with `Added` and `Data model`) actually correct?**
+  _`Transaction` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PackageDescription` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `nativeNotifications.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.1476923076923077 - nodes in this community are weakly interconnected._
 - **Why does `[1.23.0] — 2026-11-10` connect `RecurringRuleForm.tsx` to `formatMoney`, `Changelog`, `PaymentMethodsScreen.tsx`?**
-  _High betweenness centrality (0.110) - this node is a cross-community bridge._
+  _High betweenness centrality (0.123) - this node is a cross-community bridge._
 - **Should `Transaction` be split into smaller, more focused modules?**
   _Cohesion score 0.06142728093947606 - nodes in this community are weakly interconnected._
 - **Why does `useT()` connect `useT` to `LegalScreen.tsx`, `usePlanDraft.ts`, `useInboxReview.ts`, `TabBar.tsx`, `ChartEditor.tsx`, `SettingsScreen.tsx`, `TransactionsScreen.tsx`, `glassSheets.ts`, `GroupParts.tsx`, `DashboardScreen.tsx`, `ISODate`, `ConfirmSheet.tsx`, `AnalyticsScreen.tsx`, `Forms.tsx`, `formatMoney`, `HelpMeSaveScreen.tsx`, `Forms.tsx`, `format.ts`, `BankNoticesSection.tsx`, `BudgetColumns.tsx`, `translateError`, `Skeleton.tsx`, `AnalyticsScreen`, `ConsentGate.tsx`, `fill`, `main.tsx`, `AnalyticsDesktopLayout.tsx`, `SplitSection.tsx`, `chartLayout.ts`, `NavBarSection.tsx`, `RecurringRuleForm.tsx`, `NewMovementSheet.tsx`, `SignInScreen.tsx`, `PocketsSheet.tsx`, `todayISO`, `TransactionForm.tsx`, `QuickEntrySheet.tsx`, `IncomeBalanceCard`, `PaymentMethodsScreen.tsx`, `language.tsx`, `useBreakpoint`, `InboxFields.tsx`, `WhatsNew.tsx`?**
-  _High betweenness centrality (0.076) - this node is a cross-community bridge._
-- **Should `usePlanDraft.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06433566433566433 - nodes in this community are weakly interconnected._
+  _High betweenness centrality (0.088) - this node is a cross-community bridge._

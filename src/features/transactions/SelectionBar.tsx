@@ -24,7 +24,7 @@ export function SelectionBar({ enabled, onDelete, onMarkPaid, onMove }: {
         background: 'var(--surface)', borderTop: '1px solid var(--line)',
       }}
     >
-      <div style={{ maxWidth: 560, marginInline: 'auto', display: 'grid', gridTemplateColumns: onMove ? '1fr 1fr 1.4fr' : '1fr 1.5fr', gap: 10 }}>
+      <div style={{ maxWidth: 560, marginInline: 'auto', display: 'grid', gridTemplateColumns: onMove ? '1fr 1fr 1fr' : '1fr 1fr', gap: 8 }}>
         <button type="button" onClick={onDelete} disabled={!enabled} style={barAction(enabled, false)}>
           <IconTrash size={17} stroke={2} aria-hidden />
           {t('action.delete')}
@@ -35,9 +35,10 @@ export function SelectionBar({ enabled, onDelete, onMarkPaid, onMove }: {
             {t('move.selected')}
           </button>
         )}
-        <button type="button" onClick={onMarkPaid} disabled={!enabled} style={barAction(enabled, true)}>
+        {/* One short word on one line, like its neighbours (Root, 2026-12-11: "Marcar pagados" broke in two). */}
+        <button type="button" onClick={onMarkPaid} disabled={!enabled} aria-label={t('transactions.markPaidMany')} style={barAction(enabled, true)}>
           <IconCheck size={17} stroke={2.4} aria-hidden />
-          {t('transactions.markPaidMany')}
+          {t('transactions.markPaidShort')}
         </button>
       </div>
     </div>
@@ -50,6 +51,6 @@ function barAction(on: boolean, primary: boolean): React.CSSProperties {
     border: primary ? 'none' : '1px solid var(--line-strong)',
     background: primary ? (on ? 'var(--q10)' : 'var(--surface-sunken)') : 'none',
     color: !on ? 'var(--text-faint)' : primary ? 'var(--on-accent)' : 'var(--danger-text)',
-    fontWeight: 700, fontSize: 'var(--fs-15)', cursor: on ? 'pointer' : 'not-allowed',
+    fontWeight: 600, fontSize: 'var(--fs-15)', whiteSpace: 'nowrap', minWidth: 0, padding: '0 8px', cursor: on ? 'pointer' : 'not-allowed',
   };
 }
