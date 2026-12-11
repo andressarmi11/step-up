@@ -15,6 +15,7 @@ import { rememberPendingJoin } from './features/shared/pendingJoin';
 import { IS_NATIVE, listenToAppLinks } from './lib/native';
 import { isAppLink } from './features/landing/appLink';
 import { watchUnhandledRejections } from './lib/reportError';
+import { startServiceWorker } from './lib/swUpdate';
 
 // The tab bar's transparency (BARRA.md), before React paints anything.
 // A failure nobody caught reaches the Worker's logs (audit OPS-5).
@@ -28,6 +29,8 @@ applyTextSize();
 rememberPendingJoin();
 // In the Android/iOS app, stepup-finance.com links open inside it.
 void listenToAppLinks();
+// Web only: the service worker, waiting for "Recargar" on a new deploy (audit T-10).
+if (!IS_NATIVE) startServiceWorker();
 
 void ensureSeedData().then(() => materializeRecurringRules());
 // The Android/iOS app: reminders on this phone get their notifications,
