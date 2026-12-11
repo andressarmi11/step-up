@@ -28,6 +28,7 @@ import { calculateCreditCardCycle, initialStatus } from '@/domain/credit-card/cy
 import { inferFromConcept, normalize } from '@/domain/inference/conceptInference';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
 import { interpretText } from '@/domain/nlp/interpret';
+import { DEFAULT_CATEGORIES } from '@/domain/seed/defaultCategories';
 import { categoryColor } from '@/domain/seed/categoryColor';
 import { savingsTotal } from '@/domain/savings/total';
 import { SAVINGS_CATEGORY_ID, type Category, type RecurringRule, type Transaction } from '@/domain/types';
@@ -355,6 +356,10 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     const foreign = cur !== mainCurrency ? { currency: cur, originalAmount: original, fxRate } : {};
     const name = concept.trim() || defaultName;
     const categoryOf = saving ? SAVINGS_CATEGORY_ID : categoryId;
+    // "Es extra" files the income under Extra, made the first time it's used.
+    if (categoryOf === EXTRA_INCOME_ID && !categories.some((c) => c.id === EXTRA_INCOME_ID && !c.isArchived)) {
+      await localRepository.saveCategory({ id: EXTRA_INCOME_ID, name: t('move.extraName'), icon: 'growth', color: DEFAULT_CATEGORIES.find((c) => c.id === 'cat-viajes')?.color ?? '', kind: 'income', isArchived: false, sortOrder: 13, updatedAt: '' });
+    }
 
     if (repeat) {
       const rule: RecurringRule = {
@@ -693,7 +698,8 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
           )}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 14 }}>
-            {!saving && (
+            {/* An income has no category (Root, 2026-12-10): only "Es extra", a pill below. */}
+            {!saving && (!income || group) && (
               <ChipRow<Category>
                 items={cats}
                 keyOf={(c) => c.id}
@@ -734,6 +740,11 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
 
             {/* The details as small pills (prototype 2026-12-10): each opens its own page in the sheet. */}
             <div role="group" aria-label={t('move.details')} style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 6px', justifyContent: 'center' }}>
+              {income && !group && (
+                <button type="button" aria-pressed={pickedCategory === EXTRA_INCOME_ID} onClick={() => setCategoryId(pickedCategory === EXTRA_INCOME_ID ? null : EXTRA_INCOME_ID)} className="hit" style={pillStyle(pickedCategory === EXTRA_INCOME_ID)}>
+                  {t('move.isExtra')}
+                </button>
+              )}
               {(!repeat || freq !== 'monthly') && !asOpening && (
                 <button type="button" data-testid="move-date" onClick={() => openPage('date')} aria-label={fill(t('form.chooseDate'), { date: relativeDayLabel(date, today, t) })} className="hit" style={pillStyle(date !== today)}>
                   <IconCalendar size={14} stroke={2} aria-hidden />{repeat ? fill(t('rep.from'), { date: relativeDayLabel(date, today, t) }) : relativeDayLabel(date, today, t)}
@@ -898,6 +909,9 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     </>
   );
 }
+
+/** The category an "Es extra" income takes; any other income goes without one. */
+const EXTRA_INCOME_ID = 'cat-extra';
 
 const PAGE_TITLE = {
   currency: 'move.pageCurrency', date: 'move.pageDate', method: 'form.paymentMethod', cuotas: 'form.installments', split: 'move.split', repeat: 'rep.title',

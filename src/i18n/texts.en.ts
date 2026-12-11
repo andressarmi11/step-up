@@ -1952,6 +1952,8 @@ export const EN: Partial<Record<TextKey, string>> = {
     'move.noSplit': 'Don’t split',
     'move.splitShort': 'Split',
     'move.pageCurrency': 'Currency',
+    'move.isExtra': 'It’s extra',
+    'move.extraName': 'Extra',
     'move.pageDate': 'Date',
     'rep.title': 'Repeat',
     'rep.short': 'Repeat',

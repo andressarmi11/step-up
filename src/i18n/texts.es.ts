@@ -1967,6 +1967,8 @@ export const ES = {
     'move.noSplit': 'No dividir',
     'move.splitShort': 'Dividir',
     'move.pageCurrency': 'Moneda',
+    'move.isExtra': 'Es extra',
+    'move.extraName': 'Extra',
     'move.pageDate': 'Fecha',
     'rep.title': 'Repetir',
     'rep.short': 'Repetir',
