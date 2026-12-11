@@ -296,6 +296,8 @@ async function fakeBackend(context: BrowserContext, shared: FakeShared) {
 async function signIn(page: Page, sidebar: boolean) {
   await page.goto('');
   await page.getByLabel(/^(Correo|Email)$/).fill(EMAIL);
+  // Step by step (2026-12-10): Continuar, then the password.
+  await page.getByRole('button', { name: /^(Continuar|Continue)$/ }).click();
   await page.getByLabel(/^(Contraseña|Password)$/).fill('clave-actual-123');
   await page.getByRole('button', { name: /^(Entrar|Sign in)$/ }).click();
   if (sidebar) await expect(page.getByRole('complementary', { name: 'Barra lateral' })).toBeVisible({ timeout: 15_000 });
