@@ -27,6 +27,7 @@ export function ChartCard({ title, summary, collapsed, onToggle, onEdit, childre
         {onEdit && (
           <button
             type="button"
+            className="hit"
             onClick={onEdit}
             aria-label={fill(t('chart.edit'), { title })}
             style={{

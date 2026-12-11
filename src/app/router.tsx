@@ -122,6 +122,9 @@ export const router = createBrowserRouter(
         // An invite link (stepup-finance.com/u/<code>): inside AppLayout, so it
         // asks to sign in first.
         { path: 'u/:code', element: <Suspense fallback={<LazyFallback />}><JoinScreen /></Suspense> },
+        // An old or mistyped link goes to Inicio, never the router's
+        // developer 404 page (audit 2026-12-11, FE-11).
+        { path: '*', element: <Navigate to="/" replace /> },
       ],
     },
     // Legal lives OUTSIDE AppLayout, i.e. outside AuthGate and

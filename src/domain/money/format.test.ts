@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCompact, formatMoney, formatMoneyCents, parseMoney, shownTyped, unshownTyped } from './format';
+import { formatCompact, noBreak, formatMoney, formatMoneyCents, parseMoney, shownTyped, unshownTyped } from './format';
 
 describe('formatMoney', () => {
   it('uses Colombian format with a dot as thousands separator', () => {
@@ -121,5 +121,13 @@ describe('shownTyped / unshownTyped (amounts with cents, 1.43.1)', () => {
     expect(unshownTyped('20.000', '', 'USD')).toBe('20000');
     expect(unshownTyped('1.000.000', '', 'USD')).toBe('1000000');
     expect(unshownTyped('4.99', '', 'USD')).toBe('4.99');
+  });
+});
+
+describe('noBreak (audit 2026-12-11, FE-3)', () => {
+  it('ties the symbol and the sign to the figure, not the words', () => {
+    expect(noBreak('de $ 51.078')).toBe('de $ 51.078');
+    expect(noBreak('+ $ 38.000 con tarjeta')).toBe('+ $ 38.000 con tarjeta');
+    expect(noBreak('1.234,50 €')).toBe('1.234,50 €');
   });
 });

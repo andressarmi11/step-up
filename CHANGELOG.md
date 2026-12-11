@@ -12,6 +12,47 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.44.2] — 2026-12-11
+
+Auditoría total 2026-12-11, PR-2 (pantallas, Novedades y back). Todo lo de
+pantalla pasó por unslop. Decisiones de Root: todas las ★. Migración 0070
+(ya aplicada en prod por el conector).
+
+### Arreglado
+
+- **Movimientos a 360-375 px** (FE-1): "Ambas quincenas" ya no queda cortado
+  ni tapado; Lista/Calendario bajan a su propia línea cuando no caben.
+- **Grafito con un solo acento** (FE-4, D6 a): los botones principales, los
+  enlaces, los "‹ Atrás", los checks y los deslizadores van en negro (blanco
+  en oscuro), con el token nuevo `--link`.
+- **Contraste en Grafito** (FE-2, FE-6): iconos de la barra en claro ≥ 3:1 y
+  días que vienen en la franja con el texto atenuado, sin opacidad.
+- **El "$" nunca se queda solo** al final de una línea del héroe (FE-3).
+- **Toques de 44 px con datos** (FE-5): filas de movimientos, chips de Inicio,
+  "Ver todo", Resumen, "Pago Tarjeta ›", Análisis (Editar, Organizar, Definir,
+  Variables/Débito/Crédito), buscador y "Listo" de Moneda, "‹ Inicio" de la AI.
+- **Pulido** (FE-7, FE-9, FE-11, FE-12): filas dormidas de congelar sin
+  opacidad; Ahorro con su propio ejemplo ("¿Para qué? ej. Viaje") y sin
+  recordatorio para hoy o antes; "Cada semana"/"Cada mes" en singular; el "0"
+  vacío del monto legible; una ruta que no existe lleva a Inicio; el control
+  segmentado igual con "Oscuro" elegido a mano.
+- **Novedades al saltar varias versiones** (PRD-1): primero una línea de cada
+  versión; la e2e 84 lee la versión de `package.json` (QA-2).
+- **send-reminders** deja rastro si fallan los avisos de congelar (BE-1).
+  Hay que redesplegar `send-reminders`.
+- **Política de privacidad** (LEG-1, D5 a): nombra el aviso de congelar y su
+  paso por Firebase. Cambio de redacción: nadie vuelve a aceptar.
+
+### Seguridad
+
+- **0070** (SEC-1): `shared_freezes` y `shared_notices` sin permisos de tabla
+  para `anon` ni `authenticated`, con su caso en pgTAP.
+
+### Pruebas
+
+- e2e 76 con datos a 360 px en los tres estilos; e2e 94 de ruta desconocida;
+  Phone (WebKit) suma 56, 45, 52, 39 y 42.
+
 ## [1.44.1] — 2026-12-11
 
 Auditoría total 2026-12-11, PR-1 (cifras y montos). Decisiones de Root: todas

@@ -397,6 +397,6 @@ const bareInput: CSSProperties = {
 
 const textButton: CSSProperties = {
   border: 'none', background: 'none', padding: '6px 0', minHeight: 'var(--tap)',
-  color: 'var(--q10)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer',
+  color: 'var(--link)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer',
 };
 

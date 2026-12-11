@@ -125,7 +125,7 @@ export function SummaryCard({ periodTitle, received, spent, prevReceived, prevSp
       <button
         type="button"
         onClick={onOpen}
-        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', padding: 0, border: 'none', background: 'none', color: 'var(--text)', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}
+        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', minHeight: 44, padding: 0, border: 'none', background: 'none', color: 'var(--text)', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}
       >
         <span style={{ display: 'flex', flexDirection: 'column' }}>
           <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('home.summary')}</span>
@@ -222,7 +222,7 @@ export function ToPayCard({ rows, total, today, categories, methods, reminderIds
             <button
               type="button"
               onClick={onOpen}
-              style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12, padding: 0, border: 'none', background: 'none', color: 'var(--text)', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}
+              style={{ flex: 1, minWidth: 0, minHeight: 44, display: 'flex', alignItems: 'center', gap: 12, padding: 0, border: 'none', background: 'none', color: 'var(--text)', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}
             >
               <MovementAvatar concept={tx.concept} icon={cat?.icon ?? (isIncome ? 'salary' : 'other')} color={cat ? categoryColor(cat) : UNCATEGORIZED_COLOR} size={40} neutral />
               <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
@@ -285,6 +285,7 @@ export function RecentCard({ title, rows, filter, onFilter, categories, methods,
           key={k}
           type="button"
           aria-pressed={filter === k}
+          className="hit"
           onClick={() => onFilter(k)}
           style={{
             flex: 'none', height: 36, padding: '0 16px', borderRadius: 999, border: 'none', cursor: 'pointer', font: 'inherit', fontSize: 'var(--fs-15)',
@@ -298,7 +299,7 @@ export function RecentCard({ title, rows, filter, onFilter, categories, methods,
     <section data-testid="home-recent" style={card}>
       <CardHead
         title={title}
-        right={<button type="button" data-tour="movimientos" onClick={onSeeAll} style={{ minHeight: 32, padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-15)', cursor: 'pointer' }}>{t('home.seeAll')}</button>}
+        right={<button type="button" className="hit" data-tour="movimientos" onClick={onSeeAll} style={{ minHeight: 32, padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-15)', cursor: 'pointer' }}>{t('home.seeAll')}</button>}
       />
       {shown.length === 0 && <p style={{ margin: 0, padding: '8px 0', fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{emptyText ?? t('home.noMovementsYet')}</p>}
       {shown.map((tx, i) => {
@@ -348,7 +349,7 @@ export function GraphiteCard({ figure, toPay, toPayCount, savings, pockets, onTo
       <div style={{ ...row, cursor: 'default' }}>
         <span aria-hidden style={tile}><IconWallet size={20} stroke={1.8} /></span>
         {figure}
-        <button type="button" aria-label={t('home.summary')} onClick={() => navigate('/analisis')} style={{ flex: 'none', width: 32, height: 44, border: 'none', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'grid', placeItems: 'center' }}>
+        <button type="button" aria-label={t('home.summary')} onClick={() => navigate('/analisis')} style={{ flex: 'none', width: 44, height: 44, border: 'none', background: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'grid', placeItems: 'center' }}>
           <IconChevronRight size={16} stroke={2} aria-hidden />
         </button>
       </div>

@@ -712,6 +712,7 @@ function SplitBar({ total, parts, onOpen }: {
           <button
             key={p.key}
             type="button"
+            className="hit"
             data-testid={`split-${p.key}`}
             onClick={() => onOpen(p.key)}
             style={{ border: 'none', background: 'none', padding: '4px 0', margin: '-4px 0', font: 'inherit', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', textDecorationColor: 'var(--line)', textUnderlineOffset: 3 }}

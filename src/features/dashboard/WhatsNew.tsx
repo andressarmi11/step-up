@@ -28,17 +28,25 @@ const rank = (minor: string) => { const [a = 0, b = 0] = minor.split('.').map(Nu
 /**
  * The notes to show for `current`, given the version seen last (and remembers
  * `current` when there are none). Someone who skipped a MINOR also gets its
- * notes (audit 2026-12-09, FE-8/PRD-1): newest first, at most 4 lines.
+ * notes (audit 2026-12-09, FE-8/PRD-1): newest first, at most 4 lines, the
+ * first line of each MINOR before the rest.
  */
 export function notesFor(current: string, seen: string | null): TextKey[] | null {
   if (!seen || minorOf(seen) === minorOf(current)) return null;
   const from = rank(minorOf(seen));
   const to = rank(minorOf(current));
-  const notes = Object.keys(NOTES)
+  const lists = Object.keys(NOTES)
     .filter((m) => rank(m) > from && rank(m) <= to)
     .sort((a, b) => rank(b) - rank(a))
-    .flatMap((m) => NOTES[m]!);
-  return notes.length ? notes.slice(0, 4) : null;
+    .map((m) => NOTES[m]!);
+  // Several skipped: the first line of each before any second line, so the
+  // older MINORs aren't cut out (1.40 → 1.44 shows 1.44, 1.43, 1.42 and 1.41;
+  // audit 2026-12-11, PRD-1).
+  const notes: TextKey[] = [];
+  for (let i = 0; notes.length < 4 && lists.some((l) => l[i]); i++) {
+    for (const l of lists) if (l[i] && notes.length < 4) notes.push(l[i]!);
+  }
+  return notes.length ? notes : null;
 }
 
 function readSeen(): string | null {

@@ -86,6 +86,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
     // Phone (prototype 1.42.0): "Editar" beside "Tus gráficos"; the name keeps what it does.
     <button
       type="button"
+            className="hit"
       onClick={() => setAbierto(true)}
       aria-label={`${t('analytics.organize')}${hiddenLabel}`}
       style={{
@@ -145,7 +146,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
                       aria-hidden
                       style={{
                         position: 'absolute', right: 8, bottom: 8, width: 22, height: 22, borderRadius: 999, display: 'grid', placeItems: 'center',
-                        background: on ? 'var(--q10)' : 'var(--surface-sunken)', color: on ? 'var(--on-accent)' : 'var(--text-muted)',
+                        background: on ? 'var(--action)' : 'var(--surface-sunken)', color: on ? 'var(--on-action)' : 'var(--text-muted)',
                       }}
                     >
                       {on ? <IconCheck size={13} stroke={2.6} /> : <IconPlus size={13} stroke={2.6} />}

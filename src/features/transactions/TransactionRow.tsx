@@ -232,7 +232,7 @@ export function TransactionRow({
         disabled={echo && onSeleccionar !== undefined}
         onClick={inSelection ? onSeleccionar : onOpen}
         style={{
-          flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 'none',
+          flex: 1, minWidth: 0, minHeight: 44, textAlign: 'left', background: 'none', border: 'none',
           padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, color: textColor, font: 'inherit',
         }}
       >

@@ -445,7 +445,7 @@ export function TransactionForm({
         minWidth: 0, border: 'none', background: 'none', outline: 'none',
         textAlign: wide ? 'left' : 'center', padding: 0,
         fontSize: wide ? 44 : 48, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: wide ? 1.1 : 1,
-        color: !(amount && amount > 0) ? 'var(--text-dim)' : isIncome ? 'var(--positive-text)' : 'var(--text)',
+        color: !(amount && amount > 0) ? 'var(--text-faint)' : isIncome ? 'var(--positive-text)' : 'var(--text)',
       }}
     />
   );
@@ -772,8 +772,8 @@ export function TransactionForm({
 
   const saveButtonStyle: React.CSSProperties = {
     border: 'none', fontWeight: 700, cursor: canSave ? 'pointer' : 'not-allowed',
-    background: canSave ? 'var(--q10)' : 'var(--surface-sunken)',
-    color: canSave ? 'var(--on-accent)' : 'var(--text-faint)',
+    background: canSave ? 'var(--action)' : 'var(--surface-sunken)',
+    color: canSave ? 'var(--on-action)' : 'var(--text-faint)',
     transition: 'background var(--dur-fast) var(--ease-spring-out)',
   };
 

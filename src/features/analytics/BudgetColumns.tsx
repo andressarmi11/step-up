@@ -202,6 +202,7 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
         </p>
         <button
           type="button"
+            className="hit"
           onClick={() => navigate('/ajustes/presupuestos')}
           style={{
             flex: 'none', minHeight: 36, padding: '0 16px', borderRadius: 999, cursor: 'pointer',

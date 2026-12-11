@@ -46,7 +46,7 @@ export function Screen({ title, subtitle, right, back, backAction, wide, hideTit
           style={{
             display: 'inline-flex', alignItems: 'center', gap: 2,
             minHeight: 'var(--tap)',
-            color: 'var(--q10-text)', fontSize: 'var(--text-md)', fontWeight: 500,
+            color: 'var(--link)', fontSize: 'var(--text-md)', fontWeight: 500,
             textDecoration: 'none',
           }}
         >

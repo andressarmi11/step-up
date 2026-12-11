@@ -67,4 +67,4 @@ function CheckRow({ checked, onChange, children }: { checked: boolean; onChange:
   );
 }
 
-const legalLink: CSSProperties = { color: 'var(--q10)', fontWeight: 600, textDecoration: 'none' };
+const legalLink: CSSProperties = { color: 'var(--link)', fontWeight: 600, textDecoration: 'none' };

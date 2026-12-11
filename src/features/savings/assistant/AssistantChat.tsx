@@ -135,7 +135,7 @@ export function AssistantChat({ a, desktop, onUsePlan, creates = false, onViewBu
           />
           <button type="submit" aria-label={t('ai.send')} disabled={!input.trim() || a.busy || !a.ready} style={{
             width: 36, height: 36, borderRadius: 999, border: 'none', flex: 'none', cursor: 'pointer',
-            background: input.trim() ? 'var(--q10)' : 'var(--surface-sunken)', color: input.trim() ? 'var(--on-accent)' : 'var(--text-faint)',
+            background: input.trim() ? 'var(--action)' : 'var(--surface-sunken)', color: input.trim() ? 'var(--on-action)' : 'var(--text-faint)',
             display: 'grid', placeItems: 'center',
           }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -321,7 +321,7 @@ function PlanOption({ c, goal, months, catName, creates, onUse }: {
       <div data-testid="ai-verdict" data-kind={v.kind} style={{ fontSize: 'var(--fs-13)', fontWeight: 600, marginTop: 8, color }}>{note}</div>
       <button type="button" onClick={() => void use()} disabled={c.total <= 0} style={{
         marginTop: 10, width: '100%', height: 40, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer',
-        background: c.recommended ? 'var(--q10)' : 'var(--surface-sunken)', color: c.recommended ? 'var(--on-accent)' : 'var(--text)',
+        background: c.recommended ? 'var(--action)' : 'var(--surface-sunken)', color: c.recommended ? 'var(--on-action)' : 'var(--text)',
       }}>
         {t(creates ? 'ai.createPlan' : 'ai.usePlan')}
       </button>
