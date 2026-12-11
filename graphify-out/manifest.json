@@ -402,9 +402,9 @@
     "semantic_hash": ""
   },
   "e2e/47-tablet-rail.spec.ts": {
-    "mtime": 1796772734.7433047,
-    "seen": 1796782802.4238827,
-    "ast_hash": "0bab9b86c144ca6120139246569cfa45",
+    "mtime": 1796965033.9838216,
+    "seen": 1796965109.4668002,
+    "ast_hash": "a6387823eac5d6e4bb3f837b4b1b68aa",
     "semantic_hash": ""
   },
   "e2e/48-english-everywhere.spec.ts": {
@@ -2088,9 +2088,9 @@
     "semantic_hash": ""
   },
   "src/features/auth/AuthGate.tsx": {
-    "mtime": 1796772734.831002,
-    "seen": 1796782802.424323,
-    "ast_hash": "b25325cc312f920870c99fdb814dc52f",
+    "mtime": 1796964994.8501544,
+    "seen": 1796965109.4676335,
+    "ast_hash": "f03a0d9409dbd94aa6845f1e33e50347",
     "semantic_hash": ""
   },
   "src/features/auth/BrandPanel.tsx": {
