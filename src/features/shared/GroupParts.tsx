@@ -31,9 +31,8 @@ import { MyPayInfo, PayAccounts } from './PayInfo';
 
 type T = ReturnType<typeof useT>;
 
-export function nameIn(group: SharedGroup, memberId: string, t: T): string {
-  return memberId === group.meId ? t('shared.you') : memberName(group, memberId);
-}
+export { nameIn, copyInviteLink } from './names';
+import { nameIn, copyInviteLink } from './names';
 
 export function GroupHeader({ group, size = 'phone', actions }: { group: SharedGroup; size?: 'phone' | 'desktop'; actions?: ReactNode }) {
   const t = useT();
@@ -746,10 +745,6 @@ function OneCurrencySwitch({ group }: { group: SharedGroup; desk: boolean }) {
   );
 }
 
-/** Pending people get the same link again: copied, to send it however you like. */
-export function copyInviteLink(group: SharedGroup, t: T) {
-  void navigator.clipboard?.writeText(inviteLink(group.inviteCode)).then(() => showToast(t('shared.copied')), () => {});
-}
 
 
 export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
