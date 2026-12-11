@@ -164,7 +164,7 @@ La política promete responder consultas en 10 días hábiles y reclamos o bajas
 
 ## 9. Migraciones aplicadas a mano
 
-Estado comprobado en prod el 2026-12-08 (auditoría 2026-12-09, `list_migrations` y restricciones, solo lectura).
+Estado comprobado en prod el 2026-12-11 (auditoría 2026-12-11, `list_migrations` y permisos, solo lectura).
 
 | Migración | Cómo | Estado |
 |---|---|---|
@@ -179,12 +179,9 @@ Estado comprobado en prod el 2026-12-08 (auditoría 2026-12-09, `list_migrations
 | 0064 vista de Inicio | Conector | Aplicada y registrada |
 | 0065 el aviso de las 8 p. m. se calla a los 14 días | Conector | Aplicada y registrada como `20261205192822` (`migration list` la muestra con ese nombre) |
 | 0066 `pay_on` (mover un movimiento) | Conector | Aplicada y registrada como `20261208024747` |
-| 0067 topes en `push_subscriptions` y `deletions` | SQL Editor (Root), 2026-12-08, tras el dump | Aplicada (2 `check … not valid`). Falta `migration repair --status applied 0067`. Deshacer: `supabase/manual/deshacer-0067.sql` |
+| 0067 topes en `push_subscriptions` y `deletions` | SQL Editor (Root), 2026-12-08, tras el dump | Aplicada y registrada como `0067` (2 `check … not valid`). Deshacer: `supabase/manual/deshacer-0067.sql` |
+| 0068 `carry_manual` (saldo a favor escrito a mano) | Conector, 2026-12-10 | Aplicada y registrada como `20261210184804` |
 
-Pendiente de Root, en la Mac:
-
-```bash
-cd /Users/anfe/Projects/step-up && git checkout main && git pull && npx supabase migration repair --status applied 0067
-```
+Nada pendiente de `migration repair`. Antes del próximo SQL pegado a mano (`drop`, `delete`, `alter … constraint`): un dump nuevo (§1); el último es del 2026-12-08, de antes de 0068-0070 (las tres solo agregan o quitan permisos).
 
 Tras pegar a mano: `npx supabase migration repair --status applied <versiones>` y poner la fecha aquí.
