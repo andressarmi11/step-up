@@ -41,8 +41,9 @@ test('a double tap on Guardar recurrente saves one repeat', async ({ page }) => 
   const sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
   await sheet.getByLabel('Valor', { exact: true }).fill('89000');
   await sheet.getByPlaceholder('¿En qué fue? ej. Almuerzo').fill('Internet casa');
-  await sheet.getByRole('button', { name: /Hoy/ }).first().click();
-  await sheet.getByRole('switch', { name: 'Se repite cada mes' }).click();
+  // Repetir is the square button beside Guardar; it opens its own page in the sheet.
+  await sheet.getByTestId('move-repeat').click();
+  await sheet.getByRole('radio', { name: 'Cada mes' }).click();
   const rec = page.getByRole('dialog', { name: 'Nuevo gasto recurrente' });
   await rec.getByLabel('Cada mes, el día').fill('5');
   await rec.getByRole('button', { name: 'Guardar recurrente' }).dblclick();

@@ -52,7 +52,7 @@ export function HomeHero({ look, allowance, period, periodName, noIncome, bars, 
       className="figures"
       data-testid="today-amount"
       style={{
-        display: 'block', fontSize: short ? 'var(--fs-22)' : look === 'c' ? 34 : 48, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1.1,
+        display: 'block', fontSize: short ? 'var(--fs-22)' : look === 'c' ? 'var(--fs-34)' : 48, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1.1,
         marginTop: 4, color: over && !onCard ? 'var(--danger-text)' : ink,
       }}
     >
