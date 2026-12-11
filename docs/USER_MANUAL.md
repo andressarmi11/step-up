@@ -22,6 +22,25 @@ The first thing you see. Four things, top to bottom:
   to each savings pocket and what's left free. "Split" writes the
   savings at once, with Undo, and remembers the shares for next time.
 
+## New in 1.40 to 1.44
+
+- **Three looks for Home** (Settings › Theme and bar): Card (the figure on an
+  indigo card), In the open (the big figure on the background) and Graphite
+  (a day strip of the pay period, black as the action colour). Home shows
+  "You can spend today", the Summary card (Received and Spent, counted like
+  Analytics: only what was paid, without the carry-over or savings), what is
+  left to pay, My savings and the recent transactions.
+- **Carry-over you can write** (1.40): tap "Saldo a favor" in the Summary to
+  type the real figure; "Recalculate" goes back to the app's own.
+- **Payment method and currency as lists** (1.43): in a new transaction the
+  method is a grouped list (accounts, cards, others) and the currency a
+  searchable list with today's rate; the currency capsule sits beside the
+  amount. Amounts with cents group thousands in every currency.
+- **Freeze a shared account** (1.44, Members › Freeze): pauses it for
+  everyone. Nothing new is added while frozen, repeats skip those days, old
+  debts can still be settled, and every member gets a notice. See
+  `docs/COMPARTIDAS.md`.
+
 ## Adding a transaction
 
 Tap the **+** button (always visible, at the bottom center) from any
