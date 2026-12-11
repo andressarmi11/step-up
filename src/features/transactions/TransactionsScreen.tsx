@@ -1,26 +1,29 @@
 import { payDaysOf } from '@/domain/period/period';
 import { useLanguage } from '@/i18n/language';
-import { Fragment, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { Fragment, Suspense, lazy, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { MonthNav, monthName, widestMonthLabel } from '@/components/ui/MonthNav';
+import { monthName } from '@/components/ui/MonthNav';
+import { MonthCard } from '@/components/ui/MonthCard';
+import { weekdayLabel } from '@/features/dashboard/HomeHero';
 import { Segmented } from '@/components/ui/Segmented';
-import { IconCalendar, IconChevronDown, IconListCheck, IconPlane, IconSearch } from '@tabler/icons-react';
+import { IconCalendar, IconChevronDown, IconDots, IconList, IconListCheck, IconPlane, IconSearch } from '@tabler/icons-react';
 import { relativeDayLabel } from '@/components/ui/MiniCalendar';
 import { useTrips } from '@/data/local/trips';
 import { tripOn } from '@/features/trips/funding';
-import { TripCard } from '@/features/trips/TripCard';
+import { CurrentTripCard } from '@/features/trips/TripCard';
 import { fill } from '@/lib/dateLabels';
-import { CalendarView } from '@/features/calendar/CalendarView';
+// The calendar loads on demand: the first chunk stays under 1200 kB.
+const CalendarView = lazy(() => import('@/features/calendar/CalendarView').then((m) => ({ default: m.CalendarView })));
 import { MovementsSkeletonBody, rememberMovementsShape } from '@/components/ui/Skeleton';
 import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { seedDemoTransactions } from '@/data/local/demoData';
 import { ensureMonthMaterialized } from '@/data/local/materialize';
 import { useReminderIds } from '@/features/notifications/useReminderIds';
-import { formatMoney, formatSigned } from '@/domain/money/format';
+import { formatMoney } from '@/domain/money/format';
 import { calculatePeriod, periodMonthOf, periodsOfMonth } from '@/domain/period/period';
 import { daysLeft, displayMonth } from '@/domain/period/display';
 import { daysLeftText } from '@/lib/daysLeftText';
@@ -57,7 +60,7 @@ export interface EmbeddedMovimientos {
 }
 
 export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimientos } = {}) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   // Índigo §0: months always start with a capital, mid-sentence too.
   const monthInSentence = (m: number) => monthName(m);
   const [params, setParams] = useSearchParams();
@@ -68,7 +71,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('todos');
   // Root (2026-10-19): the phone's Lista opens on what's still to pay;
   // Todos or Pagados are one tap away. Desktop keeps showing everything.
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>(embedded ? 'todos' : 'pendientes');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('todos');
   // Just recorded from the inbox: first in its group, tinted for a few seconds (BANDEJA-WEB.md).
   const { fresh } = useInboxContext();
   // "Tarjeta" (prototype 1a): only what went on a credit card.
@@ -79,12 +82,13 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   // chosen yet. modify
   const [selection, setSelection] = useState<Set<string> | null>(null);
   const [loadingDemo, setLoadingDemo] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(() => params.get('buscar') === '1');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // A template string: the React Compiler then knows it is a primitive and keeps the memos below.
   const today = `${todayISO()}`;
   // A trip running today: Viajes reads "En viaje" and its card sits over the list.
   const tripNow = tripOn(useTrips(), today);
-  const tripRows = useLiveQuery(() => (tripNow ? db.transactions.where('tripId').equals(tripNow.id).toArray() : []), [tripNow?.id]) ?? EMPTY;
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
   // Pay days plus the weekend/holiday rule: what every period calculation takes.
   const schedule = useMemo(() => payDaysOf(settings), [settings]);
@@ -104,6 +108,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
   // What the month is CALLED (see domain/period/display.ts): paid on the
   // 30th, the periods of September are "Octubre".
   const shown = displayMonth(cursor, schedule);
+  const monthLabel = `${monthName(shown.m)} ${shown.y}`;
 
   // See DashboardScreen: the month being viewed needs its recurring
   // instances created, even if it's two years out.
@@ -199,6 +204,10 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     if (loadedTransactions === undefined || searching) return;
     rememberMovementsShape({ rows: visibleRows.length, days: [...new Set(visibleRows.map((t) => Number(t.date.slice(8, 10))))] });
   }, [loadedTransactions, searching, visibleRows]);
+  const dayTitle = (iso: string) => {
+    const r = relativeDayLabel(iso, today, t);
+    return r === t('date.today') || r === t('date.yesterday') || r === t('date.tomorrow') ? r : weekdayLabel(iso, language, true);
+  };
   const nowDaysLeft = (end: string) => daysLeftText(t, daysLeft(today, end));
 
   // What leaves your pocket this month (D3, 2026-11-23): a card purchase
@@ -322,13 +331,11 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     }
   }
 
-  const nav = (
-    <MonthNav
-      compact={Boolean(embedded)}
-      bare={!embedded}
-      label={`${monthName(shown.m).slice(0, 3)} ${shown.y}`}
-      widthSample={widestMonthLabel(true)}
-      todayIsAhead={cursor.y * 12 + cursor.m < todayYear * 12 + todayMonth}
+
+  const monthCard = (
+    <MonthCard
+      label={monthLabel}
+      isCurrent={cursor.y * 12 + cursor.m === todayYear * 12 + todayMonth}
       onPrev={() => setCursor((c) => shiftMonth(c.y, c.m, -1))}
       onNext={() => setCursor((c) => shiftMonth(c.y, c.m, 1))}
       onToday={isCurrentMonth ? undefined : () => setCursor({ y: todayYear, m: todayMonth })}
@@ -464,7 +471,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
 
         {calendarView ? (
           <div style={{ marginTop: 16 }}>
-            <CalendarView year={shown.y} month={shown.m} wide />
+            <Suspense fallback={null}><CalendarView year={shown.y} month={shown.m} wide /></Suspense>
           </div>
         ) : (<>
           <div style={{ marginTop: 12 }}>{filterChips}</div>
@@ -614,9 +621,17 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
     );
   }
 
+  // The ⋯ menu (Seleccionar, Viajes) and the lupa (search + every filter in one row).
+  const searchShown = searchOpen || searching;
+  const closeSearch = () => {
+    setSearchOpen(false); setQuery('');
+    setTypeFilter('todos'); setStatusFilter('todos'); setCardOnly(false); setInboxOnly(false);
+  };
+
   return (
     <Screen
       title={inSelection ? selectedLabel : t('transactions.title')}
+      subtitle={inSelection || searchShown ? undefined : t('transactions.tapHint')}
       back={inSelection ? undefined : { label: t('nav.home'), to: '/' }}
       backAction={inSelection ? (
         // Esencial, as in Fotos: "Todos" on the left, "Listo" on the right.
@@ -624,125 +639,92 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
           <button type="button" onClick={selectAllVisible} style={buttonText}>{t('transactions.selectAll')}</button>
           <button type="button" onClick={() => setSelection(null)} style={buttonText}>{t('transactions.done')}</button>
         </span>
-      ) : searching ? undefined : nav}
-      right={inSelection ? undefined : (
-        // Design review 2026-11-10: the month rides beside "‹ Inicio" and these three
-        // round buttons beside the title, so the list starts a row and a half higher.
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {/* Lista | Calendario: one round button; pressed, the calendar shows. */}
-          <button
-            type="button"
-            aria-label={t('transactions.viewCalendar')}
-            className="hit"
-            aria-pressed={calendarView}
-            onClick={() => setView(calendarView ? 'lista' : 'calendario')}
-            style={{
-              ...roundButton,
-              background: calendarView ? 'var(--text)' : 'var(--surface)',
-              color: calendarView ? 'var(--paper)' : 'var(--text)',
-            }}
-          >
-            <IconCalendar size={17} stroke={1.9} aria-hidden />
+      ) : (
+        <span style={{ display: 'flex', gap: 8, marginLeft: 'auto', position: 'relative' }}>
+          <button type="button" className="hit" aria-label={t('transactions.search')} aria-pressed={searchShown}
+            onClick={() => { if (searchShown) closeSearch(); else setSearchOpen(true); setMenuOpen(false); }} style={roundButton}>
+            <IconSearch size={20} stroke={1.8} aria-hidden />
           </button>
-          {/* Viajes (VIAJES.md). While a trip runs it is filled and reads "En viaje". */}
-          <button
-            type="button"
-            className="hit"
-            aria-label={tripNow ? t('trips.onTrip') : t('trips.title')}
-            onClick={() => navigate(tripNow ? `/viajes/${tripNow.id}` : '/viajes')}
-            style={{
-              ...roundButton,
-              background: tripNow ? 'var(--q10)' : 'var(--surface)',
-              color: tripNow ? 'var(--on-accent)' : 'var(--text)',
-            }}
-          >
-            <IconPlane size={17} stroke={1.9} aria-hidden />
+          <button type="button" className="hit" aria-label={t('more.open')} aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)} style={roundButton}>
+            <IconDots size={20} stroke={1.8} aria-hidden />
           </button>
-          {!calendarView && transactions.length > 0 && (
-            <button type="button" className="hit" aria-label={t('action.select')} onClick={() => setSelection(new Set())} style={roundButton}>
-              <IconListCheck size={17} stroke={1.9} aria-hidden />
-            </button>
-          )}
+          {menuOpen && (<>
+            <div aria-hidden onClick={() => setMenuOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 40 }} />
+            <div role="menu" style={menuBox}>
+              {transactions.length > 0 && !calendarView && (
+                <button type="button" role="menuitem" style={menuItem} onClick={() => { setMenuOpen(false); setSelection(new Set()); }}>
+                  <IconListCheck size={18} stroke={1.8} aria-hidden style={{ color: 'var(--text-muted)' }} />{t('action.select')}
+                </button>
+              )}
+              <button type="button" role="menuitem" style={{ ...menuItem, ...(transactions.length > 0 && !calendarView ? { boxShadow: 'inset 0 1px 0 var(--line)' } : {}) }}
+                onClick={() => { setMenuOpen(false); navigate(tripNow ? `/viajes/${tripNow.id}` : '/viajes'); }}>
+                <IconPlane size={18} stroke={1.8} aria-hidden style={{ color: 'var(--text-muted)' }} />{tripNow ? t('trips.onTrip') : t('trips.title')}
+              </button>
+            </div>
+          </>)}
         </span>
       )}
     >
-
-      {calendarView ? <div style={{ marginTop: 18 }}><CalendarView year={shown.y} month={shown.m} /></div> : (<>
-      {transactions.length > 0 && (
-        <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-        <label
-          style={{
-            flex: 1, minWidth: 0,
-            display: 'flex', alignItems: 'center', gap: 8, height: 42, padding: '0 14px',
-            borderRadius: 14, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text-faint)',
-          }}
-        >
-          <IconSearch size={17} stroke={2} aria-hidden style={{ flex: 'none' }} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {searchShown && !inSelection && (<>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 40, padding: '0 12px', borderRadius: 10, background: 'var(--surface)', color: 'var(--text-muted)' }}>
+          <IconSearch size={18} stroke={1.8} aria-hidden style={{ flex: 'none' }} />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            // Short placeholder so it isn't cut at 390 px; the label keeps the scope (F-19).
             placeholder={t('transactions.searchShort')}
             aria-label={t('transactions.search')}
-            // Inicio's ⋯ › Buscar lands here with the keyboard up (1.36.0).
-            autoFocus={params.get('buscar') === '1'}
+            autoFocus
             type="search"
-            style={{
-              flex: 1, minWidth: 0, height: '100%', border: 'none', outline: 'none',
-              background: 'none', color: 'var(--text)', fontSize: 'var(--fs-17)', padding: 0,
-            }}
+            style={{ flex: 1, minWidth: 0, height: 40, border: 'none', outline: 'none', background: 'none', color: 'var(--text)', fontSize: 'var(--fs-17)', padding: 0 }}
           />
         </label>
-        </div>
-      )}
-
-      {transactions.length > 0 && (
-        <div className="noscroll" data-testid="movements-filters" style={{ display: 'flex', gap: 8, margin: '12px calc(-1 * var(--gap-l)) 0', padding: '0 var(--gap-l)', overflowX: 'auto', overflowY: 'hidden', overscrollBehaviorX: 'contain', scrollbarWidth: 'none' }}>
-          <Chip activeRecognizer={statusFilter === 'pendientes'} onClick={() => setStatusFilter(statusFilter === 'pendientes' ? 'todos' : 'pendientes')}>{t('filter.pending')}</Chip>
+        <div className="noscroll" data-testid="movements-filters" style={chipRow}>
           <Chip activeRecognizer={typeFilter === 'todos' && statusFilter === 'todos' && !cardOnly && !inboxOnly}
             onClick={() => { setTypeFilter('todos'); setStatusFilter('todos'); setCardOnly(false); setInboxOnly(false); }}>{t('filter.all')}</Chip>
           <Chip activeRecognizer={typeFilter === 'expense'} onClick={() => setTypeFilter(typeFilter === 'expense' ? 'todos' : 'expense')}>{t('filter.expenses')}</Chip>
           <Chip activeRecognizer={typeFilter === 'income'} onClick={() => setTypeFilter(typeFilter === 'income' ? 'todos' : 'income')}>{t('filter.income')}</Chip>
+          <Chip activeRecognizer={statusFilter === 'pendientes'} onClick={() => setStatusFilter(statusFilter === 'pendientes' ? 'todos' : 'pendientes')}>{t('filter.pending')}</Chip>
           <Chip activeRecognizer={statusFilter === 'pagados'} onClick={() => setStatusFilter(statusFilter === 'pagados' ? 'todos' : 'pagados')}>{t('filter.paid')}</Chip>
           <Chip activeRecognizer={cardOnly} onClick={() => setCardOnly(!cardOnly)}>{t('filter.card')}</Chip>
           <Chip activeRecognizer={inboxOnly} onClick={() => setInboxOnly(!inboxOnly)}>{t('filter.inbox')}</Chip>
         </div>
-      )}
+      </>)}
 
-      {canScope && transactions.length > 0 && !inSelection && (
-        <div style={{ marginTop: 12 }}>
-          <Segmented
-            label={t('transactions.scope')}
-            value={scope}
-            onChange={setScope}
-            options={[{ value: 'now', label: t('transactions.scopeNow') }, { value: 'all', label: t('transactions.scopeAll') }]}
-          />
+      {!searching && monthCard}
+
+      {!searching && !inSelection && (
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          {canScope && transactions.length > 0 && (
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <Segmented
+                label={t('transactions.scope')}
+                value={scope}
+                onChange={setScope}
+                options={[{ value: 'now', label: t('transactions.scopeNow') }, { value: 'all', label: t('transactions.scopeAll') }]}
+              />
+            </div>
+          )}
+          <div role="group" aria-label={t('transactions.view')} style={{ display: 'flex', gap: 2, padding: 3, borderRadius: 10, background: 'var(--seg-track)', marginLeft: 'auto' }}>
+            <button type="button" className="hit" aria-label={t('transactions.viewList')} aria-pressed={!calendarView} onClick={() => setView('lista')} style={viewButton(!calendarView)}>
+              <IconList size={18} stroke={1.8} aria-hidden />
+            </button>
+            <button type="button" className="hit" aria-label={t('transactions.viewCalendar')} aria-pressed={calendarView} onClick={() => setView('calendario')} style={viewButton(calendarView)}>
+              <IconCalendar size={18} stroke={1.8} aria-hidden />
+            </button>
+          </div>
         </div>
       )}
 
-      {tripNow && !inSelection && !searching && (
-        <div style={{ marginTop: 14 }}>
-          <TripCard trip={tripNow} rows={tripRows} onOpen={() => navigate(`/viajes/${tripNow.id}`)} highlight />
-        </div>
-      )}
+      {tripNow && !inSelection && !searching && <CurrentTripCard />}
 
-      {/* Summary of the visible month — context before the list.
-          In two lines, not one: at iPhone width, the count, the two
-          amounts and the button don't fit together — "8 transactions"
-          used to wrap into two lines and the numbers ended up cramped
-          against the edge. */}
-      {!searching && transactions.length > 0 && (
-        <div
-          className="figures"
-          style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, margin: '12px 2px 4px', fontSize: 'var(--fs-13)' }}
-        >
-          <span style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-            {monthTotal.count} {monthTotal.count === 1 ? t('transactions.transaction') : t('transactions.transactionsPl')}
-          </span>
-          <span style={{ display: 'flex', gap: 10, fontWeight: 700, whiteSpace: 'nowrap' }}>
-            <span style={{ color: 'var(--positive-text)' }}>+ {formatMoney(monthTotal.income)}</span>
-            <span style={{ color: 'var(--danger-text)' }}>− {formatMoney(monthTotal.expense)}</span>
-          </span>
+      {calendarView && !searching ? <Suspense fallback={null}><CalendarView year={shown.y} month={shown.m} /></Suspense> : (<>
+      {!searchShown && !inSelection && transactions.length > 0 && (
+        <div className="noscroll" role="group" aria-label={t('home.filter')} style={chipRow}>
+          <Chip activeRecognizer={typeFilter === 'todos'} onClick={() => setTypeFilter('todos')}>{t('filter.all')}</Chip>
+          <Chip activeRecognizer={typeFilter === 'expense'} onClick={() => setTypeFilter(typeFilter === 'expense' ? 'todos' : 'expense')}>{t('filter.expenses')}</Chip>
+          <Chip activeRecognizer={typeFilter === 'income'} onClick={() => setTypeFilter(typeFilter === 'income' ? 'todos' : 'income')}>{t('filter.income')}</Chip>
         </div>
       )}
 
@@ -768,108 +750,67 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
         />
         )
       ) : (
-        groups.map((group) => {
+        groups.map((group, gi) => {
           const isCollapsed = collapsed[group.key] === true;
           return (
-          <section key={group.key} style={{ marginTop: 14 }}>
-            {/* The header sits OUTSIDE the card, so the card only holds
-                rows and "Restante". It's a button: tapping it folds the
-                group, and the fold survives a reload (by period key). */}
+          <section key={group.key} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {/* Prototype: a hairline, the dot and name over its range, and the
+                period's income and spending on the right. Tapping it folds the
+                group; the fold survives a reload (by period key). */}
             <button
               type="button"
               onClick={() => toggleCollapsed(group.key)}
               aria-expanded={!isCollapsed}
               aria-label={fill(t('transactions.collapseGroup'), { group: group.label })}
               style={{
-                width: '100%', display: 'flex', alignItems: 'center', gap: 10,
-                minHeight: 'var(--tap)', padding: '0 6px 10px',
-                background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left',
-                color: 'var(--text)',
+                width: '100%', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12,
+                padding: '12px 4px 0', marginBottom: -4, background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left',
+                color: 'var(--text)', font: 'inherit', ...(gi ? { boxShadow: 'inset 0 1px 0 var(--line)' } : {}),
               }}
             >
-              {/* Prototype 1a: open, a dot and the name over its range;
-                  folded, the dot goes and the remainder shows on the right. */}
-              {!isCollapsed && <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, flex: 'none', background: `var(${group.colorVar})` }} />}
-              <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                <span style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '2px 8px' }}>
-                  <span style={{ fontWeight: 700, fontSize: 'var(--fs-15)', color: `var(${group.colorVar}-text)`, whiteSpace: 'nowrap' }}>{group.label}</span>
-                  {group.key === nowKey && <NowBadge text={`${t('period.now')} · ${nowDaysLeft(group.end)}`} />}
+              <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-17)', fontWeight: 600 }}>
+                  <span aria-hidden style={{ width: 8, height: 8, borderRadius: 3, flex: 'none', background: `var(${group.colorVar})` }} />
+                  {group.label}
                 </span>
-                <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)', whiteSpace: 'nowrap' }}>{group.rangeLabel}</span>
+                <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>
+                  {group.rangeLabel}
+                  {group.key === nowKey && <> · <span data-testid="period-now">{`${t('period.now')} · ${nowDaysLeft(group.end)}`}</span></>}
+                </span>
               </span>
-              {isCollapsed && (
-                <span className="figures" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1, flex: 'none' }}>
-                  <span style={{ fontSize: 'var(--fs-15)', fontWeight: 700, color: group.balance.remainder >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
-                    {formatMoney(group.balance.remainder)}
-                  </span>
-                  <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>
-                    {fill(t(realCount(group.transactions) === 1 ? 'transactions.nTxOne' : 'transactions.nTx'), { n: realCount(group.transactions) })}
-                  </span>
-                </span>
-              )}
-              <IconChevronDown
-                size={16}
-                stroke={2}
-                aria-hidden
-                style={{
-                  flex: 'none', color: 'var(--text-faint)',
-                  transform: isCollapsed ? 'none' : 'rotate(180deg)',
-                  transition: 'transform var(--dur-fast) var(--ease-spring-out)',
-                }}
-              />
+              <span className="figures" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', fontSize: 'var(--fs-13)', flex: 'none' }}>
+                <span style={{ color: 'var(--positive-text)' }}>+{formatMoney(group.balance.income)}</span>
+                <span style={{ color: 'var(--text-muted)' }}>{formatMoney(group.balance.expense)}</span>
+              </span>
             </button>
 
-            {isCollapsed ? null : (
-            <div
-              style={{
-                // Neutral surface, not a tinted block: the pay period's
-                // color lives in the dot and the label. Tinting the whole
-                // area made the background compete with the amounts,
-                // which are what you came here to read.
-                background: 'var(--surface)',
-                border: '1px solid var(--line)',
-                borderRadius: 'var(--radius-card)',
-                overflow: 'hidden',
-              }}
-              className="divided"
-            >
-
-              {groupByDay(group.transactions).map((day) => (<Fragment key={day.date}>
-                {/* Esencial: the day and its net, "HOY · +$219.100". */}
-                <div
-                  data-testid="day-header"
-                  className="figures"
-                  style={{
-                    display: 'flex', justifyContent: 'space-between', gap: 8, padding: '8px 14px 6px',
-                    background: 'var(--paper)', fontSize: 'var(--fs-12)', fontWeight: 600, letterSpacing: '0.02em',
-                    color: 'var(--text-faint)', textTransform: 'uppercase',
-                  }}
-                >
-                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {relativeDayLabel(day.date, today, t)}
-                    {cardsPaidLabel(day.cardsPaid) && <> · {(() => {
-                      // One card paid that day and still to come: its label opens "Pagarla el…".
-                      const due = day.cardsPaid.length === 1 ? day.transactions.find((x) => x.listDate && x.paymentMethodId === day.cardsPaid[0])?.cyclePaymentDate : undefined;
-                      const label = <span style={{ color: periodColorOf(day.date) }}>{cardsPaidLabel(day.cardsPaid)}</span>;
-                      return due && due > today ? (
-                        <button type="button" data-testid="card-pay-open" onClick={() => openCardPay(day.cardsPaid[0]!, due)}
-                          style={{ border: 'none', background: 'none', padding: 0, font: 'inherit', textTransform: 'inherit', letterSpacing: 'inherit', cursor: 'pointer' }}>
-                          {label} ›
-                        </button>
-                      ) : label;
-                    })()}</>}
+            {!isCollapsed && groupByDay(group.transactions).map((day) => (<Fragment key={day.date}>
+              <div
+                data-testid="day-header"
+                className="figures"
+                style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '0 4px', marginBottom: -8, fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}
+              >
+                <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {dayTitle(day.date)}
+                  {cardsPaidLabel(day.cardsPaid) && <> · {(() => {
+                    // One card paid that day and still to come: its label opens "Pagarla el…".
+                    const due = day.cardsPaid.length === 1 ? day.transactions.find((x) => x.listDate && x.paymentMethodId === day.cardsPaid[0])?.cyclePaymentDate : undefined;
+                    const label = <span style={{ color: periodColorOf(day.date) }}>{cardsPaidLabel(day.cardsPaid)}</span>;
+                    return due && due > today ? (
+                      <button type="button" data-testid="card-pay-open" onClick={() => openCardPay(day.cardsPaid[0]!, due)}
+                        style={{ border: 'none', background: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }}>
+                        {label} ›
+                      </button>
+                    ) : label;
+                  })()}</>}
+                </span>
+                {day.onCard > 0 && (
+                  <span data-testid="day-on-card" style={{ flex: 'none' }}>
+                    {fill(t('transactions.dayOnCard'), { amount: formatMoney(day.onCard) })}
                   </span>
-                  <span style={{ flex: 'none' }}>
-                    {(day.net !== 0 || day.onCard === 0) && (
-                      <span style={{ color: day.net > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>{formatSigned(day.net)}</span>
-                    )}
-                    {day.onCard > 0 && (
-                      <span data-testid="day-on-card" style={{ color: 'var(--text-faint)', fontWeight: 500 }}>
-                        {day.net !== 0 ? ' · ' : ''}{fill(t('transactions.dayOnCard'), { amount: formatMoney(day.onCard) })}
-                      </span>
-                    )}
-                  </span>
-                </div>
+                )}
+              </div>
+              <div style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', padding: '4px 16px' }} className="divided">
                 {day.transactions.map((tx) => (
                   <TransactionRow
                     key={`${tx.id}${tx.echo ? ':echo' : ''}`}
@@ -886,21 +827,14 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                     onSeleccionar={inSelection ? () => toggleSelection(tx.id) : undefined}
                   />
                 ))}
-              </Fragment>))}
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 14px', fontSize: 'var(--fs-15)' }}>
-                <span style={{ color: 'var(--text-muted)' }}>{t('transactions.remaining')}</span>
-                <span className="figures" style={{ fontWeight: 700, color: group.balance.remainder >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
-                  {formatMoney(group.balance.remainder)}
-                </span>
               </div>
-            </div>
-            )}
+            </Fragment>))}
           </section>
           );
         }).concat(seeMore ? [<Fragment key="see-more">{seeMore}</Fragment>] : [])
       )}
       </>)}
+      </div>
 
       {inSelection && !embedded && (
         <SelectionBar
@@ -917,10 +851,35 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
 }
 
 const roundButton: React.CSSProperties = {
-  width: 36, height: 36, padding: 0, borderRadius: 999, border: 'none', cursor: 'pointer',
+  width: 44, height: 44, padding: 0, borderRadius: 999, border: 'none', cursor: 'pointer',
   display: 'grid', placeItems: 'center', background: 'var(--surface)', color: 'var(--text)',
-  boxShadow: 'var(--shadow-1)',
+  boxShadow: '0 1px 2px rgba(0,0,0,.05)',
 };
+
+const menuBox: React.CSSProperties = {
+  position: 'absolute', right: 0, top: 52, zIndex: 41, minWidth: 200, padding: '4px 0',
+  display: 'flex', flexDirection: 'column', background: 'var(--surface)', borderRadius: 14,
+  boxShadow: 'var(--shadow-2, 0 8px 30px rgba(0,0,0,.18))',
+};
+
+const menuItem: React.CSSProperties = {
+  display: 'flex', alignItems: 'center', gap: 12, minHeight: 44, padding: '0 16px', border: 'none',
+  background: 'none', color: 'var(--text)', fontSize: 'var(--fs-17)', textAlign: 'left', cursor: 'pointer',
+};
+
+const chipRow: React.CSSProperties = {
+  display: 'flex', gap: 8, margin: '0 calc(-1 * var(--gap-l))', padding: '0 var(--gap-l)',
+  overflowX: 'auto', overflowY: 'hidden', overscrollBehaviorX: 'contain', scrollbarWidth: 'none',
+};
+
+function viewButton(on: boolean): React.CSSProperties {
+  return {
+    width: 40, height: 32, padding: 0, border: 'none', borderRadius: 8, cursor: 'pointer',
+    display: 'grid', placeItems: 'center',
+    background: on ? 'var(--seg-active)' : 'none', color: on ? 'var(--text)' : 'var(--text-muted)',
+    boxShadow: on ? '0 1px 3px rgba(0,0,0,.1)' : 'none',
+  };
+}
 
 /** A movement with a reminder of its own (not the general one): only those show the bell. */
 /** Rows that are movements of this period: a card echo is counted where it's paid. */

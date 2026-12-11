@@ -44,7 +44,7 @@ import { BUILTIN_SPECS, type ChartSpec } from './chartSpec';
 import { SeriesChart } from './SeriesChart';
 import { showToast } from '@/components/ui/Toast';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
-import { IconTrash } from '@tabler/icons-react';
+import { IconPlus, IconTrash } from '@tabler/icons-react';
 import type { TextKey } from '@/i18n/texts';
 import { ChartCard, MerchantRow } from './ChartCard';
 import { merchantGroups } from './byMerchant';
@@ -620,17 +620,7 @@ export function AnalyticsScreen() {
           onChange={(r) => startTransition(() => setRange(r))}
           options={rangeOptions}
         />
-        {/* Índigo §5: under the period selector, on the right, apart from the title. */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
-          <ChartManager
-            layout={layout}
-            titles={chartTitles}
-            onChange={apply}
-            kinds={chartKinds}
-            thumbs={thumb}
-            onCreate={() => setCreating(true)}
-          />
-        </div>
+        <div style={{ height: 16 }} />
       </div>
 
       {/* Dimmed and inert while the period loads: the numbers on screen
@@ -650,10 +640,9 @@ export function AnalyticsScreen() {
         <PlanCard range={range} from={rangeFrom} to={rangeTo} />
         <SubscriptionsEntry />
 
-        <div className="analytics-grid">
-        {layout.order
-          .filter((id) => sections[id] && !layout.hiddenIds.includes(id) && !(id === 'budgets' && !showBudgets))
-          .map((id) => (
+        {(() => {
+          const shownIds = layout.order.filter((id) => sections[id] && !layout.hiddenIds.includes(id) && !(id === 'budgets' && !showBudgets));
+          const card = (id: ChartId) => (
             <ChartCard
               key={id}
               title={sections[id]!.title}
@@ -664,8 +653,30 @@ export function AnalyticsScreen() {
             >
               {sections[id]!.content}
             </ChartCard>
-          ))}
-        </div>
+          );
+          // Prototype 1.42.0: the first card (the balance), then "Tus gráficos · Editar", the rest and "Nuevo gráfico".
+          return (<>
+            <div className="analytics-grid">{shownIds.slice(0, 1).map(card)}</div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, margin: '8px 4px 8px' }}>
+              <h2 style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 600 }}>{t('analytics.yourCharts')}</h2>
+              <ChartManager
+                layout={layout}
+                titles={chartTitles}
+                onChange={apply}
+                kinds={chartKinds}
+                thumbs={thumb}
+                onCreate={() => setCreating(true)}
+              />
+            </div>
+            <div className="analytics-grid">{shownIds.slice(1).map(card)}</div>
+            <button type="button" onClick={() => setCreating(true)} style={{
+              width: '100%', minHeight: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14,
+              border: '1px dashed var(--line-strong)', background: 'none', color: 'var(--text-muted)', fontSize: 'var(--fs-15)', cursor: 'pointer', fontFamily: 'inherit',
+            }}>
+              <IconPlus size={18} stroke={1.8} aria-hidden />{t('analytics.newChart')}
+            </button>
+          </>);
+        })()}
       </div>
 
       {planRoute && <HelpMeSaveScreen key="help-me-save" />}

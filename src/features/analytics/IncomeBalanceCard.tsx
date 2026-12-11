@@ -178,17 +178,37 @@ export function IncomeBalanceCard({ days, circle, names, income, spend, saved, f
           {/* Always there, so the small parts are reachable (FE-4, Root's D2 a+b). */}
           {slices.length > 1 && arrow(-1)}
           {slices.length > 1 && arrow(1)}
-          {/* The parts, for a screen reader: the drawing itself is hidden from it. */}
-          <ul style={SR_ONLY}>
-            {slices.map((s, i) => (
-              <li key={s.id}>
-                {/* Out of the Tab order (its focus can't be seen): keyboards use ‹ › (FE-5). */}
-                <button type="button" tabIndex={-1} onClick={() => pick(s.id)}>
-                  {fill(t('analytics.partLabel'), { name: names[s.id] ?? '', pct: pctOf(i), amount: formatMoney(s.amount) })}
-                </button>
-              </li>
-            ))}
-          </ul>
+        </div>
+      )}
+      {/* Prototype 1.42.0: every part as a row with its bar; tapping one lights it in the circle. */}
+      {total > 0 && slices.length > 0 && (
+        <div data-testid="donut-legend" style={{ display: 'flex', flexDirection: 'column', marginTop: 12 }}>
+          {slices.map((s, i) => {
+            const max = Math.max(...slices.map((x) => x.amount));
+            const color = s.id === FREE_SLICE ? 'var(--positive)' : s.color;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                aria-pressed={sel?.id === s.id}
+                aria-label={fill(t('analytics.partLabel'), { name: names[s.id] ?? '', pct: pctOf(i), amount: formatMoney(s.amount) })}
+                onClick={() => pick(sel?.id === s.id ? null : s.id)}
+                className="figures"
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 12, minHeight: 44, padding: 0, border: 'none', background: 'none',
+                  color: 'var(--text)', font: 'inherit', fontSize: 'var(--fs-15)', textAlign: 'left', cursor: 'pointer',
+                  opacity: sel && sel.id !== s.id ? 0.45 : 1,
+                }}
+              >
+                <span aria-hidden style={{ width: 8, height: 8, borderRadius: 3, flex: 'none', background: color }} />
+                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{names[s.id]}</span>
+                <span aria-hidden style={{ flex: 'none', width: 72, height: 4, borderRadius: 2, background: 'var(--surface-sunken)', overflow: 'hidden' }}>
+                  <span style={{ display: 'block', height: '100%', width: `${max > 0 ? (s.amount / max) * 100 : 0}%`, borderRadius: 2, background: color }} />
+                </span>
+                <span style={{ flex: 'none', minWidth: 96, textAlign: 'right' }}>{formatMoney(s.amount)}</span>
+              </button>
+            );
+          })}
         </div>
       )}
       {hint && total > 0 && !sel && (
@@ -218,7 +238,3 @@ export function IncomeBalanceCard({ days, circle, names, income, spend, saved, f
     </div>
   );
 }
-
-const SR_ONLY: React.CSSProperties = {
-  position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0,
-};

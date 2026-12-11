@@ -14,7 +14,10 @@ test.use({ viewport: { width: 390, height: 844 } });
 test('three tabs, and Inicio stays active on Movimientos', async ({ page }) => {
   await page.goto('');
   const nav = page.getByRole('navigation', { name: 'Navegación principal' });
-  await expect(nav.getByRole('link')).toHaveText(['Inicio', 'Análisis', 'Ajustes']);
+  // 1.42.0: the pill shows the name of the active tab only; each keeps its name for a screen reader.
+  await expect(nav.getByRole('link')).toHaveCount(3);
+  for (const name of ['Inicio', 'Análisis', 'Ajustes']) await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Inicio' })).toHaveText('Inicio');
 
   const inicio = nav.getByRole('link', { name: 'Inicio' });
   const bg = () => inicio.evaluate((el) => getComputedStyle(el).backgroundColor);

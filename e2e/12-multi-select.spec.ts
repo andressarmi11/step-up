@@ -1,4 +1,4 @@
-import { test, expect, verTodos } from './fixtures';
+import { test, expect, movementsMenu, verTodos } from './fixtures';
 
 // Written against the phone layout (the + and its sheets, the Movimientos
 // screen, the grouped Ajustes list). The default project is Desktop Chrome,
@@ -29,7 +29,7 @@ async function conDatos(page: import('@playwright/test').Page) {
 /** Leaves the list populated and enters selection mode. */
 async function enterSelectionMode(page: import('@playwright/test').Page) {
   await conDatos(page);
-  await page.getByRole('button', { name: 'Seleccionar' }).click();
+  await movementsMenu(page, 'Seleccionar');
 }
 
 test('marks several as paid at once', async ({ page }) => {
@@ -117,8 +117,8 @@ test('a period group folds, shows its summary, and stays folded after a reload',
   const header = page.getByRole('button', { name: /^Plegar o desplegar Quincena del/ }).first();
   await header.click();
   await expect(header).toHaveAttribute('aria-expanded', 'false');
-  // Folded, the header shows the count (and the remainder) instead of the rows.
-  await expect(page.getByText(/^\d+ mov\./).first()).toBeVisible();
+  // Folded, the header keeps what came in and went out; the days go.
+  await expect(header).toContainText('+$');
 
   await page.reload();
   await expect(page.getByRole('button', { name: /^Plegar o desplegar Quincena del/ }).first())
@@ -147,7 +147,7 @@ async function addSharedRow(page: import('@playwright/test').Page) {
 test('a shared account row is not promised away: the dialog says where it is deleted', async ({ page }) => {
   await conDatos(page);
   await addSharedRow(page);
-  await page.getByRole('button', { name: 'Seleccionar' }).click();
+  await movementsMenu(page, 'Seleccionar');
 
   // Only the shared row: nothing to delete here, and no "Sí, eliminar".
   await page.getByRole('button', { name: /^Seleccionar Cena compartida$/ }).click();
@@ -186,7 +186,7 @@ test('a shared row of an account the user left can be deleted here', async ({ pa
   await page.reload();
   await page.getByText('Cena compartida').first().waitFor({ state: 'visible', timeout: 15_000 });
 
-  await page.getByRole('button', { name: 'Seleccionar' }).click();
+  await movementsMenu(page, 'Seleccionar');
   await page.getByRole('button', { name: /^Seleccionar Cena compartida$/ }).click();
   await page.getByRole('button', { name: 'Eliminar' }).click();
   const dialogo = page.getByRole('alertdialog', { name: '¿Eliminar este movimiento?' });

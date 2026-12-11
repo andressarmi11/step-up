@@ -54,7 +54,7 @@ export function SettingsGroup({ title, right, children, note, style, cardClassNa
   return (
     <section style={{ marginTop: title ? 0 : 22, ...style }}>
       {title && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', margin: '24px 16px 7px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', margin: '24px 16px 8px' }}>
           <h2 style={groupTitle}>{title}</h2>
           {right && <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-faint)' }}>{right}</span>}
         </div>
@@ -65,8 +65,8 @@ export function SettingsGroup({ title, right, children, note, style, cardClassNa
           <div key={i} style={{ position: 'relative' }}>
             {i > 0 && (
               <span aria-hidden style={{
-                position: 'absolute', top: 0, right: 0, left: isValidElement<{ icon?: unknown }>(row) && row.props.icon ? 57 : 16,
-                borderTop: '0.5px solid var(--line-strong)', pointerEvents: 'none',
+                position: 'absolute', top: 0, right: 0, left: isValidElement<{ icon?: unknown }>(row) && row.props.icon ? 60 : 16,
+                borderTop: '1px solid var(--line)', pointerEvents: 'none',
               }} />
             )}
             {row}
@@ -80,11 +80,11 @@ export function SettingsGroup({ title, right, children, note, style, cardClassNa
 
 /** Esencial (iOS inset grouped list): titles as before 1.6.1, borderless white card, 12px corners. */
 export const groupTitle: React.CSSProperties = {
-  margin: 0, fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-faint)',
+  margin: 0, fontSize: 'var(--fs-13)', fontWeight: 400, color: 'var(--text-muted)',
 };
 export const card: React.CSSProperties = {
   background: 'var(--surface)', border: 'none',
-  borderRadius: 14, overflow: 'hidden',
+  borderRadius: 20, overflow: 'hidden',
 };
 export const noteStyle: React.CSSProperties = {
   margin: '7px 16px 0', fontSize: 'var(--text-xs)', color: 'var(--text-faint)', lineHeight: 1.45,
@@ -109,14 +109,15 @@ export function SettingsRow({ icon, tint = 'var(--text-muted)', label, value, to
   const inner = (
     <>
       {icon && (
-        <IconTile tint={tint}>{icon}</IconTile>
+        // Prototype 1.42.0: quiet neutral tiles; the tint stays for callers but isn't painted.
+        <IconTile tint={tint === 'var(--danger)' ? 'var(--danger-text)' : 'var(--text-muted)'} size={32}>{icon}</IconTile>
       )}
       <span style={{ flex: '1 0 auto', maxWidth: '100%', minWidth: 0, padding: sub ? '8px 0' : 0 }}>
         <span style={{ display: 'block', fontSize: 'var(--fs-17)', color: danger ? 'var(--danger-text)' : 'var(--text)', whiteSpace: value ? 'nowrap' : undefined }}>{label}</span>
         {sub && <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{sub}</span>}
       </span>
       {value && (
-        <span style={{ flex: '0 1 auto', minWidth: 0, fontSize: 'var(--fs-15)', color: 'var(--text-faint)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'right' }}>{value}</span>
+        <span style={{ flex: '0 1 auto', minWidth: 0, fontSize: 'var(--fs-15)', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'right' }}>{value}</span>
       )}
       {chevron && <RowChevron />}
     </>
@@ -141,7 +142,12 @@ export function SettingsRow({ icon, tint = 'var(--text-muted)', label, value, to
 
 /** The row's "›" (prototype: an 18px glyph in --text-dim). */
 export function RowChevron() {
-  return <span aria-hidden style={{ flex: 'none', color: 'var(--text-dim)', fontSize: 'var(--fs-17)', lineHeight: 1 }}>›</span>;
+  return (
+    <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+      style={{ flex: 'none', color: 'var(--text-muted)', opacity: 0.6 }}>
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  );
 }
 
 export const rowStyle: React.CSSProperties = {

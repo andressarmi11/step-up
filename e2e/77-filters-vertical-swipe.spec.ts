@@ -10,6 +10,8 @@ test.skip(({ browserName }) => browserName !== 'chromium', 'touch gestures need 
 test('a vertical swipe that starts on the filters scrolls the page, and the row stays put', async ({ page }) => {
   await page.goto('movimientos');
   await page.getByRole('button', { name: 'Cargar datos de ejemplo' }).click();
+  // 1.42.0: every filter waits behind the lupa, in one row.
+  await page.getByRole('button', { name: 'Buscar en todo el historial' }).click();
   const row = page.getByTestId('movements-filters');
   await expect(row).toBeVisible();
   await expect(row).toHaveCSS('overflow-y', 'hidden');

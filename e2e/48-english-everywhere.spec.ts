@@ -94,9 +94,15 @@ async function sweep(page: Page, width: number): Promise<string[]> {
   await page.keyboard.press('Escape');
 
   await page.goto('');
-  await page.getByRole('button', { name: /To pay/ }).first().click();
-  await check('still to pay');
-  await page.keyboard.press('Escape');
+  // The breakdown sheet is the desktop Inicio's; the phone's (1.42.0) lists it in its own card.
+  if (width >= 1100) {
+    await page.getByRole('button', { name: /To pay/ }).first().click();
+    await check('still to pay');
+    await page.keyboard.press('Escape');
+  } else {
+    await expect(page.getByTestId('home-summary')).toBeVisible();
+    await check('home');
+  }
 
   await page.goto('movimientos?nuevo=1');
   const more = page.getByRole('button', { name: 'More options' });

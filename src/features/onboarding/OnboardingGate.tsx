@@ -1,11 +1,13 @@
-import { useState, type ReactNode } from 'react';
+import { Suspense, lazy, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { localRepository } from '@/data/local/localRepository';
-import { OnboardingScreen } from './OnboardingScreen';
 import { useLocation } from 'react-router-dom';
 import { HomeSkeleton } from '@/features/dashboard/HomeSkeleton';
 import { AnalyticsSkeletonBody, MovementsSkeletonBody, SettingsSkeletonBody, SpinnerScreen } from '@/components/ui/Skeleton';
 import { useT } from '@/i18n/language';
+
+// Only the first open needs it: loaded on demand, so the first chunk stays under 1200 kB.
+const OnboardingScreen = lazy(() => import('./OnboardingScreen').then((m) => ({ default: m.OnboardingScreen })));
 
 /**
  * Shows the initial setup the first time, and never again.
@@ -70,7 +72,7 @@ export function OnboardingGate({ waiting, ownDataChecked, children }: {
   if (ready && !opened) setOpened(true);
 
   if (!currentPlan || (!opened && !ready)) return <Loading />;
-  if (needsSetup) return <OnboardingScreen settings={currentPlan} />;
+  if (needsSetup) return <Suspense fallback={<SpinnerScreen />}><OnboardingScreen settings={currentPlan} /></Suspense>;
   return <>{children}</>;
 }
 

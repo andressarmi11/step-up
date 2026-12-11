@@ -185,7 +185,7 @@ test('desktop: adapts from 1100px to a wide monitor without cutting anything', a
   }
 });
 
-test('below 1100px Análisis is the phone one: organise under the period selector, on the right', async ({ page }) => {
+test('below 1100px Análisis is the phone one: organise beside Tus gráficos, on the right', async ({ page }) => {
   for (const width of [1099, 390]) {
     await openAnalytics(page, width);
     await expect(page.getByTestId('balance-card')).toHaveCount(0);
@@ -195,7 +195,10 @@ test('below 1100px Análisis is the phone one: organise under the period selecto
     const range = await box(page.getByRole('group', { name: 'Periodo' }));
     const o = await box(organize);
     expect(o.y).toBeGreaterThan(range.y + range.height - 1);
-    expect(Math.abs((o.x + o.width) - (range.x + range.width))).toBeLessThan(2);
+    // 1.42.0 (prototype): "Editar" on the right of "Tus gráficos", on its line.
+    const head = await box(page.getByRole('heading', { name: 'Tus gráficos' }));
+    expect(o.x).toBeGreaterThan(head.x + head.width);
+    expect(Math.abs((o.y + o.height / 2) - (head.y + head.height / 2))).toBeLessThan(4);
   }
 });
 

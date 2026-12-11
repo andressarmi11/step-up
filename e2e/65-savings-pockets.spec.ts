@@ -55,7 +55,8 @@ test('create, put in, move, take out and delete a pocket without leaving the she
   // Crear
   await createPocket(page, 'Viaje', '3000000');
   await expect(row(page, 'Viaje')).toContainText('Meta $ 3.000.000 · llevas 0 %');
-  await expect(page.getByTestId('home-savings').getByTestId('pocket-bar')).toBeAttached();
+  // 1.42.0: Inicio's Mis ahorros row counts the pockets.
+  await expect(page.getByTestId('home-savings')).toContainText('1 bolsillo');
 
   // Ingresar: grouped as typed, no suggested amounts.
   await sheet.getByRole('button', { name: 'Ingresar', exact: true }).click();

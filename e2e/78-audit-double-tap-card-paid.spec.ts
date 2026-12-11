@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { test, expect, movementsFilter } from './fixtures';
 
 // Audit 2026-11-15 (T-03): the cuadre doesn't charge the card twice, and a
 // double tap on Guardar writes once.
@@ -31,7 +31,7 @@ test('a double tap on Guardar in the cuadre writes one adjustment', async ({ pag
   await expect(page.getByText(/Ajuste de − \$\s?50\.000 anotado/)).toBeVisible();
 
   await page.goto('movimientos');
-  await page.getByRole('button', { name: 'Pagados', exact: true }).click();
+  await movementsFilter(page, 'Pagados');
   await expect(page.getByText('Ajuste de cuadre')).toHaveCount(1);
 });
 

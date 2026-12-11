@@ -52,7 +52,7 @@ base('the initial setup asks for name, currency, pay periods and categories', as
   // The welcome tour comes right after (64-guided-tour covers it).
   await page.getByRole('button', { name: 'Omitir' }).click();
   await page.getByRole('button', { name: 'Cargar datos de ejemplo' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Te queda en');
+  await expect(page.getByTestId('home-summary')).toBeVisible();
   // Dollars, written with a comma for thousands ("$593,000"), not pesos'
   // dot. Any amount: the sample is dated around today, so which ones show
   // changes with the date (a fixed "$2," broke on 7 Oct 2026).
@@ -131,16 +131,15 @@ base('you can choose to be paid once a month', async ({ page }) => {
 
   // Home shows ONE period, named after the month, not two pay periods.
   await page.getByRole('button', { name: 'Cargar datos de ejemplo' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Te queda en');
+  await expect(page.getByTestId('home-summary')).toBeVisible();
   await expect(page.getByText(/Quincena del/)).toBeHidden();
   // Count the boxes, not just check they don't say "quincena": the real
   // bug was that TWO came out, both called after the month and the second at
   // zero, because the month balance wasn't given the pay days.
   // (named after the current month, whichever it is when this runs).
   const monthNow = NOW.toLocaleString('es-CO', { month: 'long' });
-  // The hero names the period too (rediseño minimalista), so count the period pills.
-  await expect(page.getByTestId('home-period')).toHaveCount(1);
-  await expect(page.getByTestId('home-period')).toContainText(monthNow.charAt(0).toUpperCase() + monthNow.slice(1));
+  // The hero names the period (1.42.0): the month, once.
+  await expect(page.getByTestId('today-allowance')).toContainText(monthNow.charAt(0).toUpperCase() + monthNow.slice(1));
 
   // And the list groups by month, without mentioning pay periods.
   await page.goto('movimientos');

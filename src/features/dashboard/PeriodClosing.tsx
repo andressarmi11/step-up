@@ -63,7 +63,7 @@ export function ClosingStrip({ closing, name, onOpen }: { closing: PeriodClosing
   return (
     <NowRow
       testId="closing-strip"
-      icon={<IconCalendarCheck size={17} stroke={2.2} aria-hidden />}
+      icon={<IconCalendarCheck size={20} stroke={1.8} aria-hidden />}
       tint="var(--q25)"
       text={fill(t(closing.endsToday ? 'closing.strip' : 'closing.stripClosed'), { name })}
       action={t('closing.see')}

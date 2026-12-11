@@ -30,7 +30,7 @@ async function avanzar(page: Page, meses: number) {
 test.describe('transactions', () => {
   test('does not offer to go back if you are already on the current month', async ({ page }) => {
     await page.goto('movimientos');
-    await expect(page.getByRole('button', { name: 'Volver al mes actual' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Volver a hoy' })).toBeHidden();
   });
 
   test('14 months away, one tap returns to the current month', async ({ page }) => {
@@ -42,12 +42,12 @@ test.describe('transactions', () => {
     expect(await page.getByRole('button', { name: 'Mes anterior' })
       .locator('xpath=following-sibling::*[1]').textContent()).not.toBe(initialLabel);
 
-    await page.getByRole('button', { name: 'Volver al mes actual' }).click();
+    await page.getByRole('button', { name: 'Volver a hoy' }).click();
     expect(await page.getByRole('button', { name: 'Mes anterior' })
       .locator('xpath=following-sibling::*[1]').textContent()).toBe(initialLabel);
 
     // And once back, the button disappears: there's nowhere left to go back to.
-    await expect(page.getByRole('button', { name: 'Volver al mes actual' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Volver a hoy' })).toBeHidden();
   });
 
   test('it also works going backwards', async ({ page }) => {
@@ -58,7 +58,7 @@ test.describe('transactions', () => {
     const previous = page.getByRole('button', { name: 'Mes anterior' });
     for (let i = 0; i < 8; i++) await previous.click();
 
-    await page.getByRole('button', { name: 'Volver al mes actual' }).click();
+    await page.getByRole('button', { name: 'Volver a hoy' }).click();
     expect(await previous.locator('xpath=following-sibling::*[1]').textContent()).toBe(inicial);
   });
 });
@@ -76,7 +76,7 @@ test.describe('calendar', () => {
       .locator('xpath=following-sibling::*[1]').textContent();
 
     await avanzar(page, 14);
-    await page.getByRole('button', { name: 'Volver al mes actual' }).click();
+    await page.getByRole('button', { name: 'Volver a hoy' }).click();
 
     expect(await page.getByRole('button', { name: 'Mes anterior' })
       .locator('xpath=following-sibling::*[1]').textContent()).toBe(inicial);

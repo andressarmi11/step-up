@@ -83,17 +83,17 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
       )}
     </button>
   ) : (
-    // Phone (Índigo §5): under the period selector, on the right.
+    // Phone (prototype 1.42.0): "Editar" beside "Tus gráficos"; the name keeps what it does.
     <button
       type="button"
       onClick={() => setAbierto(true)}
+      aria-label={`${t('analytics.organize')}${hiddenLabel}`}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, padding: '0 2px', border: 'none', background: 'none',
-        color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer', fontFamily: 'inherit',
+        color: 'var(--q10-text)', fontWeight: 400, fontSize: 'var(--fs-15)', cursor: 'pointer', fontFamily: 'inherit',
       }}
     >
-      <IconAdjustmentsHorizontal size={16} stroke={2} aria-hidden />
-      {t('analytics.organize')}{hiddenLabel}
+      {t('analytics.editCharts')}{hiddenLabel}
     </button>
   );
 

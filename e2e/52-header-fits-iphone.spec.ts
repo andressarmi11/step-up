@@ -27,7 +27,7 @@ test('paged away on a 390px phone, the navigator never covers the title, and doe
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 10_000 });
     const before = (await prev.boundingBox())!;
     await prev.click();
-    const today = page.getByRole('button', { name: /^Volver al/ }).first();
+    const today = page.getByRole('button', { name: /^Volver a/ }).first();
     await expect(today).toBeVisible();
 
     // The title's text, not its box: the box used to shrink under it.

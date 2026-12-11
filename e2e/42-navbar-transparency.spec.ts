@@ -40,7 +40,7 @@ test('Cristal by default, and the choice survives a reload', async ({ page }) =>
     await expect(page.getByRole('group', { name: 'Estilo de la barra' }).getByRole('button', { name })).toHaveAttribute('aria-pressed', 'false');
   }
   await page.goto('ajustes');
-  await expect(page.getByRole('link', { name: /Tema y barra.*37%/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Barra de abajo.*37%/ })).toBeVisible();
 });
 
 test('Menús y hojas en cristal: off by default; on, the sheets blur what is behind', async ({ page }) => {

@@ -41,12 +41,10 @@ test('paid on the 30th, Inicio, Análisis and Movimientos show the same month, n
   await page.goto('');
   await seed(page);
 
-  // Inicio: the month is "Octubre", and the line under it says which days
-  // and how many are left.
-  await expect(page.getByText(/^Oct(ubre)? 2026$/)).toBeVisible();
-  await expect(page.getByText(/Te queda en Octubre/)).toBeVisible();
-  await page.getByTestId('home-period').click();
-  await expect(page.getByTestId('period-days')).toHaveText('Ahora: 30 Sep – 29 Oct · faltan 25 días');
+  // Inicio (1.42.0): the hero's ticks run from the real first day, with the days left.
+  const ticks = page.getByTestId('today-allowance');
+  await expect(ticks).toContainText('30 de Septiembre');
+  await expect(ticks).toContainText('Faltan 25 días');
 
   // Análisis: the same month, so the salary of the 30th is there.
   await page.getByRole('link', { name: 'Análisis' }).click();
@@ -94,7 +92,7 @@ test('paid on the 10th and 25th, on October 4th Movimientos puts the running pay
 
   // Still September's view (25 Sep – 9 Oct is the 25th's pay period of
   // September), but the one running now comes first and says so.
-  await expect(page.getByText('Sep 2026', { exact: true })).toBeVisible();
+  await expect(page.getByText('Septiembre 2026', { exact: true })).toBeVisible();
   const headers = page.getByRole('button', { name: /Quincena del/ });
   await expect(headers.first()).toContainText('Quincena del 25');
   await expect(headers.first()).toContainText('Ahora · faltan 5 días');

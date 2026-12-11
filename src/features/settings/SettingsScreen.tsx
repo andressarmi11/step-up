@@ -9,9 +9,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { SettingsSkeletonBody } from '@/components/ui/Skeleton';
 import {
-  IconBell, IconBolt, IconCalendar, IconCash, IconClock, IconCreditCard,
-  IconBuildingBank, IconDatabase, IconFileText, IconLogout, IconMail, IconMoon, IconRepeat, IconRoute, IconTag, IconWorld,
-  IconSparkles, IconHome,
+  IconAdjustmentsHorizontal, IconBell, IconBolt, IconCalendar, IconClock, IconCoins, IconCreditCard, IconDownload,
+  IconLayout, IconLogout, IconMail, IconMessageCircle, IconMoon, IconPigMoney, IconPlane, IconRepeat, IconRoute,
+  IconScale, IconShield, IconTag, IconTarget, IconUsers, IconWorld,
 } from '@tabler/icons-react';
 import { feedbackHref } from '@/lib/feedback';
 import { daysSinceReconcile, markOf } from '@/features/reconcile/marks';
@@ -46,16 +46,7 @@ const THEME_LABEL: Record<Settings['theme'], TextKey> = {
   dark: 'settings.themeDark',
 };
 
-const ICON = { size: 17, stroke: 1.9 } as const;
-
-/** Presupuestos' three bars, the prototype's own (the same as the Análisis tab). */
-function BarsIcon() {
-  return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M5 20V11M12 20V4M19 20v-7" />
-    </svg>
-  );
-}
+const ICON = { size: 18, stroke: 1.8 } as const;
 
 /**
  * Settings as an iOS-style grouped list (redesign §7). Every row opens its
@@ -113,74 +104,70 @@ export function SettingsScreen({ asNav = false }: {
         to="/ajustes/cuenta"
         aria-label={fill(t('set.profileOf'), { name: name || t('set.profile') })}
         style={{
-          display: 'flex', alignItems: 'center', gap: 12, padding: 14, textDecoration: 'none',
-          background: 'var(--surface)', borderRadius: 14, color: 'var(--text)',
+          display: 'flex', alignItems: 'center', gap: 12, padding: 16, textDecoration: 'none',
+          background: 'var(--surface)', borderRadius: 20, color: 'var(--text)',
         }}
       >
-        <Avatar name={name} size={asNav ? 36 : 50} />
+        <Avatar name={name} size={asNav ? 36 : 56} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontWeight: 600, fontSize: 'var(--text-lg)' }}>{name || t('set.profile')}</span>
-          <span style={{ display: 'block', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {cloud ? session!.user.email : t('set.localOnlyShort')}
+          <span style={{ display: 'block', fontWeight: 600, fontSize: 'var(--fs-17)' }}>{name || t('set.profile')}</span>
+          <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {cloud ? t('set.profileSub') : t('set.localOnlyShort')}
           </span>
-          {cloud && (
-            <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--text-xs)', color: 'var(--text-faint)', marginTop: 2 }}>
-              <span aria-hidden style={{ width: 6, height: 6, borderRadius: 3, background: 'var(--positive)' }} />
-              {t('cloud.syncedOk')}
-            </span>
-          )}
         </span>
         {!asNav && <RowChevron />}
       </Link>
 
+      {/* Prototype 1.42.0: Tu plata · Buzón · Preferencias · Tus datos · Legal. */}
       <SettingsGroup title={t('set.yourMoney')}>
-        {row({ icon: <IconCalendar {...ICON} />, tint: 'var(--q25)', label: t('settings.howYouGetPaid'),
-          value: payValue, to: '/ajustes/pagos' })}
-        {row({ icon: <IconCreditCard {...ICON} />, tint: 'var(--positive)', label: t('methods.title'),
+        {row({ icon: <IconCalendar {...ICON} />, label: t('settings.howYouGetPaid'), value: payValue, to: '/ajustes/pagos' })}
+        {row({ icon: <IconCoins {...ICON} />, label: t('settings.currency'), value: settings.currency, to: '/ajustes/moneda' })}
+        {row({ icon: <IconCreditCard {...ICON} />, label: t('methods.title'),
           value: counts ? String(counts.methods) : '', to: '/ajustes/metodos' })}
-        {row({ icon: <IconBuildingBank {...ICON} />, tint: 'var(--q25)', label: t('reconcile.title'),
-          value: reconcileValue, to: '/ajustes/cuadre' })}
-        {row({ icon: <IconTag {...ICON} />, tint: 'var(--q10)', label: t('categories.title'),
+        {row({ icon: <IconTag {...ICON} />, label: t('categories.title'),
           value: counts ? String(counts.categories) : '', to: '/ajustes/categorias' })}
-        {row({ icon: <BarsIcon />, tint: 'var(--committed)', label: t('budgets.title'),
+        {row({ icon: <IconTarget {...ICON} />, label: t('budgets.title'),
           value: counts ? (counts.budgets ? String(counts.budgets) : t('set.none')) : '', to: '/ajustes/presupuestos' })}
-        {row({ icon: <IconRepeat {...ICON} />, tint: 'var(--cat-suscripciones)', label: t('recurring.title'),
+        {row({ icon: <IconRepeat {...ICON} />, label: t('recurring.title'),
           value: counts ? String(counts.recurring) : '', to: '/ajustes/recurrentes' })}
+        {!asNav && row({ icon: <IconPigMoney {...ICON} />, label: t('set.savingsPockets'), to: '/analisis/ahorrar' })}
+        {!asNav && row({ icon: <IconPlane {...ICON} />, label: t('trips.title'), to: '/viajes' })}
+        {!asNav && cloud && row({ icon: <IconUsers {...ICON} />, label: t('shared.title'), to: '/compartidas' })}
+        {row({ icon: <IconScale {...ICON} />, label: t('reconcile.title'), value: reconcileValue, to: '/ajustes/cuadre' })}
       </SettingsGroup>
 
       <SettingsGroup title={t('set.inboxGroup')}>
-        {row({ icon: <IconBolt {...ICON} />, tint: 'var(--danger)', label: t(BANK_NOTICES_ON ? 'bankNotices.title' : 'set.shortcuts'), to: '/ajustes/atajos' })}
-        {row({ icon: <IconClock {...ICON} />, tint: 'var(--cat-hogar)', label: t('settings.reminders'),
-          value: reminderValue, to: '/ajustes/recordatorios' })}
-        {row({ icon: <IconBell {...ICON} />, tint: 'var(--warning)', label: t('notifications.title'),
-          value: push.state === 'granted' ? t('set.notifyOn') : t('set.notifyOff'), to: '/ajustes/notificaciones' })}
+        {row({ icon: <IconBolt {...ICON} />, label: t(BANK_NOTICES_ON ? 'bankNotices.title' : 'set.shortcuts'), to: '/ajustes/atajos' })}
       </SettingsGroup>
 
       <SettingsGroup title={t('set.preferences')}>
+        {!asNav && row({ icon: <IconMoon {...ICON} />, label: t('set.appearance'),
+          value: t(THEME_LABEL[settings.theme]), to: '/ajustes/tema' })}
         {/* How Inicio shows the movements (1.37.0). The phone's Inicio only: desktop has its own layout. */}
-        {!asNav && row({ icon: <IconHome {...ICON} />, tint: 'var(--q10)', label: t('nav.home'),
+        {!asNav && row({ icon: <IconLayout {...ICON} />, label: t('set.homeView'),
           value: t(HOME_VIEW_LABEL[settings.homeView ?? 'summary']), onClick: () => setSheet('home') })}
-        {!asNav && row({ icon: <IconMoon {...ICON} />, tint: 'var(--gray-800)', label: t('settings.themeAndBar'),
-          value: `${t(THEME_LABEL[settings.theme])} · ${navBarLabel}`, to: '/ajustes/tema' })}
+        {!asNav && row({ icon: <IconAdjustmentsHorizontal {...ICON} />, label: t('set.navBar'), value: navBarLabel, to: '/ajustes/tema' })}
         {row(asNav
-          ? { icon: <IconWorld {...ICON} />, tint: 'var(--q10)', label: t('desk.langTheme'), to: '/ajustes/preferencias' }
-          : { icon: <IconWorld {...ICON} />, tint: 'var(--q10)', label: t('settings.language'),
+          ? { icon: <IconWorld {...ICON} />, label: t('desk.langTheme'), to: '/ajustes/preferencias' }
+          : { icon: <IconWorld {...ICON} />, label: t('settings.language'),
               value: language === 'en' ? 'English' : 'Español', onClick: () => setSheet('language') })}
-        {row({ icon: <IconCash {...ICON} />, tint: 'var(--positive)', label: t('settings.currency'),
-          value: settings.currency, to: '/ajustes/moneda' })}
-        {row({ icon: <IconSparkles {...ICON} />, tint: 'var(--q10)', label: t('ai.privacyTitle'),
+        {row({ icon: <IconClock {...ICON} />, label: t('settings.reminders'), value: reminderValue, to: '/ajustes/recordatorios' })}
+        {row({ icon: <IconMessageCircle {...ICON} />, label: t('ai.privacyTitle'),
           value: t(aiOn === false ? 'set.aiOff' : 'set.aiOn'), to: '/ajustes/ai' })}
+        {row({ icon: <IconBell {...ICON} />, label: t('notifications.title'),
+          value: push.state === 'granted' ? t('set.notifyOn') : t('set.notifyOff'), to: '/ajustes/notificaciones' })}
       </SettingsGroup>
 
-      <SettingsGroup title={t('set.advanced')}>
-        {row({ icon: <IconDatabase {...ICON} />, tint: 'var(--gray-500)', label: t('settings.yourData'),
-          value: t('set.exportImport'), to: '/ajustes/datos' })}
-        {row({ icon: <IconFileText {...ICON} />, tint: 'var(--gray-500)', label: t('settings.legal'),
-          to: '/ajustes/legal' })}
-        {row({ icon: <IconMail {...ICON} />, tint: 'var(--q10)', label: t('feedback.row'), chevron: false,
+      <SettingsGroup title={t('settings.yourData')}>
+        {row({ icon: <IconDownload {...ICON} />, label: t('set.exportImport'), to: '/ajustes/datos' })}
+      </SettingsGroup>
+
+      <SettingsGroup title={t('settings.legal')}>
+        {row({ icon: <IconShield {...ICON} />, label: t('set.legalPrivacy'), to: '/ajustes/legal' })}
+        {row({ icon: <IconMail {...ICON} />, label: t('feedback.row'), chevron: false,
           onClick: () => window.location.assign(feedbackHref(t('feedback.subject'), t('feedback.question'), t('settings.title'), { version: t('feedback.version'), platform: t('feedback.platform'), screen: t('feedback.screen') })) })}
         {/* The tour lives on the phone's Inicio; desktop shows the landing. */}
-        {!asNav && row({ icon: <IconRoute {...ICON} />, tint: 'var(--q10)', label: t('set.replayTour'),
+        {!asNav && row({ icon: <IconRoute {...ICON} />, label: t('set.replayTour'),
           onClick: () => { requestTour(); navigate('/'); } })}
       </SettingsGroup>
 

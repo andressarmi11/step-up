@@ -1,5 +1,6 @@
 // Trip cards that other screens show (Inicio, Movimientos). Their own file so
 // importing them doesn't pull TripsScreen into the first chunk (audit F-8).
+import { IconChevronRight, IconPlane } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/data/db';
@@ -73,9 +74,38 @@ export function CurrentTripCard() {
   const trip = trips.filter((x) => x.startDate <= today && today <= x.endDate).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
   const rows = useLiveQuery(() => (trip ? db.transactions.where('tripId').equals(trip.id).toArray() : []), [trip?.id]) ?? EMPTY;
   if (!trip) return null;
+  return <TripRow trip={trip} rows={rows} onOpen={() => navigate(`/viajes/${trip.id}`)} />;
+}
+
+/** Inicio's row for the trip on now, as the prototype draws it: the plane, the day and what is left. */
+function TripRow({ trip, rows, onOpen }: { trip: Trip; rows: readonly Parameters<typeof tripSummary>[1][number][]; onOpen: () => void }) {
+  const t = useT();
+  const today = todayISO();
+  const s = tripSummary(trip, rows);
+  const cap = trip.fund?.amount ?? trip.budget ?? null;
+  const shown = trip.fund?.amount ? s.fromSavings : s.total;
+  const day = fill(t('trips.dayOf'), { n: dayCount(trip.startDate, today), total: dayCount(trip.startDate, trip.endDate) });
   return (
-    <div style={{ marginBottom: 12 }}>
-      <TripCard trip={trip} rows={rows} highlight onOpen={() => navigate(`/viajes/${trip.id}`)} />
-    </div>
+    <button
+      type="button"
+      onClick={onOpen}
+      data-testid="trip-card"
+      className="row-hover"
+      style={{
+        width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', minHeight: 64, border: 'none',
+        borderRadius: 'var(--radius-card)', background: 'var(--surface)', color: 'var(--text)', font: 'inherit', textAlign: 'left', cursor: 'pointer',
+      }}
+    >
+      <span aria-hidden style={{ width: 40, height: 40, borderRadius: 10, flex: 'none', display: 'grid', placeItems: 'center', background: 'var(--action)', color: 'var(--on-action)' }}>
+        <IconPlane size={20} stroke={1.8} />
+      </span>
+      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <span style={{ fontSize: 'var(--fs-15)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{trip.name}</span>
+        <span className="figures" style={{ fontSize: 'var(--fs-13)', color: shown > (cap ?? Infinity) ? 'var(--danger-text)' : 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {day}{' · '}{cap ? fill(t('trips.leftOf'), { amount: formatMoney(cap - shown) }) : fill(t('trips.spent'), { amount: formatMoney(shown) })}
+        </span>
+      </span>
+      <IconChevronRight size={16} stroke={2} aria-hidden style={{ flex: 'none', color: 'var(--text-muted)' }} />
+    </button>
   );
 }

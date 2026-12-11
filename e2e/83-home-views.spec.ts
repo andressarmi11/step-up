@@ -15,10 +15,10 @@ async function withView(page: Page, view: 'Lista' | 'Calendario') {
   const demo = page.getByRole('button', { name: 'Cargar datos de ejemplo' });
   await demo.waitFor({ state: 'visible', timeout: 15_000 });
   await demo.click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Te queda en');
+  await expect(page.getByTestId('today-allowance')).toBeVisible();
   // The tab, not a reload: the sample data may still be writing.
   await page.getByRole('link', { name: 'Ajustes' }).first().click();
-  await page.getByRole('button', { name: /^Inicio/ }).click();
+  await page.getByRole('button', { name: /^Vista de Inicio/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Cómo ves tu Inicio' });
   await expect(sheet.getByRole('radio', { name: 'Resumen' })).toHaveAttribute('aria-checked', 'true');
   await sheet.getByRole('radio', { name: view }).click();
@@ -31,8 +31,8 @@ test('Lista: the movements under "Puedes gastar hoy", with the rows of Movimient
   await withView(page, 'Lista');
   const section = page.getByTestId('home-movements');
   await expect(section).toHaveAttribute('data-view', 'list');
-  // The totals fold into one row; "Falta este mes" now heads the list.
-  await expect(page.getByTestId('home-totals')).toBeVisible();
+  // Resumen stays above; "Falta este mes" now heads the list.
+  await expect(page.getByTestId('home-summary')).toBeVisible();
   await expect(section.getByText('Falta este mes')).toBeVisible();
 
   // Tapping a row opens its form (Eliminar waits behind its ⋯, as in Movimientos).

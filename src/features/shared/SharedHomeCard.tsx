@@ -25,12 +25,12 @@ export function SharedHeaderButton() {
       aria-label={`${t('shared.title')}: ${homeLine(owed, owe, snapshot.groups.length > 0, t)}`}
       className="row-hover"
       style={{
-        position: 'relative', flex: 'none', width: 34, height: 34, borderRadius: 999, padding: 0,
-        border: 'none', background: 'var(--surface)', color: 'var(--text-muted)',
+        position: 'relative', flex: 'none', width: 44, height: 44, borderRadius: 999, padding: 0,
+        border: 'none', background: 'var(--surface)', color: 'var(--text)',
         display: 'grid', placeItems: 'center', cursor: 'pointer',
       }}
     >
-      <SvgIcon d={USERS_ICON} size={17} />
+      <SvgIcon d={USERS_ICON} size={20} />
       {owe > 0 && (
         <span
           aria-hidden

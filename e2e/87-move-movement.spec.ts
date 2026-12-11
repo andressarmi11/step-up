@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { test, expect, movementsMenu } from './fixtures';
 
 // "Mover un movimiento" (Root, 2026-12-08, first-round design): "Sale la
 // plata" in the form and "Mover" in a selection move a row to another
@@ -8,9 +8,10 @@ import { test, expect } from './fixtures';
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 
 async function teQueda(page: Page): Promise<number> {
-  const heading = page.getByRole('heading', { level: 1, name: /Te queda en/ });
-  await heading.waitFor();
-  const text = (await heading.locator('xpath=following-sibling::*[1]').textContent()) ?? '';
+  // 1.42.0: "Te queda" is a row of Resumen on Inicio.
+  const value = page.getByTestId('home-left').locator('span').last();
+  await value.waitFor();
+  const text = (await value.textContent()) ?? '';
   return Number(text.replace(/[^\d-]/g, ''));
 }
 
@@ -57,7 +58,7 @@ test('Sale la plata: an expense moved to another quincena, from its form and fro
   await expect(row.getByTestId('moved-chip')).toHaveText(/Del 20 Oct/);
 
   // A selection: "Mover" in the bar, to the quincena of 10 Nov (next pay-cycle month).
-  await page.getByRole('button', { name: 'Seleccionar' }).first().click();
+  await movementsMenu(page, 'Seleccionar');
   await row.getByRole('button', { name: /^Mercado/ }).click();
   await page.getByRole('toolbar', { name: 'Acciones sobre lo seleccionado' }).getByRole('button', { name: 'Mover' }).click();
   await page.getByTestId('move-sheet').getByRole('radio').nth(2).click();
