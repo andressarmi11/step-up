@@ -12,7 +12,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 // Only the texts the two Edge Functions send go in (audit 2026-12-05, OPS-1):
 // the whole dictionary made a 300 KB file that changed with every PR, so it
 // no longer told when the functions needed a redeploy.
-const PUSH_KEYS = /^(inbox\.push|inbox\.digest|nudge\.)/;
+const PUSH_KEYS = /^(inbox\.push|inbox\.digest|nudge\.|shared\.push)/;
 
 async function pushTexts() {
   const out = await build({

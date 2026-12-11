@@ -21,12 +21,13 @@ import { useEffect, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
-import type { SharedExpense, SharedGroup, SharedSnapshot } from '@/domain/shared/types';
+import { frozenSince, type SharedExpense, type SharedGroup, type SharedSnapshot } from '@/domain/shared/types';
+import { showToast } from '@/components/ui/Toast';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { useT } from '@/i18n/language';
 import { useSession } from '@/features/auth/useSession';
 import { GroupCard, Invites, Totals } from './SharedList';
-import { Balances, Expenses, GroupHeader, History, Hero, Members } from './GroupParts';
+import { Balances, Expenses, FreezeButton, GroupHeader, History, Hero, Members } from './GroupParts';
 import { InviteForm, NewGroupForm, SettleForm } from './Forms';
 import { NewMovementSheet } from '@/features/movement/NewMovementSheet';
 import { ghostButton, primaryButton, SectionLabel, Segmented, SvgIcon, USERS_ICON } from './ui';
@@ -255,7 +256,9 @@ function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedS
       {tab === 'gastos' && (
         <>
           <div style={{ marginTop: 14 }}><Expenses group={group} /></div>
-          <BottomCta label={t('shared.addExpense')} onClick={() => nav.go(`${groupPath}/gasto`)} />
+          {frozenSince(group)
+            ? <BottomBar><FreezeButton group={group} variant="cta" /></BottomBar>
+            : <BottomCta label={t('shared.addExpense')} onClick={() => nav.go(`${groupPath}/gasto`)} />}
         </>
       )}
       {tab === 'saldos' && <Balances group={group} onSettle={(mid, cur) => nav.go(`${groupPath}/saldar/${mid}?moneda=${cur}`)} />}
@@ -268,11 +271,19 @@ function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedS
   );
 }
 
-function BottomCta({ label, onClick }: { label: string; onClick: () => void }) {
+function BottomBar({ children }: { children: ReactNode }) {
   return (
     <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 2, padding: '14px 20px calc(var(--safe-bottom) + 20px)', background: 'linear-gradient(transparent, var(--paper) 26%)' }}>
-      <button type="button" onClick={onClick} style={{ ...primaryButton(true), width: '100%', maxWidth: 560, display: 'block', margin: '0 auto' }}>{label}</button>
+      <div style={{ maxWidth: 560, margin: '0 auto' }}>{children}</div>
     </div>
+  );
+}
+
+function BottomCta({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <BottomBar>
+      <button type="button" onClick={onClick} style={{ ...primaryButton(true), width: '100%', display: 'block' }}>{label}</button>
+    </BottomBar>
   );
 }
 
@@ -281,7 +292,7 @@ function PhoneList({ pick, snapshot, myName }: { pick: boolean; snapshot: Shared
   const nav = useSharedNav();
   const { owed, owe } = useSharedTotals(snapshot.groups);
   const toMain = useToMain(snapshot.groups);
-  const open = (g: SharedGroup) => (pick ? nav.replace(`${BASE}/${g.id}/gasto`) : nav.go(`${BASE}/${g.id}`));
+  const open = (g: SharedGroup) => (pick && frozenSince(g) ? showToast(t('shared.err.frozen')) : pick ? nav.replace(`${BASE}/${g.id}/gasto`) : nav.go(`${BASE}/${g.id}`));
   const empty = snapshot.groups.length === 0;
   return (
     <>
@@ -338,7 +349,7 @@ function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: Share
   }
 
   const groupPath = group ? `${BASE}/${group.id}` : BASE;
-  const open = (g: SharedGroup) => (pick ? nav.replace(`${BASE}/${g.id}/gasto`) : nav.replace(`${BASE}/${g.id}`));
+  const open = (g: SharedGroup) => (pick && frozenSince(g) ? showToast(t('shared.err.frozen')) : pick ? nav.replace(`${BASE}/${g.id}/gasto`) : nav.replace(`${BASE}/${g.id}`));
   const closeTo = (to: string) => () => nav.back(to);
 
   return (
@@ -367,9 +378,11 @@ function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: Share
                 actions={(
                   <span style={{ display: 'flex', gap: 10, flex: 'none' }}>
                     <button type="button" onClick={() => nav.go(`${groupPath}/invitar`)} style={ghostButton}>{t('shared.invite')}</button>
-                    <button type="button" onClick={() => nav.go(`${groupPath}/gasto`)} style={{ ...primaryButton(true), minHeight: 42, padding: '0 18px', fontSize: 'var(--fs-15)', borderRadius: 14 }}>
-                      {t('shared.addExpensePlus')}
-                    </button>
+                    {!frozenSince(group) && (
+                      <button type="button" onClick={() => nav.go(`${groupPath}/gasto`)} style={{ ...primaryButton(true), minHeight: 42, padding: '0 18px', fontSize: 'var(--fs-15)', borderRadius: 14 }}>
+                        {t('shared.addExpensePlus')}
+                      </button>
+                    )}
                   </span>
                 )}
               />

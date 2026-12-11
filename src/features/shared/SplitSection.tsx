@@ -9,7 +9,7 @@ import { checkSplit, computeShares, initExact, initPct, type SplitCheck } from '
 import { kindSign, type SharedExpense, type SharedGroup, type SharedKind, type SplitMode } from '@/domain/shared/types';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
-import { nameIn } from './GroupParts';
+import { nameIn } from './names';
 import { Avatar, card, CheckCircle, Chip, memberColor, SectionLabel, Segmented, Stepper, SvgIcon, TYPE_LOOK } from './ui';
 
 export interface SplitState {

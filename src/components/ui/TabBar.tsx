@@ -149,6 +149,7 @@ export function TabBar() {
           the content shows around it and the main action sits on the same
           line as the tabs, where the thumb already is. */
       <div
+        className="tabbar-dock"
         style={{
           position: 'fixed',
           left: 16,

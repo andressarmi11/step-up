@@ -6,7 +6,7 @@
 import { formatMoney } from '@/domain/money/format';
 import { myNets } from '@/domain/shared/simplify';
 import { sharedMoney } from '@/domain/shared/money';
-import type { SharedGroup, SharedInvite } from '@/domain/shared/types';
+import { frozenSince, type SharedGroup, type SharedInvite } from '@/domain/shared/types';
 import { answerInvite } from '@/data/supabase/shared';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
@@ -191,6 +191,11 @@ export function GroupCard({ group, selected = false, compact = false, toMain, on
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontSize: compact ? 'var(--fs-15)' : 'var(--fs-17)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {group.name}
+          {frozenSince(group) && (
+            <span data-testid="shared-frozen-chip" style={{ marginLeft: 8, padding: '2px 8px', borderRadius: 999, verticalAlign: 'middle', background: 'color-mix(in srgb, var(--q10) 12%, transparent)', color: 'var(--q10-text)', fontSize: 'var(--fs-12)', fontWeight: 600 }}>
+              {t('shared.frozenShort')}
+            </span>
+          )}
         </span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: compact ? 2 : 5 }}>
           {!compact && (

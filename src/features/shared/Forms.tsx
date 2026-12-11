@@ -29,7 +29,7 @@ import {
   Avatar, card, CheckCircle, Chip, ghostButton, inputStyle, memberColor, primaryButton, SectionLabel,
   Stepper, SvgIcon, TextButton, TYPE_LOOK,
 } from './ui';
-import { copyInviteLink } from './GroupParts';
+import { copyInviteLink } from './names';
 import { displayLink, inviteLink, useSharedAction } from './useShared';
 import { MyPayInfo, PayAccounts } from './PayInfo';
 

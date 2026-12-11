@@ -12,6 +12,57 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.45.0] — 2026-12-11
+
+### Added
+- Aviso de versión nueva (auditoría 2026-12-11, D3; retoma T-10 sin la firma del APK).
+  En la web el service worker pasa a modo `prompt`: un deploy nuevo ya no cambia
+  los archivos bajo una hoja abierta, sale una barra "Hay una versión nueva de
+  Step up" con "Recargar" (44 px), y la app instalada busca deploys cada hora.
+  El service worker se registra al arrancar, en cualquier pantalla.
+- `/version.json` en cada build; la app Android/iOS lo compara con la suya y
+  avisa "Hay una versión nueva de la app (x.y.z)" (sin enlace de descarga hasta
+  que haya un APK firmado).
+- "Qué cambió" de 1.45.
+
+## [1.44.0] — 2026-12-11
+
+Congelar una cuenta compartida (pedido de Root, 2026-12-11; plan y mesa de
+sabios en `/mnt/project-files/compartidas-congelar/`). Migración 0069.
+
+### Agregado
+
+- **Congelar / Descongelar cuenta** (Miembros, con "¿Seguro?"): cualquier
+  miembro activo la pausa para todos. Mientras está congelada no se anotan
+  repetidos ni movimientos, y nada nuevo aparece en las finanzas de nadie
+  ("Puedes gastar", "Te queda", Análisis, presupuestos). Lo que cae en los
+  días congelados no se cobra nunca, ni al descongelar.
+- Los días congelados son los que quedan estrictamente entre el día en que
+  se congeló y el día en que se descongeló: esos dos días cuentan normal.
+  Lo que se debía antes se sigue viendo, con la nota "cuenta congelada", y se
+  puede saldar.
+- Chip "Congelada desde el …" en la cuenta y "Congelada" en la lista; en
+  lugar de "Agregar gasto", "Descongelar cuenta". Historial › Congelamientos
+  con quién la congeló y descongeló, y lo que no contó.
+- Aviso por push a los demás miembros ("Mateo congeló Hogar"), mandado por
+  `send-reminders` (hay que volver a desplegarla).
+- El servidor manda lo dormido aparte y no manda repetidos mientras está
+  congelada, así que las versiones viejas de la app también lo respetan.
+
+## [1.43.1] — 2026-12-11
+
+- En Nuevo movimiento, las monedas con centavos (dólar, euro…) también separan los miles mientras escribes: "20,000.5" en dólares, "20.000,5" en euros. Antes solo el peso lo hacía. La coma o el punto del teclado sirven para los centavos.
+
+## [1.43.0] — 2026-12-11
+
+Método de pago y moneda en Nuevo movimiento, con las opciones que Root eligió el 2026-12-11 (1A, 2A y 3B).
+
+- Método de pago es una lista agrupada (Cuentas, Tarjetas, Otros): cada fila con una tarjetita del color de la billetera, el nombre, el tipo y un check. Un toque elige y vuelve.
+- Moneda es una lista con buscador: "Las que usas" con la tasa de hoy y luego "Todas". Se fueron los chips y el "Ver más".
+- Junto al monto, la moneda va en una cápsula con el texto en índigo ("$ COP" con una flecha), siempre visible, para que se entienda que ahí se cambia.
+- Las subpáginas de la hoja miden lo que muestran: ya no queda un cuerpo vacío.
+- Con el teclado abierto se oculta la barra de abajo, que en iPhone se veía detrás de la barra del teclado.
+
 ## [1.42.2] — 2026-12-11
 
 Arreglos que Root pidió el 2026-12-11.

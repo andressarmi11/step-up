@@ -108,6 +108,35 @@ export function groupTyped(input: string, currency = current.currency): string {
   return digits ? group(Number(digits), formatFor(currency).miles) : '';
 }
 
+/**
+ * An amount with cents as the field shows it (Root, 2026-12-11): thousands
+ * grouped like the currency writes them, the decimals as typed. `text` is
+ * the raw typed value (cleanTyped: "20000.5"); USD → "20,000.5", EUR → "20.000,5".
+ */
+export function shownTyped(text: string, currency: string): string {
+  const g = formatFor(currency).miles;
+  const [whole = '', dec = ''] = text.split(/[.,]/);
+  return (whole ? group(Number(whole), g) : '') + (/[.,]/.test(text) ? (g === ',' ? '.' : ',') + dec : '');
+}
+
+/**
+ * Back from what the field shows to the raw typed value. Either key works
+ * as the decimal point: the currency's own, or its thousands mark typed at
+ * the very end (the phone's keyboard has only one of them), or a pasted "4,99".
+ */
+export function unshownTyped(raw: string, before: string, currency: string): string {
+  const g = formatFor(currency).miles;
+  const d = g === ',' ? '.' : ',';
+  const s = raw.replace(/[^\d.,]/g, '');
+  const at = s.indexOf(d);
+  if (at >= 0) return `${s.slice(0, at).split(g).join('')}.${s.slice(at + 1).replace(/[.,]/g, '')}`;
+  if (s.endsWith(g) && !before.endsWith(g)) return `${s.slice(0, -1).split(g).join('')}.`;
+  // Pasted or dictated in one go ("4,99" in dollars): 1-2 digits after the last mark are cents.
+  const last = s.lastIndexOf(g);
+  if (last >= 0 && s.length - last <= 3 && raw.length - before.length > 1) return `${s.slice(0, last).split(g).join('')}.${s.slice(last + 1)}`;
+  return s.split(g).join('');
+}
+
 /** The symbol the app writes for `code` ('$', '€', 'R$'...). */
 export function symbolOf(code: string): string {
   return formatFor(code).simbolo;

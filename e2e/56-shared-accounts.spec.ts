@@ -49,7 +49,12 @@ interface Group {
   simplify_debts?: boolean;
   settle_currency?: string | null; settle_rates?: Record<string, number>; settle_since?: string | null;
   settle_day?: number | null;
+  /** Migration 0069: its freezes; to null = frozen now. */
+  freezes?: Array<{ id: string; from: string; to: string | null; frozen_by: string | null; thawed_by: string | null }>;
 }
+
+/** Migration 0069: strictly between the day it was frozen and the day it was thawed. */
+const dormantOn = (g: Group, date: string) => (g.freezes ?? []).some((f) => date > f.from && (f.to === null || date < f.to));
 
 class FakeShared {
   groups: Group[] = [];
@@ -62,7 +67,14 @@ class FakeShared {
     return {
       groups: this.groups
         .filter((g) => g.members.some((m) => m.user_id === USER_ID && m.status === 'active'))
-        .map((g) => ({ ...g, me_id: this.me(g).id })),
+        .map((g) => ({
+          ...g, me_id: this.me(g).id,
+          // Like 0069's snapshot: what fell on frozen days apart, no repeats while frozen.
+          expenses: g.expenses.filter((e) => !dormantOn(g, e.date)),
+          dormant: g.expenses.filter((e) => dormantOn(g, e.date)),
+          recurring: (g.freezes ?? []).some((f) => f.to === null) ? [] : g.recurring,
+          freezes: [...(g.freezes ?? [])].reverse(),
+        })),
       invites: [],
     };
   }
@@ -171,6 +183,20 @@ class FakeShared {
         return { status: 204, body: null };
       }
       case 'shared_materialize': return { status: 200, body: 0 };
+      // Migration 0069: any active member freezes or thaws, from their day.
+      case 'shared_freeze': {
+        const g = group(a.p_group);
+        if ((g.freezes ?? []).some((f) => f.to === null)) return { status: 400, body: { code: '22023', message: 'shared:frozen' } };
+        g.freezes = [...(g.freezes ?? []), { id: this.id('f'), from: String(a.p_today), to: null, frozen_by: this.me(g).id, thawed_by: null }];
+        return { status: 204, body: null };
+      }
+      case 'shared_thaw': {
+        const g = group(a.p_group);
+        const f = (g.freezes ?? []).find((x) => x.to === null);
+        if (f && f.from === a.p_today) g.freezes = g.freezes!.filter((x) => x !== f);
+        else if (f) Object.assign(f, { to: String(a.p_today), thawed_by: this.me(g).id });
+        return { status: 204, body: null };
+      }
       case 'shared_stop_recurring': {
         for (const g of this.groups) g.recurring = g.recurring.filter((r) => r.id !== a.p_recurring);
         return { status: 204, body: null };
@@ -515,7 +541,7 @@ test('phone: an expense in dollars, in my own category, every month', async ({ p
   await expect(page.getByRole('group', { name: 'Moneda' })).toHaveCount(0);
   // The currency is the symbol beside the amount: it opens its own page.
   await sheet.getByTestId('move-currency').click();
-  await page.getByRole('group', { name: 'Moneda' }).getByRole('button', { name: /USD/ }).click();
+  await page.getByTestId('currency-list').getByRole('radio', { name: /USD/ }).click();
   await page.getByLabel('Valor').fill('20');
   await expect(page.getByText(/≈ \$\s?80\.000/)).toBeVisible();
   await page.getByLabel('Concepto').fill('Netflix');
@@ -1079,4 +1105,59 @@ test('phone: deleting the account is allowed with a shared balance, and says wha
   const remove = page.getByRole('button', { name: 'Eliminar mi cuenta' });
   await page.getByLabel('Escribe tu contraseña para confirmar').fill('clave-actual-123');
   await expect(remove).toBeEnabled();
+});
+
+test('phone: freezing an account pauses it for everyone; what was owed before stays (Root, 2026-12-11)', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const shared = new FakeShared();
+  await fakeBackend(context, shared);
+  await signIn(page, false);
+  shared.call('shared_create_group', { p_name: 'Hogar', p_type: 'hogar', p_currency: 'COP', p_display_name: 'Andrés' });
+  shared.join('ABCD2345', 'Vale');
+  const g = shared.groups[0]!;
+  const [me, vale] = g.members.map((m) => m.id) as [string, string];
+  const iso = (days: number) => { const d = new Date(); d.setDate(d.getDate() + days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const add = (id: string, concept: string, date: string) => g.expenses.push({
+    id, concept, category_key: 'hogar', amount: 60_000, currency: 'COP', paid_by: vale,
+    split_mode: 'equal', date, created_at: new Date().toISOString(), mine: false, created_by: 'other', recurring_id: null,
+    splits: [{ member_id: me, amount: 30_000 }, { member_id: vale, amount: 30_000 }],
+  });
+  add('e-today', 'Mercado', iso(0));
+  add('e-later', 'Internet', iso(5));
+  // What I owe the account, added up over its month rows.
+  const owe = () => page.evaluate(async () => {
+    const open = indexedDB.open('myfinance_v1');
+    const dbh: IDBDatabase = await new Promise((ok, ko) => { open.onsuccess = () => ok(open.result); open.onerror = () => ko(open.error); });
+    const req = dbh.transaction('transactions').objectStore('transactions').getAll();
+    const all: Array<{ id: string; amount: number; deletedAt?: string | null }> = await new Promise((ok) => { req.onsuccess = () => ok(req.result); });
+    return all.filter((t) => t.id.startsWith('shared-month:') && !t.deletedAt).reduce((s, t) => s + t.amount, 0);
+  });
+  await page.goto(`compartidas/${g.id}`);
+  await expect.poll(owe).toBe(60_000);
+
+  // Freeze, behind a "¿Seguro?".
+  await page.getByRole('tab', { name: 'Miembros' }).click();
+  await page.getByTestId('shared-freeze').click();
+  const sure = page.getByRole('alertdialog', { name: '¿Congelar Hogar?' });
+  await expect(sure).toContainText('Lo que se debía antes se sigue viendo y se salda normal');
+  await sure.getByRole('button', { name: 'Congelar cuenta' }).click();
+  await expect(page.getByText('Congelaste Hogar')).toBeVisible();
+  await expect(page.getByTestId('shared-frozen')).toContainText('Congelada desde');
+  expect(shared.calls).toContain('shared_freeze');
+
+  // Today's still counts; the one in 5 days falls on a frozen day and doesn't.
+  await expect.poll(owe).toBe(30_000);
+  await page.getByRole('tab', { name: 'Gastos' }).click();
+  await expect(page.getByRole('button', { name: 'Agregar gasto' })).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Historial' }).click();
+  await expect(page.getByTestId('shared-history-freezes')).toContainText('Tú la congelaste');
+  await expect(page.getByTestId('shared-history-freezes')).toContainText('Internet');
+
+  // Thawed the same day: nothing was frozen, everything counts again.
+  await page.getByRole('tab', { name: 'Gastos' }).click();
+  await page.getByTestId('shared-freeze').click();
+  await page.getByRole('alertdialog', { name: '¿Descongelar Hogar?' }).getByRole('button', { name: 'Descongelar cuenta' }).click();
+  await expect(page.getByText('Descongelaste Hogar')).toBeVisible();
+  await expect(page.getByTestId('shared-frozen')).toHaveCount(0);
+  await expect.poll(owe).toBe(60_000);
 });

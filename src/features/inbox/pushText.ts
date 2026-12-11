@@ -149,3 +149,19 @@ export function dailyPush(kind: 'inbox' | 'nudge', opts: { language: PushLanguag
     url: '/?revisar=todos',
   };
 }
+
+/**
+ * "Mateo congeló Hogar" / "Mateo descongeló Hogar" (migration 0069), to the
+ * other members of the account: freezing pauses it for everyone, so nobody
+ * finds out late (the council's guard against freezing to dodge a debt).
+ */
+export function sharedPush(kind: 'freeze' | 'thaw', opts: { language: PushLanguage; actor: string; group: string }): {
+  title: string; body: string; tag: string; url: string;
+} {
+  const dict = TEXTS[opts.language] as Record<TextKey, string>;
+  const t = (key: TextKey) => dict[key] ?? TEXTS.es[key];
+  const vars = { name: opts.actor || t('shared.pushSomeone'), group: opts.group };
+  return kind === 'freeze'
+    ? { title: fill(t('shared.pushFrozenTitle'), vars), body: t('shared.pushFrozenBody'), tag: `shared-freeze-${opts.group}`, url: '/compartidas' }
+    : { title: fill(t('shared.pushThawedTitle'), vars), body: t('shared.pushThawedBody'), tag: `shared-freeze-${opts.group}`, url: '/compartidas' };
+}

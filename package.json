@@ -1,7 +1,7 @@
 {
   "name": "step-up",
   "private": true,
-  "version": "1.42.2",
+  "version": "1.45.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
