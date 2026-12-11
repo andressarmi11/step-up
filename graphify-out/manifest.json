@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "e2e/60-new-movement.spec.ts": {
-    "mtime": 1797004837.4306197,
-    "seen": 1797005043.6996791,
-    "ast_hash": "b182139ecdc0f3a6240552e9688565c8",
+    "mtime": 1797007189.3875818,
+    "seen": 1797007352.3710303,
+    "ast_hash": "ae1a5bfbe3aa8c1a38b2a798597ebb1f",
     "semantic_hash": ""
   },
   "e2e/61-analytics-indigo.spec.ts": {
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1797005024.5423105,
-    "seen": 1797005043.6997435,
-    "ast_hash": "95ee07a5dbe661ef10c20a8c685f2766",
+    "mtime": 1797007343.6440666,
+    "seen": 1797007352.3711,
+    "ast_hash": "16a27b136d98e5d6040bfe7796591dcd",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -1434,15 +1434,15 @@
     "semantic_hash": ""
   },
   "src/domain/money/format.test.ts": {
-    "mtime": 1796772734.8258862,
-    "seen": 1796782802.424162,
-    "ast_hash": "f3d4195b3096bcd6de234616abd3bfac",
+    "mtime": 1797007180.0152924,
+    "seen": 1797007352.3713088,
+    "ast_hash": "9d0e0a3f459ce49b7b0effac749b5f8c",
     "semantic_hash": ""
   },
   "src/domain/money/format.ts": {
-    "mtime": 1796772734.8258862,
-    "seen": 1796782802.4241629,
-    "ast_hash": "37199b369f383e3061c876609e61488d",
+    "mtime": 1797007180.0149462,
+    "seen": 1797007352.3713098,
+    "ast_hash": "42a5125ac6b711e3afa899552b9fea35",
     "semantic_hash": ""
   },
   "src/domain/nlp/bankSms.test.ts": {
@@ -2448,9 +2448,9 @@
     "semantic_hash": ""
   },
   "src/features/movement/NewMovementSheet.tsx": {
-    "mtime": 1797005551.5765631,
-    "seen": 1797005694.7387028,
-    "ast_hash": "505e711f39f0e4f9209044be897a5d0a",
+    "mtime": 1797007158.1169186,
+    "seen": 1797007352.371568,
+    "ast_hash": "d9e6b71adb6ebb596a4cbd6bfaaf8fcc",
     "semantic_hash": ""
   },
   "src/features/notifications/NotificationsOffNotice.tsx": {
@@ -3612,9 +3612,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797005032.3684893,
-    "seen": 1797005043.7005575,
-    "ast_hash": "79265ef27a14eb086c1118a47a002dcb",
+    "mtime": 1797007343.680039,
+    "seen": 1797007352.3718908,
+    "ast_hash": "b5efc0ecbdcd074f50d2d93ab179fba9",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -5304,9 +5304,9 @@
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1797005024.5503106,
-    "seen": 1797005043.7007327,
-    "ast_hash": "6e4d6ff9ffbd48d1fb94ec6133a9913b",
+    "mtime": 1797007343.6520667,
+    "seen": 1797007352.3721328,
+    "ast_hash": "10eb7f0f0bab9972d93ed11907b1de3a",
     "semantic_hash": ""
   }
 }
