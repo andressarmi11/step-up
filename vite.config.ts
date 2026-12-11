@@ -52,6 +52,20 @@ function copiarIndexA404() {
  * Not in dev: Vite injects inline scripts there (React refresh) that this
  * would block. frame-ancestors is ignored in a <meta>, so it isn't listed.
  */
+/**
+ * /version.json with the version being published (audit T-10). The Android/
+ * iOS app compares it with its own to say a newer one exists.
+ */
+function versionJson(): Plugin {
+  return {
+    name: 'version-json',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version }) + '\n' });
+    },
+  };
+}
+
 function contentSecurityPolicy(): Plugin {
   let supabase = '';
   // Cloudflare Turnstile (sign-in captcha) loads a script and an iframe from
@@ -102,13 +116,16 @@ export default defineConfig({
   },
   plugins: [
     contentSecurityPolicy(),
+    versionJson(),
     react(),
     tailwindcss(),
     VitePWA({
       // The Android/iOS app (VITE_NATIVE=1) ships its files inside: a service
       // worker would only keep old versions around after an app update.
       disable: process.env.VITE_NATIVE === '1',
-      registerType: 'autoUpdate',
+      // 'prompt': a new deploy waits until the user taps "Recargar" (or closes
+      // the app), instead of swapping files under an open sheet (audit T-10).
+      registerType: 'prompt',
       includeAssets: ['apple-touch-icon.png', 'favicon.svg', 'icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-64.png'],
       manifest: {
         id: base,

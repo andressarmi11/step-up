@@ -12,7 +12,7 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
-## [1.44.1] — 2026-12-11
+## [1.45.1] — 2026-12-11
 
 Auditoría total 2026-12-11, PR-1 (cifras y montos). Decisiones de Root: todas
 las ★ (`/mnt/project-files/auditoria-2026-12-11/`).
@@ -31,6 +31,19 @@ las ★ (`/mnt/project-files/auditoria-2026-12-11/`).
 - **Miles con centavos también al editar y en "Valor de la cuota"** (FIN-5):
   "4,99" en una moneda principal con centavos ya no se guarda como 499.
 - **Grafito dice "· en tarjeta"** en "Hoy llevas", como Tarjeta y Al aire (FIN-6).
+
+## [1.45.0] — 2026-12-11
+
+### Added
+- Aviso de versión nueva (auditoría 2026-12-11, D3; retoma T-10 sin la firma del APK).
+  En la web el service worker pasa a modo `prompt`: un deploy nuevo ya no cambia
+  los archivos bajo una hoja abierta, sale una barra "Hay una versión nueva de
+  Step up" con "Recargar" (44 px), y la app instalada busca deploys cada hora.
+  El service worker se registra al arrancar, en cualquier pantalla.
+- `/version.json` en cada build; la app Android/iOS lo compara con la suya y
+  avisa "Hay una versión nueva de la app (x.y.z)" (sin enlace de descarga hasta
+  que haya un APK firmado).
+- "Qué cambió" de 1.45.
 
 ## [1.44.0] — 2026-12-11
 
