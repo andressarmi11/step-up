@@ -32,6 +32,31 @@ test('the + opens Nuevo gasto and saves an expense', async ({ page }) => {
   await expect(page.getByText('Pan del barrio')).toHaveCount(0);
 });
 
+test('currency and payment method are lists, and the capsule beside the amount says the currency (1.43.0)', async ({ page }) => {
+  await page.goto('');
+  await page.getByRole('button', { name: 'Agregar movimiento' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
+  // Root's 3B: "$ COP" in a capsule, always there, so it reads as something to tap.
+  await expect(sheet.getByTestId('move-currency')).toHaveText(/\$\s*COP/);
+  await sheet.getByTestId('move-currency').click();
+  const list = sheet.getByTestId('currency-list');
+  await expect(list.getByRole('radio', { name: /COP/ })).toHaveAttribute('aria-checked', 'true');
+  await list.getByRole('searchbox').fill('dólar');
+  await expect(list.getByRole('radio', { name: /MXN/ })).toHaveCount(0);
+  await list.getByRole('radio', { name: /USD/ }).click();
+  await expect(list).toHaveCount(0);
+  await expect(sheet.getByTestId('move-currency')).toHaveText(/USD/);
+
+  // Método de pago: grouped rows with a check, one tap picks and goes back.
+  await sheet.getByTestId('move-method').click();
+  const methods = sheet.getByTestId('method-list');
+  await expect(methods.getByRole('radio', { checked: true })).toHaveCount(1);
+  const cash = methods.getByRole('radio', { name: /Efectivo/ });
+  await cash.click();
+  await expect(methods).toHaveCount(0);
+  await expect(sheet.getByTestId('move-method')).toHaveText(/Efectivo/);
+});
+
 test('Ahorro: set aside adds to what you had, and you cannot take out more than you have', async ({ page }) => {
   await page.goto('');
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();

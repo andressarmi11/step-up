@@ -541,7 +541,7 @@ test('phone: an expense in dollars, in my own category, every month', async ({ p
   await expect(page.getByRole('group', { name: 'Moneda' })).toHaveCount(0);
   // The currency is the symbol beside the amount: it opens its own page.
   await sheet.getByTestId('move-currency').click();
-  await page.getByRole('group', { name: 'Moneda' }).getByRole('button', { name: /USD/ }).click();
+  await page.getByTestId('currency-list').getByRole('radio', { name: /USD/ }).click();
   await page.getByLabel('Valor').fill('20');
   await expect(page.getByText(/≈ \$\s?80\.000/)).toBeVisible();
   await page.getByLabel('Concepto').fill('Netflix');

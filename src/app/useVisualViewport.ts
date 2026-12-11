@@ -28,7 +28,8 @@ export function useVisualViewport(): ViewportBox | null {
     const prev = root.style.overflow;
     root.style.overflow = 'hidden';
     if (!v) return () => { root.style.overflow = prev; };
-    const update = () => setBox(boxOf(v));
+    // The tab bar hides while the keyboard is up: iOS shows what's under its accessory bar (index.css).
+    const update = () => { const b = boxOf(v); setBox(b); root.toggleAttribute('data-keyboard', b.keyboard); };
     update();
     v.addEventListener('resize', update);
     v.addEventListener('scroll', update);
@@ -36,6 +37,7 @@ export function useVisualViewport(): ViewportBox | null {
       v.removeEventListener('resize', update);
       v.removeEventListener('scroll', update);
       root.style.overflow = prev;
+      root.removeAttribute('data-keyboard');
     };
   }, []);
   return box;

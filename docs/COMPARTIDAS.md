@@ -142,7 +142,7 @@ propio de Compartidas vive en `src/features/shared/SplitSection.tsx`.
 - La fila del mes en una moneda convierte el total corrido por moneda: suma lo mismo que Saldos. Un pago cuyo gasto se borró cae en su propio mes (antes rompía la sincronización de todas las cuentas).
 - El margen de redondeo de "Todo en una moneda" cuenta solo a quienes no han salido.
 
-## Congelar una cuenta (1.43.0, migración 0069)
+## Congelar una cuenta (1.44.0, migración 0069)
 
 Pedido de Root (2026-12-11). Plan y mesa: `/mnt/project-files/compartidas-congelar/`.
 
