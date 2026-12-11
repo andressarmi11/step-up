@@ -85,6 +85,11 @@ test.describe('with data at 360 px', () => {
       await page.goto('movimientos');
       await expect(page.getByTestId('tx-view')).toBeVisible();
       expect(await smallButtons(page, 'main')).toEqual([]);
+      // FE-1: "Ambas quincenas" is never covered by Lista/Calendario.
+      const scope = (await page.getByTestId('tx-scope').boundingBox())!;
+      const view = (await page.getByTestId('tx-view').boundingBox())!;
+      expect(view.y >= scope.y + scope.height || view.x >= scope.x + scope.width).toBe(true);
+      expect(await page.getByTestId('tx-scope').evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
       await page.goto('analisis');
       await expect(page.getByText(/^Balance de/).first()).toBeVisible();
       expect(await smallButtons(page, 'main')).toEqual([]);
