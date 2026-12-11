@@ -12,6 +12,16 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.43.0] — 2026-12-11
+
+Método de pago y moneda en Nuevo movimiento, con las opciones que Root eligió el 2026-12-11 (1A, 2A y 3B).
+
+- Método de pago es una lista agrupada (Cuentas, Tarjetas, Otros): cada fila con una tarjetita del color de la billetera, el nombre, el tipo y un check. Un toque elige y vuelve.
+- Moneda es una lista con buscador: "Las que usas" con la tasa de hoy y luego "Todas". Se fueron los chips y el "Ver más".
+- Junto al monto, la moneda va en una cápsula con el texto en índigo ("$ COP" con una flecha), siempre visible, para que se entienda que ahí se cambia.
+- Las subpáginas de la hoja miden lo que muestran: ya no queda un cuerpo vacío.
+- Con el teclado abierto se oculta la barra de abajo, que en iPhone se veía detrás de la barra del teclado.
+
 ## [1.42.2] — 2026-12-11
 
 Arreglos que Root pidió el 2026-12-11.
