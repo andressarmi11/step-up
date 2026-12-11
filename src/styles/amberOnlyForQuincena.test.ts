@@ -17,6 +17,7 @@ const ALLOWED = [
     '/src/features/dashboard/DashboardScreen.tsx',
     // Today's tick and day in Inicio's hero (rediseño minimalista).
     '/src/features/dashboard/HomeHero.tsx',
+    '/src/features/auth/SignInScreen.tsx', // the login cover's today (2026-12-10)
     '/src/features/dashboard/HomeSkeleton.tsx',
     '/src/features/dashboard/PeriodClosing.tsx',
     '/src/features/inbox/InboxFields.tsx',

@@ -34,6 +34,17 @@ async function stubBackend(page: Page) {
 
 const password = (page: Page) => page.getByLabel('Contraseña', { exact: true });
 
+/** Step by step (Root, 2026-12-10): the email and Continuar, then the password. */
+async function toPassword(page: Page, email = 'yo@example.test') {
+  await page.getByLabel('Correo').fill(email);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+}
+/** Then, on the same screen, a new account with that email. */
+async function toCreate(page: Page, email = 'nueva@example.test') {
+  await toPassword(page, email);
+  await page.getByRole('button', { name: '¿Primera vez? Crear cuenta con este correo' }).click();
+}
+
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
@@ -46,26 +57,32 @@ test.describe('phone', () => {
     await expect(page).not.toHaveURL(/error_code/);
   });
 
-  test('the tabs switch the title, and never share a name with the submit button', async ({ page }) => {
+  test('step by step: the email, then the password or a new account, on the same page', async ({ page }) => {
     await stubBackend(page);
     await page.goto('');
 
+    // The cover: the logo, the fifteen days and the line.
+    await expect(page.getByTestId('login-cover')).toContainText('Sabe cuánto puedes gastar hoy.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entra o crea tu cuenta');
+    const next = page.getByRole('button', { name: 'Continuar' });
+    await expect(next).toBeDisabled();
+    await page.getByLabel('Correo').fill('yo@example.test');
+    await next.click();
+
+    // The email alone says nothing about an account (D1): the password comes next.
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hola de nuevo');
-    const login = page.getByRole('button', { name: 'Ya tengo cuenta' });
-    const register = page.getByRole('button', { name: 'Crear cuenta', exact: true });
-    await expect(login).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('login-email')).toContainText('yo@example.test');
     await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeVisible();
 
-    await register.click();
+    await page.getByRole('button', { name: '¿Primera vez? Crear cuenta con este correo' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Crea tu cuenta');
-    await expect(register).toHaveAttribute('aria-pressed', 'true');
-    await expect(login).toHaveAttribute('aria-pressed', 'false');
-    // The submit button has its own name: two "Crear cuenta" would be indistinguishable.
     await expect(page.getByRole('button', { name: 'Crear mi cuenta' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Crear cuenta', exact: true })).toHaveCount(1);
-
-    await login.click();
+    await page.getByRole('button', { name: '¿Ya tienes cuenta? Entrar' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hola de nuevo');
+
+    // Cambiar goes back to the email, still typed.
+    await page.getByRole('button', { name: 'Cambiar el correo' }).click();
+    await expect(page.getByLabel('Correo')).toHaveValue('yo@example.test');
 
     // Phone: form only, no brand panel.
     await expect(page.getByText('Datos de ejemplo')).toHaveCount(0);
@@ -75,7 +92,7 @@ test.describe('phone', () => {
   test('creating an account waits for email, a long enough password, the terms and the age', async ({ page }) => {
     await stubBackend(page);
     await page.goto('');
-    await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
+    await toCreate(page);
 
     const submit = page.getByRole('button', { name: 'Crear mi cuenta' });
     const terms = page.getByRole('checkbox', { name: /Acepto los Términos y la Política de privacidad/ });
@@ -83,9 +100,6 @@ test.describe('phone', () => {
     const meter = page.getByRole('meter', { name: 'Fuerza de la contraseña' });
     // The captcha row turns ready on its own (the stub hands a token).
     await expect(page.getByText('Verificación de seguridad lista')).toBeVisible();
-    await expect(submit).toBeDisabled();
-
-    await page.getByLabel('Correo').fill('nueva@example.test');
     await expect(submit).toBeDisabled();
 
     await password(page).fill('abc');
@@ -108,9 +122,6 @@ test.describe('phone', () => {
     await terms.check();
     await expect(submit).toBeEnabled();
 
-    await page.getByLabel('Correo').fill('no-es-un-correo');
-    await expect(submit).toBeDisabled();
-
     // The legal links open the documents, readable before having an account.
     await expect(page.getByRole('link', { name: 'Términos' })).toHaveAttribute('href', /\/legal\/terminos$/);
     await expect(page.getByRole('link', { name: 'Política de privacidad' })).toHaveAttribute('href', /\/legal\/privacidad$/);
@@ -127,15 +138,19 @@ test.describe('phone', () => {
     await expect(page.getByRole('dialog', { name: 'Política de privacidad' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog', { name: 'Política de privacidad' })).toHaveCount(0);
-    await expect(page.getByLabel('Correo')).toHaveValue('no-es-un-correo');
+    await expect(terms).toBeChecked();
+
+    // A wrong email can't go on: back to it, Continuar waits for a real one.
+    await page.getByRole('button', { name: 'Cambiar el correo' }).click();
+    await page.getByLabel('Correo').fill('no-es-un-correo');
+    await expect(page.getByRole('button', { name: 'Continuar' })).toBeDisabled();
   });
 
   test('the confirmation email links back to the app, not to the bare domain', async ({ page }) => {
     const backend = await stubBackend(page);
     await page.goto('');
-    await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
+    await toCreate(page);
     await expect(page.getByText('Verificación de seguridad lista')).toBeVisible();
-    await page.getByLabel('Correo').fill('nueva@example.test');
     await password(page).fill('Abcdef1!');
     await page.getByRole('checkbox', { name: /Acepto los Términos y la Política de privacidad/ }).check();
     await page.getByRole('checkbox', { name: 'Confirmo que tengo 18 años o más' }).check();
@@ -154,6 +169,7 @@ test.describe('phone', () => {
   test('the eye shows and hides the password', async ({ page }) => {
     await stubBackend(page);
     await page.goto('');
+    await toPassword(page);
     await password(page).fill('secreta-123');
     await expect(password(page)).toHaveAttribute('type', 'password');
 
@@ -168,9 +184,9 @@ test.describe('phone', () => {
   test('signing in is disabled until there is an email and a password', async ({ page }) => {
     await stubBackend(page);
     await page.goto('');
+    await expect(page.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+    await toPassword(page);
     const submit = page.getByRole('button', { name: 'Entrar', exact: true });
-    await expect(submit).toBeDisabled();
-    await page.getByLabel('Correo').fill('yo@example.test');
     await expect(submit).toBeDisabled();
     await password(page).fill('x');
     await expect(submit).toBeEnabled();
@@ -179,6 +195,7 @@ test.describe('phone', () => {
   test('forgot password: its own title, only the email, and the link goes out with the captcha', async ({ page }) => {
     const backend = await stubBackend(page);
     await page.goto('');
+    await toPassword(page);
     await page.getByRole('button', { name: '¿Olvidaste tu contraseña?' }).click();
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Recupera tu contraseña');
@@ -186,6 +203,9 @@ test.describe('phone', () => {
     await expect(page.getByRole('button', { name: 'Ya tengo cuenta' })).toHaveCount(0);
 
     const send = page.getByRole('button', { name: 'Enviar enlace' });
+    // The email typed before comes along; without one, nothing goes out.
+    await expect(page.getByLabel('Correo')).toHaveValue('yo@example.test');
+    await page.getByLabel('Correo').fill('');
     await expect(send).toBeDisabled();
     await page.getByLabel('Correo').fill('olvido@example.test');
     await send.click();
@@ -223,7 +243,7 @@ test.describe('desktop', () => {
     await expect(page.getByTestId('typewriter')).toHaveText('mes a mes.', { timeout: 8000 });
 
     // The form is the phone's, at 400 px.
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hola de nuevo');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entra o crea tu cuenta');
     const box = await page.getByLabel('Correo').locator('xpath=ancestor::form').boundingBox();
     expect(Math.round(box!.width)).toBe(400);
     const panelBox = await panel.boundingBox();
@@ -246,7 +266,7 @@ test.describe('desktop', () => {
     const page = await context.newPage();
     await stubBackend(page);
     await page.goto('');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in or create your account');
     await expect(page.getByTestId('typewriter')).toHaveText('paycheck by paycheck.');
     await expect(page.getByText('Sample data')).toBeVisible();
     await expect(page.getByText('Left for July')).toBeVisible();

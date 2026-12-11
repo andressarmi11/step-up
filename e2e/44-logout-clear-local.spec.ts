@@ -89,9 +89,10 @@ async function fakeBackend(context: BrowserContext): Promise<Calls> {
 async function signIn(page: Page) {
   await page.goto('');
   await page.getByLabel('Correo').fill(EMAIL);
+  await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByLabel('Contraseña', { exact: true }).fill('clave-actual-123');
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await expect(page.getByLabel('Correo')).toBeHidden();
+  await expect(page.getByLabel('Contraseña', { exact: true })).toBeHidden();
   await expect(page.getByRole('link', { name: 'Ajustes' })).toBeVisible({ timeout: 15_000 });
 }
 
