@@ -52,9 +52,8 @@ test('Puedes gastar hoy: what is left after what is still to pay, over the days 
   await expect(page.getByTestId('today-items')).toContainText('Almuerzo');
   await expect(page.getByTestId('today-items')).not.toContainText('Arriendo');
 
-  // Another month: no card, it only speaks about today.
-  await page.getByRole('button', { name: 'Mes anterior' }).click();
-  await expect(card).toBeHidden();
+  // 1.42.0: Inicio has no month arrows; the card always speaks about today.
+  await expect(page.getByRole('button', { name: 'Mes anterior' })).toHaveCount(0);
 });
 
 test('Llegó tu pago: splits the salary into savings, and Deshacer takes it back', async ({ page }) => {

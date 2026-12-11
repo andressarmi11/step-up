@@ -50,7 +50,7 @@ export function Screen({ title, subtitle, right, back, backAction, wide, hideTit
             textDecoration: 'none',
           }}
         >
-          <span aria-hidden="true" style={{ fontSize: 'var(--fs-22)', lineHeight: 1, marginTop: -2 }}>‹</span>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginLeft: -6 }}><path d="M15 6l-6 6 6 6" /></svg>
           {back.label}
         </Link>
       ) : <span />}

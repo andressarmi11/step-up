@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IconSparkles, IconX } from '@tabler/icons-react';
+import { IconNews, IconX } from '@tabler/icons-react';
 import { useT } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
 import { fill } from '@/lib/dateLabels';
@@ -16,6 +16,7 @@ const NOTES: Record<string, TextKey[]> = {
   '1.39': ['whatsNew.v139a', 'whatsNew.v139b'],
   '1.40': ['whatsNew.v140a', 'whatsNew.v140b'],
   '1.41': ['whatsNew.v141a', 'whatsNew.v141b', 'whatsNew.v141c', 'whatsNew.v141d'],
+  '1.42': ['whatsNew.v142a', 'whatsNew.v142b', 'whatsNew.v142c'],
 };
 
 const minorOf = (v: string) => v.split('.').slice(0, 2).join('.');
@@ -59,22 +60,26 @@ export function WhatsNew() {
     <section
       data-testid="whats-new"
       aria-labelledby="whats-new-title"
-      style={{ position: 'relative', background: 'var(--surface)', borderRadius: 'var(--radius-card)', padding: '14px 48px 14px 16px', marginBottom: 8 }}
+      style={{ position: 'relative', display: 'flex', gap: 12, background: 'var(--surface)', borderRadius: 'var(--radius-card)', padding: '12px 48px 12px 16px' }}
     >
-      <h2 id="whats-new-title" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0, fontSize: 'var(--fs-15)', fontWeight: 700 }}>
-        <IconSparkles size={17} stroke={2} aria-hidden style={{ color: 'var(--q10-text)' }} />
-        {fill(t('whatsNew.title'), { version: minorOf(current) })}
-      </h2>
-      <ul style={{ listStyle: 'disc', margin: '8px 0 0', paddingLeft: 18, fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.45 }}>
-        {notes.map((k) => <li key={k}>{t(k)}</li>)}
-      </ul>
+      <span aria-hidden style={{ width: 40, height: 40, borderRadius: 10, flex: 'none', display: 'grid', placeItems: 'center', background: 'var(--surface-sunken)', color: 'var(--text-muted)' }}>
+        <IconNews size={20} stroke={1.8} />
+      </span>
+      <div style={{ flex: 1, minWidth: 0, paddingTop: 2 }}>
+        <h2 id="whats-new-title" style={{ margin: 0, fontSize: 'var(--fs-15)', fontWeight: 500 }}>
+          {fill(t('whatsNew.title'), { version: minorOf(current) })}
+        </h2>
+        <ul style={{ listStyle: 'disc', margin: '4px 0 0', paddingLeft: 18, fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.45 }}>
+          {notes.map((k) => <li key={k}>{t(k)}</li>)}
+        </ul>
+      </div>
       <button
         type="button"
         onClick={close}
         aria-label={t('whatsNew.close')}
         className="hit"
         style={{
-          position: 'absolute', top: 10, right: 10, width: 32, height: 32, borderRadius: 999, border: 'none', padding: 0,
+          position: 'absolute', top: 16, right: 12, width: 32, height: 32, borderRadius: 999, border: 'none', padding: 0,
           display: 'grid', placeItems: 'center', background: 'var(--surface-sunken)', color: 'var(--text-muted)', cursor: 'pointer',
         }}
       >

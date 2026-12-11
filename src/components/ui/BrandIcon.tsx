@@ -33,12 +33,13 @@ export function BrandTile({ brand, size = 38 }: { brand: Brand; size?: number })
  * The row's avatar: the brand's tile when the concept names a known one
  * (Netflix, Uber, Rappi…), otherwise the category's.
  */
-export function MovementAvatar({ concept, icon, color, size = 38 }: {
+export function MovementAvatar({ concept, icon, color, size = 38, neutral = false }: {
   concept: string | undefined;
   icon: string | undefined;
   color: string;
   size?: number;
+  neutral?: boolean;
 }) {
   const brand = brandFor(concept);
-  return brand ? <BrandTile brand={brand} size={size} /> : <CategoryAvatar icon={icon} color={color} size={size} />;
+  return brand ? <BrandTile brand={brand} size={size} /> : <CategoryAvatar icon={icon} color={color} size={size} neutral={neutral} />;
 }

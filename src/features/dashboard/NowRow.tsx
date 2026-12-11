@@ -1,19 +1,23 @@
-import { IconTile } from '@/components/ui/IconTile';
 /**
- * The "Ahora" slot on Inicio (Esencial lámina 1): one white row with a
- * coloured square, what is happening and a filled pill with the action.
- * Llegó tu pago, Cierre de quincena and Por revisar all use it.
+ * An aviso on Inicio, as the prototype draws it (1.42.0): one card row under
+ * the big figure, only while it applies. A quiet square with the icon, what
+ * is happening, the action in a quiet line and a chevron.
+ * Llegó tu pago, Cierre de quincena, Por revisar and the tour's example use it.
  */
-export function NowRow({ testId, tour, icon, tint, text, action, onClick, extra }: {
+export function NowRow({ testId, tour, icon, text, sub, action, onClick, extra, tone }: {
   testId: string;
   tour?: string;
   icon: React.ReactNode;
-  /** A colour token, e.g. 'var(--positive)'. */
-  tint: string;
+  /** Kept for callers; the prototype draws every aviso's square in the same quiet grey. */
+  tint?: string;
   text: React.ReactNode;
+  /** A second line under the text. */
+  sub?: React.ReactNode;
   action: string;
   onClick: () => void;
   extra?: React.ReactNode;
+  /** 'danger' for what is already late. */
+  tone?: 'danger';
 }) {
   return (
     <button
@@ -23,19 +27,25 @@ export function NowRow({ testId, tour, icon, tint, text, action, onClick, extra 
       onClick={onClick}
       className="row-hover"
       style={{
-        width: '100%', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px 10px 14px',
-        minHeight: 56, borderRadius: 'var(--radius-card)', background: 'var(--surface)', border: 'none',
+        width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px',
+        minHeight: 64, borderRadius: 'var(--radius-card)', background: 'var(--surface)', border: 'none',
         cursor: 'pointer', textAlign: 'left', color: 'var(--text)', font: 'inherit',
       }}
     >
-      <IconTile tint={tint}>
+      <span aria-hidden style={{
+        width: 40, height: 40, borderRadius: 10, flex: 'none', display: 'grid', placeItems: 'center',
+        background: 'var(--surface-sunken)', color: tone === 'danger' ? 'var(--danger-text)' : 'var(--text-muted)',
+      }}>
         {icon}
-      </IconTile>
-      <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-15)', fontWeight: 600 }}>{text}</span>
-      {extra}
-      <span style={{ flex: 'none', height: 30, padding: '0 13px', borderRadius: 999, display: 'grid', placeItems: 'center', background: 'var(--action)', color: 'var(--on-action)', fontSize: 'var(--fs-13)', fontWeight: 600 }}>
-        {action}
       </span>
+      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <span style={{ fontSize: 'var(--fs-15)', fontWeight: 500, color: tone === 'danger' ? 'var(--danger-text)' : 'var(--text)' }}>{text}</span>
+        <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{sub ?? action}</span>
+      </span>
+      {extra}
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ flex: 'none', color: 'var(--text-muted)' }}>
+        <path d="M9 6l6 6-6 6" />
+      </svg>
     </button>
   );
 }

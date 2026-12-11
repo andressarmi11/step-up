@@ -19,14 +19,15 @@ async function agregar(page: import('@playwright/test').Page, concept: string, a
 }
 
 test.describe('list filters', () => {
-  test('filtering by type leaves only that type, and the header remainder does NOT move', async ({ page }) => {
+  test('filtering by type leaves only that type, and the period totals do NOT move', async ({ page }) => {
     await agregar(page, 'Sueldo', '3000000', 'ingreso');
     await agregar(page, 'Mercado', '200000');
 
     await page.goto('movimientos');
 
     await verTodos(page);
-    const remainder = page.getByText('Restante').locator('xpath=following-sibling::*[1]');
+    // 1.42.0: no "Restante"; each period's header says what came in and went out.
+    const remainder = page.getByRole('button', { name: /^Plegar o desplegar/ }).first();
     const antes = await remainder.textContent();
 
     await page.getByRole('button', { name: 'Ingresos' }).click();

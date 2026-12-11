@@ -108,3 +108,19 @@ export async function openEditMenu(dialog: Locator): Promise<void> {
   const more = dialog.getByRole('button', { name: 'Más acciones' });
   if (await more.isVisible() && (await more.getAttribute('aria-expanded')) !== 'true') await more.click();
 }
+
+/**
+ * Movimientos' ⋯ (1.42.0, prototype): Seleccionar and Viajes live in a menu
+ * beside the lupa. Opens it and picks one.
+ */
+export async function movementsMenu(page: Page, item: 'Seleccionar' | 'Viajes' | 'En viaje'): Promise<void> {
+  await page.getByRole('button', { name: 'Más opciones', exact: true }).first().click();
+  await page.getByRole('menuitem', { name: item }).click();
+}
+
+/** Movimientos' lupa (1.42.0): opens the search with every filter in one row, and picks one. */
+export async function movementsFilter(page: Page, chip: 'Pendientes' | 'Pagados' | 'Tarjeta' | 'Del buzón'): Promise<void> {
+  const lupa = page.getByRole('button', { name: 'Buscar en todo el historial' });
+  if ((await lupa.getAttribute('aria-pressed')) !== 'true') await lupa.click();
+  await page.getByTestId('movements-filters').getByRole('button', { name: chip, exact: true }).click();
+}

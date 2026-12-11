@@ -20,5 +20,5 @@ test('creates an income', async ({ page }) => {
   await expect(dialog).toBeHidden();
   await verTodos(page);
   await expect(page.getByText('Pago freelance')).toBeVisible();
-  await expect(page.getByText('+ $ 1.200.000').first()).toBeVisible();
+  await expect(page.getByText('+$ 1.200.000').first()).toBeVisible();
 });

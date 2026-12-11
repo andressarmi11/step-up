@@ -22,7 +22,7 @@ async function rates(page: Page) {
 
 test('the grouped list: groups, values on the right and the version footer', async ({ page }) => {
   await page.goto('ajustes');
-  for (const group of ['Tu plata', 'Buzón', 'Preferencias', 'Avanzado']) {
+  for (const group of ['Tu plata', 'Buzón', 'Preferencias', 'Tus datos', 'Legal']) {
     await expect(page.getByRole('heading', { name: group, exact: true })).toBeVisible();
   }
   await expect(page.getByRole('button', { name: 'Idioma Español' })).toBeVisible();
@@ -35,16 +35,16 @@ test('the grouped list: groups, values on the right and the version footer', asy
   await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toHaveCount(0);
 
   // Each row goes to its own screen, with "‹ Ajustes" to come back.
-  await page.getByRole('link', { name: /^Tus datos/ }).click();
+  await page.getByRole('link', { name: /^Exportar · Importar/ }).click();
   await expect(page).toHaveURL(/\/ajustes\/datos$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Tus datos' })).toBeVisible();
   await page.getByRole('main').getByRole('link', { name: 'Ajustes' }).click();
   await expect(page).toHaveURL(/\/ajustes$/);
 });
 
-test('the theme applies at once, from Tema y barra', async ({ page }) => {
+test('the theme applies at once, from Apariencia', async ({ page }) => {
   await page.goto('ajustes');
-  await page.getByRole('link', { name: /^Tema y barra/ }).click();
+  await page.getByRole('link', { name: /^Apariencia/ }).click();
   await expect(page).toHaveURL(/\/ajustes\/tema$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Tema y barra' })).toBeVisible();
   const themes = page.getByRole('group', { name: 'Tema' });
@@ -61,7 +61,8 @@ test('the theme applies at once, from Tema y barra', async ({ page }) => {
   await themes.getByRole('button', { name: 'Sistema' }).click();
   await expect(html).not.toHaveAttribute('data-theme', /.+/);
   await page.getByRole('link', { name: 'Ajustes' }).first().click();
-  await expect(page.getByRole('link', { name: /Tema y barra.*Sistema · Cristal/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Apariencia.*Sistema/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Barra de abajo.*Cristal/ })).toBeVisible();
 });
 
 test('the name in Perfil is the greeting on Inicio', async ({ page }) => {

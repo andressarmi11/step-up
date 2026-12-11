@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, movementsMenu } from './fixtures';
 
 // Viajes (docs/VIAJES.md): from Movimientos, paid by a pocket, an expense in the + goes to the trip.
 test.use({ viewport: { width: 390, height: 844 } });
@@ -23,7 +23,7 @@ test('a trip paid by savings takes the expense from the pocket, not from the mon
 
   // Movimientos → Viajes → Nuevo viaje, paid by the whole pocket.
   await page.goto('movimientos');
-  await page.getByRole('button', { name: 'Viajes', exact: true }).click();
+  await movementsMenu(page, 'Viajes');
   await page.getByRole('button', { name: '+ Nuevo viaje' }).first().click();
   const trip = page.getByRole('dialog', { name: 'Nuevo viaje' });
   await trip.getByLabel('Nombre').fill('Cartagena');

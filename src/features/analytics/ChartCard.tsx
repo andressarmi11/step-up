@@ -15,7 +15,7 @@ export function ChartCard({ title, summary, collapsed, onToggle, onEdit, childre
 }) {
   const t = useT();
   return (
-    <section style={{ background: 'var(--surface)', border: 'none', borderRadius: 'var(--radius-card)', marginBottom: 12, overflow: 'hidden' }}>
+    <section style={{ background: 'var(--surface)', border: 'none', borderRadius: 20, marginBottom: 16, overflow: 'hidden' }}>
       <h2 style={{ margin: 0, display: 'flex', alignItems: 'center' }}>
         <span style={{ flex: 1, minWidth: 0 }}>
           <FoldButton title={title} collapsed={collapsed} onToggle={onToggle} label={fill(t('analytics.toggleCard'), { title })} padding={onEdit ? '16px 6px 16px 16px' : 16}>
@@ -60,13 +60,13 @@ export function FoldButton({ title, collapsed, onToggle, label, children, paddin
         border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', textAlign: 'left',
       }}
     >
-      <span style={{ flex: grow ? 1 : 'none', minWidth: 0, fontSize: 'var(--fs-17)', fontWeight: 700 }}>{title}</span>
+      <span style={{ flex: grow ? 1 : 'none', minWidth: 0, fontSize: 'var(--fs-17)', fontWeight: 600 }}>{title}</span>
       {children}
       <IconChevronDown
-        size={18}
+        size={16}
         stroke={2}
         aria-hidden
-        style={{ flex: 'none', color: 'var(--text-faint)', transform: collapsed ? 'none' : 'rotate(180deg)', transition: 'transform var(--dur-fast) var(--ease-spring-out)' }}
+        style={{ flex: 'none', color: 'var(--text-muted)', opacity: 0.6, transform: collapsed ? 'none' : 'rotate(180deg)', transition: 'transform var(--dur-fast) var(--ease-spring-out)' }}
       />
     </button>
   );

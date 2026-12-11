@@ -13,20 +13,20 @@ test('after an update it shows once, and closing it keeps it closed', async ({ p
   });
   await page.goto('');
   await page.getByRole('button', { name: 'Cargar datos de ejemplo' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Te queda en');
+  await expect(page.getByTestId('today-allowance')).toBeVisible();
   const card = page.getByTestId('whats-new');
   await expect(card).toBeVisible();
-  await expect(card.getByRole('heading')).toContainText('Novedades de la versión 1.41');
+  await expect(card.getByRole('heading')).toContainText('Novedades de la versión 1.42');
   await card.getByRole('button', { name: 'Cerrar novedades' }).click();
   await expect(card).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByTestId('today-allowance')).toBeVisible();
   await expect(page.getByTestId('whats-new')).toHaveCount(0);
 });
 
 test('a first open shows nothing new', async ({ page }) => {
   await page.goto('');
   await page.getByRole('button', { name: 'Cargar datos de ejemplo' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Te queda en');
+  await expect(page.getByTestId('today-allowance')).toBeVisible();
   await expect(page.getByTestId('whats-new')).toHaveCount(0);
 });

@@ -1,12 +1,10 @@
-import { IconTile } from '@/components/ui/IconTile';
 import { WhatsNew } from './WhatsNew';
 import { payDaysOf } from '@/domain/period/period';
 import { useLanguage, useT } from '@/i18n/language';
 import { periodLabel } from './periodName';
 import { fill } from '@/lib/dateLabels';
-import { Logo, TradeMark } from '@/components/ui/Logo';
 import { BigAmount } from '@/components/ui/BigAmount';
-import { IconArrowDown, IconArrowUp, IconCheck, IconCreditCardOff, IconMailbox } from '@tabler/icons-react';
+import { IconCheck, IconCreditCardOff, IconMailbox } from '@tabler/icons-react';
 import { NowRow } from './NowRow';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -16,12 +14,11 @@ import { MonthNav, monthName, widestMonthLabel } from '@/components/ui/MonthNav'
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { seedDemoTransactions } from '@/data/local/demoData';
 import { ensureMonthMaterialized } from '@/data/local/materialize';
-import { formatMoney, formatSigned } from '@/domain/money/format';
+import { formatMoney } from '@/domain/money/format';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { calculateMonthBalance } from '@/domain/period/balance';
 import { calculateMonthFlow } from '@/domain/totals/available';
-import { balanceTotals } from '@/domain/totals/balanceTotals';
 import { calculateOutstanding } from '@/domain/totals/outstanding';
 import { unpaidBalances } from '@/domain/credit-card/availableCredit';
 import { calculatePeriod, periodMonthOf, periodsOfMonth, rangeFromKey } from '@/domain/period/period';
@@ -43,9 +40,8 @@ import { IconPlus, IconSearch } from '@tabler/icons-react';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { SEARCH_INPUT_ID, consumeSearchFocus, onSearchFocusRequest } from '@/app/searchFocus';
 import { QuickActions } from '@/components/ui/TabBar';
-import { SharedHeaderButton } from '@/features/shared/SharedHomeCard';
 import { NewMovementSheet } from '@/features/movement/NewMovementSheet';
-import { PocketBar, PocketsSheet, usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { PocketsSheet, usePocketEntries } from '@/features/pockets/PocketsSheet';
 import { CurrentTripCard } from '@/features/trips/TripCard';
 import { savingsChange, savingsDelta, savingsPlannedChange, savingsPlannedTotal, savingsTotal } from '@/domain/savings/total';
 import { previousPeriodKey } from '@/domain/period/carry';
@@ -64,7 +60,9 @@ import { HomeSkeletonBody } from './HomeSkeleton';
 import { dailyAllowance, dailySpending, everyday, payToSplit } from '@/domain/period/today';
 import { useSharedState } from '@/features/shared/useShared';
 import { SYSTEM_CONCEPTS } from '@/i18n/concepts';
-import { HomeHero } from './HomeHero';
+import { HeroFigureRow, HomeHero } from './HomeHero';
+import { GraphiteCard, HomeHeader, RecentCard, SavingsRow, SummaryCard, ToPayCard, type HomeFilter } from './HomeCards';
+import { useMovementActions } from '@/features/transactions/useMovementActions';
 import { useLook } from '@/lib/look';
 import { FirstSteps } from './FirstSteps';
 import { CHANGED as PAY_SPLIT_CHANGED, PayStrip, readHandledPays } from './PaySplit';
@@ -75,7 +73,8 @@ const PaySplitSheet = lazy(() => import('./PaySplitSheet').then((m) => ({ defaul
 const ClosingSheet = lazy(() => import('./ClosingSheet').then((m) => ({ default: m.ClosingSheet })));
 import { closingKey, periodClosing } from '@/domain/period/closing';
 import { periodNameOf } from './periodName';
-import { HomeMovements } from './HomeMovements';
+// Lista / Calendario on Inicio load on demand: the first chunk stays under 1200 kB.
+const HomeMovements = lazy(() => import('./HomeMovements').then((m) => ({ default: m.HomeMovements })));
 import { isEmptyCarry } from '@/domain/types';
 import { useAllTransactions } from '@/data/local/allTransactions';
 
@@ -89,6 +88,8 @@ export function DashboardScreen() {
   const [savingOpen, setSavingOpen] = useState(false);
   const [datesOpen, setDatesOpen] = useState(false);
   const [carryOpen, setCarryOpen] = useState(false);
+  const [homeFilter, setHomeFilter] = useState<HomeFilter>('all');
+  const [pickedDay, setPickedDay] = useState<string | null>(null);
   // "Llegó tu pago": the pays already split or skipped on this device.
   const [handledPays, setHandledPays] = useState(readHandledPays);
   const [payOpen, setPayOpen] = useState(false);
@@ -211,8 +212,6 @@ export function DashboardScreen() {
     [resolved, year, month, schedule],
   );
   const flow = useMemo(() => calculateMonthFlow(monthTransactions), [monthTransactions]);
-  // Lista and Calendario: the month's three totals as Análisis counts them (FIN-3, Root's D1 a).
-  const totals = useMemo(() => balanceTotals(monthTransactions), [monthTransactions]);
 
   // Disjoint sets: a card expense counts ONCE, under card. The three
   // filters used to overlap and the chip showed an inflated count next
@@ -234,6 +233,8 @@ export function DashboardScreen() {
   // How Inicio shows the movements (Ajustes › Inicio, 1.36.0).
   const homeView = settings.homeView ?? 'summary';
   const homeRows = useMemo(() => transactions.filter((tx) => !isEmptyCarry(tx)), [transactions]);
+  // Movimientos recientes opens a movement's form, as Movimientos does.
+  const homeActions = useMovementActions({ transactions, categories, paymentMethods, settings });
 
   // Active pay period: asked from the domain instead of recalculated
   // here. The by-hand version (`dia < quincenaStartDays[1] ? 0 : 1`) was
@@ -317,7 +318,6 @@ export function DashboardScreen() {
   // its closing balance and the sheet today's). What the shown month saved,
   // or plans to, rides in the small line.
   const savedReal = shownRange ? pocketEntries.total : saved;
-  const shownIsPast = shownRange !== null && shownRange.to < today;
   const savedMonth = shownRange ? savingsPlannedChange(transactions, shownRange.from, shownRange.to) : 0;
   // "planeado" when some of it hasn't happened yet.
   const savingsAhead = shownRange !== null && savedMonth !== savingsChange(transactions, shownRange.from, shownRange.to, today);
@@ -345,31 +345,9 @@ export function DashboardScreen() {
   // Inicio's own header (§3): the brand on the left and the month on the
   // right. It replaces the global brand bar; the other screens are
   // oriented by their large title.
-  const header = (
-    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, height: 44 }}>
-      {transactions.length > 0 ? (
-        <MonthNav
-          bare
-          headline
-          label={`${monthName(shownMonth)} ${shownYear}`}
-          widthSample={widestMonthLabel()}
-          todayIsAhead={year * 12 + month < todayYear * 12 + todayMonth}
-          onPrev={() => setCursor((c) => shiftMonth(c.y, c.m, -1))}
-          onNext={() => setCursor((c) => shiftMonth(c.y, c.m, 1))}
-          onToday={isCurrentMonth ? undefined : () => setCursor({ y: todayYear, m: todayMonth })}
-        />
-      ) : (
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Logo size={22} />
-          <span style={{ fontSize: 'var(--fs-17)', fontWeight: 700, letterSpacing: '-0.015em', whiteSpace: 'nowrap' }}>
-            Step up<TradeMark />
-          </span>
-        </span>
-      )}
-      {/* Esencial: the buzón beside Compartidas, both as plain circles. */}
-      <span style={{ display: 'flex', gap: 8, flex: 'none' }}><InboxButton /><SharedHeaderButton /></span>
-    </header>
-  );
+  // Inicio's own header (prototype): avatar, the day and the name; no month
+  // arrows (Root, 2026-12-11: the months are walked in Movimientos).
+  const header = <HomeHeader name={settings.displayName.trim()} today={today} hello={look === 'c'} />;
 
   // The same empty state as the phone; on desktop it goes in the left column,
   // beside an (empty) Movimientos, so the header's actions stay reachable.
@@ -769,201 +747,134 @@ export function DashboardScreen() {
     );
   }
 
+  // ── Phone: Inicio as the prototype draws it (rediseño minimalista, 1.42.0) ──
+  // The period the summary talks about, and the one before it for "vs la anterior".
+  const periodTx = lineKey ? resolved.filter((tx) => tx.chargePeriodKey === lineKey) : EMPTY;
+  const prevKey = lineRange ? previousPeriodKey(lineRange.start, schedule) : null;
+  const prevTx = prevKey ? resolved.filter((tx) => tx.chargePeriodKey === prevKey) : EMPTY;
+  const nowFlow = calculateMonthFlow(periodTx);
+  const prevFlow = calculateMonthFlow(prevTx);
+  // Movimientos recientes: what already happened, newest first. Grafito: the day picked on the strip.
+  const picked = pickedDay ?? today;
+  const recentRows = homeRows
+    .filter((tx) => tx.status !== 'cancelled' && (look === 'c' ? tx.date === picked && tx.status === 'paid' : tx.date <= today && tx.status === 'paid'))
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
+    .slice(0, look === 'c' ? 20 : 5);
+  const recentTitle = look !== 'c' ? t('home.recent')
+    : picked === today ? t('home.todayMovements') : fill(t('home.dayMovements'), { day: Number(picked.slice(8)) });
+  const methodById = new Map(paymentMethods.map((m) => [m.id, m]));
+  const pockets = pocketEntries.pockets.length;
+  const notices = (<>
+    {overdueBanner}
+    {/* Primeros pasos (P-2): goes away once the three are done. */}
+    {!tourOn && isCurrentMonth && <FirstSteps />}
+    <ArrivedStrip example={tourOn} />
+    {!tourOn && <WhatsNew />}
+    {pay && <PayStrip pay={pay} onOpen={() => setPayOpen(true)} />}
+    {closing && <ClosingStrip closing={closing} name={periodNameOf(closing.key, schedule)} onOpen={() => setClosingOpen(true)} />}
+    <CurrentTripCard />
+  </>);
+  const summary = (
+    <SummaryCard
+      periodTitle={t(monthKeys.length > 1 ? 'home.thisPeriod' : 'home.thisMonth')}
+      received={nowFlow.received}
+      spent={nowFlow.paid}
+      prevReceived={prevFlow.received}
+      prevSpent={prevFlow.paid}
+      left={linePeriod?.remainder ?? monthBalance.leftover}
+      carry={carryAmount}
+      carryOpen={carryOpen}
+      carryNote={carryLine}
+      onCarry={() => setCarryOpen((v) => !v)}
+      onOpen={() => navigate('/analisis')}
+    />
+  );
+  const savingsRow = <SavingsRow total={savedReal} pockets={pockets} empty={noSavingsYet} onOpen={() => setSavingOpen(true)} />;
+  const toPayCard = (
+    <ToPayCard
+      rows={upcoming}
+      total={flow.toPay}
+      today={today}
+      categories={categoryById}
+      methods={methodById}
+      reminderIds={reminderIds}
+      onToggle={(tx) => void toggleTxPaid(tx)}
+      onOpen={() => navigate('/movimientos')}
+    />
+  );
+  const lower = homeView !== 'summary' ? (
+    <Suspense fallback={null}>
+    <HomeMovements
+      view={homeView}
+      year={year}
+      month={month}
+      schedule={schedule}
+      transactions={homeRows}
+      categories={categories}
+      paymentMethods={paymentMethods}
+      settings={settings}
+      today={today}
+    />
+    </Suspense>
+  ) : (<>
+    {toPayCard}
+    <RecentCard
+      title={recentTitle}
+      rows={recentRows}
+      filter={homeFilter}
+      onFilter={setHomeFilter}
+      categories={categoryById}
+      methods={methodById}
+      onOpen={(tx) => homeActions.openTx(tx)}
+      onSeeAll={() => navigate('/movimientos')}
+      emptyText={look === 'c' ? t(picked > today ? 'home.dayNotYet' : 'home.nothingThatDay') : undefined}
+    />
+  </>);
+  const hero = allowance && running && lineRange ? (
+    <HomeHero
+      look={look}
+      allowance={allowance}
+      period={periodWord}
+      periodName={periodLabel(schedule, linePeriodIdx, month)}
+      noIncome={running.income === 0}
+      bars={dailySpending(resolved, lineRange.start, lineRange.end, repeatingShared)}
+      items={todayItems}
+      today={today}
+      daysLeft={daysLeft(today, lineRange.end)}
+      picked={picked}
+      onPick={setPickedDay}
+    />
+  ) : null;
+
   return (
     <HomeFrame>
-      {header}
-
-      {overdueBanner}
-
-      {/* Rediseño minimalista: on the period running now, "Puedes gastar hoy"
-          is the hero (HomeHero, by look) and "Te queda en …" moves into a card
-          under it. On another month there's no "today": Te queda stays the hero. */}
-      {allowance && running && lineRange && (
-        <HomeHero
-          look={look}
-          allowance={allowance}
-          period={periodWord}
-          periodName={periodLabel(schedule, linePeriodIdx, month)}
-          noIncome={running.income === 0}
-          bars={dailySpending(resolved, lineRange.start, lineRange.end, repeatingShared)}
-          items={todayItems}
-          today={today}
-          daysLeft={daysLeft(today, lineRange.end)}
-        />
-      )}
-
-      <section data-tour="saldo" style={allowance ? { textAlign: 'center', padding: '14px 12px 14px', background: 'var(--surface)', borderRadius: 'var(--radius-card)', marginBottom: 12 } : { textAlign: 'center', padding: '14px 4px 18px' }}>
-        <h1 style={{ margin: 0, fontSize: 'var(--fs-15)', fontWeight: 400, color: 'var(--text-muted)' }}>
-          {settings.displayName.trim()
-            ? fill(t('home.heroLine'), { name: settings.displayName.trim(), month: monthInSentence })
-            : fill(t('home.heroLineNoName'), { month: monthInSentence })}
-        </h1>
-        <div style={{ marginTop: 2, display: 'flex', justifyContent: 'center' }}>
-          <BigAmount
-            value={monthBalance.leftover}
-            size={allowance ? 34 : 50}
-            color={monthBalance.leftover >= 0 ? 'var(--text)' : 'var(--danger-text)'}
-          />
-        </div>
-        {periodLine}
-        {periodDays}
-        <div style={{ marginTop: 6, display: 'flex', justifyContent: 'center' }}>
-          <button
-            type="button"
-            data-testid="home-carry"
-            aria-expanded={carryLine ? carryOpen : undefined}
-            onClick={() => setCarryOpen((v) => !v)}
-            style={heroPill}
-          >
-            <span className="figures" style={{ fontWeight: 600, color: carryAmount > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>
-              {carryAmount > 0 ? '+ ' : ''}{formatMoney(carryAmount)}
-            </span>
-            <span style={{ color: 'var(--text-muted)' }}>{t('home.carryInline')}</span>
-            {carryLine && <span aria-hidden style={{ color: 'var(--text-dim)' }}>›</span>}
-          </button>
-        </div>
-        {carryOpen && carryLine && (
-          <p data-testid="home-carry-from" style={{ margin: '6px 0 0', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{carryLine}</p>
-        )}
-      </section>
-
-      {/* Primeros pasos (P-2): goes away once the three are done. */}
-      {!tourOn && isCurrentMonth && <FirstSteps />}
-
-      {/* The "Ahora" slot: whatever is happening right now, one row each. */}
-      <ArrivedStrip example={tourOn} />
-
-      {!tourOn && <WhatsNew />}
-
-      {pay && <PayStrip pay={pay} onOpen={() => setPayOpen(true)} />}
-
-      {closing && <ClosingStrip closing={closing} name={periodNameOf(closing.key, schedule)} onOpen={() => setClosingOpen(true)} />}
-
-      <CurrentTripCard />
-
-      {/* Lista and Calendario (1.36.0): the three totals in one row, so the
-          movements sit right under "Puedes gastar hoy". The same figures as
-          Análisis › Balance (audit 2026-12-05, FIN-3). */}
-      {homeView !== 'summary' && (
-        <div data-testid="home-totals" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden' }}>
-          {([
-            { label: t('home.inRow'), value: totals.income, color: 'var(--positive-text)' },
-            { label: t('home.outRow'), value: totals.expense, color: 'var(--danger-text)', onClick: toPay.count > 0 ? () => setPorPagarOpen(true) : undefined },
-            { label: t('home.savingsShort'), value: totals.saved, color: 'var(--q10-text)', onClick: () => setSavingOpen(true) },
-          ] as Array<{ label: string; value: number; color: string; onClick?: () => void }>).map((c, i) => {
-            const style = {
-              padding: '11px 4px', minHeight: 56, border: 'none', borderLeft: i ? '0.5px solid var(--line)' : 'none', minWidth: 0,
-              background: 'none', color: 'var(--text)', font: 'inherit', cursor: c.onClick ? 'pointer' : 'default', textAlign: 'center',
-            } as const;
-            const body = (<>
-              <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{c.label}</span>
-              {/* One line even with Texto grande on 360 px (FE-8). */}
-              <span className="figures" style={{ display: 'block', whiteSpace: 'nowrap', fontSize: 'min(var(--fs-15), 4vw)', fontWeight: 700, color: c.value === 0 ? 'var(--text-faint)' : c.color }}>
-                {formatMoney(c.value)}
-              </span>
-            </>);
-            // A figure you can't tap is a figure, not a dimmed button (FE-8).
-            return c.onClick
-              ? <button key={c.label} type="button" onClick={c.onClick} style={style}>{body}</button>
-              : <div key={c.label} style={style}>{body}</div>;
-          })}
-        </div>
-      )}
-
-      {/* Ingresos, Egresos and Mis ahorros: one iOS grouped list. What's still to
-          come rides under each as its second line. */}
-      {homeView === 'summary' && (
-      <div style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden', marginBottom: 8 }}>
-        <SummaryRow
-          icon={<IconArrowDown size={17} stroke={2.4} aria-hidden />}
-          tint="var(--positive)"
-          title={t('home.inRow')}
-          subLabel={t('home.leftToReceive')}
-          sub={flow.toReceive}
-          value={flow.received}
-          valueColor={flow.received === 0 ? 'var(--text-faint)' : 'var(--text-muted)'}
-        />
-        <SummaryRow
-          icon={<IconArrowUp size={17} stroke={2.4} aria-hidden />}
-          tint="var(--danger)"
-          title={t('home.outRow')}
-          subLabel={t('home.leftToPay')}
-          sub={flow.toPay}
-          value={flow.paid}
-          valueColor={flow.paid === 0 ? 'var(--text-faint)' : 'var(--text-muted)'}
-          onClick={toPay.count > 0 ? () => setPorPagarOpen(true) : undefined}
-        />
-        <button
-          type="button"
-          data-testid="home-savings"
-          onClick={() => setSavingOpen(true)}
-          className="row-hover"
-          style={{
-            width: '100%', display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', cursor: 'pointer',
-            padding: '9px 16px', minHeight: 56, border: 'none', background: 'var(--surface)', color: 'var(--text)', font: 'inherit',
-          }}
-        >
-          <IconTile tint="var(--q10)">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={PIGGY_ICON} /></svg>
-          </IconTile>
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 'var(--fs-17)' }}>{t('home.mySavings')}</span>
-            {noSavingsYet ? (
-              <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', lineHeight: 1.35 }}>
-                {t('home.noSavingsYet')}
-              </span>
-            ) : (
-              <>
-                <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
-                  {fill(t(savingsAhead ? 'home.savedPlannedTo' : shownIsPast ? 'home.savedInMonth' : 'home.savedThisMonth'), {
-                    amount: formatSigned(savedMonth, savedMonth >= 0 ? 1 : -1),
-                    month: monthName(shownMonth).slice(0, 3),
-                    total: formatMoney(saved),
-                    date: shownRange ? shortDay(shownRange.to) : '',
-                  })}
-                </span>
-                {/* One colour per pocket (BOLSILLOS.md §2), today's split. */}
-                {pocketEntries.pockets.length > 0 && <span style={{ display: 'block', marginTop: 6, maxWidth: 160 }}><PocketBar entries={pocketEntries.entries} height={3} /></span>}
-              </>
-            )}
-          </span>
-          {!noSavingsYet && (
-            <span className="figures" style={{ fontSize: 'var(--fs-17)', flex: 'none', color: 'var(--text-muted)' }}>{formatMoney(savedReal)}</span>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {header}
+        {look === 'c' ? (<>
+          {hero}
+          {notices}
+          {allowance && (
+            <GraphiteCard
+              figure={<HeroFigureRow allowance={allowance} noIncome={running?.income === 0} period={periodWord} items={todayItems} />}
+              toPay={flow.toPay}
+              toPayCount={toPay.count}
+              savings={savedReal}
+              pockets={pockets}
+              onToPay={() => (toPay.count > 0 ? setPorPagarOpen(true) : navigate('/movimientos'))}
+              onSavings={() => setSavingOpen(true)}
+            />
           )}
-          <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 'var(--fs-22)', flex: 'none' }}>›</span>
-        </button>
+          {summary}
+          {!allowance && savingsRow}
+          {lower}
+        </>) : (<>
+          {hero}
+          {notices}
+          {summary}
+          {savingsRow}
+          {lower}
+        </>)}
       </div>
-      )}
-
-      {homeView !== 'summary' ? (
-        <HomeMovements
-          view={homeView}
-          year={year}
-          month={month}
-          schedule={schedule}
-          transactions={homeRows}
-          categories={categories}
-          paymentMethods={paymentMethods}
-          settings={settings}
-          today={today}
-        />
-      ) : (<>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '22px 4px 8px' }}>
-        <h2 style={{ fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>
-          {t('home.leftThisMonth')}
-        </h2>
-        <button
-          type="button"
-          data-tour="movimientos"
-          onClick={() => navigate('/movimientos')}
-          style={{ background: 'none', border: 'none', padding: '12px 0', minHeight: 44, color: 'var(--q10-text)', fontSize: 'var(--fs-15)', cursor: 'pointer' }}
-        >
-          {t('home.seeAllShort')}
-        </button>
-      </div>
-
-      {upcomingList}
-      </>)}
 
       <Suspense fallback={null}>
       {closing && closingOpen && (
@@ -999,6 +910,7 @@ export function DashboardScreen() {
           planned={savingsAhead && shownRange ? { amount: saved, until: shownRange.to } : undefined}
         />
       )}
+      {homeActions.dialogs}
       {tour}
     </HomeFrame>
   );
@@ -1059,45 +971,7 @@ function FlowCell({ label, value, tone, onClick, inset = false, row = false }: {
   );
 }
 
-/**
- * One row of Inicio's summary list (Esencial): a coloured square, the title,
- * "Falta …" with its amount as the second line, and the amount on the right.
- * The second line keeps the label and the amount as siblings.
- */
-function SummaryRow({ icon, tint, title, subLabel, sub, value, valueColor, onClick }: {
-  icon: React.ReactNode; tint: string; title: string; subLabel: string; sub: number; value: number;
-  valueColor: string; onClick?: () => void;
-}) {
-  const body = (
-    <>
-      <IconTile tint={tint}>
-        {icon}
-      </IconTile>
-      <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: 'var(--fs-17)' }}>{title}</span>
-        <span style={{ display: 'flex', gap: 4, fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
-          <span>{subLabel}</span>
-          <span className="figures">{formatMoney(sub)}</span>
-        </span>
-      </span>
-      <span className="figures" style={{ fontSize: 'var(--fs-17)', flex: 'none', color: valueColor }}>{formatMoney(value)}</span>
-      {onClick && <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 'var(--fs-22)', flex: 'none' }}>›</span>}
-    </>
-  );
-  const style: React.CSSProperties = {
-    width: '100%', display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', padding: '9px 16px', minHeight: 56,
-    background: 'var(--surface)', color: 'var(--text)', boxShadow: 'inset 0 -0.5px 0 var(--line)',
-  };
-  if (!onClick) return <div style={style}>{body}</div>;
-  return (
-    <button type="button" onClick={onClick} className="row-hover" style={{ ...style, border: 'none', cursor: 'pointer', font: 'inherit' }}>
-      {body}
-    </button>
-  );
-}
 
-/** Tabler's piggy bank, as the prototype draws Mis ahorros. */
-const PIGGY_ICON = 'M15 11v.01 M16 4v3.803a6.019 6.019 0 0 1 2.658 3.197h1.341a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-1.342c-.336 .95 -.907 1.8 -1.658 2.473v2.027a1.5 1.5 0 0 1 -3 0v-.583a6.04 6.04 0 0 1 -1 .083h-4a6.04 6.04 0 0 1 -1 -.083v.583a1.5 1.5 0 0 1 -3 0v-2.027a6 6 0 0 1 4 -10.473h2.5l4.5 -3z';
 
 /**
  * "Tienes 3 movimientos por confirmar · Ejemplo": only in the tour, for the
@@ -1111,7 +985,7 @@ function ArrivedStrip({ example = false }: { example?: boolean }) {
     <NowRow
       testId="arrived-strip"
       tour="por-confirmar"
-      icon={<IconMailbox size={17} stroke={2.2} aria-hidden />}
+      icon={<IconMailbox size={20} stroke={1.8} aria-hidden />}
       tint="var(--q25)"
       text={fill(t('home.arrivedMany'), { n: 3 })}
       extra={<ExampleTag />}

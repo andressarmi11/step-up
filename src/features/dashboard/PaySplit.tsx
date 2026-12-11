@@ -71,7 +71,7 @@ export function PayStrip({ pay, onOpen }: { pay: Transaction; onOpen: () => void
   return (
     <NowRow
       testId="pay-strip"
-      icon={<IconCash size={17} stroke={2.2} aria-hidden />}
+      icon={<IconCash size={20} stroke={1.8} aria-hidden />}
       tint="var(--positive)"
       text={<span className="figures">{fill(t('pay.strip'), { amount: formatMoney(pay.amount) })}</span>}
       action={t('pay.split')}

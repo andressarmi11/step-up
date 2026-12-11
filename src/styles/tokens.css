@@ -239,7 +239,7 @@
 
   /* ────────────── Rediseño v4 ────────────── */
   --radius-card: 20px;           /* tarjetas: --surface + 1px --line */
-  --tabbar-h: 62px;              /* pildora flotante y boton + */
+  --tabbar-h: 64px;              /* pildora flotante y boton + */
   /* Distancia de la pildora al borde: casi abajo del todo, metida en la
      zona de la barrita de inicio de iOS (no hay nada que tocar ahi). */
   --tabbar-bottom: max(6px, calc(var(--safe-bottom) - 14px));
@@ -257,6 +257,9 @@
   --danger-fill: #C0392B;        /* blanco 5.4:1 */
   /* The selected segment of a segmented control (iOS: white in light, #636366 in dark). */
   --seg-on: #FFFFFF;
+  /* Prototype segmented control (1.42.0): a sunken track, the chosen one raised. */
+  --seg-track: var(--surface-sunken);
+  --seg-active: var(--surface);
   /* Tile del logo 1c: indigo solido en claro, casi negro en oscuro. */
   --brand-tile: #2F4FE0;
   --on-brand-tile: #FFFFFF;
@@ -374,6 +377,10 @@
     --positive-fill: var(--positive);
     --danger-fill: var(--danger);
     --seg-on: #636366;
+  --seg-track: var(--surface);
+  --seg-active: #3A3A3C;
+    --seg-track: var(--surface);
+    --seg-active: #3A3A3C;
     --brand-tile: #2F4FE0;
     /* Logo D1 en oscuro: tile casi negro, cara azul y punto ambar. */
     --logo-bg: #1C1C1E;

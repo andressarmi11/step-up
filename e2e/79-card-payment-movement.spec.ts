@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { test, expect, movementsFilter } from './fixtures';
 
 // Audit 2026-11-15 (T-07, FIN-1b, Root's D11 a): "Marcar pagado" asks which
 // account the payment left and records it as a movement that isn't spending.
@@ -40,7 +40,7 @@ test('paying the card from Débito: the cuadre matches with no adjustment', asyn
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
 
   await page.goto('movimientos');
-  await page.getByRole('button', { name: 'Pagados', exact: true }).click();
+  await movementsFilter(page, 'Pagados');
   await expect(page.getByText(/^Pago tarjeta /)).toHaveCount(1);
   await expect(page.getByText('Ajuste de cuadre')).toHaveCount(0);
 });

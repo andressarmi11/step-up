@@ -29,9 +29,9 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
         display: 'grid',
         gridTemplateColumns: `repeat(${options.length}, 1fr)`,
         padding: 3,
-        borderRadius: 14,
-        background: inset ? 'var(--paper)' : 'var(--surface)',
-        border: inset ? 'none' : '1px solid var(--line)',
+        borderRadius: 10,
+        background: inset ? 'var(--paper)' : 'var(--seg-track)',
+        border: 'none',
       }}
     >
       {options.map((o) => {
@@ -44,14 +44,15 @@ export function Segmented<T extends string>({ options, value, onChange, label, s
             aria-pressed={active}
             onClick={() => onChange(o.value)}
             style={{
-              minHeight: size === 's' ? 30 : tall ? 36 : 34,
+              minHeight: size === 's' ? 30 : tall ? 36 : 32,
               padding: '0 10px',
-              borderRadius: 9,
+              borderRadius: 8,
               border: 'none',
-              background: active ? 'var(--line-strong)' : 'transparent',
+              background: active ? (inset ? 'var(--line-strong)' : 'var(--seg-active)') : 'transparent',
+              boxShadow: active && !inset ? '0 1px 3px rgba(0, 0, 0, .1)' : 'none',
               color: active ? 'var(--text)' : inset ? 'var(--text-faint)' : 'var(--text-muted)',
               fontSize: labelSize ?? (inset ? 'var(--fs-13)' : 'var(--fs-15)'),
-              fontWeight: 600,
+              fontWeight: active ? 500 : 400,
               cursor: 'pointer',
               whiteSpace: 'nowrap',
               transition: 'background var(--dur-fast) var(--ease-spring-out), color var(--dur-fast) var(--ease-spring-out)',

@@ -22,6 +22,7 @@ test('one letter does not search yet; two letters find by any part of the concep
   await page.goto('movimientos');
   await verTodos(page);
 
+  await page.getByRole('button', { name: 'Buscar en todo el historial' }).click();
   const search = page.getByRole('searchbox', { name: 'Buscar en todo el historial' });
   await search.fill('x');
   // Still the month's list: both rows, no "no results".

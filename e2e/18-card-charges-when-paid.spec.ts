@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { test, expect, movementsFilter } from './fixtures';
 
 // Written against the phone layout (the + and its sheets, the Movimientos
 // screen, the grouped Ajustes list). The default project is Desktop Chrome,
@@ -24,9 +24,9 @@ test.use({ reducedMotion: 'reduce' });
 async function teQueda(page: Page): Promise<number> {
   // Wait for the populated hero: while the data loads, Inicio briefly shows
   // its empty state, whose heading has no number next to it.
-  const heading = page.getByRole('heading', { level: 1, name: /Te queda en/ });
-  await heading.waitFor();
-  const value = heading.locator('xpath=following-sibling::*[1]');
+  // 1.42.0: "Te queda" is a row of Resumen on Inicio.
+  const value = page.getByTestId('home-left').locator('span').last();
+  await value.waitFor();
   const text = (await value.textContent()) ?? '';
   const digitos = text.replace(/[^\d-]/g, '');
   return Number(digitos);
@@ -63,8 +63,7 @@ test('a card expense is not deducted from the month it was bought in', async ({ 
   expect(await teQueda(page)).toBe(antes);
 
   // "Falta pagar" doesn't move either: that money doesn't leave this month.
-  const leftToPay = page.getByText('Falta pagar').locator('xpath=following-sibling::*[1]');
-  await expect(leftToPay).toHaveText(/\$\s?0/);
+  await expect(page.getByTestId('home-to-pay')).not.toContainText('Compra con TC');
 });
 
 test('an expense without a card is deducted right away', async ({ page }) => {
@@ -96,6 +95,8 @@ test('a card purchase is ticked where it is paid, and its echo leads there', asy
   await conSueldo(page);
   await agregar(page, 'Smart Fit', '86460', 'Crédito');
   await page.goto('movimientos');
+  // What is still to pay (1.42.0: Pendientes waits behind the lupa).
+  await movementsFilter(page, 'Pendientes');
 
   const echo = page.locator('[data-testid="tx-row"][data-echo]').filter({ hasText: 'Smart Fit' });
   const payRow = page.locator('[data-testid="tx-row"]:not([data-echo])').filter({ hasText: 'Smart Fit' });
@@ -114,7 +115,7 @@ test('a card purchase is ticked where it is paid, and its echo leads there', asy
   await expect(payRow).toBeInViewport();
 
   // Ticked there: the last of its statement asks which account paid it.
-  await payRow.locator('button').first().click();
+  await payRow.getByRole('button', { name: /^Marcar/ }).click();
   await expect(page.getByTestId('pay-from')).toBeVisible();
   await page.getByTestId('pay-from').getByRole('button', { name: 'Débito' }).click();
   // Paid on 12 Nov, before its 2 Dic (2026-12-08, Root's C): the money left

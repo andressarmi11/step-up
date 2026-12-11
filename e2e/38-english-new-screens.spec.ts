@@ -78,7 +78,7 @@ test('the grouped Settings, its sub-screens and sheets have no Spanish in Englis
   await expect(page.getByRole('heading', { name: 'Preferences' })).toBeVisible();
   await scan('settings');
 
-  await page.getByRole('link', { name: /^Theme & bar/ }).click();
+  await page.getByRole('link', { name: /^Appearance/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Theme & bar' })).toBeVisible();
   await scan('theme & bar screen');
   await page.goto('ajustes');

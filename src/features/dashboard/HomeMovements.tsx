@@ -196,9 +196,8 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
       data-testid="home-day-header"
       className="figures"
       style={{
-        display: 'flex', justifyContent: 'space-between', gap: 8, padding: '8px 14px 6px',
-        background: 'var(--paper)', fontSize: 'var(--fs-12)', fontWeight: 600, letterSpacing: '0.02em',
-        color: 'var(--text-faint)', textTransform: 'uppercase',
+        display: 'flex', justifyContent: 'space-between', gap: 8, padding: '0 4px', marginBottom: -8,
+        fontSize: 'var(--fs-13)', color: 'var(--text-muted)',
       }}
     >
       <span>{label}</span>
@@ -211,33 +210,32 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
       type="button"
       onClick={() => navigate(view === 'calendar' ? '/movimientos?vista=calendario' : '/movimientos')}
       style={{
-        width: '100%', minHeight: 48, border: 'none', borderTop: '0.5px solid var(--line)', background: 'none',
-        color: 'var(--q10-text)', fontSize: 'var(--fs-15)', cursor: 'pointer',
+        width: '100%', minHeight: 44, border: 'none', background: 'none',
+        color: 'var(--q10-text)', fontSize: 'var(--fs-15)', cursor: 'pointer', fontFamily: 'inherit',
       }}
     >
-      {t('home.seeAllMovements')} ›
+      {t('home.seeAllMovements')}
     </button>
   );
 
   // ── Lista ───────────────────────────────────────────────────────────
-  const list = (
-    <div style={card}>
+  // Prototype 1.42.0: each day's label over its own card, as in Movimientos.
+  const list = (<>
       {pending.length === 0 && recent.length === 0 && (
-        <p style={{ margin: 0, padding: '16px', color: 'var(--text-faint)', fontSize: 'var(--text-sm)' }}>{t('home.noMovementsYet')}</p>
+        <div style={rowsCard}><p style={{ margin: 0, padding: '12px 0', color: 'var(--text-muted)', fontSize: 'var(--fs-15)' }}>{t('home.noMovementsYet')}</p></div>
       )}
       {pending.length > 0 && (<>
         {dayHeader(t('home.leftThisMonth'), 0)}
-        {pending.map(row)}
+        <div style={rowsCard} className="divided">{pending.map(row)}</div>
       </>)}
       {recent.map((d) => (
         <Fragment key={d.date}>
           {dayHeader(relativeDayLabel(d.date, today, t), d.net)}
-          {d.transactions.map(row)}
+          <div style={rowsCard} className="divided">{d.transactions.map(row)}</div>
         </Fragment>
       ))}
       {seeAll}
-    </div>
-  );
+  </>);
 
   // ── Calendario ──────────────────────────────────────────────────────
   // Six rows always fit; a last row wholly in the next month is left out.
@@ -337,12 +335,14 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
         {(() => {
           const list = byDate.get(day) ?? [];
           const [g] = groupByDay(list.map((tx) => ({ ...tx, listDate: day })));
-          return (<>
+          return (<div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '0 12px 12px' }}>
             {dayHeader(relativeDayLabel(day, today, t), g?.net ?? 0)}
-            {list.length === 0
-              ? <p style={{ margin: 0, padding: '14px 16px', color: 'var(--text-faint)', fontSize: 'var(--text-sm)' }}>{t('home.dayEmpty')}</p>
-              : list.map(row)}
-          </>);
+            <div style={{ ...rowsCard, background: 'var(--surface-sunken)' }} className="divided">
+              {list.length === 0
+                ? <p style={{ margin: 0, padding: '12px 0', color: 'var(--text-muted)', fontSize: 'var(--fs-15)' }}>{t('home.dayEmpty')}</p>
+                : list.map(row)}
+            </div>
+          </div>);
         })()}
         {seeAll}
       </>) : (
@@ -372,9 +372,9 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
   }
 
   return (
-    <section aria-label={t('transactions.title')} data-testid="home-movements" data-view={view}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '22px 4px 8px', position: 'relative' }}>
-        <h2 style={{ fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>
+    <section aria-label={t('transactions.title')} data-testid="home-movements" data-view={view} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '8px 4px 0', position: 'relative' }}>
+        <h2 style={{ fontSize: 'var(--fs-22)', fontWeight: 600, letterSpacing: '-0.015em', margin: 0 }}>
           {inSelection ? fill(t('transactions.nSelected'), { n: chosen.length, s: chosen.length === 1 ? '' : 's' }) : t('transactions.title')}
         </h2>
         {inSelection ? (
@@ -394,11 +394,11 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
             }}
             className="hit"
             style={{
-              width: 36, height: 36, padding: 0, borderRadius: 999, border: 'none', cursor: 'pointer',
-              display: 'grid', placeItems: 'center', background: 'var(--surface)', color: 'var(--text)', boxShadow: 'var(--shadow-1)',
+              width: 44, height: 44, padding: 0, borderRadius: 999, border: 'none', cursor: 'pointer',
+              display: 'grid', placeItems: 'center', background: 'var(--surface)', color: 'var(--text)', boxShadow: '0 1px 2px rgba(0,0,0,.05)',
             }}
           >
-            <IconDots size={18} stroke={2} aria-hidden />
+            <IconDots size={20} stroke={1.8} aria-hidden />
           </button>
         )}
         {menuOpen && menuAt && (
@@ -435,7 +435,8 @@ const dot = (kind: 'spent' | 'income' | 'due'): React.CSSProperties => ({
   border: kind === 'due' ? '1.5px solid var(--warning-text)' : 'none',
 });
 
-const card: React.CSSProperties = { background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden' };
+const card: React.CSSProperties = { background: 'var(--surface)', borderRadius: 20, overflow: 'hidden' };
+const rowsCard: React.CSSProperties = { background: 'var(--surface)', borderRadius: 20, padding: '4px 16px' };
 const textButton: React.CSSProperties = {
   border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-15)', fontWeight: 600,
   cursor: 'pointer', minHeight: 44, padding: '0 4px',

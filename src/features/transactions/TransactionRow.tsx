@@ -180,104 +180,92 @@ export function TransactionRow({
     // Amber is only the quincena del 25 and Hoy (Esencial, F-12).
     : 'var(--text-muted)';
 
+  const circle = echo ? <EchoButton echo={echo} size={24} /> : (
+    <button
+      type="button"
+      onClick={inSelection ? onSeleccionar : onTogglePaid}
+      className="hit"
+      aria-pressed={inSelection ? Boolean(selected) : undefined}
+      aria-label={inSelection
+        ? t(selected ? 'transactions.removeFrom' : 'transactions.selectOne').replace('{c}', tx.concept)
+        // The concept is put inside the label on purpose: with twenty
+        // rows, twenty buttons named "Mark as paid" tell a screen
+        // reader user nothing.
+        : t('transactions.markAs')
+            .replace('{c}', tx.concept)
+            .replace('{state}', isPaid
+              ? t(isIncome ? 'transactions.stateNotReceived' : 'transactions.statePending')
+              : t(isIncome ? 'transactions.stateReceived' : 'transactions.statePaid'))}
+      style={{
+        // Prototype (Falta pagar): a 32 px circle on the right, green and ticked once paid.
+        width: 32, height: 32, minWidth: 32, borderRadius: 999, flex: 'none', padding: 0,
+        border: `1.5px solid ${marked ? brandColor : 'var(--line-strong)'}`,
+        background: marked ? brandColor : 'transparent',
+        color: marked ? 'var(--on-accent)' : 'transparent',
+        display: 'grid', placeItems: 'center', cursor: 'pointer',
+        transition: 'background-color var(--dur-fast) var(--ease-spring-out), border-color var(--dur-fast) var(--ease-spring-out)',
+      }}
+    >
+      <IconCheck size={16} stroke={2.6} aria-hidden />
+    </button>
+  );
+
+  // The prototype's row: a quiet square, the concept over category · method,
+  // the amount on the right. Paid needs no word (the circle says it); only
+  // Programado and Anulado still do.
+  const showStatus = !hideStatus && !echo && (tx.status === 'scheduled' || tx.status === 'cancelled');
   return (
     <div
       data-testid="tx-row"
       data-echo={echo ? '' : undefined}
       id={boughtOn ? `pay-${tx.id}` : undefined}
       style={{
-        display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px 10px 12px', minHeight: 60,
+        display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', minHeight: 60,
         background: inSelection && selected ? 'color-mix(in srgb, var(--q10) 8%, transparent)' : 'transparent',
         opacity: echo && onSeleccionar ? 0.5 : 1,
       }}
     >
-      {echo ? <EchoButton echo={echo} size={22} /> : <button
-        type="button"
-        onClick={inSelection ? onSeleccionar : onTogglePaid}
-        className="hit"
-        aria-pressed={inSelection ? Boolean(selected) : undefined}
-        aria-label={inSelection
-          ? t(selected ? 'transactions.removeFrom' : 'transactions.selectOne').replace('{c}', tx.concept)
-          // The concept is put inside the label on purpose: with twenty
-          // rows, twenty buttons named "Mark as paid" tell a screen
-          // reader user nothing.
-          : t('transactions.markAs')
-              .replace('{c}', tx.concept)
-              .replace('{state}', isPaid
-                ? t(isIncome ? 'transactions.stateNotReceived' : 'transactions.statePending')
-                : t(isIncome ? 'transactions.stateReceived' : 'transactions.statePaid'))}
-        style={{
-          width: 22, height: 22, minWidth: 22, borderRadius: 999, flex: 'none', padding: 0,
-          border: `1.5px solid ${marked ? brandColor : 'var(--line-strong)'}`,
-          background: marked ? brandColor : 'transparent',
-          color: marked ? 'var(--on-accent)' : 'transparent',
-          display: 'grid', placeItems: 'center', cursor: 'pointer',
-          transition: 'all var(--dur-fast) var(--ease-spring-out)',
-        }}
-      >
-        <IconCheck size={13} stroke={3} aria-hidden />
-      </button>}
-
       <button
         type="button"
         disabled={echo && onSeleccionar !== undefined}
         onClick={inSelection ? onSeleccionar : onOpen}
         style={{
           flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 'none',
-          padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, color: textColor,
+          padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, color: textColor, font: 'inherit',
         }}
       >
         <MovementAvatar
           concept={tx.concept}
           icon={category?.icon ?? (isIncome ? 'salary' : 'other')}
           color={category ? categoryColor(category) : UNCATEGORIZED_COLOR}
-          size={34}
+          size={40}
+          neutral
         />
 
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 5 }}>
-              <span
-                style={{
-                  minWidth: 0, fontSize: 'var(--fs-17)', fontWeight: 500, letterSpacing: '-0.01em',
-                  overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                  textDecoration: tx.status === 'cancelled' ? 'line-through' : undefined,
-                }}
-              >
-                {tx.concept}
-              </span>
-              {tx.source && <ArrivedAloneMark />}
-              {tx.sharedKind && <SharedMark />}
-              {tx.tripId && <TripMark />}
-              {hasReminder && <ReminderMark />}
-            </span>
-            <span
-              className="figures"
-              style={{ flex: 'none', fontWeight: 600, fontSize: 'var(--fs-17)', color: isIncome ? 'var(--positive-text)' : textColor }}
-            >
-              {isIncome ? '+ ' : ''}{formatMoney(tx.amount)}
-            </span>
-          </span>
-
-          <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 2 }}>
+        <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
             <span
               style={{
-                flex: 1, minWidth: 0, fontSize: 'var(--fs-13)', color: 'var(--text-muted)',
+                minWidth: 0, fontSize: 'var(--fs-15)', fontWeight: 500,
                 overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                textDecoration: tx.status === 'cancelled' ? 'line-through' : undefined,
               }}
             >
-              {meta}
+              {tx.concept}
             </span>
-            {!hideStatus && !echo && (
-              <span style={{ flex: 'none', fontSize: 'var(--fs-12)', color: statusColor, fontWeight: 600 }}>
-                {statusLabel}
-              </span>
-            )}
+            {tx.source && <ArrivedAloneMark />}
+            {tx.sharedKind && <SharedMark />}
+            {tx.tripId && <TripMark />}
+            {hasReminder && <ReminderMark />}
+          </span>
+
+          <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {meta}
           </span>
 
           {/* Entered in another currency: the original, as a note. */}
           {tx.currency && tx.originalAmount != null && tx.fxRate != null && (
-            <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-faint)', marginTop: 1 }}>
+            <span className="figures" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
               {/* From a shared account: what it was there, "(equivale a 10 USD)". */}
               {fill(t(tx.sharedGroupId ? 'shared.equivalent' : 'form.originalNote'), {
                 original: formatMoneyCents(tx.originalAmount, tx.currency),
@@ -288,21 +276,36 @@ export function TransactionRow({
           )}
 
           {echo ? (
-            <span data-testid="echo-label" style={{ display: 'block', fontSize: 'var(--fs-12)', color: echo.color, fontWeight: 600, marginTop: 1 }}>
+            <span data-testid="echo-label" style={{ fontSize: 'var(--fs-12)', color: echo.color, fontWeight: 500 }}>
               {echo.label} ›
             </span>
           ) : boughtOn ? (
-            <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 1 }}>
+            <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
               {fill(t('transactions.boughtOn'), { date: shortDate(boughtOn) })}
             </span>
           ) : isCredit && tx.cyclePaymentDate && (
-            <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 1 }}>
+            <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
               {capitalize(t('transactions.paidOnShort'))} {shortDate(tx.payOn ?? tx.cyclePaymentDate)}
             </span>
           )}
           {!echo && tx.payOn && <MovedChip from={tx.cyclePaymentDate ?? tx.date} />}
         </span>
+
+        <span style={{ flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+          <span
+            className="figures"
+            style={{ fontWeight: 500, fontSize: 'var(--fs-15)', color: isIncome ? 'var(--positive-text)' : textColor, whiteSpace: 'nowrap' }}
+          >
+            {isIncome ? '+' : ''}{formatMoney(tx.amount)}
+          </span>
+          {showStatus && (
+            <span style={{ fontSize: 'var(--fs-12)', color: statusColor, fontWeight: 500 }}>
+              {statusLabel}
+            </span>
+          )}
+        </span>
       </button>
+      {circle}
     </div>
   );
 }

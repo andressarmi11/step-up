@@ -60,7 +60,7 @@ test.describe('legal from inside the app', () => {
     await page.goto('ajustes');
     // exact: the legal footer (now only in the legal pages, not under every
     // screen) has an "Aviso legal" link that a loose search would match.
-    await page.getByRole('link', { name: 'Legal', exact: true }).click();
+    await page.getByRole('link', { name: 'Legal y privacidad', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Legal');
   });
 });
@@ -70,7 +70,7 @@ test.describe('language', () => {
     await switchLanguage(page, 'English');
 
     // The navigation changes...
-    await expect(page.getByRole('link', { name: 'Legal', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Legal and privacy', exact: true })).toBeVisible();
     await page.goto('legal');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Legal');
     await expect(page.getByRole('button', { name: /Privacy policy/ })).toBeVisible();

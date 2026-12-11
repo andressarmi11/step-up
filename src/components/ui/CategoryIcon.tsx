@@ -107,10 +107,12 @@ export const SELECTABLE_ICONS: IconName[] = [
  * category token is calculated for >=3:1 against the surface (see tokens.css),
  * so the icon reads even when the disc is faint.
  */
-export function CategoryAvatar({ icon, color, size = 38 }: {
+export function CategoryAvatar({ icon, color, size = 38, neutral = false }: {
   icon: string | undefined;
   color: string;
   size?: number;
+  /** Prototype rows (1.42.0): a quiet grey square, the icon in the text's grey. */
+  neutral?: boolean;
 }) {
   return (
     <span
@@ -123,8 +125,8 @@ export function CategoryAvatar({ icon, color, size = 38 }: {
         borderRadius: Math.round(size * 0.32),
         display: 'grid',
         placeItems: 'center',
-        background: `color-mix(in srgb, ${color} 14%, transparent)`,
-        color,
+        background: neutral ? 'var(--surface-sunken)' : `color-mix(in srgb, ${color} 14%, transparent)`,
+        color: neutral ? 'var(--text-muted)' : color,
       }}
     >
       <CategoryIcon icon={icon} size={Math.round(size * 0.52)} />

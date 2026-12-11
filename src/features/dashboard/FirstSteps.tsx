@@ -1,4 +1,4 @@
-import { IconCheck, IconChevronRight } from '@tabler/icons-react';
+import { IconCheck, IconChevronRight, IconListCheck } from '@tabler/icons-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -29,6 +29,7 @@ export function FirstSteps() {
   const navigate = useNavigate();
   const inbox = useInboxContext();
   const [hidden, setHidden] = useState(readHidden);
+  const [open, setOpen] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
   const [digits, setDigits] = useState('');
   const [saving, setSaving] = useState(false);
@@ -72,14 +73,25 @@ export function FirstSteps() {
   }
 
   return (
-    <section data-testid="first-steps" aria-label={t('firstSteps.title')} style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden', marginBottom: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '12px 16px 4px' }}>
-        <span style={{ fontSize: 'var(--fs-15)', fontWeight: 600 }}>{t('firstSteps.title')}</span>
-        <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{fill(t('firstSteps.progress'), { n: doneCount })}</span>
-        <button type="button" onClick={hide} style={{ marginLeft: 'auto', minHeight: 32, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-15)', cursor: 'pointer', padding: 0 }}>
-          {t('firstSteps.hide')}
-        </button>
-      </div>
+    <section data-testid="first-steps" aria-label={t('firstSteps.title')} style={{ background: 'var(--surface)', borderRadius: 'var(--radius-card)', overflow: 'hidden' }}>
+      {/* Prototype: an aviso is one row; the three steps open under it. */}
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="row-hover"
+        style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', minHeight: 64, border: 'none', background: 'var(--surface)', color: 'var(--text)', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}
+      >
+        <span aria-hidden style={{ width: 40, height: 40, borderRadius: 10, flex: 'none', display: 'grid', placeItems: 'center', background: 'var(--surface-sunken)', color: 'var(--text-muted)' }}>
+          <IconListCheck size={20} stroke={1.8} />
+        </span>
+        <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+          <span style={{ fontSize: 'var(--fs-15)', fontWeight: 500 }}>{t('firstSteps.title')}</span>
+          <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{fill(t('firstSteps.progress'), { n: doneCount })}</span>
+        </span>
+        <IconChevronRight size={16} stroke={2} aria-hidden style={{ flex: 'none', color: 'var(--text-muted)', transform: open ? 'rotate(90deg)' : 'none', transition: 'transform var(--dur-fast)' }} />
+      </button>
+      {open && (<>
       <Step done={state.pay} title={t('firstSteps.pay')} detail={t('firstSteps.payDetail')} onClick={() => setPayOpen((o) => !o)} />
       {payOpen && !state.pay && (
         <div style={{ display: 'flex', gap: 8, padding: '0 16px 12px 54px' }}>
@@ -114,6 +126,12 @@ export function FirstSteps() {
         onClick={() => navigate('/ajustes/atajos')}
       />
       <Step done={state.first} title={t('firstSteps.first')} detail={t('firstSteps.firstDetail')} onClick={() => navigate('/movimientos?nuevo=1')} />
+      <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '0 16px 4px' }}>
+        <button type="button" onClick={hide} style={{ minHeight: 44, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-15)', cursor: 'pointer', padding: 0 }}>
+          {t('firstSteps.hide')}
+        </button>
+      </div>
+      </>)}
     </section>
   );
 }

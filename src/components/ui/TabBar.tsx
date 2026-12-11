@@ -73,37 +73,41 @@ export function TabBar() {
       onClick={() => {
         if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }}
+      aria-label={t(tab.key)}
       style={({ isActive }) => {
         // Movimientos hangs from Inicio: it keeps Inicio lit.
         const active = isActive || (tab.to === '/' && pathname.startsWith('/movimientos'));
         return {
           display: 'flex',
-          flexDirection: 'column',
+          flexDirection: rail ? 'column' : 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 2,
+          gap: rail ? 2 : 8,
           borderRadius: rail ? 14 : 999,
-          ...(rail ? { width: 60, height: 58 } : {}),
+          ...(rail ? { width: 60, height: 58 } : { minWidth: 52, padding: '0 14px' }),
           textDecoration: 'none',
           background: active ? (rail ? 'var(--line-strong)' : 'var(--nav-active)') : 'transparent',
           color: active ? (rail ? 'var(--text)' : 'var(--nav-active-ink)') : rail ? 'var(--text-faint)' : 'var(--nav-ink)',
           boxShadow: active && !rail ? 'var(--nav-active-shadow)' : 'none',
-          fontSize: 'var(--fs-12)',
-          fontWeight: 600,
+          fontSize: rail ? 'var(--fs-12)' : 'var(--fs-15)',
+          fontWeight: rail ? 600 : 500,
           transition: 'background var(--dur-fast) var(--ease-spring-out), color var(--dur-fast) var(--ease-spring-out)',
         };
       }}
     >
-      <svg width={rail ? 22 : 23} height={rail ? 22 : 23} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d={tab.icon}
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      {t(tab.key)}
+      {({ isActive }) => (<>
+        <svg width={22} height={22} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d={tab.icon}
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        {/* Prototype: the phone pill names only the tab you're on. */}
+        {(rail || isActive || (tab.to === '/' && pathname.startsWith('/movimientos'))) && <span aria-hidden>{t(tab.key)}</span>}
+      </>)}
     </NavLink>
   ));
 
@@ -147,11 +151,11 @@ export function TabBar() {
       <div
         style={{
           position: 'fixed',
-          left: 14,
-          right: 14,
+          left: 16,
+          right: 16,
           bottom: 'var(--tabbar-bottom)',
           display: 'flex',
-          gap: 10,
+          gap: 12,
           zIndex: 40,
           maxWidth: 560,
           marginInline: 'auto',
@@ -164,9 +168,9 @@ export function TabBar() {
             flex: 1,
             height: 'var(--tabbar-h)',
             borderRadius: 999,
-            padding: 4,
-            display: 'grid',
-            gridTemplateColumns: `repeat(${TABS.length}, 1fr)`,
+            padding: 6,
+            display: 'flex',
+            justifyContent: 'space-between',
             // Sólida / Translúcida / Cristal (BARRA.md): src/lib/navBar.ts.
             background: 'var(--nav-bg)',
             backdropFilter: 'var(--nav-filter)',

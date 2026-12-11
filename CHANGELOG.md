@@ -12,6 +12,30 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.42.0] — 2026-12-11
+
+La app queda como el prototipo, pantalla por pantalla. Todo lo que ya hacía sigue.
+
+### Cambiado
+- Barra de abajo: pastilla con el nombre solo en la pestaña activa.
+- Inicio sin flechas de mes: saludo con tu avatar, día y nombre, y los botones de
+  Step up AI, Compartidas y Buzón. Héroe por estilo (Tarjeta, Al aire, Grafito con
+  la tira de días); avisos como filas bajo el héroe; Resumen con Recibido, Gastado,
+  Te queda y Saldo a favor; Mis ahorros; Falta pagar; Movimientos recientes con
+  Todos, Gastos e Ingresos. Lista y Calendario con cada día en su tarjeta.
+- Movimientos: el mes en una tarjeta ‹ Diciembre 2026 › con «Volver a hoy»; lupa con
+  la búsqueda y los siete filtros en una sola fila; menú ⋯ con Seleccionar y Viajes;
+  Esta quincena / Ambas quincenas junto a Lista y Calendario; cada día en su tarjeta.
+  Se quitó «Restante»; cada quincena muestra lo que entró y salió.
+- Filas de movimientos: ícono neutro, el monto a la derecha y el círculo de pagado
+  al final.
+- Análisis: la leyenda del balance con barras, «Tus gráficos» con Editar y
+  «Nuevo gráfico» al final.
+- Ajustes por grupos del prototipo: Tu plata (con Mis ahorros, Viajes y
+  Compartidas), Buzón, Preferencias (Apariencia, Vista de Inicio, Barra de abajo,
+  Idioma, Recordatorios, Step up AI, Notificaciones), Tus datos y Legal; íconos
+  neutros.
+
 ## [1.41.0] — 2026-12-11
 
 Rediseño minimalista (prototipo del 2026-12-10), lotes 1 a 8. Cambia cómo se

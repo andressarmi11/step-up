@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { test, expect, movementsFilter } from './fixtures';
 
 // Producto II (auditoría 1.3.0, propuestas 5 a 7), on the phone layout.
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
@@ -56,7 +56,7 @@ test('cuadre con el banco: el diálogo muestra la diferencia y solo Guardar anot
   // Cancelar writes nothing.
   await dialog.getByRole('button', { name: 'Cancelar' }).click();
   await page.goto('movimientos');
-  await page.getByRole('button', { name: 'Pagados', exact: true }).click();
+  await movementsFilter(page, 'Pagados');
   await expect(page.getByText('Ajuste de cuadre')).toHaveCount(0);
 
   await page.goto('ajustes/cuadre');
@@ -66,7 +66,7 @@ test('cuadre con el banco: el diálogo muestra la diferencia y solo Guardar anot
   await expect(page.getByText(/Ajuste de − \$\s?30\.000 anotado/)).toBeVisible();
 
   await page.goto('movimientos');
-  await page.getByRole('button', { name: 'Pagados', exact: true }).click();
+  await movementsFilter(page, 'Pagados');
   await expect(page.getByText('Ajuste de cuadre').first()).toBeVisible();
 });
 

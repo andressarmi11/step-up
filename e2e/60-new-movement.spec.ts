@@ -24,11 +24,12 @@ test('the + opens Nuevo gasto and saves an expense', async ({ page }) => {
   await sheet.getByRole('button', { name: 'Guardar gasto' }).click();
   await expect(sheet).toBeHidden();
 
-  // Lista opens on Pendientes; what was paid today is under Todos.
+  // Lista opens on Todos (1.42.0, prototype); Pendientes waits behind the lupa.
   await page.goto('movimientos');
-  await expect(page.getByText('Pan del barrio')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Todos', exact: true }).click();
   await expect(page.getByText('Pan del barrio')).toBeVisible();
+  await page.getByRole('button', { name: 'Buscar en todo el historial' }).click();
+  await page.getByTestId('movements-filters').getByRole('button', { name: 'Pendientes', exact: true }).click();
+  await expect(page.getByText('Pan del barrio')).toHaveCount(0);
 });
 
 test('Ahorro: set aside adds to what you had, and you cannot take out more than you have', async ({ page }) => {
@@ -85,14 +86,8 @@ test('Ahorro: set aside adds to what you had, and you cannot take out more than 
   await page.goto('');
   const card = page.getByTestId('home-savings');
   await expect(card).toContainText('$ 42.000.000');
-  await expect(card).toContainText('+ $ 2.000.000 este mes');
-  await expect(page.getByTestId('home-carry')).toContainText('de saldo a favor');
-  // A month before anything was saved (or entered as "ya tenías") shows nothing.
-  await page.getByRole('button', { name: 'Mes anterior' }).first().click();
-  await expect(card).toContainText('Aún no tienes ahorros');
-  await expect(card).not.toContainText('$');
-  await page.getByRole('button', { name: 'Mes siguiente' }).first().click();
-  await expect(card).toContainText('$ 42.000.000');
+  // Resumen keeps the saldo a favor row (1.42.0; Inicio has no month arrows).
+  await expect(page.getByTestId('home-carry')).toContainText('Saldo a favor');
   // Tapping it opens the pockets sheet (BOLSILLOS.md), not another screen.
   await card.click();
   await expect(page.getByRole('dialog', { name: 'Mis ahorros' })).toBeVisible();
