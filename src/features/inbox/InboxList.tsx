@@ -5,6 +5,9 @@ import { formatMoney, formatSigned } from '@/domain/money/format';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
+import { choose } from '@/components/ui/ConfirmSheet';
+import { relativeDayLabel } from '@/components/ui/MiniCalendar';
+import { todayISO } from '@/lib/todayISO';
 import { useSourceLine } from './InboxFields';
 import type { Draft } from './review';
 import type { InboxReview } from './useInboxReview';
@@ -113,7 +116,24 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
   function tap() {
     if (moved.current) return;
     if (revealed) { onReveal(false); return; }
-    onOpen();
+    // Between accounts and retiros have their own answers in the detail.
+    if (!canRecord || twin || cash) { onOpen(); return; }
+    // A complete one opens its summary with Anotar (prototype 2026-12-10, DIALOGOS.md blue).
+    void choose({
+      tone: 'q10',
+      title: name,
+      rows: [
+        { label: t('form.amount'), value: `${isIncome ? '+ ' : ''}${formatMoney(d.amount ?? 0, d.currency)}`, tone: isIncome ? 'pos' : undefined },
+        { label: t('inbox.summaryDate'), value: relativeDayLabel(d.date, todayISO(), t) },
+        { label: t('inbox.summaryFrom'), value: twin ? t('inbox.betweenHint') : cash ? t('inbox.cashRow') : sourceLine(d, false) },
+        ...(cat ? [{ label: t('form.category'), value: cat.name }] : []),
+      ],
+      confirmLabel: d.status === 'pending' ? t('inbox.schedule') : t('inbox.record'),
+      extraActions: [{ key: 'edit', label: t('inbox.edit') }],
+    }).then((c) => {
+      if (c === 'confirm') review.accept(d);
+      else if (c === 'edit') onOpen();
+    });
   }
 
   const action: React.CSSProperties = {

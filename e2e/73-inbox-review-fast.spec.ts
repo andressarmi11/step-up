@@ -115,6 +115,10 @@ test('a retiro and a payment out of a savings pocket lower the pocket, not the m
   // Mis ahorros already lost the 200.000 that went to the wallet.
   await expect(page.getByTestId('home-savings')).toContainText('$ 300.000');
   await sheet.getByTestId('inbox-row').filter({ hasText: 'Restaurante el Cielo' }).click();
+  // A complete one opens its summary first; Editar goes to the detail.
+  const summary = page.getByRole('alertdialog', { name: 'Restaurante el Cielo' });
+  await expect(summary).toContainText('Llegó de');
+  await summary.getByRole('button', { name: 'Editar' }).click();
   await sheet.getByTestId('inbox-pocket').getByRole('radio', { name: 'Coomeva' }).click();
   await sheet.getByRole('button', { name: 'Anotar', exact: true }).click();
   await expect.poll(() => patches).toContainEqual({ id: 'e-buy', status: 'done' });
