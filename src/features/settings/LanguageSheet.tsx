@@ -50,7 +50,7 @@ export function LanguageOptions() {
               <span style={{ display: 'block', fontSize: 'var(--text-md)' }}>{l.name}</span>
               <span aria-hidden style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{l.region}</span>
             </span>
-            <IconCheck aria-hidden size={20} stroke={2.6} style={{ color: 'var(--link)', opacity: language === l.code ? 1 : 0 }} />
+            <IconCheck aria-hidden size={20} stroke={2.6} style={{ color: 'var(--q10)', opacity: language === l.code ? 1 : 0 }} />
           </button>
         ))}
       </SettingsGroup>

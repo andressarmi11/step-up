@@ -109,7 +109,7 @@ export function CurrencyList({ value, quick, main, onChange }: { value: string; 
 }
 
 function Check() {
-  return <IconCheck size={18} stroke={2.4} aria-hidden style={{ color: 'var(--link)', flex: 'none' }} />;
+  return <IconCheck size={18} stroke={2.4} aria-hidden style={{ color: 'var(--q10-text)', flex: 'none' }} />;
 }
 
 const groupLabel: React.CSSProperties = { margin: '0 4px 6px', fontSize: 'var(--fs-13)', color: 'var(--text-faint)' };

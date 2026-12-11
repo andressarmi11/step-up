@@ -17,7 +17,7 @@ export function LegalOverlay({ slug, onClose }: { slug: LegalSlug; onClose: () =
           type="button" onClick={onClose} autoFocus
           style={{
             minHeight: 'var(--tap)', background: 'none', border: 'none', padding: 0,
-            color: 'var(--link)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer',
+            color: 'var(--q10)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer',
           }}
         >
           ← {t('nav.back')}

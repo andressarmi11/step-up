@@ -146,7 +146,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
                       aria-hidden
                       style={{
                         position: 'absolute', right: 8, bottom: 8, width: 22, height: 22, borderRadius: 999, display: 'grid', placeItems: 'center',
-                        background: on ? 'var(--action)' : 'var(--surface-sunken)', color: on ? 'var(--on-action)' : 'var(--text-muted)',
+                        background: on ? 'var(--q10)' : 'var(--surface-sunken)', color: on ? 'var(--on-accent)' : 'var(--text-muted)',
                       }}
                     >
                       {on ? <IconCheck size={13} stroke={2.6} /> : <IconPlus size={13} stroke={2.6} />}

@@ -15,7 +15,7 @@ const BASE: CSSProperties = {
 const VARIANT: Record<ButtonVariant, CSSProperties> = {
   primary: { background: 'var(--action)', color: 'var(--on-action)' },
   secondary: { background: 'var(--surface-sunken)', color: 'var(--text)' },
-  text: { background: 'none', color: 'var(--link)', padding: '0 4px' },
+  text: { background: 'none', color: 'var(--q10-text)', padding: '0 4px' },
   danger: { background: 'none', color: 'var(--danger-text)', padding: '0 4px' },
 };
 

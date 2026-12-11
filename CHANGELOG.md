@@ -15,19 +15,16 @@ so each heading is unique; the dates are the real ones.
 ## [1.44.2] — 2026-12-11
 
 Auditoría total 2026-12-11, PR-2 (pantallas, Novedades y back). Todo lo de
-pantalla pasó por unslop. Decisiones de Root: todas las ★. Migración 0070
+pantalla pasó por unslop. El acento único de Grafito (D6) y el "$" pegado a
+la cifra (FE-3) van en el PR de unslop. Decisiones de Root: todas las ★. Migración 0070
 (ya aplicada en prod por el conector).
 
 ### Arreglado
 
 - **Movimientos a 360-375 px** (FE-1): "Ambas quincenas" ya no queda cortado
   ni tapado; Lista/Calendario bajan a su propia línea cuando no caben.
-- **Grafito con un solo acento** (FE-4, D6 a): los botones principales, los
-  enlaces, los "‹ Atrás", los checks y los deslizadores van en negro (blanco
-  en oscuro), con el token nuevo `--link`.
 - **Contraste en Grafito** (FE-2, FE-6): iconos de la barra en claro ≥ 3:1 y
   días que vienen en la franja con el texto atenuado, sin opacidad.
-- **El "$" nunca se queda solo** al final de una línea del héroe (FE-3).
 - **Toques de 44 px con datos** (FE-5): filas de movimientos, chips de Inicio,
   "Ver todo", Resumen, "Pago Tarjeta ›", Análisis (Editar, Organizar, Definir,
   Variables/Débito/Crédito), buscador y "Listo" de Moneda, "‹ Inicio" de la AI.

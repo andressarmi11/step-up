@@ -51,8 +51,8 @@ function barAction(on: boolean, primary: boolean): React.CSSProperties {
   return {
     height: 50, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
     border: primary ? 'none' : '1px solid var(--line-strong)',
-    background: primary ? (on ? 'var(--action)' : 'var(--surface-sunken)') : 'none',
-    color: !on ? 'var(--text-faint)' : primary ? 'var(--on-action)' : 'var(--danger-text)',
+    background: primary ? (on ? 'var(--q10)' : 'var(--surface-sunken)') : 'none',
+    color: !on ? 'var(--text-faint)' : primary ? 'var(--on-accent)' : 'var(--danger-text)',
     fontWeight: 600, fontSize: 'var(--fs-15)', whiteSpace: 'nowrap', minWidth: 0, padding: '0 8px', cursor: on ? 'pointer' : 'not-allowed',
   };
 }

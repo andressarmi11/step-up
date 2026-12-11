@@ -100,7 +100,7 @@ function ConsentCover({ uid, onDone }: { uid: string; onDone: () => void }) {
           type="button" onClick={() => void signOut()}
           style={{
             marginTop: 14, alignSelf: 'center', border: 'none', background: 'none', padding: '6px 0',
-            minHeight: 'var(--tap)', color: 'var(--link)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer',
+            minHeight: 'var(--tap)', color: 'var(--q10)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer',
           }}
         >
           {t('consent.signOut')}

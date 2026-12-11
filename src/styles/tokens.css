@@ -496,9 +496,6 @@
    The quincena colours (--q10, --q25) don't change with the look. */
 :root {
   --action: var(--q10);
-  /* Links, back buttons, checks and sliders: the action colour's text twin.
-     Grafito makes them black like its buttons (audit 2026-12-11, D6 a). */
-  --link: var(--q10-text);
   --on-action: var(--on-accent);
   --nav-graphite: #111113;
   /* ≥ 3:1 on the pill also over a light page (audit 2026-12-11, FE-2). */
@@ -514,7 +511,6 @@
 }
 :root[data-look='c'] {
   --action: #0B0B0F;
-  --link: var(--action);
   --on-action: #FFFFFF;
 }
 @media (prefers-color-scheme: dark) {
@@ -526,8 +522,7 @@
   }
   :root[data-look='c']:not([data-theme='light']) {
     --action: #F5F5F7;
-    --link: var(--action);
-    --on-action: #0B0B0F;
+      --on-action: #0B0B0F;
   }
 }
 :root[data-theme='dark'] {
@@ -538,6 +533,5 @@
 }
 :root[data-look='c'][data-theme='dark'] {
   --action: #F5F5F7;
-  --link: var(--action);
   --on-action: #0B0B0F;
 }

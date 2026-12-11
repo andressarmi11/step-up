@@ -772,8 +772,8 @@ export function TransactionForm({
 
   const saveButtonStyle: React.CSSProperties = {
     border: 'none', fontWeight: 700, cursor: canSave ? 'pointer' : 'not-allowed',
-    background: canSave ? 'var(--action)' : 'var(--surface-sunken)',
-    color: canSave ? 'var(--on-action)' : 'var(--text-faint)',
+    background: canSave ? 'var(--q10)' : 'var(--surface-sunken)',
+    color: canSave ? 'var(--on-accent)' : 'var(--text-faint)',
     transition: 'background var(--dur-fast) var(--ease-spring-out)',
   };
 

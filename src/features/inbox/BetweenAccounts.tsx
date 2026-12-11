@@ -139,8 +139,8 @@ export function InboxActions({ review, d }: { review: InboxReview; d: Draft }) {
           style={{
             flex: 1.5, height: 50, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 'var(--fs-15)',
             cursor: primary.enabled ? 'pointer' : 'not-allowed',
-            background: primary.enabled ? 'var(--action)' : 'var(--surface-sunken)',
-            color: primary.enabled ? 'var(--on-action)' : 'var(--text-dim)',
+            background: primary.enabled ? 'var(--q10)' : 'var(--surface-sunken)',
+            color: primary.enabled ? 'var(--on-accent)' : 'var(--text-dim)',
           }}
         >
           {primary.label}

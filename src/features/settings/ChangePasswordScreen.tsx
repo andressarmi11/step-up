@@ -112,8 +112,8 @@ export function ChangePasswordScreen() {
           style={{
             marginTop: 18, width: '100%', height: 52, borderRadius: 14, border: 'none', fontWeight: 700,
             fontSize: 'var(--text-md)', cursor: canSave ? 'pointer' : 'not-allowed',
-            background: canSave ? 'var(--action)' : 'var(--surface-sunken)',
-            color: canSave ? 'var(--on-action)' : 'var(--text-faint)',
+            background: canSave ? 'var(--q10)' : 'var(--surface-sunken)',
+            color: canSave ? 'var(--on-accent)' : 'var(--text-faint)',
           }}
         >
           {busy ? t('auth.oneMoment') : t('auth.savePassword')}

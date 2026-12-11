@@ -127,7 +127,7 @@ export function CurrencyScreen() {
                   {c.code} · {equals(c.code)}
                 </span>
               </span>
-              <IconCheck aria-hidden size={20} stroke={2.6} style={{ color: 'var(--link)', opacity: active ? 1 : 0, flex: 'none' }} />
+              <IconCheck aria-hidden size={20} stroke={2.6} style={{ color: 'var(--q10)', opacity: active ? 1 : 0, flex: 'none' }} />
             </button>
           );
         })}
@@ -213,7 +213,7 @@ export function CurrencyScreen() {
 
 const addButtonStyle: React.CSSProperties = {
   marginTop: 10, width: '100%', height: 46, borderRadius: 14, border: '1px dashed var(--line-strong)',
-  background: 'transparent', color: 'var(--link)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer',
+  background: 'transparent', color: 'var(--q10)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer',
 };
 const searchBoxStyle: React.CSSProperties = {
   marginTop: 10, background: 'var(--paper)', border: '1px solid var(--line)', borderRadius: 14, padding: 12,

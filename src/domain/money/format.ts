@@ -179,11 +179,3 @@ export function parseMoney(input: string): number | null {
   const value = Number(cleaned);
   return Number.isFinite(value) ? value : null;
 }
-
-/**
- * For lines that wrap (Inicio's hero): the symbol and the sign never stay at
- * the end of a line apart from their figure, "de $ ⏎ 51.078" (audit 2026-12-11, FE-3).
- */
-export function noBreak(text: string): string {
-  return text.replace(/([^\s\d.,]) (?=[\d$€£¥₩₹R])/gu, '$1\u00A0');
-}

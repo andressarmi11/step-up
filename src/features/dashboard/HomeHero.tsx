@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { formatMoney, noBreak } from '@/domain/money/format';
+import { formatMoney } from '@/domain/money/format';
 import { balanceAmount, type Transaction } from '@/domain/types';
 import type { DailyAllowance } from '@/domain/period/today';
 import { useLanguage, useT } from '@/i18n/language';
@@ -76,8 +76,8 @@ export function HomeHero({ look, allowance, period, periodName, noIncome, bars, 
 
   const spentBody = (<>
     {t('today.spent')} <span className="figures" data-testid="today-spent" style={{ color: ink, fontWeight: 500 }}>{formatMoney(spentToday)}</span>
-    {!short && perDay > 0 && <span className="figures"> {noBreak(fill(t('today.ofTotal'), { amount: formatMoney(perDay) }))}</span>}
-    {cardToday > 0 && <span className="figures" data-testid="today-card">{' · '}{noBreak(fill(t('today.card'), { amount: formatMoney(cardToday) }))}</span>}
+    {!short && perDay > 0 && <span className="figures"> {fill(t('today.ofTotal'), { amount: formatMoney(perDay) })}</span>}
+    {cardToday > 0 && <span className="figures" data-testid="today-card">{' · '}{fill(t('today.card'), { amount: formatMoney(cardToday) })}</span>}
   </>);
   const spent = !noIncome && (
     <button
@@ -257,9 +257,9 @@ export function HeroFigureRow({ allowance, noIncome, period, items }: { allowanc
           style={{ alignSelf: 'flex-start', padding: 0, minHeight: 44, border: 'none', background: 'none', font: 'inherit', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', cursor: 'pointer', textAlign: 'left' }}
         >
           {t('today.spent')} <span className="figures" data-testid="today-spent" style={{ color: 'var(--text)' }}>{formatMoney(spentToday)}</span>
-          {!short && perDay > 0 && <span className="figures"> {noBreak(fill(t('today.ofTotal'), { amount: formatMoney(perDay) }))}</span>}
+          {!short && perDay > 0 && <span className="figures"> {fill(t('today.ofTotal'), { amount: formatMoney(perDay) })}</span>}
           {/* Grafito too says what went on the card today (audit 2026-12-11, FIN-6). */}
-          {cardToday > 0 && <span className="figures" data-testid="today-card">{' · '}{noBreak(fill(t('today.card'), { amount: formatMoney(cardToday) }))}</span>}
+          {cardToday > 0 && <span className="figures" data-testid="today-card">{' · '}{fill(t('today.card'), { amount: formatMoney(cardToday) })}</span>}
         </button>
         {list && (
           <ul data-testid="today-items" aria-label={t('today.spent')} style={{ listStyle: 'none', margin: 0, padding: 0 }}>

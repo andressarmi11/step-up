@@ -182,8 +182,8 @@ export function InboxPanel({ review }: { review: InboxReview }) {
                   style={{
                     height: 46, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 'var(--fs-15)',
                     cursor: review.canAccept ? 'pointer' : 'not-allowed',
-                    background: review.canAccept ? 'var(--action)' : 'var(--surface-sunken)',
-                    color: review.canAccept ? 'var(--on-action)' : 'var(--text-dim)',
+                    background: review.canAccept ? 'var(--q10)' : 'var(--surface-sunken)',
+                    color: review.canAccept ? 'var(--on-accent)' : 'var(--text-dim)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                   }}
                 >

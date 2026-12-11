@@ -48,7 +48,7 @@ export function SyncIndicator({ status, error, onReintentar }: {
         type="button"
         onClick={onReintentar}
         style={{
-          border: 'none', background: 'none', color: 'var(--link)',
+          border: 'none', background: 'none', color: 'var(--q10-text)',
           fontWeight: 700, fontSize: 'var(--text-sm)', cursor: 'pointer', padding: '0 2px',
         }}
       >

@@ -47,7 +47,7 @@ export function SheetFormHeader({ title, onCancel }: { title: ReactNode; onCance
       <button
         type="button"
         onClick={onCancel}
-        style={{ justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--link)', fontSize: 'var(--fs-17)', cursor: 'pointer' }}
+        style={{ justifySelf: 'start', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', cursor: 'pointer' }}
       >
         {t('action.cancel')}
       </button>
