@@ -3,13 +3,12 @@ import { runSafe } from '@/lib/runSafe';
 import { Sheet } from '@/components/ui/Sheet';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { IconBell, IconBellOff, IconCalendar, IconCheck, IconChevronLeft, IconMicrophone, IconPlayerStopFilled, IconRepeat } from '@tabler/icons-react';
+import { IconBell, IconBellOff, IconCalendar, IconCheck, IconChevronDown, IconChevronLeft, IconMicrophone, IconPlayerStopFilled, IconRepeat } from '@tabler/icons-react';
 import { choose, confirmAction } from '@/components/ui/ConfirmSheet';
 import { useVisualViewport } from '@/app/useVisualViewport';
 import { ChipRow } from '@/components/ui/ChipRow';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
-import { CurrencyChips } from '@/components/ui/CurrencyChips';
-import { MethodPicker } from '@/components/ui/MethodPicker';
+import { CurrencyList, MethodList } from './DetailLists';
 import { MiniCalendar, relativeDayLabel } from '@/components/ui/MiniCalendar';
 import { Segmented } from '@/components/ui/Segmented';
 import { db } from '@/data/db';
@@ -131,12 +130,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const setRepeat = (on: boolean | ((r: boolean) => boolean)) => setFreq((f) => ((typeof on === 'function' ? on(f !== '') : on) ? f || 'monthly' : ''));
   // One detail at a time, as a page inside the sheet (‹ Atrás), never expanding in place.
   const [page, setPage] = useState<'' | 'currency' | 'date' | 'method' | 'cuotas' | 'split' | 'repeat' | 'pocket'>('');
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const [baseHeight, setBaseHeight] = useState(0);
-  const openPage = (next: typeof page) => {
-    if (!page && next) setBaseHeight(bodyRef.current?.offsetHeight ?? 0);
-    setPage(next);
-  };
+  const openPage = (next: typeof page) => setPage(next);
   const [repeatDay, setRepeatDay] = useState(String(Number((prefill?.date ?? today).slice(8, 10))));
   const [reminder, setReminder] = useState<Transaction['reminder']>(null);
   const [installments, setInstallments] = useState(1);
@@ -506,8 +500,8 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
         padding="0"
         panelStyle={{ display: 'flex', flexDirection: 'column', overflowY: 'hidden' }}
       >
-          {/* A page keeps the height the form had: the sheet doesn't jump (Root, 2026-12-10). */}
-          <div ref={bodyRef} style={{ flex: '1 1 auto', minHeight: page ? baseHeight : 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', scrollbarWidth: 'none', padding: '10px 16px 0' }}>
+          {/* A page is as tall as what it shows: no empty body under a short list (Root, 2026-12-11). */}
+          <div style={{ flex: '1 1 auto', overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', scrollbarWidth: 'none', padding: '10px 16px 0' }}>
           <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--handle)', margin: '0 auto 10px' }} />
 
           {page === '' ? (<>
@@ -581,7 +575,8 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
           <div style={{ textAlign: 'center', padding: '26px 0 8px' }}>
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-start', gap: 4 }}>
               {(!saving || group) ? (
-                <button type="button" data-testid="move-currency" className="hit figures" aria-label={fill(t('move.currencyIs'), { code: cur })} onClick={(e) => { e.preventDefault(); openPage('currency'); }} style={{ fontSize: 'var(--fs-22)', fontWeight: 700, marginTop: 4, padding: '2px 6px', borderRadius: 10, border: 'none', background: cur !== mainCurrency ? 'var(--q10-soft)' : 'transparent', color: cur !== mainCurrency ? 'var(--q10-text)' : 'var(--text-faint)', letterSpacing: '-0.035em', cursor: 'pointer' }}>{symbol}{cur !== mainCurrency && <span style={{ display: 'block', fontSize: 'var(--fs-12)', letterSpacing: 0 }}>{cur}</span>}</button>
+                // The currency in a capsule beside the figure, its text in indigo, so it reads as "tap to change" (Root picked 3B, 2026-12-11).
+                <button type="button" data-testid="move-currency" className="hit figures" aria-label={fill(t('move.currencyIs'), { code: cur })} onClick={(e) => { e.preventDefault(); openPage('currency'); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, alignSelf: 'center', marginRight: 4, height: 30, padding: '0 10px', borderRadius: 999, border: 'none', background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontSize: 'var(--fs-13)', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>{symbol} {cur}<IconChevronDown size={12} stroke={2.4} aria-hidden /></button>
               ) : (
                 <span aria-hidden className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 700, marginTop: 7, color: 'var(--text-faint)', letterSpacing: '-0.035em' }}>{symbol}</span>
               )}
@@ -794,7 +789,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               {page === 'pocket' && (
                 <PocketList entries={pocketEntries} value={pocketId} label={t(takeOut ? 'pk.outPocket' : 'pk.inPocket')} onChange={(id) => { setPocketId(id); setPage(''); }} />
               )}
-              {page === 'currency' && <CurrencyChips value={cur} quick={quick} onChange={(c) => { setCurrency(c); setPage(''); }} align="start" />}
+              {page === 'currency' && <CurrencyList value={cur} quick={quick} main={mainCurrency} onChange={(c) => { setCurrency(c); setPage(''); }} />}
               {page === 'date' && (
                 <>
                   <MiniCalendar value={date} today={today} onChange={(iso) => { pickDate(iso); setPage(''); }} />
@@ -803,7 +798,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               )}
               {page === 'method' && (
                 <>
-                  <MethodPicker methods={methods} value={method} onChange={(id) => { setMethodId(id); setPage(''); }} />
+                  <MethodList methods={methods} value={method} onChange={(id) => { setMethodId(id); setPage(''); }} />
                   {isCredit && !repeat && (
                     <p style={{ margin: '10px 0 0', fontSize: 'var(--fs-12)', color: 'var(--q25-text)', textAlign: 'center' }}>
                       {fill(t(income ? 'card.refundCycle' : 'form.cardCycle'), { cutoff: methodRow?.cutoffDay ?? 15, payment: shortDay(calculateCreditCardCycle(date, methodRow?.cutoffDay, methodRow?.paymentDay).paymentDate) })}
