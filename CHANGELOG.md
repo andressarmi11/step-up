@@ -12,7 +12,7 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
-## [1.43.0] — 2026-12-11
+## [1.44.0] — 2026-12-11
 
 Congelar una cuenta compartida (pedido de Root, 2026-12-11; plan y mesa de
 sabios en `/mnt/project-files/compartidas-congelar/`). Migración 0069.
@@ -35,6 +35,9 @@ sabios en `/mnt/project-files/compartidas-congelar/`). Migración 0069.
   `send-reminders` (hay que volver a desplegarla).
 - El servidor manda lo dormido aparte y no manda repetidos mientras está
   congelada, así que las versiones viejas de la app también lo respetan.
+
+## [1.43.0] — 2026-12-11
+
 Método de pago y moneda en Nuevo movimiento, con las opciones que Root eligió el 2026-12-11 (1A, 2A y 3B).
 
 - Método de pago es una lista agrupada (Cuentas, Tarjetas, Otros): cada fila con una tarjetita del color de la billetera, el nombre, el tipo y un check. Un toque elige y vuelve.
