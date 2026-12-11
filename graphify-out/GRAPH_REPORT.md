@@ -1,7 +1,7 @@
 # Graph Report - step-up  (2026-12-11)
 
 ## Corpus Check
-- 787 files · ~869,000 words
+- 787 files · ~869,078 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 50 file(s) not represented in the graph (top: (none) 16, .xml 14, .properties 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `48090fc5`
+- Built from commit: `c2a64f72`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -395,10 +395,10 @@
   docs/DATA_SAFETY.md → android/app/src/main/java/com/stepupfinance/app/BankNotificationService.java
 - `Added (auditoría 1.4.0, parte A)` --references--> `BankNoticeFilterTest`  [INFERRED]
   CHANGELOG.md → android/app/src/test/java/com/stepupfinance/app/BankNoticeFilterTest.java
-- `SQL tests (pgTAP)` --references--> `FakeShared`  [INFERRED]
-  docs/TESTING.md → e2e/56-shared-accounts.spec.ts
-- `Tests` --references--> `switchLanguage()`  [INFERRED]
-  CHANGELOG.md → e2e/fixtures.ts
+- `Tests` --references--> `Transaction`  [INFERRED]
+  docs/COMPARTIDAS.md → src/domain/types.ts
+- `A. Modelo` --references--> `Transaction`  [INFERRED]
+  docs/superpowers/specs/2026-09-26-diferidos-cuotas-design.md → src/domain/types.ts
 
 ## Import Cycles
 - 2-file cycle: `src/components/ui/MonthNav.tsx -> src/i18n/language.tsx -> src/components/ui/MonthNav.tsx`
@@ -1376,16 +1376,16 @@ Nodes (3): [1.37.2] — 2026-12-05, Docs, Fixed
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Changelog` connect `Changelog` to `status.ts`, `TransactionForm.tsx`, `[1.37.0] — 2026-11-25`, `README.md`, `[1.4.0] — 2026-09-30 · series 6`, `[1.38.0] — 2026-12-05`, `[1.4.1] — 2026-11-03 · series 2`, `[0.3.0] — Phases 3 to 12: complete local-first MVP`, `[0.4.0] — Phases 15 to 17: E2E, deployment and final documentation`, `[1.0.0] — 2026-10-19 · series 5`, `[1.2.0] — 2026-10-19 · series 5`, `[1.13.2] — 2026-10-08 · series 6`, `[1.39.0] — 2026-12-08`, `[1.10.0] — 2026-11-05`, `[1.38.1] — 2026-12-06`, `[1.0.1] — 2026-10-26 · series 3`, `[1.0.1] — 2026-10-27 · series 2`, `[1.17.0] — 2026-10-09 · series 6`, `[1.20.0] — 2026-10-12 · series 6`, `[1.31.0] — 2026-11-16`, `[1.35.0] — 2026-11-24`, `[1.3.0] — 2026-11-04 · series 1`, `[1.3.0] — Scheduling by voice, flexible budgets and recurring items · series 6`, `[1.6.0] — 2026-10-26 · series 4`, `[1.7.0] — 2026-11-05`, `[1.40.0] — 2026-12-10`, `[1.12.1] — 2026-10-08 · series 6`, `[1.0.0-beta.1] — 2026-10-15`, `[1.0.0-beta.2] — 2026-10-15`, `[1.0.0-beta.6] — 2026-10-15`, `[1.0.0-beta.4] — 2026-10-15`, `[1.0.0-beta.7] — 2026-10-15`, `[1.0.0-beta.8] — 2026-10-15`, `[1.10.0] — 2026-10-07 · series 6`, `[1.13.0] — 2026-10-08 · series 6`, `[1.15.0] — 2026-10-08 · series 6`, `[1.15.0] — 2026-11-10`, `[1.16.0] — 2026-11-10`, `[1.18.0] — 2026-10-09 · series 6`, `[1.19.0] — 2026-10-12 · series 6`, `[1.1.0] — 2026-10-20 · series 4`, `[1.1.0] — 2026-11-04 · series 1`, `[1.20.0] — 2026-11-10`, `[1.41.0] — 2026-12-11`, `[1.23.2] — 2026-10-13 · series 6`, `[1.26.0] — 2026-10-14 · series 6`, `[1.27.0] — 2026-11-10`, `[1.27.2] — 2026-11-15`, `[1.28.0] — 2026-10-14 · series 6`, `[1.28.0] — 2026-11-15`, `[1.2.0] — 2026-10-25 · series 4`, `[1.30.0] — 2026-11-16`, `[1.3.0] — 2026-10-19 · series 5`, `[1.4.0] — 2026-10-19 · series 5`, `[1.4.0] — 2026-10-26 · series 4`, `[1.4.1] — 2026-10-01 · series 6`, `[1.5.0] — 2026-11-04 · series 1`, `[1.6.0] — 2026-11-04 · series 1`, `[1.6.0] — 2026-11-05`, `[1.7.0] — 2026-10-03 · series 6`, `[1.8.0] — 2026-10-04 · series 6`, `useDialogo`, `[1.34.0] — 2026-11-23`, `[1.6.0] — 2026-10-01 · series 6`, `[1.12.0] — 2026-10-08 · series 6`, `[1.11.2] — 2026-11-05`, `[1.14.1] — 2026-11-10`, `[1.0.2] — 2026-11-04 · series 1`, `[1.16.0] — 2026-10-08 · series 6`, `[1.33.0] — 2026-11-16`, `[1.37.1] — 2026-11-25`, `[1.19.0] — 2026-11-10`, `[1.23.3] — 2026-10-14 · series 6`, `[1.10.2] — 2026-10-07 · series 6`, `[1.0.2] — 2026-10-26 · series 3`, `[1.0.4] — 2026-10-27 · series 2`, `[1.0.0-beta.5] — 2026-10-15`, `[1.23.1] — 2026-10-13 · series 6`, `[1.12.1] — 2026-11-06`, `[1.27.2] — 2026-10-14 · series 6`, `[1.4.2] — 2026-11-04 · series 1`, `[1.0.3] — 2026-10-27 · series 2`, `[1.24.0] — 2026-11-10`, `[1.13.0] — 2026-11-06`, `[1.13.3] — 2026-10-08 · series 6`, `[1.11.0] — 2026-10-08 · series 6`, `[1.14.3] — 2026-11-10`, `[1.13.2] — 2026-11-10`, `[1.2.1] — 2026-11-04 · series 1`, `[1.1.1] — 2026-10-20 · series 4`, `[1.11.1] — 2026-11-05`, `[1.12.2] — 2026-10-08 · series 6`, `[1.13.1] — 2026-10-08 · series 6`, `[1.5.0] — 2026-10-01 · series 6`, `[1.1.1] — 2026-11-04 · series 1`, `[1.13.1] — 2026-11-10`, `[1.3.0] — 2026-10-26 · series 4`, `[1.42.1] — 2026-12-11`, `[1.18.1] — 2026-10-09 · series 6`, `[1.26.2] — 2026-11-10`, `[1.14.0] — 2026-10-08 · series 6`, `[1.2.2] — 2026-10-26 · series 4`, `[1.17.0] — 2026-11-10`, `[1.14.2] — 2026-11-10`, `[1.20.1] — 2026-10-12 · series 6`, `[1.39.2] — 2026-12-09`, `[1.17.9] — 2026-10-09 · series 6`, `[1.23.0] — 2026-10-13 · series 6`, `[1.37.2] — 2026-12-05`, `[1.0.0-beta.3] — 2026-10-15`, `[1.7.1] — 2026-11-04 · series 1`, `[1.27.0] — 2026-10-14 · series 6`, `[1.1.2] — 2026-10-20 · series 4`, `[1.25.0] — 2026-11-10`, `[1.6.1] — 2026-10-01 · series 6`, `[1.20.3] — 2026-10-13 · series 6`, `[1.2.1] — 2026-10-28 · series 2`, `[1.3.1] — 2026-10-26 · series 4`, `[1.5.1] — 2026-11-05`, `[1.24.0] — 2026-10-14 · series 6`, `[1.16.1] — 2026-11-10`, `[1.27.1] — 2026-11-10`, `[1.18.0] — 2026-11-10`, `[1.2.0] — 2026-10-28 · series 2`, `[1.16.1] — 2026-10-09 · series 6`, `[1.6.1] — 2026-10-26 · series 4`, `[1.4.1] — 2026-11-04 · series 1`, `[1.9.1] — 2026-11-05`, `[1.5.2] — 2026-10-26 · series 4`, `[1.6.0] — 2026-10-20 · series 5`, `[1.26.1] — 2026-11-10`, `[1.7.0] — 2026-10-20 · series 5`, `[1.6.1] — 2026-11-04 · series 1`, `[1.36.0] — 2026-11-24`, `[1.7.2] — 2026-11-04 · series 1`, `[1.3.0] — 2026-10-28 · series 2`, `[1.6.2] — 2026-10-03 · series 6`, `[1.6.2] — 2026-10-20 · series 5`, `[1.8.0] — 2026-10-26 · series 4`, `[1.7.0] — 2026-10-26 · series 4`, `[1.39.1] — 2026-12-09`, `[1.2.1] — 2026-11-04`, `[1.9.2] — 2026-10-04 · series 6`, `[1.2.3] — 2026-10-19 · series 5`, `[1.8.1] — 2026-10-04 · series 6`, `[1.33.1] — 2026-11-21`, `[1.7.0] — 2026-11-04 · series 1`, `[1.7.1] — 2026-10-03 · series 6`, `[1.4.0] — 2026-11-03 · series 2`, `[1.4.0] — 2026-11-04 · series 1`, `[1.42.0] — 2026-12-11`, `[1.15.1] — 2026-10-08 · series 6`, `[1.8.0] — 2026-10-20 · series 5`, `[1.6.1] — 2026-10-20 · series 5`, `[1.9.0] — 2026-10-04 · series 6`, `[1.9.0] — 2026-11-05`, `[1.8.0] — 2026-11-05`, `[1.9.1] — 2026-10-04 · series 6`, `[1.9.2] — 2026-11-05`, `[1.26.0] — 2026-11-10`?**
-  _High betweenness centrality (0.152) - this node is a cross-community bridge._
+  _High betweenness centrality (0.158) - this node is a cross-community bridge._
 - **What connects `PackageDescription` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `translate` be split into smaller, more focused modules?**
   _Cohesion score 0.10810810810810811 - nodes in this community are weakly interconnected._
 - **Why does `[1.23.0] — 2026-11-10` connect `TransactionForm.tsx` to `Changelog`, `useT`?**
-  _High betweenness centrality (0.095) - this node is a cross-community bridge._
+  _High betweenness centrality (0.105) - this node is a cross-community bridge._
 - **Should `LegalScreen.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
-- **Why does `useT()` connect `useT` to `LegalScreen.tsx`, `localRepository.ts`, `parseISO`, `useInboxReview.ts`, `IncomeBalanceCard.tsx`, `SettingsScreen.tsx`, `useLanguage`, `TransactionsScreen.tsx`, `getSupabase`, `ChartEditor.tsx`, `glassSheets.ts`, `PocketsSheet.tsx`, `ISODate`, `translateError`, `supabase/shared.ts`, `PeriodClosing.tsx`, `showToast`, `DashboardScreen.tsx`, `requestSyncSoon`, `ReconcileScreen`, `Forms.tsx`, `PasswordStrength.tsx`, `OnboardingScreen.tsx`, `domain/types.ts`, `useBreakpoint`, `Skeleton.tsx`, `useMovementActions`, `PaymentMethodsScreen.tsx`, `TransactionForm.tsx`, `NewMovementSheet.tsx`, `Step up — Rediseño v4 (oscuro, minimalista)`, `SignInScreen.tsx`, `todayISO`, `AnalyticsScreen.tsx`, `NewMovementSheet`, `language.tsx`, `review.test.ts`, `useDialogo`, `fill`, `AppLayout.tsx`, `TabBar.tsx`, `PaySplitSheet.tsx`?**
-  _High betweenness centrality (0.072) - this node is a cross-community bridge._
+- **Why does `vitest` connect `context.ts` to `translate`, `adBlockSafeClasses.test.ts`, `localRepository.ts`, `period.ts`, `parseISO`, `newest`, `amberOnlyForQuincena.test.ts`, `pushSw.test.ts`, `status.ts`, `TransactionsScreen.tsx`, `getSupabase`, `glassSheets.ts`, `PocketsSheet.tsx`, `ISODate`, `supabase/shared.ts`, `ReminderRuleEditor.tsx`, `speechRecorder.test.ts`, `PaymentMethod`, `syncService.ts`, `requestSyncSoon`, `numbers.ts`, `DashboardScreen.tsx`, `mappers.ts`, `periodAggregate.ts`, `simplify.ts`, `effect.ts`, `ReconcileScreen`, `pushText.ts`, `PasswordStrength.tsx`, `exportImport.ts`, `domain/types.ts`, `speech.ts`, `useBreakpoint`, `nlp/parse.ts`, `usePushNotifications.ts`, `answers.ts`, `translateError`, `fxRates.ts`, `owner.ts`, `byMethod.test.ts`, `index.test.ts`, `main.tsx`, `llm.ts`, `SplitSection.tsx`, `incomeSlices.ts`, `answers.test.ts`, `chartLayout.ts`, `ingest/index.ts`, `NavBarSection.tsx`, `NewMovementSheet.tsx`, `package.json`, `statement.ts`, `reportError.ts`, `todayISO`, `send-reminders/index.ts`, `AnalyticsScreen.tsx`, `Id`, `NewMovementSheet`, `progress.ts`, `categoryColor.ts`, `sync/shared.ts`, `closesStatement.ts`, `materialize.ts`, `rangeLabel.ts`, `language.tsx`, `byMerchant.ts`, `schema.ts`, `useDialogo`, `serverClock.ts`, `review.test.ts`, `fill`, `typeAndRadiusScale.test.ts`, `useVisualViewport.ts`, `shortcutRequest.ts`, `replaceCloud.test.ts`, `partialPayment.ts`?**
+  _High betweenness centrality (0.096) - this node is a cross-community bridge._
 - **Should `localRepository.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.043784504092899294 - nodes in this community are weakly interconnected._

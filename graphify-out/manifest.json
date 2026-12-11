@@ -3252,8 +3252,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/ingest/pushText.gen.js": {
-    "mtime": 1797004810.6022978,
-    "seen": 1797005043.7004554,
+    "mtime": 1797005459.6625845,
+    "seen": 1797005511.9837449,
     "ast_hash": "1b18f3318b9585b94da33afec4ac907a",
     "semantic_hash": ""
   },
@@ -4626,15 +4626,15 @@
     "semantic_hash": ""
   },
   "src/i18n/texts.en.ts": {
-    "mtime": 1797004733.2648237,
-    "seen": 1797005043.7003868,
-    "ast_hash": "926bfa1a09ed17439dac31704cd95d3d",
+    "mtime": 1797005401.4213457,
+    "seen": 1797005511.9836762,
+    "ast_hash": "00696f7186ce66bb46108f578ffb013a",
     "semantic_hash": ""
   },
   "src/i18n/texts.es.ts": {
-    "mtime": 1797004733.2629342,
-    "seen": 1797005043.7003884,
-    "ast_hash": "c00ef27b7d45f6ca81e4dcf141050160",
+    "mtime": 1797005401.4201217,
+    "seen": 1797005511.9836774,
+    "ast_hash": "f086068e98a7657ac3ba7eb698e5db68",
     "semantic_hash": ""
   },
   "e2e/75-card-reconcile-templates.spec.ts": {
@@ -5124,9 +5124,9 @@
     "semantic_hash": ""
   },
   "e2e/84-whats-new.spec.ts": {
-    "mtime": 1797004265.69504,
-    "seen": 1797005043.699725,
-    "ast_hash": "ce89c2988523fb467f7738a7dac6469f",
+    "mtime": 1797005401.422406,
+    "seen": 1797005511.9830177,
+    "ast_hash": "259964eef7943c065d520304d61e1e03",
     "semantic_hash": ""
   },
   "scripts/check-bundle-size.mjs": {
@@ -5154,9 +5154,9 @@
     "semantic_hash": ""
   },
   "src/features/dashboard/WhatsNew.tsx": {
-    "mtime": 1797004265.73504,
-    "seen": 1797005043.7001886,
-    "ast_hash": "3184e2dc459da8c20274012972596aa9",
+    "mtime": 1797005401.4221048,
+    "seen": 1797005511.9834812,
+    "ast_hash": "291a29658f31dc80a2efadc020fbc9f9",
     "semantic_hash": ""
   },
   "src/lib/appPath.test.ts": {

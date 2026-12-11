@@ -2561,6 +2561,8 @@ export const ES = {
     'whatsNew.v142a': 'Inicio estrena diseño en sus tres estilos: tu resumen, lo que falta pagar y tus últimos movimientos.',
     'whatsNew.v142b': 'En Movimientos, la lupa abre la búsqueda con todos los filtros en una fila, y el menú de tres puntos tiene Seleccionar y Viajes.',
     'whatsNew.v142c': 'Ajustes y Análisis quedan ordenados por grupos, con Tus gráficos y Nuevo gráfico al final.',
+    'whatsNew.v143a': 'Al anotar, el método de pago y la moneda se eligen de una lista, con la tasa de hoy y un buscador.',
+    'whatsNew.v143b': 'Junto al monto, la moneda se ve en una cápsula: tócala para cambiarla.',
     'home.viewListNote': 'Lo que falta pagar y tus últimos movimientos',
     'home.viewCalendar': 'Calendario',
     'home.viewCalendarNote': 'Tu mes día a día, con puntos',

@@ -2546,6 +2546,8 @@ export const EN: Partial<Record<TextKey, string>> = {
     'whatsNew.v142a': "Home now follows the new design in its three styles: your summary, what's left to pay and your latest movements.",
     'whatsNew.v142b': 'In Movements, the magnifier opens search with every filter in one row, and the three-dot menu has Select and Trips.',
     'whatsNew.v142c': 'Settings and Analytics are sorted in groups, with Your charts and New chart at the end.',
+    'whatsNew.v143a': "When you add a movement, payment method and currency are picked from a list, with today's rate and a search box.",
+    'whatsNew.v143b': 'Next to the amount, the currency shows in a capsule: tap it to change it.',
     'home.viewListNote': 'What’s left to pay and your latest transactions',
     'home.viewCalendar': 'Calendar',
     'home.viewCalendarNote': 'Your month day by day, with dots',
