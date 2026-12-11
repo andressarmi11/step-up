@@ -456,9 +456,9 @@
     "semantic_hash": ""
   },
   "e2e/56-shared-accounts.spec.ts": {
-    "mtime": 1796961515.771049,
-    "seen": 1796963657.871086,
-    "ast_hash": "97fda87a56193bfddf41a28905fcaaef",
+    "mtime": 1796963963.535018,
+    "seen": 1796964246.298869,
+    "ast_hash": "e34a12fe77f91ee711b776126f0d3f17",
     "semantic_hash": ""
   },
   "e2e/57-session-survives-no-network.spec.ts": {
@@ -5130,9 +5130,9 @@
     "semantic_hash": ""
   },
   "e2e/84-whats-new.spec.ts": {
-    "mtime": 1796943185.1465714,
-    "seen": 1796963657.871176,
-    "ast_hash": "5f50191f874b43d9480200cccf10f4eb",
+    "mtime": 1796963963.5359879,
+    "seen": 1796964246.2989187,
+    "ast_hash": "9b40603a44aeaa08f02435b5be188505",
     "semantic_hash": ""
   },
   "scripts/check-bundle-size.mjs": {
@@ -5256,9 +5256,9 @@
     "semantic_hash": ""
   },
   "src/features/dashboard/HomeHero.tsx": {
-    "mtime": 1796961259.107522,
-    "seen": 1796963657.871712,
-    "ast_hash": "fc62e39abb13a456c8da4669a15499d9",
+    "mtime": 1796964145.0679986,
+    "seen": 1796964246.299289,
+    "ast_hash": "2432096f57135da6505bcb0919072b4c",
     "semantic_hash": ""
   },
   "src/features/settings/AvatarPicker.tsx": {
