@@ -41,10 +41,8 @@ export function InboxSheet({ review, initialView = 'list' }: {
     <Sheet
       label={t('inbox.navTitle')}
       onClose={review.close}
-      // While the undo toast shows it sits over the bottom of the sheet,
-      // so the sheet makes room for it and the buttons stay above it.
-      padding={`10px 18px calc(var(--safe-bottom) + ${review.toast ? 88 : 30}px)`}
-      panelStyle={{ transition: 'padding-bottom .3s cubic-bezier(.22,1,.36,1)' }}
+      // The undo toast sits at the top now (1.42.2): no room to make at the bottom.
+      padding="10px 18px calc(var(--safe-bottom) + 30px)"
     >
         {/* Title and ✕ on every tab: Revisados and "nothing to review" had no way to close. */}
         <SheetHeader

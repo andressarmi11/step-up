@@ -10,7 +10,7 @@ import { useT } from '@/i18n/language';
 import type { TextKey } from '@/i18n/texts';
 import { EMPTY } from '@/lib/empty';
 import {
-  applyPreset, clampOpacity, NAV_BAR_MIN, navBarVars, presetOf, useNavBar, type NavPreset,
+  applyPreset, MODE_RANGE, modeOf, navBarVars, opacityInMode, useNavBar, type NavPreset,
 } from '@/lib/navBar';
 import { useLook } from '@/lib/look';
 import { Switch } from './ui';
@@ -21,17 +21,17 @@ const PRESETS: Array<{ key: NavPreset; label: TextKey }> = [
   { key: 'glass', label: 'navBar.glass' },
 ];
 
-/** The note under the controls, by what the opacity amounts to. */
+/** The note under the controls, by the chosen style. */
 export function navBarNote(opacity: number): TextKey {
-  return opacity >= 100 ? 'navBar.noteSolid' : opacity <= 55 ? 'navBar.noteGlass' : 'navBar.noteTranslucent';
+  const mode = modeOf(opacity);
+  return mode === 'solid' ? 'navBar.noteSolid' : mode === 'glass' ? 'navBar.noteGlass' : 'navBar.noteTranslucent';
 }
 
-/** "Cristal", or "63 %" for a slider value between the shortcuts: the Ajustes row's value. */
+/** "Cristal" or "Translúcida", the chosen style: the Ajustes row's value. */
 export function useNavBarLabel(): string {
   const t = useT();
   const [nav] = useNavBar();
-  const preset = presetOf(nav.opacity);
-  return preset ? t(PRESETS.find((p) => p.key === preset)!.label) : `${100 - nav.opacity}%`;
+  return t(PRESETS.find((p) => p.key === modeOf(nav.opacity))!.label);
 }
 
 /**
@@ -43,7 +43,9 @@ export function useNavBarLabel(): string {
 export function NavBarSection() {
   const t = useT();
   const [nav, setNav] = useNavBar();
-  const preset = presetOf(nav.opacity);
+  // The style stays as chosen; the slider only tunes it (Root, 2026-12-11).
+  const preset = modeOf(nav.opacity);
+  const [lo, hi] = MODE_RANGE[preset];
   // The preview draws the same variables the real bar reads, from this value.
   const [look] = useLook();
   const vars = navBarVars(nav, { look }) as CSSProperties;
@@ -143,24 +145,27 @@ export function NavBarSection() {
           })}
         </div>
 
-        {/* One scale for the bar and the sheets (F-16): Transparencia, 0 = solid. */}
-        <label style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 16 }}>
-          <span style={{ fontSize: 'var(--fs-15)', flex: 'none' }}>{t('navBar.opacity')}</span>
-          <input
-            type="range"
-            min={0}
-            max={100 - NAV_BAR_MIN}
-            step={1}
-            value={100 - nav.opacity}
-            onChange={(e) => setNav({ ...nav, opacity: clampOpacity(100 - Number(e.target.value)) })}
-            aria-label={t('navBar.opacityAria')}
-            aria-valuetext={`${100 - nav.opacity}%`}
-            style={{ flex: 1, minWidth: 0, accentColor: 'var(--q10)' }}
-          />
-          <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 700, color: 'var(--text-muted)', width: 42, textAlign: 'right' }}>
-            {100 - nav.opacity}%
-          </span>
-        </label>
+        {/* One scale for the bar and the sheets (F-16): Transparencia, 0 = solid.
+            Only inside the chosen style; Sólida has nothing to tune. */}
+        {preset !== 'solid' && (
+          <label style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 16 }}>
+            <span style={{ fontSize: 'var(--fs-15)', flex: 'none' }}>{t('navBar.opacity')}</span>
+            <input
+              type="range"
+              min={100 - hi}
+              max={100 - lo}
+              step={1}
+              value={100 - nav.opacity}
+              onChange={(e) => setNav({ ...nav, opacity: opacityInMode(100 - Number(e.target.value), preset) })}
+              aria-label={t('navBar.opacityAria')}
+              aria-valuetext={`${100 - nav.opacity}%`}
+              style={{ flex: 1, minWidth: 0, accentColor: 'var(--q10)' }}
+            />
+            <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 700, color: 'var(--text-muted)', width: 42, textAlign: 'right' }}>
+              {100 - nav.opacity}%
+            </span>
+          </label>
+        )}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 14 }}>
           <span style={{ flex: 1, minWidth: 0 }}>

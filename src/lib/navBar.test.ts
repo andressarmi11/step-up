@@ -108,3 +108,16 @@ describe('looks (rediseño minimalista)', () => {
     expect(v['--fab-bg']).toBe('var(--action)');
   });
 });
+
+describe('the style stays as chosen (Root, 2026-12-11)', () => {
+  it('modeOf and opacityInMode keep the slider inside the style', async () => {
+    const { modeOf, opacityInMode } = await import('./navBar');
+    expect(modeOf(100)).toBe('solid');
+    expect(modeOf(88)).toBe('translucent');
+    expect(modeOf(56)).toBe('translucent');
+    expect(modeOf(55)).toBe('glass');
+    expect(opacityInMode(30, 'translucent')).toBe(56);
+    expect(opacityInMode(99, 'glass')).toBe(55);
+    expect(opacityInMode(40, 'glass')).toBe(40);
+  });
+});

@@ -91,3 +91,14 @@ test('Calendario at the start of a month: today is in the grid, in black', async
   const section = page.getByTestId('home-movements');
   await expect(section.getByTestId('home-day-2026-12-05')).toHaveAttribute('aria-current', 'date');
 });
+
+test('Grafito lists the recent movements like the other looks; a day on the strip shows that day', async ({ page }) => {
+  await page.goto('');
+  await page.evaluate(() => localStorage.setItem('stepup.look', 'c'));
+  await page.reload();
+  const demo = page.getByRole('button', { name: 'Cargar datos de ejemplo' });
+  await demo.waitFor({ state: 'visible', timeout: 15_000 });
+  await demo.click();
+  await expect(page.getByRole('heading', { name: 'Movimientos recientes' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Movimientos de hoy' })).toHaveCount(0);
+});

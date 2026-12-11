@@ -210,7 +210,7 @@ export function Avatar({ name, size }: { name: string; size: number }) {
   return (
     <span aria-hidden style={{
       width: size, height: size, borderRadius: size / 2, flex: 'none', display: 'grid', placeItems: 'center',
-      background: fill, color: look.color === 0 ? 'var(--on-action)' : 'var(--on-accent)', fontWeight: 600, letterSpacing: '.01em',
+      background: fill, color: 'var(--on-accent)', fontWeight: 600, letterSpacing: '.01em',
       fontSize: size <= 36 ? 'var(--fs-15)' : Math.round(size * 0.36),
     }}>
       {look.mode === 'symbol' ? <Symbol size={Math.round(size * 0.5)} stroke={1.9} /> : initial}

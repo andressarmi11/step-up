@@ -34,13 +34,22 @@ test('Cristal by default, and the choice survives a reload', async ({ page }) =>
   await expect.poll(filter).toBe('none');
   await expect(page.getByRole('switch', { name: 'Botón + también transparente' })).toHaveAttribute('aria-checked', 'false');
 
-  // A slider value between the shortcuts selects none of them.
-  await page.getByRole('slider', { name: 'Transparencia de la barra' }).fill('37');
-  for (const name of ['Sólida', 'Translúcida', 'Cristal']) {
-    await expect(page.getByRole('group', { name: 'Estilo de la barra' }).getByRole('button', { name })).toHaveAttribute('aria-pressed', 'false');
-  }
+  // Sólida has nothing to tune: no slider.
+  await expect(page.getByRole('slider', { name: 'Transparencia de la barra' })).toHaveCount(0);
+
+  // The slider tunes the chosen style and never switches it (Root, 2026-12-11).
+  const styleGroup = page.getByRole('group', { name: 'Estilo de la barra' });
+  await styleGroup.getByRole('button', { name: 'Translúcida' }).click();
+  const slider = page.getByRole('slider', { name: 'Transparencia de la barra' });
+  await slider.fill('37');
+  await expect(styleGroup.getByRole('button', { name: 'Translúcida' })).toHaveAttribute('aria-pressed', 'true');
+  // Translúcida reaches 44 % at most: past that it would be Cristal.
+  await expect(slider).toHaveAttribute('max', '44');
+  await slider.fill('44');
+  await expect(styleGroup.getByRole('button', { name: 'Translúcida' })).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(filter).toContain('blur(20px)');
   await page.goto('ajustes');
-  await expect(page.getByRole('link', { name: /Barra de abajo.*37%/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Barra de abajo.*Translúcida/ })).toBeVisible();
 });
 
 test('Menús y hojas en cristal: off by default; on, the sheets blur what is behind', async ({ page }) => {

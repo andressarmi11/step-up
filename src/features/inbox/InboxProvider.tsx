@@ -93,7 +93,7 @@ export function InboxProvider({ children }: { children: ReactNode }) {
     <InboxContext.Provider value={value}>
       <ReviewContext.Provider value={review}>{children}</ReviewContext.Provider>
       {open && enabled && (desktop ? <InboxPanel review={review} /> : <InboxSheet review={review} initialView={review.openOnEntry ? 'detail' : 'list'} />)}
-      {enabled && <InboxToast toast={review.toast} sheetOpen={open} onUndo={() => void review.undo()} />}
+      {enabled && <InboxToast toast={review.toast} onUndo={() => void review.undo()} />}
     </InboxContext.Provider>
   );
 }
