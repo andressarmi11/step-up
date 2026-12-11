@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { balanceTotals } from './balanceTotals';
+import { balanceTotals, paidTotals } from './balanceTotals';
 import { countsInAnalytics, SAVINGS_CATEGORY_ID, type Transaction } from '../types';
 
 const tx = (p: Partial<Transaction>): Transaction => ({
@@ -41,5 +41,20 @@ describe('balanceTotals (audit 2026-12-09, FIN-1/FIN-5: same as Análisis)', () 
     // Análisis sums what countsInAnalytics lets through: the same three numbers.
     const counted = month.filter(countsInAnalytics);
     expect(balanceTotals(counted)).toEqual(totals);
+  });
+});
+
+describe('paidTotals (audit 2026-12-11, FIN-1: Inicio › Resumen, D1 a)', () => {
+  it('the case of mesa A: Saldo a favor, Ahorro, cuadre and loans stay out; pending too', () => {
+    const totals = paidTotals([
+      tx({ type: 'income', amount: 2_000_000 }),
+      tx({ id: 'carry:2026-12-Q1', type: 'income', amount: 300_000, categoryId: null }),
+      tx({ amount: 500_000, categoryId: SAVINGS_CATEGORY_ID }),
+      tx({ amount: 400_000 }),
+      tx({ amount: 100_000, categoryId: null, concept: 'Ajuste de cuadre' }),
+      tx({ amount: 50_000, sharedKind: 'lent' }),
+      tx({ amount: 250_000, status: 'pending' }),
+    ]);
+    expect(totals).toEqual({ income: 2_000_000, expense: 400_000, saved: 500_000 });
   });
 });

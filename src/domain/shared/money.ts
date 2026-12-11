@@ -4,7 +4,7 @@
  * is 6,67 / 6,67 / 6,66; whole pesos for COP, CLP and ARS, as everywhere
  * else in the app. The server only adds them up, so it never needs to know.
  */
-import { formatMoneyCents } from '../money/format';
+import { formatMoneyCents, groupTyped, parseMoney, shownTyped, unshownTyped } from '../money/format';
 
 const WHOLE = new Set(['COP', 'CLP', 'ARS']);
 
@@ -59,4 +59,29 @@ export function unitsTyped(units: number, currency: string): string {
   const minor = toMinor(units, currency);
   const scale = scaleOf(currency);
   return minor % scale === 0 ? String(minor / scale) : (minor / scale).toFixed(2);
+}
+
+/**
+ * A typed amount carried over to another currency (audit 2026-12-11, FIN-3):
+ * to one without cents it's rounded the way the field shows it ("4.99" → "5"),
+ * so what's seen is what's saved; to one with cents it's kept as typed.
+ */
+export function retyped(text: string, currency: string): string {
+  if (!text || scaleOf(currency) > 1) return cleanTyped(text, currency);
+  const n = Number(text.replace(',', '.'));
+  return Number.isFinite(n) && n > 0 ? String(Math.round(n)).slice(0, 12) : cleanTyped(text, currency);
+}
+
+/**
+ * "Valor de la cuota" is in the main currency (audit 2026-12-11, FIN-5): with
+ * cents ("4,99" in MXN) it's typed, shown and read like the amount field, never 499.
+ */
+export function installmentTyped(raw: string, before: string, main: string): string {
+  return scaleOf(main) > 1 ? cleanTyped(unshownTyped(raw, before, main), main) : groupTyped(raw, main);
+}
+export function installmentShown(text: string, main: string): string {
+  return scaleOf(main) > 1 && text ? shownTyped(text, main) : text;
+}
+export function installmentValue(text: string, main: string): number | null {
+  return scaleOf(main) > 1 ? parseTypedUnits(text, main) : parseMoney(text);
 }

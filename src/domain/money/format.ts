@@ -128,12 +128,22 @@ export function unshownTyped(raw: string, before: string, currency: string): str
   const g = formatFor(currency).miles;
   const d = g === ',' ? '.' : ',';
   const s = raw.replace(/[^\d.,]/g, '');
+  const pasted = raw.length - before.length > 1;
+  if (pasted) {
+    // Pasted or dictated in the other currency's format (audit 2026-12-11, FIN-4):
+    // with both marks the last one is the decimal ("1.234,56" in dollars = 1234,56);
+    // one mark followed by exactly three digits, or repeated, groups thousands ("20.000" = 20000).
+    const last = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
+    const marks = s.match(/[.,]/g) ?? [];
+    if (new Set(marks).size === 2) return `${s.slice(0, last).replace(/\D/g, '')}.${s.slice(last + 1)}`;
+    if (marks.length > 1 || (marks.length === 1 && s.length - last === 4)) return s.replace(/\D/g, '');
+  }
   const at = s.indexOf(d);
   if (at >= 0) return `${s.slice(0, at).split(g).join('')}.${s.slice(at + 1).replace(/[.,]/g, '')}`;
   if (s.endsWith(g) && !before.endsWith(g)) return `${s.slice(0, -1).split(g).join('')}.`;
   // Pasted or dictated in one go ("4,99" in dollars): 1-2 digits after the last mark are cents.
   const last = s.lastIndexOf(g);
-  if (last >= 0 && s.length - last <= 3 && raw.length - before.length > 1) return `${s.slice(0, last).split(g).join('')}.${s.slice(last + 1)}`;
+  if (last >= 0 && s.length - last <= 3 && pasted) return `${s.slice(0, last).split(g).join('')}.${s.slice(last + 1)}`;
   return s.split(g).join('');
 }
 
