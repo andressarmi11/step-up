@@ -366,6 +366,8 @@ body:has([role="dialog"]:not([data-tour-dialog])) .fab-add {
     outline-offset: 2px;
   }
 }
+/* The big amount of Nuevo movimiento: its caret is the focus, no ring around the figure (Root, 2026-12-11). */
+.amount-field:focus-visible { outline: none !important; }
 
 /* Empty amount in the inbox (design C, 2026-11-10): a normal-size question,
    not the 40px figure in the income green. */

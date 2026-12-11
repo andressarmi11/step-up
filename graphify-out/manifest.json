@@ -2448,9 +2448,9 @@
     "semantic_hash": ""
   },
   "src/features/movement/NewMovementSheet.tsx": {
-    "mtime": 1797004745.8602405,
-    "seen": 1797005043.7002363,
-    "ast_hash": "f29d29a1c684996775e690541ba68208",
+    "mtime": 1797005551.5765631,
+    "seen": 1797005694.7387028,
+    "ast_hash": "505e711f39f0e4f9209044be897a5d0a",
     "semantic_hash": ""
   },
   "src/features/notifications/NotificationsOffNotice.tsx": {
@@ -5100,9 +5100,9 @@
     "semantic_hash": ""
   },
   "src/styles/index.css": {
-    "mtime": 1797004702.8388965,
-    "seen": 1797005043.7004428,
-    "ast_hash": "316be1c0df436e7575ab5e4a1d015d60",
+    "mtime": 1797005551.5779953,
+    "seen": 1797005694.7389116,
+    "ast_hash": "a2af1c3c33f0cc01374c4429235a1c4c",
     "semantic_hash": ""
   },
   "src/styles/tokens.css": {

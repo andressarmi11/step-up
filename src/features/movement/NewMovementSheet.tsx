@@ -592,7 +592,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                   enterKeyHint="next"
                   autoFocus={!editing}
                   aria-label={t('form.amount')}
-                  className="figures"
+                  className="figures amount-field"
                   size={1}
                   style={{
                     position: 'absolute', inset: 0, width: '100%', minWidth: 0, border: 'none', background: 'none', outline: 'none',
