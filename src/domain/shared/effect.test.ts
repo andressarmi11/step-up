@@ -666,3 +666,23 @@ describe('an account in dollars with monthly subscriptions (a real case, 2026-10
     expect(m.get(monthTxId('g2', '2027-08', 'USD'))).toMatchObject({ originalAmount: 14.67 });
   });
 });
+
+describe('a frozen account (migration 0069)', () => {
+  const frozen = (extra: Partial<SharedGroup> = {}) => group({
+    expenses: [group().expenses[0]!], settlements: [],
+    freezes: [{ id: 'f1', from: '2026-09-20', to: null, frozenBy: 'sofia', thawedBy: null }], ...extra,
+  });
+
+  it('what was owed before stays, with its note saying the account is frozen', () => {
+    const c = ctx();
+    const m = byId(reconcileShared([frozen()], [], { ...c, texts: { ...c.texts, frozenNote: (g) => `Congelada · ${g}` } }).put);
+    expect(m.get(SEP)).toMatchObject({ amount: 1_600_000, status: 'pending', notes: 'Congelada · Viaje a Cartagena' });
+  });
+
+  it('thawed, the usual note comes back', () => {
+    const c = ctx();
+    const g = frozen({ freezes: [{ id: 'f1', from: '2026-09-20', to: '2026-09-28', frozenBy: 'sofia', thawedBy: 'me' }] });
+    const m = byId(reconcileShared([g], [], { ...c, texts: { ...c.texts, frozenNote: (x) => `Congelada · ${x}` } }).put);
+    expect(m.get(SEP)?.notes).toBe('Compartido · Viaje a Cartagena · por saldar');
+  });
+});

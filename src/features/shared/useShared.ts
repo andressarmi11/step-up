@@ -102,7 +102,10 @@ export function useSharedAction() {
       requestSyncSoon();
       return result;
     } catch (e) {
-      showToast(errorText(e instanceof SharedError ? e.code : 'unknown'));
+      const code = e instanceof SharedError ? e.code : 'unknown';
+      showToast(errorText(code));
+      // Someone else froze it meanwhile (migration 0069): show it as it is now.
+      if (code === 'frozen') void refreshShared();
       return null;
     } finally {
       setBusy(false);

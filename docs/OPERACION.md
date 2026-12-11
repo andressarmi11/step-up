@@ -180,6 +180,7 @@ Estado comprobado en prod el 2026-12-08 (auditoría 2026-12-09, `list_migrations
 | 0065 el aviso de las 8 p. m. se calla a los 14 días | Conector | Aplicada y registrada como `20261205192822` (`migration list` la muestra con ese nombre) |
 | 0066 `pay_on` (mover un movimiento) | Conector | Aplicada y registrada como `20261208024747` |
 | 0067 topes en `push_subscriptions` y `deletions` | SQL Editor (Root), 2026-12-08, tras el dump | Aplicada (2 `check … not valid`). Falta `migration repair --status applied 0067`. Deshacer: `supabase/manual/deshacer-0067.sql` |
+| 0069 congelar cuentas compartidas | Conector, 2026-12-11 (Root dio el OK) | Aplicada y registrada como `20261211163257`. Deshacer: `supabase/manual/deshacer-0069.sql`. Luego redesplegar `send-reminders` e `ingest` |
 
 Pendiente de Root, en la Mac:
 

@@ -162,7 +162,7 @@ test.describe('phone', () => {
     // Opened straight on the chat: back goes where it came from, not to the plan (Root, 2026-12-11).
     await chat.getByRole('button', { name: 'Análisis', exact: true }).click();
     await expect(page).toHaveURL(/\/analisis$/);
-    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
+    await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe('');
   });
 
   test('the AI button on Inicio opens the chat over Inicio and comes back to it', async ({ page }) => {

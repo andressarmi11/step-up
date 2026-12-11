@@ -136,6 +136,7 @@ export async function materializeShared(snapshot: SharedSnapshot, now = new Date
       monthWillBeOwedConcept: (g) => fill(translate('shared.tx.monthWillBeOwedConcept'), { group: g }),
       monthWillOweConcept: (g) => fill(translate('shared.tx.monthWillOweConcept'), { group: g }),
       monthNote: (g) => fill(translate('shared.tx.monthNote'), { group: g }),
+      frozenNote: (g) => fill(translate('shared.tx.frozenNote'), { group: g }),
     },
     money: sharedMoney,
     now,

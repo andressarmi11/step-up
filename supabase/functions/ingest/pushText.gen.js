@@ -1032,7 +1032,12 @@ var TEXTS = {
     "nudge.setLabel": "Record\xE1rmelo cada d\xEDa",
     "nudge.setNote": "A las 8 p. m., solo si ese d\xEDa no entr\xF3 nada, ni anotado ni por el Buz\xF3n. Si pasan 14 d\xEDas sin anotar nada, deja de sonar.",
     "nudge.setTitle": "\xBFAnotaste lo de hoy?",
-    "nudge.title": "\xBFAnotaste lo de hoy?"
+    "nudge.title": "\xBFAnotaste lo de hoy?",
+    "shared.pushFrozenBody": "Mientras est\xE9 congelada no se cobra nada nuevo.",
+    "shared.pushFrozenTitle": "{name} congel\xF3 {group}",
+    "shared.pushSomeone": "Alguien",
+    "shared.pushThawedBody": "Desde hoy vuelve a contar todo lo nuevo.",
+    "shared.pushThawedTitle": "{name} descongel\xF3 {group}"
   },
   "en": {
     "inbox.digestMany": "You have {n} transactions to confirm",
@@ -1055,7 +1060,12 @@ var TEXTS = {
     "nudge.setLabel": "Remind me every day",
     "nudge.setNote": "At 8 p.m., only on a day nothing came in, typed or from the Inbox. After 14 days with nothing added, it stops.",
     "nudge.setTitle": "Did you log today?",
-    "nudge.title": "Did you log today?"
+    "nudge.title": "Did you log today?",
+    "shared.pushFrozenBody": "While it is frozen, nothing new is charged.",
+    "shared.pushFrozenTitle": "{name} froze {group}",
+    "shared.pushSomeone": "Someone",
+    "shared.pushThawedBody": "From today everything new counts again.",
+    "shared.pushThawedTitle": "{name} unfroze {group}"
   }
 };
 
@@ -1124,6 +1134,12 @@ function dailyPush(kind, opts) {
     url: "/?revisar=todos"
   };
 }
+function sharedPush(kind, opts) {
+  const dict = TEXTS[opts.language];
+  const t = (key) => dict[key] ?? TEXTS.es[key];
+  const vars = { name: opts.actor || t("shared.pushSomeone"), group: opts.group };
+  return kind === "freeze" ? { title: fill(t("shared.pushFrozenTitle"), vars), body: t("shared.pushFrozenBody"), tag: `shared-freeze-${opts.group}`, url: "/compartidas" } : { title: fill(t("shared.pushThawedTitle"), vars), body: t("shared.pushThawedBody"), tag: `shared-freeze-${opts.group}`, url: "/compartidas" };
+}
 export {
   READINGS_WINDOW_MS,
   cutReading,
@@ -1131,5 +1147,6 @@ export {
   ignoredMerchant,
   pushText,
   sameSmsReading,
+  sharedPush,
   smsIsMovement
 };

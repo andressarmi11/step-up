@@ -12,6 +12,30 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.44.0] — 2026-12-11
+
+Congelar una cuenta compartida (pedido de Root, 2026-12-11; plan y mesa de
+sabios en `/mnt/project-files/compartidas-congelar/`). Migración 0069.
+
+### Agregado
+
+- **Congelar / Descongelar cuenta** (Miembros, con "¿Seguro?"): cualquier
+  miembro activo la pausa para todos. Mientras está congelada no se anotan
+  repetidos ni movimientos, y nada nuevo aparece en las finanzas de nadie
+  ("Puedes gastar", "Te queda", Análisis, presupuestos). Lo que cae en los
+  días congelados no se cobra nunca, ni al descongelar.
+- Los días congelados son los que quedan estrictamente entre el día en que
+  se congeló y el día en que se descongeló: esos dos días cuentan normal.
+  Lo que se debía antes se sigue viendo, con la nota "cuenta congelada", y se
+  puede saldar.
+- Chip "Congelada desde el …" en la cuenta y "Congelada" en la lista; en
+  lugar de "Agregar gasto", "Descongelar cuenta". Historial › Congelamientos
+  con quién la congeló y descongeló, y lo que no contó.
+- Aviso por push a los demás miembros ("Mateo congeló Hogar"), mandado por
+  `send-reminders` (hay que volver a desplegarla).
+- El servidor manda lo dormido aparte y no manda repetidos mientras está
+  congelada, así que las versiones viejas de la app también lo respetan.
+
 ## [1.43.1] — 2026-12-11
 
 - En Nuevo movimiento, las monedas con centavos (dólar, euro…) también separan los miles mientras escribes: "20,000.5" en dólares, "20.000,5" en euros. Antes solo el peso lo hacía. La coma o el punto del teclado sirven para los centavos.
