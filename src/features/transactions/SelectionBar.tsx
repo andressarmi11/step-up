@@ -6,8 +6,10 @@ import { useT } from '@/i18n/language';
  * bottom is the actions bar. It covers the tab bar and its +: one blue
  * button, red only as text. Movimientos and Inicio (1.37.0) share it.
  */
-export function SelectionBar({ enabled, onDelete, onMarkPaid, onMove }: {
+export function SelectionBar({ enabled, count, onDelete, onMarkPaid, onMove }: {
   enabled: boolean;
+  /** How many are picked: one says "Pagado", more "Pagados" (Root, 2026-12-11). */
+  count: number;
   onDelete: () => void;
   onMarkPaid: () => void;
   /** "Mover" (2026-12-08): the chosen ones to another quincena. */
@@ -36,9 +38,9 @@ export function SelectionBar({ enabled, onDelete, onMarkPaid, onMove }: {
           </button>
         )}
         {/* One short word on one line, like its neighbours (Root, 2026-12-11: "Marcar pagados" broke in two). */}
-        <button type="button" onClick={onMarkPaid} disabled={!enabled} aria-label={t('transactions.markPaidMany')} style={barAction(enabled, true)}>
+        <button type="button" onClick={onMarkPaid} disabled={!enabled} aria-label={t(count === 1 ? 'transactions.markPaidOne' : 'transactions.markPaidMany')} style={barAction(enabled, true)}>
           <IconCheck size={17} stroke={2.4} aria-hidden />
-          {t('transactions.markPaidShort')}
+          {t(count === 1 ? 'transactions.markPaidShortOne' : 'transactions.markPaidShort')}
         </button>
       </div>
     </div>

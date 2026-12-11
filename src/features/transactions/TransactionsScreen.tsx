@@ -839,6 +839,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       {inSelection && !embedded && (
         <SelectionBar
           enabled={selectedIds.length > 0 && !applying}
+          count={selectedIds.length}
           onDelete={() => void deleteSelected()}
           onMarkPaid={() => void markSelectedPaid()}
           onMove={() => openMove(selectedIds.filter((tx) => !(tx as ListTx).echo), () => setSelection(null))}

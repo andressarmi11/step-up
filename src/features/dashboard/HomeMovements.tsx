@@ -411,6 +411,7 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
       {inSelection && (
         <SelectionBar
           enabled={chosen.length > 0 && !actions.applying}
+          count={chosen.length}
           onDelete={() => void actions.deleteMany(chosen).then((done) => { if (done) setSelection(null); })}
           onMarkPaid={() => void actions.markPaid(chosen).then((done) => { if (done) setSelection(null); })}
           onMove={() => actions.openMove(chosen, () => setSelection(null))}

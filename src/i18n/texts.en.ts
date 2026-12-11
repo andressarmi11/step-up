@@ -119,6 +119,8 @@ export const EN: Partial<Record<TextKey, string>> = {
     'transactions.selectAll': 'All',
     'transactions.markPaidMany': 'Mark paid',
     'transactions.markPaidShort': 'Paid',
+    'transactions.markPaidShortOne': 'Paid',
+    'transactions.markPaidOne': 'Mark paid',
     'transactions.done': 'Done',
     'transactions.collapsedSummary': '{n} items · Remaining {amount}',
     'transactions.collapsedSummaryOne': '{n} item · Remaining {amount}',

@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "e2e/12-multi-select.spec.ts": {
-    "mtime": 1796984499.367459,
-    "seen": 1796985288.9885514,
-    "ast_hash": "aab64f53c28cbdecf109128409686aea",
+    "mtime": 1796999851.8025913,
+    "seen": 1796999983.6956022,
+    "ast_hash": "475b0598351329fa304369d6914c9fb7",
     "semantic_hash": ""
   },
   "e2e/13-account-isolation.spec.ts": {
@@ -2928,9 +2928,9 @@
     "semantic_hash": ""
   },
   "src/features/transactions/TransactionsScreen.tsx": {
-    "mtime": 1796997924.2765026,
-    "seen": 1796999215.224,
-    "ast_hash": "00ec5004585d7dc6a7237d07f6412c8d",
+    "mtime": 1796999851.802063,
+    "seen": 1796999983.6964872,
+    "ast_hash": "5fa7467b37792b870649c5ad675f40ef",
     "semantic_hash": ""
   },
   "src/features/transactions/filters.test.ts": {
@@ -3252,8 +3252,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/ingest/pushText.gen.js": {
-    "mtime": 1796999441.747755,
-    "seen": 1796999593.891088,
+    "mtime": 1796999918.1437545,
+    "seen": 1796999983.6965876,
     "ast_hash": "1b18f3318b9585b94da33afec4ac907a",
     "semantic_hash": ""
   },
@@ -3612,9 +3612,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796999588.7365875,
-    "seen": 1796999593.8912907,
-    "ast_hash": "e9e2b0267f82fe19567ef7b75baae37d",
+    "mtime": 1796999978.5810053,
+    "seen": 1796999983.6966908,
+    "ast_hash": "071ce50b9b90d1c3c78f52e87c671918",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -4626,15 +4626,15 @@
     "semantic_hash": ""
   },
   "src/i18n/texts.en.ts": {
-    "mtime": 1796999366.949384,
-    "seen": 1796999593.8909192,
-    "ast_hash": "557a3ab32cebafe985430f6b1d7fa5aa",
+    "mtime": 1796999851.8111775,
+    "seen": 1796999983.6965137,
+    "ast_hash": "c81dabcbc66677ce310e93731f172a54",
     "semantic_hash": ""
   },
   "src/i18n/texts.es.ts": {
-    "mtime": 1796999363.4650884,
-    "seen": 1796999593.8909223,
-    "ast_hash": "598169079f60c9c54df8f7115fb5bf82",
+    "mtime": 1796999851.8037505,
+    "seen": 1796999983.6965153,
+    "ast_hash": "55629672b6f07bd13383ab3e853e160d",
     "semantic_hash": ""
   },
   "e2e/75-card-reconcile-templates.spec.ts": {
@@ -5064,9 +5064,9 @@
     "semantic_hash": ""
   },
   "src/features/dashboard/HomeMovements.tsx": {
-    "mtime": 1796997928.8297122,
-    "seen": 1796999215.2234173,
-    "ast_hash": "b9c7860ad8c697fff416240b8523608e",
+    "mtime": 1796999851.8023162,
+    "seen": 1796999983.696245,
+    "ast_hash": "e61970e98fd087ee8e85a27caf03ce00",
     "semantic_hash": ""
   },
   "src/features/settings/HomeViewSheet.tsx": {
@@ -5076,9 +5076,9 @@
     "semantic_hash": ""
   },
   "src/features/transactions/SelectionBar.tsx": {
-    "mtime": 1796999363.4519706,
-    "seen": 1796999593.8908608,
-    "ast_hash": "653f22b6a3d68684213e93665c68fb3e",
+    "mtime": 1796999851.8009834,
+    "seen": 1796999983.6964831,
+    "ast_hash": "5b6cdae607f65a35dfd22e52ba055760",
     "semantic_hash": ""
   },
   "src/features/transactions/useMovementActions.tsx": {

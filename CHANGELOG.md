@@ -19,7 +19,7 @@ Arreglos que Root encontró al probar la 1.42.0.
 ### Arreglado
 
 - El Saldo a favor se puede cambiar otra vez: tocar «Saldo a favor» en Resumen abre su formulario para escribir la cifra, y la hoja «Qué hacer» del cierre tiene «Cambiar la cifra del saldo a favor».
-- Al seleccionar movimientos, el azul llena la fila de borde a borde de la tarjeta, y la barra de abajo queda en tres botones iguales de una línea: Eliminar, Mover, Pagados (en inglés Delete, Move, Paid).
+- Al seleccionar movimientos, el azul llena la fila de borde a borde de la tarjeta, y la barra de abajo queda en tres botones iguales de una línea: Eliminar, Mover y Pagado o Pagados según cuántos elijas (en inglés Delete, Move, Paid).
 - Step up AI se abre encima de Inicio y «‹ Inicio» te deja donde estabas; abierto desde el plan, vuelve a Análisis en vez de al plan.
 - Ajustes › Mis ahorros y bolsillos abre tus ahorros, no el plan con la AI.
 - Viajes abierto desde Ajustes vuelve a Ajustes.
