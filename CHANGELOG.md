@@ -12,6 +12,19 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.45.0] — 2026-12-11
+
+### Added
+- Aviso de versión nueva (auditoría 2026-12-11, D3; retoma T-10 sin la firma del APK).
+  En la web el service worker pasa a modo `prompt`: un deploy nuevo ya no cambia
+  los archivos bajo una hoja abierta, sale una barra "Hay una versión nueva de
+  Step up" con "Recargar" (44 px), y la app instalada busca deploys cada hora.
+  El service worker se registra al arrancar, en cualquier pantalla.
+- `/version.json` en cada build; la app Android/iOS lo compara con la suya y
+  avisa "Hay una versión nueva de la app (x.y.z)" (sin enlace de descarga hasta
+  que haya un APK firmado).
+- "Qué cambió" de 1.45.
+
 ## [1.44.0] — 2026-12-11
 
 Congelar una cuenta compartida (pedido de Root, 2026-12-11; plan y mesa de
