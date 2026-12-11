@@ -745,9 +745,9 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                   {t('move.isExtra')}
                 </button>
               )}
-              {(!repeat || freq !== 'monthly') && !asOpening && (
+              {(!repeat || freq !== 'monthly') && (
                 <button type="button" data-testid="move-date" onClick={() => openPage('date')} aria-label={fill(t('form.chooseDate'), { date: relativeDayLabel(date, today, t) })} className="hit" style={pillStyle(date !== today)}>
-                  <IconCalendar size={14} stroke={2} aria-hidden />{repeat ? fill(t('rep.from'), { date: relativeDayLabel(date, today, t) }) : relativeDayLabel(date, today, t)}
+                  <IconCalendar size={14} stroke={2} aria-hidden />{fill(t(repeat ? 'rep.from' : asOpening ? 'move.alreadySince' : 'rep.on'), { date: relativeDayLabel(date, today, t) })}
                 </button>
               )}
               {!saving && !group && (

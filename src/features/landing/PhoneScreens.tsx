@@ -61,36 +61,29 @@ const field: CSSProperties = {
   height: 40, borderRadius: 12, background: '#151922', border: '1px solid #2B323E', boxSizing: 'border-box',
   display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px', fontSize: 13, color: '#7C8595',
 };
-const label: CSSProperties = { fontSize: 11.5, fontWeight: 600, color: '#A3ABBA', margin: '10px 2px 5px' };
 
+/** The login (2026-12-10): the cover with fifteen days, then the email and Continuar. */
+const COVER = [38, 22, 54, 30, 64, 18, 46, 72, 26, 58, 34, 80, 42, 24, 50];
 function SignIn({ t, highlight }: { t: T; highlight: boolean }) {
   return (
-    <div className="lnd-abs" style={{ background: '#0B0D12', padding: '60px 20px 0' }}>
-      <Logo size={46} radius={12} />
-      <div style={{ fontSize: 27, fontWeight: 700, letterSpacing: '-.035em', marginTop: 14 }}>{t('landing.p.hello')}</div>
-      <div style={{ fontSize: 12.5, color: '#A3ABBA', marginTop: 3 }}>{t('landing.p.helloSub')}</div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', background: '#151922', borderRadius: 12, padding: 3, marginTop: 14 }}>
-        <span style={segOn}>{t('landing.p.tabIn')}</span>
-        <span style={segOff}>{t('landing.p.tabNew')}</span>
+    <div className="lnd-abs" style={{ background: '#0B0D12', padding: '62px 20px 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <Logo size={44} radius={12} />
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 5, height: 70, marginTop: 16 }}>
+        {COVER.map((h, i) => <span key={i} style={{ width: 8, height: h * 0.85, borderRadius: 4, background: i === 9 ? '#FFB340' : i < 9 ? '#F4F6FA' : '#2B323E' }} />)}
       </div>
-      <div style={{ ...label, marginTop: 12 }}>{t('landing.p.email')}</div>
-      <div style={field}><Icon size={15} stroke="#7C8595" width={1.8} d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 7l9 6l9-6" />{t('landing.p.emailPh')}</div>
-      <div style={label}>{t('landing.p.pass')}</div>
-      <div style={field}><Icon size={15} stroke="#7C8595" width={1.8} d="M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z M8 11V7a4 4 0 1 1 8 0v4" /><span style={{ flex: 1 }}>{t('landing.p.passPh')}</span></div>
-      <div style={{ textAlign: 'right', fontSize: 12, fontWeight: 600, color: '#6B8AFF', margin: '10px 2px 0' }}>{t('landing.p.forgot')}</div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, padding: '8px 10px', borderRadius: 11, background: '#151922', fontSize: 11.5, color: '#A3ABBA' }}>
-        <span style={{ width: 16, height: 16, borderRadius: 8, background: '#3DD16B', flex: 'none' }} />
-        <span style={{ flex: 1 }}>{t('landing.p.secure')}</span>
-        <span style={{ fontSize: 10, color: '#7C8595' }}>Cloudflare</span>
-      </div>
+      <div style={{ fontSize: 14, fontWeight: 600, marginTop: 14 }}>{t('landing.p.cover')}</div>
+      <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-.035em', marginTop: 22, textAlign: 'center' }}>{t('landing.p.hello')}</div>
+      <div style={{ fontSize: 12.5, color: '#A3ABBA', marginTop: 4 }}>{t('landing.p.helloSub')}</div>
+      <div style={{ ...field, alignSelf: 'stretch', marginTop: 18 }}><Icon size={15} stroke="#7C8595" width={1.8} d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 7l9 6l9-6" />{t('landing.p.emailPh')}</div>
       <div style={{
-        position: 'relative', marginTop: 10, height: 44, borderRadius: 13, fontWeight: 700, fontSize: 15, display: 'grid', placeItems: 'center',
+        position: 'relative', alignSelf: 'stretch', marginTop: 12, height: 44, borderRadius: 22, fontWeight: 700, fontSize: 15, display: 'grid', placeItems: 'center',
         background: highlight ? '#6B8AFF' : '#1D222C', color: highlight ? '#0B0D12' : '#4A5263',
       }}>
         {t('landing.p.signIn')}
-        {highlight && <Ring inset={-4} radius={16} />}
+        {highlight && <Ring inset={-4} radius={26} />}
       </div>
-      <div style={{ textAlign: 'center', fontSize: 10.5, color: '#7C8595', marginTop: 10, lineHeight: 1.45 }}>
+      <div style={{ flex: 1 }} />
+      <div style={{ textAlign: 'center', fontSize: 10.5, color: '#7C8595', marginBottom: 26, lineHeight: 1.45 }}>
         <span style={{ display: 'block' }}>{t('landing.p.foot1')}</span>
         <span style={{ display: 'block' }}>{t('landing.p.foot2')}</span>
       </div>
@@ -326,12 +319,17 @@ function AppHome({ t, language }: { t: T; language: Language }) {
         <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 700, fontSize: 15 }}><Logo size={22} radius={6} />Step up</span>
         <span style={{ fontSize: 12, fontWeight: 600, padding: '6px 12px', borderRadius: 15, background: '#151922', border: '1px solid #232936' }}>‹ {t('landing.p.monthYear')} ›</span>
       </div>
-      <div style={{ textAlign: 'center', padding: '20px 0 16px' }}>
-        <div style={{ fontSize: 13, color: '#A3ABBA' }}>{t('landing.p.hi')}</div>
-        <div className="lnd-num" style={{ fontSize: 42, fontWeight: 700, letterSpacing: '-.035em', marginTop: 6 }}>{m(2348600)}</div>
-        <div style={{ fontSize: 12, color: '#A3ABBA', marginTop: 8 }}>
-          <span style={{ color: '#FFB340', fontWeight: 600 }}>● {t('landing.p.period')}</span> · {t('landing.p.periodLeft').replace('{amount}', m(1126000))}
+      {/* Tarjeta (look A, 2026-12-10): "Puedes gastar hoy" on top, the period's days under it. */}
+      <div style={{ marginTop: 10, borderRadius: 20, padding: '14px 16px', background: '#4A5BD8', color: '#fff' }}>
+        <div style={{ fontSize: 12, opacity: 0.85 }}>{t('landing.p.canSpend')}</div>
+        <div className="lnd-num" style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-.035em', marginTop: 2 }}>{m(84300)}</div>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 30, marginTop: 8 }}>
+          {[12, 20, 8, 26, 14, 18, 30, 6, 6, 6, 6, 6, 6, 6, 6].map((h, i) => <span key={i} style={{ flex: 1, height: h, borderRadius: 3, background: i === 6 ? '#FFB340' : i < 6 ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.3)' }} />)}
         </div>
+      </div>
+      <div style={{ padding: '14px 2px 12px' }}>
+        <div style={{ fontSize: 12, color: '#A3ABBA' }}>{t('landing.p.hi')}</div>
+        <div className="lnd-num" style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-.03em', marginTop: 2 }}>{m(2348600)}</div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, background: '#232936', borderRadius: 18, overflow: 'hidden', border: '1px solid #232936' }}>
         <div style={cell}><div style={cellLabel}>{t('landing.p.received')}</div><div style={{ ...cellValue, color: '#3DD16B' }}>{m(6100000)}</div></div>
@@ -362,39 +360,49 @@ function AppHome({ t, language }: { t: T; language: Language }) {
 
 const chip: CSSProperties = { height: 30, padding: '0 11px', borderRadius: 15, display: 'flex', alignItems: 'center', fontSize: 12, fontWeight: 600, boxSizing: 'border-box' };
 
+/** Nuevo movimiento, compact (2026-12-10), over the phone's own number keyboard (never one of ours). */
 function NewExpense({ t, language }: { t: T; language: Language }) {
-  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', '⌫'];
+  const keys: [string, string][] = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['', ''], ['0', ''], ['⌫', '']];
   return (
     <>
       <div className="lnd-abs" style={{ background: '#0B0D12', opacity: 0.5 }} />
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: 52, background: '#151922', borderRadius: '26px 26px 0 0', padding: '10px 18px 16px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: 52, background: '#151922', borderRadius: '26px 26px 0 0', padding: '10px 18px 0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column' }}>
         <div style={{ width: 36, height: 5, borderRadius: 3, background: '#3A4250', margin: '0 auto 10px' }} />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ color: '#6B8AFF', fontSize: 15 }}>{t('landing.p.cancel')}</span>
           <span style={{ fontWeight: 700, fontSize: 15 }}>{t('landing.p.newExpense')}</span>
-          <span style={{ height: 30, padding: '0 14px', borderRadius: 15, background: '#6B8AFF', color: '#0B0D12', fontWeight: 700, fontSize: 13, display: 'grid', placeItems: 'center' }}>{t('landing.p.save')}</span>
+          <span style={{ width: 30 }} />
         </div>
-        <div style={{ textAlign: 'center', padding: '22px 0 6px' }}>
-          <span style={{ fontSize: 26, fontWeight: 700, color: '#7C8595', verticalAlign: 'top', marginRight: 4 }}>$</span>
-          <span className="lnd-num" style={{ fontSize: 48, fontWeight: 700, letterSpacing: '-.03em' }}>{money(86500, language).slice(2)}</span>
+        <div style={{ textAlign: 'center', padding: '18px 0 4px' }}>
+          <span style={{ fontSize: 22, fontWeight: 700, color: '#7C8595', verticalAlign: 'top', marginRight: 4 }}>$</span>
+          <span className="lnd-num" style={{ fontSize: 44, fontWeight: 700, letterSpacing: '-.03em' }}>{money(86500, language).slice(2)}</span>
         </div>
-        <div style={{ textAlign: 'center', fontSize: 15 }}>{t('landing.p.concept')}</div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', background: '#0B0D12', borderRadius: 12, padding: 3, marginTop: 16 }}>
+        <div style={{ textAlign: 'center', fontSize: 14 }}>{t('landing.p.concept')}</div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', background: '#0B0D12', borderRadius: 12, padding: 3, marginTop: 12 }}>
           <span style={segOn}>{t('landing.p.expense')}</span>
           <span style={segOff}>{t('landing.p.income')}</span>
           <span style={segOff}>{t('landing.p.saving')}</span>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 10 }}>
           <span style={{ ...chip, border: '1px solid #F7945A', background: 'rgba(247,148,90,.16)' }}>{t('landing.p.food')}</span>
           <span style={{ ...chip, border: '1px solid #232936' }}>{t('landing.p.outings')}</span>
           <span style={{ ...chip, border: '1px dashed #2B323E', color: '#A3ABBA' }}>{t('landing.p.more')}</span>
         </div>
-        <div style={{ textAlign: 'center', fontSize: 12, color: '#A3ABBA', marginTop: 12 }}>{t('landing.p.meta')}</div>
-        <div style={{ flex: 1 }} />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 7, marginBottom: 10 }}>
-          {keys.map((k) => <span key={k} style={{ height: 44, borderRadius: 13, background: '#1D222C', display: 'grid', placeItems: 'center', fontSize: 20, fontWeight: 500 }}>{k}</span>)}
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 8 }}>
+          {(['landing.p.today', 'landing.p.debit', 'landing.p.split'] as const).map((k) => <span key={k} style={{ ...chip, height: 26, background: '#1D222C', color: '#A3ABBA' }}>{t(k)}</span>)}
         </div>
-        <div style={{ height: 48, borderRadius: 15, background: '#6B8AFF', color: '#0B0D12', fontWeight: 700, fontSize: 15, display: 'grid', placeItems: 'center' }}>{t('landing.p.saveExpense')}</div>
+        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+          <span style={{ width: 52, height: 44, borderRadius: 13, background: '#1D222C', color: '#A3ABBA', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 600 }}>{t('landing.p.repeat')}</span>
+          <span style={{ flex: 1, height: 44, borderRadius: 22, background: '#6B8AFF', color: '#0B0D12', fontWeight: 700, fontSize: 15, display: 'grid', placeItems: 'center' }}>{t('landing.p.saveExpense')}</span>
+        </div>
+        <div style={{ flex: 1 }} />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 6, margin: '10px -12px 0', padding: '8px 6px 22px', background: '#2B2F38' }}>
+          {keys.map(([k, l], i) => (
+            <span key={i} style={{ height: 40, borderRadius: 6, background: k && k !== '⌫' ? '#5B5F68' : 'transparent', display: 'grid', placeItems: 'center', lineHeight: 1 }}>
+              <span style={{ fontSize: 19 }}>{k}{l && <span style={{ display: 'block', fontSize: 8, letterSpacing: '.12em', textAlign: 'center', marginTop: 1 }}>{l}</span>}</span>
+            </span>
+          ))}
+        </div>
       </div>
     </>
   );

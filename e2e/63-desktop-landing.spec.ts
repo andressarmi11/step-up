@@ -24,11 +24,11 @@ test('desktop shows only the landing, on any route, with no console errors', asy
 
 test('ES/EN translates the page and the phone', async ({ page }) => {
   await page.goto('');
-  await expect(page.getByText('Hola de nuevo')).toBeVisible();
+  await expect(page.getByText('Entra o crea tu cuenta')).toBeVisible();
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByText('Your money,', { exact: true })).toBeVisible();
-  await expect(page.getByText('Welcome back')).toBeVisible();
+  await expect(page.getByText('Sign in or create your account')).toBeVisible();
   await expect(page.getByText('Step 1 of 10')).toBeVisible();
   await page.getByRole('button', { name: 'Step 8' }).click();
   await expect(page.getByText('Hi, Vicent. You have left in October')).toBeVisible();
@@ -53,7 +53,7 @@ test('the tutorial plays every 5 s, and arrows, dots and pause work', async ({ p
   await expect(page.getByText('Paso 10 de 10')).toBeVisible();
 
   await page.getByRole('button', { name: 'Paso 8', exact: true }).click();
-  await expect(page.getByText('Hola, Vicent. Te queda en octubre')).toBeVisible();
+  await expect(page.getByText('Hola, Vicent. Te queda en Octubre')).toBeVisible();
   await expect(page.getByText('$ 2.348.600')).toBeVisible();
 
   await page.getByRole('button', { name: 'Pausar' }).click();
