@@ -25,7 +25,7 @@ import { SplitSection, useSplit } from '@/features/shared/SplitSection';
 import { useSharedAction, useSharedState } from '@/features/shared/useShared';
 import { calculateCreditCardCycle, initialStatus } from '@/domain/credit-card/cycle';
 import { inferFromConcept, normalize } from '@/domain/inference/conceptInference';
-import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
+import { formatMoney, groupTyped, parseMoney, shownTyped, unshownTyped } from '@/domain/money/format';
 import { interpretText } from '@/domain/nlp/interpret';
 import { DEFAULT_CATEGORIES } from '@/domain/seed/defaultCategories';
 import { categoryColor } from '@/domain/seed/categoryColor';
@@ -460,11 +460,12 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   // it's kept as typed and saved rounded, with a line that says so.
   const decimal = scaleOf(cur) > 1;
   const rounded = !group && cur === mainCurrency && original !== null && amount !== null && original !== amount;
-  const figure = !amountText ? '' : decimal ? amountText : formatMoney(Number(amountText), cur).replace(symbol, '').trim();
+  // Every currency groups its thousands, cents included (Root, 2026-12-11).
+  const figure = !amountText ? '' : decimal ? shownTyped(amountText, cur) : formatMoney(Number(amountText), cur).replace(symbol, '').trim();
   const hasAmount = group ? sharedAmount > 0 : !!(amount && amount > 0);
   const amountColor = !hasAmount ? 'var(--text-dim)' : income ? 'var(--positive-text)' : 'var(--text)';
   const shownMain = group ? (sharedAmount && fxRate !== null ? convert(toUnits(sharedAmount, cur), fxRate) : null) : amount;
-  const typeAmount = (raw: string) => setAmountText(decimal ? cleanTyped(raw, cur) : raw.replace(/[^0-9]/g, '').slice(0, 12));
+  const typeAmount = (raw: string) => setAmountText(decimal ? cleanTyped(unshownTyped(raw, figure, cur), cur) : raw.replace(/[^0-9]/g, '').slice(0, 12));
   const reminderOn = reminder !== 'none';
 
   async function requestClose() {

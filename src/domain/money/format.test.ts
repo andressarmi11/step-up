@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCompact, formatMoney, formatMoneyCents, parseMoney } from './format';
+import { formatCompact, formatMoney, formatMoneyCents, parseMoney, shownTyped, unshownTyped } from './format';
 
 describe('formatMoney', () => {
   it('uses Colombian format with a dot as thousands separator', () => {
@@ -95,5 +95,24 @@ describe('parity with the native app', () => {
     } finally {
       setMoneyLocale('es-CO', 'COP');
     }
+  });
+});
+
+describe('shownTyped / unshownTyped (amounts with cents, 1.43.1)', () => {
+  it('groups the thousands the way each currency writes them', () => {
+    expect(shownTyped('20000', 'USD')).toBe('20,000');
+    expect(shownTyped('20000.5', 'USD')).toBe('20,000.5');
+    expect(shownTyped('1234567.', 'EUR')).toBe('1.234.567,');
+    expect(shownTyped('0.99', 'USD')).toBe('0.99');
+  });
+  it('reads back what the field shows, with either key as the decimal point', () => {
+    expect(unshownTyped('20,0000', '20,000', 'USD')).toBe('200000');
+    expect(unshownTyped('20,000.', '20,000', 'USD')).toBe('20000.');
+    expect(unshownTyped('20,000,', '20,000', 'USD')).toBe('20000.');
+    expect(unshownTyped('2,00', '2,000', 'USD')).toBe('200');
+    expect(unshownTyped('20.000,5', '20.000,', 'EUR')).toBe('20000.5');
+    expect(unshownTyped('20.', '20', 'EUR')).toBe('20.');
+    expect(unshownTyped('4,99', '', 'USD')).toBe('4.99');
+    expect(unshownTyped('1,234', '', 'USD')).toBe('1234');
   });
 });
