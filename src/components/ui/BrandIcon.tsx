@@ -20,7 +20,7 @@ export function BrandTile({ brand, size = 38 }: { brand: Brand; size?: number })
       <span style={{
         width: inner, height: inner, borderRadius: Math.round(inner * 0.28),
         display: 'grid', placeItems: 'center', background: brand.bg, color: brand.fg,
-        fontSize: Math.round(inner * font), fontWeight: 800, letterSpacing: len > 2 ? '-0.03em' : 0,
+        fontSize: Math.round(inner * font), fontWeight: 600, letterSpacing: len > 2 ? '-0.03em' : 0,
         lineHeight: 1, fontFamily: 'var(--font-ui)',
       }}>
         {brand.mark}

@@ -61,7 +61,7 @@ export function NewPasswordScreen() {
         <p style={{ textAlign: 'center', margin: '0 0 10px', color: 'var(--q10)' }}>
           <IconKey size={38} stroke={1.6} aria-hidden />
         </p>
-        <h1 style={{ textAlign: 'center', fontSize: 'var(--text-xl)', fontWeight: 700, margin: '0 0 4px' }}>
+        <h1 style={{ textAlign: 'center', fontSize: 'var(--text-xl)', fontWeight: 600, margin: '0 0 4px' }}>
           {t('auth.newPassword')}
         </h1>
         <p style={{ textAlign: 'center', color: 'var(--text-muted)', margin: '0 0 24px', fontSize: 'var(--text-base)' }}>

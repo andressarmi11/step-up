@@ -42,7 +42,7 @@ export function TripCard({ trip, rows, onOpen, highlight }: {
       }}
     >
       <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8, rowGap: 2 }}>
-        <span style={{ flex: '1 1 140px', minWidth: 0, fontSize: 'var(--fs-17)', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{trip.name}</span>
+        <span style={{ flex: '1 1 140px', minWidth: 0, fontSize: 'var(--fs-17)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{trip.name}</span>
         <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{fill(t('trips.dates'), { from: dateLabel(trip.startDate, t), to: dateLabel(trip.endDate, t) })}</span>
       </span>
       <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>

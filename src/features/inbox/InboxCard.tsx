@@ -35,7 +35,7 @@ export function InboxCard({ style }: { style?: React.CSSProperties }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 14px 10px' }}>
         <IconTile tint="var(--q10)"><IconBolt size={17} stroke={2} /></IconTile>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <h2 style={{ margin: 0, fontWeight: 700, fontSize: 'var(--fs-17)' }}>
+          <h2 style={{ margin: 0, fontWeight: 600, fontSize: 'var(--fs-17)' }}>
             {n === 1 ? t('inbox.pendingOne') : fill(t('inbox.pendingMany'), { n })}
           </h2>
           <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('inbox.cardNote')}</span>
@@ -77,11 +77,11 @@ export function InboxCard({ style }: { style?: React.CSSProperties }) {
             <span
               className="figures"
               style={{
-                flex: 'none', fontWeight: 700, fontSize: 'var(--fs-15)',
+                flex: 'none', fontWeight: 600, fontSize: 'var(--fs-15)',
                 color: noAmount ? 'var(--danger-text)' : income ? 'var(--positive-text)' : 'var(--text)',
               }}
             >
-              {noAmount ? t('inbox.noAmount') : `${income ? '+ ' : ''}${formatMoney(d.amount!, d.currency)}`}
+              {noAmount ? t('inbox.noAmount') : `${income ? '+' : ''}${formatMoney(d.amount!, d.currency)}`}
             </span>
           </button>
         );

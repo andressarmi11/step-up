@@ -117,7 +117,7 @@ export function SeriesChart({ spec, buckets, values, compact = false }: {
               <circle key={i} cx={cx(i)} cy={y(v)} r={sel === i || i === n - 1 ? 3.5 : 2} fill={SERIES_COLOR[s]} />
             ))}
             {!compact && (
-              <text x={cx(n - 1)} y={y(lastV) - 7} textAnchor="end" fontSize={9} fontWeight={700} fill="var(--text)" className="figures">{shortAmount(lastV)}</text>
+              <text x={cx(n - 1)} y={y(lastV) - 7} textAnchor="end" fontSize={9} fontWeight={600} fill="var(--text)" className="figures">{shortAmount(lastV)}</text>
             )}
           </g>
         );

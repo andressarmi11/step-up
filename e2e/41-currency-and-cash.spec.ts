@@ -92,5 +92,5 @@ test('telling the app "20 dólares en efectivo" understands both', async ({ page
 
   await expect(sheet.getByText(/tasa de hoy 4\.000/i)).toBeVisible();
   await sheet.getByRole('button', { name: 'Guardar', exact: true }).click();
-  await expect(sheet.getByText(/Anotado: \$ 80\.000/)).toBeVisible();
+  await expect(sheet.getByText(/Anotado: \$\s80\.000/)).toBeVisible();
 });

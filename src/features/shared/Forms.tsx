@@ -45,7 +45,7 @@ export function FormShell({ layout, title, subtitle, width, cta, onClose, childr
   if (layout === 'phone') {
     return (
       <>
-        <h1 style={{ margin: '4px 0 2px', fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.025em' }}>{title}</h1>
+        <h1 style={{ margin: '4px 0 2px', fontSize: 'var(--fs-22)', fontWeight: 600, letterSpacing: '-0.025em' }}>{title}</h1>
         {subtitle && <p style={{ margin: 0, fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{subtitle}</p>}
         {children}
         <div
@@ -86,7 +86,7 @@ export function FormShell({ layout, title, subtitle, width, cta, onClose, childr
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ flex: 1 }}>
-            <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-22)' }}>{title}</span>
+            <span style={{ display: 'block', fontWeight: 600, fontSize: 'var(--fs-22)' }}>{title}</span>
             {subtitle && <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{subtitle}</span>}
           </span>
           <button type="button" aria-label={t('shared.close')} onClick={onClose} style={{ width: 34, height: 34, borderRadius: 999, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text-muted)', cursor: 'pointer' }}>✕</button>
@@ -253,8 +253,8 @@ export function InviteForm({ layout, group, onClose, onDone }: {
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', minHeight: 44, padding: '0 14px', borderRadius: 14, background: 'var(--paper)', fontSize: 'var(--fs-15)', fontWeight: 600, minWidth: 0 }}>
             <span data-testid="invite-link" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{displayLink(link)}</span>
           </div>
-          <button type="button" onClick={copy} style={{ ...ghostButton, minHeight: 44, color: 'var(--q10-text)', fontWeight: 700 }}>{t('shared.copy')}</button>
-          <button type="button" onClick={whatsapp} style={{ minHeight: 44, padding: '0 16px', borderRadius: 14, border: 'none', background: 'var(--whatsapp)', color: 'var(--on-whatsapp)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>{t('shared.whatsappShort')}</button>
+          <button type="button" onClick={copy} style={{ ...ghostButton, minHeight: 44, color: 'var(--q10-text)', fontWeight: 600 }}>{t('shared.copy')}</button>
+          <button type="button" onClick={whatsapp} style={{ minHeight: 44, padding: '0 16px', borderRadius: 14, border: 'none', background: 'var(--whatsapp)', color: 'var(--on-whatsapp)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>{t('shared.whatsappShort')}</button>
         </div>
       ) : (
         <div style={{ ...card, overflow: 'visible', padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -262,7 +262,7 @@ export function InviteForm({ layout, group, onClose, onDone }: {
             <span data-testid="invite-link" style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{displayLink(link)}</span>
             <TextButton onClick={copy}>{t('shared.copy')}</TextButton>
           </div>
-          <button type="button" onClick={whatsapp} style={{ minHeight: 44, borderRadius: 14, border: 'none', background: 'var(--whatsapp)', color: 'var(--on-whatsapp)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>{t('shared.whatsapp')}</button>
+          <button type="button" onClick={whatsapp} style={{ minHeight: 44, borderRadius: 14, border: 'none', background: 'var(--whatsapp)', color: 'var(--on-whatsapp)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>{t('shared.whatsapp')}</button>
         </div>
       )}
       {/* People invited from "Agregar personas" who haven't answered yet. */}

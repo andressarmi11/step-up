@@ -49,7 +49,7 @@ export function SyncIndicator({ status, error, onReintentar }: {
         onClick={onReintentar}
         style={{
           border: 'none', background: 'none', color: 'var(--q10-text)',
-          fontWeight: 700, fontSize: 'var(--text-sm)', cursor: 'pointer', padding: '0 2px',
+          fontWeight: 600, fontSize: 'var(--text-sm)', cursor: 'pointer', padding: '0 2px',
         }}
       >
         {translate('action.retry')}

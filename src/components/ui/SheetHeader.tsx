@@ -23,7 +23,7 @@ export function SheetHeader({ title, subtitle, onClose, lead, trailing, size = 1
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 34 }}>
       <span style={{ flex: 1, minWidth: 0 }}>
-        {lead ?? <h2 style={{ margin: 0, fontSize: size, fontWeight: 700 }}>{title}</h2>}
+        {lead ?? <h2 style={{ margin: 0, fontSize: size, fontWeight: 600 }}>{title}</h2>}
         {subtitle && <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{subtitle}</span>}
       </span>
       {trailing}
@@ -51,7 +51,7 @@ export function SheetFormHeader({ title, onCancel }: { title: ReactNode; onCance
       >
         {t('action.cancel')}
       </button>
-      <h2 style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 700, textAlign: 'center' }}>{title}</h2>
+      <h2 style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 600, textAlign: 'center' }}>{title}</h2>
       <span />
     </div>
   );

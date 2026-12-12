@@ -19,7 +19,7 @@ export function LegalDocBody({ slug }: { slug: LegalSlug }) {
           <section key={i} style={{ marginBottom: 24 }}>
             {bloque.h && (
               <h2 style={{
-                margin: '0 0 8px', fontSize: 'var(--text-md)', fontWeight: 700,
+                margin: '0 0 8px', fontSize: 'var(--text-md)', fontWeight: 600,
                 letterSpacing: '-0.01em',
               }}>
                 {bloque.h}

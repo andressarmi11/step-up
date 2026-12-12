@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { Chevron } from '@/components/ui/Chevron';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useBreakpoint } from '@/app/useBreakpoint';
 import { useVisualViewport } from '@/app/useVisualViewport';
@@ -98,13 +99,13 @@ export function HelpMeSaveScreen() {
   if (desktop) {
     return (
       <div>
-        <button type="button" onClick={close} style={linkButton}>‹ {t(fromBudgets ? 'save.backBudgets' : 'save.backAnalysis')}</button>
+        <button type="button" onClick={close} style={linkButton}><Chevron dir="left" />{t(fromBudgets ? 'save.backBudgets' : 'save.backAnalysis')}</button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 6, flexWrap: 'wrap' }}>
-          <h1 style={{ margin: 0, fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-.025em' }}>{t('save.title')}</h1>
+          <h1 style={{ margin: 0, fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-.025em' }}>{t('save.title')}</h1>
           {/* Beside the title, so the open panel never covers "Cerrar AI". */}
           {aiOn && (
             <button type="button" aria-pressed={chatOpen} onClick={() => setChatOpen((o) => !o)} style={{
-              height: 36, padding: '0 14px', borderRadius: 14, border: '1px solid var(--line-strong)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer',
+              height: 36, padding: '0 14px', borderRadius: 14, border: '1px solid var(--line-strong)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer',
               background: chatOpen ? 'var(--surface-sunken)' : 'color-mix(in srgb, var(--positive) 12%, var(--surface))',
               color: chatOpen ? 'var(--text)' : 'var(--positive-text)',
             }}>
@@ -127,7 +128,7 @@ export function HelpMeSaveScreen() {
               </div>
               <Feasibility d={d} />
               <section aria-label={t('save.whereToCut')} style={{ ...card, overflow: 'hidden' }}>
-                <div style={{ padding: '16px 20px 6px', fontWeight: 700, fontSize: 'var(--fs-17)' }}>{t('save.whereToCut')}</div>
+                <div style={{ padding: '16px 20px 6px', fontWeight: 600, fontSize: 'var(--fs-17)' }}>{t('save.whereToCut')}</div>
                 {cutsOf(d).map((c) => <CutRowDesktop key={c.categoryId} c={c} d={d} {...cuts} />)}
                 {cutsOf(d).length === 0 && <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 'var(--fs-15)' }}>{t('save.noCuts')}</div>}
                 <ResetCuts d={d} style={{ padding: '10px 20px' }} />
@@ -135,17 +136,17 @@ export function HelpMeSaveScreen() {
               </section>
               {othersOf(d).length > 0 && (
                 <section aria-label={t('save.otherCats')} style={{ ...card, overflow: 'hidden' }}>
-                  <div style={{ padding: '16px 20px 6px', fontWeight: 700, fontSize: 'var(--fs-17)' }}>{t('save.otherCats')}</div>
+                  <div style={{ padding: '16px 20px 6px', fontWeight: 600, fontSize: 'var(--fs-17)' }}>{t('save.otherCats')}</div>
                   {othersOf(d).map((c) => <CutRowDesktop key={c.categoryId} c={c} d={d} testId="other" />)}
                 </section>
               )}
             </div>
             <aside aria-label={t('save.customize')} style={{ ...card, padding: 20, position: 'sticky', top: 20 }}>
-              <div style={{ fontWeight: 700, fontSize: 'var(--fs-17)' }}>{t('save.customize')}</div>
+              <div style={{ fontWeight: 600, fontSize: 'var(--fs-17)' }}>{t('save.customize')}</div>
               <Customize d={d} compact />
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 20, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
                 <span style={{ fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{t(d.mode === 'goal' ? 'save.footGoal' : 'save.footMonthly')}</span>
-                <span className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 700, color: 'var(--positive-text)' }}>{money(d.perMonth)}</span>
+                <span className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 600, color: 'var(--positive-text)' }}>{money(d.perMonth)}</span>
               </div>
               <Cta d={d} onClick={() => void create()} style={{ marginTop: 12, width: '100%', height: 48, fontSize: 'var(--fs-15)' }} />
               {d.active && (
@@ -172,7 +173,7 @@ export function HelpMeSaveScreen() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 44, flex: 'none' }}>
           {/* Opened straight on the chat: back goes where you came from, not to the plan (Root, 2026-12-11). */}
           <button type="button" onClick={() => (askFirst ? navigate(backTo) : go('main'))} style={linkButton}>
-            <span aria-hidden style={{ fontSize: 'var(--fs-22)', lineHeight: 1 }}>‹</span>{askFirst ? t(fromBudgets ? 'save.backBudgets' : 'save.backAnalysis') : t('ai.back')}
+            <Chevron dir="left" size={20} />{askFirst ? t(fromBudgets ? 'save.backBudgets' : 'save.backAnalysis') : t('ai.back')}
           </button>
           <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)', fontWeight: 600 }}>{t('ai.step')}</span>
         </div>
@@ -194,7 +195,7 @@ export function HelpMeSaveScreen() {
       <div id="plan-scroll" className="noscroll" style={{ position: 'absolute', inset: 0, overflowY: 'auto', padding: 'calc(var(--safe-top) + 12px) 20px 230px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 44 }}>
           <button type="button" onClick={() => (step === 'custom' ? go('main') : close())} style={linkButton}>
-            <span aria-hidden style={{ fontSize: 'var(--fs-22)', lineHeight: 1 }}>‹</span>{backLabel}
+            <Chevron dir="left" size={20} />{backLabel}
           </button>
           <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)', fontWeight: 600 }}>{stepLabel}</span>
         </div>
@@ -261,7 +262,7 @@ export function HelpMeSaveScreen() {
         {step === 'custom' && (<>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '0 4px', fontSize: 'var(--fs-15)' }}>
             <span style={{ color: 'var(--text-muted)' }}>{t(d.mode === 'goal' ? 'save.footGoal' : 'save.footMonthly')}</span>
-            <span className="figures" data-testid="plan-foot-amount" style={{ fontWeight: 700, color: 'var(--positive-text)' }}>{money(d.perMonth)}</span>
+            <span className="figures" data-testid="plan-foot-amount" style={{ fontWeight: 600, color: 'var(--positive-text)' }}>{money(d.perMonth)}</span>
           </div>
           <button type="button" onClick={() => go('main')} style={primaryButton}>{t('save.seePlan')}</button>
         </>)}
@@ -279,9 +280,9 @@ const linkButton: CSSProperties = {
   border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', fontWeight: 500, cursor: 'pointer', padding: 0,
   display: 'flex', alignItems: 'center', gap: 4,
 };
-const titleStyle: CSSProperties = { margin: '4px 0 4px', fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-.025em' };
+const titleStyle: CSSProperties = { margin: '4px 0 4px', fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-.025em' };
 const primaryButton: CSSProperties = {
-  height: 52, borderRadius: 14, border: 'none', background: 'var(--action)', color: 'var(--on-action)', fontWeight: 700, fontSize: 'var(--fs-17)', cursor: 'pointer',
+  height: 52, borderRadius: 14, border: 'none', background: 'var(--action)', color: 'var(--on-action)', fontWeight: 600, fontSize: 'var(--fs-17)', cursor: 'pointer',
 };
 const secondaryButton: CSSProperties = {
   height: 46, borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--paper)', fontWeight: 600, fontSize: 'var(--fs-15)',
@@ -324,7 +325,7 @@ function Hero({ d, desktop = false }: { d: PlanDraftState; desktop?: boolean }) 
   return (
     <div>
       <div style={{ fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{label}</div>
-      <div className="figures" data-testid="plan-hero-amount" style={{ fontSize: 48, fontWeight: 700, letterSpacing: '-.035em', color: 'var(--positive-text)', marginTop: desktop ? 0 : 4 }}>
+      <div className="figures" data-testid="plan-hero-amount" style={{ fontSize: 48, fontWeight: 600, letterSpacing: '-.035em', color: 'var(--positive-text)', marginTop: desktop ? 0 : 4 }}>
         {money(d.perMonth)}
       </div>
       <div style={{ fontSize: 'var(--fs-15)', color: 'var(--text-muted)', marginTop: desktop ? 4 : 6 }}>{sub}</div>
@@ -346,7 +347,7 @@ function Feasibility({ d }: { d: PlanDraftState }) {
       display: 'flex', gap: 8, padding: '10px 12px', borderRadius: 14, marginBottom: 12, fontSize: 'var(--fs-13)', lineHeight: 1.45,
       background: `color-mix(in srgb, ${tone} 12%, transparent)`, color,
     }}>
-      <span aria-hidden style={{ fontWeight: 700 }}>{p.level === 'ok' ? '✓' : '!'}</span>
+      <span aria-hidden style={{ fontWeight: 600 }}>{p.level === 'ok' ? '✓' : '!'}</span>
       <span>{fill(t(key[p.level]), { want: money(p.want), max: money(p.maxCut), total: money(p.total) })}</span>
     </div>
   );
@@ -364,7 +365,7 @@ function Distribution({ d, desktop = false }: { d: PlanDraftState; desktop?: boo
   ].filter((x) => x.value > 0);
   return (
     <div>
-      <div style={{ fontWeight: 700, fontSize: desktop ? 'var(--fs-15)' : 'var(--fs-17)' }}>{t('save.howMoney')}</div>
+      <div style={{ fontWeight: 600, fontSize: desktop ? 'var(--fs-15)' : 'var(--fs-17)' }}>{t('save.howMoney')}</div>
       <div aria-hidden style={{ display: 'flex', gap: 3, height: 12, margin: desktop ? '12px 0' : '14px 0 12px' }}>
         {parts.map((x) => <span key={x.key} style={{ flex: x.value, background: x.color, borderRadius: 6, minWidth: 4 }} />)}
       </div>
@@ -373,7 +374,7 @@ function Distribution({ d, desktop = false }: { d: PlanDraftState; desktop?: boo
           <div key={x.key} style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
             <span style={{ width: 8, height: 8, borderRadius: 4, background: x.color, flex: 'none' }} />
             <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-12)', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.label}</span>
-            <span className="figures" style={{ fontSize: 'var(--fs-12)', fontWeight: 700 }}>{short(x.value)}</span>
+            <span className="figures" style={{ fontSize: 'var(--fs-12)', fontWeight: 600 }}>{short(x.value)}</span>
           </div>
         ))}
       </div>
@@ -399,7 +400,7 @@ function EffortTag({ c }: { c: CategoryPlan }) {
   const hard = c.effort === 'hard';
   return (
     <span style={{
-      fontSize: 'var(--fs-12)', fontWeight: 700, padding: '2px 7px', borderRadius: 7, flex: 'none',
+      fontSize: 'var(--fs-12)', fontWeight: 600, padding: '2px 7px', borderRadius: 7, flex: 'none',
       background: `color-mix(in srgb, ${hard ? 'var(--danger)' : 'var(--q25)'} 14%, transparent)`,
       color: hard ? 'var(--danger-text)' : 'var(--q25-text, var(--q25))',
     }}>
@@ -447,7 +448,7 @@ function CutDetails({ c, d, ask, a, desktop = false }: { c: CategoryPlan; d: Pla
   const tips = cut && !c.fixed && !c.locked ? tipsOf(t, c.categoryId) : [];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {fact && <span data-testid="cut-fact" className="figures" style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--q25-text, var(--q25))' }}>{fact}</span>}
+      {fact && <span data-testid="cut-fact" className="figures" style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--q25-text, var(--q25))' }}>{fact}</span>}
       {cut && (
         <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text)', lineHeight: 1.45, ...(desktop ? {} : { padding: '9px 11px', borderRadius: 10, background: 'var(--paper)' }) }}>
           {whyText(t, c)}
@@ -456,7 +457,7 @@ function CutDetails({ c, d, ask, a, desktop = false }: { c: CategoryPlan; d: Pla
       {!cut && c.fixed && <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('save.whyFixed')}</span>}
       {tips.length > 0 && (
         <div>
-          <div style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--text-muted)', marginBottom: 4 }}>{t('ai.tipsTitle')}</div>
+          <div style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>{t('ai.tipsTitle')}</div>
           <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 4 }}>
             {tips.map((x) => (
               <li key={x} style={{ display: 'flex', gap: 8, fontSize: 'var(--fs-13)', lineHeight: 1.4 }}>
@@ -471,7 +472,7 @@ function CutDetails({ c, d, ask, a, desktop = false }: { c: CategoryPlan; d: Pla
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); ask(c.categoryId, name); }}
-          style={{ alignSelf: 'flex-start', textAlign: 'left', border: 'none', background: 'none', padding: '2px 0', color: 'var(--positive-text)', fontWeight: 700, fontSize: 'var(--fs-13)', cursor: 'pointer' }}
+          style={{ alignSelf: 'flex-start', textAlign: 'left', border: 'none', background: 'none', padding: '2px 0', color: 'var(--positive-text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer' }}
         >
           {fill(t('ai.askAbout'), { name: name.toLowerCase() })}
         </button>
@@ -507,7 +508,7 @@ function CutRow({ c, d, first, testId = 'cut', ask, a }: { c: CategoryPlan; d: P
           <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
             <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-15)', fontWeight: 600 }}>{cat.name}</span>
             <EffortTag c={c} />
-            <span className="figures" style={{ fontSize: 'var(--fs-13)', fontWeight: 700, color: c.cut > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>− {short(c.cut)}</span>
+            <span className="figures" style={{ fontSize: 'var(--fs-13)', fontWeight: 600, color: c.cut > 0 ? 'var(--positive-text)' : 'var(--text-faint)' }}>− {short(c.cut)}</span>
           </span>
           <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 1 }}>
             {c.cut > 0 ? fromTo(t, c, d.weekly) : otherSub(t, c)}
@@ -560,10 +561,10 @@ function AskEntry({ onClick }: { onClick: () => void }) {
     }}>
       <AiIcon size={36} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-15)' }}>{t('ai.entryTitle')}</span>
+        <span style={{ display: 'block', fontWeight: 600, fontSize: 'var(--fs-15)' }}>{t('ai.entryTitle')}</span>
         <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 1 }}>{t('ai.entrySub')}</span>
       </span>
-      <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 'var(--fs-22)' }}>›</span>
+      <span aria-hidden style={{ color: 'var(--text-faint)', display: 'flex', flex: 'none' }}><Chevron dir="right" size={20} /></span>
     </button>
   );
 }
@@ -635,8 +636,8 @@ function Cta({ d, onClick, style }: { d: PlanDraftState; onClick: () => void; st
       onClick={onClick}
       disabled={!on}
       style={{
-        borderRadius: 14, border: 'none', fontWeight: 700, cursor: on ? 'pointer' : 'default',
-        background: on ? 'var(--q10)' : 'var(--surface-sunken)', color: on ? 'var(--on-accent)' : 'var(--text-faint)', ...style,
+        borderRadius: 14, border: 'none', fontWeight: 600, cursor: on ? 'pointer' : 'default',
+        background: on ? 'var(--action)' : 'var(--surface-sunken)', color: on ? 'var(--on-action)' : 'var(--text-faint)', ...style,
       }}
     >
       {t(d.active ? 'save.update' : 'save.create')}
@@ -673,14 +674,14 @@ function Seg<V extends string>({ label, options, value, onChange, small = false 
 }
 
 function MiniStepper({ label, text, onDec, onInc, dec = '−', inc = '+', width = 74 }: {
-  label: string; text: string; onDec: () => void; onInc: () => void; dec?: string; inc?: string; width?: number;
+  label: string; text: string; onDec: () => void; onInc: () => void; dec?: ReactNode; inc?: ReactNode; width?: number;
 }) {
   const { t } = useLanguage();
   const btn: CSSProperties = { width: 32, height: 32, border: 'none', borderRadius: 9, background: 'var(--surface-sunken)', cursor: 'pointer', fontSize: 'var(--fs-17)', color: 'var(--text)' };
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'var(--paper)', borderRadius: 14, padding: 3, flex: 'none' }}>
       <button type="button" aria-label={fill(t('set.stepLess'), { label })} onClick={onDec} style={btn}>{dec}</button>
-      <span aria-live="polite" aria-label={label} className="figures" style={{ minWidth: width, textAlign: 'center', fontWeight: 700, fontSize: 'var(--fs-15)' }}>{text}</span>
+      <span aria-live="polite" aria-label={label} className="figures" style={{ minWidth: width, textAlign: 'center', fontWeight: 600, fontSize: 'var(--fs-15)' }}>{text}</span>
       <button type="button" aria-label={fill(t('set.stepMore'), { label })} onClick={onInc} style={btn}>{inc}</button>
     </span>
   );
@@ -772,7 +773,7 @@ function Customize({ d, compact = false }: { d: PlanDraftState; compact?: boolea
         {d.start === 'other' && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: compact ? 10 : 0 }}>
             <span style={{ fontSize: 'var(--fs-15)' }}>{t('save.startMonth')}</span>
-            <MiniStepper label={t('save.startMonth')} text={monthYear(`${d.startMonthShown.y}-${String(d.startMonthShown.m).padStart(2, '0')}-01`)} dec="‹" inc="›" width={84}
+            <MiniStepper label={t('save.startMonth')} text={monthYear(`${d.startMonthShown.y}-${String(d.startMonthShown.m).padStart(2, '0')}-01`)} dec={<Chevron dir="left" />} inc={<Chevron dir="right" />} width={84}
               onDec={() => d.setStartOffset(d.startOffset - 1)} onInc={() => d.setStartOffset(d.startOffset + 1)} />
           </div>
         )}
@@ -875,7 +876,7 @@ function Customize({ d, compact = false }: { d: PlanDraftState; compact?: boolea
                   <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-12)', color: c.fixed ? 'var(--text-faint)' : 'var(--text-muted)' }}>{subOf(t, c)}</span>
                 </span>
                 <span style={{
-                  display: 'flex', alignItems: 'center', height: 30, padding: '0 11px', borderRadius: 999, fontSize: 'var(--fs-12)', fontWeight: 700, flex: 'none',
+                  display: 'flex', alignItems: 'center', height: 30, padding: '0 11px', borderRadius: 999, fontSize: 'var(--fs-12)', fontWeight: 600, flex: 'none',
                   background: off ? 'var(--surface-sunken)' : 'color-mix(in srgb, var(--positive) 14%, transparent)',
                   color: off ? 'var(--text-muted)' : 'var(--positive-text)',
                 }}>
@@ -928,7 +929,7 @@ function Done({ plan, d }: { plan: SavingsPlan; d: PlanDraftState }) {
         }}>
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12l5 5l10 -10" /></svg>
         </span>
-        <h1 style={{ margin: '14px 0 4px', fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-.02em' }}>{t('save.doneTitle')}</h1>
+        <h1 style={{ margin: '14px 0 4px', fontSize: 'var(--fs-22)', fontWeight: 600, letterSpacing: '-.02em' }}>{t('save.doneTitle')}</h1>
         <p style={{ margin: 0, fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{sub}</p>
       </div>
       <div style={{ ...card, overflow: 'hidden', marginTop: 18 }}>
@@ -937,13 +938,13 @@ function Done({ plan, d }: { plan: SavingsPlan; d: PlanDraftState }) {
             <CategoryAvatar icon={r.icon} color={r.color} size={36} />
             <span style={{ flex: 1, fontSize: 'var(--fs-15)', fontWeight: 500 }}>{r.name}</span>
             <span style={{
-              fontSize: 'var(--fs-12)', fontWeight: 700, padding: '3px 8px', borderRadius: 8,
+              fontSize: 'var(--fs-12)', fontWeight: 600, padding: '3px 8px', borderRadius: 8,
               background: r.kind === 'goal' ? 'color-mix(in srgb, var(--positive) 16%, transparent)' : 'var(--surface-sunken)',
               color: r.kind === 'goal' ? 'var(--positive-text)' : 'var(--text)',
             }}>
               {t(r.kind === 'goal' ? 'budgets.goal' : 'budgets.limit')}
             </span>
-            <span className="figures" style={{ fontWeight: 700, fontSize: 'var(--fs-15)', width: 70, textAlign: 'right' }}>{short(r.amount)}</span>
+            <span className="figures" style={{ fontWeight: 600, fontSize: 'var(--fs-15)', width: 70, textAlign: 'right' }}>{short(r.amount)}</span>
           </div>
         ))}
       </div>

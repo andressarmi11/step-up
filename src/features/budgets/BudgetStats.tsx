@@ -44,9 +44,9 @@ export function BudgetStats({ summary, size = 14 }: { summary: BudgetSummary; si
         <div key={s.key} data-testid={`budget-stat-${s.key}`} style={{ background: 'var(--paper)', borderRadius: 14, padding: size > 14 ? '10px 12px' : '9px 11px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
             <span>{s.label}</span>
-            <span className="figures" style={{ fontWeight: 700, color: s.color }}>{s.totals.pct}%</span>
+            <span className="figures" style={{ fontWeight: 600, color: s.color }}>{s.totals.pct}%</span>
           </div>
-          <div className="figures" style={{ fontSize: size, fontWeight: 700, marginTop: 2 }}>
+          <div className="figures" style={{ fontSize: size, fontWeight: 600, marginTop: 2 }}>
             {fill(t('budgets.statValue'), { spent: columnAmount(s.totals.spent), limit: columnAmount(s.totals.limit) })}
           </div>
         </div>

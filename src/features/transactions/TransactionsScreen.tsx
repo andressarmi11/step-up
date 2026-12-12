@@ -1,4 +1,5 @@
 import { payDaysOf } from '@/domain/period/period';
+import { Chevron } from '@/components/ui/Chevron';
 import { useLanguage } from '@/i18n/language';
 import { Fragment, Suspense, lazy, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -441,7 +442,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <h2 style={{ flex: 1, margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700 }}>{t('transactions.title')}</h2>
+          <h2 style={{ flex: 1, margin: 0, fontSize: 'var(--fs-22)', fontWeight: 600 }}>{t('transactions.title')}</h2>
           {!calendarView && transactions.length > 0 && (
             <button
               type="button"
@@ -480,8 +481,8 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
               <span>
                 {monthTotal.count} {monthTotal.count === 1 ? t('transactions.transaction') : t('transactions.transactionsPl')}
               </span>
-              <span style={{ color: 'var(--positive-text)', fontWeight: 700 }}>+ {formatMoney(monthTotal.income)}</span>
-              <span style={{ color: 'var(--danger-text)', fontWeight: 700 }}>− {formatMoney(monthTotal.expense)}</span>
+              <span style={{ color: 'var(--positive-text)', fontWeight: 600 }}>+ {formatMoney(monthTotal.income)}</span>
+              <span style={{ color: 'var(--danger-text)', fontWeight: 600 }}>− {formatMoney(monthTotal.expense)}</span>
             </div>
           )}
 
@@ -562,7 +563,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                     }}
                   >
                     <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, flex: 'none', background: `var(${group.colorVar})` }} />
-                    <span style={{ fontWeight: 700, fontSize: 'var(--fs-15)', color: `var(${group.colorVar}-text)` }}>{group.label}</span>
+                    <span style={{ fontWeight: 600, fontSize: 'var(--fs-15)', color: `var(${group.colorVar}-text)` }}>{group.label}</span>
                     <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-faint)' }}>{group.rangeLabel}</span>
                     {group.key === nowKey && <NowBadge text={`${t('period.now')} · ${nowDaysLeft(group.end)}`} />}
                     <span style={{ flex: 1 }} />
@@ -799,7 +800,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                     return due && due > today ? (
                       <button type="button" data-testid="card-pay-open" onClick={() => openCardPay(day.cardsPaid[0]!, due)}
                         style={{ border: 'none', background: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }}>
-                        {label} ›
+                        {label} <Chevron dir="right" size={14} />
                       </button>
                     ) : label;
                   })()}</>}
@@ -973,7 +974,7 @@ function NowBadge({ text }: { text: string }) {
     <span
       data-testid="period-now"
       style={{
-        fontSize: 'var(--fs-12)', fontWeight: 700, padding: '2px 8px', borderRadius: 999, whiteSpace: 'nowrap',
+        fontSize: 'var(--fs-12)', fontWeight: 600, padding: '2px 8px', borderRadius: 999, whiteSpace: 'nowrap',
         background: 'var(--q10-soft)', color: 'var(--q10-text)',
       }}
     >

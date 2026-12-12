@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Chevron } from '@/components/ui/Chevron';
 import { addDays, parseISO, toISO } from '@/domain/dates';
 import { buildCalendarGrid, shiftMonthISO } from '@/features/calendar/calendarGrid';
 import { monthName } from '@/components/ui/MonthNav';
@@ -50,11 +51,11 @@ export function MiniCalendar({ value, today, onChange }: {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 2px 6px' }}>
-        <button type="button" aria-label={t('nav.prevMonth')} onClick={() => setView((v) => shiftMonthISO(v.year, v.month, -1))} style={arrowStyle}>‹</button>
-        <span aria-live="polite" style={{ fontSize: 'var(--fs-15)', fontWeight: 700 }}>
+        <button type="button" aria-label={t('nav.prevMonth')} onClick={() => setView((v) => shiftMonthISO(v.year, v.month, -1))} style={arrowStyle}><Chevron dir="left" /></button>
+        <span aria-live="polite" style={{ fontSize: 'var(--fs-15)', fontWeight: 600 }}>
           {monthName(view.month)} {view.year}
         </span>
-        <button type="button" aria-label={t('nav.nextMonth')} onClick={() => setView((v) => shiftMonthISO(v.year, v.month, 1))} style={arrowStyle}>›</button>
+        <button type="button" aria-label={t('nav.nextMonth')} onClick={() => setView((v) => shiftMonthISO(v.year, v.month, 1))} style={arrowStyle}><Chevron dir="right" /></button>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', paddingBottom: 2 }}>
@@ -89,7 +90,7 @@ export function MiniCalendar({ value, today, onChange }: {
                   boxShadow: isToday && !selected ? 'inset 0 0 0 1.5px var(--q10)' : 'none',
                   // Past days a step quieter than the ones ahead.
                   color: selected ? 'var(--on-accent)' : isToday ? 'var(--q10-text)' : cell.date > today ? 'var(--text)' : 'var(--text-muted)',
-                  fontSize: 'var(--fs-15)', fontWeight: selected || isToday ? 700 : 500,
+                  fontSize: 'var(--fs-15)', fontWeight: selected || isToday ? 600 : 500,
                 }}
               >
                 {Number(cell.date.slice(8, 10))}

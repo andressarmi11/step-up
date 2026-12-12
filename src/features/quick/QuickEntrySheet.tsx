@@ -273,8 +273,8 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
                 </span>
               </span>
               {parsed.amount != null && (
-                <span className="figures" style={{ flex: 'none', fontWeight: 700, fontSize: 'var(--fs-17)', color: parsed.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
-                  {parsed.type === 'income' ? '+ ' : ''}{formatMoneyIn(parsed.amount, currency)}
+                <span className="figures" style={{ flex: 'none', fontWeight: 600, fontSize: 'var(--fs-17)', color: parsed.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
+                  {parsed.type === 'income' ? '+' : ''}{formatMoneyIn(parsed.amount, currency)}
                 </span>
               )}
             </div>
@@ -339,9 +339,9 @@ export function QuickEntrySheet({ onClose, onAdjust }: {
             disabled={!canSubmit}
             style={{
               height: 48, borderRadius: 14, border: 'none',
-              background: canSubmit ? 'var(--q10)' : 'var(--surface-sunken)',
-              color: canSubmit ? 'var(--on-accent)' : 'var(--text-faint)',
-              fontWeight: 700, fontSize: 'var(--fs-15)', cursor: canSubmit ? 'pointer' : 'not-allowed',
+              background: canSubmit ? 'var(--action)' : 'var(--surface-sunken)',
+              color: canSubmit ? 'var(--on-action)' : 'var(--text-faint)',
+              fontWeight: 600, fontSize: 'var(--fs-15)', cursor: canSubmit ? 'pointer' : 'not-allowed',
             }}
           >
             {t('action.save')}

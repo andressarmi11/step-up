@@ -199,13 +199,13 @@ export function Stepper({ value, onChange, label, min, max, step = 1, format, on
       </button>
       {format && onValueClick ? (
         <button type="button" className="figures" aria-label={label} onClick={onValueClick} style={{
-          minWidth: width, textAlign: 'center', fontWeight: 700, fontSize: 'var(--text-sm)', border: 'none',
+          minWidth: width, textAlign: 'center', fontWeight: 600, fontSize: 'var(--text-sm)', border: 'none',
           background: 'none', color: 'var(--text)', cursor: 'pointer', padding: '0 2px', minHeight: 30,
         }}>
           {format(value)}
         </button>
       ) : format ? (
-        <span className="figures" aria-label={label} style={{ minWidth: width, textAlign: 'center', fontWeight: 700, fontSize: 'var(--text-sm)' }}>
+        <span className="figures" aria-label={label} style={{ minWidth: width, textAlign: 'center', fontWeight: 600, fontSize: 'var(--text-sm)' }}>
           {format(value)}
         </span>
       ) : (
@@ -229,7 +229,7 @@ export function Stepper({ value, onChange, label, min, max, step = 1, format, on
           className="figures stepper-input"
           style={{
             width, minWidth: width, border: 'none', background: 'none', textAlign: 'center',
-            color: 'var(--text)', fontWeight: 700, fontSize: 'var(--fs-17)', padding: 0,
+            color: 'var(--text)', fontWeight: 600, fontSize: 'var(--fs-17)', padding: 0,
           }}
         />
       )}

@@ -49,7 +49,7 @@ export function LookSection() {
   const [look, setLook] = useLook();
   return (
     <section aria-labelledby="look-title">
-      <h2 id="look-title" style={{ margin: '0 16px 7px', fontSize: 'var(--fs-12)', fontWeight: 500, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '.04em' }}>
+      <h2 id="look-title" style={{ margin: '0 16px 7px', fontSize: 'var(--fs-12)', fontWeight: 500, color: 'var(--text-faint)' }}>
         {t('look.title')}
       </h2>
       <div role="group" aria-label={t('look.title')} style={{

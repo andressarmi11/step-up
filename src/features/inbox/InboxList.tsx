@@ -123,7 +123,7 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
       tone: 'q10',
       title: name,
       rows: [
-        { label: t('form.amount'), value: `${isIncome ? '+ ' : ''}${formatMoney(d.amount ?? 0, d.currency)}`, tone: isIncome ? 'pos' : undefined },
+        { label: t('form.amount'), value: `${isIncome ? '+' : ''}${formatMoney(d.amount ?? 0, d.currency)}`, tone: isIncome ? 'pos' : undefined },
         { label: t('inbox.summaryDate'), value: relativeDayLabel(d.date, todayISO(), t) },
         { label: t('inbox.summaryFrom'), value: twin ? t('inbox.betweenHint') : cash ? t('inbox.cashRow') : sourceLine(d, false) },
         ...(cat ? [{ label: t('form.category'), value: cat.name }] : []),
@@ -190,7 +190,7 @@ function SwipeRow({ d, first, review, revealed, onReveal, onOpen }: {
           </span>
         ) : (
           <span className="figures" style={{ flex: 'none', fontSize: 'var(--fs-17)', fontWeight: 600, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
-            {isIncome ? '+ ' : ''}{formatMoney(d.amount)}
+            {isIncome ? '+' : ''}{formatMoney(d.amount)}
           </span>
         )}
         </div>

@@ -7,13 +7,13 @@ describe('pushText (BANDEJA.md, 3a)', () => {
   it('says what it understood: amount and merchant', () => {
     const { title, body } = pushText('Bancolombia: Compraste $500.000,00 en RESTAURANTE EL CIELO con tu T.Deb *4521', { ...base, language: 'es' });
     expect(title).toBe('Step up');
-    expect(body).toMatch(/^Gasto de \$ 500\.000 en /);
+    expect(body).toMatch(/^Gasto de \$\s500\.000 en /);
     expect(body).toContain('Toca para revisarlo antes de anotarlo.');
   });
 
   it('a sentence-ending full stop does not multiply the amount by 100 (FIN-2)', () => {
     const { body } = pushText('Bancolombia: Recibiste una transferencia por $300,000.00.', { ...base, language: 'es' });
-    expect(body).toMatch(/\$ 300\.000(?!\.000)/);
+    expect(body).toMatch(/\$\s300\.000(?!\.000)/);
   });
 
   it('without an amount, says so', () => {
@@ -24,7 +24,7 @@ describe('pushText (BANDEJA.md, 3a)', () => {
 
   it('in English, and grouped when several are waiting', () => {
     const { body } = pushText('Nequi: Recibiste $120.000 de JUAN PEREZ.', { ...base, language: 'en', pending: 4 });
-    expect(body).toMatch(/^Income of \$ 120\.000 from /);
+    expect(body).toMatch(/^Income of \$\s120\.000 from /);
     expect(body).toContain('4 to review. Tap to see them.');
   });
 

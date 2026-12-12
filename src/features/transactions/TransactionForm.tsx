@@ -444,13 +444,13 @@ export function TransactionForm({
         width: '100%', flex: wide ? 1 : undefined, ...(wide ? {} : { position: 'absolute' as const, inset: 0 }),
         minWidth: 0, border: 'none', background: 'none', outline: 'none',
         textAlign: wide ? 'left' : 'center', padding: 0,
-        fontSize: wide ? 44 : 48, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: wide ? 1.1 : 1,
+        fontSize: wide ? 44 : 48, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: wide ? 1.1 : 1,
         color: !(amount && amount > 0) ? 'var(--text-dim)' : isIncome ? 'var(--positive-text)' : 'var(--text)',
       }}
     />
   );
   const symbolMark = (
-    <span aria-hidden className="figures" style={{ fontSize: wide ? 'var(--fs-34)' : 'var(--fs-22)', fontWeight: 700, color: 'var(--text-faint)', marginTop: wide ? 0 : 7, lineHeight: 'normal', letterSpacing: '-0.035em' }}>{symbol}</span>
+    <span aria-hidden className="figures" style={{ fontSize: wide ? 'var(--fs-34)' : 'var(--fs-22)', fontWeight: 600, color: 'var(--text-faint)', marginTop: wide ? 0 : 7, lineHeight: 'normal', letterSpacing: '-0.035em' }}>{symbol}</span>
   );
   const amountField = (
     <label style={{ display: 'flex', alignItems: wide ? 'baseline' : 'flex-start', justifyContent: wide ? 'flex-start' : 'center', gap: wide ? 6 : 4, margin: wide ? 0 : '26px 0 0' }}>
@@ -463,7 +463,7 @@ export function TransactionForm({
           <span
             aria-hidden
             className="figures"
-            style={{ display: 'block', visibility: 'hidden', whiteSpace: 'pre', fontSize: 48, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1, padding: '0 1px' }}
+            style={{ display: 'block', visibility: 'hidden', whiteSpace: 'pre', fontSize: 48, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1, padding: '0 1px' }}
           >
             {figure || '0'}
           </span>
@@ -770,9 +770,9 @@ export function TransactionForm({
   );
 
   const saveButtonStyle: React.CSSProperties = {
-    border: 'none', fontWeight: 700, cursor: canSave ? 'pointer' : 'not-allowed',
-    background: canSave ? 'var(--q10)' : 'var(--surface-sunken)',
-    color: canSave ? 'var(--on-accent)' : 'var(--text-faint)',
+    border: 'none', fontWeight: 600, cursor: canSave ? 'pointer' : 'not-allowed',
+    background: canSave ? 'var(--action)' : 'var(--surface-sunken)',
+    color: canSave ? 'var(--on-action)' : 'var(--text-faint)',
     transition: 'background var(--dur-fast) var(--ease-spring-out)',
   };
 
@@ -801,7 +801,7 @@ export function TransactionForm({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <h2 style={{ flex: 1, margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
+            <h2 style={{ flex: 1, margin: 0, fontSize: 'var(--fs-22)', fontWeight: 600, color: isIncome ? 'var(--positive-text)' : 'var(--text)' }}>
               {headerLabel}
             </h2>
             {!existing && (
@@ -918,7 +918,7 @@ export function TransactionForm({
           >
             {t('action.cancel')}
           </button>
-          <span style={{ fontSize: 'var(--fs-17)', fontWeight: 700, color: 'var(--text)' }}>
+          <span style={{ fontSize: 'var(--fs-17)', fontWeight: 600, color: 'var(--text)' }}>
             {headerLabel}
           </span>
           {editActions ? (

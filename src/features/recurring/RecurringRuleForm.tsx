@@ -200,9 +200,9 @@ export function RecurringRuleForm({
         {/* The amount, big and centred, sized to its figure; the name under it. */}
         <div style={{ textAlign: 'center', padding: '26px 0 8px' }}>
           <label style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'center', gap: 4 }}>
-            <span aria-hidden className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 700, color: 'var(--text-faint)', marginTop: 7, lineHeight: 'normal' }}>{symbol}</span>
+            <span aria-hidden className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 600, color: 'var(--text-faint)', marginTop: 7, lineHeight: 'normal' }}>{symbol}</span>
             <span style={{ position: 'relative', display: 'inline-block', maxWidth: '100%' }}>
-              <span aria-hidden className="figures" style={{ display: 'block', visibility: 'hidden', whiteSpace: 'pre', fontSize: 48, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1, padding: '0 1px' }}>
+              <span aria-hidden className="figures" style={{ display: 'block', visibility: 'hidden', whiteSpace: 'pre', fontSize: 48, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1, padding: '0 1px' }}>
                 {figure || '0'}
               </span>
               <input
@@ -216,7 +216,7 @@ export function RecurringRuleForm({
                 className="figures"
                 style={{
                   position: 'absolute', inset: 0, width: '100%', minWidth: 0, border: 'none', background: 'none', outline: 'none', padding: 0,
-                  textAlign: 'center', fontSize: 48, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1,
+                  textAlign: 'center', fontSize: 48, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1,
                   color: !(amount && amount > 0) ? 'var(--text-dim)' : type === 'income' ? 'var(--positive-text)' : 'var(--text)',
                 }}
               />
@@ -288,7 +288,7 @@ export function RecurringRuleForm({
                   type="number" inputMode="numeric" min={1} max={31} value={dayOfMonth}
                   onChange={(e) => setDayOfMonth(Math.min(31, Math.max(1, Number(e.target.value) || 1)))}
                   className="figures stepper-input"
-                  style={{ width: 32, border: 'none', background: 'none', textAlign: 'center', color: 'var(--text)', fontWeight: 700, fontSize: 'var(--fs-17)', padding: 0 }}
+                  style={{ width: 32, border: 'none', background: 'none', textAlign: 'center', color: 'var(--text)', fontWeight: 600, fontSize: 'var(--fs-17)', padding: 0 }}
                 />
                 <button type="button" aria-label={t('recurring.dayMore')} disabled={dayOfMonth >= 31} onClick={() => setDayOfMonth((d) => Math.min(31, d + 1))} style={dayButton}>+</button>
               </span>
@@ -305,7 +305,7 @@ export function RecurringRuleForm({
                     type="number" inputMode="numeric" min={1} max={31} value={secondDay}
                     onChange={(e) => setSecondDay(Math.min(31, Math.max(1, Number(e.target.value) || 1)))}
                     className="figures stepper-input"
-                    style={{ width: 32, border: 'none', background: 'none', textAlign: 'center', color: 'var(--text)', fontWeight: 700, fontSize: 'var(--fs-17)', padding: 0 }}
+                    style={{ width: 32, border: 'none', background: 'none', textAlign: 'center', color: 'var(--text)', fontWeight: 600, fontSize: 'var(--fs-17)', padding: 0 }}
                   />
                   <button type="button" aria-label={t('recurring.dayMore')} disabled={secondDay >= 31} onClick={() => setSecondDay((d) => Math.min(31, d + 1))} style={dayButton}>+</button>
                 </span>
@@ -359,7 +359,7 @@ export function RecurringRuleForm({
             <div style={{ marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
                 <button type="button" aria-label={t('recurring.less')} disabled={every <= 1} onClick={() => setEvery((n) => Math.max(1, n - 1))} style={dayButton}>−</button>
-                <span aria-live="polite" className="figures" style={{ minWidth: 44, textAlign: 'center', fontSize: 'var(--fs-17)', fontWeight: 700 }}>{every}</span>
+                <span aria-live="polite" className="figures" style={{ minWidth: 44, textAlign: 'center', fontSize: 'var(--fs-17)', fontWeight: 600 }}>{every}</span>
                 <button type="button" aria-label={t('recurring.more')} disabled={every >= maxEvery} onClick={() => setEvery((n) => Math.min(maxEvery, n + 1))} style={dayButton}>+</button>
                 <div role="group" aria-label={t('recurring.everySoOften')} style={{ flex: 1, display: 'flex', gap: 6, marginLeft: 6 }}>
                   {(['weeks', 'months'] as const).map((u) => (

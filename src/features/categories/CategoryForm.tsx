@@ -104,7 +104,7 @@ export function CategoryForm({
           maxLength={40}
           style={{
             width: '100%', textAlign: 'center', border: 'none', background: 'none', outline: 'none',
-            color: 'var(--text)', fontSize: 'var(--fs-22)', fontWeight: 700, minHeight: 'var(--tap)',
+            color: 'var(--text)', fontSize: 'var(--fs-22)', fontWeight: 600, minHeight: 'var(--tap)',
           }}
         />
         {touched && !name.trim() && <p style={{ margin: 0, fontSize: 'var(--fs-12)', color: 'var(--danger-text)' }}>{t('categories.giveItAName')}</p>}

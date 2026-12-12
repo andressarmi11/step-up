@@ -79,7 +79,7 @@ export function InboxNavItem() {
             className="figures"
             style={{
               minWidth: 22, height: 22, borderRadius: 999, padding: '0 6px', boxSizing: 'border-box',
-              background: 'var(--danger-fill)', color: 'var(--on-accent)', fontSize: 'var(--fs-12)', fontWeight: 700,
+              background: 'var(--danger-fill)', color: 'var(--on-accent)', fontSize: 'var(--fs-12)', fontWeight: 600,
               display: 'grid', placeItems: 'center',
             }}
           >

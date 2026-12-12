@@ -305,7 +305,7 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
                 className="figures"
                 style={{
                   width: 34, height: 34, borderRadius: 999, display: 'grid', placeItems: 'center',
-                  fontSize: 'var(--fs-15)', fontWeight: dark ? 700 : 500,
+                  fontSize: 'var(--fs-15)', fontWeight: dark ? 600 : 500,
                   background: dark ? 'var(--text)' : 'transparent',
                   color: dark ? 'var(--paper)' : isToday ? 'var(--q10-text)' : undefined,
                 }}

@@ -6,6 +6,7 @@
  * closes it and leaves you where you were.
  */
 import { useEffect, useState } from 'react';
+import { Chevron } from '@/components/ui/Chevron';
 import { useNavigate } from 'react-router-dom';
 import { savePlan } from '@/data/local/savingsPlans';
 import { useLanguage } from '@/i18n/language';
@@ -57,7 +58,7 @@ export function AssistantOverlay({ backLabel, onClose }: { backLabel: string; on
           onClick={onClose}
           style={{ display: 'flex', alignItems: 'center', gap: 4, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', fontWeight: 500, cursor: 'pointer', padding: 0 }}
         >
-          <span aria-hidden style={{ fontSize: 'var(--fs-22)', lineHeight: 1 }}>‹</span>{backLabel}
+          <Chevron dir="left" size={20} />{backLabel}
         </button>
       </div>
       <div style={{ flex: 'none', padding: '6px 0 4px' }}><AssistantHeader /></div>

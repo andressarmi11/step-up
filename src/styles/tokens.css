@@ -534,3 +534,32 @@
   --action: #F5F5F7;
   --on-action: #0B0B0F;
 }
+
+/* ────────────── Grafito con un solo acento (unslop, 1.46.0, D6) ──────────────
+   unslop: "In the chrome, one accent". In Grafito the action colour (ink)
+   is that accent, so everything that used indigo to mean "tap here / this is
+   on" (buttons, links, radios, checks, switches, selection rings) follows
+   --action. The pay-period colour is identity, not an action: it keeps the
+   indigo through --period-10*, which never changes with the look. */
+:root {
+  --period-10: #2F4FE0;
+  --period-10-soft: #EFF2FD;
+  --period-10-text: #2A47CC;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --period-10: #6B8AFF;
+    --period-10-soft: #1D2540;
+    --period-10-text: #6B8AFF;
+  }
+}
+:root[data-theme='dark'] {
+  --period-10: #6B8AFF;
+  --period-10-soft: #1D2540;
+  --period-10-text: #6B8AFF;
+}
+:root[data-look='c'] {
+  --q10: var(--action);
+  --q10-text: var(--action);
+  --q10-soft: color-mix(in srgb, var(--action) 8%, var(--surface));
+}

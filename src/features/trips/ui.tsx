@@ -42,7 +42,7 @@ export const roundButton: CSSProperties = {
   background: 'var(--surface-sunken)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center', boxSizing: 'border-box', margin: -7,
 };
 export const pill: CSSProperties = {
-  height: 44, borderRadius: 14, cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-15)',
+  height: 44, borderRadius: 14, cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-15)',
   border: '1.5px solid var(--line)', background: 'transparent', color: 'var(--text)',
 };
 export const mainButton: CSSProperties = { ...pill, width: '100%', height: 50, border: 'none', background: 'var(--action)', color: 'var(--on-action)' };

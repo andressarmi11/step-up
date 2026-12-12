@@ -116,7 +116,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
                 opacity: cell.inMonth ? 1 : 0.4, color: 'var(--text)',
               }}
             >
-              <span style={{ fontSize: 'var(--fs-13)', fontWeight: isToday || isSelected ? 700 : 500, color: isToday ? 'var(--q10-text)' : 'var(--text)' }}>
+              <span style={{ fontSize: 'var(--fs-13)', fontWeight: isToday || isSelected ? 600 : 500, color: isToday ? 'var(--q10-text)' : 'var(--text)' }}>
                 {dayNum}
               </span>
               {shown.map((tx) => {
@@ -176,7 +176,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
                   width: 34, height: 34, borderRadius: 999, display: 'grid', placeItems: 'center',
                   background: isSelected ? 'var(--text)' : 'transparent',
                   color: isSelected ? 'var(--paper)' : isToday ? 'var(--q10-text)' : (cell.inMonth ? 'var(--text)' : 'var(--text-dim)'),
-                  fontSize: 'var(--fs-15)', fontWeight: isToday || isSelected ? 700 : 500,
+                  fontSize: 'var(--fs-15)', fontWeight: isToday || isSelected ? 600 : 500,
                 }}
               >
                 {dayNum}
@@ -195,7 +195,7 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
       )}
 
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, margin: wide ? '0 0 10px' : '22px 4px 10px' }}>
-        <h2 style={{ fontSize: wide ? 'var(--text-lg)' : 'var(--fs-17)', fontWeight: 700, margin: 0 }}>
+        <h2 style={{ fontSize: wide ? 'var(--text-lg)' : 'var(--fs-17)', fontWeight: 600, margin: 0 }}>
           {dateLabel(selected, t, 'long')}
         </h2>
         {dayTransactions.length > 0 && (
@@ -232,8 +232,8 @@ export function CalendarView({ year: viewYear, month: viewMonth, wide = false }:
                   </span>
                   {cat && <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{cat.name}</span>}
                 </span>
-                <span className="figures" style={{ fontWeight: 700, fontSize: 'var(--fs-17)', color: tx.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
-                  {tx.type === 'income' ? '+ ' : ''}{formatMoney(tx.amount)}
+                <span className="figures" style={{ fontWeight: 600, fontSize: 'var(--fs-17)', color: tx.type === 'income' ? 'var(--positive-text)' : 'var(--text)' }}>
+                  {tx.type === 'income' ? '+' : ''}{formatMoney(tx.amount)}
                 </span>
               </div>
             );

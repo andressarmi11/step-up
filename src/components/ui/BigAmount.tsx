@@ -28,7 +28,7 @@ export function BigAmount({ value, size, signed = false, color, accent, animate 
   // (prototype: 30px with 8px on top beside a 56px figure).
   const symbolStyle: CSSProperties = {
     fontSize: Math.round(size * 0.54),
-    fontWeight: 700,
+    fontWeight: 600,
     lineHeight: 'normal',
     letterSpacing: '-0.035rem',
     color: accent ?? 'var(--text-muted)',
@@ -36,7 +36,7 @@ export function BigAmount({ value, size, signed = false, color, accent, animate 
   };
   const numberStyle: CSSProperties = {
     fontSize: size,
-    fontWeight: 700,
+    fontWeight: 600,
     letterSpacing: '-0.035em',
     lineHeight: 1,
     color: color ?? 'var(--text)',

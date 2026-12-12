@@ -43,7 +43,7 @@ test('Ahorro is apart from Gastos, and the balance takes it', async ({ page }) =
   // X5: the sum under the circle. Ahorro is its own line, not spending.
   await expect(card).toContainText(/Egresos\s*−\s*\$\s?23\.000/);
   await expect(card).toContainText(/Ahorro\s*−\s*\$\s?100\.000/);
-  await expect(page.getByTestId('analytics-balance')).toHaveText('-$ 123.000');
+  await expect(page.getByTestId('analytics-balance')).toHaveText('−$ 123.000');
 });
 
 test('the default order, a pencil only on the drawn charts, and the detail on tap', async ({ page }) => {

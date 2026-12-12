@@ -128,7 +128,7 @@ export function ReconcileScreen() {
           { label: t('reconcile.have'), value: formatMoney(asked) },
           ...(negative || diff === 0 ? [] : [{
             label: t(short ? 'reconcile.short' : 'reconcile.over'),
-            value: `${short ? '−' : '+'} ${amount}`,
+            value: `${short ? '−' : '+'}${amount}`,
             tone: short ? 'neg' as const : 'pos' as const,
           }]),
         ],
@@ -167,7 +167,7 @@ export function ReconcileScreen() {
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: 'block', fontSize: 'var(--fs-15)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.concept}</span>
                   <span className="figures" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
-                    {x.type === 'income' ? '+' : '−'} {formatMoney(x.amount)} · {dateLabel(x.date, t)}
+                    {x.type === 'income' ? '+' : '−'}{formatMoney(x.amount)} · {dateLabel(x.date, t)}
                   </span>
                 </span>
                 <Button variant="secondary" disabled={busy} onClick={() => void settle(x)}>

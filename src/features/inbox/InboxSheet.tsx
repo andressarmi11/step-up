@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Chevron } from '@/components/ui/Chevron';
 import { Sheet } from '@/components/ui/Sheet';
 import { SheetHeader } from '@/components/ui/SheetHeader';
 import { InboxReviewed, InboxTabs } from './InboxReviewed';
@@ -54,7 +55,7 @@ export function InboxSheet({ review, initialView = 'list' }: {
               onClick={() => setDetail(false)}
               style={{ textAlign: 'left', background: 'none', border: 'none', padding: '12px 0', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', cursor: 'pointer' }}
             >
-              ‹ {t('inbox.mailboxTitle')}
+              <Chevron dir="left" />{t('inbox.mailboxTitle')}
             </button>
           ) : undefined}
           trailing={inDetail ? <NavPill review={review} /> : undefined}

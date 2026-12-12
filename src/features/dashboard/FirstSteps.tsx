@@ -96,7 +96,7 @@ export function FirstSteps() {
       {payOpen && !state.pay && (
         <div style={{ display: 'flex', gap: 8, padding: '0 16px 12px 54px' }}>
           <label style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, padding: '0 12px', borderRadius: 14, background: 'var(--surface-sunken)' }}>
-            <span aria-hidden style={{ fontWeight: 700, color: 'var(--text-faint)' }}>{currencySymbol()}</span>
+            <span aria-hidden style={{ fontWeight: 600, color: 'var(--text-faint)' }}>{currencySymbol()}</span>
             <input
               autoFocus
               value={groupTyped(digits)}

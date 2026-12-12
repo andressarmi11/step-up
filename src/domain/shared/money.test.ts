@@ -8,7 +8,7 @@ describe('shared money', () => {
     expect(toUnits(80_000, 'COP')).toBe(80_000);
     expect(sharedMoney(667, 'USD')).toBe('$6.67');
     expect(sharedMoney(2_000, 'USD')).toBe('$20');
-    expect(sharedMoney(80_000, 'COP')).toBe('$ 80.000');
+    expect(sharedMoney(80_000, 'COP')).toBe('$\u00a080.000');
   });
 
   it('reads what is typed', () => {

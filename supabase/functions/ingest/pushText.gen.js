@@ -20,9 +20,9 @@ function group(n, separador) {
 }
 function formatMoney(amount, currency = current.currency) {
   const f = formatFor(currency);
-  const sign = amount < 0 ? "-" : "";
+  const sign = amount < 0 ? "\u2212" : "";
   const body = group(Math.abs(Math.round(amount)), f.miles);
-  const sep = f.espacio === false ? "" : " ";
+  const sep = f.espacio === false ? "" : "\xA0";
   return f.sufijo ? `${sign}${body}${sep}${f.simbolo}` : `${sign}${f.simbolo}${sep}${body}`;
 }
 

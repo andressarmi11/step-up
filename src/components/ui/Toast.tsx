@@ -80,7 +80,7 @@ export function ToastHost() {
           onClick={() => { hideToast(); undo(); }}
           onPointerEnter={holdToast}
           onPointerLeave={releaseToast}
-          style={{ pointerEvents: 'auto', flex: 'none', border: 'none', background: 'none', padding: '0 10px', minHeight: 36, color: 'var(--toast-action)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' }}
+          style={{ pointerEvents: 'auto', flex: 'none', border: 'none', background: 'none', padding: '0 10px', minHeight: 36, color: 'var(--toast-action)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}
         >
           {t('inbox.undo')}
         </button>

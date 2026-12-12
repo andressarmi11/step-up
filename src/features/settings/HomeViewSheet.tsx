@@ -67,7 +67,7 @@ export function HomeViewSheet({ value, onChange, onClose }: { value: HomeView; o
   const t = useT();
   return (
     <BottomSheet label={t('home.viewTitle')} onClose={onClose}>
-      <h2 style={{ margin: '0 0 14px', fontSize: 'var(--text-xl)', fontWeight: 700 }}>{t('home.viewTitle')}</h2>
+      <h2 style={{ margin: '0 0 14px', fontSize: 'var(--text-xl)', fontWeight: 600 }}>{t('home.viewTitle')}</h2>
       <HomeViewPicker value={value} onChange={onChange} layout="row" />
       <p style={noteStyle}>{t('home.viewSettingsNote')}</p>
       <DoneButton onClick={onClose} />

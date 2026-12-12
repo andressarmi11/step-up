@@ -26,7 +26,7 @@ export function BetweenAccountsButton({ review, d, height = 40 }: { review: Inbo
             disabled={review.busy}
             style={{
               width: '100%', marginTop: 6, height, border: 'none', borderRadius: 14, cursor: 'pointer',
-              background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 'var(--fs-15)',
+              background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
             }}
           >
@@ -137,10 +137,10 @@ export function InboxActions({ review, d }: { review: InboxReview; d: Draft }) {
           onClick={primary.run}
           disabled={!primary.enabled}
           style={{
-            flex: 1.5, height: 50, borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 'var(--fs-15)',
+            flex: 1.5, height: 50, borderRadius: 14, border: 'none', fontWeight: 600, fontSize: 'var(--fs-15)',
             cursor: primary.enabled ? 'pointer' : 'not-allowed',
-            background: primary.enabled ? 'var(--q10)' : 'var(--surface-sunken)',
-            color: primary.enabled ? 'var(--on-accent)' : 'var(--text-dim)',
+            background: primary.enabled ? 'var(--action)' : 'var(--surface-sunken)',
+            color: primary.enabled ? 'var(--on-action)' : 'var(--text-dim)',
           }}
         >
           {primary.label}

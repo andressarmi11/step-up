@@ -226,7 +226,7 @@ export function SplitSection({ group, split, kind, amount, currency, categoryNam
                         : split.setExact({ ...exact, [m.id]: (exact[m.id] ?? 0) + exactStep }))}
                     />
                   ) : on ? (
-                    <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 700 }}>{money(shares[m.id] ?? 0)}</span>
+                    <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 600 }}>{money(shares[m.id] ?? 0)}</span>
                   ) : null}
                 </div>
               );

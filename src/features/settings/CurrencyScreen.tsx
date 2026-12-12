@@ -164,7 +164,7 @@ export function CurrencyScreen() {
                 </span>
                 <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2, flex: 'none' }}>
                   <span className="figures" style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>{equals(c.code)}</span>
-                  <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: have ? 'var(--positive)' : 'var(--q10)' }}>
+                  <span style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: have ? 'var(--positive)' : 'var(--q10)' }}>
                     {have ? t('set.currencyAdded') : t('set.currencyAdd')}
                   </span>
                 </span>
@@ -197,7 +197,7 @@ export function CurrencyScreen() {
                 border: `1px solid ${on ? 'var(--q10)' : 'var(--line-strong)'}`,
                 background: on ? 'var(--q10-soft)' : 'var(--paper)',
                 color: 'var(--text)',
-                fontWeight: 700, fontSize: 'var(--fs-13)', cursor: full ? 'not-allowed' : 'pointer',
+                fontWeight: 600, fontSize: 'var(--fs-13)', cursor: full ? 'not-allowed' : 'pointer',
                 opacity: full ? 0.45 : 1,
               }}
             >

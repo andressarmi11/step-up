@@ -1,4 +1,5 @@
 import { MovementAvatar } from '@/components/ui/BrandIcon';
+import { Chevron } from '@/components/ui/Chevron';
 import { useAllTransactions } from '@/data/local/allTransactions';
 import { useState, useMemo } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -63,10 +64,10 @@ export function ReviewScreen() {
           onClick={() => navigate('/')}
           style={{ border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', fontWeight: 500, cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 4 }}
         >
-          <span aria-hidden style={{ fontSize: 'var(--fs-22)', lineHeight: 1 }}>‹</span>{t('nav.home')}
+          <Chevron dir="left" size={20} />{t('nav.home')}
         </button>
       </div>
-      <h1 style={{ margin: '4px 0 2px', fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.025em' }}>{t('inbox.navTitle')}</h1>
+      <h1 style={{ margin: '4px 0 2px', fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.025em' }}>{t('inbox.navTitle')}</h1>
       <p style={{ margin: 0, fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{t('review.subtitle')}</p>
 
       <div style={{ marginTop: 16 }}>
@@ -107,7 +108,7 @@ export function ReviewScreen() {
                       </span>
                     </span>
                     <b className="figures" style={{ fontSize: 'var(--fs-17)', fontWeight: 600, color: d.amount == null ? 'var(--danger-text)' : income ? 'var(--positive-text)' : 'var(--text)' }}>
-                      {d.amount == null ? t('inbox.noAmount') : `${income ? '+ ' : ''}${formatMoney(d.amount, d.currency)}`}
+                      {d.amount == null ? t('inbox.noAmount') : `${income ? '+' : ''}${formatMoney(d.amount, d.currency)}`}
                     </b>
                   </button>
                   <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
@@ -192,7 +193,7 @@ function DoneRow({ tx, first, categories }: { tx: Transaction; first: boolean; c
         </span>
       </span>
       <b className="figures" style={{ fontSize: 'var(--fs-17)', fontWeight: 600, color: income ? 'var(--positive-text)' : 'var(--text)' }}>
-        {income ? '+ ' : ''}{formatMoney(tx.amount)}
+        {income ? '+' : ''}{formatMoney(tx.amount)}
       </b>
     </div>
   );

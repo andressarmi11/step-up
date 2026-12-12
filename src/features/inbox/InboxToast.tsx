@@ -42,7 +42,7 @@ export function InboxToast({ toast, onUndo }: {
           onClick={onUndo}
           style={{
             pointerEvents: 'auto', flex: 'none', border: 'none', background: 'none', cursor: 'pointer', height: 36, padding: '0 10px',
-            color: 'var(--toast-action)', fontWeight: 700, fontSize: 'var(--fs-15)',
+            color: 'var(--toast-action)', fontWeight: 600, fontSize: 'var(--fs-15)',
           }}
         >
           {t('inbox.undo')}

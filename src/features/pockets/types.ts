@@ -12,7 +12,9 @@ export const POCKET_COLORS = [
 export type PocketColor = (typeof POCKET_COLORS)[number];
 
 export function pocketColor(c: string | undefined): string {
-  return `var(--${POCKET_COLORS.includes(c as PocketColor) ? c : 'q10'})`;
+  // 'q10' is the indigo swatch: --period-10 keeps it indigo in Grafito too.
+  const name = POCKET_COLORS.includes(c as PocketColor) ? c : 'q10';
+  return `var(--${name === 'q10' ? 'period-10' : name})`;
 }
 /** "Sin asignar" is always grey. */
 export const UNASSIGNED_COLOR = 'var(--text-faint)';

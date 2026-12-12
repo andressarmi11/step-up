@@ -29,6 +29,8 @@
 @import './tokens.css';
 
 * { box-sizing: border-box; }
+/* unslop (1.46): 600 is the heaviest weight; <b>/<strong> would be 700 ("bolder"). */
+b, strong { font-weight: 600; }
 html, body, #root { min-height: 100%; }
 
 body {
@@ -66,11 +68,11 @@ body {
 /* tabular-nums: sin esto los montos de una lista no alinean por columna,
    porque el 1 es mas angosto que el 8 en las cifras proporcionales. */
 .figures {
-  font-variant-numeric: tabular-nums;
   font-family: var(--font-figures);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.015em;
 }
+/* unslop: tight tracking only on large figures (≥ 20px set it themselves);
+   small text never gets negative letter spacing. */
 
 button { font: inherit; color: inherit; }
 
@@ -268,7 +270,7 @@ body:has([role="dialog"]:not([data-tour-dialog])) .fab-add {
 .insights-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
 .insights-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .insights-budget-stats { display: inline-flex; align-items: center; flex-wrap: wrap; column-gap: 22px; row-gap: 4px; }
-.insights-budget-stats b { color: var(--text); font-weight: 700; }
+.insights-budget-stats b { color: var(--text); font-weight: 600; }
 .insights-cat { container: insightscat / inline-size; min-width: 0; }
 .insights-cat-list { display: grid; grid-template-columns: minmax(0, 1fr); }
 .insights-cat-col + .insights-cat-col > button:first-child { border-top: 1px solid var(--line) !important; }

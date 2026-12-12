@@ -165,7 +165,7 @@ function Figure({ label, value, color }: { label: string; value: string; color?:
   return (
     <div style={{ minWidth: 0 }}>
       <dt style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{label}</dt>
-      <dd className="figures" style={{ margin: '2px 0 0', fontSize: 'var(--fs-17)', fontWeight: 700, color: color ?? 'var(--text)', whiteSpace: 'nowrap' }}>{value}</dd>
+      <dd className="figures" style={{ margin: '2px 0 0', fontSize: 'var(--fs-17)', fontWeight: 600, color: color ?? 'var(--text)', whiteSpace: 'nowrap' }}>{value}</dd>
     </div>
   );
 }
@@ -280,7 +280,7 @@ function BigSplit({ parts, total }: { parts: SplitPart[]; total: number }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
               <span aria-hidden style={dot(p.color)} />{p.label}
             </div>
-            <div className="figures" style={{ marginTop: 2, fontSize: 'var(--fs-17)', fontWeight: 700, whiteSpace: 'nowrap' }}>{formatMoney(p.value)}</div>
+            <div className="figures" style={{ marginTop: 2, fontSize: 'var(--fs-17)', fontWeight: 600, whiteSpace: 'nowrap' }}>{formatMoney(p.value)}</div>
           </div>
         ))}
       </div>
@@ -305,7 +305,7 @@ function MethodSplit({ parts, total }: { parts: SplitPart[]; total: number }) {
           >
             <span aria-hidden style={dot(p.color)} />
             <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.label}</span>
-            <span className="figures" style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{formatMoney(p.value)}</span>
+            <span className="figures" style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{formatMoney(p.value)}</span>
             <span className="figures" style={{ width: 40, textAlign: 'right', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
               {total > 0 ? Math.round((p.value / total) * 100) : 0}%
             </span>

@@ -108,7 +108,7 @@ export function ClosingSheet({ closing, name, payDays, categories, onEditCarry, 
           <p style={{ margin: 0, fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{fill(t(label), { name })}</p>
           <h2 style={{ margin: '6px 0 0', fontSize: 'var(--fs-15)', fontWeight: 400, color: 'var(--text-muted)' }}>
             {t(leftover >= 0 ? 'closing.left' : 'closing.short')}
-            <span className="figures" style={{ display: 'block', marginTop: 2, fontSize: 'var(--fs-34)', fontWeight: 700, lineHeight: 1.15, letterSpacing: '-0.03em', color: leftover >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
+            <span className="figures" style={{ display: 'block', marginTop: 2, fontSize: 'var(--fs-34)', fontWeight: 600, lineHeight: 1.15, letterSpacing: '-0.03em', color: leftover >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
               {formatMoney(Math.abs(leftover))}
             </span>
           </h2>
@@ -120,7 +120,7 @@ export function ClosingSheet({ closing, name, payDays, categories, onEditCarry, 
         <div style={card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-15)' }}>
             <span>{t('closing.spent')}</span>
-            <span className="figures" style={{ fontWeight: 700 }}>{formatMoney(spent)}</span>
+            <span className="figures" style={{ fontWeight: 600 }}>{formatMoney(spent)}</span>
           </div>
           <p style={{ margin: '10px 0 0', fontSize: 'var(--fs-15)', lineHeight: 1.45, color: 'var(--text-muted)' }}>
             {leftover > 0 ? t('closing.good') : t(isMonthly ? 'closing.tightMonth' : 'closing.tightFortnight')}
@@ -130,7 +130,7 @@ export function ClosingSheet({ closing, name, payDays, categories, onEditCarry, 
 
       {step === 1 && (
         <div style={card} data-testid="closing-top">
-          <h3 style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 700 }}>{t('closing.where')}</h3>
+          <h3 style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 600 }}>{t('closing.where')}</h3>
           {top.length === 0 && (
             <p style={{ margin: '8px 0 0', fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>
               {fill(t('closing.whereNone'), { period: t(isMonthly ? 'today.periodMonth' : 'today.periodFortnight') })}
@@ -148,7 +148,7 @@ export function ClosingSheet({ closing, name, payDays, categories, onEditCarry, 
                     <span style={{ display: 'block', height: 6, borderRadius: 3, width: `${Math.max(4, (row.amount / maxTop) * 100)}%`, background: color }} />
                   </span>
                 </span>
-                <span className="figures" style={{ fontWeight: 700 }}>{formatMoney(row.amount)}</span>
+                <span className="figures" style={{ fontWeight: 600 }}>{formatMoney(row.amount)}</span>
               </div>
             );
           })}
@@ -158,7 +158,7 @@ export function ClosingSheet({ closing, name, payDays, categories, onEditCarry, 
       {step === 2 && (
         <div style={card}>
           {leftover > 0 ? (<>
-            <h3 className="figures" style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 700 }}>{fill(t('closing.what'), { amount: formatMoney(leftover) })}</h3>
+            <h3 className="figures" style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 600 }}>{fill(t('closing.what'), { amount: formatMoney(leftover) })}</h3>
             <Button full onClick={keep} style={{ marginTop: 14 }}>{t('closing.keep')}</Button>
             {onEditCarry && (
               <button
@@ -198,7 +198,7 @@ export function ClosingSheet({ closing, name, payDays, categories, onEditCarry, 
             <button
               type="button"
               onClick={keep}
-              style={{ width: '100%', marginTop: 14, height: 52, borderRadius: 14, border: 'none', fontSize: 'var(--fs-17)', fontWeight: 700, background: 'var(--action)', color: 'var(--on-action)', cursor: 'pointer' }}
+              style={{ width: '100%', marginTop: 14, height: 52, borderRadius: 14, border: 'none', fontSize: 'var(--fs-17)', fontWeight: 600, background: 'var(--action)', color: 'var(--on-action)', cursor: 'pointer' }}
             >
               {t('closing.done')}
             </button>
@@ -221,7 +221,7 @@ export function ClosingSheet({ closing, name, payDays, categories, onEditCarry, 
         <button
           type="button"
           onClick={() => setStep((s) => s + 1)}
-          style={{ width: '100%', marginTop: 14, height: 52, borderRadius: 14, border: 'none', fontSize: 'var(--fs-17)', fontWeight: 700, background: 'var(--action)', color: 'var(--on-action)', cursor: 'pointer' }}
+          style={{ width: '100%', marginTop: 14, height: 52, borderRadius: 14, border: 'none', fontSize: 'var(--fs-17)', fontWeight: 600, background: 'var(--action)', color: 'var(--on-action)', cursor: 'pointer' }}
         >
           {t('closing.next')}
         </button>

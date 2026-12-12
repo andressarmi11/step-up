@@ -9,7 +9,7 @@ import { test, expect } from './fixtures';
  */
 test.use({ viewport: { width: 390, height: 844 } });
 
-const money = (s: string) => Number(s.replace(/[^\d-]/g, ''));
+const money = (s: string) => Number(s.replace(/\u2212/g, '-').replace(/[^\d-]/g, ''));
 
 async function sample(page: Page) {
   await page.goto('');
@@ -121,5 +121,5 @@ test('spending more than came in: Balance in red in the middle, no Libre part', 
   const circle = page.getByTestId('income-circle');
   await expect(circle).toContainText('Salió más de lo que entró');
   await expect(circle.locator('[data-slice="__free__"]')).toHaveCount(0);
-  await expect(page.getByTestId('analytics-balance')).toHaveText('-$ 50.000');
+  await expect(page.getByTestId('analytics-balance')).toHaveText('−$ 50.000');
 });

@@ -305,12 +305,12 @@ function CardSection({ card, available, cycles, today, categoryById, onMarkPaid,
                 <span>{overdue ? t('cards.overdueOn') : t('cards.dueOn')} {shortDay(cycle.paymentDate)}</span>
                 {/* Moved with "Pagarla el…": the day you'll pay it, the bank's date stays. */}
                 {unpaid && plannedOn && (
-                  <span data-testid="card-stamp" style={{ fontSize: 'var(--fs-12)', fontWeight: 700, padding: '3px 9px', borderRadius: 999, color: 'var(--q10-text)', background: 'color-mix(in srgb, var(--q10) 14%, transparent)' }}>
+                  <span data-testid="card-stamp" style={{ fontSize: 'var(--fs-12)', fontWeight: 600, padding: '3px 9px', borderRadius: 999, color: 'var(--q10-text)', background: 'color-mix(in srgb, var(--q10) 14%, transparent)' }}>
                     {fill(t('cardPay.stamp'), { date: shortDay(plannedOn) })}
                   </span>
                 )}
               </span>
-              <span className="figures" style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-34)', letterSpacing: '-.02em', lineHeight: 1.15, margin: '2px 0 8px' }}>
+              <span className="figures" style={{ display: 'block', fontWeight: 600, fontSize: 'var(--fs-34)', letterSpacing: '-.02em', lineHeight: 1.15, margin: '2px 0 8px' }}>
                 {formatMoney(cycle.total)}
               </span>
 

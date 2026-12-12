@@ -1,4 +1,5 @@
 import { WhatsNew } from './WhatsNew';
+import { Chevron } from '@/components/ui/Chevron';
 import { payDaysOf } from '@/domain/period/period';
 import { useLanguage, useT } from '@/i18n/language';
 import { periodLabel } from './periodName';
@@ -254,7 +255,7 @@ export function DashboardScreen() {
   // October 4th, paid on the 10th/25th, "25 Sep – 9 Oct · faltan 5 días"
   // says plainly why the screen still shows September.
   const lineRange = monthKeys[linePeriodIdx] ? rangeFromKey(monthKeys[linePeriodIdx], schedule) : null;
-  const lineColorVar = linePeriodIdx % 2 === 1 ? '--q25-text' : '--q10-text';
+  const lineColorVar = linePeriodIdx % 2 === 1 ? '--q25-text' : '--period-10-text';
 
   // "septiembre" inside a Spanish sentence, "September" in English.
   // Capitalised in both languages, as the prototype writes it (§3).
@@ -372,7 +373,7 @@ export function DashboardScreen() {
     return (
       <HomeFrame>
         {header}
-        <h1 style={{ margin: '0 0 16px', fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.025em' }}>
+        <h1 style={{ margin: '0 0 16px', fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.025em' }}>
           {settings.displayName ? `${t('home.hello')}, ${settings.displayName}` : t('home.title')}
         </h1>
         {/* An empty Inicio has no balance to point at: the tour shows one
@@ -392,7 +393,7 @@ export function DashboardScreen() {
         {/* Where "Ver todos" will be, for the tour's Movimientos step. */}
         {tourOn && (
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '6px 4px 8px' }}>
-            <h2 style={{ fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.015em', margin: 0 }}>{t('home.leftThisMonth')}</h2>
+            <h2 style={{ fontSize: 'var(--fs-22)', fontWeight: 600, letterSpacing: '-0.015em', margin: 0 }}>{t('home.leftThisMonth')}</h2>
             <button type="button" data-tour="movimientos" onClick={() => navigate('/movimientos')} style={{ background: 'none', border: 'none', padding: '12px 0', minHeight: 44, color: 'var(--q10-text)', fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
               {t('home.seeAllShort')}
             </button>
@@ -421,7 +422,7 @@ export function DashboardScreen() {
     >
       <IconCreditCardOff size={22} stroke={1.75} aria-hidden style={{ flex: 'none' }} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--text-base)', color: 'var(--danger-text)' }}>
+        <span style={{ display: 'block', fontWeight: 600, fontSize: 'var(--text-base)', color: 'var(--danger-text)' }}>
           {overdue.length === 1 ? t('home.unpaidBalance') : `${overdue.length} ${t('home.unpaidBalances')}`}
         </span>
         <span style={{ display: 'block', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>
@@ -430,7 +431,7 @@ export function DashboardScreen() {
             : t('home.markThem')}
         </span>
       </span>
-      <span className="figures" style={{ flex: 'none', fontWeight: 700, color: 'var(--danger-text)' }}>
+      <span className="figures" style={{ flex: 'none', fontWeight: 600, color: 'var(--danger-text)' }}>
         {formatMoney(overdue.reduce((a, v) => a + v.total, 0))}
       </span>
     </button>
@@ -588,12 +589,12 @@ export function DashboardScreen() {
             <span
               className="figures"
               style={{
-                fontWeight: 700, fontSize: 'var(--fs-17)',
+                fontWeight: 600, fontSize: 'var(--fs-17)',
                 color: isPaid ? 'var(--text-faint)' : isIncome ? 'var(--positive-text)' : 'var(--text)',
                 textDecoration: isPaid ? 'line-through' : 'none',
               }}
             >
-              {isIncome ? '+ ' : ''}{formatMoney(tx.amount)}
+              {isIncome ? '+' : ''}{formatMoney(tx.amount)}
             </span>
           </div>
         );
@@ -620,7 +621,7 @@ export function DashboardScreen() {
             <div style={{ fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>
               {dateLine.charAt(0).toUpperCase() + dateLine.slice(1)}
             </div>
-            <h1 style={{ margin: '2px 0 0', fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.025em', lineHeight: 1.2 }}>
+            <h1 style={{ margin: '2px 0 0', fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1.2 }}>
               {name ? `${t('home.hello')}, ${name}` : t('home.title')}
             </h1>
           </div>
@@ -666,7 +667,7 @@ export function DashboardScreen() {
               // and the month arrows beside it must not move with the language.
               width: 196, justifyContent: 'center',
               height: 40, padding: '0 16px', borderRadius: 14, border: 'none', cursor: 'pointer',
-              background: 'var(--action)', color: 'var(--on-action)', fontWeight: 700, fontSize: 'var(--fs-15)',
+              background: 'var(--action)', color: 'var(--on-action)', fontWeight: 600, fontSize: 'var(--fs-15)',
               display: 'flex', alignItems: 'center', gap: 6,
             }}
           >
@@ -706,13 +707,13 @@ export function DashboardScreen() {
             <InboxCard />
 
             <section style={{ ...card, padding: '18px 18px 8px' }}>
-              <h2 style={{ margin: '0 0 6px', fontSize: 'var(--fs-17)', fontWeight: 700 }}>{t('home.leftThisMonth')}</h2>
+              <h2 style={{ margin: '0 0 6px', fontSize: 'var(--fs-17)', fontWeight: 600 }}>{t('home.leftThisMonth')}</h2>
               {upcomingList}
             </section>
 
             <section style={{ ...card, padding: 18 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <h2 style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 700 }}>{t('budgets.title')}</h2>
+                <h2 style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 600 }}>{t('budgets.title')}</h2>
                 <button
                   type="button"
                   onClick={() => navigate('/ajustes/presupuestos')}
@@ -952,7 +953,7 @@ function FlowCell({ label, value, tone, onClick, inset = false, row = false }: {
   ) : (
     <>
       <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{label}</span>
-      <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-17)', fontWeight: 700, color, marginTop: inset ? 0 : 2, letterSpacing: 'normal' }}>
+      <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-17)', fontWeight: 600, color, marginTop: inset ? 0 : 2, letterSpacing: 'normal' }}>
         {formatMoney(value)}
       </span>
     </>
@@ -969,7 +970,7 @@ function FlowCell({ label, value, tone, onClick, inset = false, row = false }: {
       style={{ ...cell, width: '100%', border: 'none', cursor: 'pointer', color: 'inherit', font: 'inherit', display: 'flex', alignItems: 'center', gap: row ? 10 : 6 }}
     >
       {row ? body : <span style={{ flex: 1, minWidth: 0 }}>{body}</span>}
-      <span aria-hidden style={{ color: row ? 'var(--text-dim)' : 'var(--text-faint)', fontSize: 'var(--fs-22)', flex: 'none' }}>›</span>
+      <span aria-hidden style={{ color: row ? 'var(--text-dim)' : 'var(--text-faint)', display: 'flex', flex: 'none' }}><Chevron dir="right" size={20} /></span>
     </button>
   );
 }
@@ -1002,7 +1003,7 @@ function ArrivedStrip({ example = false }: { example?: boolean }) {
 function ExampleTag() {
   const t = useT();
   return (
-    <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, padding: '2px 8px', borderRadius: 10, color: 'var(--q10-text)', background: 'color-mix(in srgb, var(--q10) 14%, transparent)' }}>
+    <span style={{ fontSize: 'var(--fs-12)', fontWeight: 600, padding: '2px 8px', borderRadius: 10, color: 'var(--q10-text)', background: 'color-mix(in srgb, var(--q10) 14%, transparent)' }}>
       {t('home.example')}
     </span>
   );

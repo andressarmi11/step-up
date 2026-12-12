@@ -72,11 +72,11 @@ export function CardPaySheet({ cardName, amount, count, due, current, today, pay
   return (
     <Sheet label={title} onClose={onClose}>
       <div data-testid="card-pay">
-        <h2 style={{ margin: '0 0 4px', fontSize: 'var(--fs-17)', fontWeight: 700 }}>{title}</h2>
+        <h2 style={{ margin: '0 0 4px', fontSize: 'var(--fs-17)', fontWeight: 600 }}>{title}</h2>
         <p className="figures" style={{ margin: '0 0 14px', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>
           {formatMoney(amount)} · {count === 1 ? t('cardPay.purchasesOne') : fill(t('cardPay.purchasesN'), { n: count })} · {fill(t('cardPay.dueOn'), { date: shortDay(due) })}
         </p>
-        <p style={{ margin: '0 2px 8px', fontSize: 'var(--fs-12)', fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+        <p style={{ margin: '0 2px 8px', fontSize: 'var(--fs-12)', fontWeight: 600, letterSpacing: '.06em', color: 'var(--text-muted)' }}>
           {t('cardPay.early')}
         </p>
         <div role="radiogroup" aria-label={t('cardPay.early')} onKeyDown={onRadioKeys}>

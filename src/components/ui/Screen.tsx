@@ -82,7 +82,7 @@ export function Screen({ title, subtitle, right, back, backAction, wide, hideTit
             style={{
               margin: 0,
               fontSize: 'var(--fs-34)',
-              fontWeight: 700,
+              fontWeight: 600,
               letterSpacing: '-0.025em',
               lineHeight: 'var(--lh-tight)',
             }}

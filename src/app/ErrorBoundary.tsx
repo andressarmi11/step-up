@@ -75,7 +75,7 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <div style={{ padding: 'var(--gap-l)', maxWidth: 560, margin: '0 auto', textAlign: 'center' }}>
         <p style={{ fontSize: 'var(--fs-34)', margin: '24px 0 8px' }} aria-hidden>🌀</p>
-        <h1 style={{ fontSize: 'var(--text-lg)', fontWeight: 700, margin: '0 0 6px' }}>
+        <h1 style={{ fontSize: 'var(--text-lg)', fontWeight: 600, margin: '0 0 6px' }}>
           {translate(byUpdate ? 'error.appUpdated' : 'error.somethingBroke')}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 'var(--text-base)', margin: '0 0 18px', lineHeight: 'var(--lh-normal)' }}>
@@ -89,7 +89,7 @@ export class ErrorBoundary extends Component<Props, State> {
           }}
           style={{
             width: '100%', minHeight: 48, borderRadius: 'var(--radius-s)', border: 'none',
-            background: 'var(--action)', color: 'var(--on-action)', fontWeight: 700, fontSize: 'var(--fs-17)', cursor: 'pointer',
+            background: 'var(--action)', color: 'var(--on-action)', fontWeight: 600, fontSize: 'var(--fs-17)', cursor: 'pointer',
           }}
         >
           {translate('error.reload')}

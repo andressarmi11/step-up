@@ -68,7 +68,7 @@ export function AddEarlierSheet({ trip, onClose }: { trip: Trip; onClose: () => 
                 style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '11px 14px', border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text)', textAlign: 'left' }}
               >
                 <span aria-hidden style={{
-                  width: 22, height: 22, borderRadius: 7, flex: 'none', display: 'grid', placeItems: 'center', fontSize: 'var(--fs-15)', fontWeight: 700,
+                  width: 22, height: 22, borderRadius: 7, flex: 'none', display: 'grid', placeItems: 'center', fontSize: 'var(--fs-15)', fontWeight: 600,
                   border: `2px solid ${on ? 'var(--q10)' : 'var(--line-strong)'}`, background: on ? 'var(--q10)' : 'transparent', color: 'var(--on-accent)',
                 }}>{on ? '✓' : ''}</span>
                 <span style={{ flex: 1, minWidth: 0, display: 'grid', gap: 1 }}>

@@ -50,7 +50,7 @@ export function PayDaysScreen() {
 
   const [year, month] = todayISO().split('-').map(Number) as [number, number];
   const preview = payPreview(year, month, payDaysOf(settings));
-  const colorOf = (index: number) => (twice && index === 2 ? 'var(--q25)' : 'var(--q10)');
+  const colorOf = (index: number) => (twice && index === 2 ? 'var(--q25)' : 'var(--period-10)');
   const monthLabel = monthName(month);
 
   function periodLabel(startDay: number): string {
@@ -176,7 +176,7 @@ function DayField({ label, value, min, max, onChange }: {
       onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
       className="figures"
       style={{
-        width: 64, height: 38, boxSizing: 'border-box', borderRadius: 14, textAlign: 'center', fontSize: 'var(--fs-17)', fontWeight: 700,
+        width: 64, height: 38, boxSizing: 'border-box', borderRadius: 14, textAlign: 'center', fontSize: 'var(--fs-17)', fontWeight: 600,
         border: '1px solid var(--line-strong)', background: 'var(--paper)', color: 'var(--text)', fontFamily: 'inherit', flex: 'none',
       }}
     />

@@ -50,7 +50,7 @@ export function PayInfoLine({ info, onDark = false, onEdit }: { info: PayInfo; o
   const caption = intl
     ? `${t('shared.pay.scope.international')} · ${info.bank}`
     : `${info.bank} · ${t(`shared.pay.type.${info.accountType}` as TextKey)}`;
-  const value = { display: 'block', fontSize: 'var(--fs-15)', fontWeight: 700, overflowWrap: 'anywhere', color: onDark ? 'inherit' : 'var(--text)' } as const;
+  const value = { display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600, overflowWrap: 'anywhere', color: onDark ? 'inherit' : 'var(--text)' } as const;
   return (
     <div data-testid="pay-info" style={{ minWidth: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
