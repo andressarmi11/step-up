@@ -464,7 +464,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   // Every currency groups its thousands, cents included (Root, 2026-12-11).
   const figure = !amountText ? '' : decimal ? shownTyped(amountText, cur) : formatMoney(Number(amountText), cur).replace(symbol, '').trim();
   const hasAmount = group ? sharedAmount > 0 : !!(amount && amount > 0);
-  const amountColor = !hasAmount ? 'var(--text-dim)' : income ? 'var(--positive-text)' : 'var(--text)';
+  const amountColor = !hasAmount ? 'var(--text-faint)' : income ? 'var(--positive-text)' : 'var(--text)';
   const shownMain = group ? (sharedAmount && fxRate !== null ? convert(toUnits(sharedAmount, cur), fxRate) : null) : amount;
   const typeAmount = (raw: string) => setAmountText(decimal ? cleanTyped(unshownTyped(raw, figure, cur), cur) : raw.replace(/[^0-9]/g, '').slice(0, 12));
   const reminderOn = reminder !== 'none';
@@ -489,7 +489,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   }
 
   const repeatText = freq === 'weekly' ? t('rep.weekly') : freq === 'biweekly' ? t('rep.biweekly') : freq === 'yearly' ? t('rep.yearly')
-    : freq === 'custom' ? fill(t(unit === 'months' ? 'rep.everyMonths' : 'rep.everyWeeks'), { n: everyN || '…' })
+    : freq === 'custom' ? (everyN === 1 ? t(unit === 'months' ? 'rep.everyMonth' : 'rep.everyWeek') : fill(t(unit === 'months' ? 'rep.everyMonths' : 'rep.everyWeeks'), { n: everyN || '…' }))
       : freq === 'monthly' ? fill(t('rep.monthlyDay'), { day: dayOk ? day : '…' }) : t('rep.none');
 
   return (
@@ -611,7 +611,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
             <input
               value={concept}
               onChange={(e) => setConcept(e.target.value)}
-              placeholder={t('form.conceptPlaceholder')}
+              placeholder={t(saving ? 'form.savingPlaceholder' : 'form.conceptPlaceholder')}
               aria-label={t('form.concept')}
               enterKeyHint="done"
               style={{ width: '100%', margin: '4px 0 0', padding: '12px 0', border: 'none', outline: 'none', background: 'none', color: 'var(--text)', fontSize: 'var(--fs-17)', textAlign: 'center' }}
@@ -764,7 +764,8 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
             </div>
 
             {/* The reminder, on one line, also for a repeating one (Root, 2026-12-10). */}
-            {!asOpening && !(saving && takeOut) && (
+            {/* A saving for today or before has nothing to remind (audit 2026-12-11, FE-9). */}
+            {!asOpening && !(saving && takeOut) && !(saving && !repeat && date <= today) && (
               <button
                 type="button"
                 aria-label={t('move.reminder')}
@@ -951,7 +952,7 @@ function MovementSubPage({ title, onBack, backLabel, doneLabel, children }: { ti
           <IconChevronLeft size={20} stroke={2.2} aria-hidden />{backLabel}
         </button>
         <span style={{ fontSize: 'var(--fs-17)', fontWeight: 600 }}>{title}</span>
-        <button type="button" onClick={onBack} style={{ justifySelf: 'end', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', fontWeight: 600, cursor: 'pointer' }}>{doneLabel}</button>
+        <button type="button" className="hit" onClick={onBack} style={{ justifySelf: 'end', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', fontWeight: 600, cursor: 'pointer' }}>{doneLabel}</button>
       </div>
       {children}
     </div>

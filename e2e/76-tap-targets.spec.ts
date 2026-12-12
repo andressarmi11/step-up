@@ -68,3 +68,31 @@ test('Toast: Deshacer is 44 px and the toast stays while touched', async ({ page
   await page.waitForTimeout(5_600);
   await expect(toast.getByRole('button', { name: 'Deshacer' })).toBeVisible();
 });
+
+// Audit 2026-12-11 FE-5: the empty screens hid small controls. With data,
+// at 360 px and in every look, nothing is under 44 px either.
+test.describe('with data at 360 px', () => {
+  test.use({ viewport: { width: 360, height: 780 } });
+  for (const look of ['a', 'b', 'c']) {
+    test(`look ${look}: Inicio, Movimientos and Análisis`, async ({ page }) => {
+      await page.goto('');
+      await page.evaluate((l) => localStorage.setItem('stepup.look', l), look);
+      await page.getByRole('button', { name: /Cargar datos de ejemplo/ }).click();
+      await page.waitForTimeout(600);
+      await page.goto('');
+      await expect(page.getByRole('button', { name: 'Agregar movimiento' })).toBeVisible();
+      expect(await smallButtons(page, 'main')).toEqual([]);
+      await page.goto('movimientos');
+      await expect(page.getByTestId('tx-view')).toBeVisible();
+      expect(await smallButtons(page, 'main')).toEqual([]);
+      // FE-1: "Ambas quincenas" is never covered by Lista/Calendario.
+      const scope = (await page.getByTestId('tx-scope').boundingBox())!;
+      const view = (await page.getByTestId('tx-view').boundingBox())!;
+      expect(view.y >= scope.y + scope.height || view.x >= scope.x + scope.width).toBe(true);
+      expect(await page.getByTestId('tx-scope').evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      await page.goto('analisis');
+      await expect(page.getByText(/^Balance de/).first()).toBeVisible();
+      expect(await smallButtons(page, 'main')).toEqual([]);
+    });
+  }
+});

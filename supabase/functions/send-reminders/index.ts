@@ -276,8 +276,12 @@ Deno.serve(async (req) => {
  */
 async function sendSharedNotices(supabase: ReturnType<typeof createClient>): Promise<number> {
   const { data, error } = await supabase.rpc('shared_notice_targets', { p_limit: 200 });
-  // Before 0069 the function isn't there: nothing to send.
-  if (error) return 0;
+  // Before 0069 the function isn't there (PGRST202): nothing to send. Any
+  // other failure is logged, so nobody misses "X congeló Y" in silence (audit 2026-12-11, BE-1).
+  if (error) {
+    if (error.code !== 'PGRST202') console.error('shared_notice_targets failed', error.message);
+    return 0;
+  }
   const targets = (data ?? []) as Array<{ user_id: string; kind: 'freeze' | 'thaw'; group_name: string; actor_name: string }>;
   if (targets.length === 0) return 0;
   const { data: subs } = await supabase
@@ -292,6 +296,7 @@ async function sendSharedNotices(supabase: ReturnType<typeof createClient>): Pro
       const result = await sendFcm(sub.endpoint, message, LIMITS.pushTimeoutMs);
       if (result.ok) sent += 1;
       else if (result.gone) await supabase.from('push_subscriptions').delete().eq('id', sub.id);
+      else console.error(`Aviso de compartida fallido (Android) para suscripcion ${sub.id}: ${result.error}`);
       return;
     }
     try {
@@ -304,6 +309,7 @@ async function sendSharedNotices(supabase: ReturnType<typeof createClient>): Pro
     } catch (err) {
       const status = (err as { statusCode?: number }).statusCode;
       if (status === 404 || status === 410) await supabase.from('push_subscriptions').delete().eq('id', sub.id);
+      else console.error(`Aviso de compartida fallido para suscripcion ${sub.id}: ${status ?? 'sin código'}`);
     }
   });
   return sent;

@@ -38,3 +38,8 @@ jobs:
           e2e/83-home-views.spec.ts
           e2e/84-whats-new.spec.ts
           e2e/87-move-movement.spec.ts
+          e2e/56-shared-accounts.spec.ts
+          e2e/45-login-redesign.spec.ts
+          e2e/52-header-fits-iphone.spec.ts
+          e2e/39-tabbar-three-tabs.spec.ts
+          e2e/42-navbar-transparency.spec.ts

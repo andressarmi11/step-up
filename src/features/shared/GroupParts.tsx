@@ -571,7 +571,7 @@ export function History({ group, size = 'phone' }: { group: SharedGroup; size?: 
             <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600 }}>{e.concept}</span>
             <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{dateLabel(e.date, t)} · {t('shared.dormantNote')}</span>
           </span>
-          <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 600, flex: 'none' }}>{money(e.amount, e.currency)}</span>
+          <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 600, flex: 'none', textDecoration: 'line-through' }}>{money(e.amount, e.currency)}</span>
         </div>
       ))}
     </div>

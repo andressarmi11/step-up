@@ -696,9 +696,12 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
       {!searching && monthCard}
 
       {!searching && !inSelection && (
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        // When "Esta quincena | Ambas quincenas" and Lista/Calendario don't
+        // fit side by side (360-375 px, Texto grande), the view buttons go to
+        // their own line instead of covering the words (audit 2026-12-11, FE-1).
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           {canScope && transactions.length > 0 && (
-            <div style={{ flex: 1, minWidth: 0 }}>
+            <div data-testid="tx-scope" style={{ flex: '1 0 auto' }}>
               <Segmented
                 label={t('transactions.scope')}
                 value={scope}
@@ -707,7 +710,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
               />
             </div>
           )}
-          <div role="group" aria-label={t('transactions.view')} style={{ display: 'flex', gap: 2, padding: 3, borderRadius: 10, background: 'var(--seg-track)', marginLeft: 'auto' }}>
+          <div role="group" data-testid="tx-view" aria-label={t('transactions.view')} style={{ display: 'flex', gap: 2, padding: 3, borderRadius: 10, background: 'var(--seg-track)', marginLeft: 'auto' }}>
             <button type="button" className="hit" aria-label={t('transactions.viewList')} aria-pressed={!calendarView} onClick={() => setView('lista')} style={viewButton(!calendarView)}>
               <IconList size={18} stroke={1.8} aria-hidden />
             </button>
@@ -798,7 +801,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                     const due = day.cardsPaid.length === 1 ? day.transactions.find((x) => x.listDate && x.paymentMethodId === day.cardsPaid[0])?.cyclePaymentDate : undefined;
                     const label = <span style={{ color: periodColorOf(day.date) }}>{cardsPaidLabel(day.cardsPaid)}</span>;
                     return due && due > today ? (
-                      <button type="button" data-testid="card-pay-open" onClick={() => openCardPay(day.cardsPaid[0]!, due)}
+                      <button type="button" className="hit" data-testid="card-pay-open" onClick={() => openCardPay(day.cardsPaid[0]!, due)}
                         style={{ border: 'none', background: 'none', padding: 0, font: 'inherit', cursor: 'pointer' }}>
                         {label} <Chevron dir="right" size={14} />
                       </button>
