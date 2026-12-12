@@ -16,7 +16,8 @@ test('dollars as the main currency: 4,99 is saved as 5, not 499', async ({ page 
   await dialog.getByPlaceholder('¿En qué fue? ej. Almuerzo').fill('Café');
   const amount = dialog.getByLabel('Valor', { exact: true });
   await amount.fill('4,99');
-  await expect(amount).toHaveValue('4,99');
+  // Shown the way dollars write it (miles y centavos al editar, audit 2026-12-11 FIN-5).
+  await expect(amount).toHaveValue('4.99');
   await expect(dialog.getByTestId('amount-rounded')).toContainText('Se guarda como');
   await expect(dialog.getByTestId('amount-rounded')).toContainText('5');
   await dialog.getByRole('button', { name: 'Guardar' }).click();

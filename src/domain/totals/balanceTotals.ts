@@ -21,3 +21,11 @@ export function balanceTotals(transactions: readonly Transaction[]): { income: n
   }
   return { income, expense, saved };
 }
+
+/**
+ * Inicio › Resumen (audit 2026-12-11, FIN-1; Root's D1 a): the same rule as
+ * balanceTotals, but only what already happened ("Gastado" = ya salió).
+ */
+export function paidTotals(transactions: readonly Transaction[]): { income: number; expense: number; saved: number } {
+  return balanceTotals(transactions.filter((t) => t.status === 'paid'));
+}

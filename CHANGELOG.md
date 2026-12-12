@@ -35,6 +35,25 @@ so each heading is unique; the dates are the real ones.
     (FE-6) y filas dormidas de una cuenta congelada (FE-7) usan `--text-muted`.
 - "Tu parte" y "Saldar antes en …" empiezan en mayúscula y sin "›" en el texto.
 - "Qué cambió" de 1.46.
+## [1.45.1] — 2026-12-11
+
+Auditoría total 2026-12-11, PR-1 (cifras y montos). Decisiones de Root: todas
+las ★ (`/mnt/project-files/auditoria-2026-12-11/`).
+
+### Arreglado
+
+- **Inicio › Resumen cuenta como Análisis** (FIN-1, D1 a): "Recibido" ya no
+  suma el Saldo a favor (que sale aparte) y "Gastado" deja fuera Ahorro,
+  préstamos de compartidas y el Ajuste de cuadre. Solo lo ya pagado.
+- **Movimientos recientes** (FIN-2): una compra con tarjeta sale el mismo día
+  aunque el extracto no se haya pagado; "Pago tarjeta" no sale en Inicio.
+- **Lo que se ve es lo que se guarda** (FIN-3): cambiar de moneda después de
+  escribir 4,99 en dólares ya no muestra $ 5 y guarda $ 4.
+- **Pegar un monto en el otro formato** (FIN-4): "1.234,56" en dólares es
+  1.234,56 y "20.000" es 20.000.
+- **Miles con centavos también al editar y en "Valor de la cuota"** (FIN-5):
+  "4,99" en una moneda principal con centavos ya no se guarda como 499.
+- **Grafito dice "· en tarjeta"** en "Hoy llevas", como Tarjeta y Al aire (FIN-6).
 
 ## [1.45.0] — 2026-12-11
 

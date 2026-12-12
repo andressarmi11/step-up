@@ -20,6 +20,7 @@ import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { calculateMonthBalance } from '@/domain/period/balance';
 import { calculateMonthFlow } from '@/domain/totals/available';
+import { paidTotals } from '@/domain/totals/balanceTotals';
 import { calculateOutstanding } from '@/domain/totals/outstanding';
 import { unpaidBalances } from '@/domain/credit-card/availableCredit';
 import { calculatePeriod, periodMonthOf, periodsOfMonth, rangeFromKey } from '@/domain/period/period';
@@ -35,7 +36,7 @@ import { ToPaySheet } from './ToPaySheet';
 import { haptic } from '@/lib/haptic';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { showToast } from '@/components/ui/Toast';
-import { CARRY_PREFIX, carriedFrom, countsInAnalytics, SAVINGS_CATEGORY_ID, type Transaction } from '@/domain/types';
+import { CARRY_PREFIX, carriedFrom, isCardPayment, countsInAnalytics, SAVINGS_CATEGORY_ID, type Transaction } from '@/domain/types';
 import { EMPTY } from '@/lib/empty';
 import { IconPlus, IconSearch } from '@tabler/icons-react';
 import { useBreakpoint } from '@/app/useBreakpoint';
@@ -754,14 +755,20 @@ export function DashboardScreen() {
   const periodTx = lineKey ? resolved.filter((tx) => tx.chargePeriodKey === lineKey) : EMPTY;
   const prevKey = lineRange ? previousPeriodKey(lineRange.start, schedule) : null;
   const prevTx = prevKey ? resolved.filter((tx) => tx.chargePeriodKey === prevKey) : EMPTY;
-  const nowFlow = calculateMonthFlow(periodTx);
-  const prevFlow = calculateMonthFlow(prevTx);
+  // Same rule as Análisis, only what was paid (audit 2026-12-11 FIN-1, D1 a).
+  const nowFlow = paidTotals(periodTx);
+  const prevFlow = paidTotals(prevTx);
   // Movimientos recientes: what already happened, newest first, in every look
   // (Root, 2026-12-11). Grafito: a day tapped on the strip shows that day.
   const picked = pickedDay ?? today;
   const dayView = look === 'c' && pickedDay !== null;
+  const creditIds = new Set(paymentMethods.filter((m) => m.type === 'credit').map((m) => m.id));
   const recentRows = homeRows
-    .filter((tx) => tx.status !== 'cancelled' && tx.status === 'paid' && (dayView ? tx.date === picked : tx.date <= today))
+    // What already happened (audit 2026-12-11 FIN-2): a card purchase stays
+    // pending until the statement is paid but did happen; "Pago tarjeta"
+    // rows stay off Inicio (Root, 2026-12-10).
+    .filter((tx) => (tx.status === 'paid' || (tx.status === 'pending' && creditIds.has(tx.paymentMethodId ?? ''))) && !isCardPayment(tx)
+      && (dayView ? tx.date === picked : tx.date <= today))
     .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
     .slice(0, dayView ? 20 : 5);
   const recentTitle = !dayView ? t('home.recent')
@@ -781,10 +788,10 @@ export function DashboardScreen() {
   const summary = (
     <SummaryCard
       periodTitle={t(monthKeys.length > 1 ? 'home.thisPeriod' : 'home.thisMonth')}
-      received={nowFlow.received}
-      spent={nowFlow.paid}
-      prevReceived={prevFlow.received}
-      prevSpent={prevFlow.paid}
+      received={nowFlow.income}
+      spent={nowFlow.expense}
+      prevReceived={prevFlow.income}
+      prevSpent={prevFlow.expense}
       left={linePeriod?.remainder ?? monthBalance.leftover}
       carry={carryAmount}
       carryNote={carryLine}

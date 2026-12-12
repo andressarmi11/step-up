@@ -115,4 +115,11 @@ describe('shownTyped / unshownTyped (amounts with cents, 1.43.1)', () => {
     expect(unshownTyped('4,99', '', 'USD')).toBe('4.99');
     expect(unshownTyped('1,234', '', 'USD')).toBe('1234');
   });
+  it('pasted in the other format: the last mark is the decimal, three digits group (audit 2026-12-11, FIN-4)', () => {
+    expect(unshownTyped('1.234,56', '', 'USD')).toBe('1234.56');
+    expect(unshownTyped('1,234.56', '', 'EUR')).toBe('1234.56');
+    expect(unshownTyped('20.000', '', 'USD')).toBe('20000');
+    expect(unshownTyped('1.000.000', '', 'USD')).toBe('1000000');
+    expect(unshownTyped('4.99', '', 'USD')).toBe('4.99');
+  });
 });

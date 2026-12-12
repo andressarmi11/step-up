@@ -23,8 +23,8 @@ import { IconChevronRight } from '@tabler/icons-react';
 import { keepScheduledPeriod } from '@/domain/period/resolve';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
 import { expandInstallments } from '@/domain/credit-card/installments';
-import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
-import { cleanTyped, parseTypedUnits, scaleOf, unitsTyped } from '@/domain/shared/money';
+import { formatMoney, shownTyped, unshownTyped } from '@/domain/money/format';
+import { cleanTyped, installmentShown, installmentTyped, installmentValue, parseTypedUnits, retyped, scaleOf, unitsTyped } from '@/domain/shared/money';
 import type { Category, PaymentMethod, Transaction, TransactionType } from '@/domain/types';
 import { carriedFrom } from '@/domain/types';
 import { nowISO, todayISO } from '@/lib/todayISO';
@@ -263,9 +263,9 @@ export function TransactionForm({
     if (!isCredit || installments <= 1 || !value.date || amount === null || amount <= 0) return null;
     return expandInstallments(
       value.date, amount, installments, selectedMethod?.cutoffDay, selectedMethod?.paymentDay,
-      parseMoney(installmentAmountText) ?? undefined,
+      installmentValue(installmentAmountText, mainCurrency) ?? undefined,
     );
-  }, [isCredit, installments, value.date, amount, selectedMethod, installmentAmountText]);
+  }, [isCredit, installments, value.date, amount, selectedMethod, installmentAmountText, mainCurrency]);
 
   // Smart-fill: as you type the concept, infer category + method (200ms debounce).
   // Only if the user hasn't manually edited the chips (i.e. it's still on a previous match).
@@ -329,7 +329,7 @@ export function TransactionForm({
   }
 
   function pickCurrency(code: string) {
-    setValue((v) => (code === v.currency ? v : { ...v, currency: code }));
+    setValue((v) => (code === v.currency ? v : { ...v, currency: code, amountText: retyped(v.amountText, code) }));
   }
 
   function handleSubmit() {
@@ -340,7 +340,7 @@ export function TransactionForm({
     // Editing a single installment does NOT re-split the plan: that's
     // what you do when you pay one. An installment plan is only built on create.
     const isNewInstallmentPlan = !existing && isCredit && !isIncome && installments > 1;
-    onSave(tx, isNewInstallmentPlan ? { installments, installmentAmount: parseMoney(installmentAmountText) ?? undefined } : undefined);
+    onSave(tx, isNewInstallmentPlan ? { installments, installmentAmount: installmentValue(installmentAmountText, mainCurrency) ?? undefined } : undefined);
   }
 
   /**
@@ -420,7 +420,7 @@ export function TransactionForm({
   // one too (audit 2026-12-09, FIN-4, Root's D2 b): saved rounded, and it says so.
   const decimal = scaleOf(value.currency) > 1;
   const rounded = !isForeign && originalAmount !== null && amount !== null && originalAmount !== amount;
-  const figure = !value.amountText ? '' : decimal ? value.amountText : formatMoney(Number(value.amountText), value.currency).replace(symbol, '').trim();
+  const figure = !value.amountText ? '' : decimal ? shownTyped(value.amountText, value.currency) : formatMoney(Number(value.amountText), value.currency).replace(symbol, '').trim();
   const quick = quickCurrencyList(mainCurrency, quickCurrencies);
 
   const dialogRef = useDialogo(onCancel);
@@ -429,7 +429,7 @@ export function TransactionForm({
   const amountInput = (
     <input
       value={figure}
-      onChange={(e) => setValue((v) => ({ ...v, amountText: decimal ? cleanTyped(e.target.value, v.currency) : e.target.value.replace(/[^0-9]/g, '').slice(0, 12) }))}
+      onChange={(e) => setValue((v) => ({ ...v, amountText: decimal ? cleanTyped(unshownTyped(e.target.value, figure, v.currency), v.currency) : e.target.value.replace(/[^0-9]/g, '').slice(0, 12) }))}
       placeholder="0"
       // The device's own number keyboard (Root, 2026-10-19: no built-in keypad).
       inputMode={decimal ? 'decimal' : 'numeric'}
@@ -631,9 +631,10 @@ export function TransactionForm({
             <>
               <Field label={isForeign ? t('form.installmentAmountIn').replace('{currency}', mainCurrency) : t('form.installmentAmount')} htmlFor="tx-valor-cuota">
                 <input
-                  id="tx-valor-cuota" inputMode="numeric"
-                  value={installmentAmountText}
-                  onChange={(e) => setValorCuotaTexto(groupTyped(e.target.value))}
+                  id="tx-valor-cuota"
+                  inputMode={scaleOf(mainCurrency) > 1 ? 'decimal' : 'numeric'}
+                  value={installmentShown(installmentAmountText, mainCurrency)}
+                  onChange={(e) => setValorCuotaTexto(installmentTyped(e.target.value, installmentShown(installmentAmountText, mainCurrency), mainCurrency))}
                   placeholder={installmentPreview ? formatMoney(installmentPreview[0]!.amount) : '$ 0'}
                   style={inputStyle}
                 />
