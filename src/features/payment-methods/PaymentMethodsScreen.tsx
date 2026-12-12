@@ -238,7 +238,7 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
       >
         <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-17)', fontWeight: 600, letterSpacing: '.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</span>
         {isDefault && (
-          <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, background: 'rgba(255,255,255,.16)', padding: '3px 8px', borderRadius: 8, flex: 'none' }}>
+          <span style={{ fontSize: 'var(--fs-12)', fontWeight: 600, background: 'rgba(255,255,255,.16)', padding: '3px 8px', borderRadius: 8, flex: 'none' }}>
             {t('set.defaultTag')}
           </span>
         )}
@@ -255,7 +255,7 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
               height: 28, padding: '0 11px', borderRadius: 14, border: '1.5px solid currentColor', marginLeft: 'auto',
               // Over the bill's rosette the button keeps a backing so it reads.
               background: isCash ? 'rgba(11,61,38,.55)' : 'transparent',
-              color: 'inherit', fontWeight: 700, fontSize: 'var(--fs-12)', cursor: 'pointer', flex: 'none', position: 'relative',
+              color: 'inherit', fontWeight: 600, fontSize: 'var(--fs-12)', cursor: 'pointer', flex: 'none', position: 'relative',
             }}>
               {/* 28 px to the eye, 44 px to the finger (audit C-7). */}
               <span aria-hidden style={{ position: 'absolute', inset: '-8px -4px' }} />
@@ -275,12 +275,12 @@ function WalletCard({ method: m, look, z, marginTop, open, isDefault, holder, tr
           </>
         )}
         {wallet !== null && (
-          <span data-testid="cash-in-wallet" className="figures" style={{ fontSize: 'var(--fs-13)', fontWeight: 700 }}>
+          <span data-testid="cash-in-wallet" className="figures" style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>
             {fill(t('methods.inWallet'), { amount: formatMoney(wallet) })}
           </span>
         )}
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10, minHeight: 30 }}>
-          <span style={{ fontSize: 'var(--fs-13)', fontWeight: 700, letterSpacing: '.16em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{holder}</span>
+          <span style={{ fontSize: 'var(--fs-13)', fontWeight: 600, letterSpacing: '.16em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{holder}</span>
           <span style={{ display: 'flex', alignItems: 'center', flex: 'none', opacity: 0.9 }}><Logo size={22} variant="dark" /></span>
         </div>
       </div>

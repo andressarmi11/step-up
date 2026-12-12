@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Chevron } from '@/components/ui/Chevron';
 import { Link } from 'react-router-dom';
 import { Screen } from '@/components/ui/Screen';
 import { getSupabase, isSupabaseConfigured } from '@/data/supabase/client';
@@ -98,7 +99,7 @@ function DeleteAccountForm({ email }: { email: string }) {
   return (
     <>
       <div style={{ ...card, padding: '14px 16px' }}>
-        <h2 style={{ margin: 0, fontSize: 'var(--text-md)', fontWeight: 700 }}>{t('set.delWhat')}</h2>
+        <h2 style={{ margin: 0, fontSize: 'var(--text-md)', fontWeight: 600 }}>{t('set.delWhat')}</h2>
         <ul style={{ margin: '8px 0 0', paddingLeft: 20, fontSize: 'var(--text-base)', color: 'var(--text-muted)', lineHeight: 1.6 }}>
           {items.map((item) => <li key={item}>{item}</li>)}
         </ul>
@@ -116,7 +117,7 @@ function DeleteAccountForm({ email }: { email: string }) {
           <p style={{ margin: 0, fontSize: 'var(--text-base)', color: 'var(--text)', fontWeight: 600 }}>{t('set.delBalancesStay')}</p>
           {unsettled.map((g) => (
             <Link key={g.id} to={`/compartidas/${g.id}`} style={{ display: 'block', marginTop: 8, color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--text-base)' }}>
-              {fill(t('set.delSettleWith'), { group: g.name })}
+              {fill(t('set.delSettleWith'), { group: g.name })} <Chevron dir="right" size={16} />
             </Link>
           ))}
         </div>
@@ -132,7 +133,7 @@ function DeleteAccountForm({ email }: { email: string }) {
           type="submit"
           disabled={!canDelete}
           style={{
-            marginTop: 18, width: '100%', height: 52, borderRadius: 14, border: 'none', fontWeight: 700,
+            marginTop: 18, width: '100%', height: 52, borderRadius: 14, border: 'none', fontWeight: 600,
             fontSize: 'var(--text-md)', cursor: canDelete ? 'pointer' : 'not-allowed',
             background: canDelete ? 'var(--danger)' : 'var(--surface-sunken)',
             color: canDelete ? 'var(--on-accent)' : 'var(--text-faint)',

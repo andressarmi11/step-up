@@ -118,7 +118,7 @@ export function PaySplitSheet({ pay, period, periodWord, periodColor, owned, rem
       </span>
       {/* Focus lands here, not on the first amount: the keyboard would cover
           what the sheet shows first (audit C-4). */}
-      <h2 ref={titleRef} tabIndex={-1} className="figures" style={{ outline: 'none', margin: '10px 0 0', fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.02em' }}>
+      <h2 ref={titleRef} tabIndex={-1} className="figures" style={{ outline: 'none', margin: '10px 0 0', fontSize: 'var(--fs-22)', fontWeight: 600, letterSpacing: '-0.02em' }}>
         {fill(t('pay.title'), { amount: formatMoney(pay.amount) })}
       </h2>
       <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{t('pay.lead')}</p>
@@ -131,7 +131,7 @@ export function PaySplitSheet({ pay, period, periodWord, periodColor, owned, rem
           {shownOwned.map((tx) => (
             <div key={tx.id} style={rowStyle}>
               <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tx.concept || t('pay.noConcept')}</span>
-              <span className="figures" style={{ fontWeight: 700 }}>{formatMoney(balanceAmount(tx))}</span>
+              <span className="figures" style={{ fontWeight: 600 }}>{formatMoney(balanceAmount(tx))}</span>
             </div>
           ))}
           <div style={{ ...rowStyle, borderBottom: 'none', color: 'var(--text-muted)', fontSize: 'var(--fs-13)' }}>
@@ -147,7 +147,7 @@ export function PaySplitSheet({ pay, period, periodWord, periodColor, owned, rem
             ) : (
               <span style={{ flex: 1 }}>{t('pay.ownedTotal')}</span>
             )}
-            <span className="figures" style={{ fontWeight: 700, color: 'var(--danger-text)' }}>{formatMoney(owned.amount)}</span>
+            <span className="figures" style={{ fontWeight: 600, color: 'var(--danger-text)' }}>{formatMoney(owned.amount)}</span>
           </div>
         </>
       )}
@@ -177,7 +177,7 @@ export function PaySplitSheet({ pay, period, periodWord, periodColor, owned, rem
               aria-label={fill(t('pay.amountFor'), { name })}
               className="figures"
               style={{
-                width: 120, textAlign: 'right', fontSize: 'var(--fs-17)', fontWeight: 700, color: 'var(--q10-text)', padding: '8px 10px',
+                width: 120, textAlign: 'right', fontSize: 'var(--fs-17)', fontWeight: 600, color: 'var(--q10-text)', padding: '8px 10px',
                 borderRadius: 10, border: '1px solid var(--line)', background: 'var(--surface-sunken)', outline: 'none',
               }}
             />
@@ -194,7 +194,7 @@ export function PaySplitSheet({ pay, period, periodWord, periodColor, owned, rem
       >
         <span>
           <span style={{ display: 'block', fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-muted)' }}>{fill(t('pay.free'), { period: periodWord })}</span>
-          <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-22)', fontWeight: 700, color: tooMuch ? 'var(--danger-text)' : 'var(--positive-text)' }}>
+          <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-22)', fontWeight: 600, color: tooMuch ? 'var(--danger-text)' : 'var(--positive-text)' }}>
             {formatMoney(free)}
           </span>
         </span>
@@ -209,7 +209,7 @@ export function PaySplitSheet({ pay, period, periodWord, periodColor, owned, rem
         disabled={toSave <= 0 || tooMuch || busy}
         aria-busy={busy}
         style={{
-          width: '100%', marginTop: 16, height: 52, borderRadius: 14, border: 'none', fontSize: 'var(--fs-17)', fontWeight: 700,
+          width: '100%', marginTop: 16, height: 52, borderRadius: 14, border: 'none', fontSize: 'var(--fs-17)', fontWeight: 600,
           background: 'var(--action)', color: 'var(--on-action)', cursor: toSave <= 0 || tooMuch || busy ? 'default' : 'pointer',
           opacity: toSave <= 0 || tooMuch || busy ? 0.45 : 1,
         }}
@@ -234,7 +234,7 @@ export function PaySplitSheet({ pay, period, periodWord, periodColor, owned, rem
   );
 }
 
-const sectionTitle: React.CSSProperties = { margin: '18px 0 6px', fontSize: 'var(--fs-17)', fontWeight: 700 };
+const sectionTitle: React.CSSProperties = { margin: '18px 0 6px', fontSize: 'var(--fs-17)', fontWeight: 600 };
 const rowStyle: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderBottom: '1px solid var(--line)', fontSize: 'var(--fs-15)', minHeight: 44,
 };

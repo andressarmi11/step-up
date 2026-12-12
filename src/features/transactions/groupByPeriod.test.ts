@@ -25,7 +25,7 @@ describe('groupByPeriod', () => {
     const q1 = groups.find((g) => g.key === '2026-09-Q1')!;
     const q2 = groups.find((g) => g.key === '2026-09-Q2')!;
     expect(q1.label).toBe('Quincena del 10');
-    expect(q1.colorVar).toBe('--q10');
+    expect(q1.colorVar).toBe('--period-10');
     expect(q2.label).toBe('Quincena del 25');
     expect(q2.colorVar).toBe('--q25');
   });

@@ -148,7 +148,7 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
   return (
     <>
       <SheetHeader title={t('home.mySavings')} onClose={onClose} />
-      <div className="figures" data-testid="pockets-total" style={{ fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.03em', marginTop: 2 }}>
+      <div className="figures" data-testid="pockets-total" style={{ fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.03em', marginTop: 2 }}>
         {formatMoney(total)}
       </div>
       <div className="figures" style={{ fontSize: 'var(--fs-13)', fontWeight: 600, color: change >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
@@ -180,7 +180,7 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
                 <span aria-hidden style={{ width: 10, height: 10, borderRadius: 5, background: e.color, flex: 'none' }} />
                 <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-15)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.name}</span>
                 {/* A pocket can fall below 0 when a saving it held is deleted later (audit D-7): said, not hidden. */}
-                <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 700, color: e.balance < 0 ? 'var(--danger-text)' : undefined }}>{formatMoney(e.balance)}</span>
+                <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 600, color: e.balance < 0 ? 'var(--danger-text)' : undefined }}>{formatMoney(e.balance)}</span>
               </span>
               {pocket?.goal ? (
                 <span aria-hidden style={{ display: 'block', height: 5, borderRadius: 3, background: 'var(--surface-sunken)', margin: '8px 0 0 20px', overflow: 'hidden' }}>
@@ -231,7 +231,7 @@ function PocketView({ entry, onBack, onEdit, onMode }: {
       <h2 style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '14px 0 0', fontSize: 'var(--fs-15)', fontWeight: 600 }}>
         <span aria-hidden style={{ width: 10, height: 10, borderRadius: 5, background: entry.color }} />{entry.name}
       </h2>
-      <div className="figures" data-testid="pocket-balance" style={{ fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.03em', marginTop: 2, color: entry.balance < 0 ? 'var(--danger-text)' : undefined }}>
+      <div className="figures" data-testid="pocket-balance" style={{ fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.03em', marginTop: 2, color: entry.balance < 0 ? 'var(--danger-text)' : undefined }}>
         {formatMoney(entry.balance)}
       </div>
       {pocket?.goal ? (
@@ -331,7 +331,7 @@ function History({ entries, focus }: { entries: PocketEntry[]; focus?: string | 
                     <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{dateLabel(i.date, t)}</span>
                   </span>
                   <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 600, whiteSpace: 'nowrap', color: i.sign > 0 ? 'var(--positive-text)' : i.sign < 0 ? 'var(--danger-text)' : 'var(--text)' }}>
-                    {i.sign > 0 ? '+ ' : i.sign < 0 ? '− ' : ''}{formatMoney(i.amount)}
+                    {i.sign > 0 ? '+' : i.sign < 0 ? '−' : ''}{formatMoney(i.amount)}
                   </span>
                 </div>
               );
@@ -354,7 +354,7 @@ function AmountField({ value, onChange }: { value: string; onChange: (digits: st
   const shown = groupTyped(value);
   return (
     <label style={{ display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 6, margin: '10px 0 16px' }}>
-      <span style={{ fontSize: 'var(--fs-34)', fontWeight: 700, color: 'var(--text-faint)' }}>{currencySymbol()}</span>
+      <span style={{ fontSize: 'var(--fs-34)', fontWeight: 600, color: 'var(--text-faint)' }}>{currencySymbol()}</span>
       <input
         value={shown}
         onChange={(e) => onChange(e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12))}
@@ -365,7 +365,7 @@ function AmountField({ value, onChange }: { value: string; onChange: (digits: st
         className="figures"
         style={{
           width: `${Math.max(1, shown.length) + 0.6}ch`, maxWidth: '80%', border: 'none', background: 'none', outline: 'none', padding: 0,
-          fontSize: 48, fontWeight: 700, letterSpacing: '-0.035em', color: value ? 'var(--text)' : 'var(--text-dim)',
+          fontSize: 48, fontWeight: 600, letterSpacing: '-0.035em', color: value ? 'var(--text)' : 'var(--text-dim)',
         }}
       />
     </label>
@@ -379,7 +379,7 @@ function BackHeader({ title, onBack }: { title: string; onBack: () => void }) {
       <button type="button" onClick={onBack} style={{ ...roundButton, width: 'auto', padding: '0 10px 0 4px', gap: 2, display: 'flex', fontSize: 'var(--fs-13)' }}>
         <IconChevronLeft size={16} stroke={2} aria-hidden />{t('pk.list')}
       </button>
-      <h2 style={{ margin: 0, flex: 1, textAlign: 'center', fontSize: 'var(--fs-17)', fontWeight: 700, paddingRight: 70 }}>{title}</h2>
+      <h2 style={{ margin: 0, flex: 1, textAlign: 'center', fontSize: 'var(--fs-17)', fontWeight: 600, paddingRight: 70 }}>{title}</h2>
     </div>
   );
 }
@@ -567,7 +567,7 @@ const roundButton: CSSProperties = {
   background: 'var(--surface-sunken)', color: 'var(--text-muted)', display: 'grid', placeItems: 'center', alignItems: 'center',
 };
 const pill: CSSProperties = {
-  height: 44, borderRadius: 14, cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-15)',
+  height: 44, borderRadius: 14, cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-15)',
   border: '1.5px solid var(--line)', background: 'transparent', color: 'var(--text)',
 };
 const mainButton: CSSProperties = { ...pill, width: '100%', height: 50, border: 'none', background: 'var(--action)', color: 'var(--on-action)' };

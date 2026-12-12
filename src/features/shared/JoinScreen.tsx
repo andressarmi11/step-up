@@ -67,7 +67,7 @@ export function JoinScreen() {
       <>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center' }}>
           <Tile icon={look.icon} color={look.color} size={64} radius={18} />
-          <div style={{ fontSize: 'var(--fs-22)', fontWeight: 700 }} data-testid="join-group-name">{preview.name}</div>
+          <div style={{ fontSize: 'var(--fs-22)', fontWeight: 600 }} data-testid="join-group-name">{preview.name}</div>
           <p style={{ margin: 0, fontSize: 'var(--fs-15)', color: 'var(--text-muted)', lineHeight: 1.5, maxWidth: 380 }}>
             {preview.alreadyMember ? t('shared.join.already') : fill(t('shared.join.sub'), { people: peopleText(t, preview.memberCount) })}
           </p>
@@ -90,7 +90,7 @@ export function JoinScreen() {
 
   return (
     <div className="screen">
-      <h1 style={{ margin: '8px 0 20px', fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.02em' }}>{t('shared.join.title')}</h1>
+      <h1 style={{ margin: '8px 0 20px', fontSize: 'var(--fs-22)', fontWeight: 600, letterSpacing: '-0.02em' }}>{t('shared.join.title')}</h1>
       <div style={{ background: 'var(--surface)', border: 'none', borderRadius: 20, padding: 24 }}>{body}</div>
     </div>
   );

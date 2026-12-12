@@ -20,7 +20,7 @@ test('tarjeta: una devolución resta del extracto y el pago parcial pasa el rest
   await add(page, 'Devolución tienda', '100000', 'Crédito', 'ingreso');
 
   await page.goto('tarjeta');
-  await expect(page.getByText('− $ 100.000').or(page.getByText('− $100.000'))).toBeVisible();
+  await expect(page.getByText(/−\s?\$\s?100\.000/).first()).toBeVisible();
   await expect(page.getByText(/\$\s?400\.000/).first()).toBeVisible();
 
   await page.getByTestId('partial-pay').click();
@@ -50,7 +50,7 @@ test('cuadre con el banco: el diálogo muestra la diferencia y solo Guardar anot
   await expect(dialog.getByText('Se esperaba')).toBeVisible();
   await expect(dialog.getByText(/\$\s?880\.000/)).toBeVisible();
   await expect(dialog.getByText('Faltante')).toBeVisible();
-  await expect(dialog.getByText(/− \$\s?30\.000/).first()).toBeVisible();
+  await expect(dialog.getByText(/−\s?\$\s?30\.000/).first()).toBeVisible();
   await expect(dialog.getByText(/Se anotará un gasto de \$\s?30\.000/)).toBeVisible();
 
   // Cancelar writes nothing.
@@ -63,7 +63,7 @@ test('cuadre con el banco: el diálogo muestra la diferencia y solo Guardar anot
   await page.getByLabel(QUESTION).fill('850000');
   await page.getByRole('button', { name: 'Cuadrar saldo' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Guardar' }).click();
-  await expect(page.getByText(/Ajuste de − \$\s?30\.000 anotado/)).toBeVisible();
+  await expect(page.getByText(/Ajuste de −\s?\$\s?30\.000 anotado/)).toBeVisible();
 
   await page.goto('movimientos');
   await movementsFilter(page, 'Pagados');
@@ -87,10 +87,10 @@ test('cuadre con el banco: marcar un pendiente en el diálogo cambia lo esperado
   await page.getByLabel(QUESTION).fill('1000000');
   await page.getByRole('button', { name: 'Cuadrar saldo' }).click();
   const dialog = page.getByRole('alertdialog');
-  await expect(dialog.getByText(/− \$\s?1\.000\.000/).first()).toBeVisible();
+  await expect(dialog.getByText(/−\s?\$\s?1\.000\.000/).first()).toBeVisible();
   await dialog.getByRole('button', { name: 'Ya lo pagué' }).click();
   await expect(dialog.getByText(/\$\s?1\.200\.000/)).toBeVisible();
-  await expect(dialog.getByText(/− \$\s?200\.000/).first()).toBeVisible();
+  await expect(dialog.getByText(/−\s?\$\s?200\.000/).first()).toBeVisible();
 });
 
 test('repetidos: sugeridos para Colombia abren el formulario lleno', async ({ page }) => {

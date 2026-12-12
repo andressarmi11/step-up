@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, useMemo } from 'react';
+import { Chevron } from '@/components/ui/Chevron';
 import { useAllTransactions } from '@/data/local/allTransactions';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
@@ -68,10 +69,10 @@ function PlanEntry({ desktop }: { desktop: boolean }) {
     >
       <SparkleTile size={40} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-17)' }}>{t('save.title')}</span>
+        <span style={{ display: 'block', fontWeight: 600, fontSize: 'var(--fs-17)' }}>{t('save.title')}</span>
         <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', marginTop: 1 }}>{t('save.entrySub')}</span>
       </span>
-      <span aria-hidden style={{ color: 'var(--text-faint)', fontSize: 'var(--fs-22)' }}>›</span>
+      <span aria-hidden style={{ color: 'var(--text-faint)', display: 'flex', flex: 'none' }}><Chevron dir="right" size={20} /></span>
     </button>
   );
 }
@@ -101,7 +102,7 @@ function DesktopEntry({ onOpen }: { onOpen: () => void }) {
     >
       <SparkleTile size={44} />
       <div>
-        <h2 style={{ margin: 0, fontWeight: 700, fontSize: 'var(--fs-22)' }}>{t('save.title')}</h2>
+        <h2 style={{ margin: 0, fontWeight: 600, fontSize: 'var(--fs-22)' }}>{t('save.title')}</h2>
         <p style={{ margin: '6px 0 0', fontSize: 'var(--fs-15)', lineHeight: 1.5, color: 'var(--text-muted)' }}>
           {t('save.entrySub')}
           {estimate !== null && (<>
@@ -110,11 +111,11 @@ function DesktopEntry({ onOpen }: { onOpen: () => void }) {
         </p>
       </div>
       <div style={{ marginTop: 'auto', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <button type="button" onClick={onOpen} style={{ height: 44, padding: '0 20px', borderRadius: 14, border: 'none', background: 'var(--positive-fill)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
+        <button type="button" onClick={onOpen} style={{ height: 44, padding: '0 20px', borderRadius: 14, border: 'none', background: 'var(--positive-fill)', color: 'var(--on-accent)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
           {t('save.seeMyPlan')}
         </button>
         {aiOn && (
-          <button type="button" onClick={() => navigate('/analisis/ahorrar?ai=1')} style={{ height: 44, padding: '0 18px', borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--positive-text)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
+          <button type="button" onClick={() => navigate('/analisis/ahorrar?ai=1')} style={{ height: 44, padding: '0 18px', borderRadius: 14, border: '1px solid var(--line-strong)', background: 'var(--surface)', color: 'var(--positive-text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
             {t('ai.askButton')}
           </button>
         )}
@@ -136,7 +137,7 @@ function PlanEnded({ plan, desktop }: { plan: SavingsPlan; desktop: boolean }) {
     <section aria-label={t('save.endedTitle')} style={{ ...greenCard, padding: desktop ? 24 : 16, margin: desktop ? 0 : '0 0 12px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <SparkleTile size={32} />
-        <span style={{ flex: 1, fontWeight: 700, fontSize: 'var(--fs-17)' }}>{t('save.endedTitle')}</span>
+        <span style={{ flex: 1, fontWeight: 600, fontSize: 'var(--fs-17)' }}>{t('save.endedTitle')}</span>
       </div>
       <p style={{ margin: '10px 0 0', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.45 }}>
         {fill(t('save.endedBody'), { date: fullDate(plan.endDate, language) })}
@@ -149,7 +150,7 @@ function PlanEnded({ plan, desktop }: { plan: SavingsPlan; desktop: boolean }) {
             const renewed = await renewPlan(plan);
             showToast(fill(t('save.renewed'), { date: fullDate(renewed.endDate, language) }));
           })}
-          style={{ height: 42, borderRadius: 14, border: 'none', background: 'var(--positive-fill)', color: 'var(--on-accent)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' }}
+          style={{ height: 42, borderRadius: 14, border: 'none', background: 'var(--positive-fill)', color: 'var(--on-accent)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}
         >
           {t('save.renew')}
         </button>
@@ -213,7 +214,7 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
         <span>{fill(t(p.started ? 'save.savedIn' : 'save.notYetIn'), { period })}</span>
         <span className="figures">{fill(t('save.goalOf'), { amount: money(p.goal) })}</span>
       </div>
-      <div className="figures" data-testid="plan-saved" style={{ fontSize: desktop ? 40 : 'var(--fs-34)', fontWeight: 700, letterSpacing: '-.03em', color: 'var(--positive-text)', marginTop: 2 }}>
+      <div className="figures" data-testid="plan-saved" style={{ fontSize: desktop ? 40 : 'var(--fs-34)', fontWeight: 600, letterSpacing: '-.03em', color: 'var(--positive-text)', marginTop: 2 }}>
         {money(p.saved)}
       </div>
       <div
@@ -268,7 +269,7 @@ function ActivePlan({ plan, range, from, to, desktop }: { plan: SavingsPlan; ran
       <div style={{ display: 'flex', alignItems: 'center', gap: desktop ? 12 : 10 }}>
         <SparkleTile size={desktop ? 38 : 32} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-17)' }}>{title}</span>
+          <span style={{ display: 'block', fontWeight: 600, fontSize: 'var(--fs-17)' }}>{title}</span>
           <span className="figures" style={{ display: 'block', fontSize: desktop ? 'var(--fs-13)' : 'var(--fs-12)', color: 'var(--text-muted)' }}>{windowTxt}</span>
         </span>
         {desktop ? (<>

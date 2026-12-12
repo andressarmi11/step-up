@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Chevron } from '@/components/ui/Chevron';
 import { IconCheck, IconEye, IconEyeOff, IconLock, IconMail } from '@tabler/icons-react';
 import { getSupabase } from '@/data/supabase/client';
 import { MIN_PASSWORD, translateError } from './authStyles';
@@ -182,7 +183,7 @@ function SignInForm() {
     <>
       {/* Esencial (phone): the app icon, title and line centered, like an Apple sign-in. */}
       {!desktop && <LoginCover />}
-      <h1 style={{ fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.1, margin: desktop ? '0 0 6px' : '26px 0 6px', textAlign: desktop ? undefined : 'center' }}>
+      <h1 style={{ fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1.1, margin: desktop ? '0 0 6px' : '26px 0 6px', textAlign: desktop ? undefined : 'center' }}>
         {title}
       </h1>
       <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 'var(--fs-15)', lineHeight: 1.45, textAlign: desktop ? undefined : 'center' }}>{subtitle}</p>
@@ -290,7 +291,7 @@ function SignInForm() {
             marginTop: 16, width: '100%', minHeight: 50, borderRadius: 999, border: 'none',
             background: disabled ? 'var(--surface-sunken)' : 'var(--action)',
             color: disabled ? 'var(--text-dim)' : 'var(--on-action)',
-            fontWeight: 700, fontSize: 'var(--fs-17)', cursor: disabled ? 'default' : 'pointer',
+            fontWeight: 600, fontSize: 'var(--fs-17)', cursor: disabled ? 'default' : 'pointer',
             transition: 'background var(--dur-fast) var(--ease-spring-out), color var(--dur-fast) var(--ease-spring-out)',
           }}
         >
@@ -318,7 +319,7 @@ function SignInForm() {
       )}
       {mode === 'olvide' && (
         <button type="button" onClick={() => { switchTo('entrar'); setNotice(''); }} style={{ ...textButton, marginTop: 14, alignSelf: 'flex-start' }}>
-          ‹ {t('auth.backToSignIn')}
+          <Chevron dir="left" />{t('auth.backToSignIn')}
         </button>
       )}
 

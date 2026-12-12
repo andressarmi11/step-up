@@ -81,7 +81,7 @@ export function InboxReviewed({ onRestored }: { onRestored: () => void }) {
           return (
             <section key={day}>
               <div style={{ display: 'flex', justifyContent: 'space-between', margin: '16px 4px 6px', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
-                <span style={{ textTransform: 'uppercase' }}>{day === today ? t('today.todayShort') : shortDay(day)}</span>
+                <span>{day === today ? t('today.todayShort') : shortDay(day)}</span>
                 <span className="figures">{items.length}{total > 0 ? ` · ${formatMoney(total)}` : ''}</span>
               </div>
               <div style={{ background: 'var(--surface-sunken)', borderRadius: 14, overflow: 'hidden' }}>
@@ -113,7 +113,7 @@ export function InboxReviewed({ onRestored }: { onRestored: () => void }) {
                             textDecoration: discarded ? 'line-through' : 'none',
                           }}
                         >
-                          {isIncome ? '+ ' : ''}{r.read.currency && r.read.currency !== 'COP' ? `${r.read.currency} ${r.read.amount}` : formatMoney(r.read.amount)}
+                          {isIncome ? '+' : ''}{r.read.currency && r.read.currency !== 'COP' ? `${r.read.currency} ${r.read.amount}` : formatMoney(r.read.amount)}
                         </span>
                       )}
                       {discarded ? (

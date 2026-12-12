@@ -77,7 +77,7 @@ export function AutomationSection() {
     <div style={{ ...card, padding: 16 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: exists ? 'var(--positive)' : 'var(--line-strong)' }} />
-        <span style={{ flex: 1, fontWeight: 700, fontSize: 'var(--fs-15)' }}>{exists ? t('set.keyActive') : t('set.keyNone')}</span>
+        <span style={{ flex: 1, fontWeight: 600, fontSize: 'var(--fs-15)' }}>{exists ? t('set.keyActive') : t('set.keyNone')}</span>
         {exists && <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{t('set.keySendOnly')}</span>}
       </div>
 

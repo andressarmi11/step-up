@@ -25,7 +25,7 @@ html.lnd-on, html.lnd-on body { background: #0B0D12; }
 }
 .lnd-top { display: flex; align-items: center; gap: 12px; }
 .lnd-top-spacer { flex: 1; }
-.lnd-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+.lnd-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; }
 .lnd-page a.lnd-brand { color: #F4F6FA; }
 
 .lnd-lang {
@@ -34,14 +34,14 @@ html.lnd-on, html.lnd-on body { background: #0B0D12; }
 }
 .lnd-lang button {
   height: 30px; width: 46px; border: none; border-radius: 9px; background: transparent;
-  color: #C4C8D2; font-weight: 700; font-size: 13px; cursor: pointer;
+  color: #C4C8D2; font-weight: 600; font-size: 13px; cursor: pointer;
 }
 .lnd-page .lnd-lang button[aria-pressed='true'] { background: #6B8AFF; color: #0B0D12; }
 
 .lnd-hero { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 40px 56px; padding: 18px 0; }
 .lnd-copy { flex: 1 1 420px; min-width: 300px; max-width: 560px; }
 .lnd-logo { width: 96px; height: 96px; border-radius: 22px; display: block; box-shadow: 0 14px 36px rgba(0,0,0,.45); }
-.lnd-h1 { margin: 22px 0 0; font-size: 64px; line-height: 1; font-weight: 700; letter-spacing: -.04em; }
+.lnd-h1 { margin: 22px 0 0; font-size: 64px; line-height: 1; font-weight: 600; letter-spacing: -.04em; }
 .lnd-tm { font-size: .22em; font-weight: 600; letter-spacing: 0; vertical-align: top; position: relative; top: .45em; margin-left: .06em; opacity: .55; }
 .lnd-tagline { margin: 14px 0 0; font-size: 30px; line-height: 1.2; font-weight: 500; letter-spacing: -.02em; color: #E4E8F5; }
 .lnd-tagline > span { display: block; }
@@ -69,7 +69,7 @@ html.lnd-on, html.lnd-on body { background: #0B0D12; }
 .lnd-desc { margin: 26px 0 0; font-size: 18px; line-height: 1.5; color: #D5DAE8; text-wrap: pretty; }
 .lnd-desc + .lnd-desc { margin-top: 10px; }
 .lnd-web { margin: 22px 0 0; font-size: 15px; color: #A3ABBA; }
-.lnd-web a { font-weight: 700; }
+.lnd-web a { font-weight: 600; }
 
 .lnd-demo { flex: 1 1 420px; min-width: 340px; display: flex; flex-direction: column; align-items: center; }
 .lnd-stage { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2.5vw, 36px); width: 100%; }
@@ -80,9 +80,9 @@ html.lnd-on, html.lnd-on body { background: #0B0D12; }
 .lnd-arrow:hover { background: rgba(255,255,255,.14); }
 
 .lnd-caption { margin-top: 22px; width: 100%; max-width: 520px; text-align: center; }
-.lnd-group { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #FFB340; text-transform: uppercase; }
+.lnd-group { font-size: 11px; font-weight: 600; color: #FFB340; }
 .lnd-stepof { font-size: 11px; color: #A3ABBA; margin-left: 8px; }
-.lnd-step-title { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin: 4px 0 0; }
+.lnd-step-title { font-size: 22px; font-weight: 600; letter-spacing: -.02em; margin: 4px 0 0; }
 .lnd-step-desc { font-size: 15px; color: #C4CAD8; line-height: 1.45; margin: 4px 0 0; min-height: 44px; text-wrap: pretty; }
 .lnd-controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; }
 .lnd-play {
@@ -116,7 +116,7 @@ html.lnd-on, html.lnd-on body { background: #0B0D12; }
 
 /* Legal pages, in the landing's look */
 .lnd-legal { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 40px 0 56px; }
-.lnd-legal h1 { margin: 10px 0 0; font-size: 44px; line-height: 1.05; font-weight: 700; letter-spacing: -.035em; }
+.lnd-legal h1 { margin: 10px 0 0; font-size: 44px; line-height: 1.05; font-weight: 600; letter-spacing: -.035em; }
 .lnd-legal-lead { margin: 12px 0 28px; font-size: 18px; line-height: 1.5; color: #D5DAE8; }
 .lnd-legal-list { display: grid; gap: 10px; }
 .lnd-page a.lnd-legal-card {
@@ -127,7 +127,7 @@ html.lnd-on, html.lnd-on body { background: #0B0D12; }
 .lnd-legal-card strong { display: block; font-size: 17px; }
 .lnd-legal-card small { display: block; font-size: 14px; color: #A3ABBA; line-height: 1.4; margin-top: 2px; }
 .lnd-legal-doc { background: rgba(21,25,34,.82); border: 1px solid rgba(255,255,255,.1); border-radius: 22px; padding: 28px 32px; }
-.lnd-legal-doc h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.lnd-legal-doc h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
 .lnd-legal-doc section { margin-bottom: 24px; }
 .lnd-legal-doc p, .lnd-legal-doc ul { margin: 0 0 10px; font-size: 16px; line-height: 1.6; color: #C4CAD8; }
 .lnd-legal-doc ul { padding-left: 20px; list-style: disc; }

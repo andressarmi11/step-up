@@ -143,7 +143,7 @@ function savingsText(ctx: ChatContext, d: ReplyDeps): string {
   let text = fill(t('ai.savingsTotal'), { total: money(sv.total) });
   if (sv.month !== 0) {
     text += fill(t(sv.monthPlanned !== 0 ? 'ai.savingsMonthPlanned' : 'ai.savingsMonth'), {
-      amount: `${sv.month >= 0 ? '+' : '−'} ${money(Math.abs(sv.month))}`, month: monthOf(ctx),
+      amount: `${sv.month >= 0 ? '+' : '−'}${money(Math.abs(sv.month))}`, month: monthOf(ctx),
     });
   }
   if (sv.pockets.length > 1 || (sv.pockets.length === 1 && sv.pockets[0]!.balance !== sv.total)) {

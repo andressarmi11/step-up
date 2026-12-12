@@ -51,7 +51,7 @@ export function ToPaySheet({
         <SheetHeader title={t('toPay.thisMonth')} onClose={onClose} />
         <div
           className="figures"
-          style={{ fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.03em', color: 'var(--danger-text)', marginTop: 2 }}
+          style={{ fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.03em', color: 'var(--danger-text)', marginTop: 2 }}
         >
           {formatMoney(toPay.amount)}
         </div>
@@ -102,7 +102,7 @@ function Stat({ count, label, title, onClick }: { count: number; label: string; 
         background: 'var(--surface-sunken)', color: 'var(--text)',
       }}
     >
-      <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-22)', fontWeight: 700, color: count === 0 ? 'var(--text-faint)' : 'var(--text)' }}>
+      <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-22)', fontWeight: 600, color: count === 0 ? 'var(--text-faint)' : 'var(--text)' }}>
         {count}
       </span>
       <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{label}</span>
@@ -131,7 +131,7 @@ function Row({ tx, category }: { tx: Transaction; category: import('@/domain/typ
           {left !== tx.amount ? ` · ${fill(t('toPay.fromPocket'), { amount: formatMoney(tx.amount - left) })}` : ''}
         </span>
       </span>
-      <span className="figures" style={{ flex: 'none', fontWeight: 700, fontSize: 'var(--fs-15)' }}>{formatMoney(left)}</span>
+      <span className="figures" style={{ flex: 'none', fontWeight: 600, fontSize: 'var(--fs-15)' }}>{formatMoney(left)}</span>
     </div>
   );
 }

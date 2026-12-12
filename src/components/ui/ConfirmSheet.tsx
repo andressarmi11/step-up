@@ -110,7 +110,7 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
   // recalculates, otherwise the look's action colour (indigo, or ink in Grafito).
   const fill = tone === 'neg' ? 'var(--danger-fill)' : tone === 'q25' ? 'var(--q25-fill)' : 'var(--action)';
   const ink = tone === 'neg' || tone === 'q25' ? 'var(--on-accent)' : 'var(--on-action)';
-  const actionStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? '1 1 0', minWidth: 0, whiteSpace: 'nowrap' as const, border: 'none', background: fill, color: ink, fontWeight: 700 };
+  const actionStyle = { ...pill(center ? 46 : 50), flex: flexOf ?? '1 1 0', minWidth: 0, whiteSpace: 'nowrap' as const, border: 'none', background: fill, color: ink, fontWeight: 600 };
 
   return (
     <div
@@ -142,10 +142,10 @@ export function ConfirmSheet({ options, onResult, children, busy = false }: {
           <div aria-hidden style={{
             width: 44, height: 44, borderRadius: 999, display: 'grid', placeItems: 'center', margin: '0 auto 14px',
             background: `color-mix(in srgb, ${TONE[iconTone]} 14%, var(--surface))`, color: TONE[iconTone],
-            fontSize: 'var(--fs-22)', fontWeight: 700,
+            fontSize: 'var(--fs-22)', fontWeight: 600,
           }}>{icon}</div>
         )}
-        <h2 id={titleId} style={{ margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-.02em' }}>{title}</h2>
+        <h2 id={titleId} style={{ margin: 0, fontSize: 'var(--fs-22)', fontWeight: 600, letterSpacing: '-.02em' }}>{title}</h2>
         {body && <p style={{ margin: '6px 0 0', fontSize: 'var(--fs-15)', lineHeight: 1.45, color: 'var(--text-muted)' }}>{body}</p>}
         {!!rows?.length && (
           <div style={{

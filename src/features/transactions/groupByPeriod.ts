@@ -27,8 +27,8 @@ export function formatRangeLabel(start: string, end: string): string {
  * there are ever more than two they cycle through instead of running out
  * of color.
  */
-const PERIOD_COLORS = ['--q10', '--q25'] as const;
-const SOFT = ['--q10-soft', '--q25-soft'] as const;
+const PERIOD_COLORS = ['--period-10', '--q25'] as const;
+const SOFT = ['--period-10-soft', '--q25-soft'] as const;
 
 /**
  * A card purchase lives in TWO periods (Root, 2026-11-23): where it was
@@ -212,5 +212,5 @@ export function groupByDay<T extends ListTx>(list: readonly T[]): DayGroup<T>[] 
 
 /** The colour of the period a date falls in, as the lists paint it (even periods ochre). Movimientos and Inicio share it (FE-7). */
 export function periodColorOf(date: ISODate, payDays: PayDays): string {
-  return calculatePeriod(date, payDays).index % 2 === 0 ? 'var(--q25-text)' : 'var(--q10-text)';
+  return calculatePeriod(date, payDays).index % 2 === 0 ? 'var(--q25-text)' : 'var(--period-10-text)';
 }

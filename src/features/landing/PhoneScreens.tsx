@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { Chevron } from '@/components/ui/Chevron';
 import type { AnyKey } from './landingTexts';
 import type { Language } from '@/i18n/language';
 import logoUrl from './assets/logo-stepup.svg';
@@ -72,11 +73,11 @@ function SignIn({ t, highlight }: { t: T; highlight: boolean }) {
         {COVER.map((h, i) => <span key={i} style={{ width: 8, height: h * 0.85, borderRadius: 4, background: i === 9 ? '#FFB340' : i < 9 ? '#F4F6FA' : '#2B323E' }} />)}
       </div>
       <div style={{ fontSize: 14, fontWeight: 600, marginTop: 14 }}>{t('landing.p.cover')}</div>
-      <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-.035em', marginTop: 22, textAlign: 'center' }}>{t('landing.p.hello')}</div>
+      <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: '-.035em', marginTop: 22, textAlign: 'center' }}>{t('landing.p.hello')}</div>
       <div style={{ fontSize: 12.5, color: '#A3ABBA', marginTop: 4 }}>{t('landing.p.helloSub')}</div>
       <div style={{ ...field, alignSelf: 'stretch', marginTop: 18 }}><Icon size={15} stroke="#7C8595" width={1.8} d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 7l9 6l9-6" />{t('landing.p.emailPh')}</div>
       <div style={{
-        position: 'relative', alignSelf: 'stretch', marginTop: 12, height: 44, borderRadius: 22, fontWeight: 700, fontSize: 15, display: 'grid', placeItems: 'center',
+        position: 'relative', alignSelf: 'stretch', marginTop: 12, height: 44, borderRadius: 22, fontWeight: 600, fontSize: 15, display: 'grid', placeItems: 'center',
         background: highlight ? '#6B8AFF' : '#1D222C', color: highlight ? '#0B0D12' : '#4A5263',
       }}>
         {t('landing.p.signIn')}
@@ -103,7 +104,7 @@ function SafariBar({ ringPill, ringMenu }: { ringPill: boolean; ringMenu: boolea
           <Icon size={20} stroke="#F4F6FA" width={2.2} d="M4 7h16M4 12h10M4 17h16" />
           {ringMenu && <Ring inset={-8} radius={14} />}
         </span>
-        <span style={{ flex: 1, minWidth: 0, textAlign: 'center', fontSize: 12, fontWeight: 500, letterSpacing: '-.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>stepup-finance.com</span>
+        <span style={{ flex: 1, minWidth: 0, textAlign: 'center', fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>stepup-finance.com</span>
         <Icon size={17} stroke="#F4F6FA" width={2.2} d="M20 12a8 8 0 1 1-3-6.2 M20 4v5h-5" />
         {ringPill && <Ring inset={-4} radius={26} />}
       </span>
@@ -126,7 +127,7 @@ function PageMenu({ t }: { t: T }) {
         return (
           <div key={key} style={{
             position: 'relative', display: 'flex', alignItems: 'center', gap: 10, height: 36, padding: '0 6px', borderRadius: 10, fontSize: 13,
-            borderTop: i === 2 || i === 5 ? '1px solid #4A4D56' : 'none', background: on ? 'rgba(107,138,255,.22)' : 'transparent', fontWeight: on ? 700 : 500,
+            borderTop: i === 2 || i === 5 ? '1px solid #4A4D56' : 'none', background: on ? 'rgba(107,138,255,.22)' : 'transparent', fontWeight: on ? 600 : 500,
           }}>
             <Icon size={16} d={icon} /><span style={{ flex: 1 }}>{t(key)}</span>
             {on && <Ring inset={0} radius={10} />}
@@ -157,9 +158,9 @@ function ShareSheet({ t, expanded }: { t: T; expanded: boolean }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <span style={{ width: 52, height: 52, borderRadius: 13, background: '#fff', display: 'grid', placeItems: 'center', flex: 'none' }}><Logo size={34} radius={5} /></span>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 15, fontWeight: 700 }}>Step up</span>
+          <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>Step up</span>
           <span style={{ display: 'block', fontSize: 12, color: '#A3ABBA' }}>stepup-finance.com</span>
-          <span style={{ display: 'inline-block', marginTop: 5, height: 22, lineHeight: '22px', padding: '0 10px', borderRadius: 11, background: '#3A3D46', fontSize: 11.5 }}>{t('landing.p.options')} ›</span>
+          <span style={{ display: 'inline-block', marginTop: 5, height: 22, lineHeight: '22px', padding: '0 10px', borderRadius: 11, background: '#3A3D46', fontSize: 11.5 }}>{t('landing.p.options')} <Chevron dir="right" size={12} /></span>
         </span>
         {expanded && <span style={{ width: 30, height: 30, borderRadius: 15, background: '#3A3D46', display: 'grid', placeItems: 'center', fontSize: 13, alignSelf: 'flex-start' }}>✕</span>}
       </div>
@@ -167,7 +168,7 @@ function ShareSheet({ t, expanded }: { t: T; expanded: boolean }) {
       <div style={grid4}>
         {contacts.map(([n, bg]) => (
           <div key={n}>
-            <span style={{ position: 'relative', display: 'inline-grid', placeItems: 'center', width: 48, height: 48, borderRadius: 24, background: bg, fontWeight: 700, fontSize: 17, color: '#fff' }}>
+            <span style={{ position: 'relative', display: 'inline-grid', placeItems: 'center', width: 48, height: 48, borderRadius: 24, background: bg, fontWeight: 600, fontSize: 17, color: '#fff' }}>
               {n.charAt(0)}
               <span style={{ position: 'absolute', right: -3, bottom: -1, width: 18, height: 18, borderRadius: 6, background: '#25D366', border: '2px solid #26282F' }} />
             </span>
@@ -201,7 +202,7 @@ function ShareSheet({ t, expanded }: { t: T; expanded: boolean }) {
           {list.map(([key, icon], i) => {
             const on = i === list.length - 1;
             return (
-              <div key={key} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12, height: 40, borderTop: i ? '1px solid #4A4D56' : 'none', fontSize: 13.5, fontWeight: on ? 700 : 500 }}>
+              <div key={key} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 12, height: 40, borderTop: i ? '1px solid #4A4D56' : 'none', fontSize: 13.5, fontWeight: on ? 600 : 500 }}>
                 <Icon size={18} width={1.8} d={icon} /><span style={{ flex: 1 }}>{t(key)}</span>
                 {on && <Ring inset="1px -4px" radius={12} />}
               </div>
@@ -304,7 +305,7 @@ function HomeScreen({ t }: { t: T }) {
 
 const cell: CSSProperties = { background: '#151922', padding: '11px 13px' };
 const cellLabel: CSSProperties = { fontSize: 11, color: '#A3ABBA' };
-const cellValue: CSSProperties = { fontSize: 14, fontWeight: 700 };
+const cellValue: CSSProperties = { fontSize: 14, fontWeight: 600 };
 
 function AppHome({ t, language }: { t: T; language: Language }) {
   const m = (n: number) => money(n, language);
@@ -316,20 +317,20 @@ function AppHome({ t, language }: { t: T; language: Language }) {
   return (
     <div className="lnd-abs" style={{ padding: '56px 18px 0', overflow: 'hidden' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 40 }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 700, fontSize: 15 }}><Logo size={22} radius={6} />Step up</span>
-        <span style={{ fontSize: 12, fontWeight: 600, padding: '6px 12px', borderRadius: 15, background: '#151922', border: '1px solid #232936' }}>‹ {t('landing.p.monthYear')} ›</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 600, fontSize: 15 }}><Logo size={22} radius={6} />Step up</span>
+        <span style={{ fontSize: 12, fontWeight: 600, padding: '6px 12px', borderRadius: 15, background: '#151922', border: '1px solid #232936' }}><Chevron dir="left" size={12} /> {t('landing.p.monthYear')} <Chevron dir="right" size={12} /></span>
       </div>
       {/* Tarjeta (look A, 2026-12-10): "Puedes gastar hoy" on top, the period's days under it. */}
       <div style={{ marginTop: 10, borderRadius: 20, padding: '14px 16px', background: '#4A5BD8', color: '#fff' }}>
         <div style={{ fontSize: 12, opacity: 0.85 }}>{t('landing.p.canSpend')}</div>
-        <div className="lnd-num" style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-.035em', marginTop: 2 }}>{m(84300)}</div>
+        <div className="lnd-num" style={{ fontSize: 34, fontWeight: 600, letterSpacing: '-.035em', marginTop: 2 }}>{m(84300)}</div>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 30, marginTop: 8 }}>
           {[12, 20, 8, 26, 14, 18, 30, 6, 6, 6, 6, 6, 6, 6, 6].map((h, i) => <span key={i} style={{ flex: 1, height: h, borderRadius: 3, background: i === 6 ? '#FFB340' : i < 6 ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.3)' }} />)}
         </div>
       </div>
       <div style={{ padding: '14px 2px 12px' }}>
         <div style={{ fontSize: 12, color: '#A3ABBA' }}>{t('landing.p.hi')}</div>
-        <div className="lnd-num" style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-.03em', marginTop: 2 }}>{m(2348600)}</div>
+        <div className="lnd-num" style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-.03em', marginTop: 2 }}>{m(2348600)}</div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, background: '#232936', borderRadius: 18, overflow: 'hidden', border: '1px solid #232936' }}>
         <div style={cell}><div style={cellLabel}>{t('landing.p.received')}</div><div style={{ ...cellValue, color: '#3DD16B' }}>{m(6100000)}</div></div>
@@ -338,19 +339,19 @@ function AppHome({ t, language }: { t: T; language: Language }) {
         <div style={cell}><div style={cellLabel}>{t('landing.p.toPay')}</div><div style={{ ...cellValue, color: '#FF7A70' }}>{m(538900)}</div></div>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', margin: '18px 2px 8px' }}>
-        <span style={{ fontWeight: 700, fontSize: 16 }}>{t('landing.p.due')}</span>
+        <span style={{ fontWeight: 600, fontSize: 16 }}>{t('landing.p.due')}</span>
         <span style={{ fontSize: 12, color: '#6B8AFF', fontWeight: 600 }}>{t('landing.p.seeAll')}</span>
       </div>
       <div style={{ background: '#151922', border: '1px solid #232936', borderRadius: 18, overflow: 'hidden' }}>
         {due.map(([n, i, d, a, bg, c], idx) => (
           <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderTop: idx ? '1px solid #232936' : 'none' }}>
             <span style={{ width: 22, height: 22, borderRadius: 11, border: '1.5px solid #3A4250', flex: 'none', boxSizing: 'border-box' }} />
-            <span style={{ width: 32, height: 32, borderRadius: 10, background: bg, color: c, display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 13, flex: 'none' }}>{i}</span>
+            <span style={{ width: 32, height: 32, borderRadius: 10, background: bg, color: c, display: 'grid', placeItems: 'center', fontWeight: 600, fontSize: 13, flex: 'none' }}>{i}</span>
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: 'block', fontSize: 13, fontWeight: 500 }}>{n}</span>
               <span style={{ display: 'block', fontSize: 10.5, color: '#A3ABBA' }}>{d}</span>
             </span>
-            <span className="lnd-num" style={{ fontWeight: 700, fontSize: 13 }}>{m(a)}</span>
+            <span className="lnd-num" style={{ fontWeight: 600, fontSize: 13 }}>{m(a)}</span>
           </div>
         ))}
       </div>
@@ -370,12 +371,12 @@ function NewExpense({ t, language }: { t: T; language: Language }) {
         <div style={{ width: 36, height: 5, borderRadius: 3, background: '#3A4250', margin: '0 auto 10px' }} />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ color: '#6B8AFF', fontSize: 15 }}>{t('landing.p.cancel')}</span>
-          <span style={{ fontWeight: 700, fontSize: 15 }}>{t('landing.p.newExpense')}</span>
+          <span style={{ fontWeight: 600, fontSize: 15 }}>{t('landing.p.newExpense')}</span>
           <span style={{ width: 30 }} />
         </div>
         <div style={{ textAlign: 'center', padding: '18px 0 4px' }}>
-          <span style={{ fontSize: 22, fontWeight: 700, color: '#7C8595', verticalAlign: 'top', marginRight: 4 }}>$</span>
-          <span className="lnd-num" style={{ fontSize: 44, fontWeight: 700, letterSpacing: '-.03em' }}>{money(86500, language).slice(2)}</span>
+          <span style={{ fontSize: 22, fontWeight: 600, color: '#7C8595', verticalAlign: 'top', marginRight: 4 }}>$</span>
+          <span className="lnd-num" style={{ fontSize: 44, fontWeight: 600, letterSpacing: '-.03em' }}>{money(86500, language).slice(2)}</span>
         </div>
         <div style={{ textAlign: 'center', fontSize: 14 }}>{t('landing.p.concept')}</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', background: '#0B0D12', borderRadius: 12, padding: 3, marginTop: 12 }}>
@@ -393,7 +394,7 @@ function NewExpense({ t, language }: { t: T; language: Language }) {
         </div>
         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
           <span style={{ width: 52, height: 44, borderRadius: 13, background: '#1D222C', color: '#A3ABBA', display: 'grid', placeItems: 'center', fontSize: 10, fontWeight: 600 }}>{t('landing.p.repeat')}</span>
-          <span style={{ flex: 1, height: 44, borderRadius: 22, background: '#6B8AFF', color: '#0B0D12', fontWeight: 700, fontSize: 15, display: 'grid', placeItems: 'center' }}>{t('landing.p.saveExpense')}</span>
+          <span style={{ flex: 1, height: 44, borderRadius: 22, background: '#6B8AFF', color: '#0B0D12', fontWeight: 600, fontSize: 15, display: 'grid', placeItems: 'center' }}>{t('landing.p.saveExpense')}</span>
         </div>
         <div style={{ flex: 1 }} />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 6, margin: '10px -12px 0', padding: '8px 6px 22px', background: '#2B2F38' }}>
@@ -418,7 +419,7 @@ function Insights({ t, language }: { t: T; language: Language }) {
   const periods: AnyKey[] = ['landing.p.payPeriod', 'landing.p.month', 'landing.p.quarter', 'landing.p.year'];
   return (
     <div className="lnd-abs" style={{ padding: '56px 18px 0', overflow: 'hidden' }}>
-      <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-.025em', height: 44, display: 'flex', alignItems: 'center' }}>{t('landing.p.insights')}</div>
+      <div style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-.025em', height: 44, display: 'flex', alignItems: 'center' }}>{t('landing.p.insights')}</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', background: '#151922', borderRadius: 12, padding: 3, border: '1px solid #232936', marginTop: 4 }}>
         {periods.map((p, i) => (
           <span key={p} style={{ height: 30, display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 600, ...(i === 1 ? { borderRadius: 9, background: '#2B323E' } : { color: '#A3ABBA' }) }}>{t(p)}</span>
@@ -426,12 +427,12 @@ function Insights({ t, language }: { t: T; language: Language }) {
       </div>
       <div style={{ padding: '18px 2px 10px' }}>
         <div style={{ fontSize: 12, color: '#A3ABBA' }}>{t('landing.p.balance')}</div>
-        <div className="lnd-num" style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-.03em', color: '#3DD16B' }}>+{m(2887600)}</div>
+        <div className="lnd-num" style={{ fontSize: 30, fontWeight: 600, letterSpacing: '-.03em', color: '#3DD16B' }}>+{m(2887600)}</div>
         <div style={{ display: 'flex', marginTop: 10, height: 8 }}><span style={{ flex: 1, background: '#3DD16B', borderRadius: 4 }} /></div>
         <div style={{ display: 'flex', marginTop: 5, height: 8 }}><span style={{ flex: 3212400, background: '#FF7A70', borderRadius: 4 }} /><span style={{ flex: 2887600 }} /></div>
       </div>
       <div style={{ background: '#151922', border: '1px solid #232936', borderRadius: 18, padding: '13px 14px' }}>
-        <div style={{ fontWeight: 700, fontSize: 14 }}>{t('landing.p.byCategory')}</div>
+        <div style={{ fontWeight: 600, fontSize: 14 }}>{t('landing.p.byCategory')}</div>
         <div style={{ display: 'flex', gap: 3, height: 9, margin: '10px 0 4px' }}>
           {cats.map(([k, , f, c]) => <span key={k} style={{ flex: f, background: c, borderRadius: 5 }} />)}
         </div>
@@ -439,7 +440,7 @@ function Insights({ t, language }: { t: T; language: Language }) {
           <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: '1px solid #232936' }}>
             <span style={{ width: 8, height: 8, borderRadius: 4, background: c, flex: 'none' }} />
             <span style={{ flex: 1, fontSize: 13 }}>{t(k)}</span>
-            <span className="lnd-num" style={{ fontSize: 13, fontWeight: 700 }}>{m(a)}</span>
+            <span className="lnd-num" style={{ fontSize: 13, fontWeight: 600 }}>{m(a)}</span>
           </div>
         ))}
       </div>

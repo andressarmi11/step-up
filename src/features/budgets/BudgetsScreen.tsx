@@ -151,7 +151,7 @@ export function BudgetsScreen() {
       {budgeted.length > 0 && (
         <div style={{ ...card, padding: 16, marginBottom: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ fontWeight: 700, fontSize: 'var(--fs-17)' }}>{`${monthName(month).slice(0, 3)} ${year}`}</span>
+            <span style={{ fontWeight: 600, fontSize: 'var(--fs-17)' }}>{`${monthName(month).slice(0, 3)} ${year}`}</span>
             <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)', textAlign: 'right' }}>{budgetSubtitle(t, summary)}</span>
           </div>
           <div style={{ marginTop: 12 }}><BudgetStats summary={summary} /></div>

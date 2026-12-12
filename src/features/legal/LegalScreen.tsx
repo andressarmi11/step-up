@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
+import { Chevron } from '@/components/ui/Chevron';
 import { Screen } from '@/components/ui/Screen';
 import { useLanguage } from '@/i18n/language';
 import { useT } from '@/i18n/language';
@@ -47,12 +48,12 @@ export function LegalIndexScreen({ inApp = false }: { inApp?: boolean }) {
             }}
           >
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-17)' }}>{t(TITLE_KEY[slug])}</span>
+              <span style={{ display: 'block', fontWeight: 600, fontSize: 'var(--fs-17)' }}>{t(TITLE_KEY[slug])}</span>
               <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.35 }}>
                 {docs[slug].entrada}
               </span>
             </span>
-            <span aria-hidden style={{ flex: 'none', color: 'var(--text-dim)', fontSize: 'var(--fs-17)' }}>›</span>
+            <span aria-hidden style={{ flex: 'none', color: 'var(--text-dim)', display: 'flex' }}><Chevron dir="right" /></span>
           </button>
         ))}
       </div>
@@ -130,7 +131,7 @@ export function LegalPanelScreen() {
         </div>
         <div style={{ minWidth: 0 }}>
           {current ? (<>
-            <h2 style={{ margin: '0 0 10px', fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.02em' }}>{docs[current].title}</h2>
+            <h2 style={{ margin: '0 0 10px', fontSize: 'var(--fs-22)', fontWeight: 600, letterSpacing: '-0.02em' }}>{docs[current].title}</h2>
             <LegalDocBody slug={current} />
           </>) : (
             <p style={{ margin: '10px 0', color: 'var(--text-muted)' }}>{t('desk.legalPick')}</p>

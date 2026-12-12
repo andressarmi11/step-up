@@ -16,7 +16,6 @@ import type { ReactNode } from 'react';
 const labelStyle: React.CSSProperties = {
   display: 'block', fontSize: 'var(--text-xs)', fontWeight: 600,
   color: 'var(--text-muted)', margin: '0 0 6px',
-  textTransform: 'uppercase', letterSpacing: '0.03em',
 };
 
 /** Label for ONE control. `htmlFor` must match the input's id. */

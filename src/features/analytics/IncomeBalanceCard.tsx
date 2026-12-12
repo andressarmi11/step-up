@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Chevron } from '@/components/ui/Chevron';
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { useT } from '@/i18n/language';
 import { formatMoney } from '@/domain/money/format';
@@ -66,7 +67,7 @@ export function IncomeBalanceCard({ days, circle, names, income, spend, saved, f
         <span aria-hidden style={{ width: 9, height: 9, borderRadius: '50%', flex: 'none', background: sel.id === FREE_SLICE ? 'var(--positive)' : sel.color }} />
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{names[sel.id]}</span>
       </span>
-      <span className="figures" style={{ fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.02em' }}>{pctOf(index)}%</span>
+      <span className="figures" style={{ fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.02em' }}>{pctOf(index)}%</span>
       <span className="figures" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{formatMoney(sel.amount)}</span>
       {sel.id === FREE_SLICE ? (
         <span style={{ marginTop: 4, fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('analytics.freeNote')}</span>
@@ -81,20 +82,20 @@ export function IncomeBalanceCard({ days, circle, names, income, spend, saved, f
             background: 'var(--text)', color: 'var(--surface)', fontSize: 'var(--fs-12)', fontWeight: 600,
           }}
         >
-          {t('analytics.seeMovements')} ›
+          {t('analytics.seeMovements')} <Chevron dir="right" size={16} />
         </button>
       )}
     </>
   ) : balance >= 0 && income > 0 ? (
     <>
       <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('analytics.free')}</span>
-      <span className="figures" data-testid="donut-free" style={{ fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--positive-text)' }}>{freePct}%</span>
+      <span className="figures" data-testid="donut-free" style={{ fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--positive-text)' }}>{freePct}%</span>
       <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('analytics.freeOfIncome')}</span>
     </>
   ) : (
     <>
       <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('analytics.balanceCard')}</span>
-      <span className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--danger-text)' }}>{formatMoney(balance)}</span>
+      <span className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--danger-text)' }}>{formatMoney(balance)}</span>
       <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', maxWidth: 130 }}>{t('analytics.overspent')}</span>
     </>
   );
@@ -115,7 +116,7 @@ export function IncomeBalanceCard({ days, circle, names, income, spend, saved, f
   );
 
   const line = (label: string, value: string, opts: { strong?: boolean; color?: string; testId?: string } = {}) => (
-    <div className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '5px 2px', fontSize: 'var(--fs-15)', fontWeight: opts.strong ? 700 : 400 }}>
+    <div className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '5px 2px', fontSize: 'var(--fs-15)', fontWeight: opts.strong ? 600 : 400 }}>
       <span style={{ color: opts.strong ? 'var(--text)' : 'var(--text-muted)' }}>{label}</span>
       <span style={{ color: opts.color ?? 'var(--text)' }}>{value}</span>
     </div>
@@ -223,7 +224,7 @@ export function IncomeBalanceCard({ days, circle, names, income, spend, saved, f
           <div data-testid="analytics-funded">{line(t('analytics.paidWithSavings'), `+ ${formatMoney(funded)}`)}</div>
         )}
         <div style={{ height: 1, margin: '4px 0', background: 'var(--line)' }} />
-        <div className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '5px 2px', fontSize: 'var(--fs-15)', fontWeight: 700 }}>
+        <div className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '5px 2px', fontSize: 'var(--fs-15)', fontWeight: 600 }}>
           <span>{t('analytics.balanceCard')}</span>
           <span style={{ color: balance >= 0 ? 'var(--positive-text)' : 'var(--danger-text)' }}>
             = <span data-testid="analytics-balance">{formatMoney(balance)}</span>

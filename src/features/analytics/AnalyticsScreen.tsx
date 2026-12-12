@@ -767,7 +767,7 @@ function CategoryDetailSheet({
             size={44}
           />
           <div style={{ flex: 1 }}>
-            <h2 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 700 }}>{name}</h2>
+            <h2 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 600 }}>{name}</h2>
             <p style={{ margin: '2px 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>
               {transactions.length} {transactions.length === 1 ? t('transactions.transaction') : t('transactions.transactionsPl')}
             </p>
@@ -797,7 +797,7 @@ function CategoryDetailSheet({
 
         {transactions.length > 0 ? (
           <div>
-            <h3 style={{ margin: '0 0 8px', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.03em' }}>{t('transactions.title')}</h3>
+            <h3 style={{ margin: '0 0 8px', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontWeight: 600 }}>{t('transactions.title')}</h3>
             {shown.map((tx, idx) => (
               <div key={tx.id} data-testid="detail-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 4px', borderBottom: idx < shown.length - 1 ? '1px solid var(--line)' : 'none' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -833,7 +833,7 @@ function StatBox({ label, value }: { label: string; value: string }) {
   return (
     <div style={{ background: 'var(--surface-sunken)', borderRadius: 'var(--radius-s)', padding: '10px 12px' }}>
       <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginBottom: 2 }}>{label}</div>
-      <div className="figures" style={{ fontSize: 'var(--text-md)', fontWeight: 700 }}>{value}</div>
+      <div className="figures" style={{ fontSize: 'var(--text-md)', fontWeight: 600 }}>{value}</div>
     </div>
   );
 }

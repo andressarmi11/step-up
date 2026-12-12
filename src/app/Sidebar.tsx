@@ -58,7 +58,7 @@ export function Sidebar({ status }: { status: SyncStatus }) {
       range: formatRangeLabel(p.start, p.end),
       day,
       total,
-      colorVar: p.index % 2 === 0 ? '--q25' : '--q10',
+      colorVar: p.index % 2 === 0 ? '--q25' : '--period-10',
     };
   }, [today, settings]);
 
@@ -85,7 +85,7 @@ export function Sidebar({ status }: { status: SyncStatus }) {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 10px 22px' }}>
         <Logo size={26} />
-        <span className="figures" style={{ fontWeight: 700, fontSize: 'var(--fs-22)', letterSpacing: '-0.02em' }}>Step up<TradeMark /></span>
+        <span className="figures" style={{ fontWeight: 600, fontSize: 'var(--fs-22)', letterSpacing: '-0.02em' }}>Step up<TradeMark /></span>
       </div>
 
       <nav aria-label={t('nav.mainNavigation')} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -123,7 +123,7 @@ export function Sidebar({ status }: { status: SyncStatus }) {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: `var(${period.colorVar})` }} />
-          <span style={{ fontWeight: 700, fontSize: 'var(--fs-13)', color: `var(${period.colorVar}-text)` }}>{period.label}</span>
+          <span style={{ fontWeight: 600, fontSize: 'var(--fs-13)', color: `var(${period.colorVar}-text)` }}>{period.label}</span>
         </div>
         <div className="figures" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 4 }}>
           {period.range} · {fill(t('desk.dayOf'), { n: period.day, total: period.total })}

@@ -49,7 +49,7 @@ function Stepper({ value, onLess, onMore, lessLabel, moreLabel, canLess, canMore
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 'none', background: 'var(--paper)', borderRadius: 14, padding: 3 }}>
       <button type="button" aria-label={lessLabel} disabled={!canLess} onClick={onLess} style={{ ...stepButton, opacity: canLess ? 1 : 0.4 }}>−</button>
-      <span aria-live="polite" className="figures" style={{ minWidth: width, textAlign: 'center', fontSize: 'var(--fs-15)', fontWeight: 700, color: 'var(--text)' }}>
+      <span aria-live="polite" className="figures" style={{ minWidth: width, textAlign: 'center', fontSize: 'var(--fs-15)', fontWeight: 600, color: 'var(--text)' }}>
         {value}
       </span>
       <button type="button" aria-label={moreLabel} disabled={!canMore} onClick={onMore} style={{ ...stepButton, opacity: canMore ? 1 : 0.4 }}>+</button>
@@ -70,7 +70,7 @@ function TimeButton({ label, time, open, onToggle }: { label: string; time: stri
       className="figures"
       style={{
         flex: 'none', minWidth: 96, height: 36, padding: '0 12px', borderRadius: 14, cursor: 'pointer', fontFamily: 'inherit',
-        fontSize: 'var(--fs-15)', fontWeight: 700, color: open ? 'var(--q10-text)' : 'var(--text)',
+        fontSize: 'var(--fs-15)', fontWeight: 600, color: open ? 'var(--q10-text)' : 'var(--text)',
         border: `1px solid ${open ? 'var(--q10)' : 'transparent'}`, background: open ? 'var(--q10-soft)' : 'var(--paper)',
       }}
     >
@@ -105,7 +105,7 @@ function TimePanel({ time, onChange, onDone }: { time: string; onChange: (time: 
           autoFocus
           className="figures"
           style={{
-            width: 96, height: 40, boxSizing: 'border-box', borderRadius: 14, padding: '0 12px', fontSize: 'var(--fs-17)', fontWeight: 700,
+            width: 96, height: 40, boxSizing: 'border-box', borderRadius: 14, padding: '0 12px', fontSize: 'var(--fs-17)', fontWeight: 600,
             border: `1px solid ${bad ? 'var(--danger)' : 'var(--line-strong)'}`, background: 'var(--paper)', color: 'var(--text)', fontFamily: 'inherit',
           }}
         />

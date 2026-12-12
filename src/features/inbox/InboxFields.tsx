@@ -1,4 +1,5 @@
 import { IconBolt, IconCheck, IconMessage, IconMicrophone, type IconProps } from '@tabler/icons-react';
+import { Chevron } from '@/components/ui/Chevron';
 import type { ComponentType, CSSProperties, PointerEvent as ReactPointerEvent, Ref, TouchEvent as ReactTouchEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Segmented } from '@/components/ui/Segmented';
@@ -81,11 +82,11 @@ export function NavPill({ review, radius = 15 }: { review: InboxReview; radius?:
   });
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap: 2, background: 'var(--paper)', borderRadius: radius, padding: 2 }}>
-      <button type="button" onClick={() => review.move(-1)} disabled={!canPrev} aria-label={t('inbox.prev')} aria-keyshortcuts="ArrowUp" className="hit" style={arrow(canPrev)}>‹</button>
+      <button type="button" onClick={() => review.move(-1)} disabled={!canPrev} aria-label={t('inbox.prev')} aria-keyshortcuts="ArrowUp" className="hit" style={arrow(canPrev)}><Chevron dir="left" size={20} /></button>
       <span className="figures" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)', fontWeight: 600, minWidth: 44, textAlign: 'center' }}>
         {fill(t('inbox.position'), { n: idx + 1, total: items.length })}
       </span>
-      <button type="button" onClick={() => review.move(1)} disabled={!canNext} aria-label={t('inbox.next')} aria-keyshortcuts="ArrowDown" className="hit" style={arrow(canNext)}>›</button>
+      <button type="button" onClick={() => review.move(1)} disabled={!canNext} aria-label={t('inbox.next')} aria-keyshortcuts="ArrowDown" className="hit" style={arrow(canNext)}><Chevron dir="right" size={20} /></button>
     </span>
   );
 }
@@ -225,7 +226,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
           borderBottom: `1.5px solid ${d.missing === 'amount' ? 'var(--danger)' : 'var(--line-strong)'}`,
         }}
       >
-        <span style={{ fontSize: 'var(--fs-22)', fontWeight: 700, color: 'var(--text-faint)' }}>
+        <span style={{ fontSize: 'var(--fs-22)', fontWeight: 600, color: 'var(--text-faint)' }}>
           {CURRENCY_SYMBOL[d.currency] ?? '$'}
         </span>
         <input
@@ -241,7 +242,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
           className="figures amount-input"
           style={{
             flex: 1, minWidth: 0, border: 'none', background: 'none', outline: 'none', padding: 0,
-            fontSize: 40, fontWeight: 700, letterSpacing: '-0.03em',
+            fontSize: 40, fontWeight: 600, letterSpacing: '-0.03em',
             color: income ? 'var(--positive-text)' : 'var(--text)',
           }}
         />
@@ -403,7 +404,7 @@ export function InboxFields({ review, d, originalAlwaysOpen = false, amountRef, 
             fontWeight: hint.tone === 'muted' ? 400 : 500, color: HINT_COLOR[hint.tone],
           }}
         >
-          {hint.tone !== 'muted' && <span aria-hidden style={{ flex: 'none', fontWeight: 700 }}>!</span>}
+          {hint.tone !== 'muted' && <span aria-hidden style={{ flex: 'none', fontWeight: 600 }}>!</span>}
           <span>{hint.text}</span>
         </div>
       )}
@@ -448,7 +449,7 @@ export function AllDone({ review, compact = false }: { review: InboxReview; comp
       >
         <IconCheck size={26} stroke={2.6} />
       </span>
-      <h2 style={{ fontSize: 'var(--fs-22)', fontWeight: 700, margin: '12px 0 0' }}>{t('inbox.allReviewed')}</h2>
+      <h2 style={{ fontSize: 'var(--fs-22)', fontWeight: 600, margin: '12px 0 0' }}>{t('inbox.allReviewed')}</h2>
       <div style={{ fontSize: 'var(--fs-15)', color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.4 }}>
         {review.doneCount === 0 ? t('inbox.nothingToReview') : fill(t('inbox.doneSummary'), {
           done: fill(t(review.recorded === 1 ? 'inbox.doneRecordedOne' : 'inbox.doneRecorded'), { n: review.recorded }),

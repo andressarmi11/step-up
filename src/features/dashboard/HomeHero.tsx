@@ -224,7 +224,7 @@ function DayStrip({ bars, today, picked, onPick }: { bars: Array<{ date: string;
               background: sel ? 'var(--action)' : 'transparent', color: sel ? 'var(--on-action)' : future ? 'var(--text-muted)' : 'var(--text)',
             }}
           >
-            <span style={{ fontSize: 'var(--fs-12)', color: sel ? 'inherit' : 'var(--text-muted)', opacity: sel ? 0.75 : 1 }}>{letters[d.getDay()]}</span>
+            <span style={{ fontSize: 'var(--fs-12)', color: sel ? 'inherit' : 'var(--text-muted)' }}>{letters[d.getDay()]}</span>
             <span className="figures" style={{ fontSize: 'var(--fs-17)', fontWeight: 500, color: sel ? 'inherit' : isToday ? 'var(--q25-text)' : 'inherit' }}>{d.getDate()}</span>
             <span style={{ width: 5, height: 5, borderRadius: 3, background: b.amount > 0 ? (sel ? 'currentColor' : 'var(--q10)') : 'transparent' }} />
           </button>

@@ -3,26 +3,26 @@ import { formatCompact, formatMoney, formatMoneyCents, parseMoney, shownTyped, u
 
 describe('formatMoney', () => {
   it('uses Colombian format with a dot as thousands separator', () => {
-    expect(formatMoney(2_500_000)).toBe('$ 2.500.000');
+    expect(formatMoney(2_500_000)).toBe('$\u00a02.500.000');
   });
 
   it('shows no decimals', () => {
-    expect(formatMoney(9_900)).toBe('$ 9.900');
-    expect(formatMoney(175_094)).toBe('$ 175.094');
+    expect(formatMoney(9_900)).toBe('$\u00a09.900');
+    expect(formatMoney(175_094)).toBe('$\u00a0175.094');
   });
 
   it('handles zero and negatives', () => {
-    expect(formatMoney(0)).toBe('$ 0');
-    expect(formatMoney(-48_000)).toBe('-$ 48.000');
+    expect(formatMoney(0)).toBe('$\u00a00');
+    expect(formatMoney(-48_000)).toBe('−$\u00a048.000');
   });
 });
 
 describe('formatMoneyCents', () => {
   it('shows cents only when there are some', () => {
     expect(formatMoneyCents(6.67, 'USD')).toBe('$6.67');
-    expect(formatMoneyCents(1234.5, 'EUR')).toBe('1.234,50 €');
+    expect(formatMoneyCents(1234.5, 'EUR')).toBe('1.234,50\u00a0€');
     expect(formatMoneyCents(20, 'USD')).toBe('$20');
-    expect(formatMoneyCents(-0.05, 'USD')).toBe('-$0.05');
+    expect(formatMoneyCents(-0.05, 'USD')).toBe('−$0.05');
   });
 });
 
@@ -42,8 +42,8 @@ describe('parseMoney', () => {
 
 describe('formatCompact', () => {
   it('abbreviates millions and thousands', () => {
-    expect(formatCompact(2_500_000)).toBe('$ 2,5 M');
-    expect(formatCompact(85_000)).toBe('$ 85 k');
+    expect(formatCompact(2_500_000)).toBe('$\u00a02,5\u00a0M');
+    expect(formatCompact(85_000)).toBe('$\u00a085\u00a0k');
   });
 });
 
@@ -58,7 +58,7 @@ describe('setMoneyLocale', () => {
       setMoneyLocale('es-ES', 'EUR');
       expect(formatMoney(2500)).toContain('€');
       expect(currencySymbol()).toBe('€');
-      expect(formatCompact(2_500_000)).toBe('€ 2,5 M');
+      expect(formatCompact(2_500_000)).toBe('€\u00a02,5\u00a0M');
     } finally {
       // Other tests assume COP: leave the module as it was.
       setMoneyLocale('es-CO', 'COP');
@@ -66,7 +66,7 @@ describe('setMoneyLocale', () => {
   });
 
   it('goes back to Colombian on restore', () => {
-    expect(formatMoney(2_500_000)).toBe('$ 2.500.000');
+    expect(formatMoney(2_500_000)).toBe('$\u00a02.500.000');
   });
 });
 
@@ -76,13 +76,13 @@ describe('setMoneyLocale', () => {
  */
 describe('parity with the native app', () => {
   const CASES: Array<[string, string, number, string]> = [
-    ['es-CO', 'COP', 2_500_000, '$ 2.500.000'],
+    ['es-CO', 'COP', 2_500_000, '$\u00a02.500.000'],
     ['es-MX', 'MXN', 2_500, '$2,500'],
-    ['es-AR', 'ARS', 2_500, '$ 2.500'],
+    ['es-AR', 'ARS', 2_500, '$\u00a02.500'],
     ['es-CL', 'CLP', 2_500, '$2.500'],
-    ['es-PE', 'PEN', 2_500, 'S/ 2,500'],
+    ['es-PE', 'PEN', 2_500, 'S/\u00a02,500'],
     ['en-US', 'USD', 2_500, '$2,500'],
-    ['es-ES', 'EUR', 2_500, '2.500 €'],
+    ['es-ES', 'EUR', 2_500, '2.500\u00a0€'],
   ];
 
   it('writes each currency the same as Flutter', async () => {

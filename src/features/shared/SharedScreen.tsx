@@ -17,6 +17,7 @@
  * the forms as centred dialogs.
  */
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Chevron } from '@/components/ui/Chevron';
 import { useEffect, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -118,7 +119,7 @@ function Overlay({ onBack, backLabel, right, children, bottomSpace = false }: {
             aria-label={`${t('nav.back')} · ${backLabel}`}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 2, minHeight: 44, border: 'none', background: 'none', padding: 0, color: 'var(--q10-text)', fontSize: 'var(--fs-17)', fontWeight: 500, cursor: 'pointer' }}
           >
-            <span aria-hidden="true" style={{ fontSize: 'var(--fs-22)', lineHeight: 1, marginTop: -2 }}>‹</span>
+            <Chevron dir="left" size={20} />
             {backLabel}
           </button>
           {right}
@@ -157,7 +158,7 @@ function PhoneShared({ view, snapshot, notice }: { view: View; snapshot: SharedS
   if (notice) {
     return (
       <Overlay onBack={() => nav.back('/')} backLabel={home}>
-        <h1 style={{ margin: '4px 0 0', fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
+        <h1 style={{ margin: '4px 0 0', fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
         <Notice text={notice} />
       </Overlay>
     );
@@ -296,7 +297,7 @@ function PhoneList({ pick, snapshot, myName }: { pick: boolean; snapshot: Shared
   const empty = snapshot.groups.length === 0;
   return (
     <>
-      <h1 style={{ margin: '4px 0 4px', fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
+      <h1 style={{ margin: '4px 0 4px', fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
       {(pick || !empty) && <p style={{ margin: '0 0 18px', fontSize: 'var(--fs-15)', color: 'var(--text-muted)', lineHeight: 1.45 }}>{pick ? t('shared.pickBanner') : t('shared.intro')}</p>}
       {!pick && !empty && <Totals owed={owed} owe={owe} />}
       {!pick && <Invites invites={snapshot.invites} myName={myName} />}
@@ -342,7 +343,7 @@ function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: Share
   if (notice) {
     return (
       <div className="screen screen-wide">
-        <h1 style={{ margin: '8px 0 0', fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
+        <h1 style={{ margin: '8px 0 0', fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
         <Notice text={notice} />
       </div>
     );
@@ -356,16 +357,16 @@ function DesktopShared({ view, snapshot, notice }: { view: View; snapshot: Share
     <div className="screen screen-wide" data-testid="shared-desktop">
       <div style={{ display: 'grid', gridTemplateColumns: '340px minmax(0, 1fr)', gap: 28, alignItems: 'start' }}>
         <aside style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-          <h1 style={{ margin: '0 0 2px', fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
+          <h1 style={{ margin: '0 0 2px', fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.025em' }}>{t('shared.title')}</h1>
           {pick && <p role="status" style={{ margin: 0, fontSize: 'var(--fs-15)', color: 'var(--q10-text)', fontWeight: 600 }}>{t('shared.pickBanner')}</p>}
           {snapshot.groups.length > 0 && <Totals owed={owed} owe={owe} compact />}
           <Invites invites={snapshot.invites} myName={myName} compact />
-          <div style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)', margin: '8px 4px 0', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{t('shared.accounts')}</div>
+          <div style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)', margin: '8px 4px 0' }}>{t('shared.accounts')}</div>
           {snapshot.groups.map((g) => (
             <GroupCard key={g.id} group={g} compact selected={g.id === group?.id} toMain={toMain} onOpen={() => open(g)} />
           ))}
           {snapshot.groups.length === 0 && <p style={{ margin: '0 4px', fontSize: 'var(--fs-15)', color: 'var(--text-faint)' }}>{t('shared.noAccounts')}</p>}
-          <button type="button" onClick={() => nav.go(`${BASE}/nueva`)} style={{ ...ghostButton, minHeight: 44, borderStyle: 'dashed', color: 'var(--q10-text)', fontWeight: 700 }}>
+          <button type="button" onClick={() => nav.go(`${BASE}/nueva`)} style={{ ...ghostButton, minHeight: 44, borderStyle: 'dashed', color: 'var(--q10-text)', fontWeight: 600 }}>
             + {t('shared.newAccountShort')}
           </button>
         </aside>

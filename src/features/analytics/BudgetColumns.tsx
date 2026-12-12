@@ -206,7 +206,7 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
           onClick={() => navigate('/ajustes/presupuestos')}
           style={{
             flex: 'none', minHeight: 36, padding: '0 16px', borderRadius: 999, cursor: 'pointer',
-            border: 'none', background: 'var(--action)', color: 'var(--on-action)', fontWeight: 700,
+            border: 'none', background: 'var(--action)', color: 'var(--on-action)', fontWeight: 600,
             fontSize: 'var(--text-sm)',
           }}
         >
@@ -274,7 +274,7 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
                   data-testid="goal-tag"
                   style={{
                     position: 'absolute', top: -9, left: '50%', transform: 'translateX(-50%)', zIndex: 1,
-                    height: 18, padding: '0 7px', borderRadius: 9, fontSize: 'var(--fs-12)', fontWeight: 700,
+                    height: 18, padding: '0 7px', borderRadius: 9, fontSize: 'var(--fs-12)', fontWeight: 600,
                     display: 'flex', alignItems: 'center', whiteSpace: 'nowrap',
                     background: done ? 'var(--positive)' : 'color-mix(in srgb, var(--positive) 18%, var(--surface))',
                     color: done ? 'var(--paper)' : 'var(--positive-text)',
@@ -301,10 +301,10 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
                 }}
               >
                 <span aria-hidden style={{ color, lineHeight: 0 }}><CategoryIcon icon={c.category.icon} size={wide ? 20 : 18} /></span>
-                <span className="figures" style={{ fontSize: wide ? 'var(--fs-17)' : 'var(--fs-15)', fontWeight: 700 }}>{columnAmount(c.spent)}</span>
+                <span className="figures" style={{ fontSize: wide ? 'var(--fs-17)' : 'var(--fs-15)', fontWeight: 600 }}>{columnAmount(c.spent)}</span>
                 <span
                   className="figures"
-                  style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: over ? 'var(--danger-text)' : goal ? 'var(--positive-text)' : 'var(--text-muted)' }}
+                  style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: over ? 'var(--danger-text)' : goal ? 'var(--positive-text)' : 'var(--text-muted)' }}
                 >
                   {c.pct}%
                 </span>
@@ -317,7 +317,7 @@ export function BudgetColumns({ categories, budgets, transactions, payDays, empt
               </span>
               <span className="figures" style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>{columnAmount(c.limit)}</span>
               {wide && over && (
-                <span data-testid="budget-over-by" className="figures" style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--danger-text)', whiteSpace: 'nowrap' }}>
+                <span data-testid="budget-over-by" className="figures" style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--danger-text)', whiteSpace: 'nowrap' }}>
                   {fill(t('budgets.overByAmount'), { amount: shortAmount(c.spent - c.limit) })}
                 </span>
               )}

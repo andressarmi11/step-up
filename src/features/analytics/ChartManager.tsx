@@ -74,7 +74,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
           className="figures"
           style={{
             position: 'absolute', top: -6, right: -6, minWidth: 18, height: 18, padding: '0 5px', boxSizing: 'border-box',
-            borderRadius: 9, background: 'var(--action)', color: 'var(--on-action)', fontSize: 'var(--fs-12)', fontWeight: 700,
+            borderRadius: 9, background: 'var(--action)', color: 'var(--on-action)', fontSize: 'var(--fs-12)', fontWeight: 600,
             display: 'grid', placeItems: 'center',
           }}
         >
@@ -146,7 +146,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
                       aria-hidden
                       style={{
                         position: 'absolute', right: 8, bottom: 8, width: 22, height: 22, borderRadius: 999, display: 'grid', placeItems: 'center',
-                        background: on ? 'var(--q10)' : 'var(--surface-sunken)', color: on ? 'var(--on-accent)' : 'var(--text-muted)',
+                        background: on ? 'var(--action)' : 'var(--surface-sunken)', color: on ? 'var(--on-action)' : 'var(--text-muted)',
                       }}
                     >
                       {on ? <IconCheck size={13} stroke={2.6} /> : <IconPlus size={13} stroke={2.6} />}
@@ -173,7 +173,7 @@ export function ChartManager({ layout, titles, onChange, icon = false, ids, kind
               onClick={() => { setAbierto(false); onCreate(); }}
               style={{
                 width: '100%', height: 46, marginTop: 14, borderRadius: 14, border: '1px dashed var(--line-strong)',
-                background: 'none', color: 'var(--q10-text)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer', fontFamily: 'inherit',
+                background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer', fontFamily: 'inherit',
               }}
             >
               {t('analytics.createOwn')}

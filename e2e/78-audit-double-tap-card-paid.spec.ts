@@ -28,7 +28,7 @@ test('a double tap on Guardar in the cuadre writes one adjustment', async ({ pag
   await expect(page.getByText(/desde hoy cuadramos/)).toBeVisible();
   await square(page, '950000');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Guardar' }).dblclick();
-  await expect(page.getByText(/Ajuste de − \$\s?50\.000 anotado/)).toBeVisible();
+  await expect(page.getByText(/Ajuste de −\s?\$\s?50\.000 anotado/)).toBeVisible();
 
   await page.goto('movimientos');
   await movementsFilter(page, 'Pagados');
@@ -71,5 +71,5 @@ test('paying the card since the last cuadre is not a shortfall', async ({ page }
   const dialog = page.getByRole('alertdialog');
   await expect(dialog.getByTestId('reconcile-card-paid')).toContainText(/Pagaste la tarjeta por \$\s?200\.000/);
   await expect(dialog.getByText(/\$\s?800\.000/)).toBeVisible();
-  await expect(dialog.getByText(/− \$\s?10\.000/).first()).toBeVisible();
+  await expect(dialog.getByText(/−\s?\$\s?10\.000/).first()).toBeVisible();
 });

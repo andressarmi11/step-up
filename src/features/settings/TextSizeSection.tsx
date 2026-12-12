@@ -12,7 +12,7 @@ export function TextSizeSection() {
   ];
   return (
     <section aria-labelledby="text-size-title">
-      <h2 id="text-size-title" style={{ margin: '26px 16px 7px', fontSize: 'var(--fs-12)', fontWeight: 500, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '.04em' }}>
+      <h2 id="text-size-title" style={{ margin: '26px 16px 7px', fontSize: 'var(--fs-12)', fontWeight: 500, color: 'var(--text-faint)' }}>
         {t('textSize.title')}
       </h2>
       <div style={{ background: 'var(--surface)', borderRadius: 14, padding: 14 }}>

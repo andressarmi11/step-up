@@ -109,14 +109,14 @@ export function MoveSheet({ rows, statement, today, payDays, onConfirm, onClose 
         <span style={{ display: 'block', fontWeight: 650, fontSize: 'var(--fs-15)' }}>{title}</span>
         {sub && <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 2 }}>{sub}</span>}
       </span>
-      {right && <span className="figures" style={{ fontWeight: 700, fontSize: 'var(--fs-15)', whiteSpace: 'nowrap' }}>{right}</span>}
+      {right && <span className="figures" style={{ fontWeight: 600, fontSize: 'var(--fs-15)', whiteSpace: 'nowrap' }}>{right}</span>}
     </button>
   );
 
   return (
     <Sheet label={title} onClose={onClose}>
       <div data-testid="move-sheet">
-        <h2 style={{ margin: '0 0 4px', fontSize: 'var(--fs-17)', fontWeight: 700 }}>{title}</h2>
+        <h2 style={{ margin: '0 0 4px', fontSize: 'var(--fs-17)', fontWeight: 600 }}>{title}</h2>
         <p style={{ margin: '0 0 14px', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.4 }}>
           {statement ? fill(t('move.sheetBankHint'), { date: shortDay(statement.due) })
             : many && rows.some((r) => r.cyclePaymentDate) ? t('move.sheetHintCards') : t('move.sheetHint')}
@@ -160,7 +160,7 @@ export function MoveSheet({ rows, statement, today, payDays, onConfirm, onClose 
 
         {statement && statement.rows.length > 1 && (
           <>
-            <p style={{ margin: '10px 2px 8px', fontSize: 'var(--fs-12)', fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+            <p style={{ margin: '10px 2px 8px', fontSize: 'var(--fs-12)', fontWeight: 600, letterSpacing: '.06em', color: 'var(--text-muted)' }}>
               {t('move.whatMoves')}
             </p>
             <div role="radiogroup" aria-label={t('move.whatMoves')} onKeyDown={onRadioKeys}>

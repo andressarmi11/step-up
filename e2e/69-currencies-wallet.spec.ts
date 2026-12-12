@@ -80,7 +80,7 @@ test('changing the main currency recalculates every row', async ({ page }) => {
   await main(page).getByRole('button', { name: /Dólar estadounidense/ }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: /USD/ }).click();
   await expect(brl).toContainText('1 BRL = $ 0,2');
-  await expect(main(page).getByRole('button', { name: /Peso colombiano/ })).toContainText(/1 COP = \$ 0,000/);
+  await expect(main(page).getByRole('button', { name: /Peso colombiano/ })).toContainText(/1 COP = \$\s0,000/);
 });
 
 test('wallet: starts with every card closed; each card opens, one at a time', async ({ page }) => {

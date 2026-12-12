@@ -97,7 +97,7 @@ export function GuidedTour({ payDays, onClose }: {
           }}
         >
           <div aria-hidden style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--handle)', margin: '0 auto 18px' }} />
-          <h2 style={{ margin: 0, fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.02em' }}>{t('tour.doneTitle')}</h2>
+          <h2 style={{ margin: 0, fontSize: 'var(--fs-22)', fontWeight: 600, letterSpacing: '-0.02em' }}>{t('tour.doneTitle')}</h2>
           <p style={{ margin: '6px 0 0', fontSize: 'var(--fs-15)', lineHeight: 1.45, color: 'var(--text-muted)' }}>{t('tour.doneBody')}</p>
           <button ref={nextRef} type="button" onClick={() => close(true)} style={{ ...primary, width: '100%', height: 52, marginTop: 20, fontSize: 'var(--fs-17)' }}>
             {t('tour.firstMovement')}
@@ -146,7 +146,7 @@ export function GuidedTour({ payDays, onClose }: {
         }}
       >
         <div style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--q10-text)' }}>{fill(t('tour.counter'), { n, total })}</div>
-        <h2 style={{ margin: '4px 0 0', fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.02em' }}>{t(s.title)}</h2>
+        <h2 style={{ margin: '4px 0 0', fontSize: 'var(--fs-22)', fontWeight: 600, letterSpacing: '-0.02em' }}>{t(s.title)}</h2>
         <p style={{ margin: '6px 0 0', fontSize: 'var(--fs-15)', lineHeight: 1.45, color: 'var(--text-muted)' }}>{body}</p>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 }}>
           <button type="button" onClick={() => close(false)} style={{ ...quiet, padding: '8px 0' }}>{t('tour.skip')}</button>
@@ -173,7 +173,7 @@ function stepOneBody(t: (k: TextKey) => string, payDays: number[]): string {
 }
 
 const primary: CSSProperties = {
-  borderRadius: 999, border: 'none', cursor: 'pointer', background: 'var(--action)', color: 'var(--on-action)', fontWeight: 700,
+  borderRadius: 999, border: 'none', cursor: 'pointer', background: 'var(--action)', color: 'var(--on-action)', fontWeight: 600,
 };
 const quiet: CSSProperties = {
   border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontWeight: 600, fontSize: 'var(--fs-15)',

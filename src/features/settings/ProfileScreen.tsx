@@ -61,7 +61,7 @@ export function ProfileScreen() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               <Avatar name={settings.displayName} size={64} />
               <span style={{ minWidth: 0 }}>
-                <span style={{ display: 'block', fontSize: 'var(--fs-22)', fontWeight: 700 }}>{settings.displayName || '—'}</span>
+                <span style={{ display: 'block', fontSize: 'var(--fs-22)', fontWeight: 600 }}>{settings.displayName || '—'}</span>
                 <span style={{ display: 'block', fontSize: 'var(--fs-15)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {cloud ? email : t('set.localOnlyShort')}
                 </span>
@@ -75,7 +75,7 @@ export function ProfileScreen() {
           </div>
           {cloud && (
             <div style={box}>
-              <h2 style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 700 }}>{t('set.account')}</h2>
+              <h2 style={{ margin: 0, fontSize: 'var(--fs-17)', fontWeight: 600 }}>{t('set.account')}</h2>
               <p style={{ margin: '2px 0 14px', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('cloud.sameDataAnywhere')}</p>
               <SettingsGroup style={{ marginTop: 0 }}>
                 <CloudSection />
@@ -87,7 +87,7 @@ export function ProfileScreen() {
           {cloud && (
             <div style={{ ...box, padding: '18px 22px', gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 16 }}>
               <span style={{ flex: 1 }}>
-                <span style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-15)' }}>{t('cloud.signOut')}</span>
+                <span style={{ display: 'block', fontWeight: 600, fontSize: 'var(--fs-15)' }}>{t('cloud.signOut')}</span>
                 <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('set.dataStaysInAccount')}</span>
               </span>
               <button
@@ -95,7 +95,7 @@ export function ProfileScreen() {
                 onClick={() => setLogout(true)}
                 style={{
                   height: 40, padding: '0 18px', borderRadius: 14, border: 'none', cursor: 'pointer',
-                  background: 'color-mix(in srgb, var(--danger) 16%, transparent)', color: 'var(--danger-text)', fontWeight: 700, fontSize: 'var(--fs-15)',
+                  background: 'color-mix(in srgb, var(--danger) 16%, transparent)', color: 'var(--danger-text)', fontWeight: 600, fontSize: 'var(--fs-15)',
                 }}
               >
                 {t('cloud.signOut')}
@@ -116,7 +116,7 @@ export function ProfileScreen() {
           style={{ minHeight: 44, padding: '0 10px', border: 'none', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}>
           {editAvatar ? t('set.done') : t('profile.editAvatar')}
         </button>
-        <span style={{ fontSize: 'var(--text-xl)', fontWeight: 700 }}>{settings.displayName || '—'}</span>
+        <span style={{ fontSize: 'var(--text-xl)', fontWeight: 600 }}>{settings.displayName || '—'}</span>
         {/* The email can't be changed (Root, 2026-12-10): shown, not editable. */}
         <span data-testid="profile-email" style={{ fontSize: 'var(--text-base)', color: 'var(--text-muted)' }}>{cloud ? email : t('set.localOnlyShort')}</span>
         {cloud && <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)' }}>{t('profile.emailFixed')}</span>}

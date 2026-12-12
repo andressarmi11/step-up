@@ -34,7 +34,7 @@ describe('describir', () => {
 
   it('summarises what is going to be saved', () => {
     const d = describeParsed(parseUtterance('gasté 45 mil en el almuerzo', TODAY), ctx);
-    expect(d.summary).toBe('Gasto de $ 45.000, en Almuerzo, hoy, con Débito.');
+    expect(d.summary).toBe('Gasto de $\u00a045.000, en Almuerzo, hoy, con Débito.');
     expect(d.missing).toBeNull();
   });
 
@@ -55,6 +55,6 @@ describe('describir', () => {
 
   it('an income is described as an income', () => {
     const d = describeParsed(parseUtterance('me llegaron 2 millones de nómina', TODAY), { ...ctx, categoryId: null, paymentMethodId: null });
-    expect(d.summary).toContain('Ingreso de $ 2.000.000');
+    expect(d.summary).toContain('Ingreso de $\u00a02.000.000');
   });
 });

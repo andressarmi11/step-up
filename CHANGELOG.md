@@ -12,6 +12,30 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.46.0] — 2026-12-11
+
+### Changed
+- unslop en toda la app (auditoría 2026-12-11, D7 opción A; mockup en
+  `/mnt/project-files/auditoria-2026-12-11/unslop/`). Reglas de
+  github.com/heydamir/unslop:
+  - Pesos: ningún 700/800; títulos, cifras grandes, botones y `<b>/<strong>` en 600.
+  - Sentence case: las 12 etiquetas en mayúsculas sostenidas (Tema y barra,
+    Historial de compartidas, Mover, Pago de tarjeta, Análisis, onboarding,
+    Buzón revisados, `Field`) quedan como están escritas, sin espaciado extra.
+  - Texto pequeño sin espaciado negativo (`.figures` ya no lo pone).
+  - Un solo icono para atrás y "ver más": `Chevron` (Tabler) en lugar de los
+    caracteres ‹ ›, también en MonthNav, MiniCalendar, Buzón y la landing.
+  - Un formato de cifra: signo pegado al símbolo ("+$ 915.100", "−$ 593.000",
+    menos real U+2212) y espacio de no separación entre símbolo y cifra, así el
+    "$" nunca queda solo al final de una línea (FE-3). `parseMoney` acepta "−".
+  - Grafito con un solo acento (D6 a): botones, enlaces, radios, checks y
+    anillos de selección siguen `--action`; el color de la quincena del 10 pasa
+    a `--period-10`, que no cambia con el estilo (también avatar y bolsillo índigo).
+  - Sin opacidades sueltas en texto: días que vienen en la franja de Grafito
+    (FE-6) y filas dormidas de una cuenta congelada (FE-7) usan `--text-muted`.
+- "Tu parte" y "Saldar antes en …" empiezan en mayúscula y sin "›" en el texto.
+- "Qué cambió" de 1.46.
+
 ## [1.45.2] — 2026-12-11
 
 Auditoría total 2026-12-11, PR-2 (pantallas, Novedades y back). Todo lo de

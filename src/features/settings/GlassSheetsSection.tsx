@@ -13,7 +13,7 @@ export function GlassSheetsSection() {
   const tint = `color-mix(in srgb, var(--surface) ${sheetTint(glass.clarity)}%, transparent)`;
   return (
     <section aria-labelledby="glass-title">
-      <h2 id="glass-title" style={{ margin: '26px 16px 7px', fontSize: 'var(--fs-12)', fontWeight: 500, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '.04em' }}>
+      <h2 id="glass-title" style={{ margin: '26px 16px 7px', fontSize: 'var(--fs-12)', fontWeight: 500, color: 'var(--text-faint)' }}>
         {t('glassSheets.title')}
       </h2>
       <div style={{ background: 'var(--surface)', borderRadius: 14, padding: 14 }}>
@@ -30,7 +30,7 @@ export function GlassSheetsSection() {
             aria-hidden
             style={{
               position: 'absolute', left: 14, right: 14, bottom: -1, height: 70, borderRadius: '20px 20px 0 0',
-              display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 'var(--fs-15)', color: 'var(--text)',
+              display: 'grid', placeItems: 'center', fontWeight: 600, fontSize: 'var(--fs-15)', color: 'var(--text)',
               ...(glass.on
                 ? {
                     background: tint, backdropFilter: 'blur(24px) saturate(190%)', WebkitBackdropFilter: 'blur(24px) saturate(190%)',

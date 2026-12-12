@@ -1101,7 +1101,7 @@ test('phone: deleting the account is allowed with a shared balance, and says wha
   await signIn(page, false);
   await page.goto('ajustes/cuenta/eliminar');
   await expect(page.getByTestId('delete-unsettled')).toContainText('Puedes eliminar tu cuenta igual');
-  await expect(page.getByTestId('delete-unsettled').getByRole('link', { name: 'Saldar antes en Casa ›' })).toBeVisible();
+  await expect(page.getByTestId('delete-unsettled').getByRole('link', { name: 'Saldar antes en Casa' })).toBeVisible();
   const remove = page.getByRole('button', { name: 'Eliminar mi cuenta' });
   await page.getByLabel('Escribe tu contraseña para confirmar').fill('clave-actual-123');
   await expect(remove).toBeEnabled();

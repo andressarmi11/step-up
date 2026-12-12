@@ -164,7 +164,7 @@ export function InstallShortcuts() {
           <div key={kind} data-testid={`install-${kind}`} style={{ padding: '14px 14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 700, fontSize: 'var(--fs-15)' }}>{t(title)}</div>
+                <div style={{ fontWeight: 600, fontSize: 'var(--fs-15)' }}>{t(title)}</div>
                 <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-muted)', lineHeight: 1.4, marginTop: 2 }}>{t(body)}</div>
               </div>
               {s.step !== 'ready' && (
@@ -261,7 +261,7 @@ export function InstallShortcuts() {
 function Step({ n, text, children }: { n: number; text: string; children?: React.ReactNode }) {
   return (
     <li style={{ display: 'grid', gridTemplateColumns: '24px 1fr', gap: 10 }}>
-      <span aria-hidden style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--q10-soft)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 'var(--fs-13)', display: 'grid', placeItems: 'center' }}>{n}</span>
+      <span aria-hidden style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--q10-soft)', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-13)', display: 'grid', placeItems: 'center' }}>{n}</span>
       <div style={{ minWidth: 0 }}>
         <p style={{ margin: '2px 0 8px', fontSize: 'var(--text-sm)', lineHeight: 1.45 }}>{text}</p>
         {children}

@@ -1,4 +1,5 @@
 import { useT } from '@/i18n/language';
+import { Chevron } from '@/components/ui/Chevron';
 import { IconArrowBackUp, IconBell, IconBolt, IconCheck, IconCreditCard, IconLuggage } from '@tabler/icons-react';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { MovementAvatar } from '@/components/ui/BrandIcon';
@@ -101,7 +102,7 @@ export function MovedChip({ from }: { from: string }) {
       aria-label={fill(t('transactions.movedFromLabel'), { date: shortDay(from) })}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 3, marginTop: 3, padding: '1px 8px 1px 6px', borderRadius: 999,
-        fontSize: 'var(--fs-12)', fontWeight: 700, color: 'var(--q10-text)', background: 'color-mix(in srgb, var(--q10) 14%, transparent)',
+        fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--q10-text)', background: 'color-mix(in srgb, var(--q10) 14%, transparent)',
       }}
     >
       <IconArrowBackUp size={11} stroke={2.6} aria-hidden />
@@ -279,7 +280,7 @@ export function TransactionRow({
 
           {echo ? (
             <span data-testid="echo-label" style={{ fontSize: 'var(--fs-12)', color: echo.color, fontWeight: 500 }}>
-              {echo.label} ›
+              {echo.label} <Chevron dir="right" size={14} />
             </span>
           ) : boughtOn ? (
             <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
@@ -427,9 +428,9 @@ export function TransactionTableRow({
       <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         {paymentMethod?.name ?? '—'}
       </span>
-      <span style={{ fontSize: 'var(--fs-12)', fontWeight: 700, color: echo ? echo.color : statusColor }}>{echo ? `${echo.label} ›` : statusLabel}</span>
-      <span className="figures" style={{ textAlign: 'right', fontWeight: 700, fontSize: 'var(--fs-15)', color: isIncome ? 'var(--positive-text)' : echo ? 'var(--text-muted)' : 'var(--text)' }}>
-        {isIncome ? '+ ' : ''}{formatMoney(tx.amount)}
+      <span style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: echo ? echo.color : statusColor }}>{echo ? <>{echo.label} <Chevron dir="right" size={14} /></> : statusLabel}</span>
+      <span className="figures" style={{ textAlign: 'right', fontWeight: 600, fontSize: 'var(--fs-15)', color: isIncome ? 'var(--positive-text)' : echo ? 'var(--text-muted)' : 'var(--text)' }}>
+        {isIncome ? '+' : ''}{formatMoney(tx.amount)}
       </span>
     </div>
   );

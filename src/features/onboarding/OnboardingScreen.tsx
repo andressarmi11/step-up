@@ -214,7 +214,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
               help={t('onboarding.amountHelp')}
             >
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 56, padding: '0 16px', borderRadius: 14, background: 'var(--surface)' }}>
-                <span aria-hidden style={{ fontSize: 'var(--fs-22)', fontWeight: 700, color: 'var(--text-faint)' }}>{symbolOf(chosenCurrency.code)}</span>
+                <span aria-hidden style={{ fontSize: 'var(--fs-22)', fontWeight: 600, color: 'var(--text-faint)' }}>{symbolOf(chosenCurrency.code)}</span>
                 <input
                   autoFocus
                   value={groupTyped(pay, chosenCurrency.code)}
@@ -225,7 +225,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
                   aria-label={t('onboarding.amountLabel')}
                   data-testid="onboarding-pay"
                   className="figures"
-                  style={{ flex: 1, minWidth: 0, border: 'none', background: 'none', outline: 'none', color: 'var(--text)', fontSize: 'var(--fs-22)', fontWeight: 700 }}
+                  style={{ flex: 1, minWidth: 0, border: 'none', background: 'none', outline: 'none', color: 'var(--text)', fontSize: 'var(--fs-22)', fontWeight: 600 }}
                 />
               </label>
               <p style={{ marginTop: 14, fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>{t('onboarding.amountNote')}</p>
@@ -294,7 +294,7 @@ export function OnboardingScreen({ settings }: { settings: Settings }) {
 function Question({ title, help, children }: { title: string; help: string; children: React.ReactNode }) {
   return (
     <div>
-      <h1 style={{ fontSize: 'var(--text-xl)', fontWeight: 700, margin: '0 0 6px', letterSpacing: '-0.022em' }}>{title}</h1>
+      <h1 style={{ fontSize: 'var(--text-xl)', fontWeight: 600, margin: '0 0 6px', letterSpacing: '-0.022em' }}>{title}</h1>
       <p style={{ margin: '0 0 22px', color: 'var(--text-muted)', fontSize: 'var(--text-base)', lineHeight: 'var(--lh-normal)' }}>{help}</p>
       {children}
     </div>
@@ -350,7 +350,7 @@ const GROUP: React.CSSProperties = { background: 'var(--surface)', borderRadius:
 function DayInput({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   return (
     <label style={{ flex: 1 }}>
-      <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginBottom: 6, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+      <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginBottom: 6, fontWeight: 600 }}>
         {label}
       </span>
       <input
@@ -363,7 +363,7 @@ function DayInput({ label, value, onChange }: { label: string; value: number; on
         style={{
           width: '100%', minHeight: 52, padding: '0 16px', borderRadius: 'var(--radius-m)',
           border: 'none', background: 'var(--surface)',
-          color: 'var(--text)', fontSize: 'var(--fs-22)', fontWeight: 700, textAlign: 'center',
+          color: 'var(--text)', fontSize: 'var(--fs-22)', fontWeight: 600, textAlign: 'center',
         }}
       />
     </label>
@@ -382,5 +382,5 @@ function optionStyle(divider: boolean): React.CSSProperties {
 
 const buttonStyle: React.CSSProperties = {
   flex: 1, minHeight: 52, borderRadius: 999, border: 'none',
-  background: 'var(--action)', color: 'var(--on-action)', fontWeight: 700, fontSize: 'var(--fs-17)', cursor: 'pointer',
+  background: 'var(--action)', color: 'var(--on-action)', fontWeight: 600, fontSize: 'var(--fs-17)', cursor: 'pointer',
 };

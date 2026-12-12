@@ -67,19 +67,20 @@ function group(n: number, separador: string): string {
  */
 export function formatMoney(amount: number, currency = current.currency): string {
   const f = formatFor(currency);
-  const sign = amount < 0 ? '-' : '';
+  const sign = amount < 0 ? '−' : '';
   const body = group(Math.abs(Math.round(amount)), f.miles);
-  const sep = f.espacio === false ? '' : ' ';
+  const sep = f.espacio === false ? '' : '\u00a0';
   return f.sufijo ? `${sign}${body}${sep}${f.simbolo}` : `${sign}${f.simbolo}${sep}${body}`;
 }
 
 /**
- * An amount with its sign, written one way everywhere (F-19): "+ $ 3.498.300",
- * "− $ 59.400" (a real minus and a space), nothing for 0. `sign` decides,
+ * An amount with its sign, written one way everywhere (unslop, 1.46.0): "+$ 3.498.300",
+ * "−$ 59.400" (a real minus, stuck to the symbol), nothing for 0. The space
+ * between symbol and digits is a no-break one, so "$" never ends a line alone. `sign` decides,
  * so an expense stored as positive can still read "−".
  */
 export function formatSigned(amount: number, sign: number = Math.sign(amount), currency = current.currency): string {
-  const mark = sign > 0 ? '+ ' : sign < 0 ? '− ' : '';
+  const mark = sign > 0 ? '+' : sign < 0 ? '−' : '';
   return mark + formatMoney(Math.abs(amount), currency);
 }
 
@@ -93,9 +94,9 @@ export function formatMoneyCents(amount: number, currency = current.currency): s
   const cents = hundredths % 100;
   if (!cents) return formatMoney(amount, currency);
   const f = formatFor(currency);
-  const sign = amount < 0 ? '-' : '';
+  const sign = amount < 0 ? '−' : '';
   const body = `${group(Math.floor(hundredths / 100), f.miles)}${f.miles === '.' ? ',' : '.'}${String(cents).padStart(2, '0')}`;
-  const sep = f.espacio === false ? '' : ' ';
+  const sep = f.espacio === false ? '' : '\u00a0';
   return f.sufijo ? `${sign}${body}${sep}${f.simbolo}` : `${sign}${f.simbolo}${sep}${body}`;
 }
 
@@ -160,13 +161,13 @@ export function currencySymbol(): string {
 /** Compact version for charts: $ 2,5 M */
 export function formatCompact(amount: number): string {
   const abs = Math.abs(amount);
-  const sign = amount < 0 ? '-' : '';
+  const sign = amount < 0 ? '−' : '';
   const sym = currencySymbol();
   if (abs >= 1_000_000) {
-    return `${sign}${sym} ${(abs / 1_000_000).toFixed(1).replace('.', ',')} M`;
+    return `${sign}${sym}\u00a0${(abs / 1_000_000).toFixed(1).replace('.', ',')}\u00a0M`;
   }
-  if (abs >= 1_000) return `${sign}${sym} ${Math.round(abs / 1_000)} k`;
-  return `${sign}${sym} ${abs}`;
+  if (abs >= 1_000) return `${sign}${sym}\u00a0${Math.round(abs / 1_000)}\u00a0k`;
+  return `${sign}${sym}\u00a0${abs}`;
 }
 
 /**
@@ -174,7 +175,7 @@ export function formatCompact(amount: number): string {
  * Returns null if there's no valid number.
  */
 export function parseMoney(input: string): number | null {
-  const cleaned = input.replace(/[^\d-]/g, '');
+  const cleaned = input.replace(/\u2212/g, '-').replace(/[^\d-]/g, '');
   if (cleaned === '' || cleaned === '-') return null;
   const value = Number(cleaned);
   return Number.isFinite(value) ? value : null;

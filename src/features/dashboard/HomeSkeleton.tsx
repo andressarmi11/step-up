@@ -71,7 +71,7 @@ export function HomeSkeletonBody({ label }: { label?: string }) {
       </div>
 
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '22px 4px 8px' }}>
-        <h2 style={{ fontSize: 'var(--fs-22)', fontWeight: 700, letterSpacing: '-0.015em', margin: 0, padding: '12px 0' }}>
+        <h2 style={{ fontSize: 'var(--fs-22)', fontWeight: 600, letterSpacing: '-0.015em', margin: 0, padding: '12px 0' }}>
           {t('home.leftThisMonth')}
         </h2>
       </div>

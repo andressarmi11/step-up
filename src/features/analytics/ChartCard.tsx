@@ -122,12 +122,12 @@ export function MerchantRow({ name, count, amount, total, first, onOpen }: {
     >
       <span aria-hidden style={{
         width: 34, height: 34, borderRadius: 10, flex: 'none', display: 'grid', placeItems: 'center',
-        background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 700, fontSize: 'var(--fs-15)',
+        background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-15)',
       }}>{name.charAt(0).toUpperCase()}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 'var(--fs-15)' }}>
           <span style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
-          <span className="figures" style={{ fontWeight: 700, flex: 'none' }}>{formatMoney(amount)}</span>
+          <span className="figures" style={{ fontWeight: 600, flex: 'none' }}>{formatMoney(amount)}</span>
         </span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
           <span style={{ flex: 1, height: 5, borderRadius: 3, background: 'var(--line)', overflow: 'hidden' }}>
@@ -161,7 +161,7 @@ export function CategoryDonut({ rows, total }: { rows: CategoryRowData[]; total:
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'grid', placeContent: 'center', textAlign: 'center' }}>
         <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('analytics.donutSpent')}</span>
-        <span className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 700 }}>{formatCompact(total)}</span>
+        <span className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 600 }}>{formatCompact(total)}</span>
       </div>
     </div>
   );

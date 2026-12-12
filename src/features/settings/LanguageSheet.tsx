@@ -18,7 +18,7 @@ export function LanguageSheet({ onClose }: { onClose: () => void }) {
   const { t } = useLanguage();
   return (
     <BottomSheet label={t('settings.language')} onClose={onClose}>
-      <h2 style={{ margin: '0 0 4px', fontSize: 'var(--text-xl)', fontWeight: 700 }}>{t('settings.language')}</h2>
+      <h2 style={{ margin: '0 0 4px', fontSize: 'var(--text-xl)', fontWeight: 600 }}>{t('settings.language')}</h2>
       <LanguageOptions />
       <DoneButton onClick={onClose} />
     </BottomSheet>
@@ -42,7 +42,7 @@ export function LanguageOptions() {
           >
             <span aria-hidden style={{
               width: 34, height: 34, borderRadius: 10, background: 'var(--surface-sunken)', display: 'grid',
-              placeItems: 'center', fontWeight: 700, fontSize: 'var(--text-sm)', color: 'var(--text-muted)', flex: 'none',
+              placeItems: 'center', fontWeight: 600, fontSize: 'var(--text-sm)', color: 'var(--text-muted)', flex: 'none',
             }}>
               {l.badge}
             </span>

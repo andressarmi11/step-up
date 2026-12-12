@@ -86,7 +86,7 @@ function CurrencyWrap({ value, quick, onChange }: { value: string; quick: string
               border: `1px solid ${active ? 'var(--q10)' : 'var(--line)'}`,
               background: active ? 'var(--q10-soft)' : 'var(--paper)',
               color: active ? 'var(--text)' : 'var(--text-muted)',
-              fontSize: 'var(--fs-13)', fontWeight: 700, whiteSpace: 'nowrap',
+              fontSize: 'var(--fs-13)', fontWeight: 600, whiteSpace: 'nowrap',
             }}
           >
             <span aria-hidden style={{ fontSize: 'var(--fs-17)', lineHeight: 1 }}>{flagOf(code)}</span>{code}

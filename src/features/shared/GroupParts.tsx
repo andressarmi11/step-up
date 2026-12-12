@@ -42,7 +42,7 @@ export function GroupHeader({ group, size = 'phone', actions }: { group: SharedG
     <div style={{ display: 'flex', alignItems: 'center', gap: desk ? 14 : 12, marginTop: desk ? 0 : 4 }}>
       <Tile icon={look.icon} color={look.color} size={desk ? 52 : 48} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <h1 style={{ margin: 0, fontSize: desk ? 'var(--fs-22)' : 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <h1 style={{ margin: 0, fontSize: desk ? 'var(--fs-22)' : 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {group.name}
         </h1>
         <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{groupSub(group, t)}</span>
@@ -128,7 +128,7 @@ export function Hero({ group, size = 'phone', onSettle }: {
       textAlign: 'center', padding: '18px 16px 16px', margin: '14px 0', background: 'var(--surface)', borderRadius: 20,
     }}>
       <div style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{settled ? t('shared.allSettled') : b.text}</div>
-      <div className="figures" style={{ fontSize: big, fontWeight: 700, letterSpacing: '-0.035em', color: b.color, marginTop: desk ? 0 : 2 }}>
+      <div className="figures" style={{ fontSize: big, fontWeight: 600, letterSpacing: '-0.035em', color: b.color, marginTop: desk ? 0 : 2 }}>
         {settled ? '✓' : <NetParts parts={b.parts} />}
       </div>
       <FundLine group={group} />
@@ -199,7 +199,7 @@ export function payerText(group: SharedGroup, e: SharedExpense, t: T): string {
 
 /** The amount, with a + when it came in (an income, savings taken out). */
 function signedMoney(e: SharedExpense): string {
-  return `${kindSign(e.kind) < 0 ? '+ ' : ''}${sharedMoney(e.amount, e.currency)}`;
+  return `${kindSign(e.kind) < 0 ? '+' : ''}${sharedMoney(e.amount, e.currency)}`;
 }
 
 /** "$20 USD": the symbol alone doesn't tell dollars from pesos. */
@@ -260,7 +260,7 @@ function SplitDetail({ group, e, desk }: { group: SharedGroup; e: SharedExpense;
         <div key={s.memberId} style={{ display: 'flex', alignItems: 'center', gap: desk ? 8 : 10, padding: desk ? 0 : '4px 0' }}>
           <Avatar name={memberName(group, s.memberId)} color={memberColor(group, s.memberId)} size={22} />
           <span style={{ flex: desk ? undefined : 1, fontSize: 'var(--fs-13)' }}>{nameIn(group, s.memberId, t)}</span>
-          <span className="figures" style={{ fontSize: 'var(--fs-13)', fontWeight: 700 }}>
+          <span className="figures" style={{ fontSize: 'var(--fs-13)', fontWeight: 600 }}>
             {sharedMoney(s.amount, e.currency)}{e.splitMode === 'pct' && s.pct != null ? ` · ${s.pct}%` : ''}
           </span>
         </div>
@@ -337,7 +337,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
                 <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{method}</span>
               </span>
               <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{dateLabel(s.date, t)}</span>
-              <span className="figures" style={{ textAlign: 'right', fontSize: 'var(--fs-15)', fontWeight: 700 }}>{sharedMoney(s.amount, s.currency)}</span>
+              <span className="figures" style={{ textAlign: 'right', fontSize: 'var(--fs-15)', fontWeight: 600 }}>{sharedMoney(s.amount, s.currency)}</span>
               <span style={{ textAlign: 'right', fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--text-faint)' }}>{t('shared.payment')}</span>
             </div>
           ) : (
@@ -348,7 +348,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
                 <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 1 }}>{method} · {dateLabel(s.date, t)}</span>
               </span>
               <span style={{ textAlign: 'right', flex: 'none' }}>
-                <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 700 }}>{sharedMoney(s.amount, s.currency)}</span>
+                <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600 }}>{sharedMoney(s.amount, s.currency)}</span>
                 <span style={{ display: 'block', fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)' }}>{t('shared.payment')}</span>
               </span>
             </div>
@@ -376,7 +376,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
                   <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{payer} · {modeWord(e, t)}{extras(group, e, t)}</span>
                 </span>
                 <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{dateLabel(e.date, t)}</span>
-                <span className="figures" style={{ textAlign: 'right', fontSize: 'var(--fs-15)', fontWeight: 700 }}>{signedMoney(e)}</span>
+                <span className="figures" style={{ textAlign: 'right', fontSize: 'var(--fs-15)', fontWeight: 600 }}>{signedMoney(e)}</span>
                 <span className="figures" style={{ textAlign: 'right', fontSize: 'var(--fs-13)', fontWeight: 600, color: eff.color }}>{eff.text}</span>
               </button>
             ) : (
@@ -392,7 +392,7 @@ export function Expenses({ group, size = 'phone' }: { group: SharedGroup; size?:
                   <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 1 }}>{payer} · {dateLabel(e.date, t)}{extras(group, e, t)}</span>
                 </span>
                 <span style={{ textAlign: 'right', flex: 'none' }}>
-                  <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 700 }}>{signedMoney(e)}</span>
+                  <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600 }}>{signedMoney(e)}</span>
                   <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-12)', fontWeight: 600, color: eff.color }}>{eff.text}</span>
                 </span>
               </button>
@@ -510,7 +510,7 @@ export function History({ group, size = 'phone' }: { group: SharedGroup; size?: 
   const payments = [...group.settlements].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
   const row = (i: number) => ({ display: 'flex', alignItems: 'center', gap: 12, padding: desk ? '8px 0' : '12px 14px', borderTop: !desk && i ? '1px solid var(--line)' : 'none' });
   const faint = { padding: desk ? '6px 0' : '12px 14px', fontSize: 'var(--fs-15)', color: 'var(--text-faint)', lineHeight: 1.45 };
-  const label = (text: string) => <div style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)', margin: desk ? '0 0 4px' : '18px 4px 8px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{text}</div>;
+  const label = (text: string) => <div style={{ fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text-faint)', margin: desk ? '0 0 4px' : '18px 4px 8px' }}>{text}</div>;
   const passedList = (
     <div data-testid="shared-history-passed" style={desk ? undefined : card}>
       {passed.map((p, i) => (
@@ -540,7 +540,7 @@ export function History({ group, size = 'phone' }: { group: SharedGroup; size?: 
               <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600 }}>{text}</span>
               <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t(`shared.method.${s.method}`)} · {dateLabel(s.date, t)}</span>
             </span>
-            <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 700, flex: 'none' }}>{money(s.amount, s.currency)}</span>
+            <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 600, flex: 'none' }}>{money(s.amount, s.currency)}</span>
           </div>
         );
       })}
@@ -571,7 +571,7 @@ export function History({ group, size = 'phone' }: { group: SharedGroup; size?: 
             <span style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600 }}>{e.concept}</span>
             <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{dateLabel(e.date, t)} · {t('shared.dormantNote')}</span>
           </span>
-          <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 700, flex: 'none', textDecoration: 'line-through' }}>{money(e.amount, e.currency)}</span>
+          <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 600, flex: 'none', textDecoration: 'line-through' }}>{money(e.amount, e.currency)}</span>
         </div>
       ))}
     </div>
@@ -833,7 +833,7 @@ export function Members({ group, onInvite, onLeft, myName, size = 'phone' }: {
   if (desk) {
     return (
       <div style={{ ...card, overflow: 'visible', padding: '8px 18px 14px' }}>
-        <div style={{ fontSize: 'var(--fs-15)', fontWeight: 700, padding: '10px 0 4px' }}>{t('shared.tabMembers')}</div>
+        <div style={{ fontSize: 'var(--fs-15)', fontWeight: 600, padding: '10px 0 4px' }}>{t('shared.tabMembers')}</div>
         {rows}
         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
           <button type="button" onClick={onInvite} style={{ flex: 1, minHeight: 36, borderRadius: 10, border: '1px dashed var(--q10)', background: 'none', color: 'var(--q10-text)', fontWeight: 600, fontSize: 'var(--fs-13)', cursor: 'pointer' }}>

@@ -59,14 +59,14 @@ export function NavBarSection() {
         return {
           id: tx.id, name: tx.concept, icon: cat?.icon ?? (tx.type === 'income' ? 'salary' : 'other'),
           color: cat ? categoryColor(cat) : UNCATEGORIZED_COLOR,
-          amount: `${tx.type === 'income' ? '+ ' : ''}${formatMoney(tx.amount)}`, income: tx.type === 'income',
+          amount: `${tx.type === 'income' ? '+' : ''}${formatMoney(tx.amount)}`, income: tx.type === 'income',
         };
       })
     : categories.slice(0, 4).map((c) => ({ id: c.id, name: c.name, icon: c.icon, color: categoryColor(c), amount: '', income: false }));
 
   return (
     <section aria-labelledby="navbar-title">
-      <h2 id="navbar-title" style={{ margin: '26px 16px 7px', fontSize: 'var(--fs-12)', fontWeight: 500, color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '.04em' }}>
+      <h2 id="navbar-title" style={{ margin: '26px 16px 7px', fontSize: 'var(--fs-12)', fontWeight: 500, color: 'var(--text-faint)' }}>
         {t('navBar.title')}
       </h2>
       <div style={{ background: 'var(--surface)', borderRadius: 14, padding: 14 }}>
@@ -81,7 +81,7 @@ export function NavBarSection() {
               <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <CategoryAvatar icon={r.icon} color={r.color} size={30} />
                 <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--fs-15)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.name}</span>
-                <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 700, color: r.income ? 'var(--positive-text)' : 'var(--text)' }}>{r.amount}</span>
+                <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 600, color: r.income ? 'var(--positive-text)' : 'var(--text)' }}>{r.amount}</span>
               </div>
             ))}
           </div>
@@ -161,7 +161,7 @@ export function NavBarSection() {
               aria-valuetext={`${100 - nav.opacity}%`}
               style={{ flex: 1, minWidth: 0, accentColor: 'var(--q10)' }}
             />
-            <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 700, color: 'var(--text-muted)', width: 42, textAlign: 'right' }}>
+            <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 600, color: 'var(--text-muted)', width: 42, textAlign: 'right' }}>
               {100 - nav.opacity}%
             </span>
           </label>

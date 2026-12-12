@@ -513,7 +513,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               {t('action.cancel')}
             </button>
             <span style={{ textAlign: 'center', minWidth: 0 }}>
-              <span style={{ display: 'block', fontSize: 'var(--fs-17)', fontWeight: 700, color: 'var(--text)' }}>{title}</span>
+              <span style={{ display: 'block', fontSize: 'var(--fs-17)', fontWeight: 600, color: 'var(--text)' }}>{title}</span>
               {group && <span data-testid="move-group" style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{group.name}</span>}
             </span>
             <span style={{ justifySelf: 'end', display: 'flex', gap: 6 }}>
@@ -580,10 +580,10 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                 // The currency in a capsule beside the figure, its text in indigo, so it reads as "tap to change" (Root picked 3B, 2026-12-11).
                 <button type="button" data-testid="move-currency" className="hit figures" aria-label={fill(t('move.currencyIs'), { code: cur })} onClick={(e) => { e.preventDefault(); openPage('currency'); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, alignSelf: 'center', marginRight: 4, height: 30, padding: '0 10px', borderRadius: 999, border: 'none', background: 'var(--surface-sunken)', color: 'var(--q10-text)', fontSize: 'var(--fs-13)', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>{symbol} {cur}<IconChevronDown size={12} stroke={2.4} aria-hidden /></button>
               ) : (
-                <span aria-hidden className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 700, marginTop: 7, color: 'var(--text-faint)', letterSpacing: '-0.035em' }}>{symbol}</span>
+                <span aria-hidden className="figures" style={{ fontSize: 'var(--fs-22)', fontWeight: 600, marginTop: 7, color: 'var(--text-faint)', letterSpacing: '-0.035em' }}>{symbol}</span>
               )}
               <span style={{ position: 'relative', display: 'inline-block', maxWidth: '100%' }}>
-                <span aria-hidden className="figures" style={{ display: 'block', visibility: 'hidden', whiteSpace: 'pre', fontSize: 54, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1, padding: '0 1px' }}>
+                <span aria-hidden className="figures" style={{ display: 'block', visibility: 'hidden', whiteSpace: 'pre', fontSize: 54, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1, padding: '0 1px' }}>
                   {figure || '0'}
                 </span>
                 <input
@@ -598,7 +598,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                   size={1}
                   style={{
                     position: 'absolute', inset: 0, width: '100%', minWidth: 0, border: 'none', background: 'none', outline: 'none',
-                    textAlign: 'center', padding: 0, fontSize: 54, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1, color: amountColor,
+                    textAlign: 'center', padding: 0, fontSize: 54, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1, color: amountColor,
                   }}
                 />
               </span>
@@ -642,7 +642,7 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
                       aria-pressed={on}
                       onClick={() => { setTakeOut(out); if (out) { setRepeat(false); setAlready(false); } }}
                       style={{
-                        height: 38, borderRadius: 14, cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-15)',
+                        height: 38, borderRadius: 14, cursor: 'pointer', fontWeight: 600, fontSize: 'var(--fs-15)',
                         border: `1.5px solid ${on ? 'var(--q10)' : 'var(--line)'}`,
                         background: on ? 'color-mix(in srgb, var(--q10) 14%, var(--surface))' : 'transparent',
                         color: on ? 'var(--q10-text)' : 'var(--text-muted)',
@@ -951,7 +951,7 @@ function MovementSubPage({ title, onBack, backLabel, doneLabel, children }: { ti
         <button type="button" onClick={onBack} style={{ justifySelf: 'start', display: 'flex', alignItems: 'center', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', cursor: 'pointer' }}>
           <IconChevronLeft size={20} stroke={2.2} aria-hidden />{backLabel}
         </button>
-        <span style={{ fontSize: 'var(--fs-17)', fontWeight: 700 }}>{title}</span>
+        <span style={{ fontSize: 'var(--fs-17)', fontWeight: 600 }}>{title}</span>
         <button type="button" className="hit" onClick={onBack} style={{ justifySelf: 'end', minHeight: 'var(--tap)', padding: 0, border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', fontWeight: 600, cursor: 'pointer' }}>{doneLabel}</button>
       </div>
       {children}
@@ -969,6 +969,6 @@ const roundButton: React.CSSProperties = {
 };
 const smallInput: React.CSSProperties = {
   width: 64, height: 38, borderRadius: 10, border: '1px solid var(--line-strong)', background: 'var(--surface-sunken)',
-  color: 'var(--text)', textAlign: 'center', fontSize: 'var(--fs-17)', fontWeight: 700, outline: 'none',
+  color: 'var(--text)', textAlign: 'center', fontSize: 'var(--fs-17)', fontWeight: 600, outline: 'none',
 };
 const errorText: React.CSSProperties = { margin: '4px 0 0', fontSize: 'var(--text-xs)', color: 'var(--danger-text)', textAlign: 'center' };

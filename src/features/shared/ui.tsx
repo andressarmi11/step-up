@@ -43,7 +43,7 @@ export function Avatar({ name, color, size = 32, ring }: { name: string; color: 
       aria-hidden
       style={{
         width: size, height: size, borderRadius: '50%', flex: 'none', display: 'grid', placeItems: 'center',
-        fontSize: Math.round(size * 0.4), fontWeight: 700,
+        fontSize: Math.round(size * 0.4), fontWeight: 600,
         background: `color-mix(in srgb, ${color} 20%, var(--surface))`, color,
         ...(ring ? { border: `2px solid ${ring}` } : {}),
       }}
@@ -156,7 +156,7 @@ export function Stepper({ value, onDec, onInc, minWidth = 86, decLabel, incLabel
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'var(--paper)', borderRadius: 14, padding: 3, flex: 'none' }}>
       <button type="button" aria-label={decLabel} onClick={onDec} style={btn}>−</button>
-      <span className="figures" style={{ minWidth, textAlign: 'center', fontWeight: 700, fontSize: 'var(--fs-15)' }}>{value}</span>
+      <span className="figures" style={{ minWidth, textAlign: 'center', fontWeight: 600, fontSize: 'var(--fs-15)' }}>{value}</span>
       <button type="button" aria-label={incLabel} onClick={onInc} style={btn}>+</button>
     </span>
   );

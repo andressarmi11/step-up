@@ -1,4 +1,5 @@
 import { useNavBarStyle } from '@/lib/navBar';
+import { Chevron } from '@/components/ui/Chevron';
 import { Sheet } from '@/components/ui/Sheet';
 import { useT } from '@/i18n/language';
 import { useEffect, useState } from 'react';
@@ -398,7 +399,7 @@ function ActionRow({ icon, tone, label, sub, onClick, first = false }: {
         <span style={{ display: 'block', fontSize: 'var(--fs-17)', fontWeight: 600 }}>{label}</span>
         <span style={{ display: 'block', fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{sub}</span>
       </span>
-      <span aria-hidden style={{ color: 'var(--text-dim)', fontSize: 'var(--fs-17)' }}>›</span>
+      <span aria-hidden style={{ color: 'var(--text-dim)', display: 'flex' }}><Chevron dir="right" /></span>
     </button>
   );
 }

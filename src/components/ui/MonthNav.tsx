@@ -1,4 +1,5 @@
 import { IconArrowBackUp, IconArrowForwardUp, IconLoader2 } from '@tabler/icons-react';
+import { Chevron } from '@/components/ui/Chevron';
 import { useT } from '@/i18n/language';
 import { haptic } from '@/lib/haptic';
 
@@ -159,7 +160,7 @@ export function MonthNav({
         } : {}),
         borderRadius: 999, border: '1px solid var(--q10)',
         background: 'var(--q10-soft)', color: 'var(--q10-text)',
-        fontSize: 'var(--text-sm)', fontWeight: 700,
+        fontSize: 'var(--text-sm)', fontWeight: 600,
         cursor: onToday && !busy ? 'pointer' : 'default',
         whiteSpace: 'nowrap',
         visibility: onToday ? 'visible' : 'hidden',
@@ -359,7 +360,7 @@ function Arrow({ dir, unit, disabled = false, onClick, compact = false, large = 
         transition: disabled ? `opacity 120ms ease ${BUSY_DELAY_MS}ms` : 'none',
       }}
     >
-      {dir === 'prev' ? '‹' : '›'}
+      <Chevron dir={dir === 'prev' ? 'left' : 'right'} size={compact ? 18 : 22} />
     </button>
   );
 }

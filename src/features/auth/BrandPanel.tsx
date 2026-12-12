@@ -33,11 +33,11 @@ export function BrandPanel() {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <Logo size={44} />
-        <span style={{ fontWeight: 700, fontSize: 'var(--fs-22)', letterSpacing: '-0.02em' }}>Step up<TradeMark /></span>
+        <span style={{ fontWeight: 600, fontSize: 'var(--fs-22)', letterSpacing: '-0.02em' }}>Step up<TradeMark /></span>
       </div>
       <div style={{ flex: 1, minHeight: 32 }} />
 
-      <h2 style={{ margin: 0, fontSize: 48, lineHeight: 1.05, fontWeight: 700, letterSpacing: '-0.035em', maxWidth: 480 }}>
+      <h2 style={{ margin: 0, fontSize: 48, lineHeight: 1.05, fontWeight: 600, letterSpacing: '-0.035em', maxWidth: 480 }}>
         {t('login.headline')}
         <br />
         {/* Keyed by language so a switch starts over with the new words. */}
@@ -187,12 +187,12 @@ function DemoCard() {
       </div>
       {/* "$ 2.140.500" in one size and colour, as in the prototype. */}
       <div className="figures" style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 4 }}>
-        <span style={{ fontSize: 38, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.1 }}>$</span>
+        <span style={{ fontSize: 38, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1.1 }}>$</span>
         <AnimatedNumber
           value={demo.left}
           duration={700}
           format={figure}
-          style={{ fontSize: 38, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.1 }}
+          style={{ fontSize: 38, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1.1 }}
         />
       </div>
       <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
@@ -207,7 +207,7 @@ function Stat({ label, value, color }: { label: string; value: number; color: st
   return (
     <span style={{ flex: 1, background: 'var(--paper)', borderRadius: 14, padding: '10px 12px' }}>
       <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{label}</span>
-      <span className="figures" style={{ display: 'block', fontWeight: 700, color }}>$ {figure(value)}</span>
+      <span className="figures" style={{ display: 'block', fontWeight: 600, color }}>$ {figure(value)}</span>
     </span>
   );
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { Chevron } from '@/components/ui/Chevron';
 import { useLanguage } from '@/i18n/language';
 import { useLandingT, type AnyKey } from './landingTexts';
 import { UPDATED, documentsFor, SLUGS, type LegalSlug } from '@/features/legal/documents';
@@ -300,14 +301,14 @@ function LegalPage({ slug, go }: { slug: string; go: (to: string) => void }) {
   if (!doc) {
     return (
       <main className="lnd-legal">
-        <PageLink to="/" go={go}>‹ {t('landing.backHome')}</PageLink>
+        <PageLink to="/" go={go}><Chevron dir="left" />{t('landing.backHome')}</PageLink>
         <h1>{t('legal.title')}</h1>
         <p className="lnd-legal-lead">{slug ? t('legal.notFound') : t('legal.subtitle')}</p>
         <div className="lnd-legal-list">
           {SLUGS.map((s) => (
             <PageLink key={s} to={`/legal/${s}`} go={go} className="lnd-legal-card">
               <span style={{ flex: 1 }}><strong>{t(TITLE_KEY[s])}</strong><small>{docs[s].entrada}</small></span>
-              <span aria-hidden>›</span>
+              <Chevron dir="right" />
             </PageLink>
           ))}
         </div>
@@ -318,7 +319,7 @@ function LegalPage({ slug, go }: { slug: string; go: (to: string) => void }) {
 
   return (
     <main className="lnd-legal">
-      <PageLink to="/legal" go={go}>‹ {t('legal.title')}</PageLink>
+      <PageLink to="/legal" go={go}><Chevron dir="left" />{t('legal.title')}</PageLink>
       <h1>{doc.title}</h1>
       <p className="lnd-legal-lead">{doc.entrada}</p>
       <article className="lnd-legal-doc">

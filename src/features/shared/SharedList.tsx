@@ -86,7 +86,7 @@ export function Totals({ owed, owe, compact = false }: { owed: number; owe: numb
   const cell = (label: string, value: number, color: string) => (
     <div style={{ background: 'var(--surface)', padding: compact ? '12px 14px' : '14px 16px' }}>
       <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{label}</div>
-      <div className="figures" style={{ fontSize: compact ? 'var(--fs-17)' : 'var(--fs-22)', fontWeight: 700, color, marginTop: 2 }}>{formatMoney(value)}</div>
+      <div className="figures" style={{ fontSize: compact ? 'var(--fs-17)' : 'var(--fs-22)', fontWeight: 600, color, marginTop: 2 }}>{formatMoney(value)}</div>
     </div>
   );
   return (
@@ -152,7 +152,7 @@ export function Invites({ invites, myName, compact = false }: { invites: SharedI
                 type="button"
                 disabled={busy}
                 onClick={() => void run(() => answerInvite(iv.memberId, true, myName)).then((r) => { if (r) showToast(fill(t('shared.joined'), { group: iv.groupName })); })}
-                style={{ minHeight: 40, borderRadius: 14, border: 'none', background: 'var(--action)', color: 'var(--on-action)', fontWeight: 700, fontSize: 'var(--fs-15)', cursor: 'pointer' }}
+                style={{ minHeight: 40, borderRadius: 14, border: 'none', background: 'var(--action)', color: 'var(--on-action)', fontWeight: 600, fontSize: 'var(--fs-15)', cursor: 'pointer' }}
               >
                 {t('shared.join')}
               </button>
@@ -212,7 +212,7 @@ export function GroupCard({ group, selected = false, compact = false, toMain, on
       </span>
       <span style={{ textAlign: 'right', flex: 'none' }}>
         <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: b.color, fontWeight: 600 }}>{b.text}</span>
-        <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 700, color: b.color }}>
+        <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-15)', fontWeight: 600, color: b.color }}>
           <NetParts parts={b.parts} />
         </span>
       </span>

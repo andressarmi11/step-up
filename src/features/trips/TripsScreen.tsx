@@ -100,7 +100,7 @@ function TripDetail({ id }: { id: string }) {
     >
       <section style={{ ...card, display: 'grid', gap: 10 }} data-testid="trip-summary">
         <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('trips.spentOnTrip')}</span>
-        <span className="figures" style={{ fontSize: 'var(--fs-34)', fontWeight: 700, letterSpacing: '-0.02em' }}>{formatMoney(s.total)}</span>
+        <span className="figures" style={{ fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.02em' }}>{formatMoney(s.total)}</span>
         {trip.budget ? (
           <span className="figures" style={{ fontSize: 'var(--fs-13)', color: s.total > trip.budget ? 'var(--danger-text)' : 'var(--text-muted)' }}>
             {fill(t(s.total > trip.budget ? 'trips.overBudget' : 'trips.leftOver'), { amount: formatMoney(Math.abs(trip.budget - s.total)) })}
@@ -118,7 +118,7 @@ function TripDetail({ id }: { id: string }) {
 
       {s.byCategory.length > 0 && (
         <section style={{ ...card, marginTop: 12, display: 'grid', gap: 8 }}>
-          <h2 style={{ margin: 0, fontSize: 'var(--fs-15)', fontWeight: 700 }}>{t('trips.byCategory')}</h2>
+          <h2 style={{ margin: 0, fontSize: 'var(--fs-15)', fontWeight: 600 }}>{t('trips.byCategory')}</h2>
           {s.byCategory.map((c) => {
             const cat = c.categoryId ? byId.get(c.categoryId) : undefined;
             return (

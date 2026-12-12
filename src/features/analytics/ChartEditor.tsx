@@ -147,7 +147,7 @@ function SheetButton({ onClick, danger = false, children }: { onClick: () => voi
 
 export const primary: React.CSSProperties = {
   width: '100%', height: 50, borderRadius: 14, border: 'none', background: 'var(--action)', color: 'var(--on-action)',
-  fontWeight: 700, fontSize: 'var(--fs-17)', cursor: 'pointer', fontFamily: 'inherit',
+  fontWeight: 600, fontSize: 'var(--fs-17)', cursor: 'pointer', fontFamily: 'inherit',
 };
 
 export const inputLabel: React.CSSProperties = { display: 'block', margin: '0 2px', fontSize: 'var(--fs-13)', fontWeight: 600, color: 'var(--text-muted)' };
