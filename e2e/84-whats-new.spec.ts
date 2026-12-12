@@ -16,7 +16,8 @@ test('after an update it shows once, and closing it keeps it closed', async ({ p
   await expect(page.getByTestId('today-allowance')).toBeVisible();
   const card = page.getByTestId('whats-new');
   await expect(card).toBeVisible();
-  await expect(card.getByRole('heading')).toContainText('Novedades de la versión 1.45');
+  // Any MINOR, so the next one doesn't break this test (audit 2026-12-11, QA-2).
+  await expect(card.getByRole('heading')).toContainText(/Novedades de la versión \d+\.\d+$/);
   await card.getByRole('button', { name: 'Cerrar novedades' }).click();
   await expect(card).toHaveCount(0);
   await page.reload();

@@ -2,7 +2,7 @@
 -- Sin Docker: `scripts/pgtap/run.sh`. Todo se deshace al final.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(25);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000f1', 'fer@example.com'),
@@ -101,6 +101,12 @@ select is((select next_n from public.shared_recurring where group_id = pg_temp.g
   'Con la cuenta congelada, la de hoy espera (no se pierde si se descongela hoy)');
 select is(jsonb_array_length((select g -> 'recurring' from jsonb_array_elements(public.shared_snapshot() -> 'groups') g)), 0,
   'Congelada, el snapshot no manda repetidos (las versiones viejas no los proyectan)');
+
+-- 0070 (audit 2026-12-11, SEC-1): only the server touches these tables; no
+-- grants for anon or authenticated, TRUNCATE included.
+select is((select count(*)::int from information_schema.role_table_grants
+  where table_schema = 'public' and table_name in ('shared_freezes', 'shared_notices')
+    and grantee in ('anon', 'authenticated')), 0, 'Sin permisos de tabla para anon ni authenticated (0070)');
 
 select * from finish();
 rollback;

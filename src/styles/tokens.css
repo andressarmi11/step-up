@@ -377,8 +377,6 @@
     --positive-fill: var(--positive);
     --danger-fill: var(--danger);
     --seg-on: #636366;
-  --seg-track: var(--surface);
-  --seg-active: #3A3A3C;
     --seg-track: var(--surface);
     --seg-active: #3A3A3C;
     --brand-tile: #2F4FE0;
@@ -401,6 +399,8 @@
 
 /* ────────────── Dark mode (forzado por [data-theme='dark']) ────────────── */
 :root[data-theme='dark'] {
+  --seg-track: var(--surface);
+  --seg-active: #3A3A3C;
   --gray-50:  #1C1C1E;
   --gray-100: #2C2C2E;
   --gray-200: #3A3A3C;
@@ -498,7 +498,8 @@
   --action: var(--q10);
   --on-action: var(--on-accent);
   --nav-graphite: #111113;
-  --nav-graphite-ink: #8E8E93;
+  /* ≥ 3:1 on the pill also over a light page (audit 2026-12-11, FE-2). */
+  --nav-graphite-ink: #B4B4B9;
   --nav-graphite-active: #FFFFFF;
   --nav-graphite-active-ink: #0B0B0F;
   /* Tarjeta's hero card (Inicio): indigo, darker towards the bottom. */
@@ -521,7 +522,7 @@
   }
   :root[data-look='c']:not([data-theme='light']) {
     --action: #F5F5F7;
-    --on-action: #0B0B0F;
+      --on-action: #0B0B0F;
   }
 }
 :root[data-theme='dark'] {

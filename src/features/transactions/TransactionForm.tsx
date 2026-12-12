@@ -445,7 +445,7 @@ export function TransactionForm({
         minWidth: 0, border: 'none', background: 'none', outline: 'none',
         textAlign: wide ? 'left' : 'center', padding: 0,
         fontSize: wide ? 44 : 48, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: wide ? 1.1 : 1,
-        color: !(amount && amount > 0) ? 'var(--text-dim)' : isIncome ? 'var(--positive-text)' : 'var(--text)',
+        color: !(amount && amount > 0) ? 'var(--text-faint)' : isIncome ? 'var(--positive-text)' : 'var(--text)',
       }}
     />
   );

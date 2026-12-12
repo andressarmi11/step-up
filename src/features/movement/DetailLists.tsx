@@ -96,7 +96,7 @@ export function CurrencyList({ value, quick, main, onChange }: { value: string; 
 
   return (
     <div role="radiogroup" aria-label={t('form.currency')} data-testid="currency-list">
-      <label style={{ display: 'flex', alignItems: 'center', gap: 6, height: 36, padding: '0 10px', borderRadius: 10, background: 'var(--surface-sunken)', color: 'var(--text-faint)', marginBottom: 14 }}>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 6, height: 44, padding: '0 10px', borderRadius: 10, background: 'var(--surface-sunken)', color: 'var(--text-faint)', marginBottom: 14 }}>
         <IconSearch size={16} stroke={1.8} aria-hidden />
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('move.curSearch')} aria-label={t('move.curSearch')}
           style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'none', color: 'var(--text)', fontSize: 'var(--fs-17)' }} />

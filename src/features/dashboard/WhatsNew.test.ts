@@ -14,7 +14,9 @@ describe('notesFor ("Qué cambió", audit 2026-12-05 PRD-2)', () => {
   it('someone who skipped a MINOR also gets its notes, newest first, at most 4 (audit 2026-12-09)', () => {
     const notes = notesFor('1.39.2', '1.37.3');
     expect(notes).toHaveLength(4);
-    expect(notes!.slice(0, 2)).toEqual(['whatsNew.v139a', 'whatsNew.v139b']);
-    expect(notes![2]).toBe('whatsNew.v138a');
+    expect(notes).toEqual(['whatsNew.v139a', 'whatsNew.v138a', 'whatsNew.v139b', 'whatsNew.v138b']);
+  });
+  it('from 1.40 to 1.44 every skipped MINOR gets its first line (audit 2026-12-11, PRD-1)', () => {
+    expect(notesFor('1.44.2', '1.40.1')).toEqual(['whatsNew.v144a', 'whatsNew.v143a', 'whatsNew.v142a', 'whatsNew.v141a']);
   });
 });
