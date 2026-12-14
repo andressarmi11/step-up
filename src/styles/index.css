@@ -81,6 +81,10 @@ button { font: inherit; color: inherit; }
   outline-offset: 2px;
   border-radius: 6px;
 }
+/* On the indigo card the ring is white, so it reads (≥ 3:1), and a focused
+   control is never left behind the floating bar (audit 2026-12-14, FE-6). */
+.on-hero :focus-visible { outline-color: var(--on-hero); }
+html { scroll-padding-bottom: calc(var(--tabbar-h) + var(--tabbar-bottom) + 16px); }
 
 @keyframes fadeIn {
   from { opacity: 0; }
@@ -387,9 +391,33 @@ select.app-select {
   background-repeat: no-repeat; background-position: right 12px center;
 }
 
-/* A movement's concept: one line with "…"; with Texto grande, up to two
-   lines so "Suscripció…" reads whole in 360 px (audit 2026-12-09, FE-7). */
-.tx-concept { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-[data-text-size="large"] .tx-concept {
-  white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere;
+/* A movement's concept and its detail: one line with "…"; with Texto grande
+   or on a narrow phone (< 380 px), up to two lines so the name reads whole
+   (audit 2026-12-09 FE-7; 2026-12-14 FE-1, Root's D4 a). */
+.tx-concept, .tx-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-text-size="large"] .tx-concept, [data-text-size="large"] .tx-meta {
+  white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: break-word;
+}
+@media (max-width: 379px) {
+  .tx-concept, .tx-meta {
+    white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: break-word;
+  }
+}
+/* There, the name also takes the amount's column: the amount drops to the
+   detail's line, so "Arriendo (ejemplo)" reads whole beside its icon. */
+[data-text-size="large"] .tx-main {
+  display: grid !important; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px !important; row-gap: 0 !important; align-items: center;
+}
+[data-text-size="large"] .tx-main > :first-child { grid-row: 1 / span 3; }
+[data-text-size="large"] .tx-text { display: contents !important; }
+[data-text-size="large"] .tx-text > * { grid-column: 2 / 4; }
+[data-text-size="large"] .tx-text > .tx-meta { grid-column: 2; }
+[data-text-size="large"] .tx-amt { grid-column: 3; grid-row: 2; justify-self: end; align-self: start; }
+@media (max-width: 379px) {
+  .tx-main { display: grid !important; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px !important; row-gap: 0 !important; align-items: center; }
+  .tx-main > :first-child { grid-row: 1 / span 3; }
+  .tx-text { display: contents !important; }
+  .tx-text > * { grid-column: 2 / 4; }
+  .tx-text > .tx-meta { grid-column: 2; }
+  .tx-amt { grid-column: 3; grid-row: 2; justify-self: end; align-self: start; }
 }

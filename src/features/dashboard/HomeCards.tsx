@@ -136,7 +136,7 @@ export function SummaryCard({ periodTitle, received, spent, prevReceived, prevSp
         </span>
       </button>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', marginTop: 16, marginBottom: 12 }}>
-        {cell(t('home.received'), `+${formatMoney(received)}`, received > 0 ? 'var(--positive-text)' : 'var(--text-muted)', vs(received, prevReceived), true)}
+        {cell(t('home.received'), `${received > 0 ? '+' : ''}${formatMoney(received)}`, received > 0 ? 'var(--positive-text)' : 'var(--text-muted)', vs(received, prevReceived), true)}
         {cell(t('home.spentLabel'), formatMoney(spent), 'var(--text)', vs(spent, prevSpent), false)}
       </div>
       <div data-testid="home-left" style={line}>
@@ -222,18 +222,19 @@ export function ToPayCard({ rows, total, today, categories, methods, reminderIds
             <button
               type="button"
               onClick={onOpen}
+              className="tx-main"
               style={{ flex: 1, minWidth: 0, minHeight: 44, display: 'flex', alignItems: 'center', gap: 12, padding: 0, border: 'none', background: 'none', color: 'var(--text)', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}
             >
               <MovementAvatar concept={tx.concept} icon={cat?.icon ?? (isIncome ? 'salary' : 'other')} color={cat ? categoryColor(cat) : UNCATEGORIZED_COLOR} size={40} neutral />
-              <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+              <span className="tx-text" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                  <span style={{ fontSize: 'var(--fs-15)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textDecoration: isPaid ? 'line-through' : 'none', color: isPaid ? 'var(--text-muted)' : 'var(--text)' }}>{tx.concept}</span>
+                  <span className="tx-concept" style={{ minWidth: 0, fontSize: 'var(--fs-15)', fontWeight: 500, textDecoration: isPaid ? 'line-through' : 'none', color: isPaid ? 'var(--text-muted)' : 'var(--text)' }}>{tx.concept}</span>
                   {tx.source && <ArrivedAloneMark />}
                   {reminderIds.has(tx.id) && <ReminderMark />}
                 </span>
-                <span style={{ fontSize: 'var(--fs-13)', color: late && !isPaid ? 'var(--danger-text)' : 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</span>
+                <span className="tx-meta" style={{ fontSize: 'var(--fs-13)', color: late && !isPaid ? 'var(--danger-text)' : 'var(--text-muted)' }}>{sub}</span>
               </span>
-              <span className="figures" style={{ flex: 'none', fontSize: 'var(--fs-15)', fontWeight: 500, color: isPaid ? 'var(--text-muted)' : isIncome ? 'var(--positive-text)' : 'var(--text)', textDecoration: isPaid ? 'line-through' : 'none' }}>
+              <span className="figures tx-amt" style={{ flex: 'none', fontSize: 'var(--fs-15)', fontWeight: 500, color: isPaid ? 'var(--text-muted)' : isIncome ? 'var(--positive-text)' : 'var(--text)', textDecoration: isPaid ? 'line-through' : 'none' }}>
                 {isIncome ? '+' : ''}{formatMoney(tx.amount)}
               </span>
             </button>

@@ -60,7 +60,7 @@ export function AffordScreen() {
   const lowest = useMemo(() => forecast(rows, base, today, usual).lowest, [rows, base, today, usual]);
 
   const spendsToday = !card && when === 'today';
-  const result = target && amount > 0 ? afford({ out: plan.first, base: target, spendsToday, usual, lowest }) : null;
+  const result = target && amount > 0 ? afford({ out: plan.first, base: target, spendsToday, usual, lowest, cardNow: card ? { today: base, amount: plan.first } : undefined }) : null;
 
   const setRate = (text: string) => {
     const clean = text.replace(/[^\d.,]/g, '').slice(0, 7);
@@ -179,7 +179,7 @@ export function AffordScreen() {
             <h2 style={{ margin: '0 0 4px', fontSize: 'var(--fs-13)', fontWeight: 500, color: 'var(--text-muted)' }}>
               {card && payDate ? fill(t('afford.firstOn'), { date: dateLabel(payDate, t, 'long') }) : fill(t('afford.howUntil'), { day: until })}
             </h2>
-            {result.verdict !== 'unknown' && result.today && <Kv label={t('afford.leftToday')} before={result.today.before} after={result.today.after} />}
+            {result.today && <Kv label={t('afford.leftToday')} before={result.today.before} after={result.today.after} />}
             {result.verdict !== 'unknown' && result.perDay && <Kv label={t(spendsToday ? 'afford.perDayTomorrow' : 'afford.perDay')} before={result.perDay.before} after={result.perDay.after} />}
             {result.verdict !== 'unknown' && <Kv label={fill(t('afford.leftUntil'), { day: until })} after={result.left} />}
             {card && n > 1 && <Kv label={t('afford.cuotaFirst')} text={formatMoney(plan.first)} />}

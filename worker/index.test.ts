@@ -172,6 +172,24 @@ describe('worker /api/error and the /api guards (audit OPS-5, SEC-5)', () => {
     expect(e.AI.run).not.toHaveBeenCalled();
   });
 
+  it('413 for a body sent in chunks, without content-length, past the cap (audit 2026-12-14, SEC-2)', async () => {
+    const e = env(async () => ({ response: 'x' }));
+    const chunk = new TextEncoder().encode('x'.repeat(64 * 1024));
+    let sent = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(c) { if (sent++ < 20) c.enqueue(chunk); else c.close(); },
+    });
+    for (const path of ['assistant', 'transcribe']) {
+      sent = 0;
+      const body = path === 'assistant' ? stream : new ReadableStream<Uint8Array>({ pull(c) { if (sent++ < 20) c.enqueue(chunk); else c.close(); } });
+      const r = new Request(`https://stepup-finance.com/api/${path}`, { method: 'POST', headers: { authorization: 'Bearer tok' }, body, duplex: 'half' } as RequestInit);
+      expect(r.headers.get('content-length')).toBeNull();
+      expect((await worker.fetch(r, e)).status).toBe(413);
+    }
+    expect(sent).toBeLessThan(20);
+    expect(e.AI.run).not.toHaveBeenCalled();
+  });
+
   it('sends no CORS header: other sites cannot call the API', async () => {
     quota('ok');
     const e = env(async () => ({ response: 'Hola' }));

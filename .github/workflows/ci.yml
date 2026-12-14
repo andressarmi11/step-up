@@ -68,3 +68,35 @@ jobs:
       - run: npm run test:e2e -- --project=chromium --project=isolation --project=cloud-sync --project=landing
       # The app's first chunk under Vite's limit (audit 2026-12-05, FE-11); dist/ comes from the e2e build.
       - run: node scripts/check-bundle-size.mjs
+
+  # The SQL tests (supabase/tests, pgTAP) only when a PR touches
+  # supabase/migrations or supabase/tests (audit 2026-12-14, QA-1): any other
+  # PR stops right after the checkout, so it costs almost no minutes.
+  pgtap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - id: sql
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [ -z "$BASE" ] || git diff --name-only "origin/$BASE...HEAD" | grep -qE '^supabase/(migrations|tests)/'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.sql.outputs.run == 'true'
+        run: |
+          # The runner's own PostgreSQL, whatever major it ships (26.04: 18).
+          PG=$(ls /usr/lib/postgresql | sort -n | tail -1)
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq "postgresql-$PG-pgtap"
+          sudo systemctl start postgresql
+          sudo -u postgres psql -qc "alter user postgres password 'postgres'"
+      - if: steps.sql.outputs.run == 'true'
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: scripts/pgtap/run.sh

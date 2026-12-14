@@ -183,6 +183,22 @@ export function forgetToken(uid: string, label: string): void {
   try { localStorage.setItem(SAVED_KEYS, JSON.stringify(all)); } catch { /* nothing to drop */ }
 }
 
+/** A Shortcut's key as Ajustes lists it: never the key itself (only its hash is kept). */
+export interface TokenInfo {
+  label: string;
+  lastUsedAt: string | null;
+  createdAt: string;
+}
+
+/** This account's keys and when each was last used (audit 2026-12-14, SEC-3; Root's D9). */
+export async function listTokens(): Promise<TokenInfo[]> {
+  const supabase = await getSupabase();
+  const { data, error } = await supabase.from('ingest_tokens').select('label, last_used_at, created_at').order('created_at');
+  if (error) throw error;
+  return ((data ?? []) as Array<{ label: string; last_used_at: string | null; created_at: string }>)
+    .map((r) => ({ label: r.label, lastUsedAt: r.last_used_at, createdAt: r.created_at }));
+}
+
 export async function hasToken(): Promise<boolean> {
   const supabase = await getSupabase();
   const { count, error } = await supabase

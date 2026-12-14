@@ -351,7 +351,7 @@
     --positive-text: var(--positive);
     --danger-text:   var(--danger);
     --warning-text:  var(--warning);
-    --q10-text:      var(--q10);
+    --q10-text:      #7391FF;      /* ≥ 4.6:1 on the sunken surface (audit 2026-12-14, FE-7) */
     --q25-text:      var(--q25);
 
     /* Categorias en oscuro: mismo tono, mas claras, para mantener
@@ -450,7 +450,7 @@
   --positive-text: var(--positive);
   --danger-text:   var(--danger);
   --warning-text:  var(--warning);
-  --q10-text:      var(--q10);
+  --q10-text:      #7391FF;      /* ≥ 4.6:1 on the sunken surface (audit 2026-12-14, FE-7) */
   --q25-text:      var(--q25);
 
   --cat-hogar: #F889AD;

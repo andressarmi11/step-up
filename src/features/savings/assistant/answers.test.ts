@@ -184,7 +184,7 @@ describe('Step up AI replies', () => {
 
   it('what runs hot this month comes first', () => {
     const c = ctx([tx({ categoryId: 'cat-entretenimiento', concept: 'Discoteca', amount: 600_000, date: '2026-10-12' })]);
-    expect(ask('¿Dónde puedo ahorrar más?', c).text).toMatch(/^Este mes vas alto en Entretenimiento \(600K, tu promedio es 200K\)/);
+    expect(ask('¿Dónde puedo ahorrar más?', c).text).toMatch(/^Este mes vas alto en Entretenimiento \(\$\s600\sK, tu promedio es \$\s200\sK\)/);
     expect(ask('Dame un plan', c).text).toMatch(/^Este mes vas alto en Entretenimiento/);
   });
 

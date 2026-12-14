@@ -13,9 +13,16 @@ export function money(n: number): string {
   return formatMoney(n).replace(' ', '\u00a0');
 }
 
-/** "780K", "$ 0" for zero: the plan's compact amounts. */
+/**
+ * The plan's compact amounts, always with their "$" (audit 2026-12-14, FE-8;
+ * Root's D3 b): "$ 780 K", "$ 1,8 M", "$ 0". No-break spaces, so neither the
+ * "$" nor the "M" is ever left alone at the end of a line.
+ */
 export function short(n: number): string {
-  return Math.round(n) === 0 ? '$\u00a00' : shortAmount(n);
+  if (Math.round(n) === 0) return '$\u00a00';
+  const s = shortAmount(n);
+  const sign = s.startsWith('−') ? '−' : '';
+  return `${sign}$\u00a0${s.slice(sign.length).replace(/([KM])$/, '\u00a0$1')}`;
 }
 
 /** The why of a cut, in the user's language, from their own data. */

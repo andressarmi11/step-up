@@ -30,3 +30,33 @@ test('FE-4: Tamaño del texto Grande makes <html> and the letters bigger, and it
   await page.getByRole('group', { name: 'Tamaño del texto' }).getByRole('button', { name: 'Normal' }).click();
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('16px');
 });
+
+// Audit 2026-12-14 FE-1 (Root's D4 a): at 360 px with Texto grande a row's
+// name may take two lines instead of "Arrien…"; the day and "En tarjeta"
+// don't cut each other either.
+test.describe('rows at 360 px with Texto grande', () => {
+  test.use({ viewport: { width: 360, height: 780 } });
+  test('names read whole, in up to two lines', async ({ page }) => {
+    await page.goto('movimientos');
+    await page.evaluate(() => localStorage.setItem('stepup.textSize', 'large'));
+    await page.getByRole('button', { name: /Cargar datos de ejemplo/ }).click();
+    await page.waitForTimeout(600);
+    await page.reload();
+    await expect(page.locator('main .tx-concept').first()).toBeVisible();
+    const names = await page.locator('main .tx-concept').evaluateAll((els) => els.map((el) => ({
+      text: el.textContent ?? '',
+      cut: el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1,
+      lines: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight || '20')),
+    })));
+    expect(names.length).toBeGreaterThan(3);
+    // Sample names ("Arriendo (ejemplo)", "Saldo a favor") fit whole.
+    expect(names.filter((n) => n.cut).map((n) => n.text)).toEqual([]);
+    expect(Math.max(...names.map((n) => n.lines))).toBeLessThanOrEqual(2);
+    // The day header never cuts its date: "En tarjeta" drops below when needed.
+    const days = await page.locator('main [data-testid="day-on-card"]').evaluateAll((els) => els.map((el) => {
+      const title = el.parentElement!.firstElementChild as HTMLElement;
+      return title.scrollWidth <= title.clientWidth + 1;
+    }));
+    expect(days.every(Boolean)).toBe(true);
+  });
+});

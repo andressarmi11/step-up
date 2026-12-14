@@ -25,7 +25,7 @@ tied to your account, not to the browser.
 ## The short way: send it the phrase and let the app understand it
 
 ```
-https://andressarmi11.github.io/step-up/movimientos?texto=TU%20FRASE
+https://stepup-finance.com/movimientos?texto=TU%20FRASE
 ```
 
 The app interprets Spanish: it pulls out the amount, the date, the
@@ -55,7 +55,7 @@ from your own history, not a fixed list.
 If you'd rather have the Shortcut build each value itself:
 
 ```
-https://andressarmi11.github.io/step-up/movimientos?nuevo=1&tipo=ingreso
+https://stepup-finance.com/movimientos?nuevo=1&tipo=ingreso
 ```
 
 | Parameter   | What it does                                | Values                   |
@@ -87,7 +87,7 @@ The most useful one, and it's three steps:
 3. Add **Text** and paste, putting the *Dictated Text* variable at the end:
 
    ```
-   https://andressarmi11.github.io/step-up/movimientos?texto=[Dictated Text]
+   https://stepup-finance.com/movimientos?texto=[Dictated Text]
    ```
 
 4. Add **Open URLs** with that text.
@@ -124,7 +124,7 @@ inbox.
 The key comes from **Step up**, meaning your own app — not from
 Shortcuts or the Supabase panel.
 
-1. Open <https://andressarmi11.github.io/step-up/> (or the home screen
+1. Open <https://stepup-finance.com/> (or the home screen
    icon, if you've already installed it).
 2. Sign in with your email and password.
 3. **Settings** tab, the last one on the bottom bar.
@@ -279,7 +279,7 @@ Known on iOS 26 (2026-10-13):
 For things you always spend the same amount on:
 
 ```
-https://andressarmi11.github.io/step-up/movimientos?texto=pasaje%2012%20mil
+https://stepup-finance.com/movimientos?texto=pasaje%2012%20mil
 ```
 
 A single **Open URLs** step. Set it as a widget and it's one tap.

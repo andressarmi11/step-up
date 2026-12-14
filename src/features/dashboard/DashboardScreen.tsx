@@ -20,7 +20,7 @@ import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { calculateMonthBalance } from '@/domain/period/balance';
 import { calculateMonthFlow } from '@/domain/totals/available';
-import { paidTotals } from '@/domain/totals/balanceTotals';
+import { paidTotals, untilSameDay } from '@/domain/totals/balanceTotals';
 import { calculateOutstanding } from '@/domain/totals/outstanding';
 import { unpaidBalances } from '@/domain/credit-card/availableCredit';
 import { calculatePeriod, periodMonthOf, periodsOfMonth, rangeFromKey } from '@/domain/period/period';
@@ -59,7 +59,7 @@ import { GuidedTour } from '@/features/tour/GuidedTour';
 import { isTourPending } from '@/features/tour/tourFlag';
 import { IS_NATIVE } from '@/lib/native';
 import { HomeSkeletonBody } from './HomeSkeleton';
-import { dailyAllowance, dailySpending, everyday, payToSplit } from '@/domain/period/today';
+import { dailyAllowance, dailySpending, cardHappened, everyday, payToSplit } from '@/domain/period/today';
 import { useSharedState } from '@/features/shared/useShared';
 import { SYSTEM_CONCEPTS } from '@/i18n/concepts';
 import { HeroFigureRow, HomeHero } from './HomeHero';
@@ -756,7 +756,12 @@ export function DashboardScreen() {
   // The period the summary talks about, and the one before it for "vs la anterior".
   const periodTx = lineKey ? resolved.filter((tx) => tx.chargePeriodKey === lineKey) : EMPTY;
   const prevKey = lineRange ? previousPeriodKey(lineRange.start, schedule) : null;
-  const prevTx = prevKey ? resolved.filter((tx) => tx.chargePeriodKey === prevKey) : EMPTY;
+  const prevAll = prevKey ? resolved.filter((tx) => tx.chargePeriodKey === prevKey) : EMPTY;
+  // While the quincena runs, only up to the same day of the previous one
+  // (audit 2026-12-14, FIN-1; Root's D1 a).
+  const prevTx = prevKey && lineRange && today >= lineRange.start && today <= lineRange.end
+    ? untilSameDay(prevAll, rangeFromKey(prevKey, schedule).start, lineRange.start, today)
+    : prevAll;
   // Same rule as Análisis, only what was paid (audit 2026-12-11 FIN-1, D1 a).
   const nowFlow = paidTotals(periodTx);
   const prevFlow = paidTotals(prevTx);
@@ -768,8 +773,9 @@ export function DashboardScreen() {
   const recentRows = homeRows
     // What already happened (audit 2026-12-11 FIN-2): a card purchase stays
     // pending until the statement is paid but did happen; "Pago tarjeta"
-    // rows stay off Inicio (Root, 2026-12-10).
-    .filter((tx) => (tx.status === 'paid' || (tx.status === 'pending' && creditIds.has(tx.paymentMethodId ?? ''))) && !isCardPayment(tx)
+    // rows stay off Inicio (Root, 2026-12-10). Cuotas 2..N and card repeats
+    // wait for their day as planned rows (audit 2026-12-14, FIN-5).
+    .filter((tx) => (tx.status === 'paid' || (tx.status === 'pending' && creditIds.has(tx.paymentMethodId ?? '') && cardHappened(tx))) && !isCardPayment(tx)
       && (dayView ? tx.date === picked : tx.date <= today))
     .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
     .slice(0, dayView ? 20 : 5);

@@ -12,7 +12,7 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
-## [1.48.0] — 2026-12-14
+## [1.49.0] — 2026-12-14
 
 ### Added
 - «¿Me alcanza?» (Inicio): antes de comprar, escribes el monto y eliges de
@@ -31,7 +31,58 @@ so each heading is unique; the dates are the real ones.
   tarjeta vencida de quincenas anteriores, lo dice aparte («Además debes…»).
 - Todo se calcula en el teléfono con las mismas cifras de Inicio
   (`domain/period/forecast.ts`, 25 pruebas): no cambian «Puedes gastar
-  hoy», el número grande ni A-7. Sin servidor ni migración.
+  hoy», el número grande (que ya baja con la tarjeta de hoy, 1.48.0) ni
+  A-7. Sin servidor ni migración.
+
+## [1.48.0] — 2026-12-14
+
+Auditoría total 2026-12-14 (mesa de sabios, decisiones D1–D9 de Root).
+
+### Added
+- Ajustes › Atajos › «Claves de los Atajos»: cada clave con su último uso
+  («Usada hoy», «Nunca se ha usado») y «Borrar» con «¿Seguro?» (SEC-3, D9).
+- Cerrar sesión: casilla «Cerrar sesión en todos mis dispositivos» (D9).
+  Sin marcarla, cerrar sesión ya solo cierra este dispositivo (supabase-js
+  cerraba todas por defecto).
+- CI: job de pgTAP que solo corre cuando un PR toca `supabase/migrations` o
+  `supabase/tests`; `scripts/pgtap/run.sh` falla con un «not ok» (QA-1).
+- Migración 0071: la purga diaria borra los avisos de congelar de más de
+  30 días (PRIV-1, D6; Root la pega tras un dump).
+
+### Changed
+- «vs la anterior» del Resumen compara con la quincena anterior hasta el
+  mismo día mientras la quincena corre (FIN-1, D1).
+- El número grande de Inicio también baja con las compras con tarjeta de
+  hoy; «Puedes gastar», «Te queda» y la regla A-7 no cambian (FIN-2, D2).
+- Filas a menos de 380 px o con Texto grande: el nombre usa todo el ancho
+  y hasta dos líneas, el monto baja a la línea del detalle; la fecha del día
+  y «En tarjeta» no se cortan; la flecha de «Se paga el…» no queda sola
+  (FE-1, D4).
+- Ayúdame a ahorrar y Step up AI: cifras abreviadas con su «$»
+  («$ 1,8 M», «$ 11 K») (FE-8, D3). «Recibido» sin «+» cuando es 0.
+- Phone (WebKit) corre la e2e 72 (número grande) y la 80 en vez de la 77,
+  que se saltaba en WebKit (QA-2).
+
+### Fixed
+- Repetidos acepta centavos en otra moneda: US$ 9,99 ya no se guarda como
+  US$ 10 (FIN-3).
+- Recientes no muestra cuotas 2..N ni repetidos con tarjeta antes de su día
+  (FIN-5).
+- Buzón › Revisados muestra montos de otra moneda con formato (FIN-6).
+- Toques de 44 px: «‹ Análisis» y «Cambiar» de Ayúdame a ahorrar,
+  interruptores, Presupuestos (nombre, Tope/Meta, stepper), Cristal/
+  Translúcida/Sólida y la barra de transparencia, filtros de Revisados
+  (FE-2, FE-3).
+- «Te pasaste hoy» se anuncia así al lector de pantalla; en inglés
+  «Over budget today» (FE-4).
+- Nuevo gasto o ingreso de hoy o pasado ya no dice «Te lo recordamos un
+  día antes» (FE-5).
+- Anillo de foco blanco sobre la tarjeta índigo y nada enfocado queda
+  detrás de la barra (FE-6); «$ COP» en oscuro a ≥ 4,6:1 (FE-7).
+- Worker: `/api/assistant` y `/api/transcribe` cortan un cuerpo enviado
+  por partes al pasar el tope, sin leerlo entero (SEC-2).
+- `npm audit fix` sin `--force`: 0 críticas y 0 altas (quedan 4 moderadas
+  solo de desarrollo) (SEC-1).
 
 ## [1.47.0] — 2026-12-13
 

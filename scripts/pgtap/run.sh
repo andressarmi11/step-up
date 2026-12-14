@@ -17,6 +17,9 @@ for f in supabase/migrations/*.sql; do
 done
 status=0
 for t in supabase/tests/*.test.sql; do
-  psql -q -At -d "$DB" -v ON_ERROR_STOP=1 -X -f "$t" | grep -E "^(not ok|ok|#|1\.\.)" || status=1
+  out=$(psql -q -At -d "$DB" -v ON_ERROR_STOP=1 -X -f "$t") || status=1
+  printf '%s\n' "$out" | grep -E "^(not ok|ok|#|1\.\.)" || status=1
+  # A failing case prints "not ok": CI must go red for it (audit 2026-12-14, QA-1).
+  if printf '%s\n' "$out" | grep -q "^not ok"; then status=1; fi
 done
 exit $status

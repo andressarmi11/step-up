@@ -28,6 +28,10 @@
 - SQL that Root pastes by hand (`drop`, `delete`, `alter … constraint`): a dump
   first (docs/OPERACION.md §1, `pg_dump` works without Docker) noted in §1's
   table, then `migration repair` and the row in §9.
+- If the diff touches `supabase/functions/ingest/pushText.gen.js` for any
+  reason (also `formatMoney` or anything it imports), redeploy `ingest` AND
+  `send-reminders` (audit 2026-12-14 OPS-1: 1.46.0 changed it through
+  `formatMoney` and `ingest` stayed behind).
 - If `src/features/inbox/pushText.ts` or the `inbox.push*` texts change,
   regenerate `supabase/functions/ingest/pushText.gen.js`
   (`node scripts/build-push-text.mjs`) and both Edge Functions that import it,

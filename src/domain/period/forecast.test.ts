@@ -4,8 +4,7 @@ import {
 } from './forecast';
 import { calculatePeriod, DEFAULT_PAY_DAYS, payDaysOf } from './period';
 import { calculatePeriodBalance } from './balance';
-import { dailyAllowance } from './today';
-import { todayLeft } from '@/features/dashboard/HomeHero';
+import { dailyAllowance, todayLeft } from './today';
 import { withResolvedPeriods } from './resolve';
 import { SAVINGS_CATEGORY_ID, type Transaction } from '../types';
 
@@ -113,6 +112,17 @@ describe('afford', () => {
     // Tomorrow, with nothing else spent: the same per day.
     const tomorrow = dailyAllowance(after, key, calculatePeriodBalance(after, key).remainder, '2026-10-16', '2026-10-24');
     expect(tomorrow.perDay).toBe(r.perDay!.after);
+  });
+
+  it('a card purchase today lowers the big figure now, as Inicio will (D2 b), wherever its instalment falls', () => {
+    const before = [income(2_000_000), tx({ amount: 1_000_000, date: '2026-10-11' })];
+    const now = money(before);
+    const next = money(before, nextPeriodKey(key, pay));
+    const r = afford({ out: 80_000, base: next, spendsToday: false, usual: 0, cardNow: { today: now, amount: 80_000 } });
+    expect(r.today).toEqual({ before: 100_000, after: 20_000 });
+    const after = withResolvedPeriods([...before, tx({ amount: 80_000, date: today, createdAt: `${today}T15:00:00`, status: 'pending', paymentMethodId: 'visa', cyclePaymentDate: '2026-11-02' })]);
+    const a = dailyAllowance(after, key, calculatePeriodBalance(after, key).remainder, today, '2026-10-24');
+    expect(todayLeft(a)).toEqual({ over: false, amount: 20_000 });
   });
 
   it('a bill of this period (a card instalment due in it) lowers every day', () => {

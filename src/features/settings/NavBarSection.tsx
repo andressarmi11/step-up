@@ -132,6 +132,7 @@ export function NavBarSection() {
               <button
                 key={p.key}
                 type="button"
+                className="hit"
                 aria-pressed={on}
                 onClick={() => setNav(applyPreset(nav, p.key))}
                 style={{
@@ -159,7 +160,7 @@ export function NavBarSection() {
               onChange={(e) => setNav({ ...nav, opacity: opacityInMode(100 - Number(e.target.value), preset) })}
               aria-label={t('navBar.opacityAria')}
               aria-valuetext={`${100 - nav.opacity}%`}
-              style={{ flex: 1, minWidth: 0, accentColor: 'var(--q10)' }}
+              style={{ flex: 1, minWidth: 0, height: 44, margin: 0, accentColor: 'var(--q10)' }}
             />
             <span className="figures" style={{ fontSize: 'var(--fs-15)', fontWeight: 600, color: 'var(--text-muted)', width: 42, textAlign: 'right' }}>
               {100 - nav.opacity}%

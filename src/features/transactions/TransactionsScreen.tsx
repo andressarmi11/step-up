@@ -792,7 +792,10 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
               <div
                 data-testid="day-header"
                 className="figures"
-                style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '0 4px', marginBottom: -8, fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}
+                style={{
+                  // When the day and "En tarjeta" don't fit side by side, the amount drops
+                  // to its own line instead of cutting the date (audit 2026-12-14, FE-1).
+                  display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 8, rowGap: 2, padding: '0 4px', marginBottom: -8, fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}
               >
                 <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {dayTitle(day.date)}
@@ -809,7 +812,7 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
                   })()}</>}
                 </span>
                 {day.onCard > 0 && (
-                  <span data-testid="day-on-card" style={{ flex: 'none' }}>
+                  <span data-testid="day-on-card" style={{ flex: 'none', marginLeft: 'auto' }}>
                     {fill(t('transactions.dayOnCard'), { amount: formatMoney(day.onCard) })}
                   </span>
                 )}

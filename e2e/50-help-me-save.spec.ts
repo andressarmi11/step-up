@@ -52,7 +52,7 @@ test.describe('phone', () => {
     await expect(plan.getByText('2 · Personalizar')).toBeVisible();
     await plan.getByRole('group', { name: 'Objetivo' }).getByRole('button', { name: 'Llegar a una meta' }).click();
     await plan.getByLabel('Nombre de la meta').fill('Viaje');
-    await expect(plan.getByLabel('Cuánto', { exact: true })).toHaveText('3M');
+    await expect(plan.getByLabel('Cuánto', { exact: true })).toHaveText(/^\$\s3\sM$/);
     await plan.getByRole('group', { name: 'Intensidad' }).getByRole('button', { name: 'Intenso' }).click();
     await expect(plan.getByText('Hasta 30 % menos, sin bajar de lo mínimo razonable.')).toBeVisible();
     await plan.getByRole('button', { name: 'Entretenimiento: Se puede ajustar' }).click();
@@ -215,7 +215,7 @@ test('in English: the plan, its whys and the active card', async ({ page }) => {
   await expect(plan.getByText('How your money would look')).toBeVisible();
   await plan.getByTestId('cut-cat-alimentacion').click();
   await expect(plan.getByText(/You ordered delivery about 5 times a month/)).toBeVisible();
-  await expect(plan.getByText(/Average [\d,.]+[KM]? → limit/).first()).toBeVisible();
+  await expect(plan.getByText(/Average \$\s[\d,.]+(\s[KM])? → limit/).first()).toBeVisible();
   const text = await plan.innerText();
   for (const es of ['Dónde recortar', 'Promedio', 'Personalizar', 'Empieza', 'No se tocan', 'Pediste']) expect(text).not.toContain(es);
   await plan.getByRole('button', { name: 'Customize', exact: true }).click();

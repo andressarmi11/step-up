@@ -187,10 +187,12 @@ export function BudgetsScreen() {
               <span style={{ flex: 1, minWidth: 0 }}>
                 <button
                   type="button"
+                  className="hit"
                   onClick={() => setEditing(c)}
-                  style={{ display: 'block', maxWidth: '100%', padding: 0, border: 'none', background: 'none', color: 'var(--text)', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: 'var(--fs-17)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                  style={{ display: 'block', maxWidth: '100%', padding: 0, border: 'none', background: 'none', color: 'var(--text)', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: 'var(--fs-17)', fontWeight: 500 }}
                 >
-                  {c.name}
+                  {/* The ellipsis lives inside, so .hit's 44 px area isn't clipped (audit 2026-12-14, FE-3). */}
+                  <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
                 </button>
                 <span
                   className="figures"
@@ -306,6 +308,7 @@ function KindToggle({ name, kind, onChange }: { name: string; kind: BudgetKind; 
           <button
             key={k}
             type="button"
+            className="hit"
             aria-pressed={on}
             onClick={() => { if (!on) onChange(k); }}
             style={{

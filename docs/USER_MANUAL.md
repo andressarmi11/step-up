@@ -41,6 +41,30 @@ The first thing you see. Four things, top to bottom:
   debts can still be settled, and every member gets a notice. See
   `docs/COMPARTIDAS.md`.
 
+## New in 1.45 to 1.48
+
+- **New version bar** (1.45): when a newer Step up is published, a bar
+  offers "Reload"; nothing reloads on its own.
+- **Calmer look** (1.46): lighter type, headings without capitals, the same
+  arrows everywhere and amounts that always keep their "$".
+- **The big figure is what's left today** (1.47): the day's allowance minus
+  what you already spent today. Past it, the label says "Over budget today"
+  ("Te pasaste hoy", in red) and the figure is the excess. "Spent X of Y"
+  under it still shows the whole allowance.
+- **Card purchases lower it too** (1.48): a purchase with a credit card today
+  takes its amount off today's figure, although the money leaves in the
+  pay period the card is paid (the pay-period figures don't change).
+- **"vs the previous one"** (1.48) compares with the previous pay period up
+  to the same day while the current one runs.
+- **Large text** (1.48): on narrow phones or with Large text, a
+  transaction's name uses the whole width and up to two lines; the amount
+  goes to the line below.
+- **Shortcut keys** (1.48, Settings › Shortcuts): each key with when it was
+  last used ("Used today", "Never used") and "Delete" for the ones you don't
+  use. A deleted key stops its Shortcut until you install it again.
+- **Sign out on all my devices** (1.48): a box in "Sign out?" for a lost
+  phone. Without it, signing out only closes this device.
+
 ## Adding a transaction
 
 Tap the **+** button (always visible, at the bottom center) from any
