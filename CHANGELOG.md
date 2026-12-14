@@ -12,6 +12,14 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.47.0] — 2026-12-13
+
+### Changed
+- Inicio: el número grande de «Puedes gastar hoy» es lo que te queda hoy
+  (lo del día menos lo que ya llevas). Si te pasaste, la etiqueta dice
+  «Te pasaste hoy» (en rojo) y el número es el exceso. «Hoy llevas X de Y»
+  sigue igual debajo. En las tres apariencias (Tarjeta, Al aire, Grafito).
+
 ## [1.46.0] — 2026-12-11
 
 ### Changed

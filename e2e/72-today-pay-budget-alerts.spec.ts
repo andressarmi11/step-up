@@ -44,9 +44,12 @@ test('Puedes gastar hoy: what is left after what is still to pay, over the days 
   const card = page.getByTestId('today-allowance');
   await expect(card).toBeVisible();
   // 2.000.000 − 500.000 − 500.000 (pending) − 40.000 = 960.000; today's 40.000
-  // goes back in: 1.000.000 / 10 days.
-  await expect(page.getByTestId('today-amount')).toHaveText(/100\.000/);
+  // goes back in: 1.000.000 / 10 days = 100.000 for today. The big figure is
+  // what's still free today: 100.000 − 40.000 (Root, 2026-12-13).
+  await expect(page.getByTestId('today-label')).toHaveText('Puedes gastar hoy');
+  await expect(page.getByTestId('today-amount')).toHaveText(/60\.000/);
   await expect(page.getByTestId('today-spent')).toHaveText(/40\.000/);
+  await expect(page.getByTestId('today-spent-button')).toContainText(/de \$\s?100\.000/);
   // Tapping "Hoy llevas" lists what it adds up (1.20.3).
   await page.getByTestId('today-spent-button').click();
   await expect(page.getByTestId('today-items')).toContainText('Almuerzo');
@@ -54,6 +57,24 @@ test('Puedes gastar hoy: what is left after what is still to pay, over the days 
 
   // 1.42.0: Inicio has no month arrows; the card always speaks about today.
   await expect(page.getByRole('button', { name: 'Mes anterior' })).toHaveCount(0);
+
+  // Past today's 100.000: the label says so and the figure is the excess.
+  await page.evaluate(() => new Promise<void>((resolve) => {
+    const open = indexedDB.open('myfinance_v1');
+    open.onsuccess = () => {
+      const tx = open.result.transaction('transactions', 'readwrite');
+      const now = new Date().toISOString();
+      tx.objectStore('transactions').put({
+        id: 'dinner', type: 'expense', concept: 'Cena', amount: 90_000, date: '2026-10-15', categoryId: 'cat-alimentacion',
+        paymentMethodId: 'pm-debito', status: 'paid', quincenaKey: null, createdAt: now, updatedAt: now,
+      });
+      tx.oncomplete = () => resolve();
+    };
+  }));
+  await page.reload();
+  await expect(page.getByTestId('today-label')).toHaveText('Te pasaste hoy');
+  await expect(page.getByTestId('today-amount')).toHaveText(/30\.000/);
+  await expect(page.getByTestId('today-spent')).toHaveText(/130\.000/);
 });
 
 test('Llegó tu pago: splits the salary into savings, and Deshacer takes it back', async ({ page }) => {
@@ -75,12 +96,12 @@ test('Llegó tu pago: splits the salary into savings, and Deshacer takes it back
   await expect(sheet).toBeHidden();
   await expect(strip).toBeHidden();
   await expect(page.getByText(/Ahorraste .*300\.000/)).toBeVisible();
-  // The saving leaves less to spend: (660.000 + 40.000) / 10.
-  await expect(page.getByTestId('today-amount')).toHaveText(/70\.000/);
+  // The saving leaves less to spend: (660.000 + 40.000) / 10 − 40.000.
+  await expect(page.getByTestId('today-amount')).toHaveText(/30\.000/);
 
   await page.getByRole('button', { name: 'Deshacer' }).click();
   await expect(strip).toBeVisible();
-  await expect(page.getByTestId('today-amount')).toHaveText(/100\.000/);
+  await expect(page.getByTestId('today-amount')).toHaveText(/60\.000/);
 
   // "Ahora no" keeps it from coming back, also after a reload.
   await strip.click();
@@ -175,7 +196,7 @@ test('audit 1.4.0: a bill due today does not raise today, and with no income it 
     };
   }));
   await page.reload();
-  await expect(page.getByTestId('today-amount')).toHaveText(/100\.000/);
+  await expect(page.getByTestId('today-amount')).toHaveText(/60\.000/);
   await expect(page.getByTestId('today-spent')).toHaveText(/40\.000/);
 
   // Ticked paid on its day, the rent (written days ago) still doesn't raise
@@ -189,7 +210,7 @@ test('audit 1.4.0: a bill due today does not raise today, and with no income it 
     };
   }));
   await page.reload();
-  await expect(page.getByTestId('today-amount')).toHaveText(/100\.000/);
+  await expect(page.getByTestId('today-amount')).toHaveText(/60\.000/);
   await expect(page.getByTestId('today-spent')).toHaveText(/40\.000/);
 
   // No income in the period at all (C-5).

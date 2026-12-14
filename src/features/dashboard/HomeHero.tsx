@@ -9,7 +9,8 @@ import type { Look } from '@/lib/look';
 
 /**
  * Inicio's hero, as the prototype draws it (rediseño minimalista, 1.42.0):
- * "Puedes gastar hoy" as the one big figure, three ways by the look:
+ * "Puedes gastar hoy" as the one big figure (what's left of today's
+ * allowance, or "Te pasaste hoy" and by how much), three ways by the look:
  *
  *  a  Tarjeta  — on the indigo card, the period as a pill, the days as ticks
  *  b  Al aire  — centred on the background, "Hoy llevas" as a pill
@@ -21,6 +22,16 @@ import type { Look } from '@/lib/look';
  * Tapping "Hoy llevas" lists today's items, "Hoy mejor no gastar" when what's
  * due takes the rest, and a period with no income yet says how to get a figure.
  */
+/**
+ * The big figure (Root, 2026-12-13): what is still free today, the day's
+ * allowance minus what already went today; past it, how much over.
+ * "Hoy llevas X de Y" under it keeps the whole allowance.
+ */
+export function todayLeft({ perDay, spentToday, short }: Pick<DailyAllowance, 'perDay' | 'spentToday' | 'short'>): { over: boolean; amount: number } {
+  const left = perDay - spentToday;
+  return left < 0 && !short ? { over: true, amount: -left } : { over: false, amount: Math.max(left, 0) };
+}
+
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** "Miércoles 16" or, with the month, "Miércoles 16 de Diciembre" (weekday and month capitalised). */
@@ -51,7 +62,8 @@ export function HomeHero({ look, allowance, period, periodName, noIncome, bars, 
   const { language } = useLanguage();
   const [list, setList] = useState(false);
   const { perDay, spentToday, cardToday, short } = allowance;
-  const over = !short && perDay > 0 && spentToday > perDay;
+  const { over, amount: left } = todayLeft(allowance);
+  const label = over ? t('today.over') : t('today.title');
   const onCard = look === 'a';
   const ink = onCard ? 'var(--on-hero)' : 'var(--text)';
   const soft = onCard ? 'color-mix(in srgb, var(--on-hero) 85%, transparent)' : 'var(--text-muted)';
@@ -70,7 +82,7 @@ export function HomeHero({ look, allowance, period, periodName, noIncome, bars, 
         color: over && !onCard ? 'var(--danger-text)' : ink,
       }}
     >
-      {short ? t('today.short') : formatMoney(perDay)}
+      {short ? t('today.short') : formatMoney(left)}
     </span>
   );
 
@@ -137,8 +149,8 @@ export function HomeHero({ look, allowance, period, periodName, noIncome, bars, 
   if (look === 'b') {
     return (
       <section data-testid="today-allowance" data-tour="hoy" aria-label={t('today.title')} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '16px 0 4px', textAlign: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>
-          {t('today.title')}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-15)', color: over ? 'var(--danger-text)' : 'var(--text-muted)' }}>
+          <span data-testid="today-label">{label}</span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 24, padding: '0 8px', borderRadius: 6, background: 'var(--surface)', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
             <span aria-hidden style={{ width: 6, height: 6, borderRadius: 2, background: 'var(--q10)' }} />
             {periodName}
@@ -161,7 +173,11 @@ export function HomeHero({ look, allowance, period, periodName, noIncome, bars, 
   return (
     <section data-testid="today-allowance" data-tour="hoy" aria-label={t('today.title')} style={box}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <span style={{ fontSize: 'var(--fs-15)', color: soft }}>{t('today.title')}</span>
+        {/* Over today: the label turns into a red pill, the one alert on the indigo card. */}
+        <span data-testid="today-label" style={over ? {
+          display: 'inline-flex', alignItems: 'center', height: 28, padding: '0 12px', borderRadius: 999,
+          fontSize: 'var(--fs-13)', fontWeight: 500, background: 'var(--danger-fill)', color: 'var(--on-accent)',
+        } : { fontSize: 'var(--fs-15)', color: soft }}>{label}</span>
         <span style={{
           flex: 'none', display: 'inline-flex', alignItems: 'center', height: 28, padding: '0 12px', borderRadius: 999, whiteSpace: 'nowrap',
           fontSize: 'var(--fs-13)', background: 'color-mix(in srgb, var(--on-hero) 14%, transparent)', color: 'var(--on-hero)',
@@ -239,15 +255,15 @@ export function HeroFigureRow({ allowance, noIncome, period, items }: { allowanc
   const t = useT();
   const [list, setList] = useState(false);
   const { perDay, spentToday, cardToday, short } = allowance;
-  const over = !short && perDay > 0 && spentToday > perDay;
+  const { over, amount: left } = todayLeft(allowance);
   return (
     <div data-testid="today-allowance-row" style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 1, minWidth: 0 }}>
-      <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{t('today.title')}</span>
+      <span data-testid="today-label" style={{ fontSize: 'var(--fs-13)', color: over ? 'var(--danger-text)' : 'var(--text-muted)' }}>{over ? t('today.over') : t('today.title')}</span>
       {noIncome ? (
         <span data-testid="today-no-income" style={{ fontSize: 'var(--fs-15)', lineHeight: 1.4 }}>{fill(t('today.noIncome'), { period })}</span>
       ) : (<>
         <span className="figures" data-testid="today-amount" style={{ fontSize: short ? 'var(--fs-17)' : 'var(--fs-22)', fontWeight: 500, color: over ? 'var(--danger-text)' : 'var(--text)' }}>
-          {short ? t('today.short') : formatMoney(perDay)}
+          {short ? t('today.short') : formatMoney(left)}
         </span>
         <button
           type="button"
