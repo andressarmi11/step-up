@@ -36,8 +36,6 @@ export interface PeriodMoney {
   perDay: number;
   /** Only on the running period. */
   spentToday: number;
-  /** Card purchases made today: they lower the big figure too (Root's D2 b, 1.48.0). Only on the running period. */
-  cardToday: number;
   current: boolean;
   /** Some real income is written in it (not a Saldo a favor, not a shared refund). */
   hasIncome: boolean;
@@ -53,7 +51,7 @@ export function periodMoney(rows: Rows, key: PeriodKey, today: ISODate, payDays:
     key, start: range.start, end: range.end, payDay: shiftToBusinessDay(nextDay(range.end), shiftOf(payDays)),
     free: a.free, days: a.days,
     perDay: current ? a.perDay : a.free > 0 ? Math.floor(a.free / a.days) : 0,
-    spentToday, cardToday: current ? a.cardToday : 0, current,
+    spentToday, current,
     hasIncome: rows.some((tx) => tx.type === 'income' && tx.chargePeriodKey === key && tx.status !== 'cancelled'
       && !tx.savingsOut && !tx.sharedKind && carriedFrom(tx) === null && tx.amount > 0),
   };
@@ -137,35 +135,31 @@ export interface AffordResult {
  * period's lowest projected balance (forecast), so money that hasn't come
  * in yet doesn't make a purchase look fine (mesa F6).
  */
-export function afford({ out, base, spendsToday, usual, lowest, cardNow }: {
+export function afford({ out, base, spendsToday, usual, lowest }: {
   out: number;
+  /**
+   * The period the money leaves from: today's for cash today and for a card
+   * paid in this period; a later one for a card paid later (A-7). A card
+   * paid later doesn't touch today (Root, 2026-12-14, option B).
+   */
   base: PeriodMoney;
+  /** It goes today (cash, or a card paid in this period): it counts in "Hoy llevas". */
   spendsToday: boolean;
   usual: number;
   lowest?: number;
-  /**
-   * A card purchase made today: whatever period its instalment falls in, the
-   * big figure of today drops by it (D2 b), as Inicio will show once written.
-   */
-  cardNow?: { today: PeriodMoney; amount: number };
 }): AffordResult {
-  const { free, days, perDay, spentToday, cardToday, current } = base;
+  const { free, days, perDay, spentToday, current } = base;
   const left = free - out;
   let today: AffordResult['today'] = null;
   let per: AffordResult['perDay'] = null;
-  if (cardNow) {
-    const now = cardNow.today;
-    const before = now.perDay - now.spentToday - now.cardToday;
-    today = { before, after: before - cardNow.amount };
-  }
   if (current) {
-    const before = perDay - spentToday - cardToday;
+    const before = perDay - spentToday;
     if (spendsToday) {
       today = { before, after: before - out };
       per = days > 1 ? { before: perDay, after: Math.max(0, Math.floor(left / (days - 1))) } : null;
     } else {
       const after = left + spentToday > 0 ? Math.floor((left + spentToday) / days) : 0;
-      today = { before, after: after - spentToday - cardToday - (cardNow?.amount ?? 0) };
+      today = { before, after: after - spentToday };
       per = { before: perDay, after };
     }
   } else {

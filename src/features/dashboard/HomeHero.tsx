@@ -79,14 +79,21 @@ export function HomeHero({ look, allowance, period, periodName, noIncome, bars, 
   const spentBody = (<>
     {t('today.spent')} <span className="figures" data-testid="today-spent" style={{ color: ink, fontWeight: 500 }}>{formatMoney(spentToday)}</span>
     {!short && perDay > 0 && <span className="figures"> {fill(t('today.ofTotal'), { amount: formatMoney(perDay) })}</span>}
-    {cardToday > 0 && <span className="figures" data-testid="today-card">{' · '}{fill(t('today.card'), { amount: formatMoney(cardToday) })}</span>}
   </>);
+  // A card purchase paid in a later period: apart, with its payment date (Root, option B).
+  const cardNote = !noIncome && cardToday > 0 && (
+    <p data-testid="today-card" className="figures" style={{ margin: 0, fontSize: 'var(--fs-13)', lineHeight: 1.4, color: soft }}>
+      {cardText(t, cardToday, allowance.cardPayDate)}
+    </p>
+  );
   const spent = !noIncome && (
     <button
       type="button"
       data-testid="today-spent-button"
       aria-expanded={list}
       onClick={() => setList((v) => !v)}
+      // 32 px tall on one line: .hit grows the touch area to 44 (the card line used to make it two lines).
+      className="hit"
       style={look === 'b' ? {
         alignSelf: 'center', minHeight: 32, padding: '6px 14px', borderRadius: 999, border: 'none', background: 'var(--surface-sunken)',
         font: 'inherit', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', cursor: 'pointer',
@@ -148,6 +155,7 @@ export function HomeHero({ look, allowance, period, periodName, noIncome, bars, 
         </div>
         {figure}
         {spent}
+        {cardNote}
         {itemList}
         {shortNote}
         {ticks}
@@ -176,6 +184,7 @@ export function HomeHero({ look, allowance, period, periodName, noIncome, bars, 
       {figure}
       <div style={{ marginTop: -4, display: 'flex', flexDirection: 'column' }}>
         {spent}
+        {cardNote}
         {itemList}
       </div>
       {shortNote}
@@ -183,6 +192,12 @@ export function HomeHero({ look, allowance, period, periodName, noIncome, bars, 
       {tickLabels}
     </section>
   );
+}
+
+/** "Con tarjeta hoy $ X · Se paga el 2 Ene": not taken from today, paid with its statement's period. */
+function cardText(t: ReturnType<typeof useT>, amount: number, payDate: string | null): string {
+  const card = fill(t('today.card'), { amount: formatMoney(amount) });
+  return payDate ? `${card} · ${fill(t('today.cardPays'), { date: dateLabel(payDate, t) })}` : card;
 }
 
 /** Tarjeta and Al aire: one tick per day, today taller and amber, the days gone darker. */
@@ -264,9 +279,9 @@ export function HeroFigureRow({ allowance, noIncome, period, items }: { allowanc
         >
           {t('today.spent')} <span className="figures" data-testid="today-spent" style={{ color: 'var(--text)' }}>{formatMoney(spentToday)}</span>
           {!short && perDay > 0 && <span className="figures"> {fill(t('today.ofTotal'), { amount: formatMoney(perDay) })}</span>}
-          {/* Grafito too says what went on the card today (audit 2026-12-11, FIN-6). */}
-          {cardToday > 0 && <span className="figures" data-testid="today-card">{' · '}{fill(t('today.card'), { amount: formatMoney(cardToday) })}</span>}
         </button>
+        {/* Grafito too says what went on the card today (audit 2026-12-11, FIN-6). */}
+        {cardToday > 0 && <span className="figures" data-testid="today-card" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>{cardText(t, cardToday, allowance.cardPayDate)}</span>}
         {list && (
           <ul data-testid="today-items" aria-label={t('today.spent')} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {items.length === 0 && <li style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)', padding: '4px 0' }}>{t('today.nothing')}</li>}

@@ -12,6 +12,23 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.49.1] — 2026-12-14
+
+### Changed
+
+- Inicio: a card purchase paid in a later period no longer lowers "Puedes
+  gastar hoy"; it shows apart as "Con tarjeta hoy $ X · Se paga el …"
+  (Root, option B; replaces audit D2 b). A-7 is unchanged.
+- ¿Me alcanza? with a card: two blocks, "Hoy" (no change) and "Cuando pagues
+  la tarjeta" with its date and period. A card paid in this period counts
+  today, like cash, as Inicio does.
+
+### Fixed
+
+- ¿Me alcanza?: the verdict said "desde mañana" for the per day of a later
+  period; it now says from which day ("Desde el 25 de Octubre quedan …").
+- Novedades 1.48 no longer says card purchases lower what's left today.
+
 ## [1.49.0] — 2026-12-14
 
 ### Added

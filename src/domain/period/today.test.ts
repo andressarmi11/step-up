@@ -169,6 +169,7 @@ describe('dailyAllowance after the 1.4.0 audit', () => {
   it('a card purchase today shows apart and does not change the figure (F-5)', () => {
     const a = allowance([income, tx({ amount: 80_000, date: today, status: 'pending', paymentMethodId: 'visa', cyclePaymentDate: '2026-11-05' })]);
     expect(a.cardToday).toBe(80_000);
+    expect(a.cardPayDate).toBe('2026-11-05');
     expect(a.spentToday).toBe(0);
     expect(a.perDay).toBe(100_000);
   });
@@ -189,8 +190,8 @@ describe('payToSplit across devices (F-6)', () => {
   });
 });
 
-describe('todayLeft: the big figure of Inicio (1.47.0; audit 2026-12-14 FIN-2, D2 b)', () => {
-  const base = { perDay: 50_000, spentToday: 0, cardToday: 0, short: false };
+describe('todayLeft: the big figure of Inicio (1.47.0; Root 2026-12-14, option B)', () => {
+  const base = { perDay: 50_000, spentToday: 0, short: false };
   it('what is left today', () => {
     expect(todayLeft({ ...base, spentToday: 20_000 })).toEqual({ over: false, amount: 30_000 });
   });
@@ -200,9 +201,10 @@ describe('todayLeft: the big figure of Inicio (1.47.0; audit 2026-12-14 FIN-2, D
   it('past it, how much over', () => {
     expect(todayLeft({ ...base, spentToday: 70_000 })).toEqual({ over: true, amount: 20_000 });
   });
-  it('a card purchase made today lowers it too', () => {
-    expect(todayLeft({ ...base, cardToday: 80_000 })).toEqual({ over: true, amount: 30_000 });
-    expect(todayLeft({ ...base, spentToday: 10_000, cardToday: 15_000 })).toEqual({ over: false, amount: 25_000 });
+  it('a card purchase paid in a later period does not lower it: it shows apart (Root, option B)', () => {
+    const withCard = { ...base, cardToday: 80_000, cardPayDate: '2026-11-05' };
+    expect(todayLeft(withCard)).toEqual({ over: false, amount: 50_000 });
+    expect(todayLeft({ ...withCard, spentToday: 10_000 })).toEqual({ over: false, amount: 40_000 });
   });
   it('allowance 0: over without short, nothing to show with short ("Hoy mejor no gastar")', () => {
     expect(todayLeft({ ...base, perDay: 0, spentToday: 3_000 })).toEqual({ over: true, amount: 3_000 });
