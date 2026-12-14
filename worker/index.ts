@@ -64,7 +64,9 @@ async function assistant(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   const auth = request.headers.get('authorization') ?? '';
   if (!auth.startsWith('Bearer ')) return json({ error: 'auth' }, 401);
-  const req = parseLlmRequest(await request.json().catch(() => null));
+  const raw = await readJson(request, MAX_BODY);
+  if (raw === TOO_BIG) return json({ error: 'too large' }, 413);
+  const req = parseLlmRequest(raw);
   if (!req) return json({ error: 'bad request' }, 400);
 
   const quota = await takeQuota(env, auth);
@@ -111,7 +113,9 @@ async function transcribe(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   const auth = request.headers.get('authorization') ?? '';
   if (!auth.startsWith('Bearer ')) return json({ error: 'auth' }, 401);
-  const body = (await request.json().catch(() => null)) as { audio?: unknown; lang?: unknown } | null;
+  const raw = await readJson(request, MAX_BODY);
+  if (raw === TOO_BIG) return json({ error: 'too large' }, 413);
+  const body = raw as { audio?: unknown; lang?: unknown } | null;
   const audio = typeof body?.audio === 'string' ? body.audio : '';
   if (!audio || audio.length > MAX_AUDIO_B64 || !/^[A-Za-z0-9+/=]+$/.test(audio)) return json({ error: 'bad request' }, 400);
   const language = body?.lang === 'en' ? 'en' : 'es';
@@ -143,6 +147,33 @@ const MAX_ERROR_BODY = 4096;
 function tooBig(request: Request, max: number): boolean {
   const n = Number(request.headers.get('content-length') ?? 0);
   return Number.isFinite(n) && n > max;
+}
+
+/**
+ * The body as JSON, read up to `max` bytes (audit 2026-12-14, SEC-2): a body
+ * sent in chunks (no content-length) is cut off at the cap instead of being
+ * read whole first. TOO_BIG over the cap, null when it isn't JSON.
+ */
+const TOO_BIG = Symbol('too big');
+async function readJson(request: Request, max: number): Promise<unknown> {
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => undefined);
+      return TOO_BIG;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) { bytes.set(c, at); at += c.byteLength; }
+  try { return JSON.parse(new TextDecoder().decode(bytes)); } catch { return null; }
 }
 
 /** The fields a report may carry, and how long each may be. Anything else is refused. */

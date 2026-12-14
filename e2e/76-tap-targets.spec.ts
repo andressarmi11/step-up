@@ -95,4 +95,26 @@ test.describe('with data at 360 px', () => {
       expect(await smallButtons(page, 'main')).toEqual([]);
     });
   }
+
+  // Audit 2026-12-14 FE-2/FE-3: Ayúdame a ahorrar ("‹ Análisis", "Cambiar"),
+  // Presupuestos (Límite/Meta) and Tema y barra (Cristal…, the switches).
+  test('Ayúdame a ahorrar, Presupuestos and Tema y barra', async ({ page }) => {
+    await page.goto('movimientos');
+    await page.getByRole('button', { name: /Cargar datos de ejemplo/ }).click();
+    await page.waitForTimeout(600);
+    await page.goto('analisis/ahorrar');
+    await expect(page.getByRole('heading', { name: 'Ayúdame a ahorrar' })).toBeVisible();
+    expect(await smallButtons(page, 'main')).toEqual([]);
+    await page.goto('ajustes/presupuestos');
+    await page.getByRole('button', { name: /Definir presupuesto/ }).first().click();
+    const sheet = page.getByRole('dialog', { name: /^Presupuesto de / });
+    await sheet.getByLabel('Presupuesto mensual').fill('500000');
+    await sheet.getByRole('button', { name: /^Guardar/ }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Tope', exact: true }).first()).toBeVisible();
+    expect(await smallButtons(page, 'main')).toEqual([]);
+    await page.goto('ajustes/tema');
+    await expect(page.getByRole('switch').first()).toBeVisible();
+    expect(await smallButtons(page, 'main')).toEqual([]);
+  });
 });

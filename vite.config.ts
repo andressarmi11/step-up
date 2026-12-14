@@ -43,8 +43,9 @@ function copiarIndexA404() {
 }
 
 /**
- * Content-Security-Policy, build only. GitHub Pages can't send headers, so
- * it goes in a <meta>. The app has no inline scripts and talks to exactly
+ * Content-Security-Policy, build only, in a <meta>: the native app (Capacitor)
+ * serves the bundle itself and gets no headers (the web also sends it from
+ * public/_headers). The app has no inline scripts and talks to exactly
  * one origin, its Supabase; this is the second wall if an XSS ever slips
  * in — the session lives in localStorage, and without a CSP an injected
  * script could send it anywhere.

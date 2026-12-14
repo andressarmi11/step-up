@@ -7,7 +7,8 @@
  * Filtered with countsInAnalytics (audit 2026-12-09, FIN-1/FIN-5): "Sacar",
  * Saldo a favor, shared loans, card rests and the Ajuste de cuadre stay out.
  */
-import { countsInAnalytics, SAVINGS_CATEGORY_ID, type Transaction } from '../types';
+import { addDays, parseISO, toISO } from '../dates';
+import { countsInAnalytics, SAVINGS_CATEGORY_ID, type ISODate, type Transaction } from '../types';
 
 export function balanceTotals(transactions: readonly Transaction[]): { income: number; expense: number; saved: number } {
   let income = 0;
@@ -28,4 +29,16 @@ export function balanceTotals(transactions: readonly Transaction[]): { income: n
  */
 export function paidTotals(transactions: readonly Transaction[]): { income: number; expense: number; saved: number } {
   return balanceTotals(transactions.filter((t) => t.status === 'paid'));
+}
+
+/**
+ * "vs la anterior" (audit 2026-12-14, FIN-1; Root's D1 a): while a quincena
+ * runs, compare it with the previous one only up to the same day (the same
+ * number of days since it began), so day 3 is not set against 15 full days.
+ * Rows of the previous period dated after that point are left out.
+ */
+export function untilSameDay(prev: readonly Transaction[], prevStart: ISODate, start: ISODate, today: ISODate): Transaction[] {
+  const days = Math.round((Date.parse(today) - Date.parse(start)) / 86_400_000);
+  const cutoff = toISO(addDays(parseISO(prevStart), days));
+  return prev.filter((t) => t.date <= cutoff);
 }

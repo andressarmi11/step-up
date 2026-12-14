@@ -50,7 +50,7 @@ doesn't run any of it.
 
 - With Docker: `npx supabase start && npx supabase test db`.
 - Without Docker (Linux or the cloud container, Postgres 16 + pgTAP):
-  `sudo apt-get install -y postgresql-16-pgtap`, start Postgres, then
+  `sudo apt-get install -y postgresql-<major>-pgtap`, start Postgres, then
   `PGUSER=postgres scripts/pgtap/run.sh`. It creates a throwaway database,
   applies `scripts/pgtap/stub.sql` (the bits of Supabase the migrations
   need: `auth.users`, `auth.uid()`, roles, cron) and every migration, and

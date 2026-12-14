@@ -764,8 +764,9 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
             </div>
 
             {/* The reminder, on one line, also for a repeating one (Root, 2026-12-10). */}
-            {/* A saving for today or before has nothing to remind (audit 2026-12-11, FE-9). */}
-            {!asOpening && !(saving && takeOut) && !(saving && !repeat && date <= today) && (
+            {/* Nothing to remind for today or before, unless it repeats
+                (audit 2026-12-11 FE-9 for Ahorro; 2026-12-14 FE-5 for all). */}
+            {!asOpening && !(saving && takeOut) && !(!repeat && date <= today) && (
               <button
                 type="button"
                 aria-label={t('move.reminder')}

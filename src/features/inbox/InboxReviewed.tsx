@@ -5,7 +5,7 @@ import { fill } from '@/lib/dateLabels';
 import { shortDay } from '@/lib/formatShortDate';
 import { IconCheck } from '@tabler/icons-react';
 import { MovementAvatar } from '@/components/ui/BrandIcon';
-import { formatMoney } from '@/domain/money/format';
+import { formatMoney, formatMoneyCents } from '@/domain/money/format';
 import { parseUtterance, type Parsed } from '@/domain/nlp/parse';
 import { UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { todayISO } from '@/lib/todayISO';
@@ -64,6 +64,7 @@ export function InboxReviewed({ onRestored }: { onRestored: () => void }) {
           <button
             key={f}
             type="button"
+            className="hit"
             aria-pressed={filter === f}
             onClick={() => setFilter(f)}
             style={{
@@ -113,7 +114,7 @@ export function InboxReviewed({ onRestored }: { onRestored: () => void }) {
                             textDecoration: discarded ? 'line-through' : 'none',
                           }}
                         >
-                          {isIncome ? '+' : ''}{r.read.currency && r.read.currency !== 'COP' ? `${r.read.currency} ${r.read.amount}` : formatMoney(r.read.amount)}
+                          {isIncome ? '+' : ''}{formatMoneyCents(r.read.amount, r.read.currency)}
                         </span>
                       )}
                       {discarded ? (

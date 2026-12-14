@@ -190,6 +190,7 @@ export function Stepper({ value, onChange, label, min, max, step = 1, format, on
     <span style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'var(--paper)', borderRadius: 14, padding: 3, flex: 'none' }}>
       <button
         type="button"
+        className="hit"
         aria-label={fill(t('set.stepLess'), { label })}
         disabled={value <= min}
         onClick={() => onChange(clamp(value - step))}
@@ -198,7 +199,7 @@ export function Stepper({ value, onChange, label, min, max, step = 1, format, on
         −
       </button>
       {format && onValueClick ? (
-        <button type="button" className="figures" aria-label={label} onClick={onValueClick} style={{
+        <button type="button" className="figures hit" aria-label={label} onClick={onValueClick} style={{
           minWidth: width, textAlign: 'center', fontWeight: 600, fontSize: 'var(--text-sm)', border: 'none',
           background: 'none', color: 'var(--text)', cursor: 'pointer', padding: '0 2px', minHeight: 30,
         }}>
@@ -235,6 +236,7 @@ export function Stepper({ value, onChange, label, min, max, step = 1, format, on
       )}
       <button
         type="button"
+        className="hit"
         aria-label={fill(t('set.stepMore'), { label })}
         disabled={value >= max}
         onClick={() => onChange(clamp(value + step))}
@@ -264,6 +266,7 @@ export function Switch({ on, onChange, label, disabled }: {
     <button
       type="button"
       role="switch"
+      className="hit"
       aria-checked={on}
       aria-label={label}
       disabled={disabled}

@@ -232,6 +232,7 @@ export function TransactionRow({
         type="button"
         disabled={echo && onSeleccionar !== undefined}
         onClick={inSelection ? onSeleccionar : onOpen}
+        className="tx-main"
         style={{
           flex: 1, minWidth: 0, minHeight: 44, textAlign: 'left', background: 'none', border: 'none',
           padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, color: textColor, font: 'inherit',
@@ -245,12 +246,12 @@ export function TransactionRow({
           neutral
         />
 
-        <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <span className="tx-text" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
             <span
+              className="tx-concept"
               style={{
                 minWidth: 0, fontSize: 'var(--fs-15)', fontWeight: 500,
-                overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                 textDecoration: tx.status === 'cancelled' ? 'line-through' : undefined,
               }}
             >
@@ -262,7 +263,7 @@ export function TransactionRow({
             {hasReminder && <ReminderMark />}
           </span>
 
-          <span style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <span className="tx-meta" style={{ fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>
             {meta}
           </span>
 
@@ -280,7 +281,9 @@ export function TransactionRow({
 
           {echo ? (
             <span data-testid="echo-label" style={{ fontSize: 'var(--fs-12)', color: echo.color, fontWeight: 500 }}>
-              {echo.label} <Chevron dir="right" size={14} />
+              {/* The arrow stays with the last word (audit 2026-12-14, FE-1). */}
+              {echo.label.split(' ').slice(0, -1).join(' ')}{' '}
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, whiteSpace: 'nowrap' }}>{echo.label.split(' ').slice(-1)[0]}<Chevron dir="right" size={14} /></span>
             </span>
           ) : boughtOn ? (
             <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
@@ -294,7 +297,7 @@ export function TransactionRow({
           {!echo && tx.payOn && <MovedChip from={tx.cyclePaymentDate ?? tx.date} />}
         </span>
 
-        <span style={{ flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+        <span className="tx-amt" style={{ flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
           <span
             className="figures"
             style={{ fontWeight: 500, fontSize: 'var(--fs-15)', color: isIncome ? 'var(--positive-text)' : textColor, whiteSpace: 'nowrap' }}

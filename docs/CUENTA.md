@@ -98,7 +98,7 @@ Dashboard → **Authentication** → **Sign In / Providers** → **Email**:
 Under **URL Configuration**, add to *Redirect URLs*:
 
 ```
-https://<tu-usuario>.github.io/step-up/
+https://stepup-finance.com/
 http://localhost:5173/step-up/
 ```
 

@@ -210,6 +210,7 @@ export function HelpMeSaveScreen() {
               <button
                 type="button"
                 onClick={() => go('custom')}
+                className="hit"
                 style={{
                   marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 12px', borderRadius: 999,
                   border: '1px solid var(--line-strong)', background: 'var(--surface)', fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text)', cursor: 'pointer',
@@ -278,7 +279,7 @@ export function HelpMeSaveScreen() {
 
 const linkButton: CSSProperties = {
   border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', fontWeight: 500, cursor: 'pointer', padding: 0,
-  display: 'flex', alignItems: 'center', gap: 4,
+  display: 'flex', alignItems: 'center', gap: 4, minHeight: 44, // audit 2026-12-14, FE-2
 };
 const titleStyle: CSSProperties = { margin: '4px 0 4px', fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-.025em' };
 const primaryButton: CSSProperties = {

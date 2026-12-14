@@ -36,7 +36,7 @@ test.describe('desktop', () => {
     // Personalizar now has the goal, and the chat is still open.
     const custom = page.getByRole('complementary', { name: 'Personalizar' });
     await expect(custom.getByRole('group', { name: 'Objetivo' }).getByRole('button', { name: 'Llegar a una meta' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(custom.getByLabel('Cuánto', { exact: true })).toHaveText('10M');
+    await expect(custom.getByLabel('Cuánto', { exact: true })).toHaveText(/^\$\s10\sM$/);
     await expect(custom.getByRole('group', { name: 'Intensidad' }).getByRole('button', { name: 'Equilibrado' })).toHaveAttribute('aria-pressed', 'true');
     await expect(panel).toBeVisible();
 
