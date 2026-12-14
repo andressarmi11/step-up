@@ -92,6 +92,26 @@ The Dashboard's three numbers:
   Dashboard's big number — not the bank balance, which can be
   misleading if you have commitments still to pay.
 
+## You can spend today (`domain/period/today.ts`)
+
+- `dailyAllowance`: `perDay = floor((remainder − owedToYou + spentToday) / days)`,
+  `days` = days left in the running pay period, today included. What was spent
+  today is added back first, so today's spending fills the bar instead of
+  shrinking today's own allowance. `short` when that sum is ≤ 0 ("Hoy mejor
+  no gastar").
+- `spentToday` (via `everyday`): expenses dated today and written today
+  (not repeats, planned bills, savings or shared payments) charged to this
+  period. `cardToday`: the same kind of purchase with a credit card, charged
+  to the period the card is paid (A-7: payment date).
+- `todayLeft` (the big figure on Inicio, 1.47–1.48): `perDay − spentToday −
+  cardToday`. Below 0 and not `short`, the label is "Te pasaste hoy" and the
+  figure is the excess. Only this figure takes `cardToday` off (audit
+  2026-12-14, D2 b): `perDay`, "Hoy llevas X de Y", Te queda, the AI and
+  Repartir keep their rules.
+- Resumen "vs la anterior": while the period runs, the previous period counts
+  only up to the same day (`untilSameDay` in `domain/totals/balanceTotals.ts`,
+  audit 2026-12-14 D1 a).
+
 ## Recurring items: rule vs. instance (`domain/recurring/expansion.ts`)
 
 A `RecurringRule` ("Rent, $2,500,000, monthly, day 1") is a template.
