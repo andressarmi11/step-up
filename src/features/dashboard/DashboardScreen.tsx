@@ -79,6 +79,8 @@ import { periodNameOf } from './periodName';
 const HomeMovements = lazy(() => import('./HomeMovements').then((m) => ({ default: m.HomeMovements })));
 import { isEmptyCarry } from '@/domain/types';
 import { useAllTransactions } from '@/data/local/allTransactions';
+import { HomeTools } from '@/features/forecast/HomeTools';
+import { forecast, forecastVerdict, periodMoney, usualDaily } from '@/domain/period/forecast';
 
 
 export function DashboardScreen() {
@@ -777,6 +779,14 @@ export function DashboardScreen() {
       && (dayView ? tx.date === picked : tx.date <= today))
     .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
     .slice(0, dayView ? 20 : 5);
+  // ¿Me alcanza? and Cómo llegas al 25 (1.48.0): only on today's period, once it has income.
+  const tools = (() => {
+    if (!running || running.income === 0 || tourOn) return null;
+    const base = periodMoney(resolved, running.key, today, schedule, repeatingShared);
+    const usual = usualDaily(resolved, today, repeatingShared);
+    const f = forecast(resolved, base, today, usual);
+    return { verdict: forecastVerdict(f, usual, today), end: f.end, lowest: f.lowest, payDay: Number(base.payDay.slice(8)) };
+  })();
   const recentTitle = !dayView ? t('home.recent')
     : picked === today ? t('home.todayMovements') : fill(t('home.dayMovements'), { day: Number(picked.slice(8)) });
   const methodById = new Map(paymentMethods.map((m) => [m.id, m]));
@@ -790,6 +800,7 @@ export function DashboardScreen() {
     {pay && <PayStrip pay={pay} onOpen={() => setPayOpen(true)} />}
     {closing && <ClosingStrip closing={closing} name={periodNameOf(closing.key, schedule)} onOpen={() => setClosingOpen(true)} />}
     <CurrentTripCard />
+    {tools && <HomeTools verdict={tools.verdict} end={tools.end} lowest={tools.lowest} payDay={tools.payDay} />}
   </>);
   const summary = (
     <SummaryCard

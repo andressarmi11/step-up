@@ -37,6 +37,9 @@ const LegalPanelScreen = named(() => import('@/features/legal/LegalScreen'), 'Le
 // Opened now and then (audit FE-10): Por revisar's full list and an invite link.
 const ReviewScreen = named(() => import('@/features/inbox/ReviewScreen'), 'ReviewScreen');
 const JoinScreen = named(() => import('@/features/shared/JoinScreen'), 'JoinScreen');
+// ¿Me alcanza? and Cómo llegas al 25 (1.48.0), from Inicio.
+const AffordScreen = named(() => import('@/features/forecast/AffordScreen'), 'AffordScreen');
+const ReachScreen = named(() => import('@/features/forecast/ReachScreen'), 'ReachScreen');
 
 // Análisis is the biggest screen (charts drawn by hand, Excel export) and
 // has its own skeleton: its own chunk, off the app's initial load.
@@ -112,6 +115,8 @@ export const router = createBrowserRouter(
           ],
         },
         { path: 'tarjeta', element: <Suspense fallback={<LazyFallback />}><CreditCardScreen /></Suspense> },
+        { path: 'me-alcanza', element: <Suspense fallback={<LazyFallback />}><AffordScreen /></Suspense> },
+        { path: 'como-llegas', element: <Suspense fallback={<LazyFallback />}><ReachScreen /></Suspense> },
         { path: 'revisar', element: <Suspense fallback={<LazyFallback />}><ReviewScreen /></Suspense> },
         // Viajes (VIAJES.md): the list, and one trip.
         { path: 'viajes', element: <Suspense fallback={<LazyFallback />}><TripsScreen /></Suspense> },

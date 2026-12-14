@@ -54,6 +54,8 @@ export type MovementKind = 'expense' | 'income' | 'saving';
 /** What the + (or a link) opens the sheet with. */
 export interface MovementPrefill extends Partial<Prefill> {
   kind?: MovementKind;
+  /** ¿Me alcanza? (1.48.0): the instalments tried out, 2–48; anything else is one. */
+  installments?: number;
 }
 
 /** What a shared account's "Agregar" opens the sheet with (migration 0035): the account, and the movement when editing one. */
@@ -133,7 +135,10 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
   const openPage = (next: typeof page) => setPage(next);
   const [repeatDay, setRepeatDay] = useState(String(Number((prefill?.date ?? today).slice(8, 10))));
   const [reminder, setReminder] = useState<Transaction['reminder']>(null);
-  const [installments, setInstallments] = useState(1);
+  const [installments, setInstallments] = useState(() => {
+    const n = prefill?.installments;
+    return n && Number.isInteger(n) && n > 1 && n <= 48 ? n : 1;
+  });
   const [installmentText, setInstallmentText] = useState('');
   // "¿Ya lo tenías ahorrado?": the amount becomes the savings starting point (Root, 2026-10-19).
   const [already, setAlready] = useState(false);
