@@ -164,8 +164,15 @@ test('the mic dictates inside the sheet and the bell only turns the general remi
   await page.getByRole('button', { name: 'Agregar movimiento' }).click();
   const sheet = page.getByRole('dialog', { name: 'Nuevo gasto' });
 
-  // The bell starts on (the rule from Ajustes > Recordatorios) and only toggles.
+  // Today has nothing to remind (audit 2026-12-14, FE-5): the bell shows up
+  // for a later date.
   const bell = sheet.getByRole('button', { name: 'Recordatorio' });
+  await expect(bell).toHaveCount(0);
+  await sheet.getByTestId('move-date').click();
+  await sheet.getByRole('button', { name: 'Mes siguiente' }).click();
+  await sheet.getByRole('button', { name: /\b15\b/ }).click();
+  // The bell starts on (the rule from Ajustes > Recordatorios) and only toggles.
+  await expect(bell).toBeVisible();
   await expect(bell).toHaveAttribute('aria-pressed', 'true');
   await bell.click();
   await expect(bell).toHaveAttribute('aria-pressed', 'false');

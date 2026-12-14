@@ -6,7 +6,6 @@ import { useT } from '@/i18n/language';
 import { useEffect, useState } from 'react';
 import { SAVINGS_CATEGORY_ID, type Category, type Frequency, type PaymentMethod, type RecurringRule, type TransactionType } from '@/domain/types';
 import { PocketChips, usePocketEntries } from '@/features/pockets/PocketsSheet';
-import { parseMoney } from '@/domain/money/format';
 import { todayISO } from '@/lib/todayISO';
 import { Field, FieldGroup } from '@/components/ui/Field';
 import type { TextKey } from '@/i18n/texts';
@@ -23,7 +22,8 @@ import { FxLine } from '@/features/transactions/TransactionForm';
 import { Segmented } from '@/components/ui/Segmented';
 import { MethodPicker } from '@/components/ui/MethodPicker';
 import { categoryColor } from '@/domain/seed/categoryColor';
-import { formatMoney } from '@/domain/money/format';
+import { formatMoney, shownTyped, unshownTyped } from '@/domain/money/format';
+import { cleanTyped, parseTypedUnits, retyped, scaleOf, unitsTyped } from '@/domain/shared/money';
 
 /** Advanced repetition, behind "More options". 'none' = the simple frequency row. */
 type Repeat = 'none' | 'interval' | 'months';
@@ -61,7 +61,8 @@ export function RecurringRuleForm({
     && seed.originalAmount != null && !!seed.fxRate;
   const [currency, setCurrency] = useState(foreign ? seed!.currency! : mainCurrency);
   const [amountText, setAmountText] = useState(
-    seed?.amount ? String(Math.round(foreign ? seed.originalAmount! : seed.amount)) : '',
+    // Cents in another currency are kept (audit 2026-12-14, FIN-3): US$ 9,99 reads "9,99", not "10".
+    seed?.amount ? (foreign ? unitsTyped(seed.originalAmount!, seed.currency!) : unitsTyped(seed.amount, mainCurrency)) : '',
   );
   const [categoryId, setCategoryId] = useState<string | null>(seed?.categoryId ?? null);
   // An Ahorro rule's pocket: kept on edit, or every new copy fell in "Sin asignar".
@@ -88,7 +89,7 @@ export function RecurringRuleForm({
   const [isActive, setIsActive] = useState(seed?.isActive ?? true);
   const [touched, setTouched] = useState(false);
 
-  const originalAmount = parseMoney(amountText);
+  const originalAmount = parseTypedUnits(amountText, currency);
   const isForeign = currency !== mainCurrency;
   // The rate is fetched, never typed (lib/fxRates); an edited rule keeps
   // the rate it was saved with while its currency doesn't change.
@@ -164,8 +165,9 @@ export function RecurringRuleForm({
 
   // The currency's own symbol, small and grey beside the figure.
   const symbol = formatMoney(0, currency).replace(/[\d\s.,]/g, '');
+  const decimal = scaleOf(currency) > 1;
   const digits = amountText.replace(/[^0-9]/g, '');
-  const figure = digits ? formatMoney(Number(digits), currency).replace(symbol, '').trim() : '';
+  const figure = !amountText ? '' : decimal ? shownTyped(amountText, currency) : digits ? formatMoney(Number(digits), currency).replace(symbol, '').trim() : '';
   const saveLabel = impact.affected > 0 ? fill(t('recurring.saveAndUpdate'), { n: impact.affected }) : t('action.save');
 
   return (
@@ -208,9 +210,9 @@ export function RecurringRuleForm({
               <input
                 id="rr-valor"
                 value={figure}
-                onChange={(e) => setAmountText(e.target.value.replace(/[^0-9]/g, '').slice(0, 12))}
+                onChange={(e) => setAmountText(decimal ? cleanTyped(unshownTyped(e.target.value, figure, currency), currency) : e.target.value.replace(/[^0-9]/g, '').slice(0, 12))}
                 placeholder="0"
-                inputMode="numeric"
+                inputMode={decimal ? 'decimal' : 'numeric'}
                 size={1}
                 aria-label={t('form.amount')}
                 className="figures"
@@ -239,7 +241,7 @@ export function RecurringRuleForm({
         {touched && (amount === null || amount <= 0) && <p style={errorText}>{t('transactions.enterValidAmount')}</p>}
 
         <div style={{ marginTop: 6 }}>
-          <CurrencyChips value={currency} quick={quickCurrencyList(mainCurrency, quickCurrencies)} onChange={setCurrency} />
+          <CurrencyChips value={currency} quick={quickCurrencyList(mainCurrency, quickCurrencies)} onChange={(code) => { if (code !== currency) { setCurrency(code); setAmountText((v) => retyped(v, code)); } }} />
 
           <div
             role="group"

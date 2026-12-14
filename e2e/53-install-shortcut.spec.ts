@@ -67,3 +67,50 @@ test('installing a Shortcut copies its own key and links to it', async ({ browse
   await expect(dictado.getByTestId('guide-shot')).toHaveCount(6);
   await context.close();
 });
+
+/**
+ * Claves de los Atajos (audit 2026-12-14, SEC-3; Root's D9): each key with
+ * its last use, and "Borrar" (after "¿Seguro?") for the one no longer used.
+ */
+test('the Shortcut keys show their last use and can be deleted', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'es-CO', viewport: { width: 390, height: 844 } });
+  await fakeBackend(context, []);
+  let rows = [
+    { label: 'Atajo · SMS', last_used_at: new Date().toISOString(), created_at: '2026-11-01T10:00:00Z' },
+    { label: 'Atajo · Dictado', last_used_at: null, created_at: '2026-11-02T10:00:00Z' },
+  ];
+  const deleted: string[] = [];
+  await context.route('http://fake-supabase.test/rest/v1/ingest_tokens**', (route) => {
+    const req = route.request();
+    const cors = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range' };
+    if (req.method() === 'GET' && new URL(req.url()).searchParams.get('select')?.includes('last_used_at')) {
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(rows) });
+    }
+    if (req.method() === 'DELETE') {
+      const label = new URL(req.url()).searchParams.get('label')!.replace(/^eq\./, '');
+      deleted.push(label);
+      rows = rows.filter((r) => r.label !== label);
+      return route.fulfill({ status: 204, headers: cors, body: '' });
+    }
+    return route.fallback();
+  });
+  const page = await context.newPage();
+  await signIn(page);
+  await page.goto('ajustes/atajos');
+
+  const keys = page.getByTestId('shortcut-key');
+  await expect(keys).toHaveCount(2);
+  await expect(keys.nth(0)).toContainText('Step Up SMS');
+  await expect(keys.nth(0)).toContainText('Usada hoy');
+  await expect(keys.nth(1)).toContainText('Step Up Dictado');
+  await expect(keys.nth(1)).toContainText('Nunca se ha usado');
+
+  await page.getByRole('button', { name: 'Borrar la clave de Step Up Dictado' }).click();
+  const sheet = page.getByRole('alertdialog', { name: '¿Borrar la clave de Step Up Dictado?' });
+  await expect(sheet).toContainText('deja de funcionar hasta que lo instales otra vez');
+  await sheet.getByRole('button', { name: 'Borrar', exact: true }).click();
+  await expect(sheet).toBeHidden();
+  expect(deleted).toEqual(['Atajo · Dictado']);
+  await expect(keys).toHaveCount(1);
+  await context.close();
+});

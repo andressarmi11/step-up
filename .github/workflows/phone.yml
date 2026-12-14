@@ -32,7 +32,8 @@ jobs:
           e2e/41-currency-and-cash.spec.ts
           e2e/69-currencies-wallet.spec.ts
           e2e/73-period-closing.spec.ts
-          e2e/77-filters-vertical-swipe.spec.ts
+          e2e/72-today-pay-budget-alerts.spec.ts
+          e2e/80-a11y-text-and-sheets.spec.ts
           e2e/76-tap-targets.spec.ts
           e2e/18-card-charges-when-paid.spec.ts
           e2e/83-home-views.spec.ts

@@ -29,6 +29,7 @@ async function dropPushSubscription(unsubscribe: boolean): Promise<void> {
 export function LogoutSheet({ email, onClose }: { email: string; onClose: () => void }) {
   const t = useT();
   const [wipe, setWipe] = useState(false);
+  const [everywhere, setEverywhere] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -44,7 +45,11 @@ export function LogoutSheet({ email, onClose }: { email: string; onClose: () => 
       // Same for Avisos del banco: else the next account's SMS reach this
       // one's inbox (audit 1.4.0 D-1).
       await stopBankNotices({ dropServerKey: true });
-      const { error: err } = await supabase.auth.signOut();
+      // Only this device, unless asked for all (audit 2026-12-14, Root's D9):
+      // supabase-js signs out every session by default, so signing out on one
+      // phone used to close the others too. Ticked, a lost phone loses its
+      // session as well (this one included).
+      const { error: err } = await supabase.auth.signOut({ scope: everywhere ? 'global' : 'local' });
       if (err) throw err;
       // §9f: the login screen comes back with this email already typed and
       // a green notice. sessionStorage: it survives the wipe's reload (which
@@ -79,29 +84,37 @@ export function LogoutSheet({ email, onClose }: { email: string; onClose: () => 
       }}
       onResult={(choice) => { if (choice) void confirm(); else onClose(); }}
     >
-      <label style={{
-        display: 'flex', alignItems: 'center', gap: 12, marginTop: 16, background: 'var(--surface-sunken)',
-        borderRadius: 14, padding: '12px 14px', cursor: 'pointer', textAlign: 'left',
-      }}>
-        <input
-          type="checkbox"
-          checked={wipe}
-          onChange={(e) => setWipe(e.target.checked)}
-          style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }}
-        />
-        <span aria-hidden style={{
-          width: 22, height: 22, borderRadius: 7, flex: 'none', display: 'grid', placeItems: 'center',
-          border: `2px solid ${wipe ? 'var(--danger)' : 'var(--line-strong)'}`,
-          background: wipe ? 'var(--danger)' : 'transparent', color: 'var(--on-accent)',
-        }}>
-          {wipe && <IconCheck size={13} stroke={3.2} />}
-        </span>
-        <span style={{ flex: 1 }}>
-          <span style={{ display: 'block', fontSize: 'var(--text-md)', fontWeight: 600 }}>{t('set.wipeDevice')}</span>
-          <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{t('set.wipeDeviceHint')}</span>
-        </span>
-      </label>
+      <Check checked={everywhere} onChange={setEverywhere} label={t('set.everywhere')} hint={t('set.everywhereHint')} />
+      <Check checked={wipe} onChange={setWipe} label={t('set.wipeDevice')} hint={t('set.wipeDeviceHint')} />
       {error && <p role="alert" style={{ margin: '10px 0 0', fontSize: 'var(--text-sm)', color: 'var(--danger-text)' }}>{error}</p>}
     </ConfirmSheet>
+  );
+}
+
+/** One of the sheet's options: a row with a red box that ticks. */
+function Check({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint: string }) {
+  return (
+    <label style={{
+      display: 'flex', alignItems: 'center', gap: 12, marginTop: 12, background: 'var(--surface-sunken)',
+      borderRadius: 14, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', position: 'relative',
+    }}>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }}
+      />
+      <span aria-hidden style={{
+        width: 22, height: 22, borderRadius: 7, flex: 'none', display: 'grid', placeItems: 'center',
+        border: `2px solid ${checked ? 'var(--danger)' : 'var(--line-strong)'}`,
+        background: checked ? 'var(--danger)' : 'transparent', color: 'var(--on-accent)',
+      }}>
+        {checked && <IconCheck size={13} stroke={3.2} />}
+      </span>
+      <span style={{ flex: 1 }}>
+        <span style={{ display: 'block', fontSize: 'var(--text-md)', fontWeight: 600 }}>{label}</span>
+        <span style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{hint}</span>
+      </span>
+    </label>
   );
 }

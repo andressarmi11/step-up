@@ -2,7 +2,7 @@
 -- Sin Docker: `scripts/pgtap/run.sh`. Todo se deshace al final.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(27);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000f1', 'fer@example.com'),
@@ -107,6 +107,16 @@ select is(jsonb_array_length((select g -> 'recurring' from jsonb_array_elements(
 select is((select count(*)::int from information_schema.role_table_grants
   where table_schema = 'public' and table_name in ('shared_freezes', 'shared_notices')
     and grantee in ('anon', 'authenticated')), 0, 'Sin permisos de tabla para anon ni authenticated (0070)');
+
+-- 0071 (audit 2026-12-14, PRIV-1): the daily purge drops freeze notices
+-- older than 30 days and keeps the recent ones.
+insert into public.shared_notices (group_id, kind, created_at, sent_at)
+  values (pg_temp.g(), 'freeze', now() - interval '31 days', now() - interval '31 days');
+select public.cleanup_expired();
+select is((select count(*)::int from public.shared_notices where group_id = pg_temp.g() and created_at < now() - interval '30 days'), 0,
+  'La purga borra los avisos de congelar de más de 30 días (0071)');
+select ok((select count(*) from public.shared_notices where group_id = pg_temp.g() and created_at > now() - interval '30 days') > 0,
+  'Y deja los recientes');
 
 select * from finish();
 rollback;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { balanceTotals, paidTotals } from './balanceTotals';
+import { balanceTotals, paidTotals, untilSameDay } from './balanceTotals';
 import { countsInAnalytics, SAVINGS_CATEGORY_ID, type Transaction } from '../types';
 
 const tx = (p: Partial<Transaction>): Transaction => ({
@@ -56,5 +56,23 @@ describe('paidTotals (audit 2026-12-11, FIN-1: Inicio › Resumen, D1 a)', () =>
       tx({ amount: 250_000, status: 'pending' }),
     ]);
     expect(totals).toEqual({ income: 2_000_000, expense: 400_000, saved: 500_000 });
+  });
+});
+
+describe('untilSameDay (audit 2026-12-14, FIN-1: "vs la anterior", D1 a)', () => {
+  it('day 3 of the quincena is compared with day 3 of the previous one', () => {
+    const prev = [
+      tx({ amount: 40_000, date: '2026-11-25' }),
+      tx({ amount: 40_000, date: '2026-11-27' }),
+      tx({ amount: 1_020_000, date: '2026-12-05' }),
+    ];
+    const now = [tx({ amount: 40_000, date: '2026-12-10' }), tx({ amount: 40_000, date: '2026-12-12' })];
+    const before = paidTotals(untilSameDay(prev, '2026-11-25', '2026-12-10', '2026-12-12'));
+    // Same pace, same figure: 0 %, not −93 % against the whole quincena.
+    expect(before.expense).toBe(paidTotals(now).expense);
+  });
+  it('the last day reaches the whole previous quincena', () => {
+    const prev = [tx({ amount: 10, date: '2026-11-25' }), tx({ amount: 20, date: '2026-12-09' })];
+    expect(untilSameDay(prev, '2026-11-25', '2026-12-10', '2026-12-24')).toHaveLength(2);
   });
 });

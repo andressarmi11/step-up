@@ -19,11 +19,12 @@ interface Calls {
   passwordSignIns: string[];
   passwordUpdates: string[];
   logouts: number;
+  logoutScopes: string[];
   rpcs: string[];
 }
 
 async function fakeBackend(context: BrowserContext): Promise<Calls> {
-  const calls: Calls = { passwordSignIns: [], passwordUpdates: [], logouts: 0, rpcs: [] };
+  const calls: Calls = { passwordSignIns: [], passwordUpdates: [], logouts: 0, logoutScopes: [], rpcs: [] };
   const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
   const exp = Math.floor(Date.now() / 1000) + 3600 * 24;
   const accessToken = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: USER_ID, role: 'authenticated', exp })}.sig`;
@@ -66,6 +67,7 @@ async function fakeBackend(context: BrowserContext): Promise<Calls> {
     }
     if (url.pathname.startsWith('/auth/v1/logout')) {
       calls.logouts += 1;
+      calls.logoutScopes.push(url.searchParams.get('scope') ?? '');
       return route.fulfill({ status: 204, headers: cors });
     }
     if (url.pathname.startsWith('/auth/v1/')) return json(200, {});
@@ -176,6 +178,18 @@ test('sign out keeps this phone\'s data unless "erase it from this phone" is tic
   expect(calls.logouts).toBe(1);
   expect(await count(page, 'transactions')).toBeGreaterThan(0);
 
+  // 1b. Audit 2026-12-14 (Root's D9): "en todos mis dispositivos" signs out
+  // every session of the account, this one included.
+  await signIn(page);
+  await page.goto('ajustes');
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  sheet = page.getByRole('alertdialog', { name: '¿Cerrar sesión?' });
+  await sheet.getByText('Cerrar sesión en todos mis dispositivos').click();
+  await expect(sheet.getByRole('checkbox', { name: /Cerrar sesión en todos mis dispositivos/ })).toBeChecked();
+  await sheet.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await expect(page.getByLabel('Correo')).toBeVisible();
+  expect(calls.logoutScopes).toEqual(['local', 'global']);
+
   // 2. Sign in again and sign out wiping the phone.
   await signIn(page);
   await page.evaluate(() => localStorage.setItem('movimientos.collapsed', '["2026-09-Q1"]'));
@@ -192,7 +206,7 @@ test('sign out keeps this phone\'s data unless "erase it from this phone" is tic
   await expect(page.getByLabel('Correo')).toBeVisible({ timeout: 15_000 });
   // The email survives the wipe's reload too (sessionStorage, not localStorage).
   await expect(page.getByLabel('Correo')).toHaveValue(EMAIL);
-  expect(calls.logouts).toBe(2);
+  expect(calls.logouts).toBe(3);
   // Nothing of the account is left: no transactions, no owner marker, no preferences.
   await expect.poll(() => count(page, 'transactions')).toBe(0);
   expect(await count(page, 'meta')).toBe(0);

@@ -22,6 +22,7 @@ const NOTES: Record<string, TextKey[]> = {
   '1.45': ['whatsNew.v145a'],
   '1.46': ['whatsNew.v146a'],
   '1.47': ['whatsNew.v147a'],
+  '1.48': ['whatsNew.v148a', 'whatsNew.v148b'],
 };
 
 const minorOf = (v: string) => v.split('.').slice(0, 2).join('.');

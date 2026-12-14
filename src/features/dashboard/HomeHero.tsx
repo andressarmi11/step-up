@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { formatMoney } from '@/domain/money/format';
 import { balanceAmount, type Transaction } from '@/domain/types';
-import type { DailyAllowance } from '@/domain/period/today';
+import { todayLeft, type DailyAllowance } from '@/domain/period/today';
 import { useLanguage, useT } from '@/i18n/language';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { daysLeftText } from '@/lib/daysLeftText';
@@ -22,16 +22,6 @@ import type { Look } from '@/lib/look';
  * Tapping "Hoy llevas" lists today's items, "Hoy mejor no gastar" when what's
  * due takes the rest, and a period with no income yet says how to get a figure.
  */
-/**
- * The big figure (Root, 2026-12-13): what is still free today, the day's
- * allowance minus what already went today; past it, how much over.
- * "Hoy llevas X de Y" under it keeps the whole allowance.
- */
-export function todayLeft({ perDay, spentToday, short }: Pick<DailyAllowance, 'perDay' | 'spentToday' | 'short'>): { over: boolean; amount: number } {
-  const left = perDay - spentToday;
-  return left < 0 && !short ? { over: true, amount: -left } : { over: false, amount: Math.max(left, 0) };
-}
-
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** "Miércoles 16" or, with the month, "Miércoles 16 de Diciembre" (weekday and month capitalised). */
@@ -136,7 +126,7 @@ export function HomeHero({ look, allowance, period, periodName, noIncome, bars, 
 
   if (look === 'c') {
     return (
-      <section data-testid="today-allowance" data-tour="hoy" aria-label={t('today.title')} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <section data-testid="today-allowance" data-tour="hoy" aria-label={label} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div>
           <span style={{ display: 'block', fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{weekdayLabel(today, language, true)}</span>
           <h1 style={{ margin: '2px 0 0', fontSize: 'var(--fs-34)', fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1.1 }}>{periodName}</h1>
@@ -148,7 +138,7 @@ export function HomeHero({ look, allowance, period, periodName, noIncome, bars, 
 
   if (look === 'b') {
     return (
-      <section data-testid="today-allowance" data-tour="hoy" aria-label={t('today.title')} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '16px 0 4px', textAlign: 'center' }}>
+      <section data-testid="today-allowance" data-tour="hoy" aria-label={label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '16px 0 4px', textAlign: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-15)', color: over ? 'var(--danger-text)' : 'var(--text-muted)' }}>
           <span data-testid="today-label">{label}</span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 24, padding: '0 8px', borderRadius: 6, background: 'var(--surface)', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
@@ -171,7 +161,7 @@ export function HomeHero({ look, allowance, period, periodName, noIncome, bars, 
     padding: 20, display: 'flex', flexDirection: 'column', gap: 12,
   };
   return (
-    <section data-testid="today-allowance" data-tour="hoy" aria-label={t('today.title')} style={box}>
+    <section data-testid="today-allowance" data-tour="hoy" aria-label={label} className="on-hero" style={box}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         {/* Over today: the label turns into a red pill, the one alert on the indigo card. */}
         <span data-testid="today-label" style={over ? {

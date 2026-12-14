@@ -63,3 +63,15 @@ describe('Valor de la cuota (audit 2026-12-11, FIN-5)', () => {
     expect(installmentValue('400.000', 'COP')).toBe(400000);
   });
 });
+
+describe('Repetidos with cents in another currency (audit 2026-12-14, FIN-3)', () => {
+  it('US$ 9,99 is shown as 9.99 and saved back as 9.99, not 10', () => {
+    const shown = unitsTyped(9.99, 'USD');
+    expect(shown).toBe('9.99');
+    expect(parseTypedUnits(shown, 'USD')).toBe(9.99);
+    expect(parseTypedUnits(cleanTyped('9,99', 'USD'), 'USD')).toBe(9.99);
+  });
+  it('whole pesos stay whole', () => {
+    expect(parseTypedUnits(unitsTyped(80_000, 'COP'), 'COP')).toBe(80_000);
+  });
+});

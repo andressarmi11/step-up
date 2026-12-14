@@ -6,6 +6,7 @@ import { BANK_NOTICES_ON } from '@/lib/bankNotifications';
 import { AutomationSection } from './AutomationSection';
 import { BankNoticesSection } from './BankNoticesSection';
 import { InstallShortcuts } from './InstallShortcuts';
+import { ShortcutKeysSection } from './ShortcutKeysSection';
 import { SettingsGroup, useSettingsBack } from './ui';
 
 const STEPS: TextKey[] = ['set.shortcutStep1', 'set.shortcutStep2', 'set.shortcutStep3'];
@@ -34,6 +35,9 @@ export function ShortcutsScreen() {
       <InstallShortcuts />
 
       <AutomationSection />
+
+      {/* Each key and its last use, to delete the ones no longer used (audit 2026-12-14, D9). */}
+      <ShortcutKeysSection />
 
       <SettingsGroup title={t('set.howToBuild')}>
         {STEPS.map((key, i) => (

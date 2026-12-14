@@ -52,6 +52,16 @@ export function everyday(tx: Transaction, day: ISODate, repeating: ReadonlySet<s
     && !(tx.sharedExpenseId && repeating.has(tx.sharedExpenseId));
 }
 
+/**
+ * A card row that already happened (Inicio › Recientes, audit 2026-12-14
+ * FIN-5): not a planned one, written before its date (cuotas 2..N, a bill
+ * set ahead), and not a repeat. A late entry (written after its date) counts.
+ */
+export function cardHappened(tx: Transaction): boolean {
+  const made = createdDay(tx);
+  return !tx.recurringRuleId && !(made !== null && made < tx.date);
+}
+
 /** The device's local day a row was written, or null when unknown. */
 function createdDay(tx: Transaction): ISODate | null {
   const c = new Date(tx.createdAt);
@@ -160,4 +170,16 @@ export function payToSplit(
     if (!best || tx.date > best.date || (tx.date === best.date && tx.amount > best.amount)) best = tx;
   }
   return best;
+}
+
+/**
+ * The big figure of Inicio (Root, 2026-12-13): what is still free today, the
+ * day's allowance minus what already went today; past it, how much over.
+ * A card purchase made today lowers it too (audit 2026-12-14, FIN-2; Root's
+ * D2 b), so the card never reads as free money. Only this figure: perDay,
+ * "Hoy llevas X de Y" and A-7 (payment date) stay as they are.
+ */
+export function todayLeft({ perDay, spentToday, cardToday, short }: Pick<DailyAllowance, 'perDay' | 'spentToday' | 'cardToday' | 'short'>): { over: boolean; amount: number } {
+  const left = perDay - spentToday - cardToday;
+  return left < 0 && !short ? { over: true, amount: -left } : { over: false, amount: Math.max(left, 0) };
 }

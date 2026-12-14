@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyAllowance, payToSplit } from './today';
+import { cardHappened, dailyAllowance, payToSplit, todayLeft } from './today';
 import { calculatePeriod } from './period';
 import { calculatePeriodBalance } from './balance';
 import { withResolvedPeriods } from './resolve';
@@ -186,5 +186,39 @@ describe('payToSplit across devices (F-6)', () => {
   });
   it('an older split belongs to an older pay', () => {
     expect(pick(['2026-10-12'])?.id).toBe('p');
+  });
+});
+
+describe('todayLeft: the big figure of Inicio (1.47.0; audit 2026-12-14 FIN-2, D2 b)', () => {
+  const base = { perDay: 50_000, spentToday: 0, cardToday: 0, short: false };
+  it('what is left today', () => {
+    expect(todayLeft({ ...base, spentToday: 20_000 })).toEqual({ over: false, amount: 30_000 });
+  });
+  it('spending exactly the allowance leaves 0, not "Te pasaste"', () => {
+    expect(todayLeft({ ...base, spentToday: 50_000 })).toEqual({ over: false, amount: 0 });
+  });
+  it('past it, how much over', () => {
+    expect(todayLeft({ ...base, spentToday: 70_000 })).toEqual({ over: true, amount: 20_000 });
+  });
+  it('a card purchase made today lowers it too', () => {
+    expect(todayLeft({ ...base, cardToday: 80_000 })).toEqual({ over: true, amount: 30_000 });
+    expect(todayLeft({ ...base, spentToday: 10_000, cardToday: 15_000 })).toEqual({ over: false, amount: 25_000 });
+  });
+  it('allowance 0: over without short, nothing to show with short ("Hoy mejor no gastar")', () => {
+    expect(todayLeft({ ...base, perDay: 0, spentToday: 3_000 })).toEqual({ over: true, amount: 3_000 });
+    expect(todayLeft({ ...base, perDay: 0, spentToday: 3_000, short: true })).toEqual({ over: false, amount: 0 });
+  });
+});
+
+describe('cardHappened: Recientes and card rows (audit 2026-12-14, FIN-5)', () => {
+  it('a purchase written on its day, or later, happened', () => {
+    expect(cardHappened(tx({ date: '2026-12-14', createdAt: '2026-12-14T15:00:00' }))).toBe(true);
+    expect(cardHappened(tx({ date: '2026-12-10', createdAt: '2026-12-14T15:00:00' }))).toBe(true);
+  });
+  it('cuota 2 of 3, written with the purchase, waits for its day', () => {
+    expect(cardHappened(tx({ date: '2026-12-14', createdAt: '2026-11-14T15:00:00', installmentNumber: 2 }))).toBe(false);
+  });
+  it('a card repeat is a planned bill', () => {
+    expect(cardHappened(tx({ date: '2026-12-14', createdAt: '2026-12-14T15:00:00', recurringRuleId: 'r1' }))).toBe(false);
   });
 });
