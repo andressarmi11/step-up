@@ -2679,6 +2679,7 @@ export const ES = {
     'reach.withMoves': 'Simulado con los pagos que pasaste.',
     'afford.overToday': 'Hoy te pasas por {amount}; desde mañana quedan {perDay} al día.',
     'afford.total': 'Total con intereses',
+    'reach.overdue': 'Además debes {amount} vencidos de tarjeta.',
     'reach.unmove': 'Dejarlo en su fecha',
     'whatsNew.v148a': 'Nuevo en Inicio: ¿Me alcanza? te dice cómo queda tu quincena antes de comprar, de contado o con tarjeta a cuotas.',
     'whatsNew.v148b': 'Y Cómo llegas te muestra tu saldo día a día hasta el próximo pago.',

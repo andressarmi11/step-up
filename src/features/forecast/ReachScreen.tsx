@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Screen } from '@/components/ui/Screen';
 import { formatMoney } from '@/domain/money/format';
 import { forecast, forecastVerdict, type Forecast, type ForecastItem } from '@/domain/period/forecast';
+import { unpaidBalances } from '@/domain/credit-card/availableCredit';
 import { useT } from '@/i18n/language';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { Notes, Verdict, box, fieldLabel } from './parts';
@@ -23,6 +24,8 @@ export function ReachScreen() {
   const verdict = forecastVerdict(f, usual, today);
   const payDay = Number(base.payDay.slice(8));
   const cardName = new Map(methods.map((m) => [m.id, m.name]));
+  // Card statements already late from earlier periods: not this period's money, said apart (Root, 2026-12-14, D7).
+  const overdue = unpaidBalances(methods, rows, today).filter((b) => b.paymentDate < base.start).reduce((a, b) => a + b.total, 0);
   const low = f.points.reduce((a, p) => (p.balance < a.balance ? p : a), f.points[0] ?? { date: today, balance: f.start });
 
   // Short in the middle and back above 0 later still lacks the lowest day's money (mesa review).
@@ -42,6 +45,11 @@ export function ReachScreen() {
     <Screen title={fill(t('reach.title'), { day: payDay })} subtitle={t('reach.subtitle')} back={{ label: t('nav.home'), to: '/' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16, paddingBottom: 24 }}>
         <Verdict testId="reach-verdict" verdict={verdict} title={fill(t(`reach.${verdict}`), { day: payDay })} note={note} />
+        {overdue > 0 && (
+          <p data-testid="reach-overdue" className="figures" style={{ margin: 0, padding: '0 4px', fontSize: 'var(--fs-15)', color: 'var(--danger-text)' }}>
+            {fill(t('reach.overdue'), { amount: formatMoney(overdue) })}
+          </p>
+        )}
 
         <section style={box}>
           <Chart f={f} moved={moved} today={today} label={t('reach.chart')} todayLabel={t('reach.today')} />

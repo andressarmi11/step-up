@@ -3252,8 +3252,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/ingest/pushText.gen.js": {
-    "mtime": 1797267941.0807052,
-    "seen": 1797282936.571945,
+    "mtime": 1797283013.7133465,
+    "seen": 1797283404.7124662,
     "ast_hash": "4257846e85960731538d9d691f7a8ec6",
     "semantic_hash": ""
   },
@@ -3612,9 +3612,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797282921.6346679,
-    "seen": 1797282936.5720208,
-    "ast_hash": "0dd20ce8c947ffc59f9305514746ad91",
+    "mtime": 1797283335.287833,
+    "seen": 1797283404.712548,
+    "ast_hash": "fb65c2ffab145e09f22c94c8b184667e",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -4626,15 +4626,15 @@
     "semantic_hash": ""
   },
   "src/i18n/texts.en.ts": {
-    "mtime": 1797282869.9627178,
-    "seen": 1797282936.5718925,
-    "ast_hash": "814a298eaa46699a6be472a35b78283c",
+    "mtime": 1797283335.1555736,
+    "seen": 1797283404.7124078,
+    "ast_hash": "d397d4b356edb7b9d8563ddd6d7943cb",
     "semantic_hash": ""
   },
   "src/i18n/texts.es.ts": {
-    "mtime": 1797282869.9618826,
-    "seen": 1797282936.5718937,
-    "ast_hash": "ffc26c70dd023d6e5c62881a4a42238e",
+    "mtime": 1797283335.15382,
+    "seen": 1797283404.7124093,
+    "ast_hash": "88ac2a02ede6dbe31b137726dba33f7b",
     "semantic_hash": ""
   },
   "e2e/75-card-reconcile-templates.spec.ts": {
@@ -5376,9 +5376,9 @@
     "semantic_hash": ""
   },
   "e2e/95-afford-and-reach.spec.ts": {
-    "mtime": 1797282881.0230768,
-    "seen": 1797282936.5714197,
-    "ast_hash": "0000ffb4720a02035c802bb469588ddb",
+    "mtime": 1797283335.157353,
+    "seen": 1797283404.7118442,
+    "ast_hash": "93dd8d9a3b08739508d91c56a76b3a52",
     "semantic_hash": ""
   },
   "src/domain/period/forecast.test.ts": {
@@ -5406,9 +5406,9 @@
     "semantic_hash": ""
   },
   "src/features/forecast/ReachScreen.tsx": {
-    "mtime": 1797282869.958463,
-    "seen": 1797282936.5717478,
-    "ast_hash": "5e6e742edbd52bc3aeeb86b56f92829c",
+    "mtime": 1797283335.1442273,
+    "seen": 1797283404.7122116,
+    "ast_hash": "e689e32b45b7f06923fa84c2ff299453",
     "semantic_hash": ""
   },
   "src/features/forecast/parts.tsx": {

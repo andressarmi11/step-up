@@ -2664,6 +2664,7 @@ export const EN: Partial<Record<TextKey, string>> = {
     'reach.withMoves': 'Simulated with the payments you moved.',
     'afford.overToday': 'Today you go over by {amount}; from tomorrow {perDay} a day is left.',
     'afford.total': 'Total with interest',
+    'reach.overdue': 'You also owe {amount} overdue on your card.',
     'reach.unmove': 'Keep it on its date',
     'whatsNew.v148a': 'New on Inicio: Can I afford it? shows how your pay period looks before you buy, in cash or by card in instalments.',
     'whatsNew.v148b': 'And How you reach your pay shows your balance day by day until your next pay.',

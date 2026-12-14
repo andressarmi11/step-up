@@ -115,6 +115,7 @@ test('Cómo llegas al 25: the balance to the next pay, and moving a bill is only
   await expect(page.getByTestId('reach-verdict')).toHaveAttribute('data-verdict', 'calm');
   await expect(page.getByTestId('reach-chart')).toBeVisible();
   await expect(page.getByTestId('reach-items')).toContainText('Arriendo');
+  await expect(page.getByTestId('reach-overdue')).toHaveCount(0);
 
   // Spending 150.000 a day runs short before the 25th.
   await page.getByTestId('reach-daily').fill('150000');
@@ -129,6 +130,26 @@ test('Cómo llegas al 25: the balance to the next pay, and moving a bill is only
   // Nothing was saved: the rent is still pending on Inicio.
   await page.goto('');
   await expect(page.getByTestId('today-amount')).toHaveText(/60\.000/);
+});
+
+test('Cómo llegas al 25 also says what is overdue on a card from an earlier period', async ({ page }) => {
+  await page.clock.setFixedTime(NOW);
+  await page.goto('');
+  await seed(page);
+  await page.evaluate(() => new Promise<void>((resolve) => {
+    const open = indexedDB.open('myfinance_v1');
+    open.onsuccess = () => {
+      const tx = open.result.transaction('transactions', 'readwrite');
+      const at = '2026-09-10T12:00:00.000Z';
+      tx.objectStore('transactions').put({
+        id: 'old-card', type: 'expense', concept: 'Ropa', amount: 180_000, date: '2026-09-10', categoryId: 'cat-compras',
+        paymentMethodId: 'pm-tc', status: 'pending', quincenaKey: null, cyclePaymentDate: '2026-10-02', cycleCutoffDate: '2026-09-15', createdAt: at, updatedAt: at,
+      });
+      tx.oncomplete = () => resolve();
+    };
+  }));
+  await page.goto('como-llegas');
+  await expect(page.getByTestId('reach-overdue')).toHaveText(/Además debes \$\s?180\.000 vencidos de tarjeta\./);
 });
 
 test('Texto grande at 360 px: both screens fit without sideways scrolling', async ({ page }) => {

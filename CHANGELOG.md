@@ -27,7 +27,8 @@ so each heading is unique; the dates are the real ones.
   programado (cuentas, la tarjeta agrupada por extracto, ingresos por llegar)
   y tu gasto del día a día (promedio de 6 semanas, sin compras con tarjeta;
   se puede cambiar). Dice si llegas tranquilo, justo o el día que te quedas
-  corto. Pasar un pago al próximo pago es solo simulación.
+  corto. Pasar un pago al próximo pago es solo simulación. Si debes una
+  tarjeta vencida de quincenas anteriores, lo dice aparte («Además debes…»).
 - Todo se calcula en el teléfono con las mismas cifras de Inicio
   (`domain/period/forecast.ts`, 25 pruebas): no cambian «Puedes gastar
   hoy», el número grande ni A-7. Sin servidor ni migración.
