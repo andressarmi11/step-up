@@ -92,6 +92,8 @@ export function HomeHero({ look, allowance, period, periodName, noIncome, bars, 
       data-testid="today-spent-button"
       aria-expanded={list}
       onClick={() => setList((v) => !v)}
+      // 32 px tall on one line: .hit grows the touch area to 44 (the card line used to make it two lines).
+      className="hit"
       style={look === 'b' ? {
         alignSelf: 'center', minHeight: 32, padding: '6px 14px', borderRadius: 999, border: 'none', background: 'var(--surface-sunken)',
         font: 'inherit', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', cursor: 'pointer',
