@@ -18,6 +18,8 @@ export interface DailyAllowance {
   spentToday: number;
   /** Card purchases dated today: they leave on the statement's period, so they only show. */
   cardToday: number;
+  /** When the first of those card purchases is paid (its statement's payment date), or null. */
+  cardPayDate: ISODate | null;
   /** Days still to cover, today included. */
   days: number;
   /** The period's remainder without what a shared account still owes you. */
@@ -87,6 +89,7 @@ export function dailyAllowance(
 ): DailyAllowance {
   let spentToday = 0;
   let cardToday = 0;
+  let cardPayDate: ISODate | null = null;
   let owedToYou = 0;
   for (const tx of transactions) {
     if (tx.type === 'income' && tx.sharedKind && tx.status !== 'paid' && tx.status !== 'cancelled' && tx.chargePeriodKey === key) {
@@ -94,7 +97,10 @@ export function dailyAllowance(
     }
     if (!everyday(tx, today, repeating)) continue;
     if (tx.chargePeriodKey === key) spentToday += balanceAmount(tx);
-    else if (tx.cyclePaymentDate) cardToday += balanceAmount(tx);
+    else if (tx.cyclePaymentDate) {
+      cardToday += balanceAmount(tx);
+      if (!cardPayDate || tx.cyclePaymentDate < cardPayDate) cardPayDate = tx.cyclePaymentDate;
+    }
   }
   const days = daysLeft(today, periodEnd) + 1;
   const available = remainder - owedToYou + spentToday;
@@ -102,6 +108,7 @@ export function dailyAllowance(
     perDay: available > 0 ? Math.floor(available / days) : 0,
     spentToday,
     cardToday,
+    cardPayDate,
     days,
     free: remainder - owedToYou,
     short: available <= 0,
@@ -175,11 +182,11 @@ export function payToSplit(
 /**
  * The big figure of Inicio (Root, 2026-12-13): what is still free today, the
  * day's allowance minus what already went today; past it, how much over.
- * A card purchase made today lowers it too (audit 2026-12-14, FIN-2; Root's
- * D2 b), so the card never reads as free money. Only this figure: perDay,
- * "Hoy llevas X de Y" and A-7 (payment date) stay as they are.
+ * A card purchase paid in a later period doesn't lower it (Root, 2026-12-14,
+ * option B, D2 b -> c): no money leaves today, the card is paid with that
+ * period's money (A-7). Inicio shows it apart, with its payment date.
  */
-export function todayLeft({ perDay, spentToday, cardToday, short }: Pick<DailyAllowance, 'perDay' | 'spentToday' | 'cardToday' | 'short'>): { over: boolean; amount: number } {
-  const left = perDay - spentToday - cardToday;
+export function todayLeft({ perDay, spentToday, short }: Pick<DailyAllowance, 'perDay' | 'spentToday' | 'short'>): { over: boolean; amount: number } {
+  const left = perDay - spentToday;
   return left < 0 && !short ? { over: true, amount: -left } : { over: false, amount: Math.max(left, 0) };
 }

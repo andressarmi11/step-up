@@ -40,6 +40,30 @@ async function noSideScroll(page: Page): Promise<void> {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 }
 
+test('Inicio: a card purchase paid in a later period leaves the big figure alone and shows apart (option B)', async ({ page }) => {
+  await page.clock.setFixedTime(NOW);
+  await page.goto('');
+  await seed(page);
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const now = new Date().toISOString();
+    const open = indexedDB.open('myfinance_v1');
+    open.onsuccess = () => {
+      const tx = open.result.transaction('transactions', 'readwrite');
+      tx.objectStore('transactions').put({
+        id: 'shoes', type: 'expense', concept: 'Zapatos', amount: 300_000, date: '2026-10-15', categoryId: 'cat-compras',
+        paymentMethodId: 'pm-tc', status: 'pending', cyclePaymentDate: '2026-11-02', quincenaKey: null, createdAt: now, updatedAt: now,
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    };
+  }));
+  await page.reload();
+  await expect(page.getByTestId('today-amount')).toHaveText(/60\.000/);
+  await expect(page.getByTestId('today-label')).not.toHaveText('Te pasaste hoy');
+  await expect(page.getByTestId('today-card')).toHaveText(/Con tarjeta hoy \$\s?300\.000 · Se paga el 2 Nov/i);
+  await noSideScroll(page);
+});
+
 test('Inicio offers both, and nothing else on Inicio changes', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   await page.goto('');
@@ -89,6 +113,10 @@ test('¿Me alcanza?: cash today, too much, and a card whose first instalment has
   await expect(page.getByText('¿Es la tasa anual (E.A.)?')).toBeVisible();
   await page.getByRole('button', { name: /Usar .* % al mes/ }).click();
   await expect(page.getByTestId('afford-rate')).toHaveValue('2,00');
+  // Paid in a later period: today doesn't move, the effect is on that period (Root, option B).
+  await expect(page.getByTestId('afford-today')).toContainText(/Te queda hoy\s*\$\s?60\.000 · Sin cambio/);
+  await expect(page.getByTestId('afford-pay-range')).toContainText('2 de Noviembre');
+  await expect(page.getByTestId('afford-effect')).toContainText('Cuando pagues la tarjeta');
   await expect(page.getByText('Cálculo orientativo con lo que tienes anotado. No es asesoría financiera.')).toBeVisible();
   await noSideScroll(page);
 

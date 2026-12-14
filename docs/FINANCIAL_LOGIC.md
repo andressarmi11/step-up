@@ -103,11 +103,16 @@ The Dashboard's three numbers:
   (not repeats, planned bills, savings or shared payments) charged to this
   period. `cardToday`: the same kind of purchase with a credit card, charged
   to the period the card is paid (A-7: payment date).
-- `todayLeft` (the big figure on Inicio, 1.47–1.48): `perDay − spentToday −
-  cardToday`. Below 0 and not `short`, the label is "Te pasaste hoy" and the
-  figure is the excess. Only this figure takes `cardToday` off (audit
-  2026-12-14, D2 b): `perDay`, "Hoy llevas X de Y", Te queda, the AI and
-  Repartir keep their rules.
+- `todayLeft` (the big figure on Inicio, 1.47; Root 2026-12-14 option B,
+  1.49.1): `perDay − spentToday`. Below 0 and not `short`, the label is "Te
+  pasaste hoy" and the figure is the excess. `cardToday` no longer lowers it
+  (it did in 1.48–1.49.0, D2 b): no money leaves today and the card is paid
+  with its own period's money. Inicio shows it apart: "Con tarjeta hoy $ X ·
+  Se paga el <cardPayDate>". A card paid in this same period is in
+  `spentToday`, like cash.
+- ¿Me alcanza? with a card follows the same rule: paid in this period, it
+  goes today like cash; paid later, a "Hoy" block says today doesn't change
+  and "Cuando pagues la tarjeta" shows that period's per day and remainder.
 - Resumen "vs la anterior": while the period runs, the previous period counts
   only up to the same day (`untilSameDay` in `domain/totals/balanceTotals.ts`,
   audit 2026-12-14 D1 a).

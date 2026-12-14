@@ -114,15 +114,27 @@ describe('afford', () => {
     expect(tomorrow.perDay).toBe(r.perDay!.after);
   });
 
-  it('a card purchase today lowers the big figure now, as Inicio will (D2 b), wherever its instalment falls', () => {
-    const before = [income(2_000_000), tx({ amount: 1_000_000, date: '2026-10-11' })];
-    const now = money(before);
+  it('a card paid in a later period leaves today alone; that period loses it (Root, option B)', () => {
+    const before = [income(2_000_000), tx({ amount: 1_000_000, date: '2026-10-11' }), income(1_600_000, { date: '2026-10-25' })];
     const next = money(before, nextPeriodKey(key, pay));
-    const r = afford({ out: 80_000, base: next, spendsToday: false, usual: 0, cardNow: { today: now, amount: 80_000 } });
-    expect(r.today).toEqual({ before: 100_000, after: 20_000 });
+    const r = afford({ out: 80_000, base: next, spendsToday: false, usual: 0 });
+    expect(r.today).toBeNull();
+    expect(r.perDay!.after).toBeLessThan(r.perDay!.before);
     const after = withResolvedPeriods([...before, tx({ amount: 80_000, date: today, createdAt: `${today}T15:00:00`, status: 'pending', paymentMethodId: 'visa', cyclePaymentDate: '2026-11-02' })]);
     const a = dailyAllowance(after, key, calculatePeriodBalance(after, key).remainder, today, '2026-10-24');
-    expect(todayLeft(a)).toEqual({ over: false, amount: 20_000 });
+    // Inicio: the big figure doesn't move; the purchase shows apart with its payment date.
+    expect(todayLeft(a)).toEqual({ over: false, amount: 100_000 });
+    expect(a.cardToday).toBe(80_000);
+    expect(a.cardPayDate).toBe('2026-11-02');
+  });
+
+  it('a card paid in this period goes today, like cash, as Inicio counts it in "Hoy llevas"', () => {
+    const before = [income(2_000_000), tx({ amount: 1_000_000, date: '2026-10-11' })];
+    const r = afford({ out: 80_000, base: money(before), spendsToday: true, usual: 0 });
+    const after = withResolvedPeriods([...before, tx({ amount: 80_000, date: today, createdAt: `${today}T15:00:00`, status: 'pending', paymentMethodId: 'visa', cyclePaymentDate: '2026-10-20' })]);
+    const a = dailyAllowance(after, key, calculatePeriodBalance(after, key).remainder, today, '2026-10-24');
+    expect(r.today!.after).toBe(todayLeft(a).amount);
+    expect(a.cardToday).toBe(0);
   });
 
   it('a bill of this period (a card instalment due in it) lowers every day', () => {

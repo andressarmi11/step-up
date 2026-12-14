@@ -32,6 +32,9 @@ const group = (digits: string) => (digits ? new Intl.NumberFormat('es-CO').forma
  * instalment, is a bill of the period it falls in. Nothing is written
  * unless "Anotarlo" opens Nuevo movimiento and the person saves it there.
  */
+const blockTitle = { margin: '0 0 4px', fontSize: 'var(--fs-13)', fontWeight: 500, color: 'var(--text-muted)' } as const;
+const blockSub = { margin: '0 0 4px', fontSize: 'var(--fs-13)', lineHeight: 1.4, color: 'var(--text-muted)' } as const;
+
 export function AffordScreen() {
   const t = useT();
   const { today, schedule, methods, rows, base, next, usual, repeating } = useMoneyNow();
@@ -59,8 +62,12 @@ export function AffordScreen() {
   // The period's lowest day, with your usual spending: money still to come in doesn't count yet (mesa F6).
   const lowest = useMemo(() => forecast(rows, base, today, usual).lowest, [rows, base, today, usual]);
 
-  const spendsToday = !card && when === 'today';
-  const result = target && amount > 0 ? afford({ out: plan.first, base: target, spendsToday, usual, lowest, cardNow: card ? { today: base, amount: plan.first } : undefined }) : null;
+  // Cash today, or a card paid in this same period: it counts in "Hoy llevas", as Inicio will show.
+  // A card paid in a later period leaves today alone (Root, 2026-12-14, option B).
+  const spendsToday = card ? cardKey === base.key : when === 'today';
+  const later = !!card && !!target && !target.current;
+  const result = target && amount > 0 ? afford({ out: plan.first, base: target, spendsToday, usual, lowest }) : null;
+  const todayNow = base.perDay - base.spentToday;
 
   const setRate = (text: string) => {
     const clean = text.replace(/[^\d.,]/g, '').slice(0, 7);
@@ -80,6 +87,7 @@ export function AffordScreen() {
     if (result.verdict === 'unknown') note = fill(t('afford.unknownNote'), { day: until });
     else if (result.verdict === 'no') note = fill(t('afford.noNote'), { amount: formatMoney(-result.left) });
     else if (result.today && result.today.after < 0 && result.perDay) note = fill(t('afford.overToday'), { amount: formatMoney(-result.today.after), perDay: formatMoney(result.perDay.after) });
+    else if (result.perDay && target && !target.current) note = fill(t('afford.fromNote'), { date: dateLabel(target.start, t, 'long'), amount: formatMoney(result.perDay.after) });
     else note = result.perDay ? fill(t('afford.perDayNote'), { amount: formatMoney(result.perDay.after) }) : fill(t('afford.leftNote'), { amount: formatMoney(result.left), day: until });
     if (card && n > 1 && plan.interest) note += ` ${fill(t('afford.interestNote'), { amount: formatMoney(plan.interest) })}`;
   }
@@ -174,14 +182,27 @@ export function AffordScreen() {
           amount === 0 && <p style={{ margin: 0, padding: '0 4px', fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{t('afford.enterAmount')}</p>
         )}
 
+        {result && later && (
+          <section style={box} data-testid="afford-today">
+            <h2 style={blockTitle}>{t('afford.todayBlock')}</h2>
+            <p style={blockSub}>{t('afford.todayNoMoney')}</p>
+            <Kv label={t('afford.leftToday')} text={`${formatMoney(todayNow)} · ${t('afford.noChange')}`} />
+          </section>
+        )}
+
         {result && target && (result.verdict !== 'unknown' || (card && n > 1)) && (
           <section style={box} data-testid="afford-effect">
-            <h2 style={{ margin: '0 0 4px', fontSize: 'var(--fs-13)', fontWeight: 500, color: 'var(--text-muted)' }}>
-              {card && payDate ? fill(t('afford.firstOn'), { date: dateLabel(payDate, t, 'long') }) : fill(t('afford.howUntil'), { day: until })}
+            <h2 style={blockTitle}>
+              {later ? t('afford.onCardPay') : card && payDate ? fill(t('afford.firstOn'), { date: dateLabel(payDate, t, 'long') }) : fill(t('afford.howUntil'), { day: until })}
             </h2>
+            {later && payDate && (
+              <p style={blockSub} data-testid="afford-pay-range">
+                {fill(t('afford.payRange'), { date: dateLabel(payDate, t, 'long'), start: dateLabel(target.start, t), end: dateLabel(target.end, t) })}
+              </p>
+            )}
             {result.today && <Kv label={t('afford.leftToday')} before={result.today.before} after={result.today.after} />}
             {result.verdict !== 'unknown' && result.perDay && <Kv label={t(spendsToday ? 'afford.perDayTomorrow' : 'afford.perDay')} before={result.perDay.before} after={result.perDay.after} />}
-            {result.verdict !== 'unknown' && <Kv label={fill(t('afford.leftUntil'), { day: until })} after={result.left} />}
+            {result.verdict !== 'unknown' && <Kv label={fill(t('afford.leftUntil'), { day: until })} before={later ? target.free : undefined} after={result.left} />}
             {card && n > 1 && <Kv label={t('afford.cuotaFirst')} text={formatMoney(plan.first)} />}
             {card && n > 1 && <Kv label={t('afford.interest')} text={plan.interest === null ? t('afford.interestUnknown') : formatMoney(plan.interest)} />}
             {card && n > 1 && plan.interest !== null && <Kv label={t('afford.total')} text={formatMoney(amount + plan.interest)} />}
