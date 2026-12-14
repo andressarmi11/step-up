@@ -12,6 +12,26 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.48.0] — 2026-12-14
+
+### Added
+- «¿Me alcanza?» (Inicio): antes de comprar, escribes el monto y eliges de
+  contado (hoy o el día del pago) o con tarjeta a cuotas. Dice si te alcanza,
+  si queda apretado o si no, y cómo quedan «Te queda hoy», lo de cada día y
+  lo de la quincena. Con tarjeta usa el ciclo de la tarjeta (la primera cuota
+  cae en la quincena de su fecha de pago, A-7), cuota de capital fijo más
+  interés (la primera es la más alta) y la tasa al mes que tú pones; si
+  parece anual (E.A.) ofrece convertirla. «Anotarlo» abre Nuevo movimiento
+  lleno; no se guarda nada solo.
+- «Cómo llegas al 25» (Inicio): saldo día a día hasta el próximo pago con lo
+  programado (cuentas, la tarjeta agrupada por extracto, ingresos por llegar)
+  y tu gasto del día a día (promedio de 6 semanas, sin compras con tarjeta;
+  se puede cambiar). Dice si llegas tranquilo, justo o el día que te quedas
+  corto. Pasar un pago al próximo pago es solo simulación.
+- Todo se calcula en el teléfono con las mismas cifras de Inicio
+  (`domain/period/forecast.ts`, 25 pruebas): no cambian «Puedes gastar
+  hoy», el número grande ni A-7. Sin servidor ni migración.
+
 ## [1.47.0] — 2026-12-13
 
 ### Changed
