@@ -12,7 +12,7 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
-## [1.50.0] — 2026-12-15
+## [1.51.0] — 2026-12-15
 
 ### Added
 
@@ -31,7 +31,22 @@ so each heading is unique; the dates are the real ones.
   52.374, rounded to the thousand as DIAN does), with the patrimonio and
   deposits limits as reference. "Te acercas al tope" from 80 %. Orientative,
   not tax advice, said at the top and at the end.
-- "Qué cambió" notes for 1.50.
+- "Qué cambió" notes for 1.51.
+
+## [1.50.0] — 2026-12-15
+
+### Added
+
+- Resumen del lunes (idea 8): every Monday at 8 a. m. (Colombia) a push says
+  how much was spent last week against the week before and which payments
+  fall due this week, with amounts (Root's choice). Same rules as the app:
+  card purchases on the day they were made (A-7), a card's purchases due the
+  same day are one payment, no savings, loans, carries or "Sacar". Sent only
+  when there is something to tell; quiet after 14 days without activity.
+  iPhone (Web Push) and Android (FCM). Switch in Ajustes › Notificaciones,
+  on by default. Migration 0072 (settings.weekly_summary,
+  weekly_summary_targets, Monday cron). Needs send-reminders and ingest
+  redeployed (pushText.gen.js changed).
 
 ## [1.49.1] — 2026-12-14
 
