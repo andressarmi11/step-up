@@ -125,10 +125,11 @@ function money(amount: number, currency: string, en: boolean): string {
 
 /**
  * The two daily notices (migration 0063): {"digest": "inbox"} at 10 a. m.
- * and {"digest": "nudge"} at 8 p. m., Colombia. Each run sends once and
+ * and {"digest": "nudge"} at 8 p. m., Colombia; and the Monday summary
+ * (migration 0072): {"digest": "weekly"} at 8 a. m. on Mondays. Each run sends once and
  * never retries: a missed summary is better than a repeated one.
  */
-export type DigestKind = 'inbox' | 'nudge';
+export type DigestKind = 'inbox' | 'nudge' | 'weekly';
 
 export const DIGEST = {
   /** The summary stops when nothing new reached the Buzón in this many days. */
@@ -141,7 +142,7 @@ export const DIGEST = {
 
 export function digestKind(body: unknown): DigestKind | null {
   const kind = (body as { digest?: unknown } | null)?.digest;
-  return kind === 'inbox' || kind === 'nudge' ? kind : null;
+  return kind === 'inbox' || kind === 'nudge' || kind === 'weekly' ? kind : null;
 }
 
 /** Midnight of today in Colombia (UTC-5, no daylight saving), as an ISO instant. */
@@ -149,3 +150,23 @@ export function bogotaDayStart(now: Date): string {
   const day = new Date(now.getTime() - 5 * 60 * 60_000).toISOString().slice(0, 10);
   return `${day}T05:00:00.000Z`;
 }
+
+/**
+ * The Monday summary (migration 0072): this week's Monday in Colombia, and
+ * the first day whose rows it needs (two weeks back, for "vs la anterior").
+ */
+export function bogotaWeek(now: Date): { monday: string; from: string; sunday: string } {
+  const today = new Date(now.getTime() - 5 * 60 * 60_000);
+  const back = (today.getUTCDay() + 6) % 7;
+  const day = (offset: number) => new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + offset)).toISOString().slice(0, 10);
+  return { monday: day(-back), from: day(-back - 14), sunday: day(-back + 6) };
+}
+
+export const WEEKLY = {
+  /** People per database read of their rows: keeps each answer under PostgREST's 1000-row page. */
+  usersPerRead: 20,
+  /** Rows per page. */
+  pageSize: 1000,
+  /** Seen later that Monday is fine; on Tuesday it's stale. */
+  ttlSeconds: 12 * 60 * 60,
+} as const;

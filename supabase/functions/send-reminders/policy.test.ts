@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLAIMABLE_STATUS, DIGEST, LIMITS, bogotaDayStart, chunk, digestKind, dueWindow, mapWithLimit, outOfTime, reminderPayload } from './policy';
+import { CLAIMABLE_STATUS, DIGEST, LIMITS, WEEKLY, bogotaDayStart, bogotaWeek, chunk, digestKind, dueWindow, mapWithLimit, outOfTime, reminderPayload } from './policy';
 
 describe('LIMITS (cost safety)', () => {
   it('are finite, positive and sized for a 10-minute cron', () => {
@@ -125,5 +125,25 @@ describe('daily notices (digest mode, 1.35.0)', () => {
   it('a phone that was off never shows it the next day, and ignored entries stop it', () => {
     expect(DIGEST.ttlSeconds).toBeLessThanOrEqual(6 * 60 * 60);
     expect(DIGEST.freshDays).toBe(3);
+  });
+});
+
+describe('Resumen del lunes (0072)', () => {
+  it('is its own digest kind', () => {
+    expect(digestKind({ digest: 'weekly' })).toBe('weekly');
+    expect(digestKind({ digest: 'monthly' })).toBeNull();
+  });
+
+  it('the cron (Monday 13:00 UTC) lands on that Monday in Colombia', () => {
+    expect(bogotaWeek(new Date('2026-12-14T13:00:00Z'))).toEqual({ monday: '2026-12-14', from: '2026-11-30', sunday: '2026-12-20' });
+    // Sunday night in Colombia is already Monday in UTC: still last week.
+    expect(bogotaWeek(new Date('2026-12-14T03:00:00Z')).monday).toBe('2026-12-07');
+    expect(bogotaWeek(new Date('2027-01-04T13:00:00Z'))).toEqual({ monday: '2027-01-04', from: '2026-12-21', sunday: '2027-01-10' });
+  });
+
+  it('reads few people at a time and a page PostgREST serves whole', () => {
+    expect(WEEKLY.usersPerRead * 50).toBeLessThanOrEqual(WEEKLY.pageSize);
+    expect(WEEKLY.pageSize).toBeLessThanOrEqual(1000);
+    expect(WEEKLY.ttlSeconds).toBeLessThanOrEqual(24 * 60 * 60);
   });
 });

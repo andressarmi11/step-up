@@ -109,9 +109,9 @@ function ClosingGroup() {
 }
 
 /**
- * The two daily notices the server sends (migration 0063, Root 2026-11-24),
- * on by default: the Buzón summary at 10 a. m. and "¿Anotaste lo de hoy?"
- * at 8 p. m. Saved in the account, so every device follows one switch.
+ * The notices the server sends, on by default: the Buzón summary at 10 a. m.
+ * and "¿Anotaste lo de hoy?" at 8 p. m. (migration 0063, Root 2026-11-24),
+ * and the Monday summary at 8 a. m. (migration 0072, Root 2026-12-14). Saved in the account, so every device follows one switch.
  * Without push on this device they still show (the other phone may get
  * them), with a note that this one won't (audit 2026-12-05, FE-2).
  */
@@ -122,6 +122,7 @@ function DailyGroup({ reachesHere }: { reachesHere: boolean }) {
   const rows = [
     { key: 'inboxDigest', id: 'inbox-digest', title: 'inbox.digestSetTitle', label: 'inbox.digestSetLabel', note: 'inbox.digestSetNote' },
     { key: 'dailyNudge', id: 'daily-nudge', title: 'nudge.setTitle', label: 'nudge.setLabel', note: 'nudge.setNote' },
+    { key: 'weeklySummary', id: 'weekly-summary', title: 'weekly.setTitle', label: 'weekly.setLabel', note: 'weekly.setNote' },
   ] as const;
   return (<>
     {rows.map((r) => (

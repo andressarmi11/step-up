@@ -83,6 +83,8 @@ export interface Settings {
    */
   inboxDigest?: boolean;
   dailyNudge?: boolean;
+  /** "Resumen del lunes" (migration 0072), 8 a. m. on Mondays. Missing = on. */
+  weeklySummary?: boolean;
   /**
    * How Inicio shows the month's movements (1.37.0, migration 0064):
    * 'summary' = the cards and only what's left to pay (absent = this),
