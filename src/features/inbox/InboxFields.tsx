@@ -511,6 +511,9 @@ function hintFor(
     case 'learned':
       if (ctx.cat) return { tone: 'muted', text: fill(t('inbox.hintLearned'), { category: ctx.cat.name }) };
       break;
+    case 'rule':
+      if (d.rule) return { tone: 'muted', text: fill(t('inboxRules.hint'), { merchant: d.rule.merchant.toUpperCase() }) };
+      break;
     default:
       break;
   }

@@ -4,9 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/data/db';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
-import { closeEntry, reopenEntry } from '@/data/supabase/inbox';
+import { claimEntry, clearRuleMark, closeEntry, reopenEntry } from '@/data/supabase/inbox';
+import { deleteRule as removeRule, listRules, ruleHit, saveRule, type InboxRule } from '@/data/supabase/inboxRules';
 import { interpretText } from '@/domain/nlp/interpret';
-import { canRemember, merchantKey } from '@/domain/nlp/merchant';
+import { canRemember, merchantKey, ruleFor } from '@/domain/nlp/merchant';
 import { formatMoney } from '@/domain/money/format';
 import type { Transaction } from '@/domain/types';
 import { CURRENCIES } from '@/lib/currencies';
@@ -18,7 +19,7 @@ import { nowISO, todayISO } from '@/lib/todayISO';
 import { addDays, parseISO, toISO } from '@/domain/dates';
 import { useT } from '@/i18n/language';
 import { choose, confirmAction } from '@/components/ui/ConfirmSheet';
-import { arrivalDay, bulkable, buildDraft, flagDuplicates, moveIndex, isWithdrawal, payFromPocket, receivedCopy, scheduledCopyOf, toCashMove, toTransaction, transferTwin, type Draft, type Edits } from './review';
+import { applyRule, arrivalDay, autoCap, autoRecordable, bulkable, ruleSuggestion, buildDraft, flagDuplicates, moveIndex, isWithdrawal, payFromPocket, receivedCopy, scheduledCopyOf, toCashMove, toTransaction, transferTwin, type Draft, type Edits } from './review';
 import { useInbox } from './useInbox';
 import { putInTrip } from '@/data/local/trips';
 import { tripOn } from '@/features/trips/funding';
@@ -47,15 +48,17 @@ const FRESH_MS = 6_000;
  * it back (reopenEntry) and deletes what was recorded: if the app closes
  * during the 5 s, nothing is left half done or recorded twice.
  */
-export function useInboxReview() {
+export function useInboxReview(synced = true) {
   const t = useT();
   const { enabled, loaded, pending, reload } = useInbox();
 
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
   // Pay days plus the weekend/holiday rule: what every period calculation takes.
   const schedule = payDaysOf(settings);
-  const cats = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
-  const methods = useLiveQuery(() => localRepository.listPaymentMethods(), []) ?? EMPTY;
+  const catsQ = useLiveQuery(() => localRepository.listCategories(), []);
+  const methodsQ = useLiveQuery(() => localRepository.listPaymentMethods(), []);
+  const cats = catsQ ?? EMPTY;
+  const methods = methodsQ ?? EMPTY;
   const conceptIndex = useLiveQuery(() => db.conceptIndex.toArray(), []) ?? EMPTY;
   // "Sale de un bolsillo": the pockets with money, and what each holds today.
   const { entries: pocketEntries, pockets } = usePocketEntries();
@@ -87,7 +90,17 @@ export function useInboxReview() {
   // What's already recorded around the days that can arrive: the inbox
   // compares against it to warn of the same money twice (A-4).
   const since = toISO(addDays(parseISO(today), -45));
-  const recent = useLiveQuery(() => db.transactions.where('date').aboveOrEqual(since).toArray(), [since]) ?? EMPTY;
+  const recentQ = useLiveQuery(() => db.transactions.where('date').aboveOrEqual(since).toArray(), [since]);
+  const recent = recentQ ?? EMPTY;
+
+  // Reglas del Buzón (0074): loaded with the inbox; null until the first answer.
+  const [rules, setRules] = useState<InboxRule[] | null>(null);
+  const reloadRules = useCallback(async () => {
+    if (!enabled) { setRules(null); return; }
+    try { setRules(await listRules()); } catch { setRules((r) => r ?? []); }
+  }, [enabled]);
+  useEffect(() => { void reloadRules(); }, [reloadRules, pending]);
+
   const items = useMemo(() => {
     if (!enabled) return [];
     const categoryIds = cats.map((c) => c.id);
@@ -99,9 +112,10 @@ export function useInboxReview() {
       // message reviewed days later is still that day (audit C1).
       .map((e) => buildDraft(e, interpretText(e.text, arrivalDay(e.createdAt, today), {
         conceptIndex, categoryIds, methodRows: methods, defaultMethodId: settings.defaultPaymentMethodId ?? null,
-      }), edits[e.id] ?? {}, { today, mainCurrency: main, knownCurrencies: known }));
+      }), edits[e.id] ?? {}, { today, mainCurrency: main, knownCurrencies: known }))
+      .map((d) => applyRule(d, rules ? ruleFor(d.concept, rules) : null, edits[d.entry.id] ?? {}, { categories: cats, methods }));
     return flagDuplicates(drafts, recent, main);
-  }, [enabled, pending, resolved, edits, cats, methods, conceptIndex, settings.defaultPaymentMethodId, today, main, recent]);
+  }, [enabled, pending, resolved, edits, cats, methods, conceptIndex, settings.defaultPaymentMethodId, today, main, recent, rules]);
 
   // Por revisar (Índigo §2.1): what comes from a merchant the person
   // discarded before is discarded without asking.
@@ -200,16 +214,22 @@ export function useInboxReview() {
     await reload();
   }
 
-  async function record(d: Draft): Promise<string | null> {
-    const tx = toTransaction(d, { id: crypto.randomUUID(), now: nowISO(), methods, mainCurrency: main, fxRate: d.currency === main ? 1 : fxRate });
+  /**
+   * `auto`: Anotar sin preguntar, the entry already claimed. The movement
+   * takes the entry's id, so recording it again anywhere writes the same
+   * row, not another (mesa A2).
+   */
+  async function record(d: Draft, auto = false): Promise<string | null> {
+    const tx = toTransaction(d, { id: auto ? d.entry.id : crypto.randomUUID(), now: nowISO(), methods, mainCurrency: main, fxRate: d.currency === main ? 1 : fxRate });
     if (!tx) return null;
+    if (d.rule && !auto) void ruleHit(d.rule.id).catch(() => {});
     // The salary that arrived (early), or Netflix charged on its day, is its
     // repeat's pending copy: mark that one received instead of counting it
     // twice (audit N1, A-1). Only for what already happened.
     const copy = d.status === 'paid'
       ? scheduledCopyOf(tx, await db.transactions.where('status').equals('pending').toArray(), main)
       : null;
-    await closeEntry(d.entry.id, 'done');
+    if (!auto) await closeEntry(d.entry.id, 'done');
     if (copy) {
       linked.current.set(copy.id, copy);
       await localRepository.saveTransaction(keepScheduledPeriod(copy, funded(d, receivedCopy(copy, tx)), schedule));
@@ -223,6 +243,66 @@ export function useInboxReview() {
     await localRepository.saveTransaction(trip ? await putInTrip(tx, trip, 'pocket') : funded(d, tx));
     return tx.id;
   }
+
+  /**
+   * Anotar sin preguntar: what ingest marked with a rule is recorded on
+   * opening, by the same path as Anotar, once this phone has pulled what the
+   * other one recorded (mesa A1) and everything it compares against has
+   * loaded. What can't go on its own loses the mark and waits in Por revisar.
+   * One toast for all, with Deshacer (Root's ★ B1).
+   */
+  const autoTried = useRef(new Set<string>());
+  const ready = synced && rules !== null && catsQ !== undefined && methodsQ !== undefined && recentQ !== undefined;
+  useEffect(() => {
+    if (!ready || busy) return;
+    const marked = items.filter((d) => d.entry.ruleId && !autoTried.current.has(d.entry.id)
+      && !(canRemember(d.concept) && ignored?.includes(merchantOf(d))));
+    if (marked.length === 0) return;
+    for (const d of marked) autoTried.current.add(d.entry.id);
+    void run(async () => {
+      const history = await db.transactions.where('date').aboveOrEqual(toISO(addDays(parseISO(today), -90))).toArray();
+      const ids: string[] = [];
+      const txIds: string[] = [];
+      const skipped: string[] = [];
+      const hits = new Map<string, number>();
+      for (const d of marked) {
+        const cap = d.rule ? autoCap(d.rule.merchant, history) : null;
+        if (!autoRecordable(d, { mainCurrency: main, today, cap })) { skipped.push(d.entry.id); continue; }
+        // Another phone took it first (mesa C3): it records it, not this one.
+        if (!(await claimEntry(d.entry.id))) continue;
+        const txId = await record(d, true).catch(() => null);
+        // Nothing recorded: the entry goes back to wait for the person.
+        if (!txId) { await reopenEntry(d.entry.id).catch(() => {}); continue; }
+        ids.push(d.entry.id);
+        txIds.push(txId);
+        hits.set(d.rule!.id, (hits.get(d.rule!.id) ?? 0) + 1);
+      }
+      await clearRuleMark(skipped).catch(() => {});
+      for (const [id, n] of hits) void ruleHit(id, n).catch(() => {});
+      if (ids.length === 0) return;
+      markResolved(ids, 'done');
+      markFresh(txIds);
+      const first = marked.find((d) => d.entry.id === ids[0])!;
+      flash({
+        message: ids.length === 1 ? fill(t('inbox.autoOne'), { what: what(first) }) : fill(t('inbox.autoMany'), { n: ids.length }),
+        undo: () => restore(ids, txIds),
+      });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the list or readiness changes
+  }, [ready, busy, items]);
+
+  /** Creates or replaces a rule; with Anotar sin preguntar, only what arrives from now on records itself (C2). */
+  const createRule = useCallback(async (rule: Omit<InboxRule, 'id' | 'hits'>) => {
+    const saved = await saveRule(rule);
+    await reloadRules();
+    return saved;
+  }, [reloadRules]);
+  const deleteRule = useCallback(async (id: string) => {
+    await removeRule(id);
+    await reloadRules();
+  }, [reloadRules]);
+  /** "Ya anotaste 9 como Domicilios": offered when there's no rule for it yet. */
+  const suggestion = (d: Draft) => (d.rule || d.type !== 'expense' ? null : ruleSuggestion(d.concept, recent));
 
   async function run(action: () => Promise<void>) {
     if (busy) return;
@@ -392,10 +472,13 @@ export function useInboxReview() {
     categories: cats, methods, today,
     openOnEntry, openAt, close, move, goTo, patch, accept, canAcceptItem, discard, acceptAll, undo, reload,
     twinOf, betweenAccounts, withdrawal, toCash, fundingPockets,
+    rules: rules ?? EMPTY_RULES, createRule, deleteRule, suggestion,
   };
 }
 
 export type InboxReview = ReturnType<typeof useInboxReview>;
+
+const EMPTY_RULES: InboxRule[] = [];
 
 /** Who a draft comes from, as Por revisar remembers it: its concept, normalized. */
 export function merchantOf(d: Pick<Draft, 'concept'>): string {

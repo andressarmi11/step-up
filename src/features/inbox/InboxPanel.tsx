@@ -1,11 +1,13 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatMoney } from '@/domain/money/format';
 import { useDialogo } from '@/components/ui/useDialogo';
 import { BetweenAccountsButton } from './BetweenAccounts';
+import { RuleLink, RuleSheet, RulesSection } from './InboxRules';
+import type { InboxRule } from '@/data/supabase/inboxRules';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { AllDone, InboxFields, NavPill } from './InboxFields';
-import { queueTone } from './review';
+import { queueTone, type Draft } from './review';
 import type { InboxReview } from './useInboxReview';
 
 const DOT: Record<ReturnType<typeof queueTone>, string> = {
@@ -29,6 +31,10 @@ export function InboxPanel({ review }: { review: InboxReview }) {
   const d = review.current;
   const acceptRef = useRef<HTMLButtonElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
+  // Reglas del Buzón: the sheet that makes or edits one, over the panel.
+  const [ruleSheet, setRuleSheet] = useState<{ d?: Draft; rule?: InboxRule } | null>(null);
+  const sheetOpen = useRef(false);
+  useEffect(() => { sheetOpen.current = ruleSheet !== null; }, [ruleSheet]);
 
   // The latest review for the key handler, without re-binding it each render.
   const live = useRef(review);
@@ -36,7 +42,7 @@ export function InboxPanel({ review }: { review: InboxReview }) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const r = live.current;
-      if (!r.current) return;
+      if (!r.current || sheetOpen.current) return;
       const target = e.target as HTMLElement | null;
       const inField = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
       const onOtherButton = target instanceof HTMLButtonElement && target !== acceptRef.current;
@@ -114,7 +120,12 @@ export function InboxPanel({ review }: { review: InboxReview }) {
           </button>
         </div>
 
-        {!d ? <AllDone review={review} compact /> : (
+        {!d ? (
+          <>
+            <AllDone review={review} compact />
+            <div style={{ padding: '0 22px 20px' }}><RulesSection review={review} onEdit={(r) => setRuleSheet({ rule: r })} /></div>
+          </>
+        ) : (
           <>
             <div style={{ padding: '12px 22px 0' }}>
               <div role="list" aria-label={t('inbox.navTitle')} style={{ background: 'var(--paper)', borderRadius: 14, overflow: 'hidden', maxHeight: 220, overflowY: 'auto' }}>
@@ -192,6 +203,7 @@ export function InboxPanel({ review }: { review: InboxReview }) {
                 </button>
               </div>
               <BetweenAccountsButton review={review} d={d} height={36} />
+              <RuleLink review={review} d={d} onOpen={() => setRuleSheet({ d })} />
               {review.bulkCount >= 2 && (
                 <button
                   type="button"
@@ -209,6 +221,7 @@ export function InboxPanel({ review }: { review: InboxReview }) {
           </>
         )}
       </aside>
+      {ruleSheet && <RuleSheet review={review} d={ruleSheet.d} rule={ruleSheet.rule} onClose={() => setRuleSheet(null)} />}
     </div>
   );
 }

@@ -15,6 +15,8 @@ export interface InboxEntry {
   text: string;
   origen: string;
   createdAt: string;
+  /** Set by ingest when a rule with "Anotar sin preguntar" matched (0072); kept only on what was recorded that way. */
+  ruleId?: string | null;
 }
 
 async function userId(): Promise<string> {
@@ -28,12 +30,12 @@ export async function listPending(): Promise<InboxEntry[]> {
   const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('inbox')
-    .select('id, texto, origen, created_at')
+    .select('id, texto, origen, created_at, rule_id')
     .eq('status', 'pending')
     .order('created_at', { ascending: true });
   if (error) throw error;
-  return (data as Array<{ id: string; texto: string; origen: string; created_at: string }>).map((r) => ({
-    id: r.id, text: r.texto, origen: r.origen, createdAt: r.created_at,
+  return (data as Array<{ id: string; texto: string; origen: string; created_at: string; rule_id: string | null }>).map((r) => ({
+    id: r.id, text: r.texto, origen: r.origen, createdAt: r.created_at, ruleId: r.rule_id,
   }));
 }
 
@@ -49,21 +51,46 @@ export async function listReviewed(): Promise<ReviewedEntry[]> {
   const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('inbox')
-    .select('id, texto, origen, status, created_at')
+    .select('id, texto, origen, status, created_at, rule_id')
     .in('status', ['done', 'discarded'])
     .order('created_at', { ascending: false })
     .limit(50);
   if (error) throw error;
-  return (data as Array<{ id: string; texto: string; origen: string; status: 'done' | 'discarded'; created_at: string }>).map((r) => ({
-    id: r.id, text: r.texto, origen: r.origen, status: r.status, createdAt: r.created_at,
+  return (data as Array<{ id: string; texto: string; origen: string; status: 'done' | 'discarded'; created_at: string; rule_id: string | null }>).map((r) => ({
+    id: r.id, text: r.texto, origen: r.origen, status: r.status, createdAt: r.created_at, ruleId: r.rule_id,
   }));
 }
 
-/** Deshacer: the entry goes back to the inbox, as if nobody had touched it. */
+/**
+ * Deshacer: the entry goes back to the inbox, as if nobody had touched it.
+ * Without its rule mark: an entry that was recorded on its own and undone
+ * waits for the person, it doesn't record itself again (mesa C2).
+ */
 export async function reopenEntry(id: string): Promise<void> {
   const supabase = await getSupabase();
-  const { error } = await supabase.from('inbox').update({ status: 'pending' }).eq('id', id);
+  const { error } = await supabase.from('inbox').update({ status: 'pending', rule_id: null }).eq('id', id);
   if (error) throw error;
+}
+
+/** Drops the rule mark: the entry is reviewed by hand like any other. */
+export async function clearRuleMark(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const supabase = await getSupabase();
+  const { error } = await supabase.from('inbox').update({ rule_id: null }).in('id', ids);
+  if (error) throw error;
+}
+
+/**
+ * Anotar sin preguntar takes the entry only if it's still pending (mesa C3):
+ * with two phones open, only one gets it and records it. false = someone
+ * else already did.
+ */
+export async function claimEntry(id: string): Promise<boolean> {
+  const supabase = await getSupabase();
+  const { data, error } = await supabase.from('inbox').update({ status: 'done' })
+    .eq('id', id).eq('status', 'pending').select('id');
+  if (error) throw error;
+  return (data ?? []).length > 0;
 }
 
 /**
@@ -82,9 +109,10 @@ export async function addEntries(texts: string[]): Promise<number> {
   return added;
 }
 
+/** Resolved by hand: the rule mark goes, so Revisados doesn't call it "Anotado solo". */
 export async function closeEntry(id: string, outcome: 'done' | 'discarded'): Promise<void> {
   const supabase = await getSupabase();
-  const { error } = await supabase.from('inbox').update({ status: outcome }).eq('id', id);
+  const { error } = await supabase.from('inbox').update({ status: outcome, rule_id: null }).eq('id', id);
   if (error) throw error;
 }
 
