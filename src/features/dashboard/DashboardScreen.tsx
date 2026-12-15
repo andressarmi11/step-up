@@ -50,7 +50,6 @@ import { previousPeriodKey } from '@/domain/period/carry';
 import { carryNote } from './periodName';
 import { BudgetColumns, budgetColumns, summarizeColumns } from '@/features/analytics/BudgetColumns';
 import { BudgetStats } from '@/features/budgets/BudgetStats';
-import { TransactionsScreen } from '@/features/transactions/TransactionsScreen';
 import { InboxButton } from '@/features/inbox/InboxButton';
 import { InboxCard } from '@/features/inbox/InboxCard';
 import { ArrivedAloneMark, ReminderMark } from '@/features/transactions/TransactionRow';
@@ -76,11 +75,14 @@ const ClosingSheet = lazy(() => import('./ClosingSheet').then((m) => ({ default:
 import { closingKey, periodClosing } from '@/domain/period/closing';
 import { periodNameOf } from './periodName';
 // Lista / Calendario on Inicio load on demand: the first chunk stays under 1200 kB.
+// Préstamos (1.52): its own chunk, the first one is at its size limit.
+// Movimientos beside Inicio, on desktop only: its own chunk (the first one is at its size limit).
+const TransactionsScreen = lazy(() => import('@/features/transactions/TransactionsScreen').then((m) => ({ default: m.TransactionsScreen })));
+const HomeLoans = lazy(() => import('@/features/loans/HomeLoans').then((m) => ({ default: m.HomeLoans })));
 const HomeMovements = lazy(() => import('./HomeMovements').then((m) => ({ default: m.HomeMovements })));
 import { isEmptyCarry } from '@/domain/types';
 import { useAllTransactions } from '@/data/local/allTransactions';
 import { HomeTools } from '@/features/forecast/HomeTools';
-import { HomeLoans } from '@/features/loans/HomeLoans';
 import { forecast, forecastVerdict, periodMoney, usualDaily } from '@/domain/period/forecast';
 
 
@@ -742,7 +744,7 @@ export function DashboardScreen() {
           </div>
           )}
 
-          <TransactionsScreen embedded={{ year, month, query, onQueryChange: setQuery }} />
+          <Suspense fallback={null}><TransactionsScreen embedded={{ year, month, query, onQueryChange: setQuery }} /></Suspense>
         </div>
 
         {porPagarOpen && (
@@ -802,7 +804,7 @@ export function DashboardScreen() {
     {closing && <ClosingStrip closing={closing} name={periodNameOf(closing.key, schedule)} onOpen={() => setClosingOpen(true)} />}
     <CurrentTripCard />
     {tools && <HomeTools verdict={tools.verdict} end={tools.end} lowest={tools.lowest} payDay={tools.payDay} />}
-    {!tourOn && isCurrentMonth && <HomeLoans />}
+    {!tourOn && isCurrentMonth && <Suspense fallback={null}><HomeLoans /></Suspense>}
   </>);
   const summary = (
     <SummaryCard
