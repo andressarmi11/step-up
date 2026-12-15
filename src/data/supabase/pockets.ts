@@ -10,7 +10,7 @@ import type { Trip } from '@/features/trips/types';
 import type { Loan } from '@/features/loans/types';
 
 type Item = SavingsPocket | SavingsMove | Trip | Loan;
-/** Trips (migration 0044) and loans (0072) travel the same way. */
+/** Trips (migration 0044) and loans (0073) travel the same way. */
 export type PocketTable = 'savings_pockets' | 'savings_moves' | 'trips' | 'loans';
 
 interface Row {

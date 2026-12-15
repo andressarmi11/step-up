@@ -35,5 +35,5 @@ shared account (no group, no members) and not the card. Mesa review:
 - `src/data/local/loans.ts`: Dexie (`db.loans`, v11). Sync: `sync/pockets.ts`
   (table `loans`, like `trips`). Backup schemaVersion 4.
 - `src/domain/types.ts`: `LOAN_PREFIX`, `isLoanTx`, `loanIdOf`.
-- Migration `0072_loans.sql`: table with RLS (own rows), size checks, grants
+- Migration `0073_loans.sql`: table with RLS (own rows), size checks, grants
   as 0044, `cleanup_expired` with loans.
