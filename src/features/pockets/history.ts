@@ -4,12 +4,13 @@
  * Up to today, newest first, like the balances in balance.ts.
  */
 import { savingsDelta } from '@/domain/savings/total';
-import { SAVINGS_CATEGORY_ID, type ISODate, type Transaction } from '@/domain/types';
+import { isFromSavings, SAVINGS_CATEGORY_ID, type ISODate, type Transaction } from '@/domain/types';
 import type { SavingsMove } from './types';
 
 type Row = Pick<Transaction, 'id' | 'type' | 'amount' | 'date' | 'status' | 'categoryId' | 'savingsOut' | 'pocketId' | 'fundedAmount' | 'concept' | 'updatedAt'>;
 
-export type HistoryKind = 'in' | 'out' | 'paid' | 'move';
+/** `back`: Sacar · A tu disponible (1.54.0). */
+export type HistoryKind = 'in' | 'out' | 'back' | 'paid' | 'move';
 
 export interface HistoryItem {
   key: string;
@@ -37,7 +38,7 @@ export function savingsHistory(rows: readonly Row[], moves: readonly SavingsMove
     if (!delta) continue;
     const pocketId = t.pocketId ?? null;
     if (!all && pocketId !== focus) continue;
-    const kind: HistoryKind = t.categoryId !== SAVINGS_CATEGORY_ID ? 'paid' : t.savingsOut ? 'out' : 'in';
+    const kind: HistoryKind = isFromSavings(t) ? 'back' : t.categoryId !== SAVINGS_CATEGORY_ID ? 'paid' : t.savingsOut ? 'out' : 'in';
     out.push({ key: t.id, kind, date: t.date, amount: Math.abs(delta), sign: delta > 0 ? 1 : -1, pocketId, concept: t.concept, updatedAt: t.updatedAt });
   }
   for (const m of moves) {

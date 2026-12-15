@@ -8,13 +8,15 @@
  * Saldo a favor, shared loans, card rests and the Ajuste de cuadre stay out.
  */
 import { addDays, parseISO, toISO } from '../dates';
-import { countsInAnalytics, SAVINGS_CATEGORY_ID, type ISODate, type Transaction } from '../types';
+import { countsInAnalytics, isFromSavings, SAVINGS_CATEGORY_ID, type ISODate, type Transaction } from '../types';
 
 export function balanceTotals(transactions: readonly Transaction[]): { income: number; expense: number; saved: number } {
   let income = 0;
   let expense = 0;
   let saved = 0;
   for (const t of transactions) {
+    // Back to the available from savings: no income, the month's Ahorro net of it (Root, 2026-12-15).
+    if (t.status !== 'cancelled' && isFromSavings(t)) { saved -= t.amount; continue; }
     if (t.status === 'cancelled' || !countsInAnalytics(t)) continue;
     if (t.type === 'income') income += t.amount;
     else if (t.categoryId === SAVINGS_CATEGORY_ID) saved += t.amount;

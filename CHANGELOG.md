@@ -12,6 +12,23 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.54.0] — 2026-12-15
+
+### Added
+
+- Pasar de Mis ahorros a tu disponible (Root's option A, 2026-12-15): Sacar,
+  in Mis ahorros, in each pocket and in the + Ahorro, asks "¿A dónde va?":
+  "A tu disponible" (the default) or "Solo de mis ahorros" (the old Sacar).
+  "A tu disponible" writes an income `fromsav:<uuid>` in the Ahorro
+  category: it lowers Mis ahorros and the pocket and raises Te queda of the
+  running period; "Puedes gastar hoy" goes up spread over the days left
+  (Root's choice). It is no new money: Análisis, budgets, "Hoy llevas", the
+  Monday summary, the radar, the renta and "Llegó tu pago" leave it out,
+  and Análisis' Ahorro shows the month net of it (Root's choice). ConfirmSheet
+  "¿Seguro?" with Mis ahorros, Te queda and Puedes gastar hoy before and
+  after; Deshacer at the top. No migration. `pushText.gen.js` changed
+  (countsInAnalytics): redeploy `ingest` and `send-reminders`.
+
 ## [1.53.0] — 2026-12-15
 
 ### Added

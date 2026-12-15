@@ -84,8 +84,9 @@ test('create, put in, move, take out and delete a pocket without leaving the she
   await expect(row(page, 'Viaje')).toContainText('$ 500.000');
   await expect(row(page, 'Sin asignar')).toContainText('$ 700.000');
 
-  // Sacar: never more than the pocket has, and asked first.
+  // Sacar: never more than the pocket has, and asked first. "Solo de mis ahorros" is the old Sacar (1.54.0).
   await sheet.getByRole('button', { name: 'Sacar', exact: true }).click();
+  await sheet.getByRole('radio', { name: /^Solo de mis ahorros/ }).click();
   await sheet.getByRole('radiogroup', { name: 'Bolsillo' }).getByRole('radio', { name: 'Viaje' }).click();
   await sheet.getByLabel('Valor', { exact: true }).fill('600000');
   await expect(sheet.getByText('No puedes sacar más de lo que hay en Viaje ($ 500.000).')).toBeVisible();
@@ -172,6 +173,7 @@ test('a backup brings back pockets, "Sacar" and what you already had, as they we
   await sheet.getByRole('radiogroup', { name: 'Bolsillo' }).getByRole('radio', { name: 'Viaje' }).click();
   await sheet.getByRole('button', { name: 'Ingresar $ 200.000' }).click();
   await sheet.getByRole('button', { name: 'Sacar', exact: true }).click();
+  await sheet.getByRole('radio', { name: /^Solo de mis ahorros/ }).click();
   await sheet.getByRole('radiogroup', { name: 'Bolsillo' }).getByRole('radio', { name: 'Viaje' }).click();
   await sheet.getByLabel('Valor', { exact: true }).fill('50000');
   await sheet.getByRole('button', { name: 'Sacar $ 50.000' }).click();
@@ -205,4 +207,28 @@ test('a backup brings back pockets, "Sacar" and what you already had, as they we
   await expect(sheet.getByTestId('pockets-total')).toHaveText('$ 1.150.000');
   await expect(row(page, 'Viaje')).toContainText('$ 150.000');
   await expect(row(page, 'Sin asignar')).toContainText('$ 1.000.000');
+});
+
+test('Sacar · A tu disponible: lowers Mis ahorros, raises Te queda, asks first and can be undone (1.54.0)', async ({ page }) => {
+  await startWithSavings(page);
+  const sheet = await openPockets(page);
+  await sheet.getByRole('button', { name: 'Sacar', exact: true }).click();
+  // Root's option A (2026-12-15): Sacar asks where it goes, back to the available by default.
+  await expect(sheet.getByRole('radio', { name: /^A tu disponible/ })).toHaveAttribute('aria-checked', 'true');
+  await sheet.getByLabel('Valor', { exact: true }).fill('1200000');
+  await expect(sheet.getByRole('button', { name: 'Sacar $ 1.200.000' })).toBeDisabled();
+  await sheet.getByLabel('Valor', { exact: true }).fill('300000');
+  await sheet.getByRole('button', { name: 'Sacar $ 300.000' }).click();
+  const confirm = page.getByRole('alertdialog', { name: '¿Seguro?' });
+  await expect(confirm).toContainText('$ 1.000.000 → $ 700.000');
+  await expect(confirm).toContainText('Te queda');
+  await expect(confirm).toContainText('Puedes gastar hoy');
+  await confirm.getByRole('button', { name: 'Pasar', exact: true }).click();
+  await expect(sheet.getByTestId('pockets-total')).toHaveText('$ 700.000');
+  await expect(sheet.getByTestId('savings-history').getByTestId('history-row').first()).toContainText('De Sin asignar a tu disponible');
+
+  // Deshacer brings it back.
+  await expect(page.getByText('Pasaste $ 300.000 a tu disponible')).toBeVisible();
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(sheet.getByTestId('pockets-total')).toHaveText('$ 1.000.000');
 });
