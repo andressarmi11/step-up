@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deletedIdsOf, makeTombstone, mergeTombstones, overriddenTombstones, tombstoneId } from './tombstones';
+import { deletedIdsOf, isVoidTombstone, makeTombstone, mergeTombstones, overriddenTombstones, tombstoneId } from './tombstones';
 
 describe('tombstoneId', () => {
   it('is stable and idempotent', () => {
@@ -47,5 +47,13 @@ describe('overriddenTombstones', () => {
     expect(overriddenTombstones([t1], 'categories', [{ id: 'c1', updatedAt: '2026-04-01T00:00:00Z' }])).toEqual([]);
     expect(overriddenTombstones([t1], 'categories', [{ id: 'c1', updatedAt: '1970-01-01T00:00:00.000Z' }])).toEqual([]);
     expect(overriddenTombstones([t1], 'transactions', [{ id: 'c1', updatedAt: '2026-06-01T00:00:00Z' }])).toEqual([]);
+  });
+});
+
+describe('isVoidTombstone', () => {
+  it('ignores a tombstone for Ahorro, which movements point to and the app recreates', () => {
+    expect(isVoidTombstone(makeTombstone('categories', 'cat-ahorro', '2026-10-13'))).toBe(true);
+    expect(isVoidTombstone(makeTombstone('categories', 'cat-compras', '2026-10-13'))).toBe(false);
+    expect(isVoidTombstone(makeTombstone('transactions', 'cat-ahorro', '2026-10-13'))).toBe(false);
   });
 });

@@ -40,7 +40,7 @@ import {
   applyRemoteDeletions, deleteRemoteTombstones, listRemoteTombstoneIds, listRemoteTombstonesSince, saveRemoteTombstones,
 } from '../supabase/deletions';
 import { listRemoteBudgets, saveRemoteBudgets } from '../supabase/budgets';
-import { deletedIdsOf, KNOWN_TOMBSTONES, makeTombstone, mergeTombstones, overriddenTombstones, type Tombstone } from './tombstones';
+import { deletedIdsOf, isVoidTombstone, KNOWN_TOMBSTONES, makeTombstone, mergeTombstones, overriddenTombstones, type Tombstone } from './tombstones';
 import { reconcileBudgets } from './budgets';
 import { reconcileReminders, remindersToUpload } from './reminders';
 import { newest as newer } from './newest';
@@ -50,6 +50,7 @@ import { reconcileOccurrences } from './duplicateOccurrences';
 import { syncSavingsPlans } from './savingsPlans';
 import { syncPockets } from './pockets';
 import { refreshShared } from './shared';
+import { ensureSavingsCategory } from '../local/seed';
 import { repeatedCardPayments } from '@/domain/credit-card/closesStatement';
 import { OWN_SETTINGS_FIELDS, type Budget, type Category, type PaymentMethod, type RecurringRule, type Reminder, type Settings, type Transaction } from '@/domain/types';
 
@@ -320,7 +321,7 @@ export async function pullCloudToLocal(): Promise<SyncResult & { remote: RemoteS
   const localTombstones = await db.deletions.toArray();
   const all = mergeTombstones(localTombstones, remoteTombstones);
   await db.deletions.bulkPut(all);
-  const deleted = await applyTombstonesLocally(remoteTombstones);
+  const deleted = await applyTombstonesLocally(remoteTombstones.filter((t) => !isVoidTombstone(t)));
 
   const [{ rows: changedTx, maxSyncedAt: txMax }, categories, methods, rules, settings, remoteBudgets, remoteReminders] = await Promise.all([
     listTransactionsChangedSince(stale ? null : since(txCursor)),
@@ -340,6 +341,7 @@ export async function pullCloudToLocal(): Promise<SyncResult & { remote: RemoteS
   // wanted again: its tombstone goes, here, so it comes in and is never
   // filtered out of this device's push.
   const overridden = [
+    ...all.filter(isVoidTombstone),
     ...overriddenTombstones(all, 'transactions', remoteTx),
     ...overriddenTombstones(all, 'categories', categories),
     ...overriddenTombstones(all, 'paymentMethods', methods),
@@ -496,7 +498,10 @@ export async function pushLocalToCloud(snapshot?: RemoteSnapshot): Promise<SyncR
   //    travels in the URL, eventually got too long for the server.
   //    Which ones it has: the ids this device recorded (from its pulls and
   //    pushes), or the full list once, to start the record.
-  const [tombstones, recorded] = await Promise.all([db.deletions.toArray(), readKnownTombstones()]);
+  // Ahorro back first if a stale pull took it (seed.ts): movements point to it.
+  if (await db.categories.count() > 0) await ensureSavingsCategory();
+  const [allTombstones, recorded] = await Promise.all([db.deletions.toArray(), readKnownTombstones()]);
+  const tombstones = allTombstones.filter((t) => !isVoidTombstone(t));
   const known = recorded ?? await listRemoteTombstoneIds();
   const newTombstones = tombstones.filter((t) => !known.has(t.id));
   await saveRemoteTombstones(newTombstones);
@@ -552,7 +557,16 @@ export async function pushLocalToCloud(snapshot?: RemoteSnapshot): Promise<SyncR
     const remoteVersion = remoteVersions.get(tx.id);
     return remoteVersion === undefined || newer(tx.updatedAt, remoteVersion);
   });
-  await upsertMany('transactions', txUp.map((tx) => transactionToRow(userId, tx)));
+  // A movement can't point to a category or card the cloud doesn't have:
+  // Postgres rejects the whole batch (409) and the account stops syncing
+  // for good. Such a link goes up empty; this device keeps its own.
+  const cloudCat = new Set([...remoteCategories, ...catUp].map((c) => c.id));
+  const cloudPm = new Set([...remoteMethods, ...pmUp].map((m) => m.id));
+  await upsertMany('transactions', txUp.map((tx) => transactionToRow(userId, {
+    ...tx,
+    categoryId: tx.categoryId && !cloudCat.has(tx.categoryId) ? null : tx.categoryId,
+    paymentMethodId: tx.paymentMethodId && !cloudPm.has(tx.paymentMethodId) ? null : tx.paymentMethodId,
+  })));
   // Uploaded: the cloud now has these versions.
   for (const id of deletedTx) remoteVersions.delete(id);
   await writeKnownVersions(mergeVersions(remoteVersions, txUp.map((tx) => [tx.id, tx.updatedAt])));
