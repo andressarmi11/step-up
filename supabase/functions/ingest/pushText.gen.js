@@ -1022,6 +1022,27 @@ function parseUtterance(originalText, today) {
   };
 }
 
+// src/i18n/concepts.ts
+var SYSTEM_CONCEPTS = {
+  pay: { es: "Reparto de tu pago", en: "Pay split" },
+  closing: { es: "Lo que sobr\xF3 del cierre", en: "Left over at close" },
+  reconcile: { es: "Ajuste de cuadre", en: "Bank match adjustment" }
+};
+
+// src/domain/types.ts
+function countsInAnalytics(t) {
+  return t.sharedKind !== "lent" && t.sharedKind !== "reimbursement" && !t.savingsOut && carriedFrom(t) === null && !t.id.startsWith(CARD_REST_PREFIX) && !isReconcileAdjust(t);
+}
+function isReconcileAdjust(t) {
+  return !t.categoryId && (t.concept === SYSTEM_CONCEPTS.reconcile.es || t.concept === SYSTEM_CONCEPTS.reconcile.en);
+}
+var CARD_REST_PREFIX = "cardrest:";
+var CARRY_PREFIX = "carry:";
+function carriedFrom(t) {
+  return t.id.startsWith(CARRY_PREFIX) ? t.id.slice(CARRY_PREFIX.length) : null;
+}
+var SAVINGS_CATEGORY_ID = "cat-ahorro";
+
 // push-texts:push-texts
 var TEXTS = {
   "es": {
@@ -1051,7 +1072,18 @@ var TEXTS = {
     "shared.pushFrozenTitle": "{name} congel\xF3 {group}",
     "shared.pushSomeone": "Alguien",
     "shared.pushThawedBody": "Desde hoy vuelve a contar todo lo nuevo.",
-    "shared.pushThawedTitle": "{name} descongel\xF3 {group}"
+    "shared.pushThawedTitle": "{name} descongel\xF3 {group}",
+    "weekly.dueMany": "Esta semana vienen {n} pagos por {amount}.",
+    "weekly.dueOne": "Esta semana viene 1 pago de {amount}.",
+    "weekly.setLabel": "Avisarme cada lunes",
+    "weekly.setNote": "A las 8 a. m.: cu\xE1nto gastaste la semana pasada frente a la anterior y qu\xE9 pagos vienen. Solo si hay algo que contar; si pasan 14 d\xEDas sin anotar nada, deja de sonar.",
+    "weekly.setTitle": "Resumen del lunes",
+    "weekly.spent": "La semana pasada gastaste {amount}.",
+    "weekly.spentLess": "La semana pasada gastaste {amount}, {pct}% menos que la anterior.",
+    "weekly.spentMore": "La semana pasada gastaste {amount}, {pct}% m\xE1s que la anterior.",
+    "weekly.spentNone": "La semana pasada no anotaste gastos.",
+    "weekly.spentSame": "La semana pasada gastaste {amount}, lo mismo que la anterior.",
+    "weekly.title": "Tu semana"
   },
   "en": {
     "inbox.digestMany": "You have {n} transactions to confirm",
@@ -1080,7 +1112,18 @@ var TEXTS = {
     "shared.pushFrozenTitle": "{name} froze {group}",
     "shared.pushSomeone": "Someone",
     "shared.pushThawedBody": "From today everything new counts again.",
-    "shared.pushThawedTitle": "{name} unfroze {group}"
+    "shared.pushThawedTitle": "{name} unfroze {group}",
+    "weekly.dueMany": "This week {n} payments totaling {amount} are due.",
+    "weekly.dueOne": "This week 1 payment of {amount} is due.",
+    "weekly.setLabel": "Remind me every Monday",
+    "weekly.setNote": "At 8 a.m.: how much you spent last week against the week before and which payments are coming. Only when there is something to tell; after 14 days with nothing added, it stops.",
+    "weekly.setTitle": "Monday summary",
+    "weekly.spent": "Last week you spent {amount}.",
+    "weekly.spentLess": "Last week you spent {amount}, {pct}% less than the week before.",
+    "weekly.spentMore": "Last week you spent {amount}, {pct}% more than the week before.",
+    "weekly.spentNone": "You logged no spending last week.",
+    "weekly.spentSame": "Last week you spent {amount}, the same as the week before.",
+    "weekly.title": "Your week"
   }
 };
 
@@ -1161,6 +1204,71 @@ function sharedPush(kind, opts) {
   const vars = { name: opts.actor || t("shared.pushSomeone"), group: opts.group };
   return kind === "freeze" ? { title: fill(t("shared.pushFrozenTitle"), vars), body: t("shared.pushFrozenBody"), tag: `shared-freeze-${opts.group}`, url: "/compartidas" } : { title: fill(t("shared.pushThawedTitle"), vars), body: t("shared.pushThawedBody"), tag: `shared-freeze-${opts.group}`, url: "/compartidas" };
 }
+function shiftDay(day, days) {
+  const d = /* @__PURE__ */ new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+function writtenDay(createdAt) {
+  const c = new Date(createdAt);
+  return Number.isNaN(c.getTime()) ? null : new Date(c.getTime() - 5 * 60 * 6e4).toISOString().slice(0, 10);
+}
+function weekTotals(rows, monday) {
+  const lastStart = shiftDay(monday, -7);
+  const prevStart = shiftDay(monday, -14);
+  const sunday = shiftDay(monday, 6);
+  const out = { spent: 0, prevSpent: 0, dueCount: 0, dueTotal: 0 };
+  const statements = /* @__PURE__ */ new Set();
+  for (const r of rows) {
+    if (r.type !== "expense" || r.status === "cancelled" || r.categoryId === SAVINGS_CATEGORY_ID) continue;
+    const tx = {
+      id: r.id,
+      concept: r.concept,
+      categoryId: r.categoryId,
+      savingsOut: !!r.savingsOut,
+      sharedKind: r.sharedKind ?? void 0
+    };
+    if (!countsInAnalytics(tx)) continue;
+    const amount = Number(r.amount) || 0;
+    const happened = r.status === "paid" || r.status === "pending" && (!!r.cyclePaymentDate || writtenDay(r.createdAt) === r.date);
+    if (happened && r.date >= lastStart && r.date < monday) out.spent += amount;
+    else if (happened && r.date >= prevStart && r.date < lastStart) out.prevSpent += amount;
+    if (r.status === "paid") continue;
+    const due = r.payOn ?? r.cyclePaymentDate ?? r.date;
+    if (due < monday || due > sunday) continue;
+    out.dueTotal += amount;
+    if (r.cyclePaymentDate && !r.payOn) {
+      const key = `${r.paymentMethodId ?? ""}|${due}`;
+      if (statements.has(key)) continue;
+      statements.add(key);
+    }
+    out.dueCount += 1;
+  }
+  return out;
+}
+function weeklyPush(totals, opts) {
+  if (totals.spent <= 0 && totals.dueCount === 0) return null;
+  const dict = TEXTS[opts.language];
+  const t = (key) => dict[key] ?? TEXTS.es[key];
+  const money = (n) => formatMoney(n, opts.currency);
+  const lines = [];
+  if (totals.spent > 0) {
+    const vars = { amount: money(totals.spent), pct: 0 };
+    if (totals.prevSpent > 0) {
+      const diff = totals.spent - totals.prevSpent;
+      vars.pct = Math.round(Math.abs(diff) / totals.prevSpent * 100);
+      lines.push(fill(t(vars.pct === 0 ? "weekly.spentSame" : diff > 0 ? "weekly.spentMore" : "weekly.spentLess"), vars));
+    } else {
+      lines.push(fill(t("weekly.spent"), vars));
+    }
+  } else {
+    lines.push(t("weekly.spentNone"));
+  }
+  if (totals.dueCount > 0) {
+    lines.push(fill(t(totals.dueCount > 1 ? "weekly.dueMany" : "weekly.dueOne"), { n: totals.dueCount, amount: money(totals.dueTotal) }));
+  }
+  return { title: t("weekly.title"), body: lines.join("\n"), tag: "weekly-summary", url: "/analisis" };
+}
 export {
   READINGS_WINDOW_MS,
   autoRuleFor,
@@ -1170,5 +1278,7 @@ export {
   pushText,
   sameSmsReading,
   sharedPush,
-  smsIsMovement
+  smsIsMovement,
+  weekTotals,
+  weeklyPush
 };

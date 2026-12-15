@@ -1,5 +1,5 @@
 /**
- * Reglas del Buzón (migration 0072): "si el comercio dice RAPPI, es
+ * Reglas del Buzón (migration 0074): "si el comercio dice RAPPI, es
  * Domicilios con la Visa". Cloud only, like the inbox they act on: without
  * an account there's no Buzón. RLS keeps each person to their own rules.
  */

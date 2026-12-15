@@ -185,7 +185,7 @@ Estado comprobado en prod el 2026-12-11 (auditoría 2026-12-11, `list_migrations
 | 0070 sin permisos de tabla en `shared_freezes`/`shared_notices` | Conector, 2026-12-11 (Root dio el OK, D4) | Aplicada y registrada como `20261211193801`. Solo `revoke`. Deshacer en el comentario del archivo |
 
 | 0071 la purga diaria borra avisos de congelar de más de 30 días | Conector, 2026-12-14 (Root: "Lo de SQL lo haces tú"; 0 filas de más de 30 días) | Aplicada y registrada como `20261214213159` |
-| 0072 Reglas del Buzón (`inbox_rules`, `inbox.rule_id`, resumen de las 10 a. m.) | Conector, 2026-12-15 | Aditiva. Deshacer en el comentario del archivo. Redesplegar `ingest` y `send-reminders` (pushText.gen.js) |
+| 0074 Reglas del Buzón (`inbox_rules`, `inbox.rule_id`, resumen de las 10 a. m.) | Conector, 2026-12-15 | Aplicada y registrada como `20261215023033` (nombre `0072_inbox_rules`, antes de renumerarla). Aditiva. Deshacer en el comentario del archivo. Redesplegar `ingest` y `send-reminders` (pushText.gen.js) |
 
 Antes del próximo SQL pegado a mano (`drop`, `delete`, `alter … constraint`): un dump nuevo (§1); el último es del 2026-12-08, de antes de 0068-0070 (las tres solo agregan o quitan permisos).
 

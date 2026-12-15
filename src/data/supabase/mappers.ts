@@ -91,6 +91,8 @@ export interface SettingsRow {
   /** Migration 0063: the daily notices (null = on). */
   inbox_digest?: boolean | null;
   daily_nudge?: boolean | null;
+  /** Migration 0072: the Monday summary (null = on). */
+  weekly_summary?: boolean | null;
   /** Migration 0064: how Inicio shows the movements (null = summary). */
   home_view?: string | null;
   updated_at: string;
@@ -146,6 +148,7 @@ export function settingsFromRow(row: SettingsRow): Settings {
       ? { payDayShift: row.pay_day_shift } : {}),
     ...(typeof row.inbox_digest === 'boolean' ? { inboxDigest: row.inbox_digest } : {}),
     ...(typeof row.daily_nudge === 'boolean' ? { dailyNudge: row.daily_nudge } : {}),
+    ...(typeof row.weekly_summary === 'boolean' ? { weeklySummary: row.weekly_summary } : {}),
     ...(row.home_view === 'summary' || row.home_view === 'list' || row.home_view === 'calendar' ? { homeView: row.home_view } : {}),
     updatedAt: row.updated_at,
   };
@@ -185,6 +188,7 @@ export function settingsToRow(userId: string, s: Settings): SettingsRow {
     // Only once switched, for the same reason as payInfo (migration 0063).
     ...(s.inboxDigest !== undefined ? { inbox_digest: s.inboxDigest } : {}),
     ...(s.dailyNudge !== undefined ? { daily_nudge: s.dailyNudge } : {}),
+    ...(s.weeklySummary !== undefined ? { weekly_summary: s.weeklySummary } : {}),
     // Only once chosen, for the same reason as payInfo (migration 0064).
     ...(s.homeView !== undefined ? { home_view: s.homeView } : {}),
     // Explicit: if it's not sent, Postgres's now() default overwrites the

@@ -93,7 +93,7 @@ export function useInboxReview(synced = true) {
   const recentQ = useLiveQuery(() => db.transactions.where('date').aboveOrEqual(since).toArray(), [since]);
   const recent = recentQ ?? EMPTY;
 
-  // Reglas del Buzón (0072): loaded with the inbox; null until the first answer.
+  // Reglas del Buzón (0074): loaded with the inbox; null until the first answer.
   const [rules, setRules] = useState<InboxRule[] | null>(null);
   const reloadRules = useCallback(async () => {
     if (!enabled) { setRules(null); return; }

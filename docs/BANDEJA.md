@@ -73,7 +73,7 @@ Referencia: `Step Up Bandeja.dc.html` (3a notificación, 3b Inicio + revisión, 
 - La interpretación (`interpretText` / `describeParsed`) no cambió: el parser sigue leyendo, por ejemplo, "*8810" de una tarjeta como monto.
 - **Salario de un repetido (1.4.1):** un ingreso que llega por la bandeja y se parece a una copia pendiente de un repetido de ingreso (misma moneda principal, monto ±5 %, fecha ±5 días) no crea otro movimiento: esa copia queda recibida con la fecha y el monto del SMS, y sigue contando en el periodo para el que estaba programada (`scheduledCopyOf` + `keepScheduledPeriod`). Deshacer la deja pendiente otra vez. Así el sueldo que llega antes (día hábil) no se cuenta dos veces ni cae en la quincena anterior.
 
-## Reglas del Buzón (1.50.0, migración 0072)
+## Reglas del Buzón (1.50.0, migración 0074)
 
 "Si el comercio dice RAPPI → Domicilios, Visa". Spec y revisión del consejo en
 `/mnt/project-files/reglas-buzon/` (spec.md, mesa.md).

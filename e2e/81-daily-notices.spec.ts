@@ -13,10 +13,26 @@ test('Avisos diarios: both on by default, and turning one off sticks', async ({ 
   await expect(digest).toHaveAttribute('aria-checked', 'true');
   await expect(nudge).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByText('A las 10 a. m., solo si tienes movimientos por confirmar')).toBeVisible();
+  // Resumen del lunes (0072): on by default too, next to the daily ones.
+  const weekly = page.getByTestId('weekly-summary').getByRole('switch', { name: 'Avisarme cada lunes' });
+  await expect(weekly).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByText('A las 8 a. m.: cuánto gastaste la semana pasada')).toBeVisible();
 
   await digest.click();
   await expect(digest).toHaveAttribute('aria-checked', 'false');
   await page.reload();
   await expect(page.getByTestId('inbox-digest').getByRole('switch', { name: 'Avisarme cada mañana' })).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByTestId('daily-nudge').getByRole('switch', { name: 'Recordármelo cada día' })).toHaveAttribute('aria-checked', 'true');
+});
+
+test('Resumen del lunes: turning it off sticks and leaves the daily ones on', async ({ page }) => {
+  await page.goto('');
+  await page.goto('ajustes/notificaciones');
+  const weekly = page.getByTestId('weekly-summary').getByRole('switch', { name: 'Avisarme cada lunes' });
+  await weekly.click();
+  await expect(weekly).toHaveAttribute('aria-checked', 'false');
+  await page.reload();
+  await expect(page.getByTestId('weekly-summary').getByRole('switch', { name: 'Avisarme cada lunes' })).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByTestId('inbox-digest').getByRole('switch', { name: 'Avisarme cada mañana' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByTestId('daily-nudge').getByRole('switch', { name: 'Recordármelo cada día' })).toHaveAttribute('aria-checked', 'true');
 });

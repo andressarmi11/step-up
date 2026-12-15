@@ -12,6 +12,7 @@ import { cardPayment, cutAtMovementVerb, cutBeforeVerb, hasBankAmount, parseBank
 import { canRemember, merchantKey, ruleFor } from '@/domain/nlp/merchant';
 import { normalizeText } from '@/domain/nlp/numbers';
 import { parseUtterance } from '@/domain/nlp/parse';
+import { countsInAnalytics, SAVINGS_CATEGORY_ID, type Transaction } from '@/domain/types';
 import { TEXTS, type TextKey } from '@/i18n/texts';
 
 export type PushLanguage = 'es' | 'en';
@@ -95,7 +96,7 @@ export function ignoredMerchant(text: string, today: string, ignored: readonly s
 }
 
 /**
- * Reglas del Buzón (0072): the id of the rule with "Anotar sin preguntar"
+ * Reglas del Buzón (0074): the id of the rule with "Anotar sin preguntar"
  * this bank SMS falls under, or null. Expenses only (Root's ★, 2026-12-15),
  * the same ruleFor as the app. ingest marks the entry with it, so the app
  * records it on opening and the 10 a. m. summary doesn't count it.
@@ -179,4 +180,111 @@ export function sharedPush(kind: 'freeze' | 'thaw', opts: { language: PushLangua
   return kind === 'freeze'
     ? { title: fill(t('shared.pushFrozenTitle'), vars), body: t('shared.pushFrozenBody'), tag: `shared-freeze-${opts.group}`, url: '/compartidas' }
     : { title: fill(t('shared.pushThawedTitle'), vars), body: t('shared.pushThawedBody'), tag: `shared-freeze-${opts.group}`, url: '/compartidas' };
+}
+
+/**
+ * "Resumen del lunes" (idea 8, Root 2026-12-14): what one person's rows say
+ * about last week and this one. The server reads the rows (send-reminders,
+ * migration 0074) and counts them here, with the app's own rules, so the
+ * push never says a number the app would not.
+ * - spent: last week's expenses (Monday to Sunday) that already happened,
+ *   as "Hoy llevas" counts them: paid, a card purchase (bought, paid later,
+ *   A-7) or written on its own day. Never savings, shared loans, "Sacar",
+ *   Saldo a favor or the Ajuste de cuadre (countsInAnalytics).
+ * - prevSpent: the same, the week before.
+ * - due: what has to be paid this week (payOn, else the card's payment day,
+ *   else the date), still unpaid. A card's purchases due the same day are
+ *   one payment: its statement.
+ */
+export interface WeekRow {
+  id: string;
+  type: string;
+  amount: number;
+  date: string;
+  status: string;
+  concept: string;
+  categoryId: string | null;
+  paymentMethodId: string | null;
+  sharedKind?: string | null;
+  savingsOut?: boolean | null;
+  cyclePaymentDate?: string | null;
+  payOn?: string | null;
+  createdAt: string;
+}
+
+export interface WeekTotals { spent: number; prevSpent: number; dueCount: number; dueTotal: number }
+
+function shiftDay(day: string, days: number): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The day a row was written, in Colombia (UTC-5, like the crons). */
+function writtenDay(createdAt: string): string | null {
+  const c = new Date(createdAt);
+  return Number.isNaN(c.getTime()) ? null : new Date(c.getTime() - 5 * 60 * 60_000).toISOString().slice(0, 10);
+}
+
+/** `monday`: this week's Monday (the day the summary goes out). */
+export function weekTotals(rows: readonly WeekRow[], monday: string): WeekTotals {
+  const lastStart = shiftDay(monday, -7);
+  const prevStart = shiftDay(monday, -14);
+  const sunday = shiftDay(monday, 6);
+  const out: WeekTotals = { spent: 0, prevSpent: 0, dueCount: 0, dueTotal: 0 };
+  const statements = new Set<string>();
+  for (const r of rows) {
+    if (r.type !== 'expense' || r.status === 'cancelled' || r.categoryId === SAVINGS_CATEGORY_ID) continue;
+    const tx = { id: r.id, concept: r.concept, categoryId: r.categoryId, savingsOut: !!r.savingsOut,
+      sharedKind: (r.sharedKind ?? undefined) as Transaction['sharedKind'] };
+    if (!countsInAnalytics(tx)) continue;
+    const amount = Number(r.amount) || 0;
+    const happened = r.status === 'paid'
+      || (r.status === 'pending' && (!!r.cyclePaymentDate || writtenDay(r.createdAt) === r.date));
+    if (happened && r.date >= lastStart && r.date < monday) out.spent += amount;
+    else if (happened && r.date >= prevStart && r.date < lastStart) out.prevSpent += amount;
+    if (r.status === 'paid') continue;
+    const due = r.payOn ?? r.cyclePaymentDate ?? r.date;
+    if (due < monday || due > sunday) continue;
+    out.dueTotal += amount;
+    if (r.cyclePaymentDate && !r.payOn) {
+      const key = `${r.paymentMethodId ?? ''}|${due}`;
+      if (statements.has(key)) continue;
+      statements.add(key);
+    }
+    out.dueCount += 1;
+  }
+  return out;
+}
+
+/**
+ * The push itself, or null when there's nothing to tell (no spending last
+ * week and nothing due this one). "12% menos que la semana anterior" only
+ * when the week before had spending to compare with.
+ */
+export function weeklyPush(totals: WeekTotals, opts: { language: PushLanguage; currency: string }): {
+  title: string; body: string; tag: string; url: string;
+} | null {
+  if (totals.spent <= 0 && totals.dueCount === 0) return null;
+  const dict = TEXTS[opts.language] as Record<TextKey, string>;
+  const t = (key: TextKey) => dict[key] ?? TEXTS.es[key];
+  const money = (n: number) => formatMoney(n, opts.currency);
+  const lines: string[] = [];
+  if (totals.spent > 0) {
+    const vars = { amount: money(totals.spent), pct: 0 };
+    if (totals.prevSpent > 0) {
+      const diff = totals.spent - totals.prevSpent;
+      // Rounded on its size, so 12.5% less reads 13% like 12.5% more does.
+      vars.pct = Math.round((Math.abs(diff) / totals.prevSpent) * 100);
+      lines.push(fill(t(vars.pct === 0 ? 'weekly.spentSame' : diff > 0 ? 'weekly.spentMore' : 'weekly.spentLess'), vars));
+    } else {
+      lines.push(fill(t('weekly.spent'), vars));
+    }
+  } else {
+    lines.push(t('weekly.spentNone'));
+  }
+  if (totals.dueCount > 0) {
+    lines.push(fill(t(totals.dueCount > 1 ? 'weekly.dueMany' : 'weekly.dueOne'), { n: totals.dueCount, amount: money(totals.dueTotal) }));
+  }
+  return { title: t('weekly.title'), body: lines.join('\n'), tag: 'weekly-summary', url: '/analisis' };
 }

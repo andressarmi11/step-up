@@ -21,7 +21,7 @@ export function canRemember(concept: string): boolean {
   return key !== '' && !GENERIC.has(key) && !key.startsWith('pago tarjeta');
 }
 
-/** What ruleFor needs of a rule of the Buzón (inbox_rules, migration 0072). */
+/** What ruleFor needs of a rule of the Buzón (inbox_rules, migration 0074). */
 export interface RuleKey {
   merchant: string;
 }

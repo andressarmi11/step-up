@@ -259,7 +259,7 @@ Deno.serve(async (req) => {
     return responder(200, { ok: true, ignored: true });
   }
 
-  // Reglas del Buzón (0072): a bank SMS under a rule with "Anotar sin
+  // Reglas del Buzón (0074): a bank SMS under a rule with "Anotar sin
   // preguntar" is marked, and the app records it on opening (with every
   // check the app makes: amount ceiling, repeated, complete). Only SMS: a
   // dictation or a Shortcut text is never recorded unseen (mesa C1). If the

@@ -33,9 +33,9 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { isFcm, sendFcm } from '../_shared/fcm.ts';
-import { dailyPush, sharedPush } from '../ingest/pushText.gen.js';
+import { dailyPush, sharedPush, weekTotals, weeklyPush } from '../ingest/pushText.gen.js';
 import {
-  CLAIMABLE_STATUS, DIGEST, LIMITS, bogotaDayStart, chunk, digestKind, dueWindow, mapWithLimit, outOfTime, reminderPayload,
+  CLAIMABLE_STATUS, DIGEST, LIMITS, WEEKLY, bogotaDayStart, bogotaWeek, chunk, digestKind, dueWindow, mapWithLimit, outOfTime, reminderPayload,
   type DigestKind,
 } from './policy.ts';
 
@@ -129,6 +129,7 @@ Deno.serve(async (req) => {
 
   // The daily notices (migration 0063): their own crons, once a day.
   const kind = digestKind(body);
+  if (kind === 'weekly') return new Response(JSON.stringify(await sendWeekly(supabase)), { status: 200 });
   if (kind) return new Response(JSON.stringify(await sendDigest(supabase, kind)), { status: 200 });
 
   // "Mateo congeló Hogar" (migration 0069): before the reminders, so a run
@@ -321,7 +322,7 @@ async function sendSharedNotices(supabase: ReturnType<typeof createClient>): Pro
  * picks them (inbox_digest_targets / daily_nudge_targets, 0063). Browsers and
  * the Android app alike; one fixed tag, so today's replaces yesterday's.
  */
-async function sendDigest(supabase: ReturnType<typeof createClient>, kind: DigestKind) {
+async function sendDigest(supabase: ReturnType<typeof createClient>, kind: Exclude<DigestKind, 'weekly'>) {
   const startedAt = Date.now();
   const { data, error } = kind === 'inbox'
     ? await supabase.rpc('inbox_digest_targets', { p_fresh_days: DIGEST.freshDays, p_limit: DIGEST.maxUsers })
@@ -363,4 +364,87 @@ async function sendDigest(supabase: ReturnType<typeof createClient>, kind: Diges
     users += reached.size;
   }
   return { kind, targets: targets.length, users, sent };
+}
+
+/**
+ * "Resumen del lunes" (migration 0072), 8 a. m. on Mondays: last week's
+ * spending against the week before and what's due this week, counted by
+ * weekTotals (the app's own rules, bundled in pushText.gen.js). Whoever has
+ * nothing to tell gets nothing. Sent once, never retried, one fixed tag.
+ */
+async function sendWeekly(supabase: ReturnType<typeof createClient>) {
+  const startedAt = Date.now();
+  const { monday, from, sunday } = bogotaWeek(new Date(startedAt));
+  const { data, error } = await supabase.rpc('weekly_summary_targets', { p_since: `${monday}T05:00:00.000Z`, p_limit: DIGEST.maxUsers });
+  if (error) {
+    console.error('weekly_summary_targets failed', error.message);
+    return { kind: 'weekly', error: error.message };
+  }
+  const targets = (data ?? []) as Array<{ user_id: string; currency: string | null }>;
+  const currencyByUser = new Map(targets.map((x) => [x.user_id, x.currency || 'COP']));
+
+  let users = 0;
+  let sent = 0;
+  let quiet = 0;
+  for (const ids of chunk([...currencyByUser.keys()], WEEKLY.usersPerRead)) {
+    if (outOfTime(startedAt, Date.now())) break;
+    // Expenses dated from two Mondays back, plus older ones that fall due this week (a card's statement, a moved payment).
+    const rows: Array<Record<string, unknown>> = [];
+    for (let page = 0; ; page++) {
+      const { data: got, error: rowsError } = await supabase
+        .from('transactions')
+        .select('id, user_id, type, amount, date, status, concept, category_id, payment_method_id, shared_kind, savings_out, cycle_payment_date, pay_on, created_at')
+        .in('user_id', ids)
+        .eq('type', 'expense')
+        .neq('status', 'cancelled')
+        .or(`date.gte.${from},and(cycle_payment_date.gte.${monday},cycle_payment_date.lte.${sunday}),and(pay_on.gte.${monday},pay_on.lte.${sunday})`)
+        .order('id')
+        .range(page * WEEKLY.pageSize, (page + 1) * WEEKLY.pageSize - 1);
+      if (rowsError) { console.error('Resumen del lunes: no se pudieron leer movimientos', rowsError.message); break; }
+      rows.push(...(got ?? []));
+      if ((got ?? []).length < WEEKLY.pageSize) break;
+    }
+    const byUser = new Map<string, unknown[]>();
+    for (const r of rows) {
+      byUser.set(r.user_id as string, [...(byUser.get(r.user_id as string) ?? []), {
+        id: r.id, type: r.type, amount: Number(r.amount), date: r.date, status: r.status, concept: r.concept,
+        categoryId: r.category_id, paymentMethodId: r.payment_method_id, sharedKind: r.shared_kind,
+        savingsOut: r.savings_out, cyclePaymentDate: r.cycle_payment_date, payOn: r.pay_on, createdAt: r.created_at,
+      }]);
+    }
+    const totalsByUser = new Map(ids.map((id) => [id, weekTotals(byUser.get(id) ?? [], monday)]));
+    const { data: subs } = await supabase
+      .from('push_subscriptions').select('id, user_id, endpoint, p256dh, auth, language').in('user_id', ids);
+    const reached = new Set<string>();
+    const silent = new Set<string>();
+    await mapWithLimit((subs ?? []) as Array<SubscriptionRow & { user_id: string }>, LIMITS.pushConcurrency, async (sub) => {
+      const message = weeklyPush(totalsByUser.get(sub.user_id)!, {
+        language: sub.language === 'en' ? 'en' : 'es', currency: currencyByUser.get(sub.user_id) ?? 'COP',
+      });
+      if (!message) { silent.add(sub.user_id); return; }
+      if (isFcm(sub.endpoint)) {
+        const result = await sendFcm(sub.endpoint, message, LIMITS.pushTimeoutMs, { ttlSeconds: WEEKLY.ttlSeconds, priority: 'NORMAL' });
+        if (result.ok) { sent += 1; reached.add(sub.user_id); }
+        else if (result.gone) await supabase.from('push_subscriptions').delete().eq('id', sub.id);
+        else console.error(`Resumen del lunes fallido (Android) para suscripcion ${sub.id}: ${result.error}`);
+        return;
+      }
+      try {
+        await webpush.sendNotification(
+          { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+          JSON.stringify(message),
+          { timeout: LIMITS.pushTimeoutMs, TTL: WEEKLY.ttlSeconds, urgency: 'normal' },
+        );
+        sent += 1;
+        reached.add(sub.user_id);
+      } catch (err) {
+        const status = (err as { statusCode?: number }).statusCode;
+        if (status === 404 || status === 410) await supabase.from('push_subscriptions').delete().eq('id', sub.id);
+        else console.error(`Resumen del lunes fallido para suscripcion ${sub.id}: ${status ?? 'sin código'}`);
+      }
+    });
+    users += reached.size;
+    quiet += silent.size;
+  }
+  return { kind: 'weekly', monday, targets: targets.length, users, quiet, sent };
 }

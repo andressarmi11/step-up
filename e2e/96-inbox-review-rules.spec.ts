@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { fakeBackend, signIn, type Entry, type RuleRow } from './cloudFake';
 
 /**
- * Reglas del Buzón (0072, ideas 2026-12-14 idea 3): "si el comercio dice
+ * Reglas del Buzón (0074, ideas 2026-12-14 idea 3): "si el comercio dice
  * RAPPI, es Alimentación". A rule made from an entry fills it; with "Anotar
  * sin preguntar", what ingest marked records itself on opening with one
  * Deshacer, and Deshacer doesn't record it again (mesa C2). Over 3 times the

@@ -1,4 +1,4 @@
--- Reglas del Buzón (0072): cada quien ve y cambia solo las suyas, tope de
+-- Reglas del Buzón (0074): cada quien ve y cambia solo las suyas, tope de
 -- 100, "N veces" atómico, y el resumen de las 10 a. m. no cuenta lo que se
 -- anota solo. `npx supabase test db` o `scripts/pgtap/run.sh`. Todo se deshace.
 begin;
