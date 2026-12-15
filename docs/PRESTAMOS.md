@@ -37,3 +37,19 @@ shared account (no group, no members) and not the card. Mesa review:
 - `src/domain/types.ts`: `LOAN_PREFIX`, `isLoanTx`, `loanIdOf`.
 - Migration `0073_loans.sql`: table with RLS (own rows), size checks, grants
   as 0044, `cleanup_expired` with loans.
+
+## Rate, term and pockets (1.54.1, Root 2026-12-15)
+
+- `rate` (%), `rateKind` ('monthly' | 'yearly' = efectiva anual, turned into
+  its monthly equivalent) and `months`, all optional, in `loans.data`.
+- Root chose a fixed installment like a bank (French system): `loanPlan`
+  rounds the installment to whole units; total = installment × months.
+  Term alone: equal parts (the last takes the remainder). Rate alone: only
+  the month's interest. `loanState.total` (what's left) includes interest.
+- `loanSchedule`: one installment a month from the loan date (day clamped);
+  marked paid by what was paid in total.
+- Me deben from a pocket (`pocketId`, null = Sin asignar): the `:out` row
+  carries `pocketId` + `fundedAmount`. `backTo` ('ask' | 'pocket' |
+  'balance', Root: ask each time unless the loan says always). Back to the
+  pocket writes a twin `<payment id>:sav` (Ahorro expense in that pocket);
+  deleting the payment deletes it (`deleteTransaction`).

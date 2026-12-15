@@ -1,7 +1,7 @@
 /** Préstamos on this device (docs/PRESTAMOS.md); they travel through sync like trips. */
 import { useLiveQuery } from 'dexie-react-hooks';
 import { LOAN_PREFIX, type ISODate, type Transaction } from '@/domain/types';
-import { loanOutId, loanOutRow, loanPaymentRow } from '@/domain/loans/loans';
+import { fromPocketOf, loanBackRow, loanOutId, loanOutRow, loanPaymentRow } from '@/domain/loans/loans';
 import type { Loan } from '@/features/loans/types';
 import { nowISO } from '@/lib/todayISO';
 import { db } from '../db';
@@ -41,8 +41,14 @@ export async function saveLoan(
   return loan;
 }
 
-export async function addLoanPayment(loan: Loan, amount: number, date: ISODate, concept: string): Promise<void> {
-  await db.transactions.put(loanPaymentRow(loan, amount, date, concept, nowISO()));
+/**
+ * A payment back. `toPocket` (loans lent from a pocket; Root 2026-12-15:
+ * asked on each payment, the pocket by default): it goes back to that pocket.
+ */
+export async function addLoanPayment(loan: Loan, amount: number, date: ISODate, concept: string, { toPocket = false, backConcept = concept } = {}): Promise<void> {
+  const row = loanPaymentRow(loan, amount, date, concept, nowISO());
+  const pocket = fromPocketOf(loan);
+  await db.transactions.bulkPut(toPocket && pocket !== undefined ? [row, loanBackRow(row, pocket, backConcept)] : [row]);
   requestSyncSoon();
 }
 

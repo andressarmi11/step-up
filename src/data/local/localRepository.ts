@@ -1,6 +1,6 @@
 import { db } from '../db';
 import type { Repository } from '../repository';
-import { OWN_SETTINGS_FIELDS, type Settings } from '@/domain/types';
+import { LOAN_PREFIX, OWN_SETTINGS_FIELDS, type Settings } from '@/domain/types';
 import { normalize } from '@/domain/inference/conceptInference';
 import { makeTombstone, type DeletableEntity } from '../sync/tombstones';
 import { removableOnRuleDelete } from '@/domain/recurring/propagate';
@@ -154,6 +154,11 @@ const baseRepository: Repository = {
   deleteTransaction: (id) => db.transaction('rw', [db.transactions, db.reminders, db.deletions], async () => {
     await deleteWithTombstone('transactions', id);
     await db.transactions.delete(id);
+    // A loan payment that went back to a pocket takes its "Ingresar" with it.
+    if (id.startsWith(LOAN_PREFIX) && !id.endsWith(':sav') && (await db.transactions.get(`${id}:sav`))) {
+      await deleteWithTombstone('transactions', `${id}:sav`);
+      await db.transactions.delete(`${id}:sav`);
+    }
     // Its reminder goes with it. In Postgres this is the ON DELETE
     // CASCADE; here it has to be done by hand, or orphans are left behind
     // that push would also try to upload against an FK that no longer exists.

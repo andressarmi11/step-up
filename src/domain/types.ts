@@ -273,7 +273,8 @@ export function isLoanTx(t: Pick<Transaction, 'id'>): boolean {
 /** The loan a `loan:` movement belongs to, or null. */
 export function loanIdOf(t: Pick<Transaction, 'id'>): string | null {
   if (!isLoanTx(t)) return null;
-  const rest = t.id.slice(LOAN_PREFIX.length);
+  // A payment's ":sav" twin (back to a pocket) belongs to the same loan.
+  const rest = t.id.slice(LOAN_PREFIX.length).replace(/:sav$/, '');
   const at = rest.lastIndexOf(':');
   return at > 0 ? rest.slice(0, at) : null;
 }

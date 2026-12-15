@@ -12,6 +12,24 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.54.1] — 2026-12-15
+
+### Added
+
+- Préstamos: optional rate (monthly or efectiva anual) and term in months.
+  With both, a fixed monthly payment like a bank (French system): the form
+  and the loan show Cuota mensual, Intereses and Total con intereses, the
+  loan lists its payments by date ("Cuota 2 de 12", "Pagada") and what's
+  left counts the interest. Term alone splits the loan in equal parts; rate
+  alone shows the month's interest. Recordarle por WhatsApp asks for the
+  installment that's due ("la cuota 2 de 12 por $ 94.560, que vence…"). Interest stays out of Análisis like
+  every loan movement. Data inside `loans.data` (no migration).
+- Préstamos › Me deben: the money can come from a savings pocket. The
+  pocket pays it (`fundedAmount`, as in Viajes): Mis ahorros and the pocket
+  go down, Te queda doesn't. Each loan says where payments back go:
+  Preguntar (default, the pocket preselected), always the pocket or always
+  your disponible. Back to the pocket = the income plus an Ingresar of the
+  same amount (`loan:<id>:<stamp>:sav`), deleted together.
 ## [1.54.0] — 2026-12-15
 
 ### Added
