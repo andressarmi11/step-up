@@ -6,7 +6,7 @@ import { Chevron } from '@/components/ui/Chevron';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { showToast } from '@/components/ui/Toast';
 import { db } from '@/data/db';
-import { localRepository } from '@/data/local/localRepository';
+import { DEFAULT_SETTINGS, localRepository } from '@/data/local/localRepository';
 import { addDays, parseISO, toISO } from '@/domain/dates';
 import { formatMoney } from '@/domain/money/format';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
@@ -15,7 +15,7 @@ import { NowRow } from '@/features/dashboard/NowRow';
 import { useT } from '@/i18n/language';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
-import { radarFindings, type RadarFinding } from './radar';
+import { ANT_MAX_COP, radarFindings, type RadarFinding } from './radar';
 
 /**
  * Radar de gastos (idea 5, 1.50.0): its screen over Análisis, the entry row
@@ -53,11 +53,12 @@ export function useRadar(ignored: string[] = readIgnored()): RadarFinding[] | nu
   const from = toISO(addDays(parseISO(today), -120));
   const rules = useLiveQuery(() => db.recurringRules.toArray(), []) as RecurringRule[] | undefined;
   const txs = useLiveQuery(() => db.transactions.where('date').between(from, today, true, true).toArray(), [from, today]) as Transaction[] | undefined;
+  const currency = (useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS).currency;
   const key = ignored.join('|');
   return useMemo(() => {
     if (!rules || !txs) return null;
-    return radarFindings(txs, rules, today, new Set(key ? key.split('|') : []));
-  }, [rules, txs, today, key]);
+    return radarFindings(txs, rules, today, new Set(key ? key.split('|') : []), currency === 'COP' ? ANT_MAX_COP : Infinity);
+  }, [rules, txs, today, key, currency]);
 }
 
 /** Every text starts uppercase (Root's rule), whatever was typed. */

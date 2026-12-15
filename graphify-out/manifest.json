@@ -3252,8 +3252,8 @@
     "semantic_hash": ""
   },
   "supabase/functions/ingest/pushText.gen.js": {
-    "mtime": 1797301948.3787603,
-    "seen": 1797301974.5543656,
+    "mtime": 1797302053.2827666,
+    "seen": 1797302333.201065,
     "ast_hash": "c09c284191d1cba5e294c0ea073d535b",
     "semantic_hash": ""
   },
@@ -3612,9 +3612,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797301965.2667615,
-    "seen": 1797301974.5544765,
-    "ast_hash": "21995ebbb54b727b97e5dd93fc48fd48",
+    "mtime": 1797302247.5944963,
+    "seen": 1797302333.201179,
+    "ast_hash": "ababbd9878129b33396519c8f372b136",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -5478,21 +5478,21 @@
     "semantic_hash": ""
   },
   "src/features/radar/RadarScreen.tsx": {
-    "mtime": 1797301508.5059128,
-    "seen": 1797301974.5541315,
-    "ast_hash": "a7716dbc2a4ca8dd1f1a969151df0959",
+    "mtime": 1797302247.5921686,
+    "seen": 1797302333.2008483,
+    "ast_hash": "4c345b924f6184ddb8c53c4a1d984d32",
     "semantic_hash": ""
   },
   "src/features/radar/radar.test.ts": {
-    "mtime": 1797301534.070736,
-    "seen": 1797301974.5541325,
-    "ast_hash": "0cb70339bfa304615acf79cd0c8111d5",
+    "mtime": 1797302247.5921686,
+    "seen": 1797302333.2008505,
+    "ast_hash": "424e7ad6a683089f228ca8947bf891d6",
     "semantic_hash": ""
   },
   "src/features/radar/radar.ts": {
-    "mtime": 1797301508.506327,
-    "seen": 1797301974.5541337,
-    "ast_hash": "056336b745c57c8d803e63a5dc00b0da",
+    "mtime": 1797302247.5911329,
+    "seen": 1797302333.2008517,
+    "ast_hash": "ec747ce3fada893dfc99ed72695df623",
     "semantic_hash": ""
   },
   "src/features/renta/TaxScreen.tsx": {

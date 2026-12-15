@@ -17,7 +17,7 @@ so each heading is unique; the dates are the real ones.
 ### Added
 
 - Radar de gastos (ideas 2026-12-14, idea 5): gasto hormiga (the same place
-  6 times or more in 30 days), a repeating that went up in the last 60 days,
+  6 times or more in 30 days, purchases up to $ 50.000 only: Root's choice), a repeating that went up in the last 60 days,
   and the same paid charge twice the same day. On Inicio at most once a week
   (until opened), and in Análisis › Radar de gastos with "Ya lo vi". Rules on
   the phone, no server.

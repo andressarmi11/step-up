@@ -58,3 +58,11 @@ describe('radarFindings, audit 2026-12-15', () => {
     expect(radarFindings(rows, [], TODAY)).toEqual([]);
   });
 });
+
+describe('gasto hormiga, only small purchases (Root, 2026-12-15)', () => {
+  it('leaves out purchases over 50.000 in pesos, and has no cap for other money', () => {
+    const rows = [1, 3, 5, 7, 9, 11].map((d) => tx('Exito', 180_000, `2026-12-${String(d).padStart(2, '0')}`));
+    expect(radarFindings(rows, [], TODAY)).toEqual([]);
+    expect(radarFindings(rows, [], TODAY, new Set(), Infinity)).toHaveLength(1);
+  });
+});
