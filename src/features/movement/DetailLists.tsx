@@ -108,6 +108,31 @@ export function CurrencyList({ value, quick, main, onChange }: { value: string; 
   );
 }
 
+/**
+ * Sacar · ¿A dónde va? (1.54.0, Root's option A, 2026-12-15): back to the
+ * available (the default) or only out of Mis ahorros, as Sacar did before.
+ */
+export function DestinationList({ toAvailable, onChange }: { toAvailable: boolean; onChange: (toAvailable: boolean) => void }) {
+  const { t } = useLanguage();
+  const options: Array<[boolean, TextKey, TextKey]> = [[true, 'pk.destAvailable', 'pk.destAvailableSub'], [false, 'pk.destSavings', 'pk.destSavingsSub']];
+  return (
+    <div data-testid="destination-list">
+      <p style={groupLabel}>{t('pk.destWhere')}</p>
+      <div role="radiogroup" aria-label={t('pk.destWhere')} style={listBox}>
+        {options.map(([value, label, hint]) => (
+          <button key={label} type="button" role="radio" aria-checked={toAvailable === value} onClick={() => onChange(value)} style={row}>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: 'block' }}>{t(label)}</span>
+              <span style={sub}>{t(hint)}</span>
+            </span>
+            {toAvailable === value && <Check />}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Check() {
   return <IconCheck size={18} stroke={2.4} aria-hidden style={{ color: 'var(--q10-text)', flex: 'none' }} />;
 }

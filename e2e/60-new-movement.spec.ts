@@ -101,7 +101,8 @@ test('Ahorro: set aside adds to what you had, and you cannot take out more than 
   await expect(sheet.getByText(/No puedes sacar más de lo que tienes ahorrado/)).toBeVisible();
   await expect(sheet.getByRole('button', { name: /^Sacar \$/ })).toBeDisabled();
 
-  // 1 M is fine, and it leaves 42 M.
+  // 1 M is fine, and it leaves 42 M. "Solo de mis ahorros" is the old Sacar (1.54.0).
+  await sheet.getByRole('radio', { name: /^Solo de mis ahorros/ }).click();
   await sheet.getByLabel('Valor', { exact: true }).fill('1000000');
   await expect(sheet.getByTestId('savings-preview')).toContainText('$ 42.000.000');
   await sheet.getByRole('button', { name: 'Sacar $ 1.000.000' }).click();

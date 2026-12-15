@@ -1031,7 +1031,11 @@ var SYSTEM_CONCEPTS = {
 
 // src/domain/types.ts
 function countsInAnalytics(t) {
-  return t.sharedKind !== "lent" && t.sharedKind !== "reimbursement" && !t.savingsOut && carriedFrom(t) === null && !t.id.startsWith(CARD_REST_PREFIX) && !isLoanTx(t) && !isReconcileAdjust(t);
+  return t.sharedKind !== "lent" && t.sharedKind !== "reimbursement" && !t.savingsOut && carriedFrom(t) === null && !t.id.startsWith(CARD_REST_PREFIX) && !isLoanTx(t) && !isReconcileAdjust(t) && !isFromSavings(t);
+}
+var FROM_SAVINGS_PREFIX = "fromsav:";
+function isFromSavings(t) {
+  return !!t.id?.startsWith(FROM_SAVINGS_PREFIX);
 }
 var LOAN_PREFIX = "loan:";
 function isLoanTx(t) {

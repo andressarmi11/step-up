@@ -6,20 +6,23 @@
  *    pay period's money ("Te queda") and adds here.
  *  - "Sacar" is an Ahorro row with `savingsOut`: it only lowers this total
  *    and never comes back to "Te queda".
+ *  - "Sacar · A tu disponible" (1.54.0) is an income `fromsav:`: it lowers
+ *    this total and comes back to "Te queda" (types.ts, isFromSavings).
  *  - A future date never counts until it arrives; cancelled never counts.
  */
-import { fundedPart, SAVINGS_CATEGORY_ID, type ISODate, type Transaction } from '../types';
+import { fundedPart, isFromSavings, SAVINGS_CATEGORY_ID, type ISODate, type Transaction } from '../types';
 
-type Row = Pick<Transaction, 'type' | 'amount' | 'date' | 'status' | 'categoryId' | 'savingsOut' | 'fundedAmount'> & Partial<Pick<Transaction, 'payOn'>>;
+type Row = Pick<Transaction, 'type' | 'amount' | 'date' | 'status' | 'categoryId' | 'savingsOut' | 'fundedAmount'> & Partial<Pick<Transaction, 'payOn' | 'id'>>;
 
 /** The rows that move Mis ahorros: Ahorro ones, and expenses a pocket paid (VIAJES.md). */
-export function isSavingsRow(t: Pick<Transaction, 'categoryId' | 'fundedAmount'>): boolean {
-  return t.categoryId === SAVINGS_CATEGORY_ID || !!t.fundedAmount;
+export function isSavingsRow(t: Pick<Transaction, 'categoryId' | 'fundedAmount'> & { id?: string }): boolean {
+  return t.categoryId === SAVINGS_CATEGORY_ID || !!t.fundedAmount || isFromSavings(t);
 }
 
-/** + for "Ingresar", − for "Sacar" and for what a pocket paid of an expense, 0 for anything else. */
+/** + for "Ingresar", − for "Sacar" (also "A tu disponible") and for what a pocket paid of an expense, 0 for anything else. */
 export function savingsDelta(t: Row): number {
-  if (t.status === 'cancelled' || t.type !== 'expense') return 0;
+  if (t.status === 'cancelled') return 0;
+  if (t.type !== 'expense') return isFromSavings(t) ? -t.amount : 0;
   if (t.categoryId !== SAVINGS_CATEGORY_ID) return t.fundedAmount ? -fundedPart(t) : 0;
   return t.savingsOut ? -t.amount : t.amount;
 }

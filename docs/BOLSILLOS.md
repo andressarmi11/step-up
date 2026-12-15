@@ -71,7 +71,7 @@ Al terminar corre: npm run typecheck && npm run lint && npm test && npm run test
 ## 7. Cómo quedó en la app (1.1.0)
 
 - Datos: migración `0037_savings_pockets.sql` (tablas `savings_pockets` y `savings_moves`, columna `pocket_id` en `transactions` y `recurring_rules`). El saldo de cada bolsillo se calcula en `src/features/pockets/balance.ts`; Sin asignar = total − bolsillos.
-- Sacar solo baja Mis ahorros y no vuelve al saldo disponible (regla de Índigo), aunque el prototipo diga lo contrario.
+- Sacar solo baja Mis ahorros y no vuelve al saldo disponible (regla de Índigo), aunque el prototipo diga lo contrario. Desde 1.54.0 Sacar pregunta "¿A dónde va?": "A tu disponible" (por defecto) escribe un ingreso `fromsav:` que sube Te queda sin contar como ingreso; "Solo de mis ahorros" es el Sacar de antes.
 - Sin teclado propio: el monto usa el teclado del celular.
 - Eliminar un bolsillo usa la hoja de confirmación (ConfirmSheet, docs/DIALOGOS.md) en vez de "tocar dos veces".
 - Colores: `--q10`, `--positive`, `--q25`, `--cat-educacion`, `--cat-hogar`, `--cat-salud`, `--cat-alimentacion`, `--cat-entretenimiento`; Sin asignar `--text-faint`.

@@ -242,7 +242,20 @@ export type SharedTxKind = 'share' | 'lent' | 'reimbursement';
  */
 export function countsInAnalytics(t: Pick<Transaction, 'id' | 'sharedKind' | 'savingsOut'> & Partial<Pick<Transaction, 'concept' | 'categoryId'>>): boolean {
   return t.sharedKind !== 'lent' && t.sharedKind !== 'reimbursement' && !t.savingsOut && carriedFrom(t) === null
-    && !t.id.startsWith(CARD_REST_PREFIX) && !isLoanTx(t) && !isReconcileAdjust(t);
+    && !t.id.startsWith(CARD_REST_PREFIX) && !isLoanTx(t) && !isReconcileAdjust(t) && !isFromSavings(t);
+}
+
+/**
+ * "Sacar · A tu disponible" (1.54.0, Root 2026-12-15): money taken out of
+ * Mis ahorros (or a pocket) that comes back to what's left this period. An
+ * income with id `fromsav:<uuid>`: it raises "Te queda" and "Puedes gastar
+ * hoy" (spread over the days left) and lowers Mis ahorros, but it is no new
+ * money, so Análisis, budgets, the Monday summary, the radar and the renta
+ * leave it out, and Análisis' Ahorro shows the month net of it.
+ */
+export const FROM_SAVINGS_PREFIX = 'fromsav:';
+export function isFromSavings(t: { id?: string }): boolean {
+  return !!t.id?.startsWith(FROM_SAVINGS_PREFIX);
 }
 
 /**
