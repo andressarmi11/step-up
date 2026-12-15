@@ -43,6 +43,7 @@ const SettingsBase = z.object({
   // Migration 0063: the daily notices. Absent = on.
   inboxDigest: z.boolean().optional(),
   dailyNudge: z.boolean().optional(),
+  weeklySummary: z.boolean().optional(),
   // Migration 0064: how Inicio shows the movements. Absent = summary.
   homeView: z.enum(['summary', 'list', 'calendar']).optional(),
   defaultPaymentMethodId: z.string().nullable(),

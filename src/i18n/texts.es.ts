@@ -2554,6 +2554,17 @@ export const ES = {
     'nudge.setTitle': '¿Anotaste lo de hoy?',
     'nudge.setLabel': 'Recordármelo cada día',
     'nudge.setNote': 'A las 8 p. m., solo si ese día no entró nada, ni anotado ni por el Buzón. Si pasan 14 días sin anotar nada, deja de sonar.',
+    'weekly.title': 'Tu semana',
+    'weekly.spent': 'La semana pasada gastaste {amount}.',
+    'weekly.spentMore': 'La semana pasada gastaste {amount}, {pct}% más que la anterior.',
+    'weekly.spentLess': 'La semana pasada gastaste {amount}, {pct}% menos que la anterior.',
+    'weekly.spentSame': 'La semana pasada gastaste {amount}, lo mismo que la anterior.',
+    'weekly.spentNone': 'La semana pasada no anotaste gastos.',
+    'weekly.dueOne': 'Esta semana viene 1 pago de {amount}.',
+    'weekly.dueMany': 'Esta semana vienen {n} pagos por {amount}.',
+    'weekly.setTitle': 'Resumen del lunes',
+    'weekly.setLabel': 'Avisarme cada lunes',
+    'weekly.setNote': 'A las 8 a. m.: cuánto gastaste la semana pasada frente a la anterior y qué pagos vienen. Solo si hay algo que contar; si pasan 14 días sin anotar nada, deja de sonar.',
     'statement.title': 'Importar extracto',
     'statement.button': 'Importar extracto del banco',
     'statement.sub': 'CSV o Excel (.xlsx): cada fila llega al buzón para revisarla',
@@ -2773,8 +2784,9 @@ export const ES = {
     'reach.unmove': 'Dejarlo en su fecha',
     'whatsNew.v149a': 'Nuevo en Inicio: ¿Me alcanza? te dice cómo queda tu quincena antes de comprar, de contado o con tarjeta a cuotas.',
     'whatsNew.v149b': 'Y Cómo llegas te muestra tu saldo día a día hasta el próximo pago.',
+    'whatsNew.weeklySummary': 'Cada lunes a las 8 a. m. te llega un resumen: cuánto gastaste la semana pasada y qué pagos vienen. Lo apagas en Ajustes › Notificaciones.',
     'whatsNew.v149c': 'Las compras con tarjeta que se pagan en otra quincena ya no bajan lo que te queda hoy: las ves aparte, con el día en que se pagan.',
-    'whatsNew.v150a': 'Nuevo: Préstamos. Anota lo que te deben y lo que debes, cada abono, y recuérdaselo por WhatsApp. Está en Ajustes › Tu plata.',
+    'whatsNew.v151a': 'Nuevo: Préstamos. Anota lo que te deben y lo que debes, cada abono, y recuérdaselo por WhatsApp. Está en Ajustes › Tu plata.',
 } as const;
 
 export type TextKey = keyof typeof ES;
