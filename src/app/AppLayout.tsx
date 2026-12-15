@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { TabBar } from '@/components/ui/TabBar';
 import { InstallBanner } from '@/components/ui/InstallBanner';
@@ -43,6 +43,10 @@ export function AppLayout() {
 
 function AppShell() {
   const { status, error, firstSyncDone, ownDataChecked, sync } = useCloudSync();
+  // A pull that finished (not just the first attempt, which also ends offline):
+  // only then does the Buzón record anything on its own (reglas, mesa A1).
+  const [pulled, setPulled] = useState(false);
+  useEffect(() => { if (status === 'ok') setPulled(true); }, [status]);
   useMoneyFormat();
   // One tree for every size (§9g): the phone gets the floating tab bar,
   // a tablet the same bar as a side rail, a desktop the sidebar.
@@ -75,7 +79,7 @@ function AppShell() {
     <OnboardingGate waiting={!firstSyncDone} ownDataChecked={ownDataChecked}>
       {/* The inbox (BANDEJA.md): no banner any more. Inicio shows its button
           and its card; a notification's ?revisar=<id> opens it from here. */}
-      <InboxProvider>
+      <InboxProvider synced={pulled}>
         {/* 100dvh, not 100%: on iOS a % height resolves against the large
             viewport and ignores that the Safari bar appears and disappears, so
             short screens ended up without scroll and with the bottom bar floating

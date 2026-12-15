@@ -7,10 +7,12 @@
  * lays the user's corrections over what it understood.
  */
 import { calculateCreditCardCycle, initialStatus } from '@/domain/credit-card/cycle';
-import { merchantKey, canRemember } from '@/domain/nlp/merchant';
+import { merchantKey, canRemember, ruleMerchant } from '@/domain/nlp/merchant';
 import type { Interpretation } from '@/domain/nlp/interpret';
 import { SAVINGS_CATEGORY_ID, type Id, type ISODate, type PaymentMethod, type Transaction, type TransactionSource, type TransactionType } from '@/domain/types';
 import type { InboxEntry } from '@/data/supabase/inbox';
+import type { InboxRule } from '@/data/supabase/inboxRules';
+import type { Category } from '@/domain/types';
 import { convert } from '@/lib/currencies';
 
 /** What the user changed in the sheet. Anything absent keeps what was understood. */
@@ -34,9 +36,10 @@ export interface Edits {
  *  - typed:   green, the user wrote what was missing.
  *  - future:  blue, it's dated ahead: scheduled, not counted today.
  *  - learned: green, the category comes from the user's history.
+ *  - rule:    the category and method come from a rule of the Buzón.
  *  - ok:      green, complete.
  */
-export type HintKind = 'missing' | 'duplicate' | 'typed' | 'future' | 'learned' | 'ok';
+export type HintKind = 'missing' | 'duplicate' | 'typed' | 'future' | 'learned' | 'rule' | 'ok';
 
 /** What a draft may already be (A-4): something recorded or waiting with its amount and day. */
 export interface Twin {
@@ -72,6 +75,10 @@ export interface Draft {
   duplicateOf?: Twin | null;
   /** The savings pocket it comes out of (null = Sin asignar); false = from the month. */
   fromPocket: Id | null | false;
+  /** The rule of the Buzón that filled it (applyRule). */
+  rule?: InboxRule | null;
+  /** Its category or method was deleted or archived: never recorded on its own (mesa A5). */
+  ruleBroken?: boolean;
 }
 
 /** The inbox stores 'dictado' (the Edge Function's word); the app says 'dictation'. */
@@ -348,4 +355,68 @@ export function transferTwin(d: Draft, all: readonly Draft[], mainCurrency: stri
     if (Math.abs(Date.parse(o.date) - at) <= 86_400_000) return o;
   }
   return null;
+}
+
+/**
+ * Reglas del Buzón: lays a rule over a draft. Only expenses (Root's ★,
+ * 2026-12-15). What the person picked in the sheet wins; a category or
+ * method the rule names that no longer exists (or is archived) is left out
+ * and the rule is marked broken, so it never records on its own (mesa A5).
+ */
+export function applyRule(d: Draft, rule: InboxRule | null, edits: Edits, ctx: {
+  categories: readonly Category[];
+  methods: readonly PaymentMethod[];
+}): Draft {
+  if (!rule || d.type !== 'expense') return d;
+  const cat = rule.categoryId ? ctx.categories.find((c) => c.id === rule.categoryId && !c.isArchived && c.kind !== 'income') : undefined;
+  const method = rule.paymentMethodId ? ctx.methods.find((m) => m.id === rule.paymentMethodId) : undefined;
+  const broken = (!!rule.categoryId && !cat) || (!!rule.paymentMethodId && !method);
+  const categoryId = edits.categoryId !== undefined ? edits.categoryId : cat ? cat.id : d.categoryId;
+  const paymentMethodId = edits.paymentMethodId !== undefined ? edits.paymentMethodId : method ? method.id : d.paymentMethodId;
+  const hint: HintKind = (d.hint === 'ok' || d.hint === 'learned') && (cat || method) ? 'rule' : d.hint;
+  return { ...d, categoryId, paymentMethodId, hint, rule, ruleBroken: broken };
+}
+
+/**
+ * Anotar sin preguntar (mesa A1-C3): only what ingest marked with this very
+ * rule, from a bank SMS, complete, in the main currency, already happened,
+ * not looking like something recorded, and not over `cap` (3 times the
+ * largest from that merchant lately; null = no history, so no). Anything
+ * else waits in Por revisar with the rule's fields filled in.
+ */
+export function autoRecordable(d: Draft, ctx: { mainCurrency: string; today: ISODate; cap: number | null }): boolean {
+  const r = d.rule;
+  if (!r || !r.auto || d.ruleBroken || !d.entry.ruleId || d.entry.ruleId !== r.id) return false;
+  if (d.entry.origen !== 'sms' || d.type !== 'expense' || d.status !== 'paid' || d.date > ctx.today) return false;
+  if (bulkable([d], ctx.mainCurrency).length !== 1) return false;
+  return ctx.cap != null && d.amount != null && d.amount <= ctx.cap;
+}
+
+/** The ceiling for recording on its own: 3 times the largest expense from that merchant (C1). */
+export function autoCap(merchant: string, recorded: readonly Pick<Transaction, 'type' | 'concept' | 'amount' | 'status'>[]): number | null {
+  let max = 0;
+  for (const t of recorded) {
+    if (t.type !== 'expense' || t.status === 'cancelled') continue;
+    if (!` ${ruleMerchant(t.concept)}`.includes(` ${merchant}`)) continue;
+    max = Math.max(max, t.amount);
+  }
+  return max > 0 ? max * 3 : null;
+}
+
+/**
+ * "Ya anotaste 9 como Domicilios": how many expenses from that merchant were
+ * recorded with one category lately (the most common one). Por revisar
+ * offers "Crear regla" from 3 on.
+ */
+export function ruleSuggestion(concept: string, recorded: readonly Pick<Transaction, 'type' | 'concept' | 'categoryId' | 'status'>[]): { n: number; categoryId: Id } | null {
+  if (!canRemember(concept)) return null;
+  const key = merchantKey(concept);
+  const counts = new Map<Id, number>();
+  for (const t of recorded) {
+    if (t.type !== 'expense' || !t.categoryId || t.status === 'cancelled' || merchantKey(t.concept) !== key) continue;
+    counts.set(t.categoryId, (counts.get(t.categoryId) ?? 0) + 1);
+  }
+  let best: { n: number; categoryId: Id } | null = null;
+  for (const [categoryId, n] of counts) if (!best || n > best.n) best = { n, categoryId };
+  return best && best.n >= 3 ? best : null;
 }

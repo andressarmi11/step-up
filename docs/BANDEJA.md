@@ -72,3 +72,24 @@ Referencia: `Step Up Bandeja.dc.html` (3a notificación, 3b Inicio + revisión, 
 - **Escritorio:** al abrir, el foco va a "Anotar" (o al monto si falta), para que ⏎ anote y no cierre.
 - La interpretación (`interpretText` / `describeParsed`) no cambió: el parser sigue leyendo, por ejemplo, "*8810" de una tarjeta como monto.
 - **Salario de un repetido (1.4.1):** un ingreso que llega por la bandeja y se parece a una copia pendiente de un repetido de ingreso (misma moneda principal, monto ±5 %, fecha ±5 días) no crea otro movimiento: esa copia queda recibida con la fecha y el monto del SMS, y sigue contando en el periodo para el que estaba programada (`scheduledCopyOf` + `keepScheduledPeriod`). Deshacer la deja pendiente otra vez. Así el sueldo que llega antes (día hábil) no se cuenta dos veces ni cae en la quincena anterior.
+
+## Reglas del Buzón (1.50.0, migración 0074)
+
+"Si el comercio dice RAPPI → Domicilios, Visa". Spec y revisión del consejo en
+`/mnt/project-files/reglas-buzon/` (spec.md, mesa.md).
+
+- Tabla `inbox_rules` (una por comercio y persona, máx. 100). La coincidencia
+  es `ruleFor` (`src/domain/nlp/merchant.ts`): el comercio normalizado tiene
+  la palabra de la regla desde el inicio de una palabra; gana la más larga.
+  Nunca para nombres genéricos (`canRemember`). Solo gastos.
+- Sin "Anotar sin preguntar": la regla llena categoría y método en Por revisar
+  (`applyRule`, pista "Lo llené con tu regla de …").
+- Con "Anotar sin preguntar": `ingest` pone `inbox.rule_id` en el SMS que
+  coincide (`autoRuleFor`, en pushText.gen.js) y la notificación lo dice. Al
+  abrir la app, tras un pull terminado, `useInboxReview` lo reclama
+  (`claimEntry`, solo si sigue pendiente) y lo anota por `record()` con el id
+  de la entrada. No lo anota si `autoRecordable` dice que no (incompleto,
+  otra moneda, repetido, a futuro, más de 3 veces el mayor del comercio en
+  90 días, regla rota): entonces le quita la marca y espera a la persona.
+- Deshacer y anotar a mano quitan `rule_id`: Revisados muestra "Anotado sin
+  preguntar" solo en lo que se anotó solo, y nada se anota dos veces.

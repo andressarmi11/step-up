@@ -12,7 +12,7 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
-## [1.51.0] — 2026-12-15
+## [1.52.0] — 2026-12-15
 
 ### Added
 
@@ -31,7 +31,26 @@ so each heading is unique; the dates are the real ones.
   52.374, rounded to the thousand as DIAN does), with the patrimonio and
   deposits limits as reference. "Te acercas al tope" from 80 %. Orientative,
   not tax advice, said at the top and at the end.
-- "Qué cambió" notes for 1.51.
+- "Qué cambió" notes for 1.52.
+
+## [1.51.0] — 2026-12-15
+
+### Added
+
+- Reglas del Buzón (ideas 2026-12-14, idea 3): "Si el comercio dice RAPPI →
+  categoría y método". Se crea desde un SMS ("Crear regla para RAPPI") o desde
+  la sugerencia "Ya anotaste 3 como …" en Por revisar; "Tus reglas" debajo de
+  la lista, con editar y borrar. Solo gastos.
+- "Anotar sin preguntar": un SMS de banco que llega después de crear la
+  regla se anota solo al abrir la app, por el mismo camino que Anotar
+  (repetidos, tarjeta, viajes), con un aviso y Deshacer. Se queda en Por
+  revisar si parece repetido, está incompleto, es a futuro o pasa 3 veces el
+  mayor de ese comercio en 90 días. Dos teléfonos abiertos no lo anotan dos
+  veces; Deshacer no lo vuelve a anotar.
+- Migración 0074: `inbox_rules` (RLS, máx. 100 por persona), `inbox.rule_id`;
+  el resumen de las 10 a. m. no cuenta lo que se anota solo.
+- ingest marca el SMS con la regla y su notificación dice "Se anota sin
+  preguntar con tu regla". Redesplegar `ingest` y `send-reminders`.
 
 ## [1.50.0] — 2026-12-15
 

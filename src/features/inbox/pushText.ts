@@ -9,7 +9,7 @@
  */
 import { formatMoney } from '@/domain/money/format';
 import { cardPayment, cutAtMovementVerb, cutBeforeVerb, hasBankAmount, parseBankSms } from '@/domain/nlp/bankSms';
-import { canRemember, merchantKey } from '@/domain/nlp/merchant';
+import { canRemember, merchantKey, ruleFor } from '@/domain/nlp/merchant';
 import { normalizeText } from '@/domain/nlp/numbers';
 import { parseUtterance } from '@/domain/nlp/parse';
 import { countsInAnalytics, SAVINGS_CATEGORY_ID, type Transaction } from '@/domain/types';
@@ -95,6 +95,19 @@ export function ignoredMerchant(text: string, today: string, ignored: readonly s
   return canRemember(concept) && ignored.includes(merchantKey(concept));
 }
 
+/**
+ * Reglas del Buzón (0074): the id of the rule with "Anotar sin preguntar"
+ * this bank SMS falls under, or null. Expenses only (Root's ★, 2026-12-15),
+ * the same ruleFor as the app. ingest marks the entry with it, so the app
+ * records it on opening and the 10 a. m. summary doesn't count it.
+ */
+export function autoRuleFor(text: string, today: string, rules: ReadonlyArray<{ id: string; merchant: string }>): string | null {
+  if (rules.length === 0) return null;
+  const parsed = parseUtterance(text, today);
+  if (parsed.type !== 'expense' || parsed.amount == null) return null;
+  return ruleFor(parsed.concept, rules)?.id ?? null;
+}
+
 function fill(template: string, vars: Record<string, string | number>): string {
   return Object.entries(vars).reduce((s, [k, v]) => s.split(`{${k}}`).join(String(v)), template);
 }
@@ -106,6 +119,8 @@ export function pushText(text: string, opts: {
   currency: string;
   /** Entries waiting, this one included. */
   pending: number;
+  /** A rule records it without asking (autoRuleFor). */
+  auto?: boolean;
 }): { title: string; body: string } {
   const dict = TEXTS[opts.language] as Record<TextKey, string>;
   const t = (key: TextKey) => dict[key] ?? TEXTS.es[key];
@@ -124,7 +139,7 @@ export function pushText(text: string, opts: {
       ? fill(t(income ? 'inbox.pushIncome' : 'inbox.pushExpense'), { amount, concept })
       : fill(t(income ? 'inbox.pushIncomeNoConcept' : 'inbox.pushExpenseNoConcept'), { amount });
   }
-  const tap = opts.pending > 1 ? fill(t('inbox.pushTapMany'), { n: opts.pending }) : t('inbox.pushTapOne');
+  const tap = opts.auto ? t('inbox.pushAuto') : opts.pending > 1 ? fill(t('inbox.pushTapMany'), { n: opts.pending }) : t('inbox.pushTapOne');
   return { title: 'Step up', body: `${what}\n${tap}` };
 }
 
@@ -170,7 +185,7 @@ export function sharedPush(kind: 'freeze' | 'thaw', opts: { language: PushLangua
 /**
  * "Resumen del lunes" (idea 8, Root 2026-12-14): what one person's rows say
  * about last week and this one. The server reads the rows (send-reminders,
- * migration 0072) and counts them here, with the app's own rules, so the
+ * migration 0074) and counts them here, with the app's own rules, so the
  * push never says a number the app would not.
  * - spent: last week's expenses (Monday to Sunday) that already happened,
  *   as "Hoy llevas" counts them: paid, a card purchase (bought, paid later,
