@@ -2,7 +2,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { SheetHeader } from '@/components/ui/SheetHeader';
 import { runSafe } from '@/lib/runSafe';
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { IconArrowsExchange, IconChevronLeft, IconMinus, IconPlus, IconReceipt } from '@tabler/icons-react';
+import { IconArrowUp, IconArrowsExchange, IconChevronLeft, IconMinus, IconPlus, IconReceipt } from '@tabler/icons-react';
 import { IconTile } from '@/components/ui/IconTile';
 import { monthName } from '@/components/ui/MonthNav';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
@@ -18,6 +18,8 @@ import { EMPTY } from '@/lib/empty';
 import { haptic } from '@/lib/haptic';
 import { nowISO, todayISO } from '@/lib/todayISO';
 import { goalPercent } from './balance';
+import { useToAvailable } from './toAvailable';
+import { DestinationList } from '@/features/movement/DetailLists';
 import { POCKET_COLORS, pocketColor, type PocketColor, type SavingsPocket } from './types';
 import { useSavingsRows } from '@/data/local/allTransactions';
 import { historyTotals, savingsHistory, type HistoryItem, type HistoryKind } from './history';
@@ -210,7 +212,7 @@ function History({ entries, focus }: { entries: PocketEntry[]; focus?: string | 
   const [kind, setKind] = useState<HistoryKind | 'all'>('all');
   const [shown, setShown] = useState(30);
   const all = savingsHistory(rows, moves, today, focus);
-  const items = focus !== undefined || kind === 'all' ? all : all.filter((i) => i.kind === kind || (kind === 'out' && i.kind === 'paid'));
+  const items = focus !== undefined || kind === 'all' ? all : all.filter((i) => i.kind === kind || (kind === 'out' && (i.kind === 'paid' || i.kind === 'back')));
   const name = (id: string | null | undefined) =>
     id ? (entries.find((e) => e.id === id)?.name ?? pockets.find((p) => p.id === id)?.name ?? t('pk.unassigned')) : t('pk.unassigned');
   const totals = focus !== undefined ? historyTotals(all) : null;
@@ -221,6 +223,7 @@ function History({ entries, focus }: { entries: PocketEntry[]; focus?: string | 
       return fill(t('pk.rowMove'), { from: name(i.pocketId), to: name(i.toPocketId) });
     }
     if (i.kind === 'paid') return fill(t('pk.rowPaid'), { pocket: name(i.pocketId), concept: i.concept ?? '' });
+    if (i.kind === 'back') return fill(t('pk.rowBack'), { pocket: name(i.pocketId) });
     return fill(t(i.kind === 'in' ? 'pk.rowIn' : 'pk.rowOut'), { pocket: name(i.pocketId) });
   };
 
@@ -261,7 +264,7 @@ function History({ entries, focus }: { entries: PocketEntry[]; focus?: string | 
           <div className="divided" style={{ background: 'var(--paper)', borderRadius: 14, overflow: 'hidden' }}>
             {g.items.map((i) => {
               const tint = i.kind === 'move' ? 'var(--q10)' : i.kind === 'in' ? 'var(--positive)' : i.kind === 'paid' ? 'var(--text-muted)' : 'var(--danger)';
-              const Icon = i.kind === 'move' ? IconArrowsExchange : i.kind === 'in' ? IconPlus : i.kind === 'paid' ? IconReceipt : IconMinus;
+              const Icon = i.kind === 'move' ? IconArrowsExchange : i.kind === 'in' ? IconPlus : i.kind === 'paid' ? IconReceipt : i.kind === 'back' ? IconArrowUp : IconMinus;
               return (
                 <div key={i.key} data-testid="history-row" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px' }}>
                   <IconTile tint={tint}><Icon size={17} stroke={2} /></IconTile>
@@ -327,6 +330,10 @@ function FormView({ mode, entries, onDone, initialFrom }: { mode: Mode; entries:
   const t = useT();
   const today = todayISO();
   const [digits, setDigits] = useState('');
+  // Sacar · ¿A dónde va? (Root's option A, 2026-12-15): back to the available by default.
+  const [toAvailable, setToAvailable] = useState(true);
+  const back = useToAvailable();
+  const total = entries.reduce((a, e) => a + e.balance, 0);
   const firstWithMoney = entries.find((e) => e.balance > 0)?.id ?? null;
   const start = initialFrom !== undefined ? initialFrom : mode === 'move' ? firstWithMoney : null;
   const [from, setFrom] = useState<string | null>(start);
@@ -353,6 +360,10 @@ function FormView({ mode, entries, onDone, initialFrom }: { mode: Mode; entries:
       if (!(await runSafe(() => addMove(from, to, amount, today).then(() => true)))) return;
       showToast(fill(t('pk.toastMove'), { amount: money(amount), pocket: dst.name }));
       onDone();
+      return;
+    }
+    if (mode === 'out' && toAvailable) {
+      if (await runSafe(() => back({ amount, pocketId: from, from: src.name, saved: src.balance, total }))) onDone();
       return;
     }
     // Sacar moves money out of Mis ahorros: asked first, like the + (DIALOGOS.md 1b).
@@ -402,8 +413,9 @@ function FormView({ mode, entries, onDone, initialFrom }: { mode: Mode; entries:
       <p style={{ margin: '8px 0 14px', fontSize: 'var(--fs-12)', textAlign: 'center', color: tooMuch ? 'var(--danger-text)' : 'var(--text-muted)' }}>
         {tooMuch
           ? fill(t('pk.notEnough'), { pocket: src.name, amount: money(src.balance) })
-          : t(mode === 'in' ? 'pk.noteIn' : mode === 'out' ? 'pk.noteOut' : 'pk.noteMove')}
+          : t(mode === 'in' ? 'pk.noteIn' : mode === 'out' ? (toAvailable ? 'pk.noteBack' : 'pk.noteOut') : 'pk.noteMove')}
       </p>
+      {mode === 'out' && <div style={{ marginBottom: 16 }}><DestinationList toAvailable={toAvailable} onChange={setToAvailable} /></div>}
       <button type="button" disabled={bad} onClick={() => void save()} style={{ ...mainButton, opacity: bad ? 0.4 : 1 }}>
         {fill(t(label), { amount: amount ? money(amount) : '' }).trim()}
       </button>

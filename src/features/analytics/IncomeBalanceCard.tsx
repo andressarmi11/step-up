@@ -30,7 +30,10 @@ export function IncomeBalanceCard({ days, circle, names, income, spend, saved, f
   onOpen: (id: string) => void;
 }) {
   const t = useT();
-  const { slices, total, pcts, balance } = circle;
+  const { slices, total, pcts } = circle;
+  // The circle never draws a negative Ahorro; when more went back to the
+  // available than was saved (net < 0, Root 2026-12-15), the balance adds it.
+  const balance = saved < 0 ? circle.balance - saved : circle.balance;
   const [picked, setPicked] = useState<string | null>(null);
   const [hint, setHint] = useState(() => !hintSeen());
   // A part that isn't in this period any more (the range changed) unselects itself.
@@ -219,7 +222,7 @@ export function IncomeBalanceCard({ days, circle, names, income, spend, saved, f
       <div style={{ marginTop: 10 }}>
         {line(t('filter.income'), `+ ${formatMoney(income)}`)}
         {line(t('analytics.expensesRow'), `− ${formatMoney(spend)}`)}
-        {saved > 0 && line(t('analytics.savingsSlice'), `− ${formatMoney(saved)}`)}
+        {saved !== 0 && line(t('analytics.savingsSlice'), `${saved > 0 ? '−' : '+'} ${formatMoney(Math.abs(saved))}`)}
         {funded > 0 && (
           <div data-testid="analytics-funded">{line(t('analytics.paidWithSavings'), `+ ${formatMoney(funded)}`)}</div>
         )}

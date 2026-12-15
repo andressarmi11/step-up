@@ -8,7 +8,8 @@ import { choose, confirmAction } from '@/components/ui/ConfirmSheet';
 import { useVisualViewport } from '@/app/useVisualViewport';
 import { ChipRow } from '@/components/ui/ChipRow';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
-import { CurrencyList, MethodList } from './DetailLists';
+import { CurrencyList, DestinationList, MethodList } from './DetailLists';
+import { useToAvailable } from '@/features/pockets/toAvailable';
 import { MiniCalendar, relativeDayLabel } from '@/components/ui/MiniCalendar';
 import { Segmented } from '@/components/ui/Segmented';
 import { db } from '@/data/db';
@@ -114,6 +115,9 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
     ? editing.kind === 'income' ? 'income' : editing.kind === 'saving' || editing.kind === 'withdrawal' ? 'saving' : 'expense'
     : prefill?.kind ?? (prefill?.type === 'income' ? 'income' : 'expense'));
   const [takeOut, setTakeOut] = useState(editing?.kind === 'withdrawal');
+  // Sacar · ¿A dónde va? (Root's option A, 2026-12-15): back to the available by default.
+  const [toAvailable, setToAvailable] = useState(true);
+  const back = useToAvailable();
   const [amountText, setAmountText] = useState(editing ? typedOf(editing.amount, editing.currency) : prefill?.amountText ?? '');
   const [concept, setConcept] = useState(editing?.concept ?? prefill?.concept ?? '');
   // What it opened with: leaving with anything else typed asks first (DIALOGOS.md 1d).
@@ -334,6 +338,11 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
       return;
     }
     if (!canSave || amount === null || original === null || fxRate === null) return;
+    if (saving && takeOut && toAvailable) {
+      const from = showPockets ? pocketEntries.find((e) => e.id === pocketId)?.name ?? t('pk.unassigned') : t('home.mySavings');
+      if (await back({ amount, pocketId: showPockets ? pocketId : null, from, saved, total })) onClose();
+      return;
+    }
     // Sacar moves money out of Mis ahorros: asked first (DIALOGOS.md 1b).
     if (saving && takeOut && !asOpening) {
       const ok = await confirmAction({
@@ -678,8 +687,9 @@ export function NewMovementSheet({ prefill, onClose, shared }: { prefill?: Movem
               {!group && <p style={{ margin: 0, fontSize: 'var(--fs-12)', color: tooMuch ? 'var(--danger-text)' : 'var(--text-faint)', textAlign: 'center' }}>
                 {tooMuch
                   ? saved > 0 ? fill(t('move.notEnough'), { amount: money(saved) }) : t('move.nothingSaved')
-                  : t(takeOut ? 'move.takeOutNote' : asOpening ? 'move.alreadyNote' : 'move.savingNote')}
+                  : t(takeOut ? (toAvailable ? 'pk.noteBack' : 'move.takeOutNote') : asOpening ? 'move.alreadyNote' : 'move.savingNote')}
               </p>}
+              {!group && !editing && takeOut && <DestinationList toAvailable={toAvailable} onChange={setToAvailable} />}
             </div>
           )}
 

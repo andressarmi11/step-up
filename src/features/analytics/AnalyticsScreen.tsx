@@ -32,7 +32,7 @@ import { calculateSpendByCategory } from '@/domain/totals/byCategory';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';
 import { budgetMonthsOf, filterByRange, rangeBounds, shiftAnchor, containsToday, type Range } from './periodAggregate';
 import type { Transaction, Category } from '@/domain/types';
-import { countsInAnalytics, fundedPart, isCardPayment, isCashMove, SAVINGS_CATEGORY_ID } from '@/domain/types';
+import { countsInAnalytics, fundedPart, isCardPayment, isCashMove, isFromSavings, SAVINGS_CATEGORY_ID } from '@/domain/types';
 import { todayISO } from '@/lib/todayISO';
 import { BudgetColumns, budgetColumnTransactions, budgetColumns, summarizeColumns, type BudgetColumn } from './BudgetColumns';
 import { BudgetStats, budgetHeader } from '@/features/budgets/BudgetStats';
@@ -210,9 +210,14 @@ export function AnalyticsScreen() {
     () => rangedTransactions.filter((t) => t.categoryId !== SAVINGS_CATEGORY_ID),
     [rangedTransactions],
   );
+  // Net (Root, 2026-12-15): what went back to the available from savings
+  // ("Sacar · A tu disponible") comes off the month's Ahorro; it isn't income.
+  const backToAvailable = filterByRange(savingsRows.filter(isFromSavings), range, anchor, schedule)
+    .filter((t) => t.status !== 'cancelled')
+    .reduce((a, t) => a + t.amount, 0);
   const savedInRange = rangedTransactions
     .filter((t) => t.categoryId === SAVINGS_CATEGORY_ID && t.type === 'expense' && t.status !== 'cancelled')
-    .reduce((a, t) => a + t.amount, 0);
+    .reduce((a, t) => a + t.amount, 0) - backToAvailable;
   // Trip expenses a pocket paid (VIAJES.md): spending, but not the period's money.
   const fundedInRange = rangedTransactions
     .filter((t) => t.type === 'expense' && t.status !== 'cancelled')
@@ -298,7 +303,7 @@ export function AnalyticsScreen() {
   const fundedOf = (id: string) => (id === '__other__' ? fundedInRange - fundedOfTop : fundedBy.get(id) ?? 0);
   const circle = incomeCircle({
     categories: categoryRows.map((r) => ({ id: r.id, amount: r.amount - fundedOf(r.id), color: r.color })),
-    income: incomeTotal, saved: savedInRange, funded: 0,
+    income: incomeTotal, saved: Math.max(0, savedInRange), funded: 0,
     savingsColor: 'var(--q10)', freeColor: 'var(--positive-ring)',
   });
   const sliceNames: Record<string, string> = {
@@ -362,7 +367,7 @@ export function AnalyticsScreen() {
     'spend-by-category': {
       title: fill(t('analytics.balanceOf'), { period: heroRangeLabel(range, anchor, schedule) }),
       summary: formatMoney(balance),
-      content: incomeTotal > 0 || spendTotal > 0 || savedInRange > 0 ? (
+      content: incomeTotal > 0 || spendTotal > 0 || savedInRange !== 0 ? (
         <IncomeBalanceCard
           days={rangeDays(range, anchor, schedule)}
           circle={circle}

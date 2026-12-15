@@ -16,7 +16,7 @@ import { addDays, parseISO, toISO } from '@/domain/dates';
 import { displayMonthOf } from '@/domain/period/display';
 import type { PayDays } from '@/domain/period/period';
 import { savingsDelta, savingsTotal } from '@/domain/savings/total';
-import { SAVINGS_CATEGORY_ID, type ISODate, type Transaction } from '@/domain/types';
+import { isFromSavings, SAVINGS_CATEGORY_ID, type ISODate, type Transaction } from '@/domain/types';
 import { filterByRange, rangeBounds, shiftAnchor } from './periodAggregate';
 import type { ChartGroup, ChartSpec, SeriesKey } from './chartSpec';
 
@@ -84,6 +84,10 @@ export function chartSeries(
       else if (t.categoryId === SAVINGS_CATEGORY_ID) setAside += Math.max(0, savingsDelta(t));
       else expense += t.amount;
     }
+    // Net (Root, 2026-12-15): back to the available from savings lowers what was set aside.
+    const back = savingsRows.filter(isFromSavings);
+    const backInside = spec.group === 'month' ? filterByRange(back, 'mes', b.from, payDays) : back.filter((t) => t.date >= b.from && t.date <= b.to);
+    for (const t of backInside) if (t.status !== 'cancelled') setAside -= t.amount;
     values.income.push(income);
     values.expense.push(expense);
     values.balance.push(income - expense - setAside);
