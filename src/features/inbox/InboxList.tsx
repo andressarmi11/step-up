@@ -11,6 +11,7 @@ import { todayISO } from '@/lib/todayISO';
 import { useSourceLine } from './InboxFields';
 import type { Draft } from './review';
 import type { InboxReview } from './useInboxReview';
+import { RuleSuggestion } from './InboxRules';
 
 /**
  * Buzón › Por revisar as a list (Esencial, option A, lámina 15): one row
@@ -18,7 +19,7 @@ import type { InboxReview } from './useInboxReview';
  * records that one alone (so does its ✓); swipe left shows Editar and
  * Descartar; a tap opens it to correct. "Anotar los N completos" records every complete one.
  */
-export function InboxList({ review, onOpen }: { review: InboxReview; onOpen: (d: Draft) => void }) {
+export function InboxList({ review, onOpen, onRule }: { review: InboxReview; onOpen: (d: Draft) => void; onRule?: (d: Draft) => void }) {
   const t = useT();
   const [opened, setOpened] = useState<string | null>(null);
   // The swipe is taught the first times only, not on every visit (design review 2026-11-10).
@@ -27,15 +28,17 @@ export function InboxList({ review, onOpen }: { review: InboxReview; onOpen: (d:
     <>
       <div data-testid="inbox-list" style={{ overflow: 'hidden', marginTop: 8 }}>
         {review.items.map((d, i) => (
-          <SwipeRow
-            key={d.entry.id}
-            d={d}
-            first={i === 0}
-            review={review}
-            revealed={opened === d.entry.id}
-            onReveal={(on) => setOpened(on ? d.entry.id : null)}
-            onOpen={() => onOpen(d)}
-          />
+          <div key={d.entry.id}>
+            <SwipeRow
+              d={d}
+              first={i === 0}
+              review={review}
+              revealed={opened === d.entry.id}
+              onReveal={(on) => setOpened(on ? d.entry.id : null)}
+              onOpen={() => onOpen(d)}
+            />
+            {onRule && <RuleSuggestion review={review} d={d} onCreate={() => onRule(d)} />}
+          </div>
         ))}
       </div>
       {!hintSeen && <p style={{ fontSize: 'var(--fs-12)', color: 'var(--text-faint)', margin: '8px 4px 0', lineHeight: 1.4 }}>{t('inbox.listHint')}</p>}

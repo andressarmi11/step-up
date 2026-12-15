@@ -46,8 +46,8 @@ export function useInboxReviewContext(): InboxReview | null {
  * outlives it. A phone or tablet gets the bottom sheet, a desktop the side
  * panel; both draw useInboxReview.
  */
-export function InboxProvider({ children }: { children: ReactNode }) {
-  const review = useInboxReview();
+export function InboxProvider({ children, synced = true }: { children: ReactNode; /** This phone finished a pull: Anotar sin preguntar may run (mesa A1). */ synced?: boolean }) {
+  const review = useInboxReview(synced);
   const desktop = useBreakpoint() === 'desktop';
   const [params, setParams] = useSearchParams();
   const { enabled, loaded, items, open, openAt, fresh, reload } = review;

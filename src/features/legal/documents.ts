@@ -403,7 +403,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
         h: 'Qué se borra',
         ul: [
           'Tu cuenta: correo y contraseña.',
-          'Tus movimientos, categorías, presupuestos, ahorros, bolsillos, viajes, préstamos, métodos de pago, reglas recurrentes, recordatorios, atajos y su Buzón, suscripciones de notificaciones y el registro de tus aceptaciones.',
+          'Tus movimientos, categorías, presupuestos, ahorros, bolsillos, viajes, préstamos, métodos de pago, reglas recurrentes, recordatorios, atajos y su Buzón con tus reglas ("si el comercio dice…"), suscripciones de notificaciones y el registro de tus aceptaciones.',
           'Tu lugar en cada cuenta compartida, incluido tu correo.',
         ],
       },
@@ -769,7 +769,7 @@ const EN: Record<LegalSlug, LegalDocument> = {
         h: 'What is deleted',
         ul: [
           'Your account: email and password.',
-          'Your transactions, categories, budgets, savings, pockets, trips, loans, payment methods, recurring rules, reminders, shortcuts and their inbox, notification subscriptions and the record of your acceptances.',
+          'Your transactions, categories, budgets, savings, pockets, trips, loans, payment methods, recurring rules, reminders, shortcuts and their inbox with your rules ("if the merchant says…"), notification subscriptions and the record of your acceptances.',
           'Your place in each shared account, including your email.',
         ],
       },

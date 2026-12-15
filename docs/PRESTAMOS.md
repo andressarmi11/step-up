@@ -1,4 +1,4 @@
-# Préstamos (1.51.0)
+# Préstamos (1.52.0)
 
 Money lent to or borrowed from a person who has no Step up account. Not a
 shared account (no group, no members) and not the card. Mesa review:

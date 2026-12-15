@@ -5,6 +5,9 @@ import { SheetHeader } from '@/components/ui/SheetHeader';
 import { InboxReviewed, InboxTabs } from './InboxReviewed';
 import { InboxList } from './InboxList';
 import { InboxActions } from './BetweenAccounts';
+import { RuleLink, RuleSheet, RulesSection } from './InboxRules';
+import type { InboxRule } from '@/data/supabase/inboxRules';
+import type { Draft } from './review';
 import { useT } from '@/i18n/language';
 import { AllDone, InboxFields, NavPill, useSwipe } from './InboxFields';
 import type { InboxReview } from './useInboxReview';
@@ -36,6 +39,9 @@ export function InboxSheet({ review, initialView = 'list' }: {
     lastCount.current = count;
   }, [count]);
   const inDetail = tab === 0 && !!d && detail;
+  // Reglas del Buzón: the sheet that makes or edits one, over this one.
+  const [ruleSheet, setRuleSheet] = useState<{ d?: Draft; rule?: InboxRule } | null>(null);
+  const rulesSection = <RulesSection review={review} onEdit={(r) => setRuleSheet({ rule: r })} />;
   const tabs = <InboxTabs tab={tab} pending={review.items.length} onTab={setTab} />;
 
   return (
@@ -67,14 +73,16 @@ export function InboxSheet({ review, initialView = 'list' }: {
               <InboxReviewed onRestored={() => void review.reload()} />
             </div>
           </>
-        ) : !d ? <>{tabs}<div role="tabpanel" id="inbox-panel-0" aria-labelledby="inbox-tab-0"><AllDone review={review} /></div></> : !inDetail ? (
+        ) : !d ? <>{tabs}<div role="tabpanel" id="inbox-panel-0" aria-labelledby="inbox-tab-0"><AllDone review={review} />{rulesSection}</div></> : !inDetail ? (
           <>
             {tabs}
             <div role="tabpanel" id="inbox-panel-0" aria-labelledby="inbox-tab-0">
               <InboxList
                 review={review}
                 onOpen={(x) => { review.goTo(review.items.indexOf(x)); setDetail(true); }}
+                onRule={(x) => setRuleSheet({ d: x })}
               />
+              {rulesSection}
             </div>
           </>
         ) : (
@@ -82,8 +90,10 @@ export function InboxSheet({ review, initialView = 'list' }: {
             <div style={{ height: 10 }} />
             <InboxFields review={review} d={d} swipe={swipe} />
             <InboxActions review={review} d={d} />
+            <RuleLink review={review} d={d} onOpen={() => setRuleSheet({ d })} />
           </>
         )}
+        {ruleSheet && <RuleSheet review={review} d={ruleSheet.d} rule={ruleSheet.rule} onClose={() => setRuleSheet(null)} />}
     </Sheet>
   );
 }

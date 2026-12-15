@@ -379,6 +379,19 @@ function canRemember(concept) {
   const key = merchantKey(concept);
   return key !== "" && !GENERIC.has(key) && !key.startsWith("pago tarjeta");
 }
+function ruleFor(concept, rules) {
+  if (!canRemember(concept)) return null;
+  const key = ` ${ruleMerchant(concept)}`;
+  let best = null;
+  for (const r of rules) {
+    if (r.merchant.length < 3 || !key.includes(` ${r.merchant}`)) continue;
+    if (!best || r.merchant.length > best.merchant.length) best = r;
+  }
+  return best;
+}
+function ruleMerchant(concept) {
+  return merchantKey(concept.replace(/[*._/-]+/g, " ")).slice(0, 60).trim();
+}
 
 // src/domain/dates.ts
 function parseISO(date) {
@@ -1044,6 +1057,7 @@ var TEXTS = {
     "inbox.digestSetTitle": "Resumen del Buz\xF3n",
     "inbox.digestTapMany": "Toca para revisarlos en el Buz\xF3n.",
     "inbox.digestTapOne": "Toca para revisarlo en el Buz\xF3n.",
+    "inbox.pushAuto": "Se anota sin preguntar con tu regla.",
     "inbox.pushExpense": "Gasto de {amount} en {concept}",
     "inbox.pushExpenseNoConcept": "Gasto de {amount}",
     "inbox.pushIncome": "Ingreso de {amount} de {concept}",
@@ -1083,6 +1097,7 @@ var TEXTS = {
     "inbox.digestSetTitle": "Inbox summary",
     "inbox.digestTapMany": "Tap to review them in your Inbox.",
     "inbox.digestTapOne": "Tap to review it in your Inbox.",
+    "inbox.pushAuto": "Your rule records it without asking.",
     "inbox.pushExpense": "Expense of {amount} at {concept}",
     "inbox.pushExpenseNoConcept": "Expense of {amount}",
     "inbox.pushIncome": "Income of {amount} from {concept}",
@@ -1146,6 +1161,12 @@ function ignoredMerchant(text, today, ignored) {
   const { concept } = parseUtterance(text, today);
   return canRemember(concept) && ignored.includes(merchantKey(concept));
 }
+function autoRuleFor(text, today, rules) {
+  if (rules.length === 0) return null;
+  const parsed = parseUtterance(text, today);
+  if (parsed.type !== "expense" || parsed.amount == null) return null;
+  return ruleFor(parsed.concept, rules)?.id ?? null;
+}
 function fill(template, vars) {
   return Object.entries(vars).reduce((s, [k, v]) => s.split(`{${k}}`).join(String(v)), template);
 }
@@ -1162,7 +1183,7 @@ function pushText(text, opts) {
     const amount = formatMoney(parsed.amount, parsed.currency ?? opts.currency);
     what = concept ? fill(t(income ? "inbox.pushIncome" : "inbox.pushExpense"), { amount, concept }) : fill(t(income ? "inbox.pushIncomeNoConcept" : "inbox.pushExpenseNoConcept"), { amount });
   }
-  const tap = opts.pending > 1 ? fill(t("inbox.pushTapMany"), { n: opts.pending }) : t("inbox.pushTapOne");
+  const tap = opts.auto ? t("inbox.pushAuto") : opts.pending > 1 ? fill(t("inbox.pushTapMany"), { n: opts.pending }) : t("inbox.pushTapOne");
   return { title: "Step up", body: `${what}
 ${tap}` };
 }
@@ -1254,6 +1275,7 @@ function weeklyPush(totals, opts) {
 }
 export {
   READINGS_WINDOW_MS,
+  autoRuleFor,
   cutReading,
   dailyPush,
   ignoredMerchant,
