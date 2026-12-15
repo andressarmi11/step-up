@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Sheet } from '@/components/ui/Sheet';
 import { showToast } from '@/components/ui/Toast';
 import { localRepository } from '@/data/local/localRepository';
-import { useGoalLine, usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { useGoalLine, usePocketEntries } from '@/features/pockets/entries';
 import { formatMoney, groupTyped } from '@/domain/money/format';
 import type { Outstanding } from '@/domain/totals/outstanding';
 import { balanceAmount, SAVINGS_CATEGORY_ID, type Transaction } from '@/domain/types';

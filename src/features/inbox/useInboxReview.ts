@@ -24,7 +24,7 @@ import { useInbox } from './useInbox';
 import { putInTrip } from '@/data/local/trips';
 import { tripOn } from '@/features/trips/funding';
 import { SAVINGS_CATEGORY_ID } from '@/domain/types';
-import { usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { usePocketEntries } from '@/features/pockets/entries';
 
 export interface InboxToastState {
   message: string;

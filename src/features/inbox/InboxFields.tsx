@@ -19,7 +19,7 @@ import { shortDay } from '@/lib/formatShortDate';
 import { useTrips } from '@/data/local/trips';
 import { tripOn } from '@/features/trips/funding';
 import { SAVINGS_CATEGORY_ID } from '@/domain/types';
-import { PocketChips } from '@/features/pockets/PocketsSheet';
+import { PocketChips } from '@/features/pockets/entries';
 import { ago, queueTone, type Draft } from './review';
 import type { InboxReview } from './useInboxReview';
 

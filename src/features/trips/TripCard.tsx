@@ -6,7 +6,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/data/db';
 import { useTrips } from '@/data/local/trips';
 import { formatMoney } from '@/domain/money/format';
-import { usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { usePocketEntries } from '@/features/pockets/entries';
 import { useT } from '@/i18n/language';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { EMPTY } from '@/lib/empty';

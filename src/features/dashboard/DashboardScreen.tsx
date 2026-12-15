@@ -43,7 +43,7 @@ import { useBreakpoint } from '@/app/useBreakpoint';
 import { SEARCH_INPUT_ID, consumeSearchFocus, onSearchFocusRequest } from '@/app/searchFocus';
 import { QuickActions } from '@/components/ui/TabBar';
 import { NewMovementSheet } from '@/features/movement/NewMovementSheet';
-import { PocketsSheet, usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { usePocketEntries } from '@/features/pockets/entries';
 import { CurrentTripCard } from '@/features/trips/TripCard';
 import { savingsChange, savingsDelta, savingsPlannedChange, savingsPlannedTotal, savingsTotal } from '@/domain/savings/total';
 import { previousPeriodKey } from '@/domain/period/carry';
@@ -80,8 +80,11 @@ const HomeMovements = lazy(() => import('./HomeMovements').then((m) => ({ defaul
 import { isEmptyCarry } from '@/domain/types';
 import { useAllTransactions } from '@/data/local/allTransactions';
 import { HomeTools } from '@/features/forecast/HomeTools';
-import { HomeRadar } from '@/features/radar/RadarScreen';
 import { forecast, forecastVerdict, periodMoney, usualDaily } from '@/domain/period/forecast';
+
+/** Radar de gastos (1.52.0) in its own chunk: the first one was at its size limit. */
+const PocketsSheet = lazy(() => import('@/features/pockets/PocketsSheet').then((m) => ({ default: m.PocketsSheet })));
+const HomeRadar = lazy(() => import('@/features/radar/RadarScreen').then((m) => ({ default: m.HomeRadar })));
 
 
 export function DashboardScreen() {
@@ -801,7 +804,7 @@ export function DashboardScreen() {
     {pay && <PayStrip pay={pay} onOpen={() => setPayOpen(true)} />}
     {closing && <ClosingStrip closing={closing} name={periodNameOf(closing.key, schedule)} onOpen={() => setClosingOpen(true)} />}
     <CurrentTripCard />
-    {!tourOn && <HomeRadar />}
+    {!tourOn && <Suspense fallback={null}><HomeRadar /></Suspense>}
     {tools && <HomeTools verdict={tools.verdict} end={tools.end} lowest={tools.lowest} payDay={tools.payDay} />}
   </>);
   const summary = (
@@ -935,10 +938,12 @@ export function DashboardScreen() {
         <ToPaySheet toPay={toPay} onClose={() => setPorPagarOpen(false)} />
       )}
       {savingOpen && (
-        <PocketsSheet
-          onClose={() => setSavingOpen(false)}
-          planned={savingsAhead && shownRange ? { amount: saved, until: shownRange.to } : undefined}
-        />
+        <Suspense fallback={null}>
+          <PocketsSheet
+            onClose={() => setSavingOpen(false)}
+            planned={savingsAhead && shownRange ? { amount: saved, until: shownRange.to } : undefined}
+          />
+        </Suspense>
       )}
       {homeActions.dialogs}
       {tour}

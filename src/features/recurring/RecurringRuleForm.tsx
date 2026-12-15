@@ -5,7 +5,7 @@ import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { useT } from '@/i18n/language';
 import { useEffect, useState } from 'react';
 import { SAVINGS_CATEGORY_ID, type Category, type Frequency, type PaymentMethod, type RecurringRule, type TransactionType } from '@/domain/types';
-import { PocketChips, usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { PocketChips, usePocketEntries } from '@/features/pockets/entries';
 import { todayISO } from '@/lib/todayISO';
 import { Field, FieldGroup } from '@/components/ui/Field';
 import type { TextKey } from '@/i18n/texts';
