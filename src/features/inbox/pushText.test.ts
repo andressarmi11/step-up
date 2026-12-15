@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cutReading, dailyPush, ignoredMerchant, pushText, READINGS_WINDOW_MS, sameSmsReading, smsIsMovement } from './pushText';
+import { formatMoney } from '@/domain/money/format';
+import { cutReading, dailyPush, ignoredMerchant, pushText, READINGS_WINDOW_MS, sameSmsReading, smsIsMovement, weeklyPush, weekTotals, type WeekRow } from './pushText';
 
 const base = { today: '2026-09-30', currency: 'COP', pending: 1 } as const;
 
@@ -213,5 +214,74 @@ describe('dailyPush (avisos diarios, 1.35.0)', () => {
     const nudge = dailyPush('nudge', { language: 'es' });
     expect(nudge.title).toBe('¿Anotaste lo de hoy?');
     expect(nudge.url).toBe('/movimientos?nuevo=1');
+  });
+});
+
+describe('Resumen del lunes (weekTotals + weeklyPush)', () => {
+  const monday = '2026-12-14';
+  const row = (over: Partial<WeekRow>): WeekRow => ({
+    id: `tx-${Math.random()}`, type: 'expense', amount: 10_000, date: '2026-12-09', status: 'paid', concept: 'Almuerzo',
+    categoryId: 'cat-comida', paymentMethodId: null, createdAt: '2026-12-09T17:00:00Z', ...over,
+  });
+
+  it('counts last week against the one before, and what falls due this week', () => {
+    const totals = weekTotals([
+      row({ amount: 100_000 }),
+      row({ amount: 20_000, date: '2026-12-07' }), // last Monday
+      row({ amount: 50_000, date: '2026-12-13' }), // last Sunday
+      row({ amount: 80_000, date: '2026-12-03' }), // the week before
+      row({ amount: 999, date: '2026-12-14' }), // today: this week, not last
+      // A card purchase: bought last week, paid this Friday; with another due the same day, one statement.
+      row({ amount: 30_000, status: 'pending', paymentMethodId: 'visa', cyclePaymentDate: '2026-12-18' }),
+      row({ amount: 40_000, date: '2026-11-25', status: 'pending', paymentMethodId: 'visa', cyclePaymentDate: '2026-12-18' }),
+      row({ amount: 1_200_000, date: '2026-12-15', status: 'pending', concept: 'Arriendo', createdAt: '2026-11-15T12:00:00Z' }),
+      row({ amount: 60_000, date: '2026-12-30', status: 'pending', payOn: '2026-12-16', createdAt: '2026-11-15T12:00:00Z' }),
+    ], monday);
+    expect(totals.spent).toBe(100_000 + 20_000 + 50_000 + 30_000);
+    expect(totals.prevSpent).toBe(80_000);
+    expect(totals.dueCount).toBe(3);
+    expect(totals.dueTotal).toBe(30_000 + 40_000 + 1_200_000 + 60_000);
+  });
+
+  it('leaves out savings, cancelled, loans, carries, "Sacar" and unticked planned bills', () => {
+    const totals = weekTotals([
+      row({ categoryId: 'cat-ahorro' }),
+      row({ status: 'cancelled' }),
+      row({ sharedKind: 'lent' }),
+      row({ id: 'carry:2026-11-B' }),
+      row({ savingsOut: true }),
+      row({ status: 'pending', createdAt: '2026-11-20T12:00:00Z' }), // planned, never ticked
+      row({ type: 'income' }),
+    ], monday);
+    expect(totals).toEqual({ spent: 0, prevSpent: 0, dueCount: 0, dueTotal: 0 });
+  });
+
+  it('says nothing when there is nothing to tell', () => {
+    expect(weeklyPush({ spent: 0, prevSpent: 50_000, dueCount: 0, dueTotal: 0 }, { language: 'es', currency: 'COP' })).toBeNull();
+  });
+
+  it('writes the comparison and the payments, in Spanish and English', () => {
+    const less = weeklyPush({ spent: 350_000, prevSpent: 400_000, dueCount: 3, dueTotal: 1_200_000 }, { language: 'es', currency: 'COP' })!;
+    expect(less.title).toBe('Tu semana');
+    expect(less.body).toBe(`La semana pasada gastaste ${formatMoney(350_000, 'COP')}, 13% menos que la anterior.\nEsta semana vienen 3 pagos por ${formatMoney(1_200_000, 'COP')}.`);
+    expect(less.tag).toBe('weekly-summary');
+    expect(less.url).toBe('/analisis');
+    expect(weeklyPush({ spent: 120, prevSpent: 100, dueCount: 1, dueTotal: 80 }, { language: 'en', currency: 'USD' })!.body)
+      .toBe(`Last week you spent ${formatMoney(120, 'USD')}, 20% more than the week before.\nThis week 1 payment of ${formatMoney(80, 'USD')} is due.`);
+    expect(weeklyPush({ spent: 100, prevSpent: 0, dueCount: 0, dueTotal: 0 }, { language: 'es', currency: 'COP' })!.body)
+      .toBe(`La semana pasada gastaste ${formatMoney(100, 'COP')}.`);
+    expect(weeklyPush({ spent: 0, prevSpent: 0, dueCount: 2, dueTotal: 90 }, { language: 'es', currency: 'COP' })!.body)
+      .toBe(`La semana pasada no anotaste gastos.\nEsta semana vienen 2 pagos por ${formatMoney(90, 'COP')}.`);
+  });
+
+  it('the bundle send-reminders imports counts and writes the same', async () => {
+    // @ts-expect-error generated plain JS, no types
+    const bundled = (await import('../../../supabase/functions/ingest/pushText.gen.js')) as { weekTotals: typeof weekTotals; weeklyPush: typeof weeklyPush };
+    const rows = [row({ amount: 70_000 }), row({ amount: 50_000, date: '2026-12-02' }), row({ amount: 9, status: 'pending', date: '2026-12-17', createdAt: '2026-12-01T12:00:00Z' })];
+    expect(bundled.weekTotals(rows, monday)).toEqual(weekTotals(rows, monday));
+    const totals = weekTotals(rows, monday);
+    for (const language of ['es', 'en'] as const) {
+      expect(bundled.weeklyPush(totals, { language, currency: 'COP' })).toEqual(weeklyPush(totals, { language, currency: 'COP' }));
+    }
   });
 });
