@@ -1,0 +1,39 @@
+# Préstamos (1.50.0)
+
+Money lent to or borrowed from a person who has no Step up account. Not a
+shared account (no group, no members) and not the card. Mesa review:
+/mnt/project-files/prestamos/ (spec, mesa-spec, capturas).
+
+## Root's rules (2026-12-15)
+
+1. **Me deben** (`direction: 'lent'`) and **Debo** (`'borrowed'`).
+2. Creating one can write its money as a movement (`loan:<id>:out`):
+   "Salió de tu plata" (an expense) / "Entró a tu plata" (an income). On by
+   default; off by default when the loan is dated before the running pay
+   period (it was already in the balance; on, it would move a closed
+   period's Saldo a favor and the cuadre).
+3. Each payment back is a movement `loan:<id>:<time+random>`: "Recibí" is an
+   income, "Pagué" an expense. It can't be more than what's left.
+4. Every `loan:` movement is `paid`, has no category and no method (it can be
+   set in Movimientos). It moves Te queda, Puedes gastar hoy, the month's flow,
+   Cómo llegas and the cuadre (real money); never Análisis, budgets, "Hoy
+   llevas", Ayúdame a ahorrar, the closing or "Llegó tu pago"
+   (`countsInAnalytics`, `payToSplit`, `hasIncome`).
+5. What you owe does **not** set money aside before you pay it (Root chose
+   "No, solo lo que pagas"): only real movements move the figures.
+6. One currency (the main one). No card selector: if a card is set on the
+   `:out` in Movimientos, it goes to that statement like any purchase.
+7. WhatsApp: `wa.me/?text=` with the text ready; no phone number is kept.
+8. Deleting a loan keeps its movements and empties name and note at once
+   (Ley 1581); the row purges 180 days later (`cleanup_expired`).
+
+## Code
+
+- `src/features/loans/`: types, `LoansScreen` (/prestamos), `LoanSheet`,
+  `LoanEditSheet`, `HomeLoans` (Inicio row), `parts`.
+- `src/domain/loans/loans.ts`: what's paid and left (`loanState`), ids, rows.
+- `src/data/local/loans.ts`: Dexie (`db.loans`, v11). Sync: `sync/pockets.ts`
+  (table `loans`, like `trips`). Backup schemaVersion 4.
+- `src/domain/types.ts`: `LOAN_PREFIX`, `isLoanTx`, `loanIdOf`.
+- Migration `0072_loans.sql`: table with RLS (own rows), size checks, grants
+  as 0044, `cleanup_expired` with loans.

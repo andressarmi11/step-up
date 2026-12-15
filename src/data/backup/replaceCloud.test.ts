@@ -33,7 +33,7 @@ function backup(over: Partial<Backup> = {}): Backup {
     recurringRules: [rule('rr-keep')],
     budgets: [budget('b-keep', 'cat-keep')],
     reminders: [reminder('tx-keep')],
-    savingsPlans: [], savingsPockets: [], savingsMoves: [], trips: [],
+    savingsPlans: [], savingsPockets: [], savingsMoves: [], trips: [], loans: [],
     ...over,
   };
 }
@@ -110,7 +110,7 @@ describe('planCloudReplace', () => {
       transactions: [tx('tx-keep')], budgets: [budget('b-keep', 'cat-keep')], reminders: [reminder('tx-keep')],
     });
     expect(planCloudReplace(backup(), [same], [], NOW)).toEqual({
-      tombstones: [], budgets: [], reminders: [], savingsPlans: [], savingsPockets: [], savingsMoves: [], trips: [],
+      tombstones: [], budgets: [], reminders: [], savingsPlans: [], savingsPockets: [], savingsMoves: [], trips: [], loans: [],
     });
   });
 });

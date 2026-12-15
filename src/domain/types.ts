@@ -240,7 +240,27 @@ export type SharedTxKind = 'share' | 'lent' | 'reimbursement';
  */
 export function countsInAnalytics(t: Pick<Transaction, 'id' | 'sharedKind' | 'savingsOut'> & Partial<Pick<Transaction, 'concept' | 'categoryId'>>): boolean {
   return t.sharedKind !== 'lent' && t.sharedKind !== 'reimbursement' && !t.savingsOut && carriedFrom(t) === null
-    && !t.id.startsWith(CARD_REST_PREFIX) && !isReconcileAdjust(t);
+    && !t.id.startsWith(CARD_REST_PREFIX) && !isLoanTx(t) && !isReconcileAdjust(t);
+}
+
+/**
+ * Préstamos (docs/PRESTAMOS.md): the money of a loan and each payment back
+ * are movements with ids `loan:<loan id>:out` (the loan itself, when it left
+ * or came into your money) and `loan:<loan id>:<stamp>` (a payment). Real
+ * money, so they move "Te queda", the month's flow and the cuadre; never
+ * spending or income: Análisis, budgets and "Hoy llevas" leave them out,
+ * like what a shared account lent or paid back.
+ */
+export const LOAN_PREFIX = 'loan:';
+export function isLoanTx(t: Pick<Transaction, 'id'>): boolean {
+  return t.id.startsWith(LOAN_PREFIX);
+}
+/** The loan a `loan:` movement belongs to, or null. */
+export function loanIdOf(t: Pick<Transaction, 'id'>): string | null {
+  if (!isLoanTx(t)) return null;
+  const rest = t.id.slice(LOAN_PREFIX.length);
+  const at = rest.lastIndexOf(':');
+  return at > 0 ? rest.slice(0, at) : null;
 }
 
 /**

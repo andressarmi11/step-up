@@ -80,6 +80,7 @@ const HomeMovements = lazy(() => import('./HomeMovements').then((m) => ({ defaul
 import { isEmptyCarry } from '@/domain/types';
 import { useAllTransactions } from '@/data/local/allTransactions';
 import { HomeTools } from '@/features/forecast/HomeTools';
+import { HomeLoans } from '@/features/loans/HomeLoans';
 import { forecast, forecastVerdict, periodMoney, usualDaily } from '@/domain/period/forecast';
 
 
@@ -801,6 +802,7 @@ export function DashboardScreen() {
     {closing && <ClosingStrip closing={closing} name={periodNameOf(closing.key, schedule)} onOpen={() => setClosingOpen(true)} />}
     <CurrentTripCard />
     {tools && <HomeTools verdict={tools.verdict} end={tools.end} lowest={tools.lowest} payDay={tools.payDay} />}
+    {!tourOn && isCurrentMonth && <HomeLoans />}
   </>);
   const summary = (
     <SummaryCard

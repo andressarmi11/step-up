@@ -2,6 +2,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Sheet } from '@/components/ui/Sheet';
 import { SheetHeader } from '@/components/ui/SheetHeader';
+import { useT } from '@/i18n/language';
+import { dateLabel } from '@/lib/dateLabels';
 
 export function TripSheetFrame({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
   return (
@@ -50,3 +52,24 @@ export const input: CSSProperties = {
   height: 44, borderRadius: 14, border: '1px solid var(--line)', background: 'var(--paper)', color: 'var(--text)', padding: '0 12px', fontSize: 'var(--fs-17)', minWidth: 0, width: '100%', boxSizing: 'border-box',
 };
 export const card: CSSProperties = { background: 'var(--surface)', border: 'none', borderRadius: 20, padding: 16 };
+
+/**
+ * iOS draws <input type="date"> with its own height and pins the text to the
+ * top. So the box shows our own label, vertically centred like every other
+ * field, and an invisible native input on top opens the device's picker.
+ */
+export function DateInput({ value, min, onChange, label }: { value: string; min?: string; onChange: (v: string) => void; label: string }) {
+  const t = useT();
+  return (
+    <div style={{ ...input, position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <span className="figures" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{`${dateLabel(value, t)} ${value.slice(0, 4)}`}</span>
+      <input
+        type="date" value={value} min={min} aria-label={label} className="trip-date"
+        onChange={(e) => { if (e.target.value) onChange(e.target.value); }}
+        onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* not supported */ } }}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', border: 'none', padding: 0, margin: 0, fontSize: 'var(--fs-17)' }}
+      />
+    </div>
+  );
+}
+

@@ -116,6 +116,10 @@ The Dashboard's three numbers:
 - Resumen "vs la anterior": while the period runs, the previous period counts
   only up to the same day (`untilSameDay` in `domain/totals/balanceTotals.ts`,
   audit 2026-12-14 D1 a).
+- Préstamos (1.50, docs/PRESTAMOS.md): `loan:` movements are real money, so
+  they're in the remainder (a loan made today lowers `perDay`, a payment
+  received raises it) but never in `spentToday`, Análisis, budgets or "Llegó
+  tu pago" (`isLoanTx`). What you owe sets nothing aside before you pay it.
 
 ## Recurring items: rule vs. instance (`domain/recurring/expansion.ts`)
 

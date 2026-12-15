@@ -1,0 +1,142 @@
+/**
+ * "Nuevo préstamo" / "Editar préstamo" (PRESTAMOS.md): who, how much, when,
+ * when it's due and, only when creating, whether the money left or came into
+ * yours (then it's written as a movement). A loan from before this pay period
+ * was already in the balance: that switch starts off (mesa 2026-12-15, F4).
+ */
+import { useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { confirmAction } from '@/components/ui/ConfirmSheet';
+import { Segmented } from '@/components/ui/Segmented';
+import { showToast } from '@/components/ui/Toast';
+import { DEFAULT_SETTINGS, localRepository } from '@/data/local/localRepository';
+import { deleteLoan, saveLoan } from '@/data/local/loans';
+import { loanState } from '@/domain/loans/loans';
+import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
+import { calculatePeriod, payDaysOf } from '@/domain/period/period';
+import type { Transaction } from '@/domain/types';
+import { useT } from '@/i18n/language';
+import { fill } from '@/lib/dateLabels';
+import { haptic } from '@/lib/haptic';
+import { runSafe } from '@/lib/runSafe';
+import { todayISO } from '@/lib/todayISO';
+import { DateInput, Field, SwitchRow, TripSheetFrame, input, mainButton, pill } from '@/features/trips/ui';
+import type { Loan, LoanDirection } from './types';
+
+export function LoanEditSheet({ loan, direction: initial, rows, onClose, onDeleted }: {
+  loan: Loan | null; direction: LoanDirection; rows: Transaction[]; onClose: () => void; onDeleted?: () => void;
+}) {
+  const t = useT();
+  const today = todayISO();
+  const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  const periodStart = calculatePeriod(today, payDaysOf(settings)).start;
+  const paid = loan ? loanState(loan, rows).paid : 0;
+  const [direction, setDirection] = useState<LoanDirection>(loan?.direction ?? initial);
+  const [person, setPerson] = useState(loan?.person ?? '');
+  const [amount, setAmount] = useState(loan ? String(loan.amount) : '');
+  const [date, setDate] = useState(loan?.date ?? today);
+  const [due, setDue] = useState<string | null>(loan?.dueDate ?? null);
+  const [note, setNote] = useState(loan?.note ?? '');
+  const [moveTouched, setMoveTouched] = useState<boolean | null>(null);
+  const old = date < periodStart;
+  const moveMoney = moveTouched ?? !old;
+  const lent = direction === 'lent';
+  const value = parseMoney(amount) ?? 0;
+  const belowPaid = loan !== null && value > 0 && value < paid;
+  const ok = person.trim().length > 0 && value > 0 && !belowPaid && (!due || due >= date);
+
+  async function save() {
+    if (!ok) return;
+    haptic('medium');
+    const name = person.trim().slice(0, 60);
+    const saved = await runSafe(() => saveLoan({
+      id: loan?.id ?? crypto.randomUUID(),
+      direction, person: name, amount: value, date,
+      ...(due ? { dueDate: due } : {}),
+      ...(note.trim() ? { note: note.trim().slice(0, 120) } : {}),
+      ...(loan ? { createdAt: loan.createdAt } : {}),
+    }, {
+      moveMoney: !loan && moveMoney,
+      concept: fill(t(lent ? 'loans.conceptOutLent' : 'loans.conceptOutBorrowed'), { name }),
+    }).then(() => true));
+    if (!saved) return;
+    showToast(t(loan ? 'loans.saved' : 'loans.created'));
+    onClose();
+  }
+
+  async function remove() {
+    if (!loan) return;
+    const yes = await confirmAction({
+      tone: 'neg',
+      title: fill(t('loans.deleteTitle'), { name: loan.person }),
+      body: t('loans.deleteBody'),
+      confirmLabel: t('loans.delete'),
+    });
+    if (!yes) return;
+    if (!(await runSafe(() => deleteLoan(loan.id).then(() => true)))) return;
+    showToast(t('loans.deleted'));
+    onClose();
+    onDeleted?.();
+  }
+
+  return (
+    <TripSheetFrame label={t(loan ? 'loans.editTitle' : 'loans.newTitle')} onClose={onClose}>
+      {/* The way round can't change once payments exist: they'd turn into the wrong kind. */}
+      {(!loan || paid === 0) && (
+        <Field label={t('loans.kind')}>
+          <Segmented
+            label={t('loans.kind')}
+            value={direction}
+            onChange={setDirection}
+            options={[{ value: 'lent', label: t('loans.lent') }, { value: 'borrowed', label: t('loans.borrowed') }]}
+          />
+        </Field>
+      )}
+      <Field label={t('loans.person')}>
+        <input value={person} onChange={(e) => setPerson(e.target.value)} placeholder={t('loans.personPh')} aria-label={t('loans.person')} maxLength={60} autoCapitalize="words" style={input} />
+      </Field>
+      <Field label={t('loans.amount')}>
+        <input
+          value={groupTyped(amount)}
+          onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 12))}
+          placeholder="200.000" inputMode="numeric" aria-label={t('loans.amount')} className="figures" style={input}
+        />
+      </Field>
+      {belowPaid && <p style={{ margin: '-6px 0 10px', fontSize: 'var(--fs-12)', color: 'var(--danger-text)' }}>{fill(t('loans.belowPaid'), { amount: formatMoney(paid) })}</p>}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', columnGap: 10 }}>
+        <Field label={t('loans.date')}>
+          <DateInput value={date} onChange={(v) => { setDate(v); if (due && due < v) setDue(v); }} label={t('loans.date')} />
+        </Field>
+        {due !== null && (
+          <Field label={t('loans.due')}>
+            <DateInput value={due} min={date} onChange={setDue} label={t('loans.due')} />
+          </Field>
+        )}
+      </div>
+      <button type="button" onClick={() => setDue(due === null ? (date > today ? date : today) : null)}
+        style={{ background: 'none', border: 'none', padding: '2px 0', margin: '0 0 14px', color: 'var(--q10-text)', fontSize: 'var(--fs-15)', fontWeight: 600, cursor: 'pointer' }}>
+        {t(due === null ? 'loans.addDue' : 'loans.removeDue')}
+      </button>
+      <Field label={t('loans.note')}>
+        <input value={note} onChange={(e) => setNote(e.target.value)} aria-label={t('loans.note')} maxLength={120} style={input} />
+      </Field>
+      <p style={{ margin: '-6px 0 12px', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>{t('loans.noteHint')}</p>
+      {!loan && (<>
+        <SwitchRow
+          on={moveMoney}
+          onChange={setMoveTouched}
+          title={t(lent ? 'loans.moveLent' : 'loans.moveBorrowed')}
+          hint={old && !moveMoney ? t('loans.moveOld') : t(lent ? 'loans.moveLentHint' : 'loans.moveBorrowedHint')}
+        />
+      </>)}
+      <button type="button" disabled={!ok} onClick={() => void save()} style={{ ...mainButton, opacity: ok ? 1 : 0.4 }}>
+        {t(loan ? 'action.save' : 'loans.create')}
+      </button>
+      {loan && (
+        <button type="button" onClick={() => void remove()} style={{ ...pill, width: '100%', border: 'none', marginTop: 6, color: 'var(--danger-text)' }}>
+          {t('loans.delete')}
+        </button>
+      )}
+    </TripSheetFrame>
+  );
+}

@@ -124,7 +124,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
         ul: [
           'Tu cuenta: tu correo electrónico y una contraseña, que se guarda con hash y nunca en texto plano.',
           'Una copia de tus datos en tu dispositivo (el almacenamiento del navegador o de la app), para que funcione sin conexión.',
-          'Tus datos financieros: movimientos, conceptos, montos, fechas, categorías, presupuestos, ahorros y bolsillos, viajes (nombre, fechas, presupuesto y el bolsillo que los paga), las monedas que agregas, reglas recurrentes y recordatorios.',
+          'Tus datos financieros: movimientos, conceptos, montos, fechas, categorías, presupuestos, ahorros y bolsillos, viajes (nombre, fechas, presupuesto y el bolsillo que los paga), préstamos con otras personas (el nombre que escribes, montos, fechas y una nota; no guardamos su teléfono ni otros datos de contacto), las monedas que agregas, reglas recurrentes y recordatorios.',
           'Tus métodos de pago tal como tú los escribes: un nombre, la red (Visa, Mastercard…), el color que eliges, el día de corte, el día de pago y el cupo. Nunca se pide ni se guarda el número de una tarjeta, su CVV ni su fecha de vencimiento.',
           'Tu nombre de perfil y, si los agregas, tus datos para recibir pagos (banco, tipo y número de cuenta o llave, IBAN/SWIFT).',
           'Si usas los Atajos de iOS o importas el extracto de tu banco (CSV o Excel): el texto que el atajo envía (por ejemplo, el SMS de tu banco) o las filas del extracto, y la llave de cada atajo. El texto se guarda hasta que lo confirmas o descartas, y se borra solo a los 15 días como máximo.',
@@ -403,7 +403,7 @@ const ES: Record<LegalSlug, LegalDocument> = {
         h: 'Qué se borra',
         ul: [
           'Tu cuenta: correo y contraseña.',
-          'Tus movimientos, categorías, presupuestos, ahorros, bolsillos, viajes, métodos de pago, reglas recurrentes, recordatorios, atajos y su Buzón, suscripciones de notificaciones y el registro de tus aceptaciones.',
+          'Tus movimientos, categorías, presupuestos, ahorros, bolsillos, viajes, préstamos, métodos de pago, reglas recurrentes, recordatorios, atajos y su Buzón, suscripciones de notificaciones y el registro de tus aceptaciones.',
           'Tu lugar en cada cuenta compartida, incluido tu correo.',
         ],
       },
@@ -490,7 +490,7 @@ const EN: Record<LegalSlug, LegalDocument> = {
         ul: [
           'Your account: your email address and a password, stored hashed and never in plain text.',
           'A copy of your data on your device (the browser\'s or the app\'s storage), so it works offline.',
-          'Your financial data: transactions, descriptions, amounts, dates, categories, budgets, savings and pockets, trips (name, dates, budget and the pocket that pays for them), the currencies you add, recurring rules and reminders.',
+          'Your financial data: transactions, descriptions, amounts, dates, categories, budgets, savings and pockets, trips (name, dates, budget and the pocket that pays for them), loans with other people (the name you type, amounts, dates and a note; we don’t keep their phone number or other contact details), the currencies you add, recurring rules and reminders.',
           'Your payment methods as you write them: a name, the network (Visa, Mastercard…), the colour you choose, the statement day, the payment day and the limit. A card number, CVV or expiry date is never asked for or stored.',
           'Your profile name and, if you add them, your details for receiving payments (bank, account type and number or key, IBAN/SWIFT).',
           'If you use iOS Shortcuts or import your bank statement (CSV or Excel): the text the shortcut sends (for example, your bank\'s SMS) or the statement\'s rows, and each shortcut\'s key. The text is kept until you confirm or dismiss it, and is deleted after 15 days at most.',
@@ -769,7 +769,7 @@ const EN: Record<LegalSlug, LegalDocument> = {
         h: 'What is deleted',
         ul: [
           'Your account: email and password.',
-          'Your transactions, categories, budgets, savings, pockets, trips, payment methods, recurring rules, reminders, shortcuts and their inbox, notification subscriptions and the record of your acceptances.',
+          'Your transactions, categories, budgets, savings, pockets, trips, loans, payment methods, recurring rules, reminders, shortcuts and their inbox, notification subscriptions and the record of your acceptances.',
           'Your place in each shared account, including your email.',
         ],
       },

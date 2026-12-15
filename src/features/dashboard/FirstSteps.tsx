@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { db } from '@/data/db';
 import { localRepository } from '@/data/local/localRepository';
-import { carriedFrom } from '@/domain/types';
+import { carriedFrom, isLoanTx } from '@/domain/types';
 import { currencySymbol, groupTyped } from '@/domain/money/format';
 import { savePayRules } from '@/features/onboarding/payRules';
 import { useInboxContext } from '@/features/inbox/InboxProvider';
@@ -41,7 +41,7 @@ export function FirstSteps() {
     let first = false;
     await db.transactions.each((tx) => {
       if (tx.source === 'sms' || tx.source === 'atajo') bank = true;
-      if (carriedFrom(tx) !== null || tx.sharedKind || tx.recurringRuleId) return;
+      if (carriedFrom(tx) !== null || tx.sharedKind || isLoanTx(tx) || tx.recurringRuleId) return;
       first = true;
       if (tx.type === 'income') pay = true;
     });
