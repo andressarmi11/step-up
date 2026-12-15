@@ -17,9 +17,6 @@ import { useInboxContext, useInboxReviewContext } from './InboxProvider';
 import { useSourceLine } from './InboxFields';
 import type { Draft } from './review';
 
-/** Anotar with no category files it under Compras (Índigo §2.1). */
-const FALLBACK_CATEGORY = 'cat-compras';
-
 /**
  * Por revisar (Índigo §2.1): a full screen with what arrived on its own.
  * Pendientes: category chip, Descartar and Anotar on each row; one that
@@ -47,8 +44,11 @@ export function ReviewScreen() {
       review!.openAt(d.entry.id);
       return;
     }
-    const target = d.categoryId || d.type === 'income' ? d : { ...d, categoryId: FALLBACK_CATEGORY };
-    if (target !== d) review!.patch({ categoryId: FALLBACK_CATEGORY }, d);
+    // Anotar with no category files it under Compras (Índigo §2.1), or Otros
+    // if the user deleted Compras: never a category they no longer have.
+    const fallback = ['cat-compras', 'cat-otros'].find((id) => categories.some((c) => c.id === id)) ?? null;
+    const target = d.categoryId || d.type === 'income' || !fallback ? d : { ...d, categoryId: fallback };
+    if (target !== d) review!.patch({ categoryId: fallback }, d);
     review!.accept(target);
   }
 

@@ -12,6 +12,20 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.53.1] — 2026-12-15
+
+### Fixed
+
+- "No se pudo sincronizar" on accounts that deleted the default Ahorro
+  category in an early version: its old tombstone kept Ahorro off the cloud
+  while the app recreates it and every Ingresar points to it, so Postgres
+  rejected the whole push of movements (409, FK `transactions_category_fkey`).
+  That tombstone is now ignored and lifted, Ahorro goes up again, and a
+  movement whose category or card the cloud doesn't have goes up with that
+  link empty instead of blocking the account.
+- Buzón › Anotar with no category used Compras even if the user had deleted
+  it; now Compras, else Otros, else none.
+
 ## [1.53.0] — 2026-12-15
 
 ### Added

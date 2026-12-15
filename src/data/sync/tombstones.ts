@@ -9,6 +9,7 @@
  * Stored by (entity, id) and cleaned up once they've been applied on
  * both sides.
  */
+import { SAVINGS_CATEGORY_ID } from '@/domain/types';
 import { newest } from './newest';
 
 export type DeletableEntity = 'transactions' | 'categories' | 'paymentMethods' | 'recurringRules';
@@ -30,6 +31,17 @@ export function tombstoneId(entity: DeletableEntity, entityId: string): string {
 
 export function makeTombstone(entity: DeletableEntity, entityId: string, deletedAt: string): Tombstone {
   return { id: tombstoneId(entity, entityId), entity, entityId, deletedAt };
+}
+
+/**
+ * A tombstone that must never be honoured: the savings category can't be
+ * deleted (Categorías shows it fixed), but versions before that left one
+ * behind. Honouring it kept "Ahorro" off the cloud while the app recreates
+ * it on every start and each Ingresar points to it, so Postgres rejected
+ * the whole push of movements (409, FK) and the account stopped syncing.
+ */
+export function isVoidTombstone(t: Tombstone): boolean {
+  return t.entity === 'categories' && t.entityId === SAVINGS_CATEGORY_ID;
 }
 
 /** The deleted ids of an entity, to filter out what comes in from the cloud. */
