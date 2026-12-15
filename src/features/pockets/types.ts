@@ -24,6 +24,8 @@ export interface SavingsPocket {
   name: string;
   /** Optional goal, whole money units. */
   goal?: number;
+  /** Optional day to reach the goal (idea 6, 1.50.0): travels inside `data`, no column. */
+  targetDate?: ISODate;
   color: PocketColor;
   createdAt: string;
   updatedAt: string;

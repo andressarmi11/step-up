@@ -22,6 +22,9 @@ import { balanceOf, goalPercent, pocketBalances, type PocketBalances } from './b
 import { POCKET_COLORS, pocketColor, UNASSIGNED_COLOR, type PocketColor, type SavingsPocket } from './types';
 import { useSavingsRows } from '@/data/local/allTransactions';
 import { historyTotals, savingsHistory, type HistoryItem, type HistoryKind } from './history';
+import { goalPace } from './goalPace';
+import { payDaysOf } from '@/domain/period/period';
+import type { TextKey } from '@/i18n/texts';
 
 type Mode = 'in' | 'out' | 'move';
 type View = { v: 'list' } | { v: 'form'; mode: Mode; from?: string | null; back?: string | null } | { v: 'edit'; pocket: SavingsPocket | null } | { v: 'pocket'; id: string | null };
@@ -46,6 +49,35 @@ export function usePocketEntries(): { entries: PocketEntry[]; balances: PocketBa
     { id: null, name: t('pk.unassigned'), color: UNASSIGNED_COLOR, balance: balances.unassigned },
   ];
   return { entries, balances, total, pockets };
+}
+
+/**
+ * The goal's second line (idea 6, 1.50.0): with a date, what to save per pay
+ * to get there; without one, the old "Meta · llevas N %".
+ */
+export function useGoalLine(): (pocket: SavingsPocket | undefined, balance: number) => { line: string; pace: string | null; perPay: number | null } | null {
+  const t = useT();
+  const today = todayISO();
+  const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
+  return (pocket, balance) => goalLine(pocket, balance, today, settings, t);
+}
+
+export function goalLine(
+  pocket: SavingsPocket | undefined, balance: number, today: string,
+  settings: Pick<typeof DEFAULT_SETTINGS, 'payDays' | 'payDayShift' | 'currency'>, t: (k: TextKey) => string,
+): { line: string; pace: string | null; perPay: number | null } | null {
+  if (!pocket?.goal) return null;
+  const pct = String(goalPercent(balance, pocket.goal));
+  if (!pocket.targetDate) return { line: fill(t('pk.goalLine'), { goal: formatMoney(pocket.goal), pct }), pace: null, perPay: null };
+  const line = fill(t('pk.goalBy'), { goal: formatMoney(pocket.goal), date: dateLabel(pocket.targetDate, t), pct });
+  const p = goalPace(pocket.goal, balance, pocket.targetDate, today, payDaysOf(settings), settings.currency);
+  if (p.kind === 'reached') return { line, pace: t('pk.reached'), perPay: null };
+  if (p.kind === 'late') return { line, pace: fill(t('pk.late'), { amount: formatMoney(p.missing) }), perPay: null };
+  return {
+    line,
+    pace: p.pays === 1 ? fill(t('pk.paceOne'), { amount: formatMoney(p.perPay) }) : fill(t('pk.pace'), { amount: formatMoney(p.perPay), n: String(p.pays) }),
+    perPay: p.perPay,
+  };
 }
 
 /** The colour bar: one segment per pocket, proportional, at least 2 % each. */
@@ -145,6 +177,7 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
   onMode: (m: Mode) => void; onEdit: (p: SavingsPocket | null) => void; onOpen: (id: string | null) => void;
 }) {
   const t = useT();
+  const goalOf = useGoalLine();
   return (
     <>
       <SheetHeader title={t('home.mySavings')} onClose={onClose} />
@@ -171,9 +204,8 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
         {entries.map((e) => {
           const pocket = e.pocket ?? null;
           const pct = goalPercent(e.balance, pocket?.goal);
-          const meta = pocket?.goal
-            ? fill(t('pk.goalLine'), { goal: formatMoney(pocket.goal), pct: String(pct) })
-            : t(pocket ? 'pk.noGoal' : 'pk.unassignedHint');
+          const g = goalOf(pocket ?? undefined, e.balance);
+          const meta = g ? g.line : t(pocket ? 'pk.noGoal' : 'pk.unassignedHint');
           const body: ReactNode = (
             <>
               <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -190,6 +222,9 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
               <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: e.balance < 0 ? 'var(--danger-text)' : 'var(--text-muted)', margin: '5px 0 0 20px' }}>
                 {e.balance < 0 ? t('pk.negative') : meta}
               </span>
+              {g?.pace && e.balance >= 0 && (
+                <span data-testid="pocket-pace" className="figures" style={{ display: 'block', fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text)', margin: '2px 0 0 20px' }}>{g.pace}</span>
+              )}
             </>
           );
           return (
@@ -216,6 +251,7 @@ function PocketView({ entry, onBack, onEdit, onMode }: {
   const t = useT();
   const pocket = entry.pocket;
   const pct = goalPercent(entry.balance, pocket?.goal);
+  const g = useGoalLine()(pocket, entry.balance);
   return (
     <div data-testid="pocket-view">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -239,9 +275,8 @@ function PocketView({ entry, onBack, onEdit, onMode }: {
           <span aria-hidden style={{ display: 'block', height: 6, borderRadius: 3, background: 'var(--surface-sunken)', marginTop: 8, overflow: 'hidden' }}>
             <span style={{ display: 'block', width: `${pct}%`, height: '100%', background: entry.color }} />
           </span>
-          <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 5 }}>
-            {fill(t('pk.goalLine'), { goal: formatMoney(pocket.goal), pct: String(pct) })}
-          </div>
+          <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 5 }}>{g?.line}</div>
+          {g?.pace && <div data-testid="pocket-pace" className="figures" style={{ fontSize: 'var(--fs-13)', fontWeight: 600, marginTop: 2 }}>{g.pace}</div>}
         </>
       ) : null}
       <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: 8, margin: '16px 0 4px' }}>
@@ -477,13 +512,14 @@ function EditView({ pocket, entries, onDone }: { pocket: SavingsPocket | null; e
   const pockets = usePockets();
   const [name, setName] = useState(pocket?.name ?? '');
   const [goal, setGoal] = useState(pocket?.goal ? String(pocket.goal) : '');
+  const [target, setTarget] = useState(pocket?.targetDate ?? '');
   const [color, setColor] = useState<PocketColor>(pocket?.color ?? POCKET_COLORS.find((c) => !pockets.some((p) => p.color === c)) ?? POCKET_COLORS[0]);
   const ok = name.trim().length > 0;
 
   async function save() {
     if (!ok) return;
     haptic('medium');
-    if (!(await runSafe(() => savePocket({ id: pocket?.id, name: name.trim().slice(0, 40), goal: parseMoney(goal) ?? undefined, color }).then(() => true)))) return;
+    if (!(await runSafe(() => savePocket({ id: pocket?.id, name: name.trim().slice(0, 40), goal: parseMoney(goal) ?? undefined, targetDate: target || undefined, color }).then(() => true)))) return;
     showToast(t(pocket ? 'pk.updated' : 'pk.created'));
     onDone();
   }
@@ -521,6 +557,20 @@ function EditView({ pocket, entries, onDone }: { pocket: SavingsPocket | null; e
             style={input}
           />
         </Field>
+        {/* A date only with a goal (idea 6): the phone's own date picker. */}
+        {parseMoney(goal) ? (
+          <Field label={t('pk.date')}>
+            <input
+              type="date"
+              value={target}
+              min={todayISO()}
+              onChange={(e) => setTarget(e.target.value)}
+              aria-label={t('pk.date')}
+              data-testid="pocket-date"
+              style={{ ...input, width: '100%', boxSizing: 'border-box', minWidth: 0 }}
+            />
+          </Field>
+        ) : null}
         <Field label={t('pk.color')}>
           <div role="radiogroup" aria-label={t('pk.color')} style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             {POCKET_COLORS.map((c, i) => (
