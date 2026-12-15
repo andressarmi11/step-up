@@ -184,8 +184,9 @@ Estado comprobado en prod el 2026-12-11 (auditoría 2026-12-11, `list_migrations
 | 0069 congelar cuentas compartidas | Conector, 2026-12-11 (Root dio el OK) | Aplicada y registrada como `20261211163257`. Deshacer: `supabase/manual/deshacer-0069.sql`. `send-reminders` v22 e `ingest` v37 redesplegadas el 2026-12-11 17:33 UTC |
 | 0070 sin permisos de tabla en `shared_freezes`/`shared_notices` | Conector, 2026-12-11 (Root dio el OK, D4) | Aplicada y registrada como `20261211193801`. Solo `revoke`. Deshacer en el comentario del archivo |
 
-| 0071 la purga diaria borra avisos de congelar de más de 30 días | SQL Editor (Root), tras un dump (lleva `delete`) | **Pendiente de pegar** (auditoría 2026-12-14, D6). Luego `migration repair --status applied 0071`. Deshacer: la función de 0060 |
+| 0071 la purga diaria borra avisos de congelar de más de 30 días | Conector, 2026-12-14 (Root: "Lo de SQL lo haces tú"; 0 filas de más de 30 días) | Aplicada y registrada como `20261214213159` |
+| 0072 Reglas del Buzón (`inbox_rules`, `inbox.rule_id`, resumen de las 10 a. m.) | Conector, 2026-12-15 | Aditiva. Deshacer en el comentario del archivo. Redesplegar `ingest` y `send-reminders` (pushText.gen.js) |
 
-Pendiente: 0071 (arriba). Antes del próximo SQL pegado a mano (`drop`, `delete`, `alter … constraint`): un dump nuevo (§1); el último es del 2026-12-08, de antes de 0068-0070 (las tres solo agregan o quitan permisos).
+Antes del próximo SQL pegado a mano (`drop`, `delete`, `alter … constraint`): un dump nuevo (§1); el último es del 2026-12-08, de antes de 0068-0070 (las tres solo agregan o quitan permisos).
 
 Tras pegar a mano: `npx supabase migration repair --status applied <versiones>` y poner la fecha aquí.

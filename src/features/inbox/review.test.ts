@@ -142,6 +142,7 @@ describe('InboxSheet', () => {
       payDays: [10, 25], categories: [], methods: [], today: TODAY,
       openAt: noop, close: noop, move: noop, goTo: noop, patch: noop, accept: noop, canAcceptItem: () => false, discard: noop, acceptAll: noop, twinOf: () => null, betweenAccounts: noop, withdrawal: () => false, toCash: noop, fundingPockets,
       reload: async () => {}, undo: async () => {},
+      rules: [], createRule: async (r) => ({ ...r, id: 'r1', hits: 0 }), deleteRule: async () => {}, suggestion: () => null,
     };
   }
   function render(edits: Edits = {}, e = NO_AMOUNT, bulkCount = 0, total = 4, pockets: InboxReview['fundingPockets'] = []): string {

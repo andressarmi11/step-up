@@ -11,9 +11,12 @@ const HOST = 'http://fake-supabase.test';
 const USER_ID = '00000000-0000-4000-8000-000000000040';
 export const EMAIL = 'inbox-test@example.test';
 
-export interface Entry { id: string; texto: string; origen: string; created_at: string; status: string }
+export interface Entry { id: string; texto: string; origen: string; created_at: string; status: string; rule_id?: string | null }
+/** Reglas del Buzón (0072), as the table stores them. */
+export interface RuleRow { id: string; merchant: string; category_id: string | null; payment_method_id: string | null; auto: boolean; hits: number }
 
-export async function fakeBackend(context: BrowserContext, entries: Entry[], opts: { consented?: boolean } = {}) {
+export async function fakeBackend(context: BrowserContext, entries: Entry[], opts: { consented?: boolean; rules?: RuleRow[]; transactions?: Array<Record<string, unknown>> } = {}) {
+  const rules: RuleRow[] = opts.rules ?? [];
   const patches: Array<{ id: string; status: string }> = [];
   const consents: Array<Record<string, unknown>> = opts.consented === false ? [] : [{ id: 'c1' }];
   const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
@@ -53,17 +56,41 @@ export async function fakeBackend(context: BrowserContext, entries: Entry[], opt
 
     const table = url.pathname.replace('/rest/v1/', '');
     if (table === 'inbox' && req.method() === 'PATCH') {
-      const id = (url.searchParams.get('id') ?? '').replace(/^eq\./, '');
-      const { status } = req.postDataJSON() as { status: string };
-      patches.push({ id, status });
-      const row = entries.find((e) => e.id === id);
-      if (row) row.status = status;
+      // id=eq.<id>, or id=in.(<a>,<b>) when several lose their rule mark.
+      const ids = (url.searchParams.get('id') ?? '').replace(/^eq\./, '').replace(/^in\.\((.*)\)$/, '$1').split(',');
+      const id = ids[0] ?? '';
+      const body = req.postDataJSON() as { status?: string; rule_id?: null };
+      // claimEntry: only while it's still pending, and it answers with the rows it took.
+      const onlyPending = url.searchParams.get('status') === 'eq.pending';
+      const taken = entries.filter((e) => ids.includes(e.id) && (!onlyPending || e.status === 'pending'));
+      if (body.status) patches.push({ id, status: body.status });
+      for (const r of taken) {
+        if (body.status) r.status = body.status;
+        if ('rule_id' in body) r.rule_id = body.rule_id;
+      }
+      if (url.searchParams.has('select')) return json(200, taken.map((r) => ({ id: r.id })));
       return route.fulfill({ status: 204, headers: cors, body: '' });
+    }
+    if (table === 'inbox_rules') {
+      if (req.method() === 'GET') return json(200, rules);
+      if (req.method() === 'POST') {
+        const b = req.postDataJSON() as Omit<RuleRow, 'id' | 'hits'>;
+        const old = rules.find((r) => r.merchant === b.merchant);
+        const row: RuleRow = { id: old?.id ?? `r-${rules.length + 1}`, hits: old?.hits ?? 0, merchant: b.merchant, category_id: b.category_id, payment_method_id: b.payment_method_id, auto: b.auto };
+        if (old) Object.assign(old, row); else rules.push(row);
+        return json(201, row);
+      }
+      if (req.method() === 'DELETE') {
+        const id = (url.searchParams.get('id') ?? '').replace(/^eq\./, '');
+        rules.splice(rules.findIndex((r) => r.id === id), 1);
+        return route.fulfill({ status: 204, headers: cors, body: '' });
+      }
     }
     if (req.method() === 'GET' || req.method() === 'HEAD') {
       const rows = table === 'settings' ? [settingsRow]
         : table === 'inbox' ? entries.filter((e) => e.status === 'pending')
         : table === 'consents' ? consents
+        : table === 'transactions' ? opts.transactions ?? []
         : [];
       return json(200, req.method() === 'HEAD' ? '' : rows, { 'content-range': `0-${Math.max(rows.length - 1, 0)}/${rows.length}` });
     }
@@ -82,7 +109,7 @@ export async function fakeBackend(context: BrowserContext, entries: Entry[], opt
     if (req.method() === 'DELETE') return route.fulfill({ status: 204, headers: cors, body: '' });
     return json(405, {});
   });
-  return { patches, consents };
+  return { patches, consents, rules };
 }
 
 export function inbox(): Entry[] {

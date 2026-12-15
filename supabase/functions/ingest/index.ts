@@ -27,7 +27,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
-import { cutReading, ignoredMerchant, pushText, READINGS_WINDOW_MS, sameSmsReading, smsIsMovement } from './pushText.gen.js';
+import { autoRuleFor, cutReading, ignoredMerchant, pushText, READINGS_WINDOW_MS, sameSmsReading, smsIsMovement } from './pushText.gen.js';
 import { sendFcm } from '../_shared/fcm.ts';
 // Pure rules (validation, caps, duplicates, push payload): ./policy.ts, tested in policy.test.ts.
 import {
@@ -85,7 +85,7 @@ interface PushReport {
  * wrong — it used to swallow every error, and a push that never arrived
  * left nothing to look at.
  */
-async function notify(userId: string, entryId: string, texto: string, pending: number): Promise<PushReport> {
+async function notify(userId: string, entryId: string, texto: string, pending: number, auto = false): Promise<PushReport> {
   const publicKey = Deno.env.get('VAPID_PUBLIC_KEY');
   const privateKey = Deno.env.get('VAPID_PRIVATE_KEY');
   if (!publicKey || !privateKey) return { subscriptions: 0, sent: 0, problem: 'Faltan los secrets VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY.' };
@@ -115,7 +115,7 @@ async function notify(userId: string, entryId: string, texto: string, pending: n
   let sent = 0;
   await Promise.all(subs.map(async (sub) => {
     try {
-      const message = pushMessage(entryId, pushText(texto, { today, language: pushLanguage(sub.language), currency, pending }));
+      const message = pushMessage(entryId, pushText(texto, { today, language: pushLanguage(sub.language), currency, pending, auto }));
       // The Android app (FCM) instead of a browser.
       if (pushChannel(sub.endpoint) === 'fcm') {
         const result = await sendFcm(sub.endpoint, message);
@@ -259,16 +259,28 @@ Deno.serve(async (req) => {
     return responder(200, { ok: true, ignored: true });
   }
 
+  // Reglas del Buzón (0072): a bank SMS under a rule with "Anotar sin
+  // preguntar" is marked, and the app records it on opening (with every
+  // check the app makes: amount ceiling, repeated, complete). Only SMS: a
+  // dictation or a Shortcut text is never recorded unseen (mesa C1). If the
+  // table isn't there yet, the entry just goes in as always.
+  let ruleId: string | null = null;
+  if (origen === 'sms') {
+    const { data: rules } = await admin.from('inbox_rules').select('id, merchant')
+      .eq('user_id', fila.user_id).eq('auto', true).limit(100);
+    ruleId = autoRuleFor(texto, todayBogota(), (rules ?? []) as Array<{ id: string; merchant: string }>);
+  }
+
   const { data: creada, error: errInsert } = await admin
     .from('inbox')
-    .insert({ user_id: fila.user_id, texto, origen })
+    .insert(ruleId ? { user_id: fila.user_id, texto, origen, rule_id: ruleId } : { user_id: fila.user_id, texto, origen })
     .select('id')
     .single();
 
   if (errInsert || !creada) return responder(500, { error: 'No se pudo guardar.' });
 
   // Never fails the ingestion: the entry is already in the inbox.
-  const push = await notify(fila.user_id, creada.id as string, texto, (pending ?? 0) + 1)
+  const push = await notify(fila.user_id, creada.id as string, texto, (pending ?? 0) + 1, ruleId !== null)
     .catch((e): PushReport => ({ subscriptions: 0, sent: 0, problem: String(e) }));
   if (push.problem || push.errors) console.error('ingest push', JSON.stringify(push));
   else console.log('ingest push', JSON.stringify(push));

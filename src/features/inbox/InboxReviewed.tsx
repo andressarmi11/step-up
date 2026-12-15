@@ -102,7 +102,7 @@ export function InboxReviewed({ onRestored }: { onRestored: () => void }) {
                           {name}
                         </span>
                         <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
-                          {[t(isIncome ? 'inbox.kindIncome' : 'inbox.kindExpense'), src].join(' · ')}
+                          {[t(isIncome ? 'inbox.kindIncome' : 'inbox.kindExpense'), src, r.status === 'done' && r.ruleId ? t('inboxRules.recordedAuto') : null].filter(Boolean).join(' · ')}
                         </span>
                       </span>
                       {r.read.amount != null && (
