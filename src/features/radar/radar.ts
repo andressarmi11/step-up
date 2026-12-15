@@ -60,7 +60,8 @@ export function radarFindings(
   const twiceFrom = back(today, TWICE_DAYS - 1);
   const same = new Map<string, Transaction[]>();
   for (const tx of recent) {
-    if (tx.date < twiceFrom) continue;
+    // Paid only: a planned bill isn't a charge yet (audit 2026-12-15, P2-10).
+    if (tx.date < twiceFrom || tx.status !== 'paid') continue;
     const k = `${tx.date}|${merchantKey(tx.concept)}|${tx.amount}`;
     if (!merchantKey(tx.concept)) continue;
     (same.get(k) ?? same.set(k, []).get(k)!).push(tx);

@@ -33,3 +33,11 @@ describe('goalPace', () => {
     expect(goalPace(1000, 0, '2027-01-25', '2026-12-15', [10, 25], 'USD')).toMatchObject({ perPay: 334 });
   });
 });
+
+describe('goalPace on Llegó tu pago', () => {
+  it('counts the pay being split, a day after it came', () => {
+    // Salary of the 10th split on the 15th: 10 dic, 25 dic, 10 ene, 25 ene, 10 feb.
+    expect(goalPace(3_000_000, 0, '2027-02-10', '2026-12-15', [10, 25], 'COP', true)).toMatchObject({ perPay: 600_000, pays: 5 });
+    expect(goalPace(3_000_000, 0, '2026-12-01', '2026-12-15', [10, 25], 'COP', true)).toEqual({ kind: 'late', missing: 3_000_000 });
+  });
+});

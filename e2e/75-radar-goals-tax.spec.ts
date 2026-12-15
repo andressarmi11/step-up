@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { test, expect, switchLanguage } from './fixtures';
 
 // 1.50.0 (ideas 2026-12-14, 5-7): Radar de gastos, metas con fecha in the
 // pockets (and in Llegó tu pago) and Resumen para la renta. Phone layout,
@@ -51,15 +51,16 @@ test('Metas con fecha: the pocket says what to save each pay, and Llegó tu pago
   await sheet.getByRole('button', { name: 'Editar' }).click();
   await sheet.getByTestId('pocket-date').fill('2027-02-10');
   await sheet.getByRole('button', { name: 'Guardar' }).click();
-  // 25 Dic, 10 Ene, 25 Ene, 10 Feb: 4 pays for 3.000.000.
+  // 25 Dic, 10 Ene, 25 Ene, 10 Feb: 4 pays for 3.000.000. Llegó tu pago counts
+  // the pay it splits too (the 10th's, split on the 15th): 5, so 600.000.
   await expect(viaje.getByTestId('pocket-pace')).toHaveText('Guarda $ 750.000 en cada pago (4 pagos)');
   await expect(viaje).toContainText('para el');
   await page.keyboard.press('Escape');
 
   await page.getByTestId('pay-strip').click();
   const pay = page.getByRole('dialog', { name: 'Repartir tu pago' });
-  await expect(pay.getByTestId('pay-goal')).toHaveText('Para tu meta: $ 750.000');
-  await expect(pay.getByLabel('Cuánto ahorrar en Viaje')).toHaveValue('750.000');
+  await expect(pay.getByTestId('pay-goal')).toHaveText('Para tu meta: $ 600.000');
+  await expect(pay.getByLabel('Cuánto ahorrar en Viaje')).toHaveValue('600.000');
 });
 
 test('Radar de gastos: Inicio says it once a week, Ya lo vi puts a finding away', async ({ page }) => {
@@ -100,4 +101,16 @@ test('Resumen para la renta: the year against the DIAN limits, orientative', asy
   await screen.getByRole('radio', { name: '2025' }).click();
   await expect(screen.getByTestId('tax-line').first()).toContainText('de $ 69.719.000');
   await expect(screen).toContainText('$ 224.096.000');
+});
+
+test('In English: the radar and the tax summary have no Spanish', async ({ page }) => {
+  await start(page);
+  await switchLanguage(page, 'English');
+  await page.goto('analisis/radar');
+  await expect(page.getByTestId('radar-row').first()).toContainText('Uber: 2 equal charges');
+  await expect(page.getByRole('button', { name: 'Got it' }).first()).toBeVisible();
+  await page.goto('analisis/renta');
+  await expect(page.getByTestId('tax-screen')).toContainText('A guide: what you wrote down in 2026');
+  await expect(page.getByTestId('tax-disclaimer')).toContainText('not tax advice');
+  await expect(page.getByTestId('tax-screen')).not.toContainText(/Ingresos|Topes|asesoría/);
 });

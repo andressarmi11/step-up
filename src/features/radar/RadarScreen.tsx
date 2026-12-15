@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { IconRadar } from '@tabler/icons-react';
 import { Chevron } from '@/components/ui/Chevron';
@@ -60,7 +60,14 @@ export function useRadar(ignored: string[] = readIgnored()): RadarFinding[] | nu
   }, [rules, txs, today, key]);
 }
 
+/** Every text starts uppercase (Root's rule), whatever was typed. */
+const cap = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
+
 export function findingTitle(f: RadarFinding, t: ReturnType<typeof useT>): string {
+  return cap(rawTitle(f, t));
+}
+
+function rawTitle(f: RadarFinding, t: ReturnType<typeof useT>): string {
   if (f.kind === 'ant') return fill(t('radar.ant'), { name: f.name, n: f.count });
   if (f.kind === 'rise') return fill(t('radar.rise'), { name: f.name, amount: formatMoney(f.by) });
   return fill(t('radar.twice'), { name: f.name, n: f.ids.length, date: dateLabel(f.date, t) });
@@ -117,6 +124,8 @@ export function RadarScreen() {
   const found = useRadar(ignored);
   const categories = useLiveQuery(() => localRepository.listCategories(), []) ?? EMPTY;
   const catById = useMemo(() => new Map(categories.map((c: Category) => [c.id, c])), [categories]);
+  // Opened from anywhere counts as seen: Inicio waits a week (audit 2026-12-15, P2-7).
+  useEffect(() => { markRadarSeen(todayISO()); }, []);
 
   function seen(f: RadarFinding) {
     const before = ignored;
@@ -162,11 +171,11 @@ export function RadarScreen() {
 }
 
 const linkButton: CSSProperties = {
-  border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', fontWeight: 500, cursor: 'pointer', padding: 0,
+  border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', fontWeight: 500, cursor: 'pointer', padding: '0 8px 0 0', minHeight: 44,
   display: 'flex', alignItems: 'center', gap: 4,
 };
 const seenButton: CSSProperties = {
-  marginTop: 8, minHeight: 36, padding: '0 14px', borderRadius: 999, border: '1px solid var(--line)', background: 'none',
+  marginTop: 8, minHeight: 44, padding: '0 16px', borderRadius: 999, border: '1px solid var(--line)', background: 'none',
   color: 'var(--text)', fontSize: 'var(--fs-13)', fontWeight: 600, cursor: 'pointer',
 };
 export const entryStyle: CSSProperties = {

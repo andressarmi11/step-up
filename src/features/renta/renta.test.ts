@@ -54,3 +54,14 @@ describe('taxSummary', () => {
     expect(taxSummary([tx('income', 74_000_000, '2026-06-01')], CARDS, 2026, '2026-12-15').over).toBe(true);
   });
 });
+
+describe('taxSummary, audit 2026-12-15', () => {
+  it('counts a 48-cuota purchase whole in its year', () => {
+    const rows = Array.from({ length: 48 }, (_, i) => {
+      const m = 12 + i;
+      const date = `${2026 + Math.floor((m - 1) / 12)}-${String(((m - 1) % 12) + 1).padStart(2, '0')}-20`;
+      return tx('expense', 10, date, { paymentMethodId: 'visa', status: 'pending', installmentGroupId: 'g48', purchaseDate: '2026-12-01' });
+    });
+    expect(taxSummary(rows, CARDS, 2026, '2026-12-15').card.amount).toBe(480);
+  });
+});

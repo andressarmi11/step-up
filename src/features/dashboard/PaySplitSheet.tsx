@@ -43,7 +43,7 @@ export function PaySplitSheet({ pay, period, periodWord, periodColor, owned, rem
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => { titleRef.current?.focus(); }, []);
   // A dated goal (idea 6) says what it needs per pay; last time's share still wins when there is one.
-  const goalOf = useGoalLine();
+  const goalOf = useGoalLine(true);
   const perPayOf = (key: string) => {
     const e = entries.find((x) => (x.id ?? NO_POCKET) === key);
     return goalOf(e?.pocket, e?.balance ?? 0)?.perPay ?? null;

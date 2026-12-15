@@ -51,3 +51,10 @@ describe('radarFindings', () => {
     expect(radarFindings(rows, [], TODAY, new Set([f!.key]))).toEqual([]);
   });
 });
+
+describe('radarFindings, audit 2026-12-15', () => {
+  it('a planned bill twice the same day is not a double charge', () => {
+    const rows = [tx('Gas', 50_000, '2026-12-14', { status: 'pending' }), tx('Gas', 50_000, '2026-12-14', { status: 'pending' })];
+    expect(radarFindings(rows, [], TODAY)).toEqual([]);
+  });
+});

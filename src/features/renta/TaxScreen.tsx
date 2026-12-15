@@ -11,7 +11,7 @@ import { entryStyle, tileStyle } from '@/features/radar/RadarScreen';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { todayISO } from '@/lib/todayISO';
-import { LIMIT_UVT, NEAR, taxSummary, toPesos, WEALTH_UVT, type TaxLine, type TaxSummary } from './renta';
+import { LIMIT_UVT, NEAR, taxSummary, toPesos, type TaxLine, type TaxSummary } from './renta';
 
 /**
  * Resumen para la renta (idea 7, 1.50.0): only for people who keep their
@@ -19,14 +19,19 @@ import { LIMIT_UVT, NEAR, taxSummary, toPesos, WEALTH_UVT, type TaxLine, type Ta
  */
 const DIAN_URL = 'https://www.dian.gov.co/';
 
-function useTax(year: number): TaxSummary | null {
+/** Whole percent, rounded down in both places so the entry and the screen agree. */
+const pctOf = (share: number) => Math.min(999, Math.floor(share * 100));
+
+/** null while loading; 'other' when the money isn't in pesos (the limits are Colombian). */
+function useTax(year: number): TaxSummary | 'other' | null {
   const today = todayISO();
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
   const methods = useLiveQuery(() => localRepository.listPaymentMethods(), []);
-  // Cuotas of a purchase made this year can fall in the next one.
-  const rows = useLiveQuery(() => db.transactions.where('date').between(`${year}-01-01`, `${year + 2}-12-31`, true, true).toArray(), [year]) as Transaction[] | undefined;
+  // Cuotas of a purchase made this year fall up to 48 months later.
+  const rows = useLiveQuery(() => db.transactions.where('date').between(`${year}-01-01`, `${year + 5}-01-31`, true, true).toArray(), [year]) as Transaction[] | undefined;
   return useMemo(() => {
-    if (!rows || !methods || settings.currency !== 'COP') return null;
+    if (settings.currency !== 'COP') return 'other';
+    if (!rows || !methods) return null;
     const credit = new Set(methods.filter((m) => m.type === 'credit').map((m) => m.id));
     return taxSummary(rows, credit, year, today);
   }, [rows, methods, settings.currency, year, today]);
@@ -38,11 +43,11 @@ export function TaxEntry() {
   const navigate = useNavigate();
   const year = Number(todayISO().slice(0, 4));
   const s = useTax(year);
-  if (!s) return null;
+  if (!s || s === 'other') return null;
   const top = Math.max(s.income.share, s.card.share, s.spend.share);
   const sub = s.over ? fill(t('tax.entryOver'), { year })
     : s.near ? fill(t('tax.entryNear'), { year })
-      : fill(t('tax.entrySub'), { year, pct: Math.floor(top * 100) });
+      : fill(t('tax.entrySub'), { year, pct: pctOf(top) });
   return (
     <button type="button" data-testid="tax-entry" onClick={() => navigate('/analisis/renta')} style={entryStyle}>
       <span aria-hidden style={tileStyle}><IconReceiptTax size={22} stroke={1.8} /></span>
@@ -60,7 +65,8 @@ export function TaxScreen() {
   const navigate = useNavigate();
   const thisYear = Number(todayISO().slice(0, 4));
   const [year, setYear] = useState(thisYear);
-  const s = useTax(year);
+  const tax = useTax(year);
+  const s = tax === 'other' ? null : tax;
   const lines: { key: 'tax.income' | 'tax.card' | 'tax.spend'; l: TaxLine }[] = s
     ? [{ key: 'tax.income', l: s.income }, { key: 'tax.card', l: s.card }, { key: 'tax.spend', l: s.spend }]
     : [];
@@ -80,21 +86,23 @@ export function TaxScreen() {
             {[thisYear - 1, thisYear].map((y) => (
               <button
                 key={y} type="button" role="radio" aria-checked={year === y} onClick={() => setYear(y)}
-                style={{ flex: 1, minHeight: 36, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 'var(--fs-15)', color: 'var(--text)', background: year === y ? 'var(--paper)' : 'transparent', fontWeight: year === y ? 600 : 400 }}
+                style={{ flex: 1, minHeight: 44, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 'var(--fs-15)', color: 'var(--text)', background: year === y ? 'var(--paper)' : 'transparent', fontWeight: year === y ? 600 : 400 }}
               >
                 {y}
               </button>
             ))}
           </div>
 
+          {tax === 'other' && <p style={{ margin: '0 4px', fontSize: 'var(--fs-15)', color: 'var(--text-muted)', lineHeight: 1.4 }}>{t('tax.onlyCop')}</p>}
           {s && (<>
             <p style={{ margin: '0 4px 14px', fontSize: 'var(--fs-15)', color: 'var(--text-muted)', lineHeight: 1.4 }}>
               {fill(t('tax.lead'), { year, next: year + 1 })}
             </p>
             <div style={{ background: 'var(--surface)', borderRadius: 20, padding: '4px 16px' }}>
               {lines.map(({ key, l }) => {
-                const pct = Math.min(100, Math.round(l.share * 100));
-                const tone = l.share >= 1 ? 'var(--danger)' : l.share >= NEAR ? 'var(--warning)' : 'var(--positive)';
+                const pct = pctOf(l.share);
+                // Neutral below 80 %: far from the limit isn't "good", only far.
+                const tone = l.share >= 1 ? 'var(--danger)' : l.share >= NEAR ? 'var(--warning)' : 'var(--text-muted)';
                 return (
                   <div key={key} data-testid="tax-line" style={{ padding: '14px 0', borderBottom: '1px solid var(--line)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'baseline', flexWrap: 'wrap' }}>
@@ -102,12 +110,13 @@ export function TaxScreen() {
                       <span className="figures" style={{ fontSize: 'var(--fs-17)', fontWeight: 600 }}>{formatMoney(l.amount)}</span>
                     </div>
                     <span aria-hidden style={{ display: 'block', height: 6, borderRadius: 3, background: 'var(--surface-sunken)', marginTop: 8, overflow: 'hidden' }}>
-                      <span style={{ display: 'block', width: `${pct}%`, height: '100%', background: tone }} />
+                      <span style={{ display: 'block', width: `${Math.min(100, pct)}%`, height: '100%', background: tone }} />
                     </span>
                     <div className="figures" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginTop: 5, fontSize: 'var(--fs-13)', color: 'var(--text-muted)' }}>
-                      <span>{fill(t('tax.of'), { limit: formatMoney(l.limit) })} · {pct} %</span>
+                      <span>{fill(t('tax.of'), { limit: formatMoney(l.limit) })} · {fill(t('tax.pct'), { pct })}</span>
                       {l.share >= NEAR && <span style={{ color: l.share >= 1 ? 'var(--danger-text)' : 'var(--warning-text)', fontWeight: 600 }}>{t(l.share >= 1 ? 'tax.over' : 'tax.near')}</span>}
                     </div>
+                    {key === 'tax.income' && <div style={{ marginTop: 4, fontSize: 'var(--fs-12)', color: 'var(--text-muted)', lineHeight: 1.4 }}>{t('tax.gross')}</div>}
                   </div>
                 );
               })}
@@ -123,7 +132,7 @@ export function TaxScreen() {
             <p className="figures" style={{ margin: '14px 4px 0', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.45 }}>
               {fill(t('tax.uvt'), { year: s.uvtYear, uvt: formatMoney(s.uvt), limit: formatMoney(toPesos(LIMIT_UVT, s.uvt)) })}
               {s.uvtYear !== s.year && <> {fill(t('tax.uvtOld'), { year: s.year, uvtYear: s.uvtYear })}</>}
-              {' '}{WEALTH_UVT.toLocaleString('es-CO')} UVT = {formatMoney(s.wealthLimit)}.
+              {' '}{fill(t('tax.uvtWealth'), { limit: formatMoney(s.wealthLimit) })}
             </p>
             <p data-testid="tax-disclaimer" style={{ margin: '12px 4px 0', fontSize: 'var(--fs-13)', color: 'var(--text-muted)', lineHeight: 1.45 }}>{t('tax.disclaimer')}</p>
             <a href={DIAN_URL} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, margin: '4px 4px 0', color: 'var(--q10-text)', fontSize: 'var(--fs-15)', fontWeight: 600 }}>
@@ -146,6 +155,6 @@ function Other({ label, value, last = false }: { label: string; value: string; l
 }
 
 const linkButton: CSSProperties = {
-  border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', fontWeight: 500, cursor: 'pointer', padding: 0,
+  border: 'none', background: 'none', color: 'var(--q10-text)', fontSize: 'var(--fs-17)', fontWeight: 500, cursor: 'pointer', padding: '0 8px 0 0', minHeight: 44,
   display: 'flex', alignItems: 'center', gap: 4,
 };

@@ -55,22 +55,24 @@ export function usePocketEntries(): { entries: PocketEntry[]; balances: PocketBa
  * The goal's second line (idea 6, 1.50.0): with a date, what to save per pay
  * to get there; without one, the old "Meta · llevas N %".
  */
-export function useGoalLine(): (pocket: SavingsPocket | undefined, balance: number) => { line: string; pace: string | null; perPay: number | null } | null {
+export function useGoalLine(thisPay = false): (pocket: SavingsPocket | undefined, balance: number) => { line: string; pace: string | null; perPay: number | null } | null {
   const t = useT();
   const today = todayISO();
   const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
-  return (pocket, balance) => goalLine(pocket, balance, today, settings, t);
+  return (pocket, balance) => goalLine(pocket, balance, today, settings, t, thisPay);
 }
 
 export function goalLine(
   pocket: SavingsPocket | undefined, balance: number, today: string,
-  settings: Pick<typeof DEFAULT_SETTINGS, 'payDays' | 'payDayShift' | 'currency'>, t: (k: TextKey) => string,
+  settings: Pick<typeof DEFAULT_SETTINGS, 'payDays' | 'payDayShift' | 'currency'>, t: (k: TextKey) => string, thisPay = false,
 ): { line: string; pace: string | null; perPay: number | null } | null {
   if (!pocket?.goal) return null;
   const pct = String(goalPercent(balance, pocket.goal));
   if (!pocket.targetDate) return { line: fill(t('pk.goalLine'), { goal: formatMoney(pocket.goal), pct }), pace: null, perPay: null };
-  const line = fill(t('pk.goalBy'), { goal: formatMoney(pocket.goal), date: dateLabel(pocket.targetDate, t), pct });
-  const p = goalPace(pocket.goal, balance, pocket.targetDate, today, payDaysOf(settings), settings.currency);
+  const year = pocket.targetDate.slice(0, 4);
+  const date = `${dateLabel(pocket.targetDate, t)}${year !== today.slice(0, 4) ? ` ${year}` : ''}`;
+  const line = fill(t('pk.goalBy'), { goal: formatMoney(pocket.goal), date, pct });
+  const p = goalPace(pocket.goal, balance, pocket.targetDate, today, payDaysOf(settings), settings.currency, thisPay);
   if (p.kind === 'reached') return { line, pace: t('pk.reached'), perPay: null };
   if (p.kind === 'late') return { line, pace: fill(t('pk.late'), { amount: formatMoney(p.missing) }), perPay: null };
   return {
@@ -569,6 +571,11 @@ function EditView({ pocket, entries, onDone }: { pocket: SavingsPocket | null; e
               data-testid="pocket-date"
               style={{ ...input, width: '100%', boxSizing: 'border-box', minWidth: 0 }}
             />
+            {target && (
+              <button type="button" onClick={() => setTarget('')} style={{ ...pill, border: 'none', background: 'none', color: 'var(--q10-text)', justifySelf: 'start', padding: '0 4px' }}>
+                {t('pk.dateClear')}
+              </button>
+            )}
           </Field>
         ) : null}
         <Field label={t('pk.color')}>
