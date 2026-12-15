@@ -12,6 +12,14 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.52.1] — 2026-12-15
+
+### Fixed
+
+- The app's first download was over its 1200 kB limit (1.51 already at 1204
+  kB): Movimientos and Inicio's Préstamos row now load in their own chunks
+  (1182 kB).
+
 ## [1.52.0] — 2026-12-15
 
 ### Added

@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1797302707.3957558,
-    "seen": 1797302714.251255,
-    "ast_hash": "25b4d716042f2a22e22083fba44958cf",
+    "mtime": 1797303580.1147566,
+    "seen": 1797303675.4946318,
+    "ast_hash": "9fd0cefd66647436a2bf31479001ec12",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
@@ -714,9 +714,9 @@
     "semantic_hash": ""
   },
   "src/app/router.tsx": {
-    "mtime": 1797300965.8562605,
-    "seen": 1797302714.25127,
-    "ast_hash": "e3abe2185c905e0c7cecdedcded25a2e",
+    "mtime": 1797303575.9347565,
+    "seen": 1797303675.4946504,
+    "ast_hash": "b7817b91b2aee4a272c2a43316c0d655",
     "semantic_hash": ""
   },
   "src/app/searchFocus.ts": {
@@ -2226,9 +2226,9 @@
     "semantic_hash": ""
   },
   "src/features/dashboard/DashboardScreen.tsx": {
-    "mtime": 1797301000.2784936,
-    "seen": 1797302714.251585,
-    "ast_hash": "5366de56feda59c38eb7150f22f77ebb",
+    "mtime": 1797303575.9347565,
+    "seen": 1797303675.4949665,
+    "ast_hash": "d8623f15c86b812f3b96ca92afbf7d36",
     "semantic_hash": ""
   },
   "src/features/dashboard/HomeSkeleton.tsx": {
@@ -3612,9 +3612,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797302698.782922,
-    "seen": 1797302714.2519095,
-    "ast_hash": "db06b1590456d9cbbf3f5a181d3b54a2",
+    "mtime": 1797303580.1494396,
+    "seen": 1797303675.4953482,
+    "ast_hash": "6a57ef160d109a36b4622d6e94bff486",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -5568,9 +5568,9 @@
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1797302707.403756,
-    "seen": 1797302714.252046,
-    "ast_hash": "6587827427b7b56e6c1106df05406520",
+    "mtime": 1797303580.1187565,
+    "seen": 1797303675.4955106,
+    "ast_hash": "315788573ae80ce893be191781bc7f1b",
     "semantic_hash": ""
   }
 }
