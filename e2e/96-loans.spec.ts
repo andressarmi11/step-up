@@ -22,7 +22,7 @@ test('lend, get paid back in two payments, and it never counts as spending', asy
 
   await page.getByTestId('loan-row').filter({ hasText: 'Juan' }).click();
   const sheet = page.getByRole('dialog', { name: 'Juan' });
-  const amount = sheet.getByLabel('Abono');
+  const amount = sheet.getByLabel('Abono', { exact: true });
   await amount.fill('50000');
   await sheet.getByRole('button', { name: 'Recibí' }).click();
   await expect(page.getByText('Abono anotado')).toBeVisible();
@@ -62,7 +62,7 @@ test('Debo: the loan comes in, a payment goes out; Inicio shows what is owed; de
   await expect(page.getByTestId('loans-total')).toContainText('500.000');
   await page.getByTestId('loan-row').filter({ hasText: 'Mamá' }).click();
   let sheet = page.getByRole('dialog', { name: 'Mamá' });
-  await sheet.getByLabel('Abono').fill('100000');
+  await sheet.getByLabel('Abono', { exact: true }).fill('100000');
   await sheet.getByRole('button', { name: 'Pagué' }).click();
   await expect(sheet.getByTestId('loan-left')).toContainText('400.000');
   await expect(sheet.getByRole('button', { name: 'Recordarle por WhatsApp' })).toHaveCount(0);
@@ -88,4 +88,81 @@ test('Debo: the loan comes in, a payment goes out; Inicio shows what is owed; de
   await page.getByRole('button', { name: 'Todos', exact: true }).first().click();
   await expect(page.getByText('Préstamo de Mamá')).toBeVisible();
   await expect(page.getByText('Abono a Mamá')).toBeVisible();
+});
+
+test('rate and term: fixed payment like a bank, payments counted against the total with interest', async ({ page }) => {
+  await page.goto('prestamos');
+  await page.getByRole('button', { name: '+ Nuevo préstamo' }).click();
+  const form = page.getByRole('dialog', { name: 'Nuevo préstamo' });
+  await form.getByLabel('Quién').fill('Laura');
+  await form.getByLabel('Cuánto').fill('1000000');
+  // Rate alone: only the month's interest.
+  await form.getByLabel('Tasa (opcional)').fill('2');
+  await expect(form.getByTestId('loan-plan')).toContainText('Intereses al mes');
+  await expect(form.getByTestId('loan-plan')).toContainText('$ 20.000');
+  await form.getByLabel('Meses (opcional)').fill('12');
+  await expect(form.getByTestId('loan-plan')).toContainText('$ 94.560');
+  await expect(form.getByTestId('loan-plan')).toContainText('$ 134.720');
+  await expect(form.getByTestId('loan-plan')).toContainText('$ 1.134.720');
+  // Efectiva anual gives a smaller month.
+  await form.getByRole('group', { name: 'Tipo de tasa' }).getByRole('button', { name: 'Efectiva anual' }).click();
+  await expect(form.getByTestId('loan-plan')).not.toContainText('$ 94.560');
+  await form.getByRole('group', { name: 'Tipo de tasa' }).getByRole('button', { name: 'Mensual' }).click();
+  await form.getByRole('button', { name: 'Crear préstamo' }).click();
+  await expect(form).toBeHidden();
+  await expect(page.getByTestId('loans-total')).toContainText('1.134.720');
+
+  await page.getByTestId('loan-row').filter({ hasText: 'Laura' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Laura' });
+  await expect(sheet.getByText('2 % mensual · 12 meses')).toBeVisible();
+  await expect(sheet.getByTestId('loan-installments')).toContainText('Cuota 1 de 12');
+  await expect(sheet.getByLabel('Abono', { exact: true })).toHaveAttribute('placeholder', /94\.560/);
+  await sheet.getByLabel('Abono', { exact: true }).fill('94560');
+  await sheet.getByRole('button', { name: 'Recibí' }).click();
+  await expect(sheet.getByTestId('loan-left')).toContainText('1.040.160');
+  await expect(sheet.getByTestId('loan-installments')).toContainText('Cuota 2 de 12');
+  await sheet.getByRole('button', { name: 'Ver las 12 cuotas' }).click();
+  await expect(sheet.getByTestId('loan-installments')).toContainText('Pagada');
+});
+
+test('lent from a pocket: savings pay it, Te queda stays, and a payment can go back to the pocket', async ({ page }) => {
+  // 1.000.000 already saved, in Sin asignar.
+  await page.goto('');
+  await page.getByRole('button', { name: 'Agregar movimiento' }).click();
+  await page.getByRole('dialog', { name: 'Nuevo gasto' }).getByRole('group', { name: 'Tipo de movimiento' }).getByRole('button', { name: 'Ahorro', exact: true }).click();
+  const save = page.getByRole('dialog', { name: 'Nuevo ahorro' });
+  await save.getByTestId('savings-welcome').getByRole('button', { name: 'Ya tenía ahorrado' }).click();
+  await save.getByLabel('Valor', { exact: true }).fill('1000000');
+  await save.getByRole('button', { name: 'Guardar lo que ya tenías' }).click();
+  await expect(save).toBeHidden();
+
+  await page.goto('prestamos');
+  await page.getByRole('button', { name: '+ Nuevo préstamo' }).click();
+  const form = page.getByRole('dialog', { name: 'Nuevo préstamo' });
+  await form.getByLabel('Quién').fill('Pedro');
+  await form.getByLabel('Cuánto').fill('2000000');
+  await form.getByRole('group', { name: '¿De dónde salió la plata?' }).getByRole('button', { name: 'Un bolsillo' }).click();
+  await form.getByRole('radio', { name: /Sin asignar/ }).click();
+  await expect(form.getByText('El bolsillo tiene $ 1.000.000')).toBeVisible();
+  await expect(form.getByRole('button', { name: 'Crear préstamo' })).toBeDisabled();
+  await form.getByLabel('Cuánto').fill('300000');
+  await expect(form.getByText('Baja el bolsillo y Mis ahorros. Te queda no cambia.')).toBeVisible();
+  await expect(form.getByRole('group', { name: 'Los abonos van a' }).getByRole('button', { name: 'Preguntar' })).toHaveAttribute('aria-pressed', 'true');
+  await form.getByRole('button', { name: 'Crear préstamo' }).click();
+  await expect(form).toBeHidden();
+
+  // Asked on each payment, the pocket by default.
+  await page.getByTestId('loan-row').filter({ hasText: 'Pedro' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Pedro' });
+  await expect(sheet.getByRole('button', { name: 'A Sin asignar' })).toHaveAttribute('aria-pressed', 'true');
+  await sheet.getByLabel('Abono', { exact: true }).fill('100000');
+  await sheet.getByRole('button', { name: 'Recibí' }).click();
+  await expect(sheet.getByTestId('loan-left')).toContainText('200.000');
+
+  // 1.000.000 − 300.000 lent + 100.000 back.
+  await page.goto('movimientos');
+  await page.getByRole('button', { name: 'Todos', exact: true }).first().click();
+  await expect(page.getByText('Abono de Pedro a Sin asignar')).toBeVisible();
+  await page.goto('');
+  await expect(page.getByTestId('home-savings')).toContainText('800.000');
 });

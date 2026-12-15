@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { countsInAnalytics, isLoanTx, loanIdOf, type Transaction } from '../types';
 import { everyday } from '../period/today';
-import { loanOutId, loanOutRow, loanPaymentId, loanPaymentRow, loanPayments, loanState, sortLoans, totalLeft, whatsappLink } from './loans';
+import { loanBackRow, loanPlan, loanSchedule, monthlyRate, loanOutId, loanOutRow, loanPaymentId, loanPaymentRow, loanPayments, loanState, sortLoans, totalLeft, whatsappLink } from './loans';
 import type { Loan } from '@/features/loans/types';
 
 const NOW = '2026-12-14T15:00:00.000Z';
@@ -22,12 +22,12 @@ describe('préstamos', () => {
       pay(loan({ id: 'l2' }), 70_000),
     ];
     expect(loanPayments(l, rows).map((r) => r.amount)).toEqual([50_000]);
-    expect(loanState(l, rows)).toEqual({ paid: 50_000, left: 150_000, over: 0, settled: false });
+    expect(loanState(l, rows)).toEqual({ paid: 50_000, total: 200_000, left: 150_000, over: 0, settled: false });
   });
 
   it('pagado de más: saldado, nunca un falta negativo', () => {
     const l = loan({ amount: 100_000 });
-    expect(loanState(l, [pay(l, 120_000)])).toEqual({ paid: 120_000, left: 0, over: 20_000, settled: true });
+    expect(loanState(l, [pay(l, 120_000)])).toEqual({ paid: 120_000, total: 100_000, left: 0, over: 20_000, settled: true });
   });
 
   it('Debo cuenta los gastos', () => {
@@ -88,5 +88,46 @@ describe('préstamos y lo que ya existe', () => {
     const salary = { ...row, id: 'pay', concept: 'Sueldo' };
     expect(payToSplit([row] as never, '2026-12-Q1', 500_000, '2026-12-14', new Set())).toBeNull();
     expect(payToSplit([salary] as never, '2026-12-Q1', 500_000, '2026-12-14', new Set())?.id).toBe('pay');
+  });
+});
+
+describe('préstamos con tasa y plazo', () => {
+  it('cuota fija como el banco: 1.000.000 al 2 % mensual en 12 meses', () => {
+    expect(loanPlan({ amount: 1_000_000, rate: 2, months: 12 })).toEqual({ monthlyInterest: 20_000, installment: 94_560, total: 1_134_720, interest: 134_720 });
+  });
+
+  it('solo meses: partes iguales; solo tasa: intereses del mes; nada: sin plan', () => {
+    expect(loanPlan({ amount: 300_000, months: 3 })).toEqual({ monthlyInterest: 0, installment: 100_000, total: 300_000, interest: 0 });
+    expect(loanPlan({ amount: 1_000_000, rate: 2 })).toEqual({ monthlyInterest: 20_000 });
+    expect(loanPlan({ amount: 1_000_000 })).toBeNull();
+  });
+
+  it('efectiva anual pasa a su tasa mensual equivalente', () => {
+    expect(monthlyRate(12.68, 'yearly')).toBeCloseTo(0.01, 4);
+    expect(monthlyRate(2)).toBe(0.02);
+  });
+
+  it('lo que falta incluye los intereses y las cuotas se marcan con lo abonado', () => {
+    const l = loan({ amount: 1_000_000, rate: 2, months: 12, date: '2026-01-31' });
+    const st = loanState(l, [pay(l, 94_560 * 2)]);
+    expect(st).toMatchObject({ total: 1_134_720, left: 1_134_720 - 189_120, settled: false });
+    const cs = loanSchedule(l, st.paid);
+    expect(cs).toHaveLength(12);
+    expect(cs.slice(0, 3).map((c) => [c.date, c.done])).toEqual([['2026-02-28', true], ['2026-03-31', true], ['2026-04-30', false]]);
+    expect(cs.reduce((s, c) => s + c.amount, 0)).toBe(1_134_720);
+  });
+
+  it('prestado desde un bolsillo: el bolsillo lo paga y el abono puede volver a él', () => {
+    const l = loan({ pocketId: 'p1' });
+    const out = loanOutRow(l, 'Préstamo a Juan', NOW);
+    expect(out).toMatchObject({ pocketId: 'p1', fundedAmount: 200_000, type: 'expense' });
+    expect(loanOutRow(loan(), 'x', NOW).fundedAmount).toBeUndefined();
+    expect(loanOutRow(loan({ direction: 'borrowed', pocketId: 'p1' }), 'x', NOW).fundedAmount).toBeUndefined();
+    const p = pay(l, 50_000);
+    const back = loanBackRow(p, 'p1', 'Abono de Juan a Viaje');
+    expect(back).toMatchObject({ id: `${p.id}:sav`, type: 'expense', categoryId: 'cat-ahorro', pocketId: 'p1', amount: 50_000 });
+    expect(loanIdOf(back)).toBe('l1');
+    // The twin is an expense: it never counts as a payment of a Me deben loan.
+    expect(loanState(l, [p, back]).paid).toBe(50_000);
   });
 });
