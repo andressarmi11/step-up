@@ -1983,6 +1983,7 @@ export const ES = {
     'loans.remind': "Recordarle por WhatsApp",
     'loans.remindText': "Hola {name}, te escribo por los {amount} que te presté el {date}. ¿Cuándo me puedes abonar?",
     'loans.remindTextDue': "Hola {name}, te recuerdo los {amount} que quedaste de pagarme el {due}. ¿Cuándo me puedes abonar?",
+    'loans.remindTextInstallment': "Hola {name}, te recuerdo la cuota {n} de {of} por {amount}, que vence el {due}. ¿Me la puedes abonar?",
     'loans.history': "Historial",
     'loans.loanLent': "Préstamo",
     'loans.loanBorrowed': "Te prestó",

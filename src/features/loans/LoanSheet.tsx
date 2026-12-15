@@ -56,6 +56,13 @@ export function LoanSheet({ loan, rows, onClose }: { loan: Loan; rows: Transacti
   }
 
   function remind() {
+    // With installments: the one that's due (what's left of it), not the whole loan (Root, 2026-12-15).
+    if (next) {
+      const owed = Math.min(s.left, schedule.slice(0, next.n).reduce((sum, c) => sum + c.amount, 0) - s.paid);
+      const text = fill(t('loans.remindTextInstallment'), { name: loan.person, n: String(next.n), of: String(schedule.length), amount: formatMoney(owed), due: dateLabel(next.date, t, 'long') });
+      window.open(whatsappLink(text), '_blank', 'noopener');
+      return;
+    }
     const vars = { name: loan.person, amount: formatMoney(s.left), date: dateLabel(loan.date, t, 'long'), due: loan.dueDate ? dateLabel(loan.dueDate, t, 'long') : '' };
     window.open(whatsappLink(fill(t(loan.dueDate ? 'loans.remindTextDue' : 'loans.remindText'), vars)), '_blank', 'noopener');
   }

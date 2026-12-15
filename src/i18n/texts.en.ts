@@ -1968,6 +1968,7 @@ export const EN: Partial<Record<TextKey, string>> = {
     'loans.remind': "Remind on WhatsApp",
     'loans.remindText': "Hi {name}, about the {amount} I lent you on {date}. When can you pay me back?",
     'loans.remindTextDue': "Hi {name}, a reminder about the {amount} you said you’d pay me on {due}. When can you pay me back?",
+    'loans.remindTextInstallment': "Hi {name}, a reminder about payment {n} of {of} for {amount}, due on {due}. Can you pay it?",
     'loans.history': "History",
     'loans.loanLent': "Loan",
     'loans.loanBorrowed': "They lent you",

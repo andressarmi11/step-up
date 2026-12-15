@@ -121,6 +121,10 @@ test('rate and term: fixed payment like a bank, payments counted against the tot
   await sheet.getByRole('button', { name: 'Recibí' }).click();
   await expect(sheet.getByTestId('loan-left')).toContainText('1.040.160');
   await expect(sheet.getByTestId('loan-installments')).toContainText('Cuota 2 de 12');
+  // The WhatsApp reminder asks for the installment that's due, not the whole loan.
+  const popup = page.waitForEvent('popup');
+  await sheet.getByRole('button', { name: 'Recordarle por WhatsApp' }).click();
+  expect(decodeURIComponent((await popup).url()).replace(/\+/g, ' ')).toContain('la cuota 2 de 12 por $');
   await sheet.getByRole('button', { name: 'Ver las 12 cuotas' }).click();
   await expect(sheet.getByTestId('loan-installments')).toContainText('Pagada');
 });

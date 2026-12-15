@@ -21,7 +21,8 @@ so each heading is unique; the dates are the real ones.
   and the loan show Cuota mensual, Intereses and Total con intereses, the
   loan lists its payments by date ("Cuota 2 de 12", "Pagada") and what's
   left counts the interest. Term alone splits the loan in equal parts; rate
-  alone shows the month's interest. Interest stays out of Análisis like
+  alone shows the month's interest. Recordarle por WhatsApp asks for the
+  installment that's due ("la cuota 2 de 12 por $ 94.560, que vence…"). Interest stays out of Análisis like
   every loan movement. Data inside `loans.data` (no migration).
 - Préstamos › Me deben: the money can come from a savings pocket. The
   pocket pays it (`fundedAmount`, as in Viajes): Mis ahorros and the pocket
