@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { showToast } from '@/components/ui/Toast';
 import { CategoryAvatar } from '@/components/ui/CategoryIcon';
 import { localRepository } from '@/data/local/localRepository';
-import { usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { usePocketEntries } from '@/features/pockets/entries';
 import { formatMoney } from '@/domain/money/format';
 import { type PeriodClosing } from '@/domain/period/closing';
 import { categoryColor, UNCATEGORIZED_COLOR } from '@/domain/seed/categoryColor';

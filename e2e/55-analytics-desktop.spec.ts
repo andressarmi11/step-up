@@ -192,6 +192,9 @@ test('below 1100px Análisis is the phone one: organise beside Tus gráficos, on
     await expect(page.getByTestId('budget-columns-wide')).toHaveCount(0);
     const organize = page.getByRole('button', { name: /Organizar gráficos/ });
     await expect(organize).toHaveCount(1);
+    // 1.53.0: the rows above (Resumen para la renta) arrive a moment later and
+    // push the heading down; measure once they're in.
+    await expect(page.getByTestId('tax-entry')).toBeVisible();
     const range = await box(page.getByRole('group', { name: 'Periodo' }));
     const o = await box(organize);
     expect(o.y).toBeGreaterThan(range.y + range.height - 1);

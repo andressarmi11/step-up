@@ -21,6 +21,8 @@ import { useBreakpoint } from '@/app/useBreakpoint';
 import { HelpMeSaveScreen } from '@/features/savings/HelpMeSaveScreen';
 import { PlanCard } from '@/features/savings/PlanCard';
 import { SubscriptionsEntry, SubscriptionsScreen } from './SubscriptionsScreen';
+import { RadarEntry, RadarScreen } from '@/features/radar/RadarScreen';
+import { TaxEntry, TaxScreen } from '@/features/renta/TaxScreen';
 import { Screen } from '@/components/ui/Screen';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
@@ -68,6 +70,8 @@ export function AnalyticsScreen() {
   // place on desktop (prototype 3a).
   const planRoute = useMatch('/analisis/ahorrar') !== null;
   const subsRoute = useMatch('/analisis/suscripciones') !== null;
+  const radarRoute = useMatch('/analisis/radar') !== null;
+  const taxRoute = useMatch('/analisis/renta') !== null;
   const [chosenRange, setRange] = useState<Range>('mes');
   const [detailCategoryId, setDetailCategoryId] = useState<string | null | undefined>(undefined);
   // A budget column tapped: the same sheet, with the movements the column adds up.
@@ -255,6 +259,8 @@ export function AnalyticsScreen() {
         {/* Same key in both branches: the plan (and the chat's draft) survive the data loading in. */}
         {planRoute && <HelpMeSaveScreen key="help-me-save" />}
         {subsRoute && <SubscriptionsScreen />}
+        {radarRoute && <RadarScreen />}
+        {taxRoute && <TaxScreen />}
       </Screen>
     );
   }
@@ -638,6 +644,8 @@ export function AnalyticsScreen() {
 
         <PlanCard range={range} from={rangeFrom} to={rangeTo} />
         <SubscriptionsEntry />
+        <RadarEntry />
+        <TaxEntry />
 
         {(() => {
           const shownIds = layout.order.filter((id) => sections[id] && !layout.hiddenIds.includes(id) && !(id === 'budgets' && !showBudgets));
@@ -680,6 +688,8 @@ export function AnalyticsScreen() {
 
       {planRoute && <HelpMeSaveScreen key="help-me-save" />}
       {subsRoute && <SubscriptionsScreen />}
+        {radarRoute && <RadarScreen />}
+        {taxRoute && <TaxScreen />}
 
       {detailSheet}
       {budgetSheet}

@@ -32,7 +32,7 @@ import { categoryColor } from '@/domain/seed/categoryColor';
 import { savingsTotal } from '@/domain/savings/total';
 import { SAVINGS_CATEGORY_ID, type Category, type RecurringRule, type Transaction } from '@/domain/types';
 import { FxLine, type Prefill } from '@/features/transactions/TransactionForm';
-import { type PocketEntry, usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { type PocketEntry, usePocketEntries } from '@/features/pockets/entries';
 import { putInTrip, useTrips } from '@/data/local/trips';
 import { fundLeft, tripOn, type PayWith } from '@/features/trips/funding';
 import { TripRows } from '@/features/trips/TripRows';

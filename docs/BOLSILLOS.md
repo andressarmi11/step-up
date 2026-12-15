@@ -32,6 +32,13 @@ Alto máximo 88 %, con scroll interno. Tiene tres vistas dentro de la misma hoja
 - Nombre, meta opcional (con separador de miles al escribir, ej. 3.000.000) y color (8 de la paleta, en varias filas).
 - Eliminar pide tocar dos veces; su saldo pasa a "Sin asignar". El total no cambia.
 
+## 3b. Metas con fecha (1.50.0)
+
+- Con meta, el bolsillo acepta una fecha opcional **"Para cuándo"** (selector de fecha del teléfono; "Quitar fecha" la borra). Sin meta no hay fecha.
+- La lista y la vista del bolsillo dicen "Meta $X para el 20 Jun · llevas N %" y debajo **"Guarda $Y en cada pago (N pagos)"**: lo que falta dividido entre los días de pago desde hoy hasta la fecha, redondeado hacia arriba al mil en pesos. Si ya llegó: "Meta lograda"; si la fecha pasó: "La fecha ya pasó: faltan $Z".
+- **Llegó tu pago** cuenta también el pago que se está repartiendo y sugiere ese monto en el bolsillo, salvo que haya un reparto anterior guardado (ese gana).
+- Dato: `targetDate` va dentro del jsonb `data` de `savings_pockets`, sin columna ni migración. Una app anterior a 1.50 que edite el bolsillo lo borra (gana la última escritura).
+
 ## 4. Botón + · Ahorro
 
 **No se rediseña el formulario existente.** Se conserva tal cual (encabezado con recordatorio y micrófono, monto con concepto, pestañas Gasto | Ingreso | Ahorro, Ingresar | Sacar, tarjeta "Tu ahorro", fecha y teclado numérico) y solo se agrega, bajo la tarjeta "Tu ahorro", la fila de bolsillos:

@@ -1,6 +1,7 @@
 /** Savings pockets on this device (BOLSILLOS.md); they travel through sync like savings plans. */
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { PocketColor, SavingsMove, SavingsPocket } from '@/features/pockets/types';
+import type { ISODate } from '@/domain/types';
 import { nowISO } from '@/lib/todayISO';
 import { db } from '../db';
 import { requestSyncSoon } from '../sync/useCloudSync';
@@ -18,12 +19,14 @@ export function useMoves(): SavingsMove[] {
   return useLiveQuery(() => db.savingsMoves.toArray(), []) ?? NONE;
 }
 
-export async function savePocket(draft: { id?: string; name: string; goal?: number; color: PocketColor }): Promise<SavingsPocket> {
+export async function savePocket(draft: { id?: string; name: string; goal?: number; targetDate?: ISODate; color: PocketColor }): Promise<SavingsPocket> {
   const now = nowISO();
   const prev = draft.id ? await db.savingsPockets.get(draft.id) : undefined;
   const pocket: SavingsPocket = {
     id: prev?.id ?? crypto.randomUUID(), name: draft.name, color: draft.color,
     ...(draft.goal ? { goal: draft.goal } : {}),
+    // A date only means something next to a goal.
+    ...(draft.goal && draft.targetDate ? { targetDate: draft.targetDate } : {}),
     createdAt: prev?.createdAt ?? now, updatedAt: now,
   };
   await db.savingsPockets.put(pocket);

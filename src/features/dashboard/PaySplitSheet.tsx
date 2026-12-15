@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Sheet } from '@/components/ui/Sheet';
 import { showToast } from '@/components/ui/Toast';
 import { localRepository } from '@/data/local/localRepository';
-import { usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { useGoalLine, usePocketEntries } from '@/features/pockets/entries';
 import { formatMoney, groupTyped } from '@/domain/money/format';
 import type { Outstanding } from '@/domain/totals/outstanding';
 import { balanceAmount, SAVINGS_CATEGORY_ID, type Transaction } from '@/domain/types';
@@ -42,7 +42,18 @@ export function PaySplitSheet({ pay, period, periodWord, periodColor, owned, rem
   // Runs after the sheet put focus on its first control (child effects first).
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => { titleRef.current?.focus(); }, []);
-  const valueOf = (key: string) => typed[key] ?? suggested(template[key], pay.amount, currency);
+  // A dated goal (idea 6) says what it needs per pay; last time's share still wins when there is one.
+  const goalOf = useGoalLine(true);
+  const perPayOf = (key: string) => {
+    const e = entries.find((x) => (x.id ?? NO_POCKET) === key);
+    return goalOf(e?.pocket, e?.balance ?? 0)?.perPay ?? null;
+  };
+  const valueOf = (key: string) => {
+    if (typed[key] !== undefined) return typed[key];
+    const last = suggested(template[key], pay.amount, currency);
+    const goal = perPayOf(key);
+    return last || (goal ? String(goal) : '');
+  };
   const amounts = Object.fromEntries(entries.map((e) => [e.id ?? NO_POCKET, valueOf(e.id ?? NO_POCKET)]));
   const toSave = Object.values(amounts).reduce((s, v) => s + (Number(v) || 0), 0);
   const free = remainder - toSave;
@@ -164,6 +175,11 @@ export function PaySplitSheet({ pay, period, periodWord, periodColor, owned, rem
               <span className="figures" style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--text-muted)' }}>
                 {fill(t('pay.has'), { amount: formatMoney(e.balance) })}
               </span>
+              {perPayOf(key) ? (
+                <span data-testid="pay-goal" className="figures" style={{ display: 'block', fontSize: 'var(--fs-12)', color: 'var(--q10-text)', fontWeight: 600 }}>
+                  {fill(t('pay.forGoal'), { amount: formatMoney(perPayOf(key)!) })}
+                </span>
+              ) : null}
             </span>
             <span className="figures" style={{ color: 'var(--text-faint)', fontWeight: 600 }}>$</span>
             <input

@@ -10,7 +10,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { showToast } from '@/components/ui/Toast';
 import { deleteTrip, saveTrip } from '@/data/local/trips';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
-import { PocketChips, usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { PocketChips, usePocketEntries } from '@/features/pockets/entries';
 import { useT } from '@/i18n/language';
 import { fill } from '@/lib/dateLabels';
 import { haptic } from '@/lib/haptic';

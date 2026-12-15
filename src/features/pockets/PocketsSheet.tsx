@@ -2,95 +2,31 @@ import { Sheet } from '@/components/ui/Sheet';
 import { SheetHeader } from '@/components/ui/SheetHeader';
 import { runSafe } from '@/lib/runSafe';
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { IconArrowsExchange, IconChevronLeft, IconMinus, IconPlus, IconReceipt } from '@tabler/icons-react';
 import { IconTile } from '@/components/ui/IconTile';
 import { monthName } from '@/components/ui/MonthNav';
 import { confirmAction } from '@/components/ui/ConfirmSheet';
 import { showToast } from '@/components/ui/Toast';
-import { localRepository, DEFAULT_SETTINGS } from '@/data/local/localRepository';
+import { localRepository } from '@/data/local/localRepository';
 import { addMove, deletePocket, savePocket, useMoves, usePockets } from '@/data/local/pockets';
 import { currencySymbol, formatMoney, formatSigned, groupTyped, parseMoney } from '@/domain/money/format';
-import { savingsChange, savingsTotal } from '@/domain/savings/total';
+import { savingsChange } from '@/domain/savings/total';
 import { SAVINGS_CATEGORY_ID, type Transaction } from '@/domain/types';
 import { useT } from '@/i18n/language';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { EMPTY } from '@/lib/empty';
 import { haptic } from '@/lib/haptic';
 import { nowISO, todayISO } from '@/lib/todayISO';
-import { balanceOf, goalPercent, pocketBalances, type PocketBalances } from './balance';
-import { POCKET_COLORS, pocketColor, UNASSIGNED_COLOR, type PocketColor, type SavingsPocket } from './types';
+import { goalPercent } from './balance';
+import { POCKET_COLORS, pocketColor, type PocketColor, type SavingsPocket } from './types';
 import { useSavingsRows } from '@/data/local/allTransactions';
 import { historyTotals, savingsHistory, type HistoryItem, type HistoryKind } from './history';
 
 type Mode = 'in' | 'out' | 'move';
+export { goalLine, PocketBar, PocketChips, useGoalLine, usePocketEntries, type PocketEntry } from './entries';
+import { PocketBar, PocketChips, useGoalLine, usePocketEntries, type PocketEntry } from './entries';
+
 type View = { v: 'list' } | { v: 'form'; mode: Mode; from?: string | null; back?: string | null } | { v: 'edit'; pocket: SavingsPocket | null } | { v: 'pocket'; id: string | null };
-
-/** A pocket chip / bar entry: null id = Sin asignar. */
-export interface PocketEntry { id: string | null; name: string; color: string; balance: number; pocket?: SavingsPocket }
-
-/** Mis ahorros split by pocket, "Sin asignar" last. Shared by Inicio, this sheet and the +. */
-export function usePocketEntries(): { entries: PocketEntry[]; balances: PocketBalances; total: number; pockets: SavingsPocket[] } {
-  const t = useT();
-  const today = todayISO();
-  const settings = useLiveQuery(() => localRepository.getSettings(), []) ?? DEFAULT_SETTINGS;
-  const rows = useSavingsRows() ?? EMPTY;
-  const pockets = usePockets();
-  const moves = useMoves();
-  // "Lo que ya tenías" counts from the day it was entered, as on Inicio.
-  const since = settings.savingsOpeningSince;
-  const total = savingsTotal(rows, !since || since <= today ? settings.savingsOpening ?? 0 : 0, today);
-  const balances = pocketBalances(pockets, rows, moves, total, today);
-  const entries: PocketEntry[] = [
-    ...pockets.map((p) => ({ id: p.id, name: p.name, color: pocketColor(p.color), balance: balanceOf(balances, p.id), pocket: p })),
-    { id: null, name: t('pk.unassigned'), color: UNASSIGNED_COLOR, balance: balances.unassigned },
-  ];
-  return { entries, balances, total, pockets };
-}
-
-/** The colour bar: one segment per pocket, proportional, at least 2 % each. */
-export function PocketBar({ entries, height }: { entries: PocketEntry[]; height: number }) {
-  const t = useT();
-  const sum = entries.reduce((s, e) => s + Math.max(0, e.balance), 0);
-  return (
-    <span role="img" aria-label={t('pk.split')} data-testid="pocket-bar" style={{ display: 'flex', gap: 2, height, borderRadius: height, overflow: 'hidden' }}>
-      {entries.map((e) => (
-        <span key={e.id ?? 'none'} style={{ flex: `${Math.max(2, sum ? (Math.max(0, e.balance) / sum) * 100 : 0)} 1 0`, background: e.color }} />
-      ))}
-    </span>
-  );
-}
-
-/** One line of pocket chips with sideways scroll (BOLSILLOS.md §3, §4). */
-export function PocketChips({ entries, value, onChange, label }: {
-  entries: PocketEntry[]; value: string | null; onChange: (id: string | null) => void; label: string;
-}) {
-  return (
-    <div role="radiogroup" aria-label={label} style={{ display: 'flex', gap: 8, overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', scrollbarWidth: 'none', paddingBottom: 2 }}>
-      {entries.map((e) => {
-        const on = e.id === value;
-        return (
-          <button
-            key={e.id ?? 'none'}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            onClick={() => onChange(e.id)}
-            style={{
-              flex: 'none', display: 'flex', alignItems: 'center', gap: 7, minHeight: 36, padding: '0 13px', borderRadius: 999,
-              cursor: 'pointer', fontSize: 'var(--fs-13)', fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--text)',
-              border: `1.5px solid ${on ? 'var(--q10)' : 'var(--line)'}`,
-              background: on ? 'color-mix(in srgb, var(--q10) 14%, var(--surface))' : 'transparent',
-            }}
-          >
-            <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: e.color }} />
-            {e.name}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 /**
  * "Mis ahorros" (BOLSILLOS.md §3): the pockets, Ingresar / Sacar / Mover and
@@ -145,6 +81,7 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
   onMode: (m: Mode) => void; onEdit: (p: SavingsPocket | null) => void; onOpen: (id: string | null) => void;
 }) {
   const t = useT();
+  const goalOf = useGoalLine();
   return (
     <>
       <SheetHeader title={t('home.mySavings')} onClose={onClose} />
@@ -171,9 +108,8 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
         {entries.map((e) => {
           const pocket = e.pocket ?? null;
           const pct = goalPercent(e.balance, pocket?.goal);
-          const meta = pocket?.goal
-            ? fill(t('pk.goalLine'), { goal: formatMoney(pocket.goal), pct: String(pct) })
-            : t(pocket ? 'pk.noGoal' : 'pk.unassignedHint');
+          const g = goalOf(pocket ?? undefined, e.balance);
+          const meta = g ? g.line : t(pocket ? 'pk.noGoal' : 'pk.unassignedHint');
           const body: ReactNode = (
             <>
               <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -190,6 +126,9 @@ function ListView({ entries, total, change, planned, onClose, onMode, onEdit, on
               <span style={{ display: 'block', fontSize: 'var(--fs-12)', color: e.balance < 0 ? 'var(--danger-text)' : 'var(--text-muted)', margin: '5px 0 0 20px' }}>
                 {e.balance < 0 ? t('pk.negative') : meta}
               </span>
+              {g?.pace && e.balance >= 0 && (
+                <span data-testid="pocket-pace" className="figures" style={{ display: 'block', fontSize: 'var(--fs-12)', fontWeight: 600, color: 'var(--text)', margin: '2px 0 0 20px' }}>{g.pace}</span>
+              )}
             </>
           );
           return (
@@ -216,6 +155,7 @@ function PocketView({ entry, onBack, onEdit, onMode }: {
   const t = useT();
   const pocket = entry.pocket;
   const pct = goalPercent(entry.balance, pocket?.goal);
+  const g = useGoalLine()(pocket, entry.balance);
   return (
     <div data-testid="pocket-view">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -239,9 +179,8 @@ function PocketView({ entry, onBack, onEdit, onMode }: {
           <span aria-hidden style={{ display: 'block', height: 6, borderRadius: 3, background: 'var(--surface-sunken)', marginTop: 8, overflow: 'hidden' }}>
             <span style={{ display: 'block', width: `${pct}%`, height: '100%', background: entry.color }} />
           </span>
-          <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 5 }}>
-            {fill(t('pk.goalLine'), { goal: formatMoney(pocket.goal), pct: String(pct) })}
-          </div>
+          <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-muted)', marginTop: 5 }}>{g?.line}</div>
+          {g?.pace && <div data-testid="pocket-pace" className="figures" style={{ fontSize: 'var(--fs-13)', fontWeight: 600, marginTop: 2 }}>{g.pace}</div>}
         </>
       ) : null}
       <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: 8, margin: '16px 0 4px' }}>
@@ -477,13 +416,14 @@ function EditView({ pocket, entries, onDone }: { pocket: SavingsPocket | null; e
   const pockets = usePockets();
   const [name, setName] = useState(pocket?.name ?? '');
   const [goal, setGoal] = useState(pocket?.goal ? String(pocket.goal) : '');
+  const [target, setTarget] = useState(pocket?.targetDate ?? '');
   const [color, setColor] = useState<PocketColor>(pocket?.color ?? POCKET_COLORS.find((c) => !pockets.some((p) => p.color === c)) ?? POCKET_COLORS[0]);
   const ok = name.trim().length > 0;
 
   async function save() {
     if (!ok) return;
     haptic('medium');
-    if (!(await runSafe(() => savePocket({ id: pocket?.id, name: name.trim().slice(0, 40), goal: parseMoney(goal) ?? undefined, color }).then(() => true)))) return;
+    if (!(await runSafe(() => savePocket({ id: pocket?.id, name: name.trim().slice(0, 40), goal: parseMoney(goal) ?? undefined, targetDate: target || undefined, color }).then(() => true)))) return;
     showToast(t(pocket ? 'pk.updated' : 'pk.created'));
     onDone();
   }
@@ -521,6 +461,25 @@ function EditView({ pocket, entries, onDone }: { pocket: SavingsPocket | null; e
             style={input}
           />
         </Field>
+        {/* A date only with a goal (idea 6): the phone's own date picker. */}
+        {parseMoney(goal) ? (
+          <Field label={t('pk.date')}>
+            <input
+              type="date"
+              value={target}
+              min={todayISO()}
+              onChange={(e) => setTarget(e.target.value)}
+              aria-label={t('pk.date')}
+              data-testid="pocket-date"
+              style={{ ...input, width: '100%', boxSizing: 'border-box', minWidth: 0 }}
+            />
+            {target && (
+              <button type="button" onClick={() => setTarget('')} style={{ ...pill, border: 'none', background: 'none', color: 'var(--q10-text)', justifySelf: 'start', padding: '0 4px' }}>
+                {t('pk.dateClear')}
+              </button>
+            )}
+          </Field>
+        ) : null}
         <Field label={t('pk.color')}>
           <div role="radiogroup" aria-label={t('pk.color')} style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             {POCKET_COLORS.map((c, i) => (

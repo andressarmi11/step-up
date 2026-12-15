@@ -14,7 +14,7 @@ import { localRepository } from '@/data/local/localRepository';
 import { useTrips } from '@/data/local/trips';
 import { formatMoney } from '@/domain/money/format';
 import { categoryColor } from '@/domain/seed/categoryColor';
-import { usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { usePocketEntries } from '@/features/pockets/entries';
 import { useT } from '@/i18n/language';
 import { dateLabel, fill } from '@/lib/dateLabels';
 import { EMPTY } from '@/lib/empty';

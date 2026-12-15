@@ -3,7 +3,7 @@ import { AVATAR_COLORS, useAvatarStyle } from '@/lib/avatarStyle';
 import { payDaysOf } from '@/domain/period/period';
 import { runSafe } from '@/lib/runSafe';
 import { BANK_NOTICES_ON } from '@/lib/bankNotifications';
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { generalReminderRule } from '@/domain/reminders/schedule';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -32,10 +32,11 @@ import { useAssistantEnabled } from '@/features/savings/assistant/useAssistant';
 import { RowChevron, SettingsGroup, SettingsRow } from './ui';
 import { LanguageSheet } from './LanguageSheet';
 import { HomeViewSheet } from './HomeViewSheet';
-import { PocketsSheet } from '@/features/pockets/PocketsSheet';
 import { useNavBarLabel } from './NavBarSection';
 import { LogoutSheet } from './LogoutSheet';
 import { requestTour } from '@/features/tour/tourFlag';
+
+const PocketsSheet = lazy(() => import('@/features/pockets/PocketsSheet').then((m) => ({ default: m.PocketsSheet })));
 
 const HOME_VIEW_LABEL: Record<NonNullable<Settings['homeView']>, TextKey> = {
   summary: 'home.viewSummary', list: 'home.viewList', calendar: 'home.viewCalendar',
@@ -193,7 +194,7 @@ export function SettingsScreen({ asNav = false }: {
           onClose={() => setSheet(null)}
         />
       )}
-      {sheet === 'savings' && <PocketsSheet onClose={() => setSheet(null)} />}
+      {sheet === 'savings' && <Suspense fallback={null}><PocketsSheet onClose={() => setSheet(null)} /></Suspense>}
       {sheet === 'logout' && <LogoutSheet email={session?.user.email ?? ''} onClose={() => setSheet(null)} />}
   </>);
 

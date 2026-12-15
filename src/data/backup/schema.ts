@@ -259,6 +259,7 @@ export const SavingsPocketSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   goal: z.number().optional(),
+  targetDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   color: z.string().min(1),
   createdAt: z.string(),
   updatedAt: z.string(),

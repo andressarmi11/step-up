@@ -43,7 +43,7 @@ const plan: Required<SavingsPlan> = {
   cuts: [{ categoryId: 'c', avg: 1, cut: 1, limit: 1 }], goalCategoryId: null, goalMonthly: 1, closedAt: 'x', deletedAt: 'x',
   createdAt: 'c', updatedAt: 'u',
 };
-const pocket: Required<SavingsPocket> = { id: 'p1', name: 'Viaje', goal: 3, color: 'q25', createdAt: 'c', updatedAt: 'u', deletedAt: 'd' };
+const pocket: Required<SavingsPocket> = { id: 'p1', name: 'Viaje', goal: 3, targetDate: '2027-06-20', color: 'q25', createdAt: 'c', updatedAt: 'u', deletedAt: 'd' };
 const move: Required<SavingsMove> = { id: 'm1', fromPocketId: null, toPocketId: 'p1', amount: 5, date: '2026-10-02', updatedAt: 'u', deletedAt: 'd' };
 const trip: Required<Trip> = {
   id: 'tr', name: 'Cartagena', startDate: '2026-12-01', endDate: '2026-12-08', budget: 9, fund: { pocketId: 'p1', amount: null },

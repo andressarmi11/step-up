@@ -55,6 +55,12 @@ y se anota aquí. Sin eso `migration list` miente y una futura `db push` volver�
 | 2026-11-15 | 0049–0055 | Pegadas a mano antes; registradas con `migration repair` |
 | 2026-11-15 | 0056 (llaves `set null (columna)`, índices) | SQL Editor + `migration repair`; deshacer en `deshacer-0056.sql` del proyecto |
 
+## 1b. UVT nueva cada diciembre (Resumen para la renta)
+
+La DIAN publica la UVT del año siguiente a mediados de diciembre. Agrégala en
+`src/features/renta/renta.ts` (`UVT`) con su resolución, en un PR PATCH. Sin
+ella, el año nuevo usa la última UVT conocida y la pantalla lo dice.
+
 ## 2. Que Supabase Free no se pause
 
 Supabase pausa un proyecto Free tras 7 días sin actividad. El cron interno (`send-reminders-every-10-min`, `fx-rates-daily`) ya lo mantiene activo, pero conviene un monitor externo gratis que además avise si la app se cae:

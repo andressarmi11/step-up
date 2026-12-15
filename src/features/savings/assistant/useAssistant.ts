@@ -17,7 +17,7 @@ import type { Intent } from '@/domain/savings/chat/intents';
 import { getSupabase } from '@/data/supabase/client';
 import { useSession } from '@/features/auth/useSession';
 import { accessToken, askLlm } from './llmClient';
-import { usePocketEntries } from '@/features/pockets/PocketsSheet';
+import { usePocketEntries } from '@/features/pockets/entries';
 import { plainMath } from '@/domain/savings/chat/llm';
 
 import { AI_CONSENT, consentVersionFor } from './aiConsent';

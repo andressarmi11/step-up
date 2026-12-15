@@ -12,6 +12,27 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.53.0] — 2026-12-15
+
+### Added
+
+- Radar de gastos (ideas 2026-12-14, idea 5): gasto hormiga (the same place
+  6 times or more in 30 days, purchases up to $ 50.000 only: Root's choice), a repeating that went up in the last 60 days,
+  and the same paid charge twice the same day. On Inicio at most once a week
+  (until opened), and in Análisis › Radar de gastos with "Ya lo vi". Rules on
+  the phone, no server.
+- Metas con fecha (idea 6): a pocket with a goal takes an optional date
+  ("Para cuándo"); Mis ahorros says how much to save each pay to get there,
+  and "Llegó tu pago" suggests it when there is no earlier split. The date
+  travels inside the pocket's `data` (no migration); backups keep it.
+- Resumen para la renta (idea 7): Análisis › Resumen para la renta, only in
+  pesos. Income, credit card purchases (cuotas whole, by purchase date) and
+  all purchases of 2025 or 2026 against 1.400 UVT (UVT 2025 49.799, 2026
+  52.374, rounded to the thousand as DIAN does), with the patrimonio and
+  deposits limits as reference. "Te acercas al tope" from 80 %. Orientative,
+  not tax advice, said at the top and at the end.
+- "Qué cambió" notes for 1.53.
+
 ## [1.52.1] — 2026-12-15
 
 ### Fixed
