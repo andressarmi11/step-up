@@ -140,10 +140,10 @@ export function RadarScreen() {
           {found && found.length === 0 && <p style={{ margin: '0 4px', fontSize: 'var(--fs-15)', color: 'var(--text-muted)' }}>{t('radar.empty')}</p>}
           {found && found.length > 0 && (
             <div style={{ background: 'var(--surface)', borderRadius: 20, padding: '2px 16px' }}>
-              {found.map((f) => {
+              {found.map((f, i) => {
                 const c = f.categoryId ? catById.get(f.categoryId) : undefined;
                 return (
-                  <div key={f.key} data-testid="radar-row" style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '14px 0', borderBottom: '1px solid var(--line)' }}>
+                  <div key={f.key} data-testid="radar-row" style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '14px 0', borderBottom: i < found.length - 1 ? '1px solid var(--line)' : 'none' }}>
                     <CategoryAvatar icon={c?.icon} color={c ? categoryColor(c) : UNCATEGORIZED_COLOR} size={40} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div className="figures" style={{ fontSize: 'var(--fs-17)', fontWeight: 500, color: f.kind === 'ant' ? 'var(--text)' : 'var(--danger-text)' }}>{findingTitle(f, t)}</div>

@@ -2731,5 +2731,8 @@ export const EN: Partial<Record<TextKey, string>> = {
     'reach.unmove': 'Keep it on its date',
     'whatsNew.v149a': 'New on Inicio: Can I afford it? shows how your pay period looks before you buy, in cash or by card in instalments.',
     'whatsNew.v149b': 'And How you reach your pay shows your balance day by day until your next pay.',
+    'whatsNew.v150a': 'New: Spending radar. It flags small habits that add up, charges that went up and the same charge twice in a day.',
+    'whatsNew.v150b': 'Your pockets take a date: we tell you how much to save each pay to reach the goal.',
+    'whatsNew.v150c': 'In Analysis, Income tax summary compares your year with the DIAN limits. It is a guide only.',
     'whatsNew.v149c': 'Card purchases paid in a later fortnight no longer lower what’s left today: they show apart, with the day they’re paid.',
 };

@@ -2746,6 +2746,9 @@ export const ES = {
     'reach.unmove': 'Dejarlo en su fecha',
     'whatsNew.v149a': 'Nuevo en Inicio: ¿Me alcanza? te dice cómo queda tu quincena antes de comprar, de contado o con tarjeta a cuotas.',
     'whatsNew.v149b': 'Y Cómo llegas te muestra tu saldo día a día hasta el próximo pago.',
+    'whatsNew.v150a': 'Nuevo: Radar de gastos. Te avisa de gastos hormiga, cobros que subieron y cobros repetidos el mismo día.',
+    'whatsNew.v150b': 'Tus bolsillos aceptan una fecha: te decimos cuánto guardar en cada pago para llegar a la meta.',
+    'whatsNew.v150c': 'En Análisis, Resumen para la renta compara tu año con los topes de la DIAN. Es orientativo.',
     'whatsNew.v149c': 'Las compras con tarjeta que se pagan en otra quincena ya no bajan lo que te queda hoy: las ves aparte, con el día en que se pagan.',
 } as const;
 
