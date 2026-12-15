@@ -9,7 +9,7 @@
 import { addDays, parseISO, toISO } from '../dates';
 import { daysLeft } from './display';
 import type { ResolvedPeriods } from './resolve';
-import { balanceAmount, carriedFrom, countsInAnalytics, SAVINGS_CATEGORY_ID, type ISODate, type PeriodKey, type Transaction } from '../types';
+import { balanceAmount, carriedFrom, countsInAnalytics, isLoanTx, SAVINGS_CATEGORY_ID, type ISODate, type PeriodKey, type Transaction } from '../types';
 
 export interface DailyAllowance {
   /** What can go on today, never below 0. */
@@ -165,7 +165,7 @@ export function payToSplit(
   let best: Transaction | null = null;
   for (const tx of transactions) {
     if (tx.type !== 'income' || tx.status !== 'paid' || tx.chargePeriodKey !== key) continue;
-    if (carriedFrom(tx) !== null || tx.sharedKind || handled.has(tx.id)) continue;
+    if (carriedFrom(tx) !== null || tx.sharedKind || isLoanTx(tx) || handled.has(tx.id)) continue;
     if (tx.date > today || tx.date < since || tx.amount <= 0 || tx.amount < periodIncome * PAY_SHARE) continue;
     // Already split on this or another device (audit F-6): a split on or
     // after its day belongs to it. A later pay (the prima) is offered again.

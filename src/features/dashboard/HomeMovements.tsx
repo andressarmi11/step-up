@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useDialogo } from '@/components/ui/useDialogo';
 import { runSafe } from '@/lib/runSafe';
 import { useNavigate } from 'react-router-dom';
-import { IconArrowRight, IconCalendar, IconCircleCheck, IconDots, IconList, IconPlane, IconSearch } from '@tabler/icons-react';
+import { IconArrowRight, IconCalendar, IconCircleCheck, IconDots, IconList, IconPlane, IconSearch, IconUserDollar } from '@tabler/icons-react';
 import { useT } from '@/i18n/language';
 import { localRepository } from '@/data/local/localRepository';
 import { useTrips } from '@/data/local/trips';
@@ -360,6 +360,7 @@ export function HomeMovements({ view, year, month, schedule, transactions, categ
     { label: t('action.select'), icon: <IconCircleCheck size={18} stroke={1.9} />, onClick: () => setSelection(new Set()), hidden: view === 'calendar' && !day },
     { label: t('transactions.searchShort'), icon: <IconSearch size={18} stroke={1.9} />, onClick: () => navigate('/movimientos?buscar=1') },
     { label: t('trips.title'), icon: <IconPlane size={18} stroke={1.9} />, onClick: () => navigate(trip ? `/viajes/${trip.id}` : '/viajes') },
+    { label: t('loans.title'), icon: <IconUserDollar size={18} stroke={1.9} />, onClick: () => navigate('/prestamos') },
     view === 'list'
       ? { label: t('home.viewAsCalendar'), icon: <IconCalendar size={18} stroke={1.9} />, onClick: () => void runSafe(() => setView('calendar')) }
       : { label: t('home.viewAsList'), icon: <IconList size={18} stroke={1.9} />, onClick: () => void runSafe(() => setView('list')) },

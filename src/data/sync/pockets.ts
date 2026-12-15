@@ -1,4 +1,4 @@
-/** Syncing savings pockets, moves and trips (VIAJES.md): last write wins by id, both ways (like savingsPlans.ts). */
+/** Syncing savings pockets, moves, trips (VIAJES.md) and loans (PRESTAMOS.md): last write wins by id, both ways (like savingsPlans.ts). */
 import type { EntityTable } from 'dexie';
 import { db } from '../db';
 import { getSupabase } from '../supabase/client';
@@ -27,5 +27,6 @@ export async function syncPockets(staleCursor: string | null = null): Promise<{ 
   const a = await syncTable('savings_pockets', db.savingsPockets, staleCursor);
   const b = await syncTable('savings_moves', db.savingsMoves, staleCursor);
   const c = await syncTable('trips', db.trips, staleCursor);
-  return { pulled: a.pulled + b.pulled + c.pulled, pushed: a.pushed + b.pushed + c.pushed };
+  const d = await syncTable('loans', db.loans, staleCursor);
+  return { pulled: a.pulled + b.pulled + c.pulled + d.pulled, pushed: a.pushed + b.pushed + c.pushed + d.pushed };
 }

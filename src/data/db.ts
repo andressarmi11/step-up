@@ -8,6 +8,7 @@ import type { RowMeta } from './sync/owner';
 import type { SharedSnapshot } from '@/domain/shared/types';
 import type { SavingsMove, SavingsPocket } from '@/features/pockets/types';
 import type { Trip } from '@/features/trips/types';
+import type { Loan } from '@/features/loans/types';
 
 /**
  * The shared accounts as last read from the cloud (COMPARTIDAS.md). One row,
@@ -67,6 +68,7 @@ export class MyFinanceDB extends Dexie {
   savingsPockets!: EntityTable<SavingsPocket, 'id'>;
   savingsMoves!: EntityTable<SavingsMove, 'id'>;
   trips!: EntityTable<Trip, 'id'>;
+  loans!: EntityTable<Loan, 'id'>;
   conceptIndex!: EntityTable<ConceptIndexEntry, 'id'>;
   deletions!: EntityTable<Tombstone, 'id'>;
   /** Device-local data, never synced. See sync/owner.ts. */
@@ -132,6 +134,10 @@ export class MyFinanceDB extends Dexie {
     this.version(10).stores({
       transactions:
         'id, date, type, status, categoryId, paymentMethodId, quincenaKey, cyclePaymentDate, tripId, &[recurringRuleId+periodKey]',
+    });
+    // v11: préstamos (PRESTAMOS.md). Deleted ones stay as rows (deletedAt) so the deletion syncs.
+    this.version(11).stores({
+      loans: 'id, updatedAt',
     });
   }
 }

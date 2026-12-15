@@ -1031,7 +1031,11 @@ var SYSTEM_CONCEPTS = {
 
 // src/domain/types.ts
 function countsInAnalytics(t) {
-  return t.sharedKind !== "lent" && t.sharedKind !== "reimbursement" && !t.savingsOut && carriedFrom(t) === null && !t.id.startsWith(CARD_REST_PREFIX) && !isReconcileAdjust(t);
+  return t.sharedKind !== "lent" && t.sharedKind !== "reimbursement" && !t.savingsOut && carriedFrom(t) === null && !t.id.startsWith(CARD_REST_PREFIX) && !isLoanTx(t) && !isReconcileAdjust(t);
+}
+var LOAN_PREFIX = "loan:";
+function isLoanTx(t) {
+  return t.id.startsWith(LOAN_PREFIX);
 }
 function isReconcileAdjust(t) {
   return !t.categoryId && (t.concept === SYSTEM_CONCEPTS.reconcile.es || t.concept === SYSTEM_CONCEPTS.reconcile.en);

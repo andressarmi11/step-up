@@ -10,7 +10,7 @@ import { monthName } from '@/components/ui/MonthNav';
 import { MonthCard } from '@/components/ui/MonthCard';
 import { weekdayLabel } from '@/features/dashboard/HomeHero';
 import { Segmented } from '@/components/ui/Segmented';
-import { IconCalendar, IconChevronDown, IconDots, IconList, IconListCheck, IconPlane, IconSearch } from '@tabler/icons-react';
+import { IconCalendar, IconChevronDown, IconDots, IconList, IconListCheck, IconPlane, IconSearch, IconUserDollar } from '@tabler/icons-react';
 import { relativeDayLabel } from '@/components/ui/MiniCalendar';
 import { useTrips } from '@/data/local/trips';
 import { tripOn } from '@/features/trips/funding';
@@ -661,6 +661,10 @@ export function TransactionsScreen({ embedded }: { embedded?: EmbeddedMovimiento
               <button type="button" role="menuitem" style={{ ...menuItem, ...(transactions.length > 0 && !calendarView ? { boxShadow: 'inset 0 1px 0 var(--line)' } : {}) }}
                 onClick={() => { setMenuOpen(false); navigate(tripNow ? `/viajes/${tripNow.id}` : '/viajes'); }}>
                 <IconPlane size={18} stroke={1.8} aria-hidden style={{ color: 'var(--text-muted)' }} />{tripNow ? t('trips.onTrip') : t('trips.title')}
+              </button>
+              <button type="button" role="menuitem" style={{ ...menuItem, boxShadow: 'inset 0 1px 0 var(--line)' }}
+                onClick={() => { setMenuOpen(false); navigate('/prestamos'); }}>
+                <IconUserDollar size={18} stroke={1.8} aria-hidden style={{ color: 'var(--text-muted)' }} />{t('loans.title')}
               </button>
             </div>
           </>)}

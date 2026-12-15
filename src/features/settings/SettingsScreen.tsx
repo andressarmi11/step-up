@@ -10,7 +10,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { SettingsSkeletonBody } from '@/components/ui/Skeleton';
 import {
   IconAdjustmentsHorizontal, IconBell, IconBolt, IconCalendar, IconClock, IconCoins, IconCreditCard, IconDownload,
-  IconLayout, IconLogout, IconMail, IconMessageCircle, IconMoon, IconPigMoney, IconPlane, IconRepeat, IconRoute,
+  IconLayout, IconLogout, IconMail, IconMessageCircle, IconMoon, IconPigMoney, IconPlane, IconRepeat, IconRoute, IconUserDollar,
   IconScale, IconShield, IconTag, IconTarget, IconUsers, IconWorld,
 } from '@tabler/icons-react';
 import { feedbackHref } from '@/lib/feedback';
@@ -134,6 +134,7 @@ export function SettingsScreen({ asNav = false }: {
           value: counts ? String(counts.recurring) : '', to: '/ajustes/recurrentes' })}
         {!asNav && row({ icon: <IconPigMoney {...ICON} />, label: t('set.savingsPockets'), onClick: () => setSheet('savings') })}
         {!asNav && row({ icon: <IconPlane {...ICON} />, label: t('trips.title'), to: '/viajes?desde=ajustes' })}
+        {!asNav && row({ icon: <IconUserDollar {...ICON} />, label: t('loans.title'), to: '/prestamos?desde=ajustes' })}
         {!asNav && cloud && row({ icon: <IconUsers {...ICON} />, label: t('shared.title'), to: '/compartidas' })}
         {row({ icon: <IconScale {...ICON} />, label: t('reconcile.title'), value: reconcileValue, to: '/ajustes/cuadre' })}
       </SettingsGroup>

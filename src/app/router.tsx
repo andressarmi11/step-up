@@ -5,7 +5,6 @@ import { LegalLayout } from './LegalLayout';
 import { ErrorBoundary } from './ErrorBoundary';
 import { DashboardScreen } from '@/features/dashboard/DashboardScreen';
 import { AnalyticsSkeleton, SpinnerScreen } from '@/components/ui/Skeleton';
-import { TransactionsScreen } from '@/features/transactions/TransactionsScreen';
 import { LegalRedirect, PreferencesScreen, SettingsIndex, SettingsLayout } from '@/features/settings/SettingsLayout';
 import { useBreakpoint } from './useBreakpoint';
 
@@ -29,7 +28,10 @@ const ReconcileScreen = named(() => import('@/features/reconcile/ReconcileScreen
 const RecurringRulesScreen = named(() => import('@/features/recurring/RecurringRulesScreen'), 'RecurringRulesScreen');
 const CreditCardScreen = named(() => import('@/features/credit-card/CreditCardScreen'), 'CreditCardScreen');
 const BudgetsScreen = named(() => import('@/features/budgets/BudgetsScreen'), 'BudgetsScreen');
+// Movimientos: its own chunk since 1.52 (the first one hit its size limit).
+const TransactionsScreen = named(() => import('@/features/transactions/TransactionsScreen'), 'TransactionsScreen');
 const TripsScreen = named(() => import('@/features/trips/TripsScreen'), 'TripsScreen');
+const LoansScreen = named(() => import('@/features/loans/LoansScreen'), 'LoansScreen');
 const SharedScreen = named(() => import('@/features/shared/SharedScreen'), 'SharedScreen');
 const LegalDocScreen = named(() => import('@/features/legal/LegalScreen'), 'LegalDocScreen');
 const LegalIndexScreen = named(() => import('@/features/legal/LegalScreen'), 'LegalIndexScreen');
@@ -57,7 +59,7 @@ function MovimientosRoute() {
   const desktop = useBreakpoint() === 'desktop';
   const { search } = useLocation();
   if (desktop) return <Navigate to={{ pathname: '/', search }} replace />;
-  return <TransactionsScreen />;
+  return <Suspense fallback={<LazyFallback />}><TransactionsScreen /></Suspense>;
 }
 
 /** Screens without their own skeleton: the spinning circle while their code arrives. */
@@ -121,6 +123,8 @@ export const router = createBrowserRouter(
         // Viajes (VIAJES.md): the list, and one trip.
         { path: 'viajes', element: <Suspense fallback={<LazyFallback />}><TripsScreen /></Suspense> },
         { path: 'viajes/:id', element: <Suspense fallback={<LazyFallback />}><TripsScreen /></Suspense> },
+        // Préstamos (PRESTAMOS.md).
+        { path: 'prestamos', element: <Suspense fallback={<LazyFallback />}><LoansScreen /></Suspense> },
         // Cuentas compartidas (COMPARTIDAS.md): one route so the screen stays
         // mounted while you move inside it; SharedScreen reads the rest.
         { path: 'compartidas/*', element: <Suspense fallback={<LazyFallback />}><ErrorBoundary><SharedScreen /></ErrorBoundary></Suspense> },
