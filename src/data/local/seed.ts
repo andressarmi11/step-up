@@ -35,7 +35,7 @@ async function migrateCategoryColors(): Promise<void> {
  * be archived, because Mis ahorros and the Ahorro tab hang from it. Someone
  * who archived or lost it gets it back as it ships.
  */
-async function ensureSavingsCategory(): Promise<void> {
+export async function ensureSavingsCategory(): Promise<void> {
   const current = await db.categories.get(SAVINGS_CATEGORY_ID);
   if (current && !current.isArchived) return;
   const shipped = DEFAULT_CATEGORIES.find((c) => c.id === SAVINGS_CATEGORY_ID)!;
