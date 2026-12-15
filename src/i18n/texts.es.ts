@@ -2005,7 +2005,7 @@ export const ES = {
     'trips.tagOnly': "Al ponerlo en un viaje solo se marca: sigue saliendo de donde lo pagaste.",
     'analytics.paidWithSavings': "Pagado con ahorros",
     'pk.goal': 'Meta (opcional)',
-    'pk.date': 'Fecha de la meta (opcional)',
+    'pk.date': 'Para cuándo (opcional)',
     'pk.goalBy': 'Meta {goal} para el {date} · llevas {pct} %',
     'pk.pace': 'Guarda {amount} en cada pago ({n} pagos)',
     'pk.paceOne': 'Guarda {amount} en tu próximo pago',

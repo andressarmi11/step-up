@@ -1990,7 +1990,7 @@ export const EN: Partial<Record<TextKey, string>> = {
     'trips.tagOnly': "Putting it in a trip only tags it: it still comes from where you paid it.",
     'analytics.paidWithSavings': "Paid with savings",
     'pk.goal': 'Goal (optional)',
-    'pk.date': 'Goal date (optional)',
+    'pk.date': 'By when (optional)',
     'pk.goalBy': 'Goal {goal} by {date} · {pct}% there',
     'pk.pace': 'Save {amount} each pay ({n} pays)',
     'pk.paceOne': 'Save {amount} on your next pay',
