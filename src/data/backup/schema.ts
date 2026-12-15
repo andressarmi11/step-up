@@ -289,6 +289,20 @@ export const TripSchema = z.object({
   deletedAt: z.string().optional(),
 });
 
+/** Préstamos (PRESTAMOS.md, since schemaVersion 4). */
+export const LoanSchema = z.object({
+  id: z.string().min(1).max(64),
+  direction: z.enum(['lent', 'borrowed']),
+  person: z.string().max(60),
+  amount: z.number().int().positive(),
+  date: isoDate,
+  dueDate: isoDate.optional(),
+  note: z.string().max(120).optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  deletedAt: z.string().optional(),
+});
+
 export const BackupSchema = z.object({
   schemaVersion: z.number(),
   exportedAt: z.string(),
@@ -306,6 +320,8 @@ export const BackupSchema = z.object({
   savingsMoves: z.array(SavingsMoveSchema).default([]),
   // Absent before schemaVersion 3.
   trips: z.array(TripSchema).default([]),
+  // Absent before schemaVersion 4.
+  loans: z.array(LoanSchema).default([]),
 });
 
 export type Backup = z.infer<typeof BackupSchema>;

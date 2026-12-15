@@ -12,12 +12,12 @@ import { deleteTrip, saveTrip } from '@/data/local/trips';
 import { formatMoney, groupTyped, parseMoney } from '@/domain/money/format';
 import { PocketChips, usePocketEntries } from '@/features/pockets/PocketsSheet';
 import { useT } from '@/i18n/language';
-import { dateLabel, fill } from '@/lib/dateLabels';
+import { fill } from '@/lib/dateLabels';
 import { haptic } from '@/lib/haptic';
 import { todayISO } from '@/lib/todayISO';
 import { runSafe } from '@/lib/runSafe';
 import type { Trip } from './types';
-import { Field, SwitchRow, TripSheetFrame, input, mainButton, pill } from './ui';
+import { DateInput, Field, SwitchRow, TripSheetFrame, input, mainButton, pill } from './ui';
 
 export function TripSheet({ trip, onClose, onDeleted }: { trip: Trip | null; onClose: () => void; onDeleted?: () => void }) {
   const t = useT();
@@ -167,26 +167,6 @@ export function TripSheet({ trip, onClose, onDeleted }: { trip: Trip | null; onC
         </button>
       )}
     </TripSheetFrame>
-  );
-}
-
-/**
- * iOS draws <input type="date"> with its own height and pins the text to the
- * top. So the box shows our own label, vertically centred like every other
- * field, and an invisible native input on top opens the device's picker.
- */
-function DateInput({ value, min, onChange, label }: { value: string; min?: string; onChange: (v: string) => void; label: string }) {
-  const t = useT();
-  return (
-    <div style={{ ...input, position: 'relative', display: 'flex', alignItems: 'center' }}>
-      <span className="figures" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{`${dateLabel(value, t)} ${value.slice(0, 4)}`}</span>
-      <input
-        type="date" value={value} min={min} aria-label={label} className="trip-date"
-        onChange={(e) => { if (e.target.value) onChange(e.target.value); }}
-        onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* not supported */ } }}
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', border: 'none', padding: 0, margin: 0, fontSize: 'var(--fs-17)' }}
-      />
-    </div>
   );
 }
 

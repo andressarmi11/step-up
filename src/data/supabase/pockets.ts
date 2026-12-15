@@ -7,10 +7,11 @@ import { getSupabase } from './client';
 import { selectAll } from './supabaseRepository';
 import type { SavingsMove, SavingsPocket } from '@/features/pockets/types';
 import type { Trip } from '@/features/trips/types';
+import type { Loan } from '@/features/loans/types';
 
-type Item = SavingsPocket | SavingsMove | Trip;
-/** Trips (migration 0044) travel the same way. */
-export type PocketTable = 'savings_pockets' | 'savings_moves' | 'trips';
+type Item = SavingsPocket | SavingsMove | Trip | Loan;
+/** Trips (migration 0044) and loans (0073) travel the same way. */
+export type PocketTable = 'savings_pockets' | 'savings_moves' | 'trips' | 'loans';
 
 interface Row {
   id: string;

@@ -12,6 +12,21 @@ so each heading is unique; the dates are the real ones.
 
 ## [Unreleased]
 
+## [1.52.0] — 2026-12-15
+
+### Added
+
+- Préstamos (docs/PRESTAMOS.md): Me deben / Debo with a person who has no
+  account, payments back ("Recibí" / "Pagué"), progress, a WhatsApp reminder
+  with the text ready (no phone number kept) and a row on Inicio while one is
+  open. In Ajustes › Tu plata and the ⋯ menus. Migration 0073 (table `loans`,
+  RLS, size checks; `cleanup_expired` purges deleted loans after 180 days).
+- The loan's money and each payment are movements (`loan:` ids): they move Te
+  queda and the cuadre, never Análisis, budgets, "Hoy llevas" or "Llegó tu
+  pago". What you owe sets nothing aside before you pay it (Root's choice).
+- Privacy policy lists loans (name, amounts, dates, note). Backups carry them
+  (schemaVersion 4).
+
 ## [1.51.0] — 2026-12-15
 
 ### Added

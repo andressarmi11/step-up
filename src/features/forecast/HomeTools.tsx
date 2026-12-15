@@ -40,7 +40,7 @@ export function HomeTools({ verdict, end, lowest, payDay }: { verdict: ForecastV
   );
 }
 
-function Row({ testId, icon, iconStyle, title, sub, onClick }: {
+export function Row({ testId, icon, iconStyle, title, sub, onClick }: {
   testId: string; icon: React.ReactNode; iconStyle?: React.CSSProperties; title: string; sub: string; onClick: () => void;
 }) {
   return (

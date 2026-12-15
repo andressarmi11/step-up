@@ -30,6 +30,7 @@ const RecurringRulesScreen = named(() => import('@/features/recurring/RecurringR
 const CreditCardScreen = named(() => import('@/features/credit-card/CreditCardScreen'), 'CreditCardScreen');
 const BudgetsScreen = named(() => import('@/features/budgets/BudgetsScreen'), 'BudgetsScreen');
 const TripsScreen = named(() => import('@/features/trips/TripsScreen'), 'TripsScreen');
+const LoansScreen = named(() => import('@/features/loans/LoansScreen'), 'LoansScreen');
 const SharedScreen = named(() => import('@/features/shared/SharedScreen'), 'SharedScreen');
 const LegalDocScreen = named(() => import('@/features/legal/LegalScreen'), 'LegalDocScreen');
 const LegalIndexScreen = named(() => import('@/features/legal/LegalScreen'), 'LegalIndexScreen');
@@ -121,6 +122,8 @@ export const router = createBrowserRouter(
         // Viajes (VIAJES.md): the list, and one trip.
         { path: 'viajes', element: <Suspense fallback={<LazyFallback />}><TripsScreen /></Suspense> },
         { path: 'viajes/:id', element: <Suspense fallback={<LazyFallback />}><TripsScreen /></Suspense> },
+        // Préstamos (PRESTAMOS.md).
+        { path: 'prestamos', element: <Suspense fallback={<LazyFallback />}><LoansScreen /></Suspense> },
         // Cuentas compartidas (COMPARTIDAS.md): one route so the screen stays
         // mounted while you move inside it; SharedScreen reads the rest.
         { path: 'compartidas/*', element: <Suspense fallback={<LazyFallback />}><ErrorBoundary><SharedScreen /></ErrorBoundary></Suspense> },

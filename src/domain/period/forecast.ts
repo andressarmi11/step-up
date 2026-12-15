@@ -15,7 +15,7 @@ import { shiftToBusinessDay } from '../holidays';
 import { calculatePeriod, rangeFromKey, shiftOf, type PayDays } from './period';
 import type { ResolvedPeriods } from './resolve';
 import { dailyAllowance, everyday } from './today';
-import { balanceAmount, carriedFrom, type ISODate, type PaymentMethod, type PeriodKey, type Transaction } from '../types';
+import { balanceAmount, carriedFrom, isLoanTx, type ISODate, type PaymentMethod, type PeriodKey, type Transaction } from '../types';
 
 type Rows = Array<Transaction & ResolvedPeriods>;
 const NONE: ReadonlySet<string> = new Set();
@@ -53,7 +53,7 @@ export function periodMoney(rows: Rows, key: PeriodKey, today: ISODate, payDays:
     perDay: current ? a.perDay : a.free > 0 ? Math.floor(a.free / a.days) : 0,
     spentToday, current,
     hasIncome: rows.some((tx) => tx.type === 'income' && tx.chargePeriodKey === key && tx.status !== 'cancelled'
-      && !tx.savingsOut && !tx.sharedKind && carriedFrom(tx) === null && tx.amount > 0),
+      && !tx.savingsOut && !tx.sharedKind && !isLoanTx(tx) && carriedFrom(tx) === null && tx.amount > 0),
   };
 }
 
